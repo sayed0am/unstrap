@@ -5,6 +5,8 @@
 
 package org.openstrap.app.ui.root
 
+import kotlinx.coroutines.launch
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -240,7 +242,9 @@ private fun DataPage(
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) },
+            onWeight = { open(Page.Weight) },
         )
+        Page.Weight -> WeightPageHost(container, padding, close)
         Page.HeartZones -> HeartZonesPage(container, padding, hooks.rootVm::setMaxHeartRate, hooks.rootVm::setHeartZones, close)
         Page.WorkoutSettings -> {
             val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
@@ -256,6 +260,47 @@ private fun DataPage(
         }
         else -> Unit
     }
+}
+
+@Composable
+private fun WeightPageHost(
+    container: AppContainer,
+    padding: PaddingValues,
+    close: () -> Unit,
+    vm: org.openstrap.app.ui.device.WeightViewModel = viewModel(key = "weight", factory = ViewModelFactories.weight(container)),
+) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val hc = container.healthConnect
+    val hcAvailable = remember(hc) { hc.isAvailable() }
+    var hcGranted by remember { mutableStateOf<Boolean?>(null) }
+    val hcLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract(),
+    ) { granted ->
+        val readWeight = androidx.health.connect.client.permission.HealthPermission
+            .getReadPermission(androidx.health.connect.client.records.WeightRecord::class)
+        if (readWeight in granted) {
+            hcGranted = true
+            vm.syncHealthConnect(silent = true)
+        }
+    }
+    LaunchedEffect(hcAvailable) {
+        if (!hcAvailable) {
+            hcGranted = false
+            return@LaunchedEffect
+        }
+        val granted = org.openstrap.app.data.catching { hc.hasWeightReadPermission() }.getOrDefault(false)
+        hcGranted = granted
+        if (granted) vm.syncHealthConnect(silent = true)
+    }
+    // Only offer the sync button when Health Connect is available and read access hasn't been granted yet.
+    val onSyncHealthConnect: (() -> Unit)? = if (!hcAvailable || hcGranted != false) null else {
+        {
+            scope.launch {
+                org.openstrap.app.data.catching { hcLauncher.launch(hc.weightReadPermissions) }
+            }
+        }
+    }
+    org.openstrap.app.ui.device.WeightScreen(vm, padding, onBack = close, onSyncHealthConnect = onSyncHealthConnect)
 }
 
 /** The alarms, or the health alerts, read from the strap afresh as the page opens. */
