@@ -52,6 +52,7 @@ enum class Page(
     GoalsAndBests(PageRowKeys.GOALS_AND_BESTS),
     WorkoutSettings(PageRowKeys.WORKOUTS),
     Appearance(PageRowKeys.APPEARANCE),
+    AppShortcuts(PageRowKeys.APP_SHORTCUTS),
     AllBadges,
     WeeklyRecap,
     Strap,

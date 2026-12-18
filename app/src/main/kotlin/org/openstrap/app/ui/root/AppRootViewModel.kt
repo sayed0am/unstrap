@@ -277,6 +277,11 @@ class AppRootViewModel(
 
     val plainNumbers: StateFlow<Boolean> = settings.plainNumbers.state(false)
 
+    /** The app icon's shortcuts in their order ([org.openstrap.app.data.settings.AppShortcuts] ids). */
+    val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(org.openstrap.app.data.settings.AppShortcuts.DEFAULT)
+
+    fun setAppShortcuts(ids: List<String>) = write("app shortcuts") { settings.setAppShortcuts(ids) }
+
     fun setPlainNumbers(on: Boolean) = write("plain numbers") { settings.setPlainNumbers(on) }
 
     fun setAskToEnd(a: org.openstrap.app.data.settings.AskToEnd) = write("ask to end") { settings.setAskToEnd(a) }
