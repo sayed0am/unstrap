@@ -221,6 +221,16 @@ internal fun niceScale(lo: Float, hi: Float, count: Int = 3): Pair<ClosedFloatin
 }
 
 /**
+ * A scale from the axis to [hi], rounded up to a whole [step], with a gridline at each step above the axis; the step
+ * doubles until there are at most four (rules 1.6).
+ */
+internal fun steppedScale(hi: Float, step: Float): Pair<ClosedFloatingPointRange<Float>, List<Float>> {
+    if (hi > step * MAX_GRIDLINES) return steppedScale(hi, step * 2)
+    val steps = ceil(hi / step).toInt().coerceAtLeast(1)
+    return 0f..steps * step to (1..steps).map { it * step }
+}
+
+/**
  * The frame every detail chart shares (boards HaloDetailHeart, HaloDetailSteps, HaloDetailHrv): up to four gridlines in
  * #16171B across the width, their values 11 px #6E7480 in a 30 dp gutter on the right, and [xLabels] under the plot, spread
  * from the left edge to the plot's right or, with [perColumn], one under each column. [draw] paints the data in the
@@ -412,7 +422,8 @@ private fun nearestKnown(values: List<Float?>, f: Float): Int? {
  * Columns, one per hour, day or week (boards HaloDetailSteps, HaloDetailRecoveryWeek, HaloDetailHrv): the [highlight]ed one
  * white, the rest the metric's [color] at [alpha]. By default they stand on the axis. With a [baseline] (your normal) each
  * runs up or down from it, and [band] is your normal behind them in white 0.07, labelled when there are few enough that
- * the label clears the columns. A [goal] is a dashed line. [valueLabels] print each score above its column.
+ * the label clears the columns. A [goal] is a dashed line. [valueLabels] print each value above its column, as [label]
+ * writes it. [step] sets the gridlines' spacing from the axis up, for values that don't count in tens (hours).
  */
 @Suppress("CyclomaticComplexMethod")
 @Composable
@@ -431,6 +442,8 @@ internal fun DetailColumns(
     fixed: ClosedFloatingPointRange<Float>? = null,
     valueLabels: Boolean = false,
     format: (Float) -> String = { Math.round(it).toString() },
+    label: (Float) -> String = format,
+    step: Float? = null,
     onScrub: ((Int?) -> Unit)? = null,
 ) {
     val known = values.filterNotNull()
@@ -439,7 +452,9 @@ internal fun DetailColumns(
     val lo0 = fixed?.start ?: if (baseline != null) listOfNotNull(known.min(), baseline, band?.start).min() else 0f
     val top = listOfNotNull(known.max(), baseline, band?.endInclusive, goal).max()
     val hi0 = fixed?.endInclusive ?: if (baseline == null) top * HEADROOM else top
-    val (scale, ticks) = remember(lo0, hi0) { niceScale(lo0, hi0.coerceAtLeast(lo0 + 1f)) }
+    val (scale, ticks) = remember(lo0, hi0, top, step) {
+        if (step == null) niceScale(lo0, hi0.coerceAtLeast(lo0 + 1f)) else steppedScale(top, step)
+    }
     // A column that stands on the axis is drawn from the scale's floor; a normal-based one from the baseline.
     val floor = if (baseline == null) (if (fixed != null) fixed.start else 0f).coerceAtLeast(scale.start) else baseline
     val m = rememberTextMeasurer()
@@ -492,8 +507,11 @@ internal fun DetailColumns(
             val fill = if (i == on) Ink.Primary else color.copy(alpha = alpha)
             drawRoundRect(fill, Offset(x, if (y0 > y1) y1 else top), Size(barW, h), CornerRadius(radius))
             if (valueLabels && few) {
-                val r = m.measure(format(v), DetailValueText.copy(color = if (i == on) Color.White else GlowType.noteColor))
-                drawText(r, topLeft = Offset(pitch * (i + HALF) - r.size.width / 2f, top - r.size.height - 2.dp.toPx()))
+                val r = m.measure(label(v), DetailValueText.copy(color = if (i == on) Color.White else GlowType.noteColor))
+                val gap = 2.dp.toPx()
+                // A label the goal line would run through stands on the line instead.
+                val line = goal?.let { plot.y(it) }?.takeIf { it < top && it > top - r.size.height - 2 * gap }
+                drawText(r, topLeft = Offset(pitch * (i + HALF) - r.size.width / 2f, (line ?: top) - r.size.height - gap))
             }
         }
     }
@@ -543,6 +561,9 @@ internal fun DetailRanges(
 
 /** A range capsule's fill (rules: the low to high bar at 0.35). */
 private const val RANGE_ALPHA = 0.35f
+
+/** The most gridlines a detail chart has. */
+private const val MAX_GRIDLINES = 4
 
 /** A column chart standing on the axis leaves this much room above its tallest column. */
 private const val HEADROOM = 1.05f
