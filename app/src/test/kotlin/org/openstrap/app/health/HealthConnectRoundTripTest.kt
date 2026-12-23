@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.BreathRate
 import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -62,6 +63,28 @@ class HealthConnectRoundTripTest {
         assertEquals(listOf("openstrap:hr:${100 * h}", "openstrap:hr:${101 * h}"), records.map { it.metadata.clientRecordId })
         assertEquals(at, records.flatMap { r -> r.samples.map { it.time.epochSecond } })
         assertEquals(Instant.ofEpochSecond(100 * h), records.first().startTime)
+    }
+
+    @Test fun `a workout's readings take the place of the minutes they cover`() = runTest {
+        val start = 100 * h + 600
+        dao.insertHeartRateIfMissing((0 until 4).map { HeartRateSample(100 * h + 540 + it * 60, 70) })
+        // Two whole minutes a second apart, then three readings of the next before the strap was lost.
+        dao.insertAppWorkoutHeartRate((0L until 123L).map { AppWorkoutHeartRate(start, start + it, 140) })
+        val samples = exporter.heartRate(start, start + 60).flatMap { (it as HeartRateRecord).samples }
+        assertEquals(1 + 123, samples.size)
+        assertEquals(listOf(70L, 140L), listOf(samples.first().beatsPerMinute, samples[1].beatsPerMinute))
+        assertEquals(samples.map { it.time }.sorted(), samples.map { it.time })
+    }
+
+    @Test fun `a workout read back is a row a minute`() {
+        val readings = (0L until 60L).map { HeartRateSample(100 * h + it, if (it < 30) 120 else 130) } + HeartRateSample(100 * h + 60, 71)
+        assertEquals(listOf(HeartRateSample(100 * h, 125), HeartRateSample(100 * h + 60, 71)), withoutWorkoutReadings(readings))
+    }
+
+    @Test fun `hours full of workout readings are written over more calls`() = runTest {
+        dao.insertAppWorkoutHeartRate((0L until 10 * h).map { AppWorkoutHeartRate(100 * h, 100 * h + it, 140) })
+        val batches = batches(exporter.heartRate(100 * h, 110 * h - 1))
+        assertEquals(listOf(8, 2), batches.map { it.size })
     }
 
     private val strapNight = SleepSession(100 * h, 108 * h, day = 0, score = 80)

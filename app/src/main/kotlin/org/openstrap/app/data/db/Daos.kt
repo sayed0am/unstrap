@@ -163,6 +163,12 @@ interface HealthDao : RangedReads {
     @Query("SELECT * FROM workout_hr WHERE workoutStart = :start ORDER BY timestamp")
     suspend fun workoutHeartRateOnce(start: Long): List<WorkoutHeartRate>
 
+    /** The readings of every strap workout in [from, to], as [appWorkoutHeartRateIn]. */
+    @Query(
+        "SELECT * FROM workout_hr WHERE workoutStart BETWEEN :from - 86400 AND :to AND timestamp BETWEEN :from AND :to ORDER BY timestamp",
+    )
+    suspend fun workoutHeartRateIn(from: Long, to: Long): List<WorkoutHeartRate>
+
     /** Last HR sample per workout: the strap records three minutes past the end, so this places the end. */
     @Query("SELECT workoutStart, MAX(timestamp) AS timestamp, 0 AS bpm FROM workout_hr GROUP BY workoutStart")
     fun lastWorkoutHeartRates(): Flow<List<WorkoutHeartRate>>
@@ -228,6 +234,16 @@ interface HealthDao : RangedReads {
 
     @Query("SELECT * FROM app_workout_hr WHERE workoutStart = :start ORDER BY timestamp")
     suspend fun appWorkoutHeartRateOnce(start: Long): List<AppWorkoutHeartRate>
+
+    /**
+     * The live readings of every phone workout in [from, to], without the minutes filled in from the strap's history.
+     * The workout's start, at most a day before, keeps the search inside the table's key.
+     */
+    @Query(
+        "SELECT * FROM app_workout_hr WHERE workoutStart BETWEEN :from - 86400 AND :to AND timestamp BETWEEN :from AND :to " +
+            "AND fromHistory = 0 ORDER BY timestamp",
+    )
+    suspend fun appWorkoutHeartRateIn(from: Long, to: Long): List<AppWorkoutHeartRate>
 
     /** Each phone workout's HR stream in brief, as [workoutHeartRateMarks]; gap filling adds rows, so it changes then too. */
     @Query("SELECT workoutStart, MAX(timestamp) AS lastSample, COUNT(*) AS samples, SUM(bpm) AS bpmSum FROM app_workout_hr GROUP BY workoutStart")
