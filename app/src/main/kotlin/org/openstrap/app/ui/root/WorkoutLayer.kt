@@ -31,6 +31,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
@@ -51,7 +52,8 @@ import org.openstrap.app.ui.glow.Celebrations
 import org.openstrap.app.ui.glow.ChooseSport
 import org.openstrap.app.ui.glow.GlowAddWorkoutScreen
 import org.openstrap.app.ui.glow.GlowChooseScreen
-import org.openstrap.app.ui.glow.GlowSportPickerScreen
+import org.openstrap.app.ui.glow.GlowStretchScreen
+import org.openstrap.app.ui.glow.STRETCH_ROOM_S
 import org.openstrap.app.ui.glow.GlowTabletopHeart
 import org.openstrap.app.ui.glow.GlowWorkoutReadyScreen
 import org.openstrap.app.ui.glow.GlowWorkoutSummaryScreen
@@ -165,21 +167,43 @@ internal fun AddWorkoutHost(nav: AppNavState, container: AppContainer, workoutsV
                 nav.setAddingOn(null)
             },
             onBack = { nav.setAddingOn(null) },
-            recentSports = recent, sides = sides,
+            recentSports = recent, sides = sides, taken = takenTimes(workoutsVm),
         )
     }
 }
 
-/** The sport for a stretch the strap noticed, saved as a workout once picked. */
+/** When the phone's saved workouts were, as recorded, which nothing else can be saved over. */
+@Composable
+private fun takenTimes(workoutsVm: WorkoutsViewModel): List<LongRange> {
+    val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
+    return remember(workouts) { workouts.filter { it.fromPhone }.map { it.workout.start..(it.recordedEnd ?: it.end) } }
+}
+
+/** The stretch the strap noticed, shown before it is saved as a workout, over everything. */
 @Composable
 internal fun SaveStretchHost(nav: AppNavState, container: AppContainer, workoutsVm: WorkoutsViewModel, rootVm: AppRootViewModel) {
     val s = nav.savingStretch ?: return
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize()) {
+        val series by produceState<List<Pair<Long, Int>>?>(null, s) {
+            val from = s.first - STRETCH_ROOM_S
+            val to = s.last + STRETCH_ROOM_S
+            // Around midnight that is two days' heart rate.
+            val days = listOf(from, to).map { Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).toLocalDate() }.distinct()
+            value = days.flatMap { workoutsVm.dayMinuteHeartRate(it) }.filter { it.first in from until to }
+        }
+        val maxHr by workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
         val (recent, sides) = pickerSports(workoutsVm, rootVm)
-        GlowSportPickerScreen(
-            WindowInsets.navigationBars.asPaddingValues(),
-            onPick = { sport ->
-                container.workout.saveFromHistory(s.first, s.last, sport)
+        // The stretch as it was offered, whatever the handles say, so what they leave out isn't offered after.
+        val answered = { container.workout.dismissSuggestion(s.first, s.last) }
+        GlowStretchScreen(
+            s, series, maxHr ?: FALLBACK_MAX_HR, takenTimes(workoutsVm), WindowInsets.navigationBars.asPaddingValues(),
+            onSave = { from, to, sport ->
+                container.workout.saveFromHistory(from, to, sport)
+                if (from != s.first || to != s.last) answered()
+                nav.setSavingStretch(null)
+            },
+            onNotWorkout = {
+                answered()
                 nav.setSavingStretch(null)
             },
             onBack = { nav.setSavingStretch(null) },

@@ -7,9 +7,15 @@
     <string name="glow_workout_zone_under">bajo %1$d lpm</string>
     <string name="glow_workout_zone_range">%1$s lpm</string>
     <string name="glow_workout_suggestion_title">Parece un entrenamiento</string>
-    <string name="glow_workout_suggestion_text">%1$s, %2$s, sobre todo zona %3$d, %4$d lpm de promedio</string>
-    <string name="glow_workout_suggestion_save">Guardar como entrenamiento</string>
     <string name="glow_workout_suggestion_dismiss">No es un entrenamiento</string>
+    <string name="glow_workout_suggestion_text">%1$s, sobre todo zona %2$d</string>
+    <string name="glow_workout_suggestion_text_day">%1$s, %2$s, sobre todo zona %3$d</string>
+    <string name="glow_workout_suggestion_see">Verlo</string>
+    <string name="glow_workout_suggestion_figures">%1$d min, promedio %2$d, máx. %3$d lpm</string>
+    <string name="glow_workout_suggestion_hint">Arrastra los controles hasta donde empezó y terminó.</string>
+    <string name="glow_workout_suggestion_zone">Zona %1$d, %2$s</string>
+    <string name="glow_workout_suggestion_choose">Elegir</string>
+    <string name="glow_workout_add_taken">Ya tienes un entrenamiento en este tiempo. Aparta los controles de él para guardar.</string>
     <string name="glow_workout_add_title">Añadir un entrenamiento</string>
     <string name="glow_workout_add_no_heart">La banda todavía no ha enviado la frecuencia cardíaca de este día. Sincroniza e inténtalo de nuevo.</string>
     <string name="glow_workout_add_sport">Deporte</string>

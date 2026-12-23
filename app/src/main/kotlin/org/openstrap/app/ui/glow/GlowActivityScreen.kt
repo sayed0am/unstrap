@@ -2,7 +2,6 @@ package org.openstrap.app.ui.glow
 
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
-import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
 import org.openstrap.app.presentation.TimeOfDay
@@ -621,24 +620,3 @@ internal fun WorkoutRow(a: WorkoutAnalysis, usual: Float?, divider: Boolean, onC
         onClick = onClick, divider = divider,
     )
 }
-
-/** A stretch nobody started, as a row with Save: when it was and how hard. The buttons are the row's slot under the text. */
-@Composable
-private fun SuggestionRow(s: org.openstrap.app.data.WorkoutSuggestions.Suggestion, onSave: () -> Unit, onDismiss: () -> Unit, divider: Boolean) =
-    HaloRow(
-        stringResource(R.string.glow_activity_suggestion),
-        lead = RowLead.tile(AppIcons.Heartbeat, ZONE_COLORS[s.zone]),
-        line = {
-            RowLine(stringResource(R.string.glow_activity_suggestion_line, Ranges.times(s.start, s.end), s.zone + 1, s.averageHeartRate))
-        },
-        below = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonSpec.PairGap)) {
-                HaloButton(stringResource(R.string.glow_save), onSave, variant = HaloButtonVariant.Primary, size = HaloButtonSize.Small)
-                HaloButton(
-                    stringResource(R.string.glow_activity_not_a_workout), onDismiss, variant = HaloButtonVariant.Glass,
-                    size = HaloButtonSize.Small,
-                )
-            }
-        },
-        divider = divider,
-    )

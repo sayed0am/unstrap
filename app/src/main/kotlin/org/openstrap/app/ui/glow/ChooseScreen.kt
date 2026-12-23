@@ -300,13 +300,6 @@ internal fun SportTile(
     }
 }
 
-/** The sport list on its own, for saving a stretch nobody started. */
-@Composable
-fun GlowSportPickerScreen(
-    contentPadding: PaddingValues, onPick: (Int) -> Unit, onBack: () -> Unit,
-    recentSports: List<Int> = emptyList(), sides: Map<Int, Boolean> = emptyMap(),
-) = SportPicker(-1, recentSports, contentPadding, { onPick(pickedType(it, sides)) }, onBack)
-
 /* ------------------------------------------- Choose a sport ------------------------------------------ */
 
 /**

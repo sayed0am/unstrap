@@ -6,9 +6,15 @@
     <string name="glow_workout_zone_under">低于 %1$d bpm</string>
     <string name="glow_workout_zone_range">%1$s bpm</string>
     <string name="glow_workout_suggestion_title">看起来像一次运动</string>
-    <string name="glow_workout_suggestion_text">%1$s，%2$s，多在 %3$d 区，平均 %4$d bpm</string>
-    <string name="glow_workout_suggestion_save">保存为运动</string>
     <string name="glow_workout_suggestion_dismiss">不是运动</string>
+    <string name="glow_workout_suggestion_text">%1$s，多在 %2$d 区</string>
+    <string name="glow_workout_suggestion_text_day">%1$s，%2$s，多在 %3$d 区</string>
+    <string name="glow_workout_suggestion_see">查看</string>
+    <string name="glow_workout_suggestion_figures">%1$d 分钟，平均 %2$d，最高 %3$d bpm</string>
+    <string name="glow_workout_suggestion_hint">拖动滑块调整起止时间。</string>
+    <string name="glow_workout_suggestion_zone">%1$d 区，%2$s</string>
+    <string name="glow_workout_suggestion_choose">选择</string>
+    <string name="glow_workout_add_taken">这段时间已有一次运动。请将滑块移开后再保存。</string>
     <string name="glow_workout_add_title">添加运动</string>
     <string name="glow_workout_add_no_heart">手环尚未同步当天的心率数据。请先同步，然后再试。</string>
     <string name="glow_workout_add_when">运动时间是？</string>
