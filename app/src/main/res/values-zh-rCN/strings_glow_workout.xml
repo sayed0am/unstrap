@@ -25,7 +25,6 @@
     <string name="glow_workout_trim_car">于 %1$s 结束。已排除 %2$s 的乘车时间。</string>
     <string name="glow_workout_trim_auto">于 %1$s（即停止运动时）结束，已排除之后的 %2$s。</string>
     <string name="glow_workout_trim_range">已裁剪，现为 %1$s。未删除任何内容。</string>
-    <string name="glow_workout_heart_by_zone">按区间着色</string>
     <string name="glow_workout_heart_at">于 %1$s</string>
     <string name="glow_workout_heart_at_after">于 %1$s（运动结束后）</string>
     <string name="glow_workout_unit_bpm_average">平均 bpm</string>

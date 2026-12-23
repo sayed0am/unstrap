@@ -172,6 +172,7 @@ fun GlowWorkoutSummaryScreen(
     }
     BackHandler(onBack = done)
     var info by rememberSaveable { mutableStateOf(false) }
+    var loadInfo by rememberSaveable { mutableStateOf(false) }
     val trim = summary?.let { rememberWorkoutTrim(it, onTrim, onUndoTrim) }
     // Share and Done stay on the bottom edge; Delete waits at the end of the page. Nothing to share until the workout
     // has loaded.
@@ -225,18 +226,25 @@ fun GlowWorkoutSummaryScreen(
                 SummaryHero(h.value, h.unit, h.figures, said, h.line, h.pace, h.title)
             }
         }
-        SummaryHeroCard(shownHero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(a.shownStart, a.end))
+        SummaryHeroCard(shownHero, sportFamilyColor(w.sportType, family), family = family, note = heroTimes(a))
         // What was done to the times, under the hero that says them.
         TrimNote(summary, trim.undo, Modifier.padding(horizontal = Space.S4), onCard = false)
         val weekStarts = remember(workouts) { workoutDayStarts(workouts) }
-        FamilySection(family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures)
+        FamilySection(
+            family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures,
+            // For the kinds whose own card has no heart rate line: a run with splits, strength and intervals.
+            heart = {
+                val own = family == Workouts.Family.MindBody || sectionShowsZones(family, summary, liveRoute)
+                if (!own && a.heartRate.isNotEmpty()) WorkoutHeartCard(a, remember(a) { ZoneSeconds(a.zoneSeconds) }, afterEnd = false)
+            },
+        )
         EarnedChips(earned)
         // The drop only with heart rate to show: recorded in the workout, or arriving live after it.
         val live = calmDown?.takeIf { it.start == w.start }
         val dropShown = summary.recorded.isNotEmpty() || !live?.readings.isNullOrEmpty()
         // Mind and body has no drop card (workout-rules.md, Summary).
         if (dropShown && family != Workouts.Family.MindBody) CalmDownHero(summary, live, usualDrop) { info = true }
-        WorkoutLoadCard(a, usualLoad)
+        WorkoutLoadCard(a, usualLoad) { loadInfo = true }
         DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete)
     }
     if (info) InfoSheet(
@@ -244,7 +252,21 @@ fun GlowWorkoutSummaryScreen(
         MetricColors.heart, null, null,
         onDismiss = { info = false },
     )
+    if (loadInfo && summary != null && a != null) {
+        val usual = remember(workouts, a) {
+            Workouts.usualLoad(workouts.filter { it.workout.start != a.workout.start }.map { it.workout.trainingLoad })
+        }
+        EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { loadInfo = false })
+    }
     trim?.let { HaloTrimSheet(it) }
+}
+
+/** The hero's note: when the workout ran, and how long of that it was paused: "17:42 to 18:14, paused 0:20". */
+@Composable
+private fun heroTimes(a: WorkoutAnalysis): String {
+    val times = Ranges.times(a.shownStart, a.end)
+    val paused = a.durationSeconds - a.activeSeconds
+    return if (paused <= 0) times else stringResource(R.string.glow_summary_times_paused, times, workoutClock(paused))
 }
 
 /**

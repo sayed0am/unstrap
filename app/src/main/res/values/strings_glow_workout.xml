@@ -69,8 +69,6 @@
     <!-- Note after a workout's start and end were moved. The times are "18:05 to 18:40". -->
     <string name="glow_workout_trim_range">Trimmed, now from <xliff:g id="times" example="18:05 to 18:40">%1$s</xliff:g>. Nothing is deleted.</string>
 
-    <!-- Beside the heart rate card's title: the line is in each zone's colour. Short. -->
-    <string name="glow_workout_heart_by_zone">Coloured by zone</string>
     <!-- Under the heart rate while a finger is on the line. The time is "18:20". -->
     <string name="glow_workout_heart_at">At <xliff:g id="time" example="18:20">%1$s</xliff:g></string>
     <!-- Under the heart rate while a finger is on the line, past the workout's end. The time is "18:46". -->

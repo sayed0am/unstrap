@@ -209,4 +209,6 @@
     <string name="glow_route_map_note_offline">The roads couldn\'t be loaded, so it\'s drawn as recorded.</string>
     <string name="glow_route_map_note_matching">Matching the route to the roads</string>
     <string name="glow_route_map_note_gps">Drawn as GPS recorded it.</string>
+    <!-- On the summary's top card: when the workout ran, and how long it was paused in that time. -->
+    <string name="glow_summary_times_paused"><xliff:g id="times" example="17:42 to 18:14">%1$s</xliff:g>, paused <xliff:g id="paused" example="0:20">%2$s</xliff:g></string>
 </resources>

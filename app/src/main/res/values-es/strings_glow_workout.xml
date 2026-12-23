@@ -30,7 +30,6 @@
     <string name="glow_workout_trim_car">Terminó a las %1$s. Se dejaron fuera %2$s de conducción.</string>
     <string name="glow_workout_trim_auto">Terminó a las %1$s, cuando te detuviste. Se dejaron fuera %2$s posteriores.</string>
     <string name="glow_workout_trim_range">Recortado, ahora de %1$s. No se elimina nada.</string>
-    <string name="glow_workout_heart_by_zone">Coloreado por zona</string>
     <string name="glow_workout_heart_at">A las %1$s</string>
     <string name="glow_workout_heart_at_after">A las %1$s, tras el final</string>
     <string name="glow_workout_unit_bpm_average">lpm promedio</string>

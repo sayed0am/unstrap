@@ -129,7 +129,7 @@ internal fun summaryHero(family: Workouts.Family, summary: PhoneSummary, usualLo
     }
 }
 
-/** Whether [hero]'s row has the active kcal: a run with a pace, and strength, use its three places for other figures. */
+/** Whether [hero]'s row has the active kcal: intervals without a round done use its places for other figures. */
 internal fun showsKcal(hero: SummaryHero, strings: Strings = Strings.app): Boolean =
     strings.get(R.string.glow_summary_figure_active_kcal).let { name -> hero.figures.any { it.second == name } }
 
@@ -155,7 +155,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         val figure = Units.figure(m, Units.Precision.Workout, Units.DOT_LOCALE, strings)
         return SummaryHero(
             figure?.number ?: m.toInt().toString(), figure?.unit ?: Units.minorUnit(strings),
-            listOf(time to w.time, if (pace != null) pace to w.avgPace else kcal to w.activeKcal(kcal != null), avg to w.avgBpm),
+            listOf(time to w.time, pace?.let { it to w.avgPace } ?: (avg to w.avgBpm), kcal to w.activeKcal(kcal != null)),
             pace = pace, title = strings.get(R.string.glow_summary_hero_distance),
         )
     }
@@ -175,14 +175,15 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         return when {
             lifted != null -> SummaryHero(
                 Units.count(Math.round(lifted), Units.DOT_LOCALE), strings.get(R.string.glow_summary_unit_kg_lifted),
-                listOf(time to w.time, "$sets" to strings.get(R.string.glow_summary_figure_sets), avg to w.avgBpm),
+                listOf(time to w.time, "$sets" to strings.get(R.string.glow_summary_figure_sets), kcal to w.activeKcal(kcal != null)),
                 title = strings.get(R.string.glow_summary_hero_lifted),
             )
             sets > 0 -> SummaryHero(
                 "$sets", strings.plural(R.plurals.glow_summary_unit_sets, sets),
-                listOf(time to w.time, avg to w.avgBpm, peak to w.peak), title = strings.get(R.string.glow_summary_figure_sets),
+                listOf(time to w.time, kcal to w.activeKcal(kcal != null), peak to w.peak),
+                title = strings.get(R.string.glow_summary_figure_sets),
             )
-            else -> byTime(listOf(avg to w.avgBpm, peak to w.peak))
+            else -> byTime(listOf(kcal to w.activeKcal(kcal != null), peak to w.peak))
         }
     }
 
@@ -271,7 +272,10 @@ internal fun SummaryHeroCard(
                     hero.title.orEmpty(), Modifier.weight(1f, fill = false), color = Color.White, style = GlowType.heroTitle, maxLines = 1,
                 )
                 if (note != null) {
-                    Text(note, Modifier.padding(start = Space.S12), color = GlowType.noteInk, style = GlowType.noteSmall, maxLines = 1)
+                    Text(
+                        note, Modifier.padding(start = Space.S12), color = GlowType.noteInk, style = GlowType.noteSmall, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             HaloBigNumber(hero.value, BigNumber.Detail, unit = hero.unit, unitColor = GlowType.noteInk, unitLines = 2, fit = true)
@@ -325,6 +329,8 @@ internal fun FamilySection(
     heartLine: Boolean = true,
     week: Rewards.WeekLine? = null,
     figures: List<Pair<String?, String>> = emptyList(),
+    /** The heart rate card, between the kind's own card and the figures (board HaloSummaryRunMore). */
+    heart: @Composable () -> Unit = {},
 ) {
     val a = summary.analysis
     val readings = remember(summary) { FamilySummary.readings(summary) }
@@ -344,6 +350,7 @@ internal fun FamilySection(
         }
         Workouts.Family.Games -> GamesCard(summary, readings, zones)
     }
+    heart()
     HaloFigures(figures)
     // What each kind says after its figures: how indoor cardio compares with last time, a calm session's week.
     if (family == Workouts.Family.IndoorCardio) {
@@ -357,6 +364,17 @@ internal fun FamilySection(
         WeekDaysPanel((weekStarts + a.shownStart).distinct(), note = note, day = day, color = familyColor(family))
     }
 }
+
+/**
+ * Whether [family]'s own card has the time in zones already, so the heart rate card leaves it out: indoor cardio, a
+ * run with no route, splits or laps, which has the indoor card ([hasRunCard]), and games.
+ */
+internal fun sectionShowsZones(family: Workouts.Family, summary: PhoneSummary, liveRoute: List<Route.Point> = emptyList()): Boolean =
+    when (family) {
+        Workouts.Family.IndoorCardio, Workouts.Family.Games -> true
+        Workouts.Family.Distance -> !hasRunCard(summary, liveRoute)
+        else -> false
+    }
 
 /** An indoor workout's kcal target line and whether it was reached, null without a target. */
 private fun indoorTarget(a: WorkoutAnalysis): Pair<String, Boolean>? {
@@ -808,10 +826,6 @@ internal fun ZoneStripBlock(zones: ZoneSeconds) {
         }
     }
 }
-
-/** Time in zones on its own solid card, for a past workout whose kind has no section showing it. */
-@Composable
-internal fun ZoneStripPanel(zones: ZoneSeconds) = HaloCard { ZoneStripBlock(zones) }
 
 /**
  * The heart rate over a calm session (board HaloSummaryMind): its range or how far it came down in the title row, a
