@@ -122,4 +122,12 @@
     <string name="glow_workout_capsule_next">Next</string>
     <!-- A paused or asking workout's two lines as one, as "Paused. Tap to go on". -->
     <string name="glow_workout_capsule_lines"><xliff:g id="v1" example="x">%1$s</xliff:g>, <xliff:g id="v2" example="x">%2$s</xliff:g></string>
+    <!-- Title of the sheet that names a free training, and what the pencil by its title does. -->
+    <string name="glow_name_title">Name this training</string>
+    <!-- Over the names given to trainings before, as buttons. -->
+    <string name="glow_name_used">Names you used before</string>
+    <!-- Under them: what an empty name does. The sport is Free training. -->
+    <string name="glow_name_empty">Leave it empty to show <xliff:g id="sport" example="Free training">%1$s</xliff:g> again.</string>
+    <!-- Under a named training's title: what it was and when. -->
+    <string name="glow_name_subtitle"><xliff:g id="sport" example="Free training">%1$s</xliff:g>, <xliff:g id="day" example="Sat 7 Nov">%2$s</xliff:g></string>
 </resources>

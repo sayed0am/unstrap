@@ -90,13 +90,15 @@ fun GlowWorkoutDetailScreen(
     /** The active kcal of the workout's day, for In your day, and the way to that day's Calories. */
     dayActiveKcal: Float? = null,
     onOpenDay: (() -> Unit)? = null,
+    /** Names a free training; blank takes the name away. */
+    onName: (String) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     // A workout recorded on the phone opens as its summary did, per kind (workouts spec 2.8), with a back arrow.
     if (a?.fromPhone == true && summary != null) {
         PastSummary(
             summary, workouts, contentPadding, onBack, onDelete, onTrim, onUndoTrim, dayActiveKcal, onOpenDay,
-            foundTag = !a.startedByYou,
+            foundTag = !a.startedByYou, onName = onName,
         )
         return
     }
@@ -177,11 +179,13 @@ private fun PastSummary(
     dayActiveKcal: Float?,
     onOpenDay: (() -> Unit)?,
     foundTag: Boolean,
+    onName: (String) -> Unit,
 ) {
     val a = summary.analysis
     val w = a.workout
     val list = rememberLazyListState()
     var info by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
     val others = remember(workouts, w.start) { workouts.filter { it.workout.start != w.start }.sortedByDescending { it.workout.start } }
     val usual = remember(others) { Workouts.usualLoad(others.map { it.workout.trainingLoad }) }
     val family = org.openstrap.app.ui.workout.FamilySummary.familyOf(w.sportType, summary.structure)
@@ -206,10 +210,13 @@ private fun PastSummary(
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         HaloPageList(contentPadding, variant = PageVariant.Tab, state = list) {
             item {
-                HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType), subtitle = stringResource(
-                        R.string.glow_workout_day_times, WorkoutDetailCopy.day(a.shownStart, LocalDate.now()),
-                        Ranges.times(a.shownStart, a.end),
-                    ), // Share in the header's corner, matching the back button, so it is there without scrolling.
+                val day = WorkoutDetailCopy.day(a.shownStart, LocalDate.now())
+                HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType),
+                    subtitle = if (a.name != null) namedSubtitle(a, day)
+                    else stringResource(R.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
+                    onTitle = if (a.canName) ({ naming = true }) else null,
+                    titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
+                    // Share in the header's corner, matching the back button, so it is there without scrolling.
                     trailing = {
                         HaloIconButton(
                             AppIcons.UploadSimple, stringResource(R.string.glow_share), { sharing = true },
@@ -259,6 +266,7 @@ private fun PastSummary(
     }
     if (info) EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { info = false })
     HaloTrimSheet(trim)
+    if (naming) NameTrainingSheet(a, workouts, onName, onDismiss = { naming = false })
 }
 
 /**

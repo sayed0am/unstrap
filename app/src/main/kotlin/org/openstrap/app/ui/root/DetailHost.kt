@@ -173,6 +173,7 @@ private fun WorkoutDetail(
         a, summary, workouts, usualDrop, contentPadding, onBack,
         onDelete = if (fromPhone) onDelete else ({ start?.let(workoutsVm::deleteStrapWorkout); onBack() }),
         onTrim = { from, to -> start?.let { session.trim(it, from, to) } }, onUndoTrim = { start?.let(session::undoTrim) },
+        onName = { name -> start?.let { session.rename(it, name) } },
         bmrPerMinute = bmrPerMinute, dayActiveKcal = dayActive, onOpenDay = date?.let { d -> { onOpenDay(d) } },
     )
 }

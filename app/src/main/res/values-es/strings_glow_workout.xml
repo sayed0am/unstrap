@@ -57,4 +57,8 @@
     <string name="glow_workout_capsule_pause">Pausar</string>
     <string name="glow_workout_capsule_next">Siguiente</string>
     <string name="glow_workout_capsule_lines">%1$s, %2$s</string>
+    <string name="glow_name_title">Ponle nombre a este entrenamiento</string>
+    <string name="glow_name_used">Nombres que ya has usado</string>
+    <string name="glow_name_empty">Déjalo vacío para que vuelva a mostrarse %1$s.</string>
+    <string name="glow_name_subtitle">%1$s, %2$s</string>
 </resources>

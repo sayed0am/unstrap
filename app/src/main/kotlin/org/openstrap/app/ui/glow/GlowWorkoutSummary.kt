@@ -117,6 +117,8 @@ fun GlowWorkoutSummaryScreen(
     /** What it earned ([RewardsCopy.summary]), null while it's worked out. */
     rewards: SummaryRewards? = null,
     celebrations: Celebrations? = null,
+    /** Names a free training; blank takes the name away. */
+    onName: (String) -> Unit = {},
 ) {
     val a = summary?.analysis
     // A workout too short to count toward the goal and the badges sets no longest-workout best either.
@@ -173,6 +175,7 @@ fun GlowWorkoutSummaryScreen(
     BackHandler(onBack = done)
     var info by rememberSaveable { mutableStateOf(false) }
     var loadInfo by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
     val trim = summary?.let { rememberWorkoutTrim(it, onTrim, onUndoTrim) }
     // Share and Done stay on the bottom edge; Delete waits at the end of the page. Nothing to share until the workout
     // has loaded.
@@ -195,7 +198,12 @@ fun GlowWorkoutSummaryScreen(
         HaloPageHeader(
             a?.sportName ?: stringResource(R.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
-            subtitle = a?.let { FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000) },
+            subtitle = a?.let {
+                val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000)
+                if (it.name != null) namedSubtitle(it, time) else time
+            },
+            onTitle = if (a?.canName == true) ({ naming = true }) else null,
+            titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
             trailing = trim?.let { t ->
                 { HaloChip(stringResource(R.string.glow_trim), t.open, icon = AppIcons.Scissors) }
             },
@@ -259,6 +267,7 @@ fun GlowWorkoutSummaryScreen(
         EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { loadInfo = false })
     }
     trim?.let { HaloTrimSheet(it) }
+    if (naming && a != null) NameTrainingSheet(a, workouts, onName, onDismiss = { naming = false })
 }
 
 /** The hero's note: when the workout ran, and how long of that it was paused: "17:42 to 18:14, paused 0:20". */

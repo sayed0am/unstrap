@@ -562,7 +562,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
         )
         shown?.first == null -> DetailHeadline.none(
             stringResource(R.string.glow_activity_recovered),
-            stringResource(R.string.glow_activity_recovered_after, (source ?: last).sportName.lowercase(), ended.toString()),
+            stringResource(R.string.glow_activity_recovered_after, (source ?: last).let { it.name ?: it.sportName.lowercase() }, ended.toString()),
         )
         else -> DetailHeadline(
             shown.first!!, pluralStringResource(R.plurals.glow_activity_hours_to_go, shown.first!!.toIntOrNull() ?: 0), shown.second,

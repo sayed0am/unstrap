@@ -371,6 +371,7 @@ private fun WorkoutSummary(
         summary, calmDown.takeIf { !state.preview }, if (state.preview) emptyList() else route, workouts, usualDrop, padding,
         onDone = session::dismissSummary, onDelete = { session.discard(state.start) },
         onTrim = { from, to -> session.trim(state.start, from, to) }, onUndoTrim = { session.undoTrim(state.start) },
+        onName = { session.rename(state.start, it) },
         rewards = rewards.takeIf { !state.preview },
         celebrations = Celebrations(
             celebrations.goalMoment, celebrations.weeklyRecap, celebrations.momentWeek,

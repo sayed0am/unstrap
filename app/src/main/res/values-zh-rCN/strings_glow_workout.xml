@@ -55,4 +55,8 @@
     <string name="glow_workout_add_day">日期</string>
     <string name="glow_workout_add_range_length">%1$d 分钟</string>
     <string name="glow_workout_add_range_note">%1$d 分钟，平均 %2$d bpm</string>
+    <string name="glow_name_title">为此次训练命名</string>
+    <string name="glow_name_used">用过的名称</string>
+    <string name="glow_name_empty">留空则重新显示“%1$s”。</string>
+    <string name="glow_name_subtitle">%1$s，%2$s</string>
 </resources>

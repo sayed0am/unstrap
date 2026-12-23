@@ -1087,6 +1087,9 @@ class WorkoutSession(
     /** Shows a saved workout from [from] to [to], both inside what was recorded; nothing is deleted. */
     fun trim(start: Long, from: Long, to: Long) = editor.trim(start, from, to)
 
+    /** Calls the free training [start] [name], or by its sport again when that is blank. */
+    fun rename(start: Long, name: String) = editor.rename(start, name)
+
     fun dismissSummary() {
         _state.update { if (it is WorkoutState.Ended) WorkoutState.Idle else it }
         endCalmDown()

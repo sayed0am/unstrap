@@ -281,6 +281,11 @@ data class AppWorkout(
      * ends, kept or not, so its bests can be worked out again later. Null without GPS. Added in version 25.
      */
     val stretches: String? = null,
+    /**
+     * What you called a free training ([org.openstrap.app.data.SportGroups.canName]), shown for its sport's name; null
+     * without one. At most [NAME_LENGTH] characters. Added in version 33.
+     */
+    val name: String? = null,
 ) {
     val lapMarks: List<Long> get() = laps.split(',').mapNotNull { it.toLongOrNull() }
 
@@ -300,6 +305,9 @@ data class AppWorkout(
     fun withPause(from: Long, to: Long) = copy(pauses = (pauseRanges.map { "${it.first}-${it.last}" } + "$from-$to").joinToString(","), pausedAt = null)
 
     companion object {
+        /** The longest [name], in characters. */
+        const val NAME_LENGTH = 40
+
         const val SOURCE_APP = 0
         const val SOURCE_STRAP = 1
         const val SOURCE_SUGGESTED = 2

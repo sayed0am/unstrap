@@ -340,14 +340,14 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
     CsvTable("app_workout.csv",
         "start,start_epoch,end_epoch,sport_type,source,pauses,end_reason,avg_hr,max_hr,ask_to_end,recorded_end_epoch,shown_start_epoch,target," +
             "use_gps,keep_route,distance_m,distance_from_steps,rest,sets_target,laps,epoc,aerobic_te,recovery_minutes,vo2max,active_kcal," +
-            "total_kcal,target_reached_epoch,structure,stretches,anaerobic_te,effect_from_strap,own_recovery_minutes",
+            "total_kcal,target_reached_epoch,structure,stretches,anaerobic_te,effect_from_strap,own_recovery_minutes,name",
         Key("app_workout", "start", "start_epoch", span = Span("`end`", "end_epoch")),
         { d, f, t -> d.appWorkoutsStartingOnce(f, t) },
         {
             listOf(iso(it.start), it.start, it.end, it.sportType, it.source, it.pauses, it.endReason, it.averageHeartRate, it.maxHeartRate,
                 it.askToEnd, it.recordedEnd, it.shownStart, it.target, it.useGps, it.keepRoute, it.distanceMeters, it.distanceFromSteps,
                 it.rest, it.setsTarget, it.laps, it.epoc, it.aerobicTrainingEffect, it.recoveryMinutes, it.vo2max, it.activeKcal, it.totalKcal, it.targetReachedAt, it.structure, it.stretches,
-                it.anaerobicTrainingEffect, it.effectFromStrap, it.ownRecoveryMinutes)
+                it.anaerobicTrainingEffect, it.effectFromStrap, it.ownRecoveryMinutes, it.name)
         },
         {
             AppWorkout(it.long("start_epoch"), it.long("end_epoch"), it.int("sport_type"), it.intOrNull("source") ?: AppWorkout.SOURCE_APP,
@@ -364,7 +364,7 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
                 stretches = if (it.has("stretches")) it.string("stretches") else null,
                 anaerobicTrainingEffect = it.floatOrNull("anaerobic_te"),
                 effectFromStrap = it.has("effect_from_strap") && it.bool("effect_from_strap"),
-                ownRecoveryMinutes = it.intOrNull("own_recovery_minutes"))
+                ownRecoveryMinutes = it.intOrNull("own_recovery_minutes"), name = if (it.has("name")) it.string("name") else null)
         },
         { d, r -> d.insertAppWorkouts(r) }),
     CsvTable("app_workout_hr.csv", "workout_start_epoch,epoch,bpm,from_history",

@@ -94,6 +94,19 @@ internal class SavedWorkoutEditor(
         )
     }
 
+    /** Calls the free training [start] [name]; a blank one gives it its sport's name back. Nothing else of it changes. */
+    fun rename(start: Long, name: String) {
+        val kept = name.trim().take(AppWorkout.NAME_LENGTH).trim().ifEmpty { null }
+        scope.launch {
+            lock.withLock {
+                val w = catching { dao.appWorkoutOnce(start) }.getOrNull()?.takeIf { it.end != null && it.name != kept } ?: return@withLock
+                catching { dao.upsertAppWorkout(w.copy(name = kept)) }.onFailure { log("workout not named: ${it.message}") }
+                    .getOrElse { return@withLock }
+                onSaved(start)
+            }
+        }
+    }
+
     private fun editSaved(start: Long, change: (AppWorkout) -> AppWorkout) {
         scope.launch {
             lock.withLock {

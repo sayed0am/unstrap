@@ -705,7 +705,7 @@ private fun AfterHero(ctx: TodayContext, lightAngle: Float?, onOpenWorkout: (Lon
     HaloCard(modifier, tone = CardTone.lit(style), onClick = { onOpenWorkout(w.workout.start) }) {
         Column {
             HaloTitle(
-                Workouts.sportName(w.workout.sportType),
+                w.sportName,
                 note = stringResource(R.string.glow_today_after_finished, Units.duration(ctx.now - w.end)),
             )
             HeroSentence(TodayCopy.after(nowHr, ctx.state.restingHeartRate))
