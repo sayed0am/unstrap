@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -25,7 +26,7 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.ControlSurface
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.sportFamilyColor
-import org.openstrap.app.widget.StartSport
+import org.openstrap.app.presentation.StartSport
 
 /**
  * The launcher's long-press menu for the app icon (issue #102): the person's shortcuts, in their order, set as dynamic
@@ -43,10 +44,15 @@ object AppShortcutPublisher {
         if (name.length <= SHORT_LABEL_MAX) name else name.take(SHORT_LABEL_MAX - 1).trimEnd() + "…"
 
     /** Publishes now, and again whenever the list or the sides you last chose change. */
-    fun follow(context: Context, settings: SettingsStore, scope: CoroutineScope) {
+    fun follow(
+        context: Context,
+        settings: SettingsStore,
+        scope: CoroutineScope,
+        work: CoroutineDispatcher = Dispatchers.Default,
+    ) {
         val app = context.applicationContext
         scope.launch {
-            combine(settings.appShortcuts, settings.workoutSides, ::Pair).flowOn(Dispatchers.Default).collect { (ids, sides) ->
+            combine(settings.appShortcuts, settings.workoutSides, ::Pair).flowOn(work).collect { (ids, sides) ->
                 runCatching { publish(app, ids, sides) }.onFailure { Log.w(TAG, "shortcuts: not published: $it") }
             }
         }
@@ -54,12 +60,17 @@ object AppShortcutPublisher {
 
     private fun publish(context: Context, ids: List<String>, sides: Map<Int, Boolean>) {
         val density = context.resources.displayMetrics.density
-        val shortcuts = ids.mapIndexedNotNull { rank, id -> shortcut(context, id, sides, density)?.let { it to rank } }
-            .map { (info, rank) -> ShortcutInfoCompat.Builder(info).setRank(rank).build() }
+        val shortcuts = ids.mapIndexedNotNull { rank, id -> shortcut(context, id, rank, sides, density) }
         ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
     }
 
-    private fun shortcut(context: Context, id: String, sides: Map<Int, Boolean>, density: Float): ShortcutInfoCompat? {
+    private fun shortcut(
+        context: Context,
+        id: String,
+        rank: Int,
+        sides: Map<Int, Boolean>,
+        density: Float,
+    ): ShortcutInfoCompat? {
         val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
         if (sport == null && id != AppShortcuts.SYNC_NOW) return null
         val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
@@ -79,7 +90,8 @@ object AppShortcutPublisher {
             short = shortLabel(long)
             icon = icon(AppIcons.Refresh04, Color(SYNC_INK), density)
         }
-        return ShortcutInfoCompat.Builder(context, id).setShortLabel(short).setLongLabel(long).setIcon(icon).setIntent(intent).build()
+        return ShortcutInfoCompat.Builder(context, id).setShortLabel(short).setLongLabel(long).setIcon(icon)
+            .setIntent(intent).setRank(rank).build()
     }
 
     private const val SYNC_INK = 0xFFCECECE.toInt()

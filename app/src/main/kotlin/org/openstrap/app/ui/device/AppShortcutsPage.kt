@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.openstrap.app.R
@@ -53,26 +56,40 @@ import org.openstrap.app.ui.glow.RowLead
 import org.openstrap.app.ui.glow.SportPicker
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.workout.sportFamilyColor
-import org.openstrap.app.widget.StartSport
 import kotlin.math.roundToInt
 
 /**
  * The App icon shortcuts page (issue #102), under You, App: the shortcuts in the menu the app icon opens on a long
  * press, up to four, in the person's order. A handle drags a row (Move up and Move down for a screen reader), the cross
  * removes it. Add a shortcut opens the sport search with Sync now on top; at four it is replaced by a note.
- * [sides] are the sides last chosen for sports that have two, which the names and icons follow.
+ * [look] gives a shortcut's name and icon, which follow the side last chosen for sports that have two.
  */
 @Composable
 fun AppShortcutsPage(
-    shortcuts: List<String>,
-    sides: Map<Int, Boolean>,
+    input: ShortcutList,
+    look: (String) -> ShortcutLook,
+    contentPadding: PaddingValues,
+    onChange: (List<String>) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.fillMaxSize()) { AppShortcutsContent(input, look, contentPadding, onChange, onBack) }
+}
+
+/** The shortcut ids in order, held so the page's inputs are stable for Compose. */
+@Immutable
+data class ShortcutList(val ids: List<String>)
+
+@Composable
+private fun AppShortcutsContent(
+    list: ShortcutList,
+    look: (String) -> ShortcutLook,
     contentPadding: PaddingValues,
     onChange: (List<String>) -> Unit,
     onBack: () -> Unit,
 ) {
+    val shortcuts = list.ids
     var picking by rememberSaveable { mutableStateOf(false) }
     BackHandler { if (picking) picking = false else onBack() }
     if (picking) {
@@ -100,7 +117,7 @@ fun AppShortcutsPage(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 HaloNote(stringResource(R.string.app_shortcuts_count, shortcuts.size, AppShortcuts.MAX))
-                if (shortcuts.isNotEmpty()) ShortcutRows(shortcuts, sides, onChange)
+                if (shortcuts.isNotEmpty()) ShortcutRows(list, look, onChange)
                 HaloNote(
                     stringResource(if (shortcuts.isEmpty()) R.string.app_shortcuts_empty else R.string.app_shortcuts_note),
                     variant = NoteVariant.Footnote,
@@ -116,20 +133,15 @@ fun AppShortcutsPage(
 }
 
 /** What a shortcut shows in its row: its name, its icon and the colour that icon takes. */
-private class ShortcutLook(val name: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val color: Color?)
-
-private fun look(id: String, sides: Map<Int, Boolean>): ShortcutLook {
-    val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
-        ?: return ShortcutLook(org.openstrap.app.i18n.Strings.app.get(R.string.you_strap_sync_now), AppIcons.Refresh04, null)
-    return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
-}
+class ShortcutLook(val name: String, val icon: ImageVector, val color: Color?)
 
 /**
  * The shortcuts in their order. Each row's handle drags it up or down and it lands where it's let go, a row at a time;
  * a screen reader gets Move up and Move down instead (the same as the pinned cards on Edit Today).
  */
 @Composable
-private fun ShortcutRows(shortcuts: List<String>, sides: Map<Int, Boolean>, onChange: (List<String>) -> Unit) {
+private fun ShortcutRows(list: ShortcutList, look: (String) -> ShortcutLook, onChange: (List<String>) -> Unit) {
+    val shortcuts = list.ids
     var dragged by remember { mutableIntStateOf(-1) }
     var offset by remember { mutableFloatStateOf(0f) }
     var rowHeight by remember { mutableIntStateOf(0) }
@@ -145,7 +157,7 @@ private fun ShortcutRows(shortcuts: List<String>, sides: Map<Int, Boolean>, onCh
     HaloCard(fill = CardFill.Rows) {
         Column {
             shortcuts.forEachIndexed { i, id ->
-                val look = look(id, sides)
+                val shown = look(id)
                 val lift = when {
                     dragged < 0 -> 0f
                     i == dragged -> offset
@@ -190,9 +202,9 @@ private fun ShortcutRows(shortcuts: List<String>, sides: Map<Int, Boolean>, onCh
                         Icon(AppIcons.DragDots, null, Modifier.size(Space.S16), tint = Ink.Tertiary)
                     }
                     Box(Modifier.weight(1f)) {
-                        val remove = stringResource(R.string.app_shortcuts_remove, look.name)
+                        val remove = stringResource(R.string.app_shortcuts_remove, shown.name)
                         HaloRow(
-                            look.name, lead = RowLead.tile(look.icon, look.color), divider = i > 0,
+                            shown.name, lead = RowLead.tile(shown.icon, shown.color), divider = i > 0,
                             trail = {
                                 Box(
                                     Modifier.size(HANDLE).semantics { contentDescription = remove }

@@ -12,13 +12,4 @@
     <string name="widget_sleep_description">昨晚的睡眠分数、睡眠时长与各阶段</string>
     <string name="widget_start_name">开始运动</string>
     <string name="widget_start_description">一键开启你平时的运动</string>
-
-    <!-- #102 App icon shortcuts -->
-    <string name="app_shortcuts_title">应用图标快捷方式</string>
-    <string name="app_shortcuts_count">%1$d / %2$d</string>
-    <string name="app_shortcuts_note">在主屏幕上长按 unstrap 图标即可看到。部分手机显示的数量较少。</string>
-    <string name="app_shortcuts_empty">没有快捷方式。添加后，长按 unstrap 图标即可看到。</string>
-    <string name="app_shortcuts_add">添加快捷方式</string>
-    <string name="app_shortcuts_full">最多四个。先移除一个再添加。</string>
-    <string name="app_shortcuts_remove">移除%1$s</string>
 </resources>

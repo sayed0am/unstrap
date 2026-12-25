@@ -247,4 +247,13 @@
     <string name="you_updates_footnote_ahead">%1$s. You have unstrap %2$s, which is newer than the latest release, %3$s.</string>
     <string name="you_stamp_yesterday">Yesterday %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
+
+    <!-- #102 App icon shortcuts -->
+    <string name="app_shortcuts_title">App icon shortcuts</string>
+    <string name="app_shortcuts_count">%1$d of %2$d</string>
+    <string name="app_shortcuts_note">Hold the unstrap icon on your home screen to see them. Some phones show fewer.</string>
+    <string name="app_shortcuts_empty">No shortcuts. Add one to see it when you hold the unstrap icon.</string>
+    <string name="app_shortcuts_add">Add a shortcut</string>
+    <string name="app_shortcuts_full">Four is the most. Remove one to add another.</string>
+    <string name="app_shortcuts_remove">Remove %1$s</string>
 </resources>

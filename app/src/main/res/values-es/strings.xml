@@ -12,13 +12,4 @@
     <string name="widget_sleep_description">Puntuación de la noche anterior, tiempo dormido y fases</string>
     <string name="widget_start_name">Iniciar un entrenamiento</string>
     <string name="widget_start_description">Inicia tu deporte habitual con un toque</string>
-
-    <!-- #102 App icon shortcuts -->
-    <string name="app_shortcuts_title">Accesos directos del icono</string>
-    <string name="app_shortcuts_count">%1$d de %2$d</string>
-    <string name="app_shortcuts_note">Mantén pulsado el icono de unstrap en tu pantalla de inicio para verlos. Algunos teléfonos muestran menos.</string>
-    <string name="app_shortcuts_empty">Sin accesos directos. Añade uno para verlo al mantener pulsado el icono de unstrap.</string>
-    <string name="app_shortcuts_add">Añadir un acceso directo</string>
-    <string name="app_shortcuts_full">Cuatro es el máximo. Quita uno para añadir otro.</string>
-    <string name="app_shortcuts_remove">Quitar %1$s</string>
 </resources>

@@ -180,6 +180,8 @@ internal object Architecture {
             "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", ROOT,
             "ui.glow.draw", "ui.theme",
         ),
+        // The app icon's long-press shortcuts: the person's list, the sport names, and the icons drawn for them.
+        "shortcuts" to setOf("i18n", "data", "presentation", ROOT, "ui.glow.draw", "ui.theme", "ui.workout"),
         "ui" to setOf(
             "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps", ROOT, "ui",
         ),

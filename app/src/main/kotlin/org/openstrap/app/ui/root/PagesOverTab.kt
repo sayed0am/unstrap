@@ -40,6 +40,12 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
+import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.StartSport
+import org.openstrap.app.data.settings.AppShortcuts
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.UserProfile
@@ -52,6 +58,8 @@ import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
 import org.openstrap.app.ui.device.AppShortcutsPage
+import org.openstrap.app.ui.device.ShortcutList
+import org.openstrap.app.ui.device.ShortcutLook
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
 import org.openstrap.app.ui.components.GrowProgress
@@ -257,7 +265,10 @@ private fun DataPage(
         Page.AppShortcuts -> {
             val shortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
             val sides by hooks.rootVm.workoutSides.collectAsStateWithLifecycle()
-            AppShortcutsPage(shortcuts, sides, padding, onChange = hooks.rootVm::setAppShortcuts, onBack = close)
+            AppShortcutsPage(
+                ShortcutList(shortcuts), { id -> shortcutLook(id, sides) }, padding,
+                onChange = hooks.rootVm::setAppShortcuts, onBack = close,
+            )
         }
         Page.Diagnostics -> {
             val log by container.strap.log.collectAsStateWithLifecycle()
@@ -494,3 +505,10 @@ private fun UpdatesPageHost(container: AppContainer, rootVm: AppRootViewModel, p
 
 /** The .dev and .demo apps install beside the real one with their own data, so made-up days can't reach a real history. */
 private val isTestApp = BuildConfig.APPLICATION_ID.endsWith(".dev") || BuildConfig.APPLICATION_ID.endsWith(".demo")
+
+/** A shortcut's row on the App icon shortcuts page: a sport's name, icon and colour on [sides], or Sync now's. */
+private fun shortcutLook(id: String, sides: Map<Int, Boolean>): ShortcutLook {
+    val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
+        ?: return ShortcutLook(Strings.app.get(R.string.you_strap_sync_now), AppIcons.Refresh04, null)
+    return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
+}
