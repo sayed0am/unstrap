@@ -57,7 +57,7 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
     var age by rememberSaveable { mutableStateOf(profile.age()?.toString().orEmpty()) }
     var sex by rememberSaveable { mutableIntStateOf(when (profile.sex) { UserProfile.Sex.Female -> 0; UserProfile.Sex.Male -> 1; null -> 2 }) }
     var imperial by rememberSaveable { mutableStateOf(profile.usesImperial) }
-    // Kept in kg and cm whatever the units, and only a pick changes them: pounds and inches are rounded for showing, so
+    // Kept in kg and cm whatever the units, and only a pick changes them: tenths and inches are rounded for showing, so
     // reading them back on Save would move a weight and height nobody touched.
     var weightKg by rememberSaveable { mutableStateOf(profile.weightKg) }
     var heightCm by rememberSaveable { mutableStateOf(profile.heightCm) }
@@ -114,8 +114,6 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
     // only changes the page's draft; the header's Save pill, shown while there are edits, is what keeps them.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val notSet = stringResource(R.string.you_profile_not_set)
-    val unitKg = stringResource(R.string.you_profile_unit_kg)
-    val unitLb = stringResource(R.string.you_profile_unit_lb)
     val levels = remember { org.openstrap.app.data.Vo2max.ACTIVITY_LEVELS }
     // The row says a word for the level, the picker the whole description.
     val shortLevels = listOf(
@@ -226,22 +224,11 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
             onSave = { imperial = it == 1; sheet = null }, onDismiss = { sheet = null },
             note = stringResource(R.string.you_profile_units_covers),
         )
-        // Saving the number the sheet opened with leaves the weight or height as it was, unrounded.
-        "weight" -> {
-            val shown = weightValue?.let { Math.round(if (imperial) Units.kgToLb(it) else it) }
-            StepperSheet(
-                stringResource(R.string.you_profile_weight),
-                shown ?: if (imperial) DEFAULT_WEIGHT_LB else DEFAULT_WEIGHT_KG,
-                if (imperial) WEIGHT_LB else WEIGHT_KG,
-                onSave = {
-                    if (it != shown) weightKg = if (imperial) Units.lbToKg(it.toFloat()) else it.toFloat()
-                    sheet = null
-                },
-                onDismiss = { sheet = null },
-                clearLabel = if (weightKg != null) stringResource(R.string.you_profile_clear) else null,
-                onClear = { weightKg = null; sheet = null }, unit = if (imperial) unitLb else unitKg,
-            )
-        }
+        "weight" -> WeightSheet(
+            weightKg, imperial,
+            onSave = { weightKg = it; sheet = null }, onDismiss = { sheet = null }, onClear = { weightKg = null; sheet = null },
+        )
+        // Saving the number the sheet opened with leaves the height as it was, unrounded.
         "height" -> if (imperial) {
             val shown = heightValue?.let { Units.cmToFeetInches(it).let { (f, i) -> f * 12 + i } }
             StepperSheet(
@@ -283,11 +270,6 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
 // Where a stepper starts when the field is empty.
 private const val DEFAULT_AGE = 30
 private val AGE_RANGE = 10..100
-private const val DEFAULT_WEIGHT_KG = 70
-/** The weights to pick from, both ends inside the 25 to 300 kg a profile takes (55 lb is just under). */
-private val WEIGHT_KG = 25..300
-private val WEIGHT_LB = 56..660
-private const val DEFAULT_WEIGHT_LB = 155
 private const val DEFAULT_HEIGHT_CM = 170
 private const val DEFAULT_HEIGHT_IN = 67
 private const val DEFAULT_SLEEP_HALF_HOURS = 16

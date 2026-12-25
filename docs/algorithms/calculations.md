@@ -475,6 +475,10 @@ The sleep midpoint is flagged when it falls outside 01:30–04:30, but it's neve
 
 The average fall-asleep and wake-up time over the last 7 nights' main sleeps, from as many of them as have sleep. Bedtime is averaged from noon and wake time from midnight, so neither wraps in a normal night. They're drawn as dashed lines on the week chart. They are not scored: the bedtime/wake-spread score that used to sit here (100 × (1 − spread ÷ 120), Zepp's bands) was replaced by the SRI above.
 
+### Hours asleep over the week (Sleep detail, Week)
+
+The average time asleep over the last 7 nights' main sleeps, naps left out, from as many of them as have sleep. A night reaches your goal when its time asleep, in whole minutes, is at least your sleep goal. "Week before" is the same average over the 7 nights before those.
+
 ### Sleep vitals "usual / higher / lower"
 
 Last night's HRV, blood oxygen, breathing and skin temperature are compared with the previous 13 nights:

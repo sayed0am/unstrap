@@ -125,7 +125,8 @@ internal enum class HaloSheetVariant(val side: Dp, val gap: Dp, val centred: Boo
 /**
  * A sheet over the page, scrolling when taller than [SheetSpec.MAX_HEIGHT] of the screen. The [title] is 22 (left
  * aligned, centred on a [HaloSheetVariant.Token]), the optional [note] 4 under it. [lead] sits above the title (a token
- * sheet's medal and its group); [accent] puts the metric's colour bar before the title (an info sheet). Without a
+ * sheet's medal and its group); [accent] puts the metric's colour bar before the title (an info sheet); [action] is a
+ * small button at the title's end (Try it). Without a
  * [title] the content starts at the top, for a sheet that heads itself (the calendar's month). [footer] is the sheet's
  * one [HaloButton] or [ButtonPair], last in the column.
  */
@@ -137,6 +138,7 @@ internal fun HaloSheet(
     variant: HaloSheetVariant = HaloSheetVariant.Page,
     lead: (@Composable ColumnScope.() -> Unit)? = null,
     accent: Color? = null,
+    action: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -163,6 +165,10 @@ internal fun HaloSheet(
                         title, Modifier.weight(1f), color = Color.White, style = SheetSpec.Title,
                         textAlign = align, maxLines = variant.titleLines, overflow = TextOverflow.Ellipsis,
                     )
+                    if (action != null) {
+                        Spacer(Modifier.width(Space.S12))
+                        action()
+                    }
                 }
                 if (note != null) {
                     Text(note, Modifier.fillMaxWidth(), color = Ink.Secondary, style = GlowType.secondary, textAlign = align)

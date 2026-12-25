@@ -68,6 +68,10 @@ class AppContainer(val app: Application) {
     val workoutNotifier = org.openstrap.app.device.WorkoutNotifier(
         app, workout.state, { database.healthDao().appWorkoutOnce(it) }, appScope,
     )
+    /** The buzz before bed (issue #87). */
+    val bedtimeBuzz = org.openstrap.app.device.BedtimeBuzz(
+        app, appScope, settings, strap, health, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording },
+    )
     val updater = org.openstrap.app.update.AppUpdater(
         app, settings, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording }, scope = appScope,
     )
@@ -146,6 +150,10 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         // The widgets watch what they show from now on, turn the day over at midnight (alarms don't survive a reboot or
         // an update, so it's set on each start) and, on Android 15 and later, give the picker their previews (spec 6.4).
         container.widgets.start()
+        // The buzz before bed: its alarm doesn't outlive a restart either.
+        container.bedtimeBuzz.start(org.openstrap.app.data.Today.changes(this))
+        // The app icon's long-press shortcuts: the person's own, set now and again on each change (issue #102).
+        org.openstrap.app.shortcuts.AppShortcutPublisher.follow(this, container.settings, container.appScope)
         // The daily check for a new OpenStrap, unless it was turned off on the Updates page.
         container.updater.start()
         // Looks for the first morning of the week, for the weekly recap (workouts spec 3.4).

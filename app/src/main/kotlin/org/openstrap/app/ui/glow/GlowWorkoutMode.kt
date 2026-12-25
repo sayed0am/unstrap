@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.mutableIntStateOf
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
@@ -16,7 +19,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -54,9 +55,7 @@ import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import androidx.compose.ui.semantics.onClick
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import org.openstrap.app.ui.theme.ControlSurface
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.ui.dashboard.LocalHeartZones
@@ -119,39 +118,6 @@ internal fun activeSecondsState(r: WorkoutState.Recording): androidx.compose.run
 
 /* ----------------------------------------- Activity tab entry ---------------------------------------- */
 
-/** Where a suggestion sits: a quiet panel, or on Today an unlit strip ([strip]). */
-@Composable
-private fun OfferBox(strip: Boolean, content: @Composable ColumnScope.() -> Unit) {
-    if (!strip) HaloCard(content = content)
-    else HaloCard {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.S12), content = content)
-    }
-}
-
-/** "Looks like you worked out": a stretch nobody started, offered for saving. [strip] draws it as a Today strip. */
-@Composable
-internal fun SuggestionPanel(
-    s: org.openstrap.app.data.WorkoutSuggestions.Suggestion, onSave: () -> Unit, onDismiss: () -> Unit, strip: Boolean = false,
-) {
-    OfferBox(strip) {
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(AppIcons.Heartbeat, null, tint = ZONE_COLORS[s.zone], modifier = Modifier.padding(top = Space.S2).size(20.dp))
-            Spacer(Modifier.width(Space.S8))
-            Column {
-                Text(stringResource(R.string.glow_workout_suggestion_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
-                val day = dayName(Instant.ofEpochSecond(s.start).atZone(ZoneId.systemDefault()).toLocalDate())
-                val times = Ranges.times(s.start, s.end)
-                HaloNote(stringResource(R.string.glow_workout_suggestion_text, day, times, s.zone + 1, s.averageHeartRate))
-            }
-        }
-        ButtonPair(
-            stringResource(R.string.glow_workout_suggestion_dismiss), onDismiss, stringResource(R.string.glow_workout_suggestion_save),
-            onSave,
-            size = HaloButtonSize.Card,
-        )
-    }
-}
-
 /**
  * Adds a workout nobody started, after the fact, as a sheet with Cancel and Save (user decision 2026-11-15, over the
  * board HaloAddWorkout's page): the day's heart rate with two handles to drag to where it began and ended (first set
@@ -168,13 +134,15 @@ fun GlowAddWorkoutScreen(
     onBack: () -> Unit,
     recentSports: List<Int> = emptyList(),
     sides: Map<Int, Boolean> = emptyMap(),
+    /** When the workouts already saved were: none can be saved over them. */
+    taken: FixedList<LongRange> = FixedList(),
 ) {
     val heartZones = LocalHeartZones.current
     var picking by rememberSaveable { mutableStateOf(false) }
     val series = minuteHr.orEmpty()
     val first = series.firstOrNull()?.first ?: 0L
     val last = (series.lastOrNull()?.first ?: 0L) + 60
-    val likely = remember(series, heartZones) { WorkoutSuggestions.find(series, 60, maxHr, emptyList(), heartZones).firstOrNull() }
+    val likely = remember(series, heartZones) { WorkoutSuggestions.find(series, 60, maxHr, taken, heartZones).firstOrNull() }
     var from by rememberSaveable(series.size) { mutableStateOf(likely?.start ?: (last - 1800).coerceAtLeast(first)) }
     var to by rememberSaveable(series.size) { mutableStateOf(likely?.end ?: last) }
     var sport by rememberSaveable { mutableIntStateOf(recentSports.firstOrNull() ?: Workouts.EVERYDAY.first()) }
@@ -186,7 +154,8 @@ fun GlowAddWorkoutScreen(
         }
         return
     }
-    val ready = minuteHr != null && series.size >= 2
+    val overlaps = runsInto(taken, from, to)
+    val ready = minuteHr != null && series.size >= 2 && !overlaps
     HaloSheet(
         onBack, stringResource(R.string.glow_workout_add_title),
         footer = {
@@ -217,13 +186,16 @@ fun GlowAddWorkoutScreen(
                     )
                 }
             }
-            RangeChart(series, first, last, from, to, maxHr) { f, t -> from = f; to = t }
+            RangeChart(series, first, last, from, to, maxHr, { f, t -> from = f; to = t }, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth()) {
                 HaloNote(clock(first))
                 Spacer(Modifier.weight(1f))
                 HaloNote(clock(last))
             }
-            Text(stringResource(R.string.glow_workout_add_hint), color = GlowType.footnoteColor, style = GlowType.footnote)
+            Text(
+                stringResource(if (overlaps) R.string.glow_workout_add_taken else R.string.glow_workout_add_hint),
+                color = if (overlaps) Ink.Strong else GlowType.footnoteColor, style = GlowType.footnote,
+            )
             HaloCard(fill = CardFill.Rows) {
                 NavRow(stringResource(R.string.glow_workout_add_sport), Workouts.sportName(sport),
                     onClick = { picking = true }, divider = false)
@@ -241,56 +213,81 @@ internal fun pickedType(type: Int, sides: Map<Int, Boolean>): Int =
     Workouts.sidesOf(type)?.let { s -> s.type(Workouts.indoorSide(type, sides) ?: false) } ?: type
 
 /** Room either side of a range chart, so its handles sit whole inside it. */
-private val HandleInset = 14.dp
+internal val HandleInset = 14.dp
 
-/** A day of minute heart rate in its zones' colours, with two handles marking a range; outside it dims. */
+/** How high a range chart is. */
+internal val RangeChartHeight = 120.dp
+
+/** The bpm a range chart runs over with no readings, and the room it leaves past the lowest and highest. */
+private const val EMPTY_LOW = 60
+private const val EMPTY_HIGH = 180
+private const val SCALE_ROOM = 5f
+
+/** The bpm a range chart of [series] runs from and to. */
+internal fun rangeScale(series: List<Pair<Long, Int>>): ClosedFloatingPointRange<Float> =
+    (series.minOfOrNull { it.second } ?: EMPTY_LOW) - SCALE_ROOM..(series.maxOfOrNull { it.second } ?: EMPTY_HIGH) + SCALE_ROOM
+
+/**
+ * Minute heart rate in its zones' colours, with two handles marking a range; outside it dims. [marks] are the bpm with a
+ * line across, and [band] shades the range. A screen reader moves the handles through [RangeHandles].
+ */
 @Composable
-private fun RangeChart(series: List<Pair<Long, Int>>, first: Long, last: Long, from: Long, to: Long, maxHr: Int,
-    onChange: (Long, Long) -> Unit) {
+internal fun RangeChart(
+    series: List<Pair<Long, Int>>, first: Long, last: Long, from: Long, to: Long, maxHr: Int,
+    onChange: (Long, Long) -> Unit,
+    modifier: Modifier = Modifier, marks: FixedList<Int> = FixedList(), band: Boolean = false,
+) {
     val heartZones = LocalHeartZones.current
-    val lo = (series.minOfOrNull { it.second } ?: 60) - 5f
-    val hi = (series.maxOfOrNull { it.second } ?: 180) + 5f
+    val scale = remember(series) { rangeScale(series) }
+    val lo = scale.start
+    val hi = scale.endInclusive
     // The drag reads the range as it stands when it starts and keeps its own copy while it moves, so nothing is
     // written back during composition (audit K6).
     val range by rememberUpdatedState(from to to)
     val change by rememberUpdatedState(onChange)
-    Canvas(
-        Modifier.fillMaxWidth().height(120.dp).pointerInput(series, first, last) {
-            var dragging = 0
-            var f = 0L
-            var t = 0L
+    val markColor = OnSurface.line
+    Box(modifier.height(RangeChartHeight)) {
+        Canvas(
+            Modifier.matchParentSize().pointerInput(series, first, last) {
+                var dragging = 0
+                var f = 0L
+                var t = 0L
+                val inset = HandleInset.toPx()
+                fun timeAt(x: Float) = (first + ((x - inset) / (size.width - 2 * inset) * (last - first)).toLong()).coerceIn(first, last)
+                detectHorizontalDragGestures(
+                    onDragStart = { o ->
+                        f = range.first
+                        t = range.second
+                        val at = timeAt(o.x)
+                        dragging = if (kotlin.math.abs(at - f) <= kotlin.math.abs(at - t)) 0 else 1
+                    },
+                ) { c, _ ->
+                    val at = timeAt(c.position.x) / 60 * 60
+                    if (dragging == 0) f = at.coerceAtMost(t - 60) else t = at.coerceAtLeast(f + 60)
+                    change(f, t)
+                }
+            },
+        ) {
+            val f = from
+            val t = to
             val inset = HandleInset.toPx()
-            fun timeAt(x: Float) = (first + ((x - inset) / (size.width - 2 * inset) * (last - first)).toLong()).coerceIn(first, last)
-            detectHorizontalDragGestures(
-                onDragStart = { o ->
-                    f = range.first
-                    t = range.second
-                    val at = timeAt(o.x)
-                    dragging = if (kotlin.math.abs(at - f) <= kotlin.math.abs(at - t)) 0 else 1
-                },
-            ) { c, _ ->
-                val at = timeAt(c.position.x) / 60 * 60
-                if (dragging == 0) f = at.coerceAtMost(t - 60) else t = at.coerceAtLeast(f + 60)
-                change(f, t)
+            fun x(time: Long) = inset + (time - first).toFloat() / (last - first) * (size.width - 2 * inset)
+            fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
+            if (band) drawRect(Ink.Faint, Offset(x(f), 0f), Size(x(t) - x(f), size.height))
+            marks.forEach { m -> drawLine(markColor, Offset(0f, y(m.toFloat())), Offset(size.width, y(m.toFloat())), 1.dp.toPx()) }
+            drawZoneLine(series.size, 2.dp.toPx(), at = { i -> series[i].let { (time, bpm) -> Offset(x(time), y(bpm.toFloat())) } }) { i ->
+                val (time, bpm) = series[i]
+                // More than five minutes without a reading breaks the line.
+                if (series[i + 1].first - time > 300) null
+                else ZONE_COLORS[WorkoutRecorder.liveZoneOf(bpm, maxHr, heartZones)].copy(alpha = if (time in f until t) 1f else 0.25f)
             }
-        },
-    ) {
-        val f = from
-        val t = to
-        val inset = HandleInset.toPx()
-        fun x(time: Long) = inset + (time - first).toFloat() / (last - first) * (size.width - 2 * inset)
-        fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
-        drawZoneLine(series.size, 2.dp.toPx(), at = { i -> series[i].let { (time, bpm) -> Offset(x(time), y(bpm.toFloat())) } }) { i ->
-            val (time, bpm) = series[i]
-            // More than five minutes without a reading breaks the line.
-            if (series[i + 1].first - time > 300) null
-            else ZONE_COLORS[WorkoutRecorder.liveZoneOf(bpm, maxHr, heartZones)].copy(alpha = if (time in f until t) 1f else 0.25f)
+            listOf(f, t).forEach { time ->
+                val hx = x(time)
+                drawLine(Color.White, Offset(hx, 0f), Offset(hx, size.height), strokeWidth = 2.dp.toPx())
+                drawCircle(Color.White, radius = 7.dp.toPx(), center = Offset(hx, size.height / 2))
+            }
         }
-        listOf(f, t).forEach { time ->
-            val hx = x(time)
-            drawLine(Color.White, Offset(hx, 0f), Offset(hx, size.height), strokeWidth = 2.dp.toPx())
-            drawCircle(Color.White, radius = 7.dp.toPx(), center = Offset(hx, size.height / 2))
-        }
+        RangeHandles(first, last, from, to, onChange, Modifier.matchParentSize())
     }
 }
 

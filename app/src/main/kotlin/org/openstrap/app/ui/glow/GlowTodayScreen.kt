@@ -690,7 +690,7 @@ private fun AfterHero(ctx: TodayContext, lightAngle: Float?, onOpenWorkout: (Lon
     HaloCard(modifier, tone = CardTone.lit(style), onClick = { onOpenWorkout(w.workout.start) }) {
         Column {
             HaloTitle(
-                Workouts.sportName(w.workout.sportType),
+                w.sportName,
                 note = stringResource(R.string.glow_today_after_finished, Units.duration(ctx.now - w.end)),
             )
             HeroSentence(TodayCopy.after(nowHr, ctx.state.restingHeartRate))
@@ -882,7 +882,7 @@ private fun TodayRow(
     // Last night opens the Sleep score's detail, as the Sleep tab's hero does (spec 3.3).
     val onOpenSleep = { openScore(org.openstrap.app.ui.dashboard.Score.Sleep) }
     when (slot.card) {
-        TodayCard.Suggestion -> suggestion?.let { SuggestionPanel(it, onSaveSuggestion, onDismissSuggestion, strip = true) }
+        TodayCard.Suggestion -> suggestion?.let { SuggestionPanel(it, onSaveSuggestion, onDismissSuggestion) }
         TodayCard.Alerts -> AlertsStrip(s.alerts, onOpenMetric)
         TodayCard.CheckIn -> CheckInStrip(checkIn, onCheckIn)
         TodayCard.BodyMorning -> BodyList(

@@ -1,0 +1,79 @@
+package org.openstrap.app.ui.device
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.openstrap.app.data.settings.Units
+import org.openstrap.app.testing.ComposeRules
+import org.openstrap.app.ui.components.GlassHost
+import org.openstrap.app.ui.components.LocalGlassHost
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The weight is picked to a tenth (#122), and saving without scrolling keeps it to the gram. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w400dp-h900dp")
+class WeightSheetTest {
+    @get:Rule val rules = ComposeRules()
+    private val compose get() = rules.compose
+    private var saved: Float? = null
+
+    private fun open(kg: Float?, imperial: Boolean = false) {
+        val host = GlassHost()
+        compose.setContent {
+            CompositionLocalProvider(LocalGlassHost provides host) {
+                WeightSheet(kg, imperial, { saved = it }, {}, {})
+                host.layers.forEach { layer -> key(layer) { layer.content.value() } }
+            }
+        }
+    }
+
+    /** Scrolls the wheel called [name] to its [row]th number. */
+    private fun scroll(name: String, row: Int) {
+        compose.onNode(hasContentDescription(name)).performScrollToIndex(row)
+        compose.waitForIdle()
+    }
+
+    private fun save(): Float {
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        return saved!!
+    }
+
+    @Test fun `tenths of a kilo are kept`() {
+        open(80f)
+        scroll("Tenths", 1)
+        assertEquals(80.1f, save())
+    }
+
+    @Test fun `a new weight takes both wheels`() {
+        open(null)
+        scroll("Whole number", 104 - 25)
+        scroll("Tenths", 3)
+        assertEquals(104.3f, save())
+    }
+
+    @Test fun `saving without scrolling keeps the weight unrounded`() {
+        open(72.46f, imperial = true)
+        assertEquals(72.46f, save())
+    }
+
+    @Test fun `tenths of a pound are kept`() {
+        open(Units.lbToKg(172f), imperial = true)
+        scroll("Tenths", 8)
+        assertEquals(172.8f, Units.kgToLb(save()), 0.01f)
+    }
+
+    @Test fun `nothing over 300 kg is saved, which the profile would turn down`() {
+        open(300f)
+        scroll("Tenths", 4)
+        assertEquals(300f, save())
+    }
+}

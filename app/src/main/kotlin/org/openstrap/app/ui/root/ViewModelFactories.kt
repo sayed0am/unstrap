@@ -11,6 +11,9 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.device.PhoneInstalledApps
+import org.openstrap.app.ui.alarms.AppBuzzViewModel
+import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
@@ -62,6 +65,14 @@ internal object ViewModelFactories {
 
     fun phoneAlerts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { PhoneAlertsViewModel(c.phoneAlerts, c.settings) }
+    }
+
+    fun appBuzz(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { AppBuzzViewModel(c.phoneAlerts, c.settings, PhoneInstalledApps(c.app)) }
+    }
+
+    fun bedtimeBuzz(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { BedtimeBuzzViewModel(c.settings, c.bedtimeBuzz.plan, c.phoneAlerts::preview) }
     }
 
     fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }

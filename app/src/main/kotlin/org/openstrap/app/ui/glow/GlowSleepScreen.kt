@@ -40,7 +40,6 @@ import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -277,7 +276,7 @@ private fun VitalsList(state: DayUiState, firstNights: Boolean, onOpen: (Metric)
 @Composable
 private fun RegularityCard(state: DayUiState, reg: org.openstrap.app.data.SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
     val zone = ZoneId.systemDefault()
-    val w = sleepWeek(state, LocalGoals.current.sleepSeconds, reg, zone)
+    val w = sleepWeek(state, reg, zone)
     val week = w?.let { bedWakeWeek(it, zone) }
     val tag = if (w == null) null else offTag(OffWords.Timing, bedtimeOffStatus(state, zone))
     HaloCard(size = HaloCardSize.Wide, onClick = onOpen) {

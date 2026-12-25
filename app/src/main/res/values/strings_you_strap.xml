@@ -58,7 +58,7 @@
     <string name="you_strap_row_alarms">Alarms</string>
     <string name="you_strap_row_phone_alerts">Phone alerts</string>
     <string name="you_strap_row_health_alerts">Health alerts</string>
-    <!-- The strap buzzes when it's taken off. -->
+    <!-- A notification on the phone when the strap is taken off. The strap itself doesn't buzz. -->
     <string name="you_strap_row_off_body">Off-body reminder</string>
     <string name="you_strap_row_firmware">Firmware</string>
     <!-- The Firmware row's value before the strap said its version. -->
@@ -134,5 +134,6 @@
     <string name="you_strap_restart_failed">Couldn\'t restart the strap.</string>
     <!-- A strap command that got no answer. -->
     <string name="you_error_no_answer">The strap didn\'t answer. Try again.</string>
-    <string name="you_strap_row_off_body_note">Buzzes when you take it off</string>
+    <!-- Under Off-body reminder: the phone shows a notification. "It" is the strap. -->
+    <string name="you_strap_row_off_body_note">Your phone reminds you to put it back on</string>
 </resources>

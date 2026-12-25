@@ -21,7 +21,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.presentation.Ranges
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,27 +32,22 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.clipRect
 import org.openstrap.app.presentation.TabCopy
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.openstrap.app.ui.components.FixedList
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.ui.components.rememberScrubHaptics
-import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
@@ -67,7 +61,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.ui.dashboard.LocalHeartZones
 
 /*
  * The page of a past workout (spec 6.3, "Workout detail"), one for the strap's and the phone's: the sentence first on
@@ -75,9 +68,6 @@ import org.openstrap.app.ui.dashboard.LocalHeartZones
  * the map, Load with time to recover and the heart rate drop, time in zones and the splits. Training effect and EPOC
  * sit behind the (i) on the Load card. A workout row grows into this page (spec 3.5).
  */
-
-/** The heart rate line is drawn in ten-second steps: readable on a phone, and the card still says the time. */
-private const val HeartStep = 10L
 
 /**
  * The workout [a]. A phone workout shows from its [summary] (route, laps, sets and the whole recording, for trimming),
@@ -100,13 +90,15 @@ fun GlowWorkoutDetailScreen(
     /** The active kcal of the workout's day, for In your day, and the way to that day's Calories. */
     dayActiveKcal: Float? = null,
     onOpenDay: (() -> Unit)? = null,
+    /** Names a free training; blank takes the name away. */
+    onName: (String) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     // A workout recorded on the phone opens as its summary did, per kind (workouts spec 2.8), with a back arrow.
     if (a?.fromPhone == true && summary != null) {
         PastSummary(
             summary, workouts, contentPadding, onBack, onDelete, onTrim, onUndoTrim, dayActiveKcal, onOpenDay,
-            foundTag = !a.startedByYou,
+            foundTag = !a.startedByYou, onName = onName,
         )
         return
     }
@@ -144,7 +136,7 @@ fun GlowWorkoutDetailScreen(
                     hero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(shown.shownStart, shown.end),
                 )
             }
-            if (shown.heartRate.isNotEmpty() || w.averageHeartRate != null) item { HeartRateCard(shown) }
+            if (shown.heartRate.isNotEmpty() || w.averageHeartRate != null) item { WorkoutHeartCard(shown, null) }
             val activeKcal = Workouts.activeKcal(shown, bmrPerMinute)
             val facts = WorkoutDetailCopy.facts(
                 shown.distanceMeters, shown.distanceFromSteps,
@@ -172,7 +164,7 @@ fun GlowWorkoutDetailScreen(
 /**
  * A past phone workout (workouts spec 2.8, past): the summary's hero and the kind's own section, then everything this
  * page always had: the heart rate line with the drop after the end and Trim on it, the facts and the map, In your day,
- * Load with its (i), the zones and splits where the kind's section doesn't show them, and Delete. No Done and nothing
+ * Load with its (i), the splits where the kind's section doesn't show them, and Delete. No Done and nothing
  * earned: that was said when it ended.
  */
 @Composable
@@ -187,11 +179,13 @@ private fun PastSummary(
     dayActiveKcal: Float?,
     onOpenDay: (() -> Unit)?,
     foundTag: Boolean,
+    onName: (String) -> Unit,
 ) {
     val a = summary.analysis
     val w = a.workout
     val list = rememberLazyListState()
     var info by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
     val others = remember(workouts, w.start) { workouts.filter { it.workout.start != w.start }.sortedByDescending { it.workout.start } }
     val usual = remember(others) { Workouts.usualLoad(others.map { it.workout.trainingLoad }) }
     val family = org.openstrap.app.ui.workout.FamilySummary.familyOf(w.sportType, summary.structure)
@@ -216,10 +210,14 @@ private fun PastSummary(
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         HaloPageList(contentPadding, variant = PageVariant.Tab, state = list) {
             item {
-                HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType), subtitle = stringResource(
-                        R.string.glow_workout_day_times, WorkoutDetailCopy.day(a.shownStart, LocalDate.now()),
-                        Ranges.times(a.shownStart, a.end),
-                    ), // Share in the header's corner, matching the back button, so it is there without scrolling.
+                val today = LocalDate.now()
+                val day = WorkoutDetailCopy.day(a.shownStart, today)
+                HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType),
+                    subtitle = if (a.name != null) namedSubtitle(a, WorkoutDetailCopy.day(a.shownStart, today, midLine = true))
+                    else stringResource(R.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
+                    onTitle = if (a.canName) ({ naming = true }) else null,
+                    titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
+                    // Share in the header's corner, matching the back button, so it is there without scrolling.
                     trailing = {
                         HaloIconButton(
                             AppIcons.UploadSimple, stringResource(R.string.glow_share), { sharing = true },
@@ -236,9 +234,11 @@ private fun PastSummary(
                     // The page's sentence ("An easy 40 min walk") where the kind has none of its own.
                     val hero = pastHero(summaryHero(family, summary, usual), a, usual, zones)
                     SummaryHeroCard(hero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(a.shownStart, a.end))
-                    FamilySection(family, summary, emptyList(), others, weekStarts, heartLine = false, figures = hero.figures)
-                    // Always there, even before any heart rate, since it holds Trim.
-                    HeartRateCard(a, trim)
+                    FamilySection(
+                        family, summary, emptyList(), others, weekStarts, heartLine = false, figures = hero.figures,
+                        // Always there, even before any heart rate, since it holds Trim.
+                        heart = { WorkoutHeartCard(a, zones.takeUnless { sectionShowsZones(family, summary) }, trim) },
+                    )
                     val facts = WorkoutDetailCopy.facts(
                         a.distanceMeters, a.distanceFromSteps, (a.durationSeconds - a.activeSeconds).coerceAtLeast(0), w.steps, w.calories,
                         activeKcal = Workouts.activeKcal(a, null),
@@ -254,8 +254,6 @@ private fun PastSummary(
                         val sport = WorkoutDetailCopy.sport(w.sportType)
                         CaloriesCopy.inYourDay(sport, k, dayActiveKcal?.roundToInt(), date, LocalDate.now(), true)
                     }
-                    // Zones and splits for the kinds whose section doesn't already show them.
-                    if (zonesPanelShown(family, summary, zones)) ZoneStripPanel(zones)
                     if (inDay != null) InYourDayCard(inDay, onOpenDay)
                     val drop = WorkoutDetailCopy.dropLine(a.recovery60, a.recoveryIsMeaningful, null)
                     if (w.trainingLoad != null || (a.recoveryMinutes ?: 0) > 0 || drop != null) {
@@ -269,136 +267,7 @@ private fun PastSummary(
     }
     if (info) EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { info = false })
     HaloTrimSheet(trim)
-}
-
-/**
- * Whether a past phone workout's page has its own time in zones panel: not when the family section already shows them,
- * as an indoor card does, and a run with no route, splits or laps has one ([hasRunCard]).
- */
-private fun zonesPanelShown(family: Workouts.Family, summary: PhoneSummary, zones: ZoneSeconds): Boolean = when {
-    zones.sum() <= 0 -> false
-    family == Workouts.Family.IndoorCardio || family == Workouts.Family.Games -> false
-    family == Workouts.Family.Distance -> hasRunCard(summary)
-    else -> true
-}
-
-/**
- * Heart rate over the workout in its zones' colours (board HaloPastWorkout), a solid card: "Heart rate" with how it is
- * coloured, the average as a figure with the highest and lowest under it, then the line with the strap's minutes after
- * the end dimmer, as the drop. Hold the line to scrub and the figure follows the finger (spec 2.7), with the scrub
- * ticks. A phone workout's [trim] puts Trim in the title row and what was trimmed, with Undo, under the chart, there
- * even before any heart rate has arrived.
- */
-@Composable
-private fun HeartRateCard(a: WorkoutAnalysis, trim: WorkoutTrim? = null) {
-    val w = a.workout
-    val first = a.shownStart
-    val last = (a.heartRate.maxOfOrNull { it.timestamp } ?: a.end).coerceIn(a.end, a.end + Workouts.RECOVERY_TAIL_S)
-    val values = remember(a) {
-        val n = ((last - first) / HeartStep + 1).toInt().coerceAtLeast(2)
-        org.openstrap.app.data.Summaries.bucketMeans(a.heartRate, n, { ((it.timestamp - first) / HeartStep).toInt() }, { it.bpm.toFloat() })
-    }
-    var scrubbed by remember { mutableStateOf<Int?>(null) }
-    val at = scrubbed?.let { i -> values.getOrNull(i)?.let { v -> first + i * HeartStep to v.roundToInt() } }
-    HaloCard {
-        val byZone = if (a.heartRate.isNotEmpty()) stringResource(R.string.glow_workout_heart_by_zone) else null
-        HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = byZone, trailing = trim?.let { {
-            HaloButton(
-                stringResource(R.string.glow_trim), it.open, variant = HaloButtonVariant.Glass, size = HaloButtonSize.Small,
-                icon = AppIcons.Scissors,
-            )
-        } })
-        val figure: String?
-        val figureLabel: String
-        val under: String?
-        if (at != null) {
-            figure = at.second.toString()
-            figureLabel = stringResource(R.string.glow_unit_bpm)
-            val atId = if (at.first > a.end) R.string.glow_workout_heart_at_after else R.string.glow_workout_heart_at
-            under = stringResource(atId, clock(at.first))
-        } else {
-            val max = w.maxHeartRate
-            val min = w.minHeartRate
-            figure = w.averageHeartRate?.toString()
-            figureLabel = stringResource(R.string.glow_workout_unit_bpm_average)
-            under = when {
-                max != null && min != null -> stringResource(R.string.glow_workout_heart_max_lowest, max, min)
-                max != null -> stringResource(R.string.glow_workout_heart_max, max)
-                min != null -> stringResource(R.string.glow_workout_heart_lowest, min)
-                else -> null
-            }
-        }
-        if (figure != null) Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Text(figure, color = Color.White, style = GlowType.figureLarge)
-                Text(figureLabel, Modifier.padding(bottom = Space.S4), color = SoftInk, style = GlowType.secondary)
-            }
-            if (under != null) Text(under, color = GlowType.noteColor, style = GlowType.noteSmall)
-        }
-        if (a.heartRate.isEmpty()) Text(
-            stringResource(R.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,
-        ) else {
-            ZoneHeartLine(values, first, a.end, a.maxHeartRate, a.historyRanges, scrubbed, { scrubbed = it })
-            Row(Modifier.fillMaxWidth()) {
-                HaloNote(clock(first))
-                Spacer(Modifier.weight(1f))
-                val after = stringResource(R.string.glow_workout_heart_drop_after, clock(a.end))
-                HaloNote(if (last > a.end + HeartStep) after else clock(a.end))
-            }
-            if (a.historyRanges.isNotEmpty()) Text(
-                stringResource(
-                    R.string.glow_workout_heart_dimmed, a.historyRanges.joinToString(", ") { Ranges.times(it.first, it.last + 1) },
-                ),
-                color = GlowType.noteColor, style = GlowType.secondary,
-            )
-        }
-        trim?.let { TrimNote(it.summary, it.undo) }
-    }
-}
-
-/**
- * The line itself: each ten-second step in its zone's colour up to the [end], dim white after it with a solid hairline
- * mark at the end; minutes from the strap's [history] dimmed. [scrubbed] is the step under the finger, [onScrub] follows it.
- */
-@Composable
-private fun ZoneHeartLine(
-    values: List<Float?>, first: Long, end: Long, maxHr: Int, history: List<LongRange>,
-    scrubbed: Int?, onScrub: (Int?) -> Unit, modifier: Modifier = Modifier,
-) {
-    val heartZones = LocalHeartZones.current
-    var width by remember { mutableStateOf(0f) }
-    val tick = rememberScrubHaptics()
-    val known = values.filterNotNull()
-    val lo = (known.minOrNull() ?: 60f) - 5f
-    val hi = (known.maxOrNull() ?: 180f) + 5f
-    val endIndex = ((end - first) / HeartStep).toInt()
-    Canvas(
-        modifier.fillMaxWidth().height(96.dp).onSizeChanged { width = it.width.toFloat() }.scrub(values) { x ->
-            val i = x?.let { nearestReading(values, it, width, 0f) }
-            tick(i, values, null, true)
-            onScrub(i)
-        },
-    ) {
-        val dx = size.width / (values.size - 1).coerceAtLeast(1)
-        fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
-        if (endIndex in 1 until values.lastIndex) drawLine(
-            Ink.Disabled, Offset(endIndex * dx, 0f), Offset(endIndex * dx, size.height), strokeWidth = 1.dp.toPx(),
-        )
-        drawZoneLine(values.size, 2.5.dp.toPx(), at = { i -> values[i]?.let { Offset(i * dx, y(it)) } }) { i ->
-            val v = values[i] ?: return@drawZoneLine null
-            val t = first + i * HeartStep
-            val color = if (i >= endIndex) Ink.Tertiary else zoneColor(v.roundToInt(), maxHr, heartZones)
-            // The strap's history, filled in after: the same line, dimmed (spec 2.7, no dashes).
-            if (history.any { t in it }) color.copy(alpha = color.alpha * 0.45f) else color
-        }
-        scrubbed?.let { i ->
-            val v = values.getOrNull(i) ?: return@let
-            val p = Offset(i * dx, y(v))
-            drawLine(Ink.Tertiary, Offset(p.x, 0f), Offset(p.x, size.height), strokeWidth = 1.dp.toPx())
-            drawCircle(Ink.ScrimDeep, 6.dp.toPx(), p)
-            drawCircle(Color.White, 4.dp.toPx(), p)
-        }
-    }
+    if (naming) NameTrainingSheet(a, FixedList(workouts), onName, onDismiss = { naming = false })
 }
 
 /**
@@ -452,7 +321,7 @@ private fun WorkoutFacts(facts: List<WorkoutFact>, summary: PhoneSummary?, worko
 
 /** The (i) on the Load card: Load, training effect, time to recover, the heart rate drop and VO2 max explained. */
 @Composable
-private fun EffectInfo(a: WorkoutAnalysis, usual: Float?, strap: List<WorkoutAnalysis>, fromStrap: Boolean, onDismiss: () -> Unit) {
+internal fun EffectInfo(a: WorkoutAnalysis, usual: Float?, strap: List<WorkoutAnalysis>, fromStrap: Boolean, onDismiss: () -> Unit) {
     val w = a.workout
     val sheet = WorkoutDetailCopy.effectSheet(
         aerobic = w.aerobicTrainingEffect, anaerobic = w.anaerobicTrainingEffect, load = w.trainingLoad, usualLoad = usual,

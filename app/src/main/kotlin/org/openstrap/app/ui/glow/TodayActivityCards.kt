@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
@@ -76,7 +75,7 @@ private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modif
 @Composable
 internal fun WorkoutCard(w: org.openstrap.app.data.WorkoutAnalysis, onClick: () -> Unit, modifier: Modifier = Modifier) {
     HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
-        HaloTitle(Workouts.sportName(w.workout.sportType), note = Ranges.times(w.shownStart, w.end))
+        HaloTitle(w.sportName, note = Ranges.times(w.shownStart, w.end))
         val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
         EdgeValue(
             Units.length(w.activeSeconds, Units.DOT_LOCALE), stringResource(R.string.glow_today_workout_long),

@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.BreathRate
 import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -29,6 +30,7 @@ import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.Spo2Sample
 import org.openstrap.app.data.db.SportEffectRow
 import org.openstrap.app.data.db.Workout
+import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.testing.inMemoryDb
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -62,6 +64,56 @@ class HealthConnectRoundTripTest {
         assertEquals(listOf("openstrap:hr:${100 * h}", "openstrap:hr:${101 * h}"), records.map { it.metadata.clientRecordId })
         assertEquals(at, records.flatMap { r -> r.samples.map { it.time.epochSecond } })
         assertEquals(Instant.ofEpochSecond(100 * h), records.first().startTime)
+    }
+
+    @Test fun `a workout's readings take the place of the minutes they cover`() = runTest {
+        val start = 100 * h + 600
+        dao.insertHeartRateIfMissing((0 until 4).map { HeartRateSample(100 * h + 540 + it * 60, 70) })
+        // Two whole minutes a second apart, then three readings of the next before the strap was lost.
+        dao.insertAppWorkouts(listOf(AppWorkout(start = start, end = start + 600, sportType = 1)))
+        dao.insertAppWorkoutHeartRate((0L until 123L).map { AppWorkoutHeartRate(start, start + it, 140) })
+        val samples = exporter.heartRate(start, start + 60).flatMap { (it as HeartRateRecord).samples }
+        assertEquals(1 + 123, samples.size)
+        assertEquals(listOf(70L, 140L), listOf(samples.first().beatsPerMinute, samples[1].beatsPerMinute))
+        assertEquals(samples.map { it.time }.sorted(), samples.map { it.time })
+    }
+
+    @Test fun `what a trim cut off a workout keeps its minutes`() = runTest {
+        val start = 100 * h
+        dao.insertHeartRateIfMissing((0L until 40L).map { HeartRateSample(start + it * 60, 70) })
+        // Recorded for 30 minutes, shown from minute 5 to 20, with the strap's own session beside it.
+        dao.insertAppWorkouts(
+            listOf(AppWorkout(start = start, end = start + 1200, sportType = 1, recordedEnd = start + 1800, shownStart = start + 300)),
+        )
+        dao.insertAppWorkoutHeartRate((0L..1800L).map { AppWorkoutHeartRate(start, start + it, 140) })
+        dao.insertWorkouts(listOf(strap(start + 10, start + 1800)))
+        dao.insertWorkoutHeartRate((10L..1980L).map { WorkoutHeartRate(start + 10, start + it, 150) })
+        val samples = exporter.heartRate(start, start + 60).flatMap { (it as HeartRateRecord).samples }
+        val (workout, minutes) = samples.partition { it.beatsPerMinute != 70L }
+        assertEquals((300L..1200L).map { start + it }, workout.map { it.time.epochSecond })
+        assertEquals(setOf(140L), workout.map { it.beatsPerMinute }.toSet())
+        // Minute 20 starts on the workout's last second, which is the workout's.
+        assertEquals((0L until 40L).filter { it !in 5L..20L }.map { start + it * 60 }, minutes.map { it.time.epochSecond })
+    }
+
+    @Test fun `the strap's three minutes past a workout's end stay out`() = runTest {
+        val start = 100 * h
+        dao.insertWorkouts(listOf(strap(start, start + 600)))
+        dao.insertWorkoutHeartRate((0L..780L).map { WorkoutHeartRate(start, start + it, 150) })
+        val samples = exporter.heartRate(start, start + 60).flatMap { (it as HeartRateRecord).samples }
+        assertEquals(start + 600, samples.last().time.epochSecond)
+    }
+
+    @Test fun `a workout read back is a row a minute`() {
+        val readings = (0L until 60L).map { HeartRateSample(100 * h + it, if (it < 30) 120 else 130) } + HeartRateSample(100 * h + 60, 71)
+        assertEquals(listOf(HeartRateSample(100 * h, 125), HeartRateSample(100 * h + 60, 71)), withoutWorkoutReadings(readings))
+    }
+
+    @Test fun `hours full of workout readings are written over more calls`() = runTest {
+        dao.insertAppWorkouts(listOf(AppWorkout(start = 100 * h, end = 110 * h, sportType = 1)))
+        dao.insertAppWorkoutHeartRate((0L until 10 * h).map { AppWorkoutHeartRate(100 * h, 100 * h + it, 140) })
+        val batches = batches(exporter.heartRate(100 * h, 110 * h - 1))
+        assertEquals(listOf(8, 2), batches.map { it.size })
     }
 
     private val strapNight = SleepSession(100 * h, 108 * h, day = 0, score = 80)

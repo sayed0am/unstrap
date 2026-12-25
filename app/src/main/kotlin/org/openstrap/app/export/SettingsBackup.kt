@@ -41,6 +41,7 @@ object SettingsBackup {
             TODAY_HIDDEN to Type.STRING,
             TODAY_PINNED to Type.STRING,
             PLAIN_NUMBERS to Type.BOOLEAN,
+            APP_SHORTCUTS to Type.STRING,
             CELEBRATE_GOAL to Type.BOOLEAN,
             WEEKLY_RECAP to Type.BOOLEAN,
             FIRST_SCORE_DAY to Type.LONG,
@@ -53,6 +54,8 @@ object SettingsBackup {
             ASK_END_GAMES_MINUTES to Type.INT,
             ASK_END_MIND_BODY_MINUTES to Type.INT,
             BUZZ_PATTERN to Type.STRING,
+            APP_BUZZES to Type.STRING,
+            APP_BUZZ_ONLY to Type.BOOLEAN,
             CALL_BUZZ to Type.STRING,
             CALL_BUZZ_LENGTH to Type.STRING,
             UPDATE_AUTO to Type.BOOLEAN,
@@ -61,6 +64,10 @@ object SettingsBackup {
             QUIET_FROM_MINUTES to Type.INT,
             QUIET_TO_MINUTES to Type.INT,
             QUIET_CALLS to Type.BOOLEAN,
+            BEDTIME_BUZZ to Type.BOOLEAN,
+            BEDTIME_MINUTES to Type.INT,
+            BEDTIME_BEFORE_MINUTES to Type.INT,
+            BEDTIME_PATTERN to Type.STRING,
         )
     }
 

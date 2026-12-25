@@ -81,6 +81,16 @@ class PhoneAlertsViewModelTest {
         assertEquals(stored.copy(from = 23 * 60, to = 5 * 60), settings.quietHours.first())
     }
 
+    @Test fun `quiet hours leave calls as they were while notifications buzz`() = runBlocking {
+        val vm = vm()
+        vm.setQuietHours(on = true, notifications = true).join()
+        assertEquals(QuietHours(on = true, calls = false), settings.quietHours.first())
+        vm.setQuietHours(on = false, notifications = false).join()
+        assertEquals(QuietHours(on = false, calls = false), settings.quietHours.first())
+        vm.setQuietHours(on = true, notifications = false).join()
+        assertEquals(QuietHours(on = true, calls = true), settings.quietHours.first())
+    }
+
     @Test fun `picking a pattern keeps it and plays it, and a failed buzz is said until the page closes`() = runBlocking {
         val vm = vm()
         vm.pickPattern(BuzzPattern.entries.last()).join()
@@ -98,7 +108,7 @@ class PhoneAlertsViewModelTest {
 
     @Test fun `the call length is 10 s by default, and picking one keeps it without a buzz`() = runBlocking {
         val vm = vm()
-        assertEquals(CallBuzzLength.TEN, settings.callBuzzLength.first())
+        assertEquals(CallBuzzLength(10), settings.callBuzzLength.first())
         vm.pickCallLength(CallBuzzLength.UNTIL_ANSWERED).join()
         assertEquals(CallBuzzLength.UNTIL_ANSWERED, settings.callBuzzLength.first())
         assertEquals(emptyList<Any>(), alerts.played)
@@ -115,6 +125,7 @@ class PhoneAlertsViewModelTest {
     private class FakeAlerts : BuzzAlerts {
         override val callPermission: StateFlow<Boolean> = MutableStateFlow(true)
         override val notificationAccess: StateFlow<Boolean> = MutableStateFlow(true)
+        override val connected: Flow<Boolean> = MutableStateFlow(true)
         val played = mutableListOf<Any>()
         var fail: String? = null
         override fun refresh() = Unit

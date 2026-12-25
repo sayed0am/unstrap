@@ -1,5 +1,6 @@
 package org.openstrap.app.widget
 
+import org.openstrap.app.presentation.StartSport
 import androidx.compose.ui.graphics.Color
 import org.openstrap.app.R
 import org.openstrap.app.data.Moment
