@@ -346,6 +346,7 @@ private fun ChargeTall(
                 when {
                     failed -> FAILED_SHORT
                     c == null || !c.anchored -> AFTER_FIRST_NIGHT
+                    now == null -> NO_READING
                     atWake == null -> stringResource(R.string.glow_recovery_now)
                     c.strapOffOvernight -> stringResource(R.string.glow_recovery_charge_at_start, atWake)
                     else -> stringResource(R.string.glow_recovery_charge_at_waking, atWake)
@@ -381,7 +382,7 @@ private fun ChargeSmall(c: Recovery.ChargeDay?, recharged: Boolean, modifier: Mo
     val parts = c?.takeIf { ready && !recharged }?.let { listOf(it.drainedExercise, it.drainedStress, it.drainedLiving) }
     val status = when {
         failed -> FAILED_SHORT
-        !ready -> AFTER_FIRST_NIGHT
+        !ready -> if (c?.anchored == true) NO_READING else AFTER_FIRST_NIGHT
         night != null -> stringResource(R.string.glow_recovery_overnight, night.first.roundToInt(), night.second.roundToInt())
         recharged -> TabCopy.RECHARGED
         else -> TabCopy.drainedMostly(c.drainedExercise, c.drainedStress, c.drainedLiving)

@@ -315,7 +315,7 @@ private fun ChargeDetail(
         c == null || !c.anchored ->
             DetailHeadline.none(stringResource(R.string.glow_recovery_waiting), stringResource(R.string.glow_recovery_after_first_night))
         now == null ->
-            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_recovery_needs_heart_rate))
+            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_recovery_needs_strap))
         else -> DetailHeadline(
             now.toString(),
             when {

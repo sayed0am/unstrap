@@ -135,7 +135,9 @@ object TodayCopy {
      * so the morning is called the morning.
      */
     fun charge(now: Int?, drained: Int?, anchored: Boolean, hour: Int, strings: Strings = Strings.app): String {
-        if (now == null || !anchored) return strings.get(R.string.core_today_energy_first_night)
+        if (now == null || !anchored) {
+            return strings.get(if (anchored) R.string.core_today_energy_none else R.string.core_today_energy_first_night)
+        }
         val level = energyLevel(now)
         // Each pair of sentences is one string, so a translator sees the whole line.
         val whole = when {
@@ -198,7 +200,7 @@ object TodayCopy {
     }
 
     /** The workout window hero's sentence: what Recovery says about effort, then Energy left ([window]'s second half). */
-    fun windowSentence(score: Int?, charge: Int?, strings: Strings = Strings.app): String {
+    fun windowSentence(score: Int?, charge: Int?, firstNights: Boolean, strings: Strings = Strings.app): String {
         val say = when {
             score == null -> -1
             score >= RecoveryBands.READY_FROM -> 0
@@ -210,8 +212,14 @@ object TodayCopy {
             val level = energyLevel(charge)
             return strings.format(if (say >= 0) WINDOW_SAY_LEFT[say][level] else WINDOW_ENERGY[level], charge)
         }
-        // Before a first night there is neither: the hero still says why it has no figure.
-        return if (say >= 0) strings.get(WINDOW_SAY[say]) else strings.get(R.string.core_today_window_first_night)
+        // Before a first night, or with the strap off, there is neither: the hero still says why it has no figure.
+        return strings.get(
+            when {
+                say >= 0 -> WINDOW_SAY[say]
+                firstNights -> R.string.core_today_window_first_night
+                else -> R.string.core_today_window_none
+            },
+        )
     }
 
     private fun energyLevel(energy: Int): Int = when {

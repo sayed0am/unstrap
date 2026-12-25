@@ -571,7 +571,8 @@ object Recovery {
         val lowest: Float?,
         /**
          * True once the simulation has seen a sleep: charge is relative to how full a night left you, so
-         * without one the number would only reflect the arbitrary starting guess.
+         * without one the number would only reflect the arbitrary starting guess. Also true, without any number, when
+         * the last sleep was before the simulation began: a break from the strap, not the first nights with it.
          */
         val anchored: Boolean,
         /**

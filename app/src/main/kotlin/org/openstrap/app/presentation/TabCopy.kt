@@ -165,7 +165,7 @@ object TabCopy {
     /** The Charge card's line under the number. */
     fun chargeLine(now: Int?, atWake: Int?, anchored: Boolean, strings: Strings = Strings.app): String = when {
         !anchored -> strings.get(R.string.core_tab_charge_first_night)
-        now == null -> strings.get(R.string.core_tab_charge_waiting)
+        now == null -> strings.get(R.string.core_today_energy_none)
         atWake == null -> strings.get(R.string.core_tab_charge_now)
         now < atWake -> strings.format(R.string.core_tab_charge_used, atWake - now)
         now > atWake -> strings.format(R.string.core_tab_charge_up, now - atWake)

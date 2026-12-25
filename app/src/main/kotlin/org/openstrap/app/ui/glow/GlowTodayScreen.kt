@@ -647,7 +647,7 @@ private fun WindowHero(ctx: TodayContext, lightAngle: Float?, onStart: (Int) -> 
                 if (usual != null) TodayCopy.windowUsualTitle(sport) else TodayCopy.windowTitle(ctx.score),
                 note = usual?.let(TodayCopy::windowAround),
             )
-            HeroSentence(TodayCopy.windowSentence(ctx.score, ctx.charge))
+            HeroSentence(TodayCopy.windowSentence(ctx.score, ctx.charge, ctx.firstNights))
             val lines = listOfNotNull(
                 ctx.state.restingHeartRate?.let { stringResource(R.string.core_today_window_resting, it) },
                 last?.let { TodayCopy.windowLast(sport, it, ctx.now, ctx.zone) },

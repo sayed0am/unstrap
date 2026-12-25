@@ -32,7 +32,7 @@
     <string name="glow_recovery_none_week">最近 7 天暂无恢复分数。</string>
     <string name="glow_recovery_waiting">等待中</string>
     <string name="glow_recovery_after_first_night">度过首晚后</string>
-    <string name="glow_recovery_needs_heart_rate">需要数小时的心率数据</string>
+    <string name="glow_recovery_needs_strap">需要佩戴手环</string>
     <string name="glow_recovery_at_time">于 %1$s</string>
     <string name="glow_recovery_now_lower">现在</string>
     <string name="glow_recovery_end_of_day">当天结束时</string>

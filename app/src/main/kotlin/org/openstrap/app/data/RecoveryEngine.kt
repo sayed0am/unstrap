@@ -469,7 +469,11 @@ class RecoveryEngine(private val dao: HealthDao) {
                 sleeps.map { Recovery.SleepSpan(it.start, it.end, asleepMinutes(it), main = runMains.containsValue(it)) }, base.sleepNeed,
             ),
         )
-        return Recovery.charge(minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start)
+        val charge = Recovery.charge(
+            minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start,
+        )
+        // No sleep in the run but one before it: a long break from the strap, which the screens don't call the first nights.
+        return if (base.nights.isEmpty()) charge else charge.copy(anchored = true)
     }
 
     /** The HRV balance contributor of [r] (0-100), which scales how well that night's sleep recharges. Null without one. */

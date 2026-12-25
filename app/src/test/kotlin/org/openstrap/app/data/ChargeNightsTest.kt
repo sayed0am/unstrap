@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -139,6 +140,18 @@ class ChargeNightsTest {
     }
 
     /** One unedited night: what it gave before each night had its own reference, at [Recovery.SLEEP_K] 0.005 (was 0.006). */
+    @Test
+    fun `a long break from the strap isn't the first nights again`() = runTest {
+        // One night, then two weeks off: outside the run, so no Energy, but not someone who has never slept with the strap.
+        seed(night(date.minusDays(14), 56))
+        val after = compute(date, at(date, 20)).charge
+        assertNull(after.latest)
+        assertTrue(after.points.isEmpty())
+        assertTrue(after.anchored)
+        // The day before that night really is before the first one.
+        assertTrue(!compute(date.minusDays(16), at(date, 20)).charge.anchored)
+    }
+
     @Test
     fun `a single unedited night's Charge is unchanged`() = runTest {
         seed(night(date, 56))

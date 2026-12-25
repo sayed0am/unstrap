@@ -69,7 +69,7 @@
     <!-- Under Waiting: when Energy starts. -->
     <string name="glow_recovery_after_first_night">After your first night</string>
     <!-- Under No reading in the Energy detail: why there's none. -->
-    <string name="glow_recovery_needs_heart_rate">Needs a few hours of heart rate</string>
+    <string name="glow_recovery_needs_strap">Needs the strap on</string>
     <!-- Under Energy's number, lower case: the time of the reading. -->
     <string name="glow_recovery_at_time">at <xliff:g id="time" example="14:30">%1$s</xliff:g></string>
     <!-- Under today's Energy number, lower case: the reading is now. -->
