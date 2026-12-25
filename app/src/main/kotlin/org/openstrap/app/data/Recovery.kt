@@ -101,8 +101,6 @@ object Recovery {
          * null where no recorded state covers the minute (e.g. while disconnected). See [notWorn].
          */
         val worn: Boolean? = null,
-        /** Skin temperature in °C, null where none was logged. Tells a real return to the wrist from a false one ([backOn]). */
-        val skin: Float? = null,
     )
 
     /**
@@ -521,14 +519,13 @@ object Recovery {
          */
         val bodySignals: List<Pair<Long, BodySignals.State>> = emptyList(),
         /**
-         * The end of each recorded main sleep in the simulation. Charge there is a wake value: the restart value after
-         * a long not-worn stretch is the median of the last [WAKE_HISTORY] of them ([NO_WEAR_LIMIT_MINUTES]), and the
-         * not-worn count restarts at each, as Zepp's wake-to-wake window does.
+         * Each recorded main sleep in the simulation, first to last second. Only these end a gap in Charge
+         * ([NO_WEAR_LIMIT_MINUTES]), and the not-worn count restarts at the end of each, as Zepp's wake-to-wake window does.
          */
-        val mainSleepEnds: List<Long> = emptyList(),
+        val mainSleeps: List<LongRange> = emptyList(),
         /**
          * The user's usual main sleep on each night of the simulation, as absolute time ranges. A not-worn stretch that
-         * covers at least [USUAL_SLEEP_COVER] of one is the strap off overnight ([ChargeDay.strapOffOvernight]).
+         * covers at least [USUAL_SLEEP_COVER] of one is the strap off overnight, which leaves no Charge until the next night.
          */
         val usualSleep: List<LongRange> = emptyList(),
         /**
@@ -575,12 +572,6 @@ object Recovery {
          * the last sleep was before the simulation began: a break from the strap, not the first nights with it.
          */
         val anchored: Boolean,
-        /**
-         * True when the strap was off over the usual sleep time before this day: that stretch has no Charge (a gap in
-         * [points]) and the day restarted from the median of recent wake values, so the numbers are an estimate.
-         * [atWake] is then that restart value.
-         */
-        val strapOffOvernight: Boolean = false,
         /**
          * Charge as the main sleep began (its first minute, often the evening before the day), where Recharged
          * starts from. Null without a main sleep, or when the strap was off then.
@@ -646,17 +637,9 @@ object Recovery {
     const val NO_WEAR_GAP_MINUTES = 10
     /** Share of a usual sleep range ([ChargeParams.usualSleep]) a not-worn stretch must cover to be "off overnight". */
     const val USUAL_SLEEP_COVER = 0.5f
-    /** Wake values the restart median uses, and the value without any (Zepp's start rule, native 03 §12). */
-    const val WAKE_HISTORY = 7
-    const val DEFAULT_WAKE = 80f
-    /**
-     * After a night off Charge restarts only from this many worn minutes in a row, at this median skin temperature or
-     * more ([backOn]). On a real database skin passed 28 °C, nearly always within 10 minutes, each time the strap
-     * went back on, and stayed at 22 to 26 °C in the false returns but one, which lasted 9 minutes.
-     */
-    const val BACK_ON_MINUTES = 15
-    const val BACK_ON_SKIN_C = 28f
-    /** Charge at the next recorded sleep after a long daytime not-worn stretch: the simulation's own neutral start. */
+    /** Days the simulation runs before the day shown, so its starting guess has washed out by then. */
+    const val CHARGE_RUN_DAYS = 8
+    /** Charge as the main sleep that ends a gap begins: the simulation's own neutral start. */
     const val RESTART_BEFORE_SLEEP = 50f
     /**
      * A run of awake minutes outside workouts at or above [EXERCISE_HRR] without steps counts as Exercise for its

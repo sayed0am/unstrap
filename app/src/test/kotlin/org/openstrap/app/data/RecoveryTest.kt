@@ -473,85 +473,50 @@ class RecoveryTest {
         val off = run(660) { Minute((2640 + it) * 60L, null, 0, null, null, offWrist = true) }
         val minutes = sleep(0) + awake(450, 990) + sleep(1440) + awake(1890, 750) + off + awake(3300, 900)
         val p = params.copy(
-            mainSleepEnds = listOf(450 * 60L, 1890 * 60L),
+            mainSleeps = listOf(0L until 450 * 60L, 1440 * 60L until 1890 * 60L),
             usualSleep = listOf(0L..450 * 60L, 1440 * 60L..1890 * 60L, 2880 * 60L..3330 * 60L),
         )
         return minutes to p
     }
 
     @Test
-    fun aNightWithTheStrapOffIsNotASleeplessNight() {
+    fun aNightWithTheStrapOffLeavesTheDayWithoutEnergy() {
         val (minutes, p) = strapOffNight()
-        val window = 2880 * 60L until 4320 * 60L
-        val r = Recovery.charge(minutes, p, window, start = 50f)
-        assertTrue(r.strapOffOvernight)
-        // Restarted from the median wake value: the second night's (the first carries the starting guess).
-        val wake = Recovery.charge(minutes, p, 1890 * 60L..1890 * 60L, start = 50f).points.single().value
-        assertEquals(wake, r.atWake!!, 0.5f)
-        // No number while the strap was off, and a sensible day after it.
-        assertTrue(r.points.none { it.t < 3300 * 60L })
-        assertTrue("lowest ${r.lowest}", r.lowest!! > 45f)
-        // Treated as awake (the old rule) the same night would leave the day far lower.
-        val asAwake = minutes.map { if (it.offWrist) it.copy(hr = 66, offWrist = false) else it }
-        assertTrue(Recovery.charge(asAwake, p, window, start = 50f).lowest!! < r.lowest - 15f)
-        // The day before isn't flagged: its evening just stops when the strap comes off.
+        // Worn from the morning on, and still no number: only a full night brings it back, as in Zepp.
+        val r = Recovery.charge(minutes, p, 2880 * 60L until 4320 * 60L, start = 50f)
+        assertTrue(r.points.isEmpty())
+        assertNull(r.latest)
+        assertNull(r.atWake)
+        // There have been nights before, so it isn't the first one it waits for.
+        assertTrue(r.anchored)
+        // The day before keeps its Energy until the strap comes off in the evening.
         val before = Recovery.charge(minutes, p, 1440 * 60L until 2880 * 60L, start = 50f)
-        assertTrue(!before.strapOffOvernight)
+        assertTrue(before.points.any { it.t in 2600 * 60L until 2640 * 60L })
         assertTrue(before.points.none { it.t >= 2640 * 60L })
     }
 
     @Test
-    fun aNightOffAfterALongDayOffStillRestarts() {
-        // Off for ten hours by day, back on for the evening, then off over the third night.
-        val (nightOff, p) = strapOffNight()
-        val dayOff = 1980 * 60L until 2580 * 60L
-        val minutes = nightOff.map { if (it.t in dayOff) Minute(it.t, null, 0, null, null, offWrist = true) else it }
-        val r = Recovery.charge(minutes, p, 2880 * 60L until 4320 * 60L, start = 50f)
-        assertTrue(r.strapOffOvernight)
-        assertEquals(Recovery.charge(nightOff, p, 2880 * 60L until 4320 * 60L, start = 50f).atWake!!, r.atWake!!, 0.01f)
-        // The evening between the two still has no number: nothing to restart from until the night.
-        assertTrue(Recovery.charge(minutes, p, 2580 * 60L until 2880 * 60L, start = 50f).points.isEmpty())
+    fun aNapAfterANightOffDoesNotBringEnergyBackButTheNextNightDoes() {
+        val (minutes, p) = strapOffNight()
+        val nap = 3700 * 60L until 3760 * 60L
+        val night = 4200 * 60L until 4650 * 60L
+        val slept = minutes.map { if (it.t in nap) Minute(it.t, 54, 0, null, SleepStage.LIGHT) else it }.filter { it.t < night.first } +
+            run(450) { Minute((4200 + it) * 60L, 54, 0, null, SleepStage.LIGHT) } +
+            run(120) { Minute((4650 + it) * 60L, 66, 0, 45, null) }
+        val r = Recovery.charge(slept, p.copy(mainSleeps = p.mainSleeps + listOf(night)), 2880 * 60L until 4770 * 60L, start = 50f, sampleSeconds = 60)
+        assertEquals(night.first, r.points.first().t)
+        assertEquals(Recovery.RESTART_BEFORE_SLEEP, r.points.first().value, 1f)
+        assertTrue("latest ${r.latest}", r.latest!! > 60f)
     }
 
     @Test
-    fun falseHeartRatesOffTheWristDontRestartEnergy() {
+    fun aNapOnAWornDayRefillsEnergy() {
         val (minutes, p) = strapOffNight()
-        val window = 2880 * 60L until 4320 * 60L
-        val back = 3300 * 60L
-        fun day(skin: (Long) -> Float?) = Recovery.charge(minutes.map { if (it.t >= back) it.copy(skin = skin(it.t)) else it }, p, window, start = 50f)
-        val worn = day { null }
-        // Heart rate all day at room temperature, even with the strap saying it is worn: on a table, no number at all.
-        val table = day { 23f }
-        assertTrue(table.points.isEmpty())
-        assertEquals(null, table.atWake)
-        assertTrue(!table.strapOffOvernight)
-        assertTrue(Recovery.charge(minutes.map { if (it.t >= back) it.copy(skin = 23f, worn = true) else it }, p, window, start = 50f).points.isEmpty())
-        // Warm: the same restart as without temperatures, the first cool minutes on the wrist included.
-        assertEquals(worn.atWake!!, day { if (it < back + 5 * 60) 24f else 32f }.atWake!!, 0f)
-        // Put on for real two hours after the false ones: it restarts then, not before.
-        val later = day { if (it < back + 120 * 60) 23f else 32f }
-        assertEquals(worn.atWake, later.atWake!!, 0f)
-        assertTrue(later.points.first().t in back + 110 * 60..back + 120 * 60)
-    }
-
-    @Test
-    fun aFewMinutesOnTheWristDontRestartEnergy() {
-        // Nine warm minutes, then off again: picked up, not worn.
-        val (minutes, p) = strapOffNight()
-        val on = 3300 * 60L until 3309 * 60L
-        val touched = minutes.map {
-            when {
-                it.t in on -> it.copy(skin = 31f)
-                it.t > on.last -> Minute(it.t, null, 0, null, null, offWrist = true)
-                else -> it
-            }
-        }
-        val r = Recovery.charge(touched, p, 2880 * 60L until 4320 * 60L, start = 50f)
-        assertTrue(r.points.isEmpty())
-        assertTrue(!r.strapOffOvernight)
-        // The same where the data ends after them: nothing says yet that it stayed on.
-        val open = minutes.map { if (it.t in on) it.copy(skin = 31f) else if (it.t > on.last) Minute(it.t, null, 0, null, null) else it }
-        assertTrue(Recovery.charge(open, p, 2880 * 60L until 4320 * 60L, start = 50f).points.isEmpty())
+        val nap = 2300 * 60L until 2360 * 60L
+        val napped = minutes.map { if (it.t in nap) Minute(it.t, 54, 0, null, SleepStage.LIGHT) else it }
+        val day = 1440 * 60L until 2600 * 60L
+        val with = Recovery.charge(napped, p, day, start = 50f)
+        assertTrue(with.latest!! > Recovery.charge(minutes, p, day, start = 50f).latest!! + 3f)
     }
 
     @Test
@@ -564,7 +529,6 @@ class RecoveryTest {
         val atOn = r.points.first { it.t == 180 * 60L }.value
         val atOff = r.points.first { it.t == 59 * 60L }.value
         assertEquals(120 * Recovery.NO_WEAR_DRIFT_HIGH, atOn - atOff, 0.3f)
-        assertTrue(!r.strapOffOvernight)
         // A heart-rate dropout under ten minutes holds instead.
         val dropout = run(30) { Minute(it * 60L, if (it in 10 until 15) null else 64, 0, 40, null) }
         assertEquals(0, Recovery.notWorn(dropout).count { it })
@@ -601,16 +565,15 @@ class RecoveryTest {
     }
 
     @Test
-    fun aLongDaytimeStretchOffIsAGapUntilTheNextSleep() {
-        // Seven hours off in the day (no usual sleep there): drift for 384 minutes, then nothing until the next sleep.
+    fun aLongDaytimeStretchOffIsAGapUntilTheNextNight() {
+        // Seven hours off in the day (no usual sleep there): drift for 384 minutes, then nothing until the next night.
         val minutes = run(60) { Minute(it * 60L, 64, 0, 40, null) } +
             run(420) { Minute((60 + it) * 60L, null, 0, null, null, offWrist = true) } +
             run(120) { Minute((480 + it) * 60L, 64, 0, 40, null) } +
             run(60) { Minute((600 + it) * 60L, 54, 0, null, SleepStage.LIGHT) }
-        val r = Recovery.charge(minutes, params.copy(usualSleep = listOf(1000 * 60L..1500 * 60L)), 0L until 660 * 60L, start = 80f, sampleSeconds = 60, requireAnchor = false)
+        val r = Recovery.charge(minutes, params.copy(usualSleep = listOf(1000 * 60L..1500 * 60L), mainSleeps = listOf(600 * 60L until 660 * 60L)), 0L until 660 * 60L, start = 80f, sampleSeconds = 60, requireAnchor = false)
         assertTrue(r.points.none { it.t in (60 + Recovery.NO_WEAR_LIMIT_MINUTES) * 60L until 600 * 60L })
         assertTrue(r.points.any { it.t == 600 * 60L && it.state == State.Sleep })
-        assertTrue(!r.strapOffOvernight)
     }
 
     private fun withSignal(signal: BodySignals.State) = params.copy(bodySignals = listOf(-60L to signal))

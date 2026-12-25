@@ -10,14 +10,8 @@
     <string name="glow_today_energy_at_waking">Energy at waking <xliff:g id="energy" example="82">%1$d</xliff:g></string>
     <!-- Title of the Energy hero and the Energy card: the Energy score's name. -->
     <string name="glow_today_energy_title">Energy</string>
-    <!-- The Energy hero's note on its title row: Energy when the day began, estimated because the strap was off overnight. -->
-    <string name="glow_today_energy_at_start"><xliff:g id="energy" example="82">%1$d</xliff:g> at start</string>
     <!-- The Energy hero's note on its title row: Energy when you woke. -->
     <string name="glow_today_energy_waking"><xliff:g id="energy" example="82">%1$d</xliff:g> at waking</string>
-    <!-- Under the Energy hero when the strap was off overnight: one phrase, no full stop. Tapping it explains. -->
-    <string name="glow_today_strap_off">Strap off overnight, start estimated</string>
-    <!-- What tapping the strap off line does, for screen readers. -->
-    <string name="glow_today_about_energy">About Energy</string>
     <!-- Beside Energy now in dots: how much sleep and rest added today. -->
     <string name="glow_today_recharged">Recharged <xliff:g id="amount" example="64">%1$d</xliff:g></string>
     <!-- Beside Energy now in dots, and the Energy card's status: how much the day took. The amount has no minus. -->

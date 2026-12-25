@@ -200,9 +200,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val loadFrom = DayWindow.of(date.minusDays(LOAD_DAYS.toLong()), zone).from
         val midnight = day.from
 
-        // Charge: start a week and a day early, so the starting guess has washed out through the first night and the
-        // week's wake values are there for a restart after a night with the strap off ([Recovery.charge]).
-        val simFrom = midnight - (Recovery.WAKE_HISTORY + 1) * 86_400L
+        // Charge: start a week and a day early, so the starting guess has washed out by the day shown.
+        val simFrom = midnight - Recovery.CHARGE_RUN_DAYS * 86_400L
 
         // For a past day, run on past its end (as far as there is data) so an evening with the strap off can be seen to
         // last the night, which makes it a gap rather than a drift ([Recovery.charge]). The window is still the day.
@@ -442,7 +441,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val wear = reads.wear.map { it.timestamp to it.worn }
         val minutes = Recovery.minutes(
             simFrom, simTo, simHr, steps, stress, stages, workouts = base.workoutRanges, offWrist = offWrist, wear = wear,
-            stressTails = reads.stressTails, skin = reads.skin.within(simFrom, simTo) { it.timestamp }.map { it.timestamp to it.celsius },
+            stressTails = reads.stressTails,
         )
         val hrvScore = hrvContributor(readiness)
         // Each main sleep's body-signal state, by the rule Readiness uses (it only looks backwards, so one pass over every
@@ -461,7 +460,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val runMains = (base.mains + mainsByMorning(reads.ahead, span.zone)).filterValues { it.end > simFrom && it.start < simTo }
         val params = Recovery.ChargeParams(
             base.restingHr, base.maxHr, nightRestingHr, hrvScore, base.female, stressThreshold.value, bodySignals,
-            mainSleepEnds = base.mains.values.map { it.end }.filter { it in simFrom until simTo },
+            mainSleeps = runMains.values.map { it.start until it.end },
             usualSleep = usualSleep(base.mains.filterKeys { it <= span.midnight }.values, span.date, span.zone),
             sleepRestingHr = runMains.map { (morning, s) -> s.start to reference(morning, s) },
             sleepHrvScore = base.nights.filter { it.end > simFrom && it.start < simTo }.map { it.start to hrvContributor(readinessOf(it)) },
@@ -807,7 +806,7 @@ class RecoveryEngine(private val dao: HealthDao) {
 
     companion object {
         /**
-         * The usual main sleep on each night of the Charge simulation (the [Recovery.WAKE_HISTORY] + 1 nights ending on
+         * The usual main sleep on each night of the Charge simulation (the [Recovery.CHARGE_RUN_DAYS] nights ending on
          * [date]'s morning): the median start and end, as clock times, of the last [USUAL_SLEEP_NIGHTS] [mains];
          * midnight to 06:00 without any. Each end counts from its own start, so a day sleep after a night shift that
          * runs past noon (08:00 to 16:00) is a range too rather than nothing. Starts count from the clock time opposite
@@ -834,7 +833,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 NO_SLEEP_WAKE to NO_SLEEP_WAKE
             }
             if (length <= 0) return emptyList()
-            return (0..Recovery.WAKE_HISTORY + 1).map { back ->
+            return (0..Recovery.CHARGE_RUN_DAYS).map { back ->
                 val end = date.minusDays(back.toLong()).atTime(LocalTime.ofSecondOfDay(wake)).atZone(zone).toEpochSecond()
                 end - length..end
             }

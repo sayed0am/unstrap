@@ -82,9 +82,9 @@ private val STAGE_WEIGHT = mapOf(
  * Not-worn time ([notWorn]) follows Zepp (native 03 §1, §4.7): Charge drifts down at [NO_WEAR_DRIFT_HIGH] /
  * [NO_WEAR_DRIFT_LOW] until [NO_WEAR_LIMIT_MINUTES] not-worn minutes have built up since the last wake, then it is
  * invalid (no points). A not-worn stretch over the usual sleep time is invalid from its start, so a night off the
- * wrist is a gap, not a sleepless night, and Charge restarts when the strap is back on ([backOn]) from the median of the last
- * [WAKE_HISTORY] wake values ([DEFAULT_WAKE] without any), flagged [ChargeDay.strapOffOvernight]. Any other
- * invalid stretch stays a gap until the next recorded sleep, which starts from [RESTART_BEFORE_SLEEP].
+ * wrist is a gap, not a sleepless night. Either gap lasts until the next main sleep ([ChargeParams.mainSleeps]), which
+ * starts from [RESTART_BEFORE_SLEEP]: Zepp shows no charge either until "a full night of sleep", and neither being worn
+ * again nor a nap ends it.
  */
 // One pass over the minutes, whose state (charge, debt, runs, the not-worn count) every branch reads and writes, so
 // splitting it would hand that state around instead of reading in order.
@@ -130,26 +130,16 @@ fun Recovery.charge(
     val off = notWorn(minutes)
     val sustained = sustainedEffort(minutes, params)
     val (stretchOf, overnight) = notWornStretches(minutes, off, params.usualSleep)
-    val wakeTimes = params.mainSleepEnds.sorted()
-    var wi = 0
-    val wakes = ArrayList<Float>()
-    var wakesSeen = 0
+    val mains = params.mainSleeps.sortedBy { it.last }
+    var mi = 0
     var notWornCount = 0
     var invalid = false
-    var invalidOvernight = false
-    var offOvernight = false
-    var estimatedWake: Float? = null
 
     for ((i, m) in minutes.withIndex()) {
-        // A wake: record it (all but the simulation's first, which still carries the starting guess) and start a new
-        // wake-to-wake count of not-worn minutes.
-        while (wi < wakeTimes.size && wakeTimes[wi] <= m.t) {
-            if (!invalid) {
-                if (wakesSeen > 0) wakes += c
-                wakesSeen++
-            }
+        // A wake starts a new wake-to-wake count of not-worn minutes.
+        while (mi < mains.size && mains[mi].last < m.t) {
             notWornCount = 0
-            wi++
+            mi++
         }
         // Charge as the main sleep began, before its first minute: none when the strap was off then.
         if (bedtime != null && !bedtimeSeen && m.t >= bedtime) {
@@ -160,10 +150,7 @@ fun Recovery.charge(
             notWornCount++
             if (!invalid && (overnight[stretchOf[i]] || notWornCount > NO_WEAR_LIMIT_MINUTES)) {
                 invalid = true
-                invalidOvernight = overnight[stretchOf[i]]
             }
-            // Already invalid from a long stretch off by day, and now off overnight too: that night is a restart as any other.
-            if (overnight[stretchOf[i]]) invalidOvernight = true
             // Stress either side of a not-worn stretch doesn't add up to the gate.
             stressRun = 0
             if (!invalid) {
@@ -178,30 +165,13 @@ fun Recovery.charge(
             continue
         }
         if (invalid) {
-            when {
-                m.sleepStage != null -> {
-                    invalid = false
-                    c = RESTART_BEFORE_SLEEP
-                }
-
-                // Back on after a night off: restart from the usual wake. Before any sleep (the first days of
-                // wearing) there is nothing to restart from, so Charge still waits for the first night.
-                m.hr != null && invalidOvernight && anchored && backOn(minutes, off, i) -> {
-                    invalid = false
-                    c = wakes.takeLast(WAKE_HISTORY).median() ?: DEFAULT_WAKE
-                    anchored = true
-                    if (m.t in window) {
-                        offOvernight = true
-                        estimatedWake = c
-                    }
-                }
-
-                // Still invalid: a short dropout inside it, or worn again after a long daytime stretch.
-                else -> {
-                    stressRun = 0
-                    continue
-                }
+            // Worn again, or a nap: still nothing to measure from.
+            if (m.sleepStage == null || mains.none { m.t in it }) {
+                stressRun = 0
+                continue
             }
+            invalid = false
+            c = RESTART_BEFORE_SLEEP
             notWornCount = 0
             epoc = 0f
         }
@@ -320,8 +290,8 @@ fun Recovery.charge(
     val values = points.map { it.value }
     if (!anchored && requireAnchor) return ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = false)
     return ChargeDay(
-        points, latest, atWake ?: estimatedWake, recharged, exercise, stress, living, values.maxOrNull(), values.minOrNull(), anchored,
-        strapOffOvernight = offOvernight, atBedtime = atBedtime,
+        points, latest, atWake, recharged, exercise, stress, living, values.maxOrNull(), values.minOrNull(), anchored,
+        atBedtime = atBedtime,
     )
 }
 
@@ -390,8 +360,6 @@ fun Recovery.sustainedEffort(minutes: List<Minute>, params: ChargeParams): Boole
         m.sleepStage == null && m.workout == null && m.hr != null && hrr(m.hr, params.restingHr, params.maxHr) >= EXERCISE_HRR
     }
 
-private fun List<Float>.median(): Float? = Stats.median(this)
-
 /** How well a sleep recharges for its night's HRV contributor [score]: 1 at a usual night (80) or without one. */
 private fun hrvFactor(score: Int?): Float = score?.let { (0.75f + 0.25f * it / 80f).coerceIn(0.6f, 1.1f) } ?: 1f
 
@@ -424,14 +392,11 @@ fun Recovery.minutes(
      * keep no [WorkoutPhase], so heart rate there is effort only while moving, as anywhere outside a workout.
      */
     stressTails: List<LongRange> = emptyList(),
-    /** Skin temperatures (time, °C), for [Minute.skin]. */
-    skin: List<Pair<Long, Float>> = emptyList(),
 ): List<Minute> {
     val excluded = stressExcluded(workouts, stressTails)
     val active = MinuteRanges(workouts)
     val after = MinuteRanges(stressExcluded(workouts))
     val hrByMinute = hr.associate { (it.first / 60 * 60) to it.second }
-    val skinByMinute = skin.associate { (it.first / 60 * 60) to it.second }
     // A reading taken in the exclusion must not be held into the minutes after it either.
     val stressSorted = stress.filter { stressCounts(it.first, excluded) }.sortedBy { it.first }
     val stageSorted = stages.sortedBy { it.first }
@@ -461,7 +426,7 @@ fun Recovery.minutes(
             worn = wearSorted[wi].second
             wi++
         }
-        out += Minute(t, hrByMinute[t], steps[t] ?: 0, s, stage, phase, t in offWrist, worn, skinByMinute[t])
+        out += Minute(t, hrByMinute[t], steps[t] ?: 0, s, stage, phase, t in offWrist, worn)
         t += 60
     }
     return out

@@ -189,17 +189,17 @@ private fun DayUiState.withoutNight() = copy(
 
 /**
  * This Recovery as the [preview] shows it. First nights: no score, Charge not yet anchored. No sleep: no score today,
- * Charge restarted from an estimate as it is with the strap off overnight. The real one otherwise.
+ * no Charge as with the strap off overnight. The real one otherwise.
  */
 fun RecoveryResult.previewed(preview: DataPreview?): RecoveryResult = when (preview) {
     DataPreview.FirstNights -> copy(
         readiness = readiness.copy(score = null, contributors = emptyList(), baselineNights = 0, phase = Recovery.Phase.Withheld, strainAlert = false, withheld = false),
-        charge = charge.copy(anchored = false, atWake = null, strapOffOvernight = false),
+        charge = charge.copy(anchored = false, atWake = null),
         readinessTrend = readinessTrend.map { it.first to null }, tonight = null, breathingDisturbances = null, regularity = null,
     )
     DataPreview.NoSleep -> copy(
         readiness = readiness.copy(score = null, contributors = emptyList(), strainAlert = false),
-        charge = charge.copy(strapOffOvernight = true),
+        charge = Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true),
         readinessTrend = readinessTrend.map { if (it.first == date) it.first to null else it }, tonight = null, breathingDisturbances = null,
     )
     else -> this

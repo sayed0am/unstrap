@@ -357,9 +357,4 @@ object InfoCopy {
         ready.fallbackRestingHr?.let { add(strings.format(R.string.day_info_recovery_note_resting_hr, it.toInt())) }
         if (ready.hrvWeekThin) add(strings.format(R.string.day_info_recovery_note_week_thin, ready.hrvWeekNights))
     }
-
-    /** What's particular about today's Charge: an estimated start after a night with the strap off. */
-    fun chargeNotes(c: Recovery.ChargeDay?, strings: Strings = Strings.app): List<String> = listOfNotNull(
-        strings.get(R.string.day_info_charge_note_estimated).takeIf { c?.strapOffOvernight == true },
-    )
 }

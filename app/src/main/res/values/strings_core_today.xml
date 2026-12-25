@@ -123,7 +123,7 @@
     <!-- The Energy hero before the first night. -->
     <string name="core_today_energy_first_night">Energy starts after your first night. Sleep is what fills it.</string>
     <!-- The Energy hero, card and chart on a day without any Energy, once there has been a night: the strap was off. -->
-    <string name="core_today_energy_none">No Energy without the strap on. It comes back after you\'ve worn it for a while.</string>
+    <string name="core_today_energy_none">The strap was off too long to show Energy. It comes back after a full night with it on.</string>
     <!-- The Energy hero with 50 or more left. -->
     <string name="core_today_energy_plenty">Plenty left for this evening.</string>
     <!-- The Energy hero with 25 to 49 left. -->
@@ -301,7 +301,7 @@
     <!-- The workout window hero's sentence before a first night, when there is no Recovery or Energy to say. -->
     <string name="core_today_window_first_night">Recovery and Energy start after your first night.</string>
     <!-- The same once there has been a night, on a day the strap was off. -->
-    <string name="core_today_window_none">No Recovery or Energy yet today. Both need the strap on.</string>
+    <string name="core_today_window_none">No Recovery or Energy yet today. Both need a full night with the strap on.</string>
 
     <!-- The Energy hero's two sentences as one string each: what the morning or the day drained, then what is left. -->
     <string name="core_today_energy_morning_plenty">The morning drained <xliff:g id="amount" example="22">%1$d</xliff:g>. Plenty left for this evening.</string>

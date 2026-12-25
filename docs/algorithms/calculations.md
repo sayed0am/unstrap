@@ -296,7 +296,7 @@ A body-battery: sleep fills it, and the day drains it.
 
 ### How it runs
 
-* The simulation starts **8 days before** the selected day at 50. The first night washes the starting guess out, and the week gives the wake values for a restart after a night with the strap off. For a past day it runs up to 14 hours past the day's end, only to see when the strap went back on.
+* The simulation starts **8 days before** the selected day at 50. The first nights wash the starting guess out. For a past day it runs up to 14 hours past the day's end, only to see when the strap went back on.
 * Every minute gets one state, checked **in this order**:
 
 | State | When | Change per minute |
@@ -316,7 +316,7 @@ Energy is always kept within 0–100.
 
 * **Moving** means the strap counted 1–250 steps that minute, as for daily load. Sitting with a raised heart rate (heat, coffee, a fever) isn't Activity or Exercise outside a workout, short of a sustained run (below): it's Stress if the stress score says so, otherwise Rest, and it can't Relax.
 * **Sustained effort:** 10 or more minutes in a row at HRR ≥ 30 % outside a workout count as Exercise even without steps (unrecorded cycling or rowing). Shorter spikes stay Stress or Rest.
-* **Not worn** uses the strap's own off-body reports where unstrap was connected to hear them, plus the heart-rate gap guess everywhere (an "on body" report doesn't cancel it, as it may be stale). Energy then follows Zepp: it drifts down at Zepp's default no-wear rate (about 2.9 an hour above 50). After 384 not-worn minutes (6.4 hours) since waking, or straight away when the strap is off over your usual sleep time, there is no value (a gap in the chart). After a night off, Energy restarts when the strap is back on from the median of your last 7 wake values (80 without any), and the day says "Strap off overnight, Energy estimated." Back on means 15 minutes worn in a row with a median skin temperature of 28 °C or more, because the strap can log heart rates it made up while it lies on a table. A day like that has no Energy. After a long stretch off in the day, the gap lasts until the next sleep, which starts from 50, or until the strap is back on after a night off.
+* **Not worn** uses the strap's own off-body reports where unstrap was connected to hear them, plus the heart-rate gap guess everywhere (an "on body" report doesn't cancel it, as it may be stale). Energy then follows Zepp: it drifts down at Zepp's default no-wear rate (about 2.9 an hour above 50). After 384 not-worn minutes (6.4 hours) since waking, or straight away when the strap is off over your usual sleep time, there is no value (a gap in the chart). Only the next full night ends that, starting from 50. Putting the strap back on doesn't, and neither does a nap, so a day after a night with the strap off has no Energy at all, as in Zepp.
 * **Rest drain** is proportional to charge, so a desk day still runs Energy down but more slowly as it falls, as Zepp's mental pool does; Zepp's physical pool doesn't drain at rest at all.
 * **Body-signal Alert:** from the start of a night in Alert until the next sleep starts, every gain is × 0.5 and every drain × 1.5 (Zepp's health-alarm limits). Watch changes nothing.
 

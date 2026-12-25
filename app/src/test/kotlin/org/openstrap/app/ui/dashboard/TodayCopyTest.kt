@@ -77,9 +77,9 @@ class TodayCopyTest {
         assertEquals("Plenty left for this evening.", TodayCopy.charge(80, null, true, 13))
         assertEquals("Energy starts after your first night. Sleep is what fills it.", TodayCopy.charge(80, 80, false, 13))
         // A day without Energy after that is the strap being off, not the first night.
-        assertEquals("No Energy without the strap on. It comes back after you've worn it for a while.", TodayCopy.charge(null, null, true, 13))
+        assertEquals("The strap was off too long to show Energy. It comes back after a full night with it on.", TodayCopy.charge(null, null, true, 13))
         assertEquals("Energy starts after your first night. Sleep is what fills it.", TodayCopy.charge(null, null, false, 13))
-        assertEquals("No Recovery or Energy yet today. Both need the strap on.", TodayCopy.windowSentence(null, null, firstNights = false))
+        assertEquals("No Recovery or Energy yet today. Both need a full night with the strap on.", TodayCopy.windowSentence(null, null, firstNights = false))
         assertEquals("Recovery and Energy start after your first night.", TodayCopy.windowSentence(null, null, firstNights = true))
     }
 

@@ -348,7 +348,6 @@ private fun ChargeTall(
                     c == null || !c.anchored -> AFTER_FIRST_NIGHT
                     now == null -> NO_READING
                     atWake == null -> stringResource(R.string.glow_recovery_now)
-                    c.strapOffOvernight -> stringResource(R.string.glow_recovery_charge_at_start, atWake)
                     else -> stringResource(R.string.glow_recovery_charge_at_waking, atWake)
                 },
                 big = true, dot = DotSize.Second, labelLines = 2,

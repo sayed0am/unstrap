@@ -3,10 +3,7 @@
     <string name="glow_today_recovery_title">恢复</string>
     <string name="glow_today_energy_at_waking">起床时精力 %1$d</string>
     <string name="glow_today_energy_title">精力</string>
-    <string name="glow_today_energy_at_start">开始时 %1$d</string>
     <string name="glow_today_energy_waking">起床时 %1$d</string>
-    <string name="glow_today_strap_off">昨夜未佩戴，起点为估算</string>
-    <string name="glow_today_about_energy">关于精力</string>
     <string name="glow_today_recharged">已恢复 %1$d</string>
     <string name="glow_today_drained">已消耗 %1$s</string>
     <string name="glow_today_now">当前</string>
