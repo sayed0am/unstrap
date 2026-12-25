@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.Activity
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.db.ActivityMinute
@@ -1250,7 +1251,7 @@ class WorkoutSessionTest {
 
         val sportStates: MutableList<Pair<SportSession.State, Boolean>> = Collections.synchronizedList(mutableListOf())
         override suspend fun sportSessionKeepAlive() = Unit
-        override suspend fun startCallBuzz(pulsed: Boolean) = Unit
+        override suspend fun startCallBuzz(style: CallBuzz) = Unit
         override suspend fun stopCallBuzz() = Unit
         override suspend fun findStrap() = Unit
         override suspend fun stopFindingStrap() = Unit

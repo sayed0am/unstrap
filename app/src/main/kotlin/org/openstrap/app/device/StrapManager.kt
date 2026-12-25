@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ble.GattClient
@@ -745,7 +746,7 @@ class StrapManager(
 
     override suspend fun buzz(pattern: List<Int>) = buzzer.buzz(pattern)
 
-    override suspend fun startCallBuzz(pulsed: Boolean) = buzzer.startCallBuzz(pulsed)
+    override suspend fun startCallBuzz(style: CallBuzz) = buzzer.startCallBuzz(style)
 
     override suspend fun stopCallBuzz() = buzzer.stopCallBuzz()
 

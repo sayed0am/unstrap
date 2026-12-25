@@ -142,10 +142,14 @@ enum class BuzzPattern(@StringRes private val labelId: Int, val millis: List<Int
     val label: String get() = Strings.app.get(labelId)
 }
 
-/** How the strap buzzes while a call rings: the find-device buzz without a break, or 600 ms motor pulses once a second. */
+/**
+ * How the strap buzzes while a call rings: the find-device buzz without a break, a 600 ms motor pulse once a second, or
+ * in its place a burst of very short pulses, which feels softer.
+ */
 enum class CallBuzz(@StringRes private val labelId: Int) {
     STEADY(R.string.core_settings_call_steady),
     PULSED(R.string.core_settings_call_pulsed),
+    GENTLE(R.string.core_settings_call_gentle),
     ;
 
     val label: String get() = Strings.app.get(labelId)

@@ -3,6 +3,7 @@ package org.openstrap.app.device
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.i18n.Strings
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
@@ -230,10 +231,11 @@ interface StrapController {
     val sportSessionPushes: kotlinx.coroutines.flow.SharedFlow<org.openstrap.protocol.services.SportSession.Push>
 
     /**
-     * Keeps the strap buzzing for a ringing call until [stopCallBuzz]: steady, or [pulsed] on the motor. Notification
-     * and workout buzzes ([buzz]) are dropped from now until the stop, so they can't cut it off.
+     * Keeps the strap buzzing for a ringing call until [stopCallBuzz], in the [style] chosen: steady, or on the motor
+     * once a second. Notification and workout buzzes ([buzz]) are dropped from now until the stop, so they can't cut it
+     * off.
      */
-    suspend fun startCallBuzz(pulsed: Boolean)
+    suspend fun startCallBuzz(style: CallBuzz)
     suspend fun stopCallBuzz()
 
     /** Whether the strap is on the body, null while that isn't known (no link, or not reported). */

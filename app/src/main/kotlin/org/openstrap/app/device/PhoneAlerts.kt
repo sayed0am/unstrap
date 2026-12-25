@@ -120,14 +120,14 @@ class PhoneAlerts(
     private val previews = AtomicInteger()
 
     /**
-     * Plays the call buzz [style] for a few seconds, so steady and pulsed can be compared. Not while a call rings.
-     * Picking the other one meanwhile takes over: only the latest preview sends the stop.
+     * Plays the call buzz [style] for a few seconds, so the styles can be compared. Not while a call rings.
+     * Picking another one meanwhile takes over: only the latest preview sends the stop.
      */
     suspend fun previewCall(style: CallBuzz) {
         if (callRinging) return
         val mine = previews.incrementAndGet()
         try {
-            strap.startCallBuzz(style == CallBuzz.PULSED)
+            strap.startCallBuzz(style)
             delay(CALL_PREVIEW_MS)
         } finally {
             if (!callRinging && previews.get() == mine) {
@@ -249,12 +249,12 @@ class PhoneAlerts(
                 withTimeoutOrNull(CONNECT_WAIT_MS) { strap.connection.first { it is ConnectionState.Connected } }
                     ?: run { log("call ringing: the strap didn't connect in time"); return@launch }
             }
-            val pulsed = callStyle == CallBuzz.PULSED
-            catching { strap.startCallBuzz(pulsed) }
+            val style = callStyle
+            catching { strap.startCallBuzz(style) }
                 .onFailure { log("call buzz failed: ${it.message}"); return@launch }
             // The user's length: the buzz stops, but the call still counts as ringing, so other buzzes stay held back
             // and a second source of the same call doesn't start it again.
-            val length = callBuzzMillis(callLength, pulsed)
+            val length = callBuzzMillis(callLength, pulsed = style != CallBuzz.STEADY)
             if (length != null) {
                 delay(length)
                 log("call ringing: buzzed $length ms, stopped")
