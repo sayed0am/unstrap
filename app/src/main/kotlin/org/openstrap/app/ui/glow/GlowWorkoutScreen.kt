@@ -237,7 +237,7 @@ private fun PastSummary(
                     FamilySection(
                         family, summary, emptyList(), others, weekStarts, heartLine = false, figures = hero.figures,
                         // Always there, even before any heart rate, since it holds Trim.
-                        heart = { WorkoutHeartCard(a, zones.takeUnless { sectionShowsZones(family, summary) }, trim) },
+                        heart = { WorkoutHeartCard(a, zones, trim) },
                     )
                     val facts = WorkoutDetailCopy.facts(
                         a.distanceMeters, a.distanceFromSteps, (a.durationSeconds - a.activeSeconds).coerceAtLeast(0), w.steps, w.calories,

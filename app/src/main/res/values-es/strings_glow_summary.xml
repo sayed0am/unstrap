@@ -67,7 +67,6 @@
     <string name="glow_summary_load_usual">Carga, habitual %1$s</string>
     <string name="glow_summary_load_tag_usual">Cerca de tu habitual</string>
     <string name="glow_summary_recover_label">Tiempo de recuperación</string>
-    <string name="glow_summary_zone_minutes">Zona %1$d, %2$d min</string>
     <string name="glow_summary_exercise_total">%1$s kg</string>
     <string name="glow_summary_rest_on_time">El descanso terminó al acabarse el tiempo.</string>
     <string name="glow_summary_rest_average">Promedio %1$s</string>

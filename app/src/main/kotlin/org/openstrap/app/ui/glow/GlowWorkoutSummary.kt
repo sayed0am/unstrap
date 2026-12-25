@@ -242,10 +242,11 @@ fun GlowWorkoutSummaryScreen(
         val weekStarts = remember(workouts) { workoutDayStarts(workouts) }
         FamilySection(
             family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures,
-            // For the kinds whose own card has no heart rate line: a run with splits, strength and intervals.
+            // Every kind but mind and body, whose own card keeps its line.
             heart = {
-                val own = family == Workouts.Family.MindBody || sectionShowsZones(family, summary, liveRoute)
-                if (!own && a.heartRate.isNotEmpty()) WorkoutHeartCard(a, remember(a) { ZoneSeconds(a.zoneSeconds) }, afterEnd = false)
+                if (family != Workouts.Family.MindBody && a.heartRate.isNotEmpty()) {
+                    WorkoutHeartCard(a, remember(a) { ZoneSeconds(a.zoneSeconds) }, afterEnd = false)
+                }
             },
         )
         EarnedChips(earned)
