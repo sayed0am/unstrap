@@ -254,8 +254,11 @@ class DesignTokenTest {
         /** From this radius up a corner is a card's. Tiles, chips, bars and pills stay under it. */
         const val CARD_SIZED = 20f
 
-        /** Card-sized corners on things that aren't cards, by file and line, each with why. Empty since step 10. */
-        val cornerAllowed = emptySet<Pair<String, Int>>()
+        /** Card-sized corners on things that aren't cards, by file and line, each with why. */
+        val cornerAllowed = setOf(
+            // Corner.Menu: a menu is not a card, and its boards (HaloSummaryMenu, HaloTodayHold) draw a plain round 24.
+            "theme/Scale.kt" to 61,
+        )
 
         /** Files whose card titles may still wrap, until their step makes them one line. Empty since step 8. */
         val titleNotMigrated = emptySet<String>()
