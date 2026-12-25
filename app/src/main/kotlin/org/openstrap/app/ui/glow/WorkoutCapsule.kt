@@ -6,11 +6,6 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.presentation.WorkoutColors
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -265,17 +260,11 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
 /** A dot in [color] that beats at [bpm]; still without one. */
 @Composable
 fun PulseDot(color: Color, bpm: Int?, size: Dp) {
-    val beat = if (bpm != null) {
-        val period = (60_000 / bpm).coerceIn(250, 2000)
-        rememberInfiniteTransition(label = "beat").animateFloat(
-            1f, 1f,
-            infiniteRepeatable(keyframes { durationMillis = period; 1.5f at period * 15 / 100; 1f at period * 40 / 100 }, RepeatMode.Restart),
-            label = "dot",
-        )
-    } else null
-    // Read while drawing, so the beat doesn't compose the dot again every frame.
-    Canvas(Modifier.size(size).graphicsLayer { val s = beat?.value ?: 1f; scaleX = s; scaleY = s }) { drawCircle(color) }
+    val beat = rememberHeartBeat(bpm)
+    Canvas(Modifier.size(size).graphicsLayer { val s = 1f + DOT_SWELL * beat(); scaleX = s; scaleY = s }) { drawCircle(color) }
 }
+
+private const val DOT_SWELL = 0.5f
 
 /**
  * The live screen tucking away into its capsule above the tab bar, and back, in the app's screen motion: the screen

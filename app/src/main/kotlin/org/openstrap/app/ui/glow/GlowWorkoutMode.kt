@@ -107,11 +107,14 @@ internal fun activeSeconds(r: WorkoutState.Recording): Long = activeSecondsState
  * the screen itself isn't composed again each second.
  */
 @Composable
-internal fun activeSecondsState(r: WorkoutState.Recording): androidx.compose.runtime.State<Long> = produceState(WorkoutRecorder.activeSeconds(r.workout, System.currentTimeMillis() / 1000), r.workout) {
-    while (true) {
-        value = WorkoutRecorder.activeSeconds(r.workout, System.currentTimeMillis() / 1000)
-        if (r.paused) break
-        delay(1000 - System.currentTimeMillis() % 1000)
+internal fun activeSecondsState(r: WorkoutState.Recording): androidx.compose.runtime.State<Long> {
+    val clock = org.openstrap.app.ui.glow.live.LocalLiveClock.current
+    return produceState(WorkoutRecorder.activeSeconds(r.workout, clock()), r.workout) {
+        while (true) {
+            value = WorkoutRecorder.activeSeconds(r.workout, clock())
+            if (r.paused) break
+            delay(1000 - System.currentTimeMillis() % 1000)
+        }
     }
 }
 

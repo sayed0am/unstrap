@@ -54,7 +54,7 @@ import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.StatusDot
 import org.openstrap.app.ui.glow.TrendBad
 import org.openstrap.app.ui.glow.TrendGood
-import org.openstrap.app.ui.glow.live.EffortBar
+import org.openstrap.app.ui.glow.live.LiveBpmRow
 import org.openstrap.app.ui.glow.live.RoundBar
 import org.openstrap.app.ui.glow.live.WorkoutHeartCard
 import org.openstrap.app.ui.glow.live.ZoneTimeBar
@@ -246,20 +246,16 @@ private fun LiveParts(modifier: Modifier = Modifier) {
         Label("Today, during a walk")
         org.openstrap.app.ui.glow.LiveHero(walk, org.openstrap.app.data.SportTypes.WALK, walk.clock, {}, {}, Modifier.fillMaxWidth())
         Label("Heart line")
-        org.openstrap.app.ui.glow.live.LiveCard { org.openstrap.app.ui.glow.live.HeartLine(112, 190, false) }
+        org.openstrap.app.ui.glow.live.LiveCard { LiveBpmRow(112, 190, connected = true, seconds = LiveZones) }
         Label("Floating bar")
         org.openstrap.app.ui.glow.WorkoutCapsule(walk.copy(line1 = "Walk, 24:12", line2 = "2.31 km", bpm = 112), {}, {})
-        Label("Live heart card, with the zone time bar")
-        WorkoutHeartCard(
-            LiveRun, 148, LiveZones, connected = true, active = { LIVE_ACTIVE }, Modifier.fillMaxWidth(), zoneBar = true,
-        )
+        Label("Live heart card")
+        WorkoutHeartCard(LiveRun, 148, LiveZones, connected = true, Modifier.fillMaxWidth())
         Label("Live heart card, paused")
         val paused = LiveRun.copy(workout = LiveRun.workout.copy(pausedAt = LIVE_START + LIVE_ACTIVE))
-        WorkoutHeartCard(paused, 148, LiveZones, connected = true, active = { LIVE_ACTIVE }, Modifier.fillMaxWidth())
+        WorkoutHeartCard(paused, 148, LiveZones, connected = true, Modifier.fillMaxWidth())
         Label("Zone time bar, in zone 3")
         ZoneTimeBar(LiveZones, current = 2)
-        Label("Effort bar, a game at 3 of 5")
-        EffortBar(3)
         Label("Round bar, round 3 of 8 under way")
         RoundBar(IntervalMoment(Phase.Work(round = 3, start = 0, endsAt = 20), round = 3, rounds = 8, left = 8))
         Label("Peak bars, five rounds of eight")

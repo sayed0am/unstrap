@@ -18,9 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
@@ -28,10 +26,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.Workout
 import org.openstrap.app.presentation.Ranges
@@ -42,7 +38,6 @@ import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import kotlin.math.roundToInt
 
@@ -162,18 +157,6 @@ private fun ZoneTimes(times: ZoneSeconds) {
 }
 
 /**
- * Where [bpm] sits on the zone bands, from 0 at the foot of zone 1 to 5 at the top of zone 5: every band is as high as
- * the others, whatever the width of its zone, so the line is in the band of the zone it is coloured as. Zone 1 reaches
- * down to [lowest] and zone 5 up to [highest] when the workout went past them.
- */
-internal fun bandPosition(bpm: Float, zones: HeartZones, maxHr: Int, lowest: Float, highest: Float): Float {
-    val z = WorkoutRecorder.liveZoneOf(bpm.roundToInt(), maxHr, zones)
-    val from = if (z == 0) minOf(zones.startBpm(0, maxHr).toFloat(), lowest) else zones.startBpm(z, maxHr).toFloat()
-    val to = if (z == ZONE_COLORS.lastIndex) maxOf(maxHr.toFloat(), highest) else zones.startBpm(z + 1, maxHr).toFloat()
-    return z + ((bpm - from) / (to - from).coerceAtLeast(1f)).coerceIn(0f, 1f)
-}
-
-/**
  * The line itself over the zones' bands, the [most] used one brighter: each ten-second step in its zone's colour up to
  * the [end], dim white after it with a solid hairline mark at the end; minutes from the strap's [history] dimmed.
  * [scrubbed] is the step under the finger, [onScrub] follows it.
@@ -198,15 +181,8 @@ private fun ZoneHeartLine(
         },
     ) {
         val dx = size.width / (values.size - 1).coerceAtLeast(1)
-        val band = size.height / ZONE_COLORS.size
-        val gap = 1.dp.toPx()
-        ZONE_COLORS.forEachIndexed { z, color ->
-            drawRoundRect(
-                color.copy(alpha = if (z == most) MOST_BAND_ALPHA else BAND_ALPHA),
-                Offset(0f, size.height - (z + 1) * band + gap / 2), Size(size.width, band - gap), CornerRadius(3.dp.toPx()),
-            )
-        }
-        fun y(v: Float) = size.height * (1f - bandPosition(v, heartZones, maxHr, lowest, highest) / ZONE_COLORS.size)
+        drawZoneBands(most, BAND_ALPHA, MOST_BAND_ALPHA)
+        fun y(v: Float) = zoneBandY(v, heartZones, maxHr, lowest, highest)
         if (endIndex in 1 until values.lastIndex) drawLine(
             Ink.Disabled, Offset(endIndex * dx, 0f), Offset(endIndex * dx, size.height), strokeWidth = 1.dp.toPx(),
         )

@@ -45,12 +45,14 @@ abstract class ScreenshotTest {
 
     /**
      * Draws [content] and stores a picture of it per font scale in the folder [group]. One test method makes one call,
-     * as a compose rule takes its content once. [prepare] runs after the first draw and before the pictures, for a
+     * as a compose rule takes its content once. [settle] runs before each picture, for one that waits on work off the
+     * main thread. [prepare] runs after the first draw and before the pictures, for a
      * tap that moves the screen to the state to show. Animations stand still (the clock is not advanced on its own)
      * so a picture is the same on every run.
      */
     protected fun shoot(
-        group: String, name: String, grainy: Boolean = false, prepare: () -> Unit = {}, content: @Composable () -> Unit,
+        group: String, name: String, grainy: Boolean = false, prepare: () -> Unit = {}, settle: () -> Unit = {},
+        fontScales: List<Float> = FONT_SCALES, content: @Composable () -> Unit,
     ) {
         val scale = mutableFloatStateOf(1f)
         compose.mainClock.autoAdvance = false
@@ -65,7 +67,7 @@ abstract class ScreenshotTest {
         compose.mainClock.advanceTimeBy(SETTLE_MS)
         prepare()
         compose.mainClock.advanceTimeBy(SETTLE_MS)
-        FONT_SCALES.forEach { fontScale ->
+        fontScales.forEach { fontScale ->
             scale.floatValue = fontScale
             // The write reaches the composition on the next frame and is laid out on the one after: two steps, or the
             // picture is of the size before.
@@ -73,6 +75,7 @@ abstract class ScreenshotTest {
             compose.mainClock.advanceTimeBy(SETTLE_MS)
             compose.mainClock.advanceTimeBy(SETTLE_MS)
             compose.waitForIdle()
+            settle()
             compose.onNodeWithTag(TAG).captureRoboImage(file(group, "${name}_$fontScale"), if (grainy) GRAINY else RoborazziOptions())
         }
     }

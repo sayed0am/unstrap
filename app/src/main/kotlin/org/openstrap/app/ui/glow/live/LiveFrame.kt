@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.components.HapticEvent
@@ -144,6 +143,8 @@ internal fun LiveFrame(
     bottomRoom: Dp? = null,
     /** Pause is the one white tap, unless the screen has its own next step (Set done, Start set): then that is white. */
     pauseWhite: Boolean = true,
+    /** The note that the strap isn't connected, off where the screen's heart block says so itself. */
+    strapNote: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = controls.onMinimize)
@@ -154,7 +155,7 @@ internal fun LiveFrame(
             LiveTopBar(r, connected, controls, title, time, status, battery, quiet)
             if (landscape) {
                 LandscapePanes(
-                    r, connected, controls, bottomRoom != null, paused,
+                    r, connected || !strapNote, controls, bottomRoom != null, paused,
                     frameControls = { FrameControls(r, controls, lap, quiet, tapHint, pauseWhite) },
                     content = content,
                 )
@@ -165,7 +166,7 @@ internal fun LiveFrame(
                 Spacer(Modifier.height(bottomRoom))
                 return@HaloPageColumn
             }
-            if (!connected && !r.paused) {
+            if (strapNote && !connected && !r.paused) {
                 HaloNote(WorkoutCopy.STRAP_GONE_NOTE)
             }
             if (r.endFailed) NotSavedNotice(controls.onEnd)
@@ -192,6 +193,7 @@ internal val LocalLiveLandscape = staticCompositionLocalOf { false }
 @Composable
 private fun ColumnScope.LandscapePanes(
     r: WorkoutState.Recording,
+    /** Linked, or the screen says it isn't itself: no note about it. */
     connected: Boolean,
     controls: LiveControls,
     sharedBar: Boolean,
@@ -379,14 +381,29 @@ internal fun LiveTopBar(
     ) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.S2)) {
             if (quiet) return@Column
+            if (!connected) StrapLostChip()
             val strap = when {
-                !connected -> WorkoutWords.STRAP_GONE
+                !connected -> null
                 battery != null -> stringResource(R.string.workout_live_status_strap_battery, battery)
                 else -> stringResource(R.string.workout_live_status_strap)
             }
-            Text(strap, color = if (connected) GlowType.noteColor else TrendBad, style = GlowType.noteSmall, maxLines = 1)
+            strap?.let { Text(it, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
             if (!r.paused) status.forEach { (text, _) -> Text(text, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
         }
+    }
+}
+
+/** The strap lost, top right (status-rules.md, 2): an amber chip with a dashed battery and no number. */
+@Composable
+private fun StrapLostChip() {
+    val described = stringResource(R.string.workout_live_strap_lost)
+    val amber = MetricColors.warn
+    Box(
+        Modifier.height(26.dp).clip(CircleShape).background(amber.copy(alpha = 0.14f)).padding(horizontal = Space.S8)
+            .semantics { contentDescription = described },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(AppIcons.BatteryLost, null, tint = amber, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -400,10 +417,11 @@ internal fun LiveBottomBar(
     r: WorkoutState.Recording, connected: Boolean, contentPadding: PaddingValues, controls: LiveControls, lap: (@Composable () -> Unit)?,
     /** The pager's page plus how far it's swiped, read here so a swipe composes only the bar again. */
     position: () -> Float, count: Int, onPage: (Int) -> Unit, onHeight: (Dp) -> Unit, modifier: Modifier = Modifier,
+    strapNote: Boolean = true,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val items: @Composable ColumnScope.() -> Unit = {
-        if (!connected) HaloNote(WorkoutCopy.STRAP_GONE_NOTE)
+        if (strapNote && !connected) HaloNote(WorkoutCopy.STRAP_GONE_NOTE)
         if (r.endFailed) NotSavedNotice(controls.onEnd)
         r.endPrompt?.let { at -> StoppedPrompt(r, at, controls.onEndAtPrompt, controls.onKeepGoing) }
         val at = position()
@@ -571,12 +589,19 @@ internal fun nowTicking(): Long = nowTickingState().value
 
 /** [nowTicking] as state, read only where the second shows, so what holds it isn't composed again each second. */
 @Composable
-internal fun nowTickingState(): androidx.compose.runtime.State<Long> = produceState(System.currentTimeMillis() / 1000) {
-    while (true) {
-        value = System.currentTimeMillis() / 1000
-        delay(1000 - System.currentTimeMillis() % 1000)
+internal fun nowTickingState(): androidx.compose.runtime.State<Long> {
+    val clock = LocalLiveClock.current
+    return produceState(clock()) {
+        while (true) {
+            value = clock()
+            delay(1000 - System.currentTimeMillis() % 1000)
+        }
     }
 }
+
+/** Now in epoch seconds for the live screens, a CompositionLocal so their pictures can hold it still. */
+@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
+internal val LocalLiveClock = staticCompositionLocalOf<() -> Long> { { System.currentTimeMillis() / 1000 } }
 
 /**
  * The live heart rate over the map (board HaloLiveMap): a dark see-through pill with a white heart, the bpm in Display
@@ -595,11 +620,11 @@ internal fun LitHeartPill(bpm: Int?, maxHr: Int?, paused: Boolean, height: Dp, m
             Text(WorkoutCopy.noHeartRate(paused), color = GlowType.noteColor, style = GlowType.secondary)
             return@Row
         }
-        Icon(AppIcons.Heartbeat, null, tint = Color.White, modifier = Modifier.size(IconSize.GlyphS))
+        BeatingHeart(bpm, IconSize.GlyphS, full = AppIcons.Heartbeat)
         Text("$bpm", color = Color.White, style = GlowType.figureInline)
         val zone = maxHr?.let { WorkoutRecorder.liveZone(bpm, it, heartZones) }
         Text(stringResource(R.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
-        zone?.let { org.openstrap.app.ui.glow.ZoneChip(it) }
+        zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, large = true) }
     }
 }
 
