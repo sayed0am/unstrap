@@ -3,7 +3,6 @@ package org.openstrap.app.device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.SleepSession
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -71,18 +70,5 @@ class BedtimeRuleTest {
         assertEquals(BedtimeRule.Skip.NotConnected, BedtimeRule.skip(fine.copy(connected = false)))
         assertEquals(BedtimeRule.Skip.OffWrist, BedtimeRule.skip(fine.copy(worn = false)))
         assertEquals(BedtimeRule.Skip.Asleep, BedtimeRule.skip(fine.copy(asleep = true)))
-    }
-
-    @Test fun `the usual bedtime is the week's average, over midnight too, and naps don't count`() {
-        fun night(from: String, to: String, nap: Boolean = false) =
-            SleepSession(at(from).epochSecond, at(to).epochSecond, nap = nap)
-        val nights = listOf(
-            night("2026-11-11T23:30", "2026-11-12T07:00"),
-            night("2026-11-13T00:30", "2026-11-13T07:30"),
-            night("2026-11-13T14:00", "2026-11-13T14:40", nap = true),
-        )
-        assertEquals(0, BedtimeRule.usual(nights, friday, dubai))
-        assertNull(BedtimeRule.usual(nights, friday.plusDays(20), dubai))
-        assertNull(BedtimeRule.usual(emptyList(), friday, dubai))
     }
 }

@@ -23,11 +23,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.settings.BedtimeBuzzSettings
 import org.openstrap.app.data.settings.SettingsStore
 import java.time.Duration
@@ -88,10 +85,6 @@ object BedtimeRule {
         m.asleep == true -> Skip.Asleep
         else -> null
     }
-
-    /** The usual bedtime from [sessions], in minutes after midnight, null without a night in the week up to [today]. */
-    fun usual(sessions: List<SleepSession>, today: LocalDate, zone: ZoneId): Int? =
-        SleepHistory.usualTimes(SleepHistory.mainSleeps(sessions, zone), today, zone)?.let { SleepHistory.clockMinutes(it.bedtime) }
 }
 
 /**
@@ -130,7 +123,8 @@ class BedtimeBuzz(
             val now = Instant.now()
             val zone = ZoneId.systemDefault()
             val chosen = settings.bedtimeBuzz.first()
-            val usual = usual(now.atZone(zone).toLocalDate(), zone)
+            // The one Today counts down to, not the Sleep tab's average of the week.
+            val usual = health.usualBedtime(now.atZone(zone).toLocalDate())?.let { it.hour * MINUTES_AN_HOUR + it.minute }
             val bedtime = chosen.time ?: usual
             val next = if (chosen.on && bedtime != null) {
                 BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandled.first())
@@ -139,12 +133,6 @@ class BedtimeBuzz(
             setAlarm(next)
         }.onFailure { log("bedtime buzz not set: $it") }
         Unit
-    }
-
-    private suspend fun usual(today: LocalDate, zone: ZoneId): Int? {
-        val first = SleepHistory.endingOn(today.minusDays(SleepHistory.WEEK_NIGHTS - 1L), zone).from
-        val nights = health.sleepSessions(DayWindow(first, SleepHistory.endingOn(today, zone).to)).first()
-        return BedtimeRule.usual(nights, today, zone)
     }
 
     /** The alarm for the buzz of [night], due [at]: buzzes or leaves it, then sets the next night's. */
@@ -210,6 +198,7 @@ class BedtimeBuzz(
 
     private companion object {
         const val WINDOW_MS = 10 * 60_000L
+        const val MINUTES_AN_HOUR = 60
         /** How long a buzz waits for the strap to connect, inside a broadcast's few seconds. */
         const val CONNECT_WAIT_MS = 7_000L
     }

@@ -84,6 +84,17 @@ class BedtimeBuzzTest {
         assertEquals(22 to 39, buzz.plan.value!!.next!!.at.atZone(ZoneOffset.UTC).let { it.hour to it.minute })
     }
 
+    @Test fun `the usual bedtime is the one Today counts down to`() {
+        val nights = listOf(23 * 60, 23 * 60 + 20, 24 * 60 + 10, 25 * 60 + 40, 24 * 60 + 5).mapIndexed { i, minutes ->
+            val from = today.minusDays(i + 2L).atStartOfDay().plusMinutes(minutes.toLong()).toEpochSecond(ZoneOffset.UTC)
+            SleepSession(from, from + 7 * 3600)
+        }
+        runBlocking { db.healthDao().insertSleepSessions(nights) }
+        turnOn(null)
+        val shown = runBlocking { HealthRepository(db.healthDao()).usualBedtime(today) }!!
+        assertEquals(shown.hour * 60 + shown.minute, buzz.plan.value!!.usual)
+    }
+
     @Test fun `it buzzes once a night, and sets the next night's`() {
         turnOn(23 * 60)
         due()
