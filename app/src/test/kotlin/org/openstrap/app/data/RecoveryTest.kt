@@ -165,18 +165,21 @@ class RecoveryTest {
         assertNull(Recovery.readiness(null, history()).score)
     }
 
+    /** The sleep balance score after 14 nights of [asleep] minutes against an 8 h need. */
+    private fun balanceAfter(asleep: Int): Int =
+        Recovery.readiness(night(14, asleep = asleep), (1..13).map { night(it, asleep = asleep) })
+            .contributors.first { it.factor == Factor.SleepBalance }.score
+
     @Test
-    fun sleepDebtLowersSleepBalance() {
-        val short = (1..13).map { night(it, asleep = 330) }
-        val rested = (1..13).map { night(it, asleep = 480) }
-        val debt = Recovery.readiness(night(14, asleep = 330), short).contributors.first { it.factor == Factor.SleepBalance }.score
-        val none = Recovery.readiness(night(14, asleep = 480), rested).contributors.first { it.factor == Factor.SleepBalance }.score
-        assertEquals(100, none)
-        assertEquals(0, debt) // 2.5 h short for 14 nights is far more than 6 h of debt
-        // 30 min short every night settles near 4 h of debt: low, but not 0 as a flat 25 points an hour gave.
-        val slightly = (1..13).map { night(it, asleep = 450) }
-        val mild = Recovery.readiness(night(14, asleep = 450), slightly).contributors.first { it.factor == Factor.SleepBalance }.score
-        assertEquals(40, mild)
+    fun sleepBalanceFallsWithTheAverageShortfall() {
+        assertEquals(100, balanceAfter(480))
+        assertEquals(100, balanceAfter(465)) // 15 min a night is free
+        assertEquals(86, balanceAfter(450))
+        assertEquals(71, balanceAfter(435)) // 45 min a night used to score 0, as hours a night did
+        assertEquals(57, balanceAfter(420))
+        assertEquals(29, balanceAfter(390))
+        assertEquals(0, balanceAfter(360))
+        assertEquals(0, balanceAfter(330))
     }
 
     @Test
@@ -215,26 +218,30 @@ class RecoveryTest {
     }
 
     @Test
-    fun sleepDebtFollowsTheRecursion() {
-        val l = Recovery.SLEEP_DEBT_DECAY
+    fun sleepShortfallIsARecencyWeightedAverage() {
+        val l = Recovery.SLEEP_BALANCE_DECAY.toFloat()
         assertEquals(0.906f, l, 0.001f)
         fun nights(vararg asleep: Int) = asleep.mapIndexed { i, a -> night(i + 1, asleep = a) }
-        // Five ordinary nights, then two nights 2 h short: debt = 120·λ + 120.
-        assertEquals(120 * l + 120, Recovery.sleepDebtMinutes(nights(480, 480, 480, 480, 480, 360, 360), 7 * day)!!, 0.01f)
-        // A 10 h night repays its whole 2 h surplus (capped at 2 h).
-        assertEquals(max0(120 * l * l + 120 * l - 120), Recovery.sleepDebtMinutes(nights(480, 480, 480, 480, 360, 360, 600), 7 * day)!!, 0.01f)
-        // Naps count, missing nights are skipped, and fewer than 7 nights withholds it.
+        // The weights of nights 0..6 days old.
+        val all = (0..6).sumOf { Math.pow(l.toDouble(), it.toDouble()) }.toFloat()
+        assertEquals(30f, Recovery.sleepShortfall(nights(450, 450, 450, 450, 450, 450, 450), 7 * day)!!, 0.01f)
+        // The same short night counts more last night than six nights ago.
+        assertEquals(120 / all, Recovery.sleepShortfall(nights(480, 480, 480, 480, 480, 480, 360), 7 * day)!!, 0.01f)
+        assertEquals(120 * Math.pow(l.toDouble(), 6.0).toFloat() / all, Recovery.sleepShortfall(nights(360, 480, 480, 480, 480, 480, 480), 7 * day)!!, 0.01f)
+        // A long night makes up for at most 2 h, and extra sleep never goes past none short.
+        assertEquals((120 * l - 120 + 120 * l * l).coerceAtLeast(0f) / all, Recovery.sleepShortfall(nights(480, 480, 480, 480, 360, 360, 660), 7 * day)!!, 0.01f)
+        assertEquals(0f, Recovery.sleepShortfall(nights(540, 540, 540, 540, 540, 540, 540), 7 * day)!!, 0.01f)
+        // Naps count.
         val napped = nights(480, 480, 480, 480, 480, 480, 360).mapIndexed { i, n -> if (i == 6) n.copy(napMinutes = 120) else n }
-        assertEquals(0f, Recovery.sleepDebtMinutes(napped, 7 * day)!!, 0.01f)
-        val gappy = nights(480, 480, 480, 480, 480, 480, 480, 360).filterIndexed { i, _ -> i != 3 }
-        assertEquals(120f, Recovery.sleepDebtMinutes(gappy, 8 * day)!!, 0.01f)
-        assertNull(Recovery.sleepDebtMinutes(nights(480, 480, 480, 480, 480, 360), 6 * day))
+        assertEquals(0f, Recovery.sleepShortfall(napped, 7 * day)!!, 0.01f)
+        // A missing night doesn't change an even average, and fewer than 7 nights withholds it.
+        val gappy = nights(450, 450, 450, 450, 450, 450, 450, 450).filterIndexed { i, _ -> i != 3 }
+        assertEquals(30f, Recovery.sleepShortfall(gappy, 8 * day)!!, 0.01f)
+        assertNull(Recovery.sleepShortfall(nights(480, 480, 480, 480, 480, 360), 6 * day))
         // Only the last 14 nights count.
         val old = (1..20).map { night(it, asleep = if (it <= 6) 0 else 480) }
-        assertEquals(0f, Recovery.sleepDebtMinutes(old, 20 * day)!!, 0.01f)
+        assertEquals(0f, Recovery.sleepShortfall(old, 20 * day)!!, 0.01f)
     }
-
-    private fun max0(v: Float) = if (v < 0) 0f else v
 
     @Test
     fun lateHeartRateNadirLowersRecoveryIndex() {
@@ -437,6 +444,19 @@ class RecoveryTest {
         val before = Recovery.charge(minutes, p, 1440 * 60L until 2880 * 60L, start = 50f)
         assertTrue(!before.strapOffOvernight)
         assertTrue(before.points.none { it.t >= 2640 * 60L })
+    }
+
+    @Test
+    fun aNightOffAfterALongDayOffStillRestarts() {
+        // Off for ten hours by day, back on for the evening, then off over the third night.
+        val (nightOff, p) = strapOffNight()
+        val dayOff = 1980 * 60L until 2580 * 60L
+        val minutes = nightOff.map { if (it.t in dayOff) Minute(it.t, null, 0, null, null, offWrist = true) else it }
+        val r = Recovery.charge(minutes, p, 2880 * 60L until 4320 * 60L, start = 50f)
+        assertTrue(r.strapOffOvernight)
+        assertEquals(Recovery.charge(nightOff, p, 2880 * 60L until 4320 * 60L, start = 50f).atWake!!, r.atWake!!, 0.01f)
+        // The evening between the two still has no number: nothing to restart from until the night.
+        assertTrue(Recovery.charge(minutes, p, 2580 * 60L until 2880 * 60L, start = 50f).points.isEmpty())
     }
 
     @Test

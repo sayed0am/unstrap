@@ -264,13 +264,14 @@ class RecoveryEngine(private val dao: HealthDao) {
         val strapWorkouts = dao.workoutsOnce(span.loadFrom, span.to)
         val phoneWorkouts = dao.appWorkoutsOnce(span.loadFrom, span.to)
         val resolved = sleepSource.resolvedOnce(span.from, span.to)
+        val off = sleepSource.offWristOnce(span.loadFrom, span.readTo)
         // A past day's Charge runs on past its end, so a sleep that began before then and ended later counts as sleep.
         val after = if (span.simTo > span.to + 1) {
             sleepSource.resolvedOnce(span.to + 1, span.simTo + SleepEdits.SLEEP_MAX_SECONDS).filter { !it.deleted && it.start < span.simTo }
         } else emptyList()
         return Reads(
-            activity = dao.activityOnce(span.loadFrom, span.readTo),
-            heartRate = dao.heartRateOnce(span.loadFrom, span.readTo),
+            activity = dao.activityOnce(span.loadFrom, span.readTo).activityWorn(off),
+            heartRate = dao.heartRateOnce(span.loadFrom, span.readTo).heartRateWorn(off),
             stress = dao.stressOnce(minOf(span.simFrom, span.calmFrom), span.readTo),
             strapWorkouts = strapWorkouts,
             phoneWorkouts = phoneWorkouts,
@@ -338,7 +339,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         // never changes: by the day a night belongs to, one moved past midnight would lose them. When two main sleeps
         // come from one strap day, the longer has them.
         val strapOwners = mains.values.groupBy { SleepHistory.strapDay(it, zone) }.mapValues { (_, v) -> v.maxBy { it.end - it.start } }
-        // Naps count toward a day's total sleep for the debt. A nap belongs to the day it ended, as every sleep.
+        // Naps count toward a day's total sleep for the sleep balance. A nap belongs to the day it ended, as every sleep.
         val napsByDay = sessions.filter { it.nap }.groupBy { Days.start(SleepHistory.nightOf(it, zone), zone) }
             .mapValues { (_, v) -> v.sumOf { asleepMinutes(it) } }
         val nights = mains.map { (morning, s) ->
@@ -575,8 +576,10 @@ class RecoveryEngine(private val dao: HealthDao) {
         zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000,
     ): EnergyExpenditure.Day? {
         val day = DayWindow.of(date, zone)
+        val off = sleepSource.offWristOnce(day.from, day.to)
         val reads = DayReads(
-            dao.activityOnce(day.from, day.to), dao.heartRateOnce(day.from, day.to), sleepSource.sessionsOnce(day.from, day.to),
+            dao.activityOnce(day.from, day.to).activityWorn(off), dao.heartRateOnce(day.from, day.to).heartRateWorn(off),
+            sleepSource.sessionsOnce(day.from, day.to),
             dao.workoutsOnce(day.from, day.to),
         )
         return calories(date, profile, restingHr, maxHr, vo2max, zone, now, reads)
@@ -598,6 +601,9 @@ class RecoveryEngine(private val dao: HealthDao) {
         val minuteSteps = reads.activity.filter { it.steps in 0..Recovery.MAX_MINUTE_STEPS }
             .associate { it.timestamp / 60 * 60 to it.steps }
         val minuteHr = minuteHeartRate(reads.heartRate, reads.activity).toMap()
+        // Off the body by the strap's own mode byte, with no sign of a person: the strap writes a minute of zero steps
+        // whether it's worn or not. A missing heart rate alone says nothing, as it can be set to every 30 minutes.
+        val offWrist = reads.activity.filter { Recovery.offWrist(it.kind) && it.steps == 0 }.mapTo(HashSet()) { it.timestamp / 60 * 60 }
         val sessions = reads.sessions
         val strap = reads.strapWorkouts
         val phone = HashMap<Long, Float>()
@@ -610,9 +616,10 @@ class RecoveryEngine(private val dao: HealthDao) {
         return EnergyExpenditure.day(
             times.map { t ->
                 val w = strap.firstOrNull { t in it.start until it.end }
+                val workoutKcal = phone[t] ?: w?.calories?.let { kcal -> kcal / ((w.end - w.start) / 60f).coerceAtLeast(1f) }
                 EnergyExpenditure.Minute(
-                    t, minuteSteps[t], minuteHr[t]?.let { Recovery.hrr(it, restingHr, maxHr) }, asleep(t),
-                    phone[t] ?: w?.calories?.let { kcal -> kcal / ((w.end - w.start) / 60f).coerceAtLeast(1f) },
+                    t, minuteSteps[t], minuteHr[t]?.let { Recovery.hrr(it, restingHr, maxHr) }, asleep(t), workoutKcal,
+                    worn = t !in offWrist || t in minuteHr || workoutKcal != null || asleep(t),
                 )
             },
             profile, age, vo2max,
@@ -774,6 +781,15 @@ class RecoveryEngine(private val dao: HealthDao) {
             odi = osa?.takeIf { asleep >= MIN_ODI_SLEEP_MINUTES }?.let { it.eventCount * 60f / asleep },
         )
     }
+
+    /** Activity with the minutes in [off] ([SleepSource.offWristOnce]) marked off the wrist, without their made-up heart rate. */
+    private fun List<org.openstrap.app.data.db.ActivityMinute>.activityWorn(off: List<LongRange>) =
+        if (off.isEmpty()) this
+        else map { m -> if (off.any { m.timestamp in it }) m.copy(heartRate = null, kind = Recovery.OFF_WRIST_KIND) else m }
+
+    /** Heart rate without the readings made up in [off]. */
+    private fun List<org.openstrap.app.data.db.HeartRateSample>.heartRateWorn(off: List<LongRange>) =
+        if (off.isEmpty()) this else filter { s -> off.none { s.timestamp in it } }
 
     companion object {
         /**

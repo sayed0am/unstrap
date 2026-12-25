@@ -110,6 +110,9 @@ object Recovery {
      */
     fun offWrist(kind: Int): Boolean = kind == 0x7E || (kind and 0x0F).let { it == 3 || it == 6 }
 
+    /** A mode byte that reads as [offWrist], for minutes known to be off the body some other way. */
+    const val OFF_WRIST_KIND = 3
+
     /** Where a minute sits against the stored workouts, for the stress exclusion ([stressExcluded]). */
     enum class WorkoutPhase { Active, After }
 
@@ -238,8 +241,8 @@ object Recovery {
 
         data class Asleep(val minutes: Int) : Detail
 
-        /** Sleep debt over the last 14 nights, 0 when there is none worth naming. */
-        data class SleepDebt(val minutes: Int) : Detail
+        /** How short of your need a night has run lately ([sleepShortfall]), 0 when it's nothing worth naming. */
+        data class SleepShortfall(val minutes: Int) : Detail
 
         /** How long before waking the night's lowest heart rate came. */
         data class LowestHeartRate(val minutesBeforeWaking: Int) : Detail
@@ -351,28 +354,27 @@ object Recovery {
      */
     const val SOFT_MIN_FUSION = false
 
-    /** Sleep debt halves over 7 nights: λ = 0.5^(1/7) ≈ 0.906, so a 14-night build-up still counts. */
-    const val SLEEP_DEBT_HALF_LIFE_NIGHTS = 7.0
-    val SLEEP_DEBT_DECAY = 0.5.pow(1 / SLEEP_DEBT_HALF_LIFE_NIGHTS).toFloat()
+    /** Sleep balance: a night counts half as much as one 7 nights after it, λ = 0.5^(1/7) ≈ 0.906 a day. */
+    const val SLEEP_BALANCE_HALF_LIFE_NIGHTS = 7.0
+    val SLEEP_BALANCE_DECAY = 0.5.pow(1 / SLEEP_BALANCE_HALF_LIFE_NIGHTS)
     /**
-     * A long night repays its whole surplus, at most 2 h: the first free night after restriction ran about 2.2 h
-     * above need (Kitamura 2016).
+     * A long night makes up for short ones with its whole surplus, at most 2 h: the first free night after restriction
+     * ran about 2.2 h above need (Kitamura 2016).
      */
-    const val SLEEP_DEBT_CREDIT_FRACTION = 1f
-    const val SLEEP_DEBT_MAX_CREDIT_MINUTES = 120f
-    const val SLEEP_DEBT_NIGHTS = 14
-    const val SLEEP_DEBT_MIN_NIGHTS = 7
+    const val SLEEP_BALANCE_MAX_CREDIT_MINUTES = 120f
+    const val SLEEP_BALANCE_NIGHTS = 14
+    const val SLEEP_BALANCE_MIN_NIGHTS = 7
 
     internal const val DAY = 86_400L
     /** Local midnights a DST change apart are an hour off a whole number of days. */
     internal const val DST_SLACK = 2 * 3600L
+    /** Sleep balance scores 100 up to this much short a night on average: less than a strap can tell apart. */
+    const val SLEEP_BALANCE_FREE_MINUTES = 15f
     /**
-     * Sleep balance scores 100 up to this much debt: an hour short is common and a few nights repay it. The debt is a
-     * decayed 14-night sum, so a fixed per-hour slope would score 0 for anyone 30 min short every night (≈ 4 h).
+     * The average shortfall at which sleep balance reaches 0. Two weeks at 6 h, about 2 h short a night, cost as much
+     * attention as one or two nights without sleep (Van Dongen 2003). 30 min ≈ 86, 45 ≈ 71, 1 h ≈ 57.
      */
-    const val SLEEP_DEBT_FREE_MINUTES = 60f
-    /** Debt at which sleep balance reaches 0: 5 h past the free hour (RISE's "keep it under 5 h"). 3 h ≈ 60, 4 h ≈ 40. */
-    const val SLEEP_DEBT_ZERO_MINUTES = 360f
+    const val SLEEP_BALANCE_ZERO_MINUTES = 120f
 
     const val RED_FLAG = 40
     const val RED_FLAG_HEADROOM = 30

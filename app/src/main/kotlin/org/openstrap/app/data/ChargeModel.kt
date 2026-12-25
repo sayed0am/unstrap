@@ -160,6 +160,8 @@ fun Recovery.charge(
                 invalid = true
                 invalidOvernight = overnight[stretchOf[i]]
             }
+            // Already invalid from a long stretch off by day, and now off overnight too: that night is a restart as any other.
+            if (overnight[stretchOf[i]]) invalidOvernight = true
             // Stress either side of a not-worn stretch doesn't add up to the gate.
             stressRun = 0
             if (!invalid) {

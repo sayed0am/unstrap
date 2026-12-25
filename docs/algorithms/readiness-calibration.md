@@ -62,10 +62,22 @@ Run it on a pulled database (with its `-wal` beside it) or on a CSV backup zip:
 
 ```bash
 ./gradlew testDebugUnitTest --tests '*BacktestTest*replay*' \
-  -Pbacktest=/path/to/openstrap.db -PbacktestProfile=1990,Male -PbacktestOut=/tmp/backtest.csv
+  -Pbacktest=/path/to/openstrap.db -PbacktestProfile=1990,Male,450 -PbacktestOut=/tmp/backtest.csv
 ```
 
-The database is copied first, so Room's migration never touches the original. Without `-PbacktestOut` the CSV goes to `app/build/backtest.csv`. The days use the machine's time zone, so run it in the zone the data was recorded in.
+The profile is birth year, sex and, when you set your own, sleep need in minutes. The database is copied first, so Room's migration never touches the original. Without `-PbacktestOut` the CSV goes to `app/build/backtest.csv`. The days use the machine's time zone, so run it in the zone the data was recorded in.
+
+### Replay of 2026-12-25
+
+39 days, 16 of them scored, before and after leaving out sleeps logged off the body and scoring sleep balance by the average shortfall ([calculations.md](calculations.md)):
+
+| | Before | After |
+|---|---|---|
+| Sleep balance, mean (range) | 41 (0 to 82) | 85 (58 to 100) |
+| Readiness, mean | 68.8 | 73.0 |
+| Strap's score above ours, mean | 21.2 | 16.9 |
+
+Readiness moved by −3 to +8 a day. Being closer to the strap isn't the reason for the change, as the strap leaves sleep out. There were too few check-ins on scored days to compare against how the days felt.
 
 ## Soft-minimum fusion
 

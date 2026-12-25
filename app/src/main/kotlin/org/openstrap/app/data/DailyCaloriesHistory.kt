@@ -14,7 +14,8 @@ import java.time.ZoneId
  * Keeps [DailyCaloriesRow] for every day with data, so week, month and year views read a row rather than run the model.
  * The day shown in the app writes its own row each time its Recovery is worked out ([HealthRepository]). This fills
  * the rest after a sync: days without a row (the first run backfills them all), the last [RECENT_DAYS] (a sync can
- * still bring their minutes or a workout), and every day when the profile has changed. Phone workouts from before
+ * still bring their minutes or a workout), and every day when the profile or the rule ([MODEL]) has changed, days that
+ * have a row but no data included. Phone workouts from before
  * version 20 get their kcal first, so their days count it, and after a profile change every phone workout's kcal is
  * worked out again first, so a day never fits its minutes to a total from the old profile.
  *
@@ -28,6 +29,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     @Suppress("ReturnCount") // Two early outs, no BMR and nothing to write, before the day loop.
     suspend fun update(
         profile: UserProfile, profileChanged: Boolean, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond,
+        modelChanged: Boolean = false,
     ): Int {
         if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return 0
         val effects = WorkoutEffectEngine(dao)
@@ -39,8 +41,10 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         val have = dao.dailyCaloriesDaysOnce().toHashSet()
+        val all = profileChanged || modelChanged
         val days = dao.hoursWithData().first().mapTo(sortedSetOf()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
-            .filter { d -> d <= today && (profileChanged || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
+            .apply { if (all) addAll(have) }
+            .filter { d -> d <= today && (all || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
         if (days.isEmpty()) return 0
 
         // Max HR is today's for every day, so it's worked out once, and VO2max once a week ([calories]).
@@ -109,6 +113,9 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     companion object {
         /** Days back from today rewritten after every sync: the strap's history reaches about a week. */
         const val RECENT_DAYS = 7
+
+        /** The rule the rows follow; a change writes them all again. 2: unworn minutes are resting burn, not activity. */
+        const val MODEL = 2
         private const val DEFAULT_RESTING_HR = 60f
 
         /** [e] as the row for [day]. */

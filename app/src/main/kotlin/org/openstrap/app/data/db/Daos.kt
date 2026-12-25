@@ -8,6 +8,11 @@ import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.data.HeartRate
 import java.time.LocalDate
 
+private const val OFF_WRIST_SLEEPS = "SELECT * FROM sleep_session AS s WHERE s.`end` BETWEEN :from AND :to " +
+    "AND NOT EXISTS (SELECT 1 FROM hrv WHERE timestamp BETWEEN s.start AND s.`end`) " +
+    "AND (SELECT COUNT(*) FROM skin_temperature WHERE timestamp BETWEEN s.start AND s.`end`) >= :readings " +
+    "AND (SELECT AVG(celsius) FROM skin_temperature WHERE timestamp BETWEEN s.start AND s.`end`) < :celsius ORDER BY s.start"
+
 // A DAO is its queries, one function each: splitting it by count would only scatter them.
 @Suppress("TooManyFunctions")
 @Dao
@@ -883,6 +888,17 @@ interface HealthDao : RangedReads {
  */
 @Suppress("TooManyFunctions") // As HealthDao: one function per query.
 interface RangedReads {
+    /**
+     * The sleeps ending in [from, to] that the strap logged while it was off the body: not one HRV reading, and at
+     * least [readings] skin temperatures averaging under [celsius] ([org.openstrap.app.data.SleepSource.WORN_SKIN_C]).
+     */
+    @Query(OFF_WRIST_SLEEPS)
+    suspend fun offWristSleepsOnce(from: Long, to: Long, readings: Int, celsius: Float): List<SleepSession>
+
+    /** [offWristSleepsOnce] as it changes: a sleep's temperatures can sync after the sleep itself. */
+    @Query(OFF_WRIST_SLEEPS)
+    fun offWristSleeps(from: Long, to: Long, readings: Int, celsius: Float): Flow<List<SleepSession>>
+
     /** Whether any workout is stored, strap or finished phone one, without reading them. */
     @Query("SELECT EXISTS(SELECT 1 FROM workout) OR EXISTS(SELECT 1 FROM app_workout WHERE `end` IS NOT NULL)")
     suspend fun anyWorkoutOnce(): Boolean

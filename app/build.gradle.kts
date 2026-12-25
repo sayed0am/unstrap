@@ -195,7 +195,7 @@ ksp {
 }
 
 // The backtest harness (BacktestReplay, docs/algorithms/readiness-calibration.md):
-// ./gradlew testDebugUnitTest --tests '*BacktestReplay*' -Pbacktest=/path/openstrap.db [-PbacktestProfile=1990,Male]
+// ./gradlew testDebugUnitTest --tests '*BacktestReplay*' -Pbacktest=/path/openstrap.db [-PbacktestProfile=1990,Male,450]
 // Source scan tests read app/src/main from here, so they do not depend on the working directory.
 // `-PtestLocale=de-DE` runs the suite under that locale and a zone with a non whole hour offset, which flushes out
 // formatting that ignores the locale and dates that assume a whole hour offset.

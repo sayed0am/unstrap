@@ -23,7 +23,7 @@ What published research says about each part of unstrap's health model, and what
 | Strap HRV/RHR | stored, unused | Placeholder, flagged fallback, QA check | Probable | S |
 | Sleep score | duration 50 / efficiency 25 / stages 25 | Duration 70 / continuity 30; drop stage target | Established (staging weak) | S |
 | Sleep need | 8 h flat | 480 min (18–64), 450 min (≥ 65), user override | Established | S |
-| Sleep debt | half-life 4, repay ≤ 1 h | Half-life 7, a long night repays its surplus up to 2 h, 1 h free then 0 at 6 h | Established direction, Contested formula | S |
+| Sleep debt | half-life 4, repay ≤ 1 h | Half-life 7, a long night repays its surplus up to 2 h; since December 2026 scored as an average, 15 min a night free then 0 at 2 h | Established direction, Contested formula | S |
 | Sleep regularity | none | SRI, ≥ 120 h valid pairs | Probable | M |
 | Body-signal alerts | single night, ≥ 2 of 5 signals | Persistence rule anchored on resting HR, distinct signal families | Probable | M |
 | Training load | Banister on HRR ≥ 0.20 | Keep; moving minutes only, HRR ≥ 0.35 (≥ 0.20 at 60+ steps), 3-of-5-minute filter, 14-day daytime RHR | Probable | S |
@@ -131,8 +131,8 @@ Deficits build up almost linearly over 14 days without people noticing ([Van Don
 
 * Go through the last 14 nights from oldest to newest; skip missing nights; naps count toward TST.
 * λ = 0.5^(1/7) ≈ 0.906 (half-life 7 nights). d = need − TST.
-* If d ≥ 0: debt = debt·λ + d. If d < 0: debt = max(0, debt·λ − min(|d|, 120 min)). The first free night after restriction ran about 2.2 h above need (Kitamura 2016), so a long night repays its whole surplus.
-* Score = clamp(100 × (1 − (debt − 60 min) ÷ 300 min), 0, 100): 1 h of debt is free and 6 h scores 0. A flat 25 points an hour scored 0 for anyone 30 min short every night, because the decayed sum settles near 4 h. Withhold with fewer than 7 of 14 nights.
+* Shortfall = max(0, Σ λ^age·max(d, −120 min) ÷ Σ λ^age), the average a night. The first free night after restriction ran about 2.2 h above need (Kitamura 2016), so a long night repays its whole surplus, up to 2 h.
+* Score = clamp(100 × (1 − (shortfall − 15 min) ÷ 105 min), 0, 100). Withhold with fewer than 7 of 14 nights. It replaced a decayed sum that was 0 at 6 h: the sum settles near 8 times the nightly shortfall, so 45 min short every night already scored 0.
 
 ### Regularity (Probable)
 
