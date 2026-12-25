@@ -10,15 +10,16 @@ import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 
 /**
- * Records the code a user runs in the first minutes: launch, every tab, You and Strap, and a few cards on each tab
- * opened and closed. Without it ART runs those screens interpreted until the JIT warms up, and the first opening of
- * each stutters (a 76 ms frame opening You on a release build, 41 ms precompiled, measured on a Galaxy Z Fold).
+ * Records the code a user runs in the first minutes: launch, every tab, You and Strap, a few cards on each tab opened
+ * and closed, and a past workout. Without it ART runs those screens interpreted until the JIT warms up, and the first
+ * opening of each stutters (a 76 ms frame opening You on a release build, 41 ms precompiled, measured on a Galaxy Z Fold).
  *
  * Run it against the dev app on a phone with Android 13 or later, with the strap's data on it (cards it can't find
  * are skipped). It installs as org.openstrap.app.dev, so never over the real app. Nobody should use the phone while
- * it taps through, about five minutes:
+ * it taps through, about 25 minutes. The app and the phone must be in English:
  *
  *     ./gradlew :app:assembleBenchmark :baselineprofile:assembleBenchmark
  *     adb install -r --user 0 app/build/outputs/apk/benchmark/app-benchmark.apk
@@ -26,8 +27,9 @@ import org.junit.runner.RunWith
  *     adb shell am instrument -w --user 0 -e class org.openstrap.baselineprofile.BaselineProfileGenerator \
  *         org.openstrap.baselineprofile/androidx.test.runner.AndroidJUnitRunner
  *
- * Then copy the newest `*-baseline-prof.txt` from /sdcard/Android/media/org.openstrap.baselineprofile/ over
- * app/src/main/baseline-prof.txt. Installed with --user 0 so neither lands in a second user (a phone's dual app space).
+ * Then merge the newest `*-startup-prof.txt` from /sdcard/Android/media/org.openstrap.baselineprofile/ into
+ * app/src/main/baseline-prof.txt. Keep the old lines for what this can't reach: the widgets and the strap's link, since
+ * the dev app has neither. Installed with --user 0 so neither lands in a second user (a phone's dual app space).
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -38,16 +40,62 @@ class BaselineProfileGenerator {
     fun generate() = rule.collect(packageName = PACKAGE, includeInStartupProfile = true) {
         pressHome()
         startActivityAndWait()
-        // Today is first. Each tab: its cards scrolled through, then a few opened and closed.
+        // Today is first, then back to the last day with a night, so a morning or a day without the strap still draws
+        // every card. Each tab: its cards scrolled through, then a few opened and closed.
+        scrollThrough()
+        lastDayWithNight()
         for ((tab, cards) in JOURNEY) {
             tapDesc(tab)
             scrollThrough()
             cards.forEach { openAndClose(it) }
         }
+        pastWorkout()
         tapDesc("Today")
-        // The header's two pages.
-        openAndClose(By.desc("You"))
-        openAndClose(By.descStartsWith("Strap"))
+        // The header's two pages, once Today is back at its top. Their labels follow a new version and the strap's state.
+        val x = device.displayWidth / 2
+        repeat(PAGE_SWIPES) { device.swipe(x, device.displayHeight * 3 / 10, x, device.displayHeight * 7 / 10, SWIPE_STEPS) }
+        Thread.sleep(SETTLE_MS)
+        openAndClose(By.desc(Pattern.compile("You(,.*)?")))
+        openAndClose(By.desc(Pattern.compile("(?i).*\\bstrap\\b.*")))
+    }
+
+    /** Swipes the header back a day at a time until Sleep has a night to show. */
+    private fun MacrobenchmarkScope.lastDayWithNight() {
+        tapDesc("Sleep")
+        val y = device.displayHeight * 8 / 100
+        repeat(DAYS_BACK) {
+            if (!device.hasObject(By.textStartsWith("No sleep recorded"))) return
+            device.swipe(device.displayWidth * 4 / 10, y, device.displayWidth * 9 / 10, y, SWIPE_STEPS)
+            Thread.sleep(OPEN_MS)
+        }
+    }
+
+    /** All workouts, the newest one's page scrolled through, and the menu in its header. */
+    private fun MacrobenchmarkScope.pastWorkout() {
+        tapDesc("Activity")
+        val x = device.displayWidth / 2
+        repeat(PAGE_SWIPES) { device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 3 / 10, SWIPE_STEPS) }
+        Thread.sleep(SETTLE_MS)
+        val all = findAboveTabs(By.text("All workouts")) ?: return
+        all.click()
+        Thread.sleep(OPEN_MS)
+        // A row's second line ends in when it was: "3.2 km, 8:29 PM".
+        device.findObjects(By.text(Pattern.compile(".+, \\d{1,2}:\\d{2}.*"))).minByOrNull { it.visibleBounds.top }?.let {
+            it.click()
+            Thread.sleep(OPEN_MS)
+            scrollThrough()
+            device.findObject(By.desc("More options"))?.let { menu ->
+                menu.click()
+                Thread.sleep(OPEN_MS)
+                device.pressBack()
+                Thread.sleep(SETTLE_MS)
+            }
+            device.pressBack()
+            Thread.sleep(OPEN_MS)
+        }
+        device.pressBack()
+        Thread.sleep(OPEN_MS)
+        if (device.currentPackageName != PACKAGE) startActivityAndWait()
     }
 
     private fun MacrobenchmarkScope.tapDesc(desc: String) {
@@ -105,5 +153,9 @@ class BaselineProfileGenerator {
         const val SETTLE_MS = 600L
         const val OPEN_MS = 1_200L
         const val SWIPE_STEPS = 20
+
+        /** How many days to look back for a night, and the swipes from the top of Activity to its last row. */
+        const val DAYS_BACK = 14
+        const val PAGE_SWIPES = 5
     }
 }
