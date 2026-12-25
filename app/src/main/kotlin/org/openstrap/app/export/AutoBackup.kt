@@ -199,8 +199,8 @@ class AutoBackup(
     }
 
     companion object {
-        /** The timed work, daily or weekly. The name is from when it was only daily. */
         private const val DAYS_PER_WEEK = 7L
+        /** The timed work, daily or weekly. The name is from when it was only daily. */
         private const val DAILY = "auto-backup"
         const val AFTER_SYNC = "auto-backup-after-sync"
         private const val AFTER_WORKOUT = "auto-backup-retry"
