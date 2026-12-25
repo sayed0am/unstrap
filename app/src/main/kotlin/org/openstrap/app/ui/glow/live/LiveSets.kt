@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,6 +42,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import org.openstrap.app.ui.components.FixedList
+import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.ui.theme.Greys
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -110,6 +115,9 @@ internal fun LiveStrengthScreen(
     onExercise: (String?) -> Unit,
     onLog: (index: Int, exercise: String?, reps: Int, kg: Float) -> Unit,
     compact: Boolean = false,
+    heartLine: FixedList<Pair<Long, Int?>> = FixedList(emptyList()),
+    zoneSeconds: ZoneSeconds = ZoneSeconds(List(org.openstrap.app.data.Workouts.ZONES) { 0 }),
+    split: Boolean = false,
 ) {
     val heartZones = LocalHeartZones.current
     val now = nowTickingState()
@@ -129,9 +137,12 @@ internal fun LiveStrengthScreen(
     val unlogged = r.sets.lastOrNull { it.end != null }?.takeIf { r.logSets && it.reps == null && it.index !in skipped && !r.inSet }
     val active = activeSecondsState(r)
     val sport = if (r.resting && !r.paused) RestColor else liveColor(r)
+    // A short phone on its side shows the heart rate under the buttons; other short screens leave it out.
+    val short = !split && shortLandscape(compact)
     LiveFrame(
         r, color, connected, contentPadding, controls, time = { active.value },
         battery = (connection as? ConnectionState.Connected)?.batteryPercent, fill = true, pauseWhite = false,
+        strapNote = compact && !short,
         paused = { LivePaused(r, liveHeartRate.takeIf { connected }, history, listOf(
             r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
             Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to stringResource(R.string.workout_live_figure_kg_lifted),
@@ -141,37 +152,41 @@ internal fun LiveStrengthScreen(
         val moment = steady
         // Board HaloLiveStrengthSet and HaloLiveStrengthRest: the lit hero, a solid card, the plain figures, then the
         // screen's own next step as the one white tap, with Pause dark.
-        StrengthHero(r, moment, momentNow, sport) { naming = true }
-        if (!compact) LiveCard {
-            if (r.resting && !r.inSet) {
-                HeartLine(
-                    bpm, r.maxHeartRate, r.paused,
-                    unit = moment.drop?.takeIf { it > 0 && bpm != null }?.let { stringResource(R.string.workout_live_bpm_down_unit, it) },
-                )
-                val since = r.sets.lastOrNull()?.end
-                val rule = Strength.Rest.parse(r.workout.rest) ?: Strength.Rest.DEFAULT
-                if (since != null) FallingHeart(remember(history, since) { history.filter { it.first >= since - 10 } }, rule.belowBpm)
-                // Two lines, what the line is and then when rest ends, so they never run into one sentence.
-                Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-                    Text(stringResource(R.string.workout_live_sets_falling_description), color = GlowType.noteColor,
-                        style = GlowType.noteSmall)
-                    Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = GlowType.noteSmall)
+        LiveBody {
+            StrengthHero(r, moment, momentNow, sport) { naming = true }
+            if (!compact) LiveCard(giveWay()) {
+                if (r.resting && !r.inSet) {
+                    LiveBpmRow(
+                        bpm, r.maxHeartRate, connected, zoneSeconds,
+                        unit = moment.drop?.takeIf { it > 0 && bpm != null }
+                            ?.let { stringResource(R.string.workout_live_bpm_down_unit, it) },
+                    )
+                    val since = r.sets.lastOrNull()?.end
+                    val rule = Strength.Rest.parse(r.workout.rest) ?: Strength.Rest.DEFAULT
+                    if (since != null) FallingHeart(remember(history, since) { history.filter { it.first >= since - 10 } }, rule.belowBpm)
+                    // Two lines, what the line is and then when rest ends, so they never run into one sentence.
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
+                        Text(stringResource(R.string.workout_live_sets_falling_description), color = GlowType.noteColor,
+                            style = GlowType.noteSmall)
+                        Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = GlowType.noteSmall)
+                    }
+                } else {
+                    DoneSets(r.sets, history, r.maxHeartRate, logSets = r.logSets, pending = unlogged?.index)
+                    LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
+                    // No Start and Now under it, so Set done fits.
+                    LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, giveWay(), labels = false)
                 }
-            } else {
-                HeartLine(bpm, r.maxHeartRate, r.paused)
-                DoneSets(r.sets, history, logSets = r.logSets, pending = unlogged?.index)
+            }
+            if (!compact) {
+                val kg = Strength.kgLifted(r.sets)?.let { Strength.kgText(it) }
+                val avg = history.takeIf { it.isNotEmpty() }?.let { h -> h.sumOf { it.second } / h.size }
+                LiveFigures(listOf(
+                    kg to stringResource(R.string.workout_live_figure_kg_lifted),
+                    r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
+                    avg?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
+                ))
             }
         }
-        if (!compact) {
-            val kg = Strength.kgLifted(r.sets)?.let { Strength.kgText(it) }
-            val avg = history.takeIf { it.isNotEmpty() }?.let { h -> h.sumOf { it.second } / h.size }
-            LiveFigures(listOf(
-                kg to stringResource(R.string.workout_live_figure_kg_lifted),
-                r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
-                avg?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
-            ))
-        }
-        Spacer(Modifier.weight(1f))
         when {
             r.inSet -> HaloButton(
                 stringResource(R.string.workout_live_sets_set_done), { haptics.perform(HapticEvent.SetDone); onSetDone() },
@@ -193,6 +208,12 @@ internal fun LiveStrengthScreen(
             Text(
                 pluralStringResource(R.plurals.workout_live_sets_all_done, target, target), color = GlowType.noteColor,
                 style = GlowType.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            )
+        }
+        if (short) LiveCard {
+            LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
+            LiveHeartChart(
+                heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, height = ShortChartHeight, labels = false,
             )
         }
     }
@@ -342,33 +363,49 @@ private fun ExercisePill(name: String?, onClick: () -> Unit) {
     )
 }
 
-/** The sets done, newest first: "Set 2" in grey and "10 × 60 kg, 0:51, peak 148" (board HaloLiveStrengthSet). */
+/**
+ * The two newest sets done, newest first, over a rule (board HaloLiveStrengthA): "Set 2" in grey, its load, then its
+ * time and its peak with that zone's dot. The Sets figure keeps the count, and every set is on the summary.
+ */
 @Composable
-private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, logSets: Boolean, pending: Int?) {
-    val done = sets.filter { it.end != null }.asReversed()
+private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, maxHr: Int, logSets: Boolean, pending: Int?) {
+    val done = sets.filter { it.end != null }.asReversed().take(SETS_SHOWN)
     if (done.isEmpty()) return
     // The peaks scan the readings, so they're worked out when a set or the readings change, not on every pass.
-    val lines = remember(done, history) { done.take(4).map { s -> WorkoutCopy.setLine(s, Strength.peak(history, s.start, s.end!!)) } }
+    val peaks = remember(done, history) { done.map { Strength.peak(history, it.start, it.end ?: it.start) } }
     // A set whose log card was skipped has no reps: say so rather than show only its time.
     val skippedWord = stringResource(R.string.workout_live_sets_skipped)
-
+    val zones = LocalHeartZones.current
     Column(Modifier.fillMaxWidth()) {
-        done.take(4).forEachIndexed { i, s ->
-            Row(Modifier.fillMaxWidth().padding(vertical = Space.S8), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
+        done.forEachIndexed { i, s ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = Space.S8), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.S12),
+            ) {
                 Text(stringResource(R.string.workout_live_sets_row, s.index + 1), color = GlowType.noteColor,
-                    style = GlowType.secondary)
-                val skipped = logSets && s.reps == null && s.index != pending
-                val text = when {
-                    !skipped -> lines[i]
-                    lines[i].isEmpty() -> skippedWord
-                    else -> stringResource(R.string.workout_live_sets_skipped_line, lines[i])
+                    style = GlowType.secondary, maxLines = 1)
+                val load = if (logSets && s.reps == null && s.index != pending) skippedWord else WorkoutCopy.setLoad(s)
+                Text(load, color = Color.White, style = GlowType.secondary, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(workoutClock((s.end ?: s.start) - s.start), color = GlowType.noteColor, style = GlowType.secondary, maxLines = 1)
+                peaks[i]?.let { peak ->
+                    val said = WorkoutCopy.setPeak(peak)
+                    val dot = ZONE_COLORS[WorkoutRecorder.liveZoneOf(peak, maxHr, zones)]
+                    Row(
+                        Modifier.clearAndSetSemantics { contentDescription = said },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S4),
+                    ) {
+                        Box(Modifier.size(6.dp).background(dot, CircleShape))
+                        Text("$peak", color = Color.White, style = GlowType.secondary, maxLines = 1)
+                    }
                 }
-                Text(text, color = Color.White, style = GlowType.secondary, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
             }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Greys.Control))
         }
     }
 }
+
+private const val SETS_SHOWN = 2
 
 /**
  * The log card after a set (board StrengthLog): the set done with its time and peak, its exercise, reps and kg

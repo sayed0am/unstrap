@@ -73,6 +73,10 @@ abstract class LiveLandscapeLayoutTest {
 
     @Test fun `indoor with the strap away`() = check(recording(2), 150, ConnectionState.Disconnected)
 
+    @Test fun `game with the strap away`() = check(recording(18), 152, ConnectionState.Disconnected)
+
+    @Test fun `distance with the strap away`() = check(gps(), 152, ConnectionState.Disconnected)
+
     @Test fun mind() = check(WorkoutState.Recording(appWorkout(start = start, end = null, sportType = 60, target = "t:600"), 190), 72)
 
     @Test fun game() = check(recording(18), 152)

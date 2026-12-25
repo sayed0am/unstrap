@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import org.openstrap.app.ui.components.FixedList
+import org.openstrap.app.ui.workout.ZoneSeconds
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -73,7 +76,7 @@ import org.openstrap.app.R
 /**
  * A distance workout with GPS (workouts spec 2.3, boards Run and Map): two views, swiped, under the moving time. Pace:
  * the pace now large on a card lit in the distance lime, the average beside its title and a bar per kilometre, the one
- * under way growing; the heart rate on a strip in its zone's colour; then distance, climb and active kcal. Map: the
+ * under way growing; under it the heart rate with its zone and line; then distance, average bpm and active kcal. Map: the
  * route in zone colours with the heart rate on it, then distance, pace and the last split. Opens on the view used last
  * ([liveView], saved through [onLiveView]). A ride shows its speed instead of a pace. With [split] the heart rate is on
  * the other half of a folded phone, so both views leave out their own; [compact] (a short half) keeps the moving time small
@@ -98,8 +101,11 @@ internal fun LiveDistanceScreen(
     onSkip: () -> Unit = {},
     split: Boolean = false,
     compact: Boolean = false,
+    heartLine: FixedList<Pair<Long, Int?>> = FixedList(emptyList()),
+    zoneSeconds: ZoneSeconds = ZoneSeconds(List(Workouts.ZONES) { 0 }),
 ) {
     val heartZones = LocalHeartZones.current
+    val clock = nowTickingState()
     val pager = rememberPagerState(initialPage = LiveView.of(liveView).ordinal) { LiveView.entries.size }
     var viewApplied by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(liveView) {
@@ -118,7 +124,6 @@ internal fun LiveDistanceScreen(
     ZoneTick(bpm, r)
     val distance = r.workout.distanceMeters ?: 0f
     val splits = remember(route.size, r.workout.pauseRanges) { Route.splits(route, r.workout.pauseRanges) }
-    val climb = remember(route.size) { Route.climb(route) }
     val speed = Workouts.tileType(r.workout.sportType) !in SportTypes.ON_FOOT
     val pace = remember(route) { Route.currentPace(route) }
     val active = activeSecondsState(r)
@@ -178,12 +183,23 @@ internal fun LiveDistanceScreen(
                     fill = true, title = stringResource(R.string.workout_live_reps_title, Workouts.sportName(r.workout.sportType)),
                     bottomRoom = bar,
                 ) {
-                    RepPage(r, route, readings, bpm, color, if (shortLandscape(compact)) Modifier else Modifier.weight(1f))
+                    RepPage(r, route, readings, bpm, connected, color, if (shortLandscape(compact)) Modifier else Modifier.weight(1f))
                 } else LiveFrame(
                     r, color, connected, pagePadding, controls, lap, time = { active.value }, smallTime = compact, battery = battery,
                     status = status, fill = true, bottomRoom = bar,
                 ) {
-                    if (compact) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    val short = !split && shortLandscape(compact)
+                    // A short phone on its side: the heart rate and its line first, the figures under them.
+                    if (short) LiveCard {
+                        LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
+                        LiveHeartChart(
+                            heartLine, r.workout.start, { clock.value }, bpm, r.maxHeartRate,
+                            height = ShortChartHeight, labels = false,
+                        )
+                    }
+                    if (compact) Box(
+                        Modifier.fillMaxWidth().then(if (short) Modifier else Modifier.weight(1f)), contentAlignment = Alignment.Center,
+                    ) {
                         LiveFigures(listOf(
                             liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
                             (if (speed) liveSpeed(Units.speed(pace)) else Pace.clock(pace)) to
@@ -193,10 +209,20 @@ internal fun LiveDistanceScreen(
                     } else Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
                         // Board HaloLiveRun: the pace as the lit hero, the splits and the heart rate in a solid card, the figures.
                         PaceHero(r, pace, averagePace, speed, route, readings, Modifier.fillMaxWidth())
-                        SplitsCard(splits, bpm, r, showHeart = !split)
+                        SplitsCard(splits, giveWay()) {
+                            if (!split) {
+                                Box(Modifier.fillMaxWidth().height(1.dp).background(Greys.Control))
+                                LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
+                                // With the largest text the splits leave little room: the line keeps it, not Start and Now.
+                                LiveHeartChart(
+                                    heartLine, r.workout.start, { clock.value }, bpm, r.maxHeartRate, giveWay(),
+                                    labels = LocalDensity.current.fontScale < LARGEST_TEXT,
+                                )
+                            }
+                        }
                         LiveFigures(listOf(
                             liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
-                            climb?.toInt()?.toString() to stringResource(R.string.workout_live_figure_climb),
+                            stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
                             kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
                         ))
                     }
@@ -225,7 +251,7 @@ internal fun LiveDistanceScreen(
         LiveBottomBar(
             r, connected, contentPadding, controls, lap, { pager.currentPage + pager.currentPageOffsetFraction },
                 LiveView.entries.size, onPage,
-            onHeight = { if (it != measured) measured = it },
+            onHeight = { if (it != measured) measured = it }, strapNote = split,
             modifier = if (landscape) Modifier.align(Alignment.CenterEnd).width(side) else Modifier.align(Alignment.BottomCenter),
         )
     }
@@ -238,8 +264,8 @@ internal fun LiveDistanceScreen(
  */
 @Composable
 private fun RepPage(
-    r: WorkoutState.Recording, route: List<Route.Point>, readings: List<Pair<Long, Int>>, bpm: Int?, color: Color,
-    modifier: Modifier,
+    r: WorkoutState.Recording, route: List<Route.Point>, readings: List<Pair<Long, Int>>, bpm: Int?, connected: Boolean,
+    color: Color, modifier: Modifier,
 ) {
     val now = nowTicking()
     val m = org.openstrap.app.ui.workout.intervalMoment(r, now, bpm, readings, route) ?: return
@@ -324,7 +350,7 @@ private fun RepPage(
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Greys.Control))
-            HeartLine(bpm, r.maxHeartRate, r.paused)
+            LiveBpmRow(bpm, r.maxHeartRate, connected, seconds = null)
         }
     }
 }
@@ -376,10 +402,12 @@ private fun AveragePace(averagePace: () -> Double?, speed: Boolean, tint: Color)
     if (avg != null) Text(avg, color = tint, style = GlowType.secondary)
 }
 
-/** The splits card: the kilometres as bars, and under a rule the heart rate with its zone (board HaloLiveRun). */
+private const val LARGEST_TEXT = 1.3f
+
+/** The splits card: the kilometres as bars, and under them [heart], the heart rate block (board HaloLiveRunA). */
 @Composable
-private fun SplitsCard(splits: List<Route.Split>, bpm: Int?, r: WorkoutState.Recording, showHeart: Boolean) {
-    LiveCard {
+private fun SplitsCard(splits: List<Route.Split>, modifier: Modifier = Modifier, heart: @Composable ColumnScope.() -> Unit) {
+    LiveCard(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.workout_live_splits_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
                 modifier = Modifier.weight(1f))
@@ -389,10 +417,7 @@ private fun SplitsCard(splits: List<Route.Split>, bpm: Int?, r: WorkoutState.Rec
             )
         }
         KmSplitBars(splits)
-        if (showHeart) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Greys.Control))
-            HeartLine(bpm, r.maxHeartRate, r.paused)
-        }
+        heart()
     }
 }
 
