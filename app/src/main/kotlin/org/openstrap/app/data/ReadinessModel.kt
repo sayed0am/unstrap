@@ -226,28 +226,32 @@ private fun Recovery.weightedScore(out: List<Contributor>, alert: Boolean): Pair
 }
 
 /** [softMinimum] of [out] (0-100): it replaces the weighted mean and the red-flag cap, and the Alert cap stays. */
-private fun Recovery.softScore(out: List<Contributor>, alert: Boolean): Int {
-    var softMin = softMinimum(out.map { it.factor.weight to it.score }).toInt()
+internal fun Recovery.softScore(out: List<Contributor>, alert: Boolean, k: Double = SOFT_MIN_K_STRAP): Int {
+    var softMin = softMinimum(out.map { it.factor.weight to it.score }, k).toInt()
     if (alert) softMin = min(softMin, ALERT_CAP)
     return softMin.coerceIn(0, 100)
 }
 
 /**
- * Zepp's soft minimum (analysis native/06 §4.8) with our importance weights: each part counts
- * w = baseWeight · e^(−(s/100)²), and the result is Σ w·s / Σ w. A low part weighs up to e ≈ 2.7× more than a
- * perfect one, so one poor signal pulls the score down smoothly instead of through a hard cap. [parts] are
- * (base weight, 0-100 score); 0 when empty.
+ * The strap's soft minimum (analysis native/06 §4.8 and §8) with our importance weights: each part counts
+ * w = baseWeight · e^(−k·(s/100)²), and the result is Σ w·s / Σ w. A low part weighs up to e^k more than a perfect one
+ * (16× at the strap's k, 2.7× at Zepp's), so one poor signal pulls the score down smoothly instead of through a hard
+ * cap. [parts] are (base weight, 0-100 score); 0 when empty.
  */
-fun Recovery.softMinimum(parts: List<Pair<Float, Int>>): Double {
+fun Recovery.softMinimum(parts: List<Pair<Float, Int>>, k: Double = SOFT_MIN_K_STRAP): Double {
     var num = 0.0
     var den = 0.0
     for ((base, s) in parts) {
-        val w = base * exp(-(s / 100.0).pow(2))
+        val w = base * exp(-k * (s / 100.0).pow(2))
         num += w * s
         den += w
     }
     return if (den > 0) num / den else 0.0
 }
+
+/** The k of [softMinimum] for a strap score's [algorithmVersion]: the strap's own, unless Zepp's phone code wrote it. */
+fun Recovery.softMinK(algorithmVersion: String?): Double =
+    if (algorithmVersion == ZEPP_ALGORITHM_VERSION) SOFT_MIN_K_ZEPP else SOFT_MIN_K_STRAP
 
 /**
  * How many minutes short of [need] a night ran on average at the morning [day], over the nights of [nights] in the last

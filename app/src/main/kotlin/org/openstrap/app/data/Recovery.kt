@@ -354,6 +354,15 @@ object Recovery {
      */
     const val SOFT_MIN_FUSION = false
 
+    /**
+     * How steeply [softMinimum] favours a low part, by readiness algorithm version. The strap runs 4.3; Zepp's phone
+     * code is 4.4. Read from strap scores, not from code: every k from 2.67 to 2.80 gives all 28 strap scores with four
+     * parts, 2026-11-07 to 2026-12-20 (readiness-calibration.md, "Soft-minimum fusion").
+     */
+    const val SOFT_MIN_K_STRAP = 2.77
+    const val SOFT_MIN_K_ZEPP = 1.0
+    const val ZEPP_ALGORITHM_VERSION = "4.4"
+
     /** Sleep balance: a night counts half as much as one 7 nights after it, λ = 0.5^(1/7) ≈ 0.906 a day. */
     const val SLEEP_BALANCE_HALF_LIFE_NIGHTS = 7.0
     val SLEEP_BALANCE_DECAY = 0.5.pow(1 / SLEEP_BALANCE_HALF_LIFE_NIGHTS)
