@@ -116,7 +116,6 @@
     <string name="day_sleep_week_at_goal">达到目标</string>
     <string name="day_sleep_week_below_goal">低于目标</string>
     <string name="day_sleep_week_night_reached">已达成目标</string>
-    <string name="day_sleep_week_one">过去 7 晚中，目前只有 1 晚有睡眠数据。</string>
     <string name="day_sleep_week_all_reached">每晚都达到了目标。</string>
     <string name="day_sleep_week_none_reached">没有一晚达到目标。</string>
     <plurals name="day_sleep_week_reached">

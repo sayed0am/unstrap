@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -45,6 +46,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -235,7 +242,8 @@ internal fun steppedScale(hi: Float, step: Float): Pair<ClosedFloatingPointRange
  * #16171B across the width, their values 11 px #6E7480 in a 30 dp gutter on the right, and [xLabels] under the plot, spread
  * from the left edge to the plot's right or, with [perColumn], one under each column. [draw] paints the data in the
  * plot; [pick] says which of the readings a touch at a share of the plot's width is on, which [onScrub] reports and
- * [draw] gets back to mark it with a white 1 dp line. No card, no dots.
+ * [draw] gets back to mark it with a white 1 dp line. With [onOpen] a tap opens the reading instead of marking it, and
+ * with [columnDescription] too each column is a button a screen reader says that of. No card, no dots.
  */
 @Composable
 internal fun DetailChart(
@@ -249,6 +257,8 @@ internal fun DetailChart(
     perColumn: Boolean = false,
     pick: (Float) -> Int? = { f -> if (values.isEmpty()) null else (f * values.size).toInt().coerceIn(0, values.size - 1) },
     onScrub: ((Int?) -> Unit)? = null,
+    onOpen: ((Int) -> Unit)? = null,
+    columnDescription: ((Int) -> String)? = null,
     draw: DrawScope.(DetailPlot, Int?) -> Unit,
 ) {
     val m = rememberTextMeasurer()
@@ -263,54 +273,84 @@ internal fun DetailChart(
     val tick = rememberScrubHaptics()
     val currentPick by rememberUpdatedState(pick)
     val currentScrub by rememberUpdatedState(onScrub)
-    Canvas(
-        modifier.fillMaxWidth().height(height)
-            .onSizeChanged { width = it.width.toFloat() }
-            .let {
-                if (onScrub == null) it else it.scrub(values) { x ->
-                    touchX = x
-                    val i = x?.let { tx -> currentPick((tx / (width - gutter).coerceAtLeast(1f)).coerceIn(0f, 1f)) }
-                    tick(i, values, null, false)
-                    currentScrub?.invoke(i)
-                }.pointerInput(values) {
-                    // A tap picks a column, a second tap on it lets go.
-                    detectTapGestures { o ->
-                        val span = (width - gutter).coerceAtLeast(1f)
-                        val i = currentPick((o.x / span).coerceIn(0f, 1f))
-                        val same = touchX?.let { currentPick((it / span).coerceIn(0f, 1f)) } == i
-                        touchX = if (same) null else o.x
-                        currentScrub?.invoke(if (same) null else i)
+    val currentOpen by rememberUpdatedState(onOpen)
+    Box(modifier.fillMaxWidth().height(height)) {
+        Canvas(
+            Modifier.matchParentSize()
+                .onSizeChanged { width = it.width.toFloat() }
+                .let {
+                    if (onScrub == null) it else it.scrub(values) { x ->
+                        touchX = x
+                        val i = x?.let { tx -> currentPick((tx / (width - gutter).coerceAtLeast(1f)).coerceIn(0f, 1f)) }
+                        tick(i, values, null, false)
+                        currentScrub?.invoke(i)
+                    }.pointerInput(values) {
+                        // A tap picks a column, a second tap on it lets go.
+                        detectTapGestures { o ->
+                            val span = (width - gutter).coerceAtLeast(1f)
+                            val i = currentPick((o.x / span).coerceIn(0f, 1f))
+                            currentOpen?.let { open -> i?.let(open); return@detectTapGestures }
+                            val same = touchX?.let { currentPick((it / span).coerceIn(0f, 1f)) } == i
+                            touchX = if (same) null else o.x
+                            currentScrub?.invoke(if (same) null else i)
+                        }
                     }
-                }
-            },
-    ) {
-        val top = 14.dp.toPx()
-        val bottom = size.height - 20.dp.toPx()
-        val plot = DetailPlot(size.width - gutter, top, bottom, scale.start, scale.endInclusive)
-        ticks.forEach { t ->
-            val y = plot.y(t)
-            drawLine(Greys.Raised, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-            val r = m.measure(tickText(t), DetailAxisText)
-            drawText(r, topLeft = Offset(size.width - GUTTER_LABEL_EDGE.dp.toPx() - r.size.width, y - 4.dp.toPx() - r.size.height))
-        }
-        val picked = touchX?.let { tx -> pick((tx / plot.plotRight.coerceAtLeast(1f)).coerceIn(0f, 1f)) }
-        draw(plot, picked)
-        // Labels under the plot, from the left edge to where the gutter starts.
-        if (xLabels.isNotEmpty()) {
-            val laid = xLabels.map { m.measure(it, DetailAxisText) }
-            laid.forEachIndexed { i, r ->
-                val f = if (perColumn) (i + 0.5f) / laid.size else if (laid.size == 1) 0f else i / (laid.size - 1f)
-                val x = if (perColumn) plot.plotRight * f - r.size.width / 2f else plot.plotRight * f - r.size.width * f
-                drawText(r, topLeft = Offset(x.coerceAtLeast(0f), bottom + 6.dp.toPx()))
+                },
+        ) {
+            val top = 14.dp.toPx()
+            val bottom = size.height - 20.dp.toPx()
+            val plot = DetailPlot(size.width - gutter, top, bottom, scale.start, scale.endInclusive)
+            ticks.forEach { t ->
+                val y = plot.y(t)
+                drawLine(Greys.Raised, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                val r = m.measure(tickText(t), DetailAxisText)
+                drawText(r, topLeft = Offset(size.width - GUTTER_LABEL_EDGE.dp.toPx() - r.size.width, y - 4.dp.toPx() - r.size.height))
             }
+            val picked = touchX?.let { tx -> pick((tx / plot.plotRight.coerceAtLeast(1f)).coerceIn(0f, 1f)) }
+            draw(plot, picked)
+            drawXLabels(m, xLabels, plot, perColumn)
+            if (picked != null) drawFingerLine(plot, picked, values.size, perColumn)
         }
-        // The finger's line: white, 1 dp, the only thing that moves.
-        if (picked != null) {
-            val x = if (perColumn || values.size <= 1) plot.plotRight * (picked + 0.5f) / values.size.coerceAtLeast(1)
-            else plot.plotRight * picked / (values.size - 1f)
-            drawLine(Color.White, Offset(x, top), Offset(x, bottom), 1.dp.toPx())
+        // Over the plot and not the gutter. They take no touches, so the canvas keeps its scrub and its tap.
+        if (onOpen != null && columnDescription != null) ColumnButtons(
+            values.size, columnDescription, { currentOpen?.invoke(it) },
+            Modifier.matchParentSize().padding(end = with(LocalDensity.current) { gutter.toDp() }),
+        )
+    }
+}
+
+/** An invisible button for each of [count] columns, for a screen reader: it says [describe] and opens with [open]. */
+@Composable
+private fun ColumnButtons(count: Int, describe: (Int) -> String, open: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier) {
+        repeat(count) { i ->
+            val text = describe(i)
+            Box(
+                Modifier.weight(1f).fillMaxHeight().semantics {
+                    contentDescription = text
+                    role = Role.Button
+                    onClick { open(i); true }
+                },
+            )
         }
     }
+}
+
+/** The labels under the plot, from the left edge to where the gutter starts. */
+private fun DrawScope.drawXLabels(m: TextMeasurer, xLabels: List<String>, plot: DetailPlot, perColumn: Boolean) {
+    val laid = xLabels.map { m.measure(it, DetailAxisText) }
+    laid.forEachIndexed { i, r ->
+        val f = if (perColumn) (i + HALF) / laid.size else if (laid.size == 1) 0f else i / (laid.size - 1f)
+        val x = if (perColumn) plot.plotRight * f - r.size.width / 2f else plot.plotRight * f - r.size.width * f
+        drawText(r, topLeft = Offset(x.coerceAtLeast(0f), plot.bottom + 6.dp.toPx()))
+    }
+}
+
+/** The finger's line on the [picked] of [count] readings: white, 1 dp, the only thing that moves. */
+private fun DrawScope.drawFingerLine(plot: DetailPlot, picked: Int, count: Int, perColumn: Boolean) {
+    val x = if (perColumn || count <= 1) plot.plotRight * (picked + HALF) / count.coerceAtLeast(1)
+    else plot.plotRight * picked / (count - 1f)
+    drawLine(Color.White, Offset(x, plot.top), Offset(x, plot.bottom), 1.dp.toPx())
 }
 
 /* ------------------------------------------- Line chart --------------------------------------------- */
@@ -445,6 +485,8 @@ internal fun DetailColumns(
     label: (Float) -> String = format,
     step: Float? = null,
     onScrub: ((Int?) -> Unit)? = null,
+    onOpen: ((Int) -> Unit)? = null,
+    columnDescription: ((Int) -> String)? = null,
 ) {
     val known = values.filterNotNull()
     if (known.isEmpty()) return
@@ -460,7 +502,7 @@ internal fun DetailColumns(
     val m = rememberTextMeasurer()
     DetailChart(
         values, scale, ticks, format, xLabels, modifier, height, perColumn = xLabels.size == values.size,
-        onScrub = onScrub,
+        onScrub = onScrub, onOpen = onOpen, columnDescription = columnDescription,
     ) { plot, picked ->
         val n = values.size
         val pitch = plot.plotRight / n

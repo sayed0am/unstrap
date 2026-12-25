@@ -129,20 +129,23 @@ internal class SleepHours(val nights: List<Pair<LocalDate, Long?>>, val goalSeco
 
     /** Nights that reached the goal. */
     val reached: Int = slept.count { it >= goalSeconds }
-    val average: Long = slept.average().toLong()
+    val average: Long = SleepHistory.averageAsleep(slept) ?: 0L
     val longest: Long = slept.max()
 
-    /** Whether the night shown is the week's shortest or longest on its own; false for both under [MIN_TO_RANK] nights. */
+    /** Whether there are nights enough ([MIN_TO_COMPARE]) to set the week against the goal and rank its nights. */
+    val compares: Boolean get() = count >= MIN_TO_COMPARE
+
+    /** Whether the night shown is the week's shortest or longest on its own; false for both unless the week [compares]. */
     val lastIsShortest: Boolean get() = ranked { others, last -> last < others.min() }
     val lastIsLongest: Boolean get() = ranked { others, last -> last > others.max() }
 
     private fun ranked(test: (List<Long>, Long) -> Boolean): Boolean {
         val last = nights.last().second ?: return false
-        return count >= MIN_TO_RANK && test(slept.dropLast(1), last)
+        return compares && test(slept.dropLast(1), last)
     }
 
     private companion object {
-        const val MIN_TO_RANK = 3
+        const val MIN_TO_COMPARE = 3
     }
 }
 
@@ -157,7 +160,7 @@ internal fun sleepHours(state: DayUiState, goalSeconds: Long): SleepHours? {
     val before = state.nights.dropLast(SleepHistory.WEEK_NIGHTS).takeLast(SleepHistory.WEEK_NIGHTS).mapNotNull(::asleep)
     return SleepHours(
         week.map { it.date to asleep(it) }, goalSeconds,
-        weekBefore = before.takeIf { it.isNotEmpty() }?.average()?.toLong(),
+        weekBefore = SleepHistory.averageAsleep(before),
         averageScore = week.mapNotNull(::score).takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
     )
 }

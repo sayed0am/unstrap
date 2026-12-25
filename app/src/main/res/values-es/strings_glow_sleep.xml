@@ -36,6 +36,14 @@
     <string name="glow_sleep_hours_asleep">Horas de sueño</string>
     <string name="glow_sleep_goal_line">La línea es tu objetivo, %1$s</string>
     <string name="glow_sleep_a_night">por noche</string>
+    <plurals name="glow_sleep_week_nights_so_far">
+        <item quantity="one">%d noche por ahora</item>
+        <item quantity="many">%d noches por ahora</item>
+        <item quantity="other">%d noches por ahora</item>
+    </plurals>
+    <string name="glow_sleep_week_night_asleep">%1$s, %2$s dormidas</string>
+    <string name="glow_sleep_week_night_none">%1$s, sin sueño</string>
+    <string name="glow_sleep_week_spoken">%1$d h %2$d min</string>
     <string name="glow_sleep_week_before">Semana anterior</string>
     <string name="glow_sleep_average_score">Puntuación media</string>
     <string name="glow_sleep_longest">La más larga</string>

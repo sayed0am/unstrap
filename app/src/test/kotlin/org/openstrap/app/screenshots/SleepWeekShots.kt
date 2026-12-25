@@ -22,7 +22,7 @@ import java.time.ZoneId
 
 /**
  * Pins the Sleep detail's Week (board HaloDetailSleepWeek): a full week with the week before, a week with nights
- * missing, and one with no sleep. The day is the fixed Friday 13 November 2026, as in [DetailShots].
+ * missing, one with too few nights for the goal, and one with no sleep. The day is the fixed Friday 13 November 2026, as in [DetailShots].
  */
 class SleepWeekShots : ScreenshotTest() {
     private val day = LocalDate.of(2026, 11, 13)
@@ -52,6 +52,8 @@ class SleepWeekShots : ScreenshotTest() {
     @Test fun full() = week("sleep_week", *before, 482, 490, 456, 464, 452, 461, 444)
 
     @Test fun gaps() = week("sleep_week_gaps", 482, null, 310, 725, null, 446, null)
+
+    @Test fun few() = week("sleep_week_few", null, null, null, null, null, 482, 456)
 
     @Test fun none() = week("sleep_week_none", null, null, null, null, null, null, null)
 

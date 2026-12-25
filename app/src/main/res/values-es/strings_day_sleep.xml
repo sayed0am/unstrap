@@ -122,7 +122,6 @@
     <string name="day_sleep_week_at_goal">En tu objetivo</string>
     <string name="day_sleep_week_below_goal">Por debajo de tu objetivo</string>
     <string name="day_sleep_week_night_reached">Objetivo alcanzado</string>
-    <string name="day_sleep_week_one">Hasta ahora solo hay sueño en una de las últimas 7 noches.</string>
     <string name="day_sleep_week_all_reached">Todas las noches alcanzaron tu objetivo.</string>
     <string name="day_sleep_week_none_reached">Ninguna noche alcanzó tu objetivo.</string>
     <plurals name="day_sleep_week_reached">

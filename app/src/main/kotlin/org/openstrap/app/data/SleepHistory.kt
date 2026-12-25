@@ -88,6 +88,12 @@ object SleepHistory {
     fun asleepSeconds(s: SleepSession): Long = RecoveryEngine.asleepMinutes(s) * 60L
 
     /**
+     * The average of [asleep], the seconds asleep of the nights with a main sleep, or null with none. Each night counts
+     * in whole minutes, as it is shown. The one sum behind Sleep's Week view and the Activity week page.
+     */
+    fun averageAsleep(asleep: List<Long>): Long? = asleep.takeIf { it.isNotEmpty() }?.map { it / 60 * 60 }?.average()?.toLong()
+
+    /**
      * The average fall-asleep and wake-up time over the nights up to [end]. [bedtime] and [wake] are average minutes
      * past midnight (bedtime can be past 24 times 60 when it's after midnight, and [clockMinutes] prints it).
      */

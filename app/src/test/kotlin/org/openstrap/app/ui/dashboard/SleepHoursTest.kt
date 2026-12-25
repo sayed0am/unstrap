@@ -48,13 +48,31 @@ class SleepHoursTest {
         assertNull(w.weekBefore)
     }
 
-    @Test fun `every night, no night and a single night have their own words`() {
+    @Test fun `under three nights there is no comparison with the goal`() {
+        for (minutes in listOf(arrayOf(null, null, 480), arrayOf(null, 460, 400))) {
+            val w = sleepHours(state(*minutes), goal)!!
+            assertNull(SleepCopy.weekAgainstGoal(w))
+            assertNull(SleepCopy.weekHours(w, today = true))
+        }
+        assertEquals("Below your goal", SleepCopy.weekAgainstGoal(sleepHours(state(460, 400, 400), goal)!!))
+    }
+
+    @Test fun `a screen reader hears each night`() {
+        assertEquals("Tuesday, 7 h 12 min asleep", SleepCopy.weekNight("Tuesday", 432 * 60L))
+        assertEquals("Tuesday, no sleep", SleepCopy.weekNight("Tuesday", null))
+    }
+
+    @Test fun `the Activity week page averages the same nights to the same figure`() {
+        val asleep = listOf(452 * 60L + 59, 461 * 60L + 59, 444 * 60L)
+        val days = asleep.mapIndexed { i, s -> WeekStory.Day(date.plusDays(i.toLong()), null, null, emptyList(), s) }
+        assertEquals(sleepHours(state(452, 461, 444), goal)!!.average, WeekStory.totals(days).asleepANight)
+    }
+
+    @Test fun `every night and no night have their own words`() {
         assertEquals("Every night reached your goal. Last night was the longest.", words(460, 455, 480))
         assertEquals("No night reached your goal.", words(400, 380, 390))
-        assertEquals("Only one of the last 7 nights has sleep so far.", words(null, null, 480))
-        // A tie is nobody's shortest, and two nights are too few to rank.
+        // A tie is nobody's shortest.
         assertEquals("1 of 3 nights reached your goal.", words(460, 400, 400))
-        assertEquals("1 of 2 nights reached your goal.", words(460, 400))
     }
 
     @Test fun `no sleep in the week is null, whatever the week before had`() {

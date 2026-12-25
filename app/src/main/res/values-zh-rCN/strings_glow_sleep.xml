@@ -36,6 +36,12 @@
     <string name="glow_sleep_hours_asleep">睡眠时长</string>
     <string name="glow_sleep_goal_line">虚线为你的目标：%1$s</string>
     <string name="glow_sleep_a_night">每晚</string>
+    <plurals name="glow_sleep_week_nights_so_far">
+        <item quantity="other">目前 %d 晚</item>
+    </plurals>
+    <string name="glow_sleep_week_night_asleep">%1$s，睡了 %2$s</string>
+    <string name="glow_sleep_week_night_none">%1$s，没有睡眠记录</string>
+    <string name="glow_sleep_week_spoken">%1$d 小时 %2$d 分钟</string>
     <string name="glow_sleep_week_before">前一周</string>
     <string name="glow_sleep_average_score">平均分数</string>
     <string name="glow_sleep_longest">最长</string>

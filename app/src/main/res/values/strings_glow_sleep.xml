@@ -78,6 +78,16 @@
     <string name="glow_sleep_goal_line">The line is your goal, <xliff:g id="goal" example="7 h 30">%1$s</xliff:g></string>
     <!-- Beside the week's average time asleep, "7 h 44". Short. -->
     <string name="glow_sleep_a_night">a night</string>
+    <!-- Under the week's average with fewer than 3 nights: how many nights it is from. -->
+    <plurals name="glow_sleep_week_nights_so_far">
+        <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> night so far</item>
+        <item quantity="other"><xliff:g id="count" example="2">%d</xliff:g> nights so far</item>
+    </plurals>
+    <!-- A screen reader on a night of the week: the weekday and the time asleep ("7 h 12 min"), or that there was none. -->
+    <string name="glow_sleep_week_night_asleep"><xliff:g id="day" example="Tuesday">%1$s</xliff:g>, <xliff:g id="time" example="7 h 12 min">%2$s</xliff:g> asleep</string>
+    <string name="glow_sleep_week_night_none"><xliff:g id="day" example="Tuesday">%1$s</xliff:g>, no sleep</string>
+    <!-- The time asleep as it is spoken: hours, then minutes. -->
+    <string name="glow_sleep_week_spoken"><xliff:g id="hours" example="7">%1$d</xliff:g> h <xliff:g id="minutes" example="12">%2$d</xliff:g> min</string>
     <!-- Under a figure: the average time asleep of the 7 nights before. Short, a third of the width. -->
     <string name="glow_sleep_week_before">Week before</string>
     <!-- Under a figure: the week's average sleep score. Short. -->
