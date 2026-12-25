@@ -90,7 +90,9 @@ internal fun Modifier.cornerPadding(percent: () -> Float): Modifier = layout { m
     }
     val fixedH = cs.hasFixedHeight
     val topGuess = if (fixedH) CardTuning.paddingFor(cornerDp(pct, w, cs.maxHeight.toDp().value)).dp.roundToPx() else 0
-    val inner = cs.copy(minHeight = 0, minWidth = 0).offset(-2 * side, if (fixedH) -2 * topGuess else 0)
+    // A card held to a height gives its content that height less the padding, so a weighted part gives way inside it
+    // instead of running under the card's foot.
+    val inner = cs.copy(minHeight = 0, minWidth = 0).offset(-2 * side, -2 * if (fixedH) topGuess else side)
     val p = measurable.measure(inner)
     val top = if (fixedH) topGuess else vertical(p.height)
     val width = (p.width + 2 * side).coerceIn(cs.minWidth, cs.maxWidth)
