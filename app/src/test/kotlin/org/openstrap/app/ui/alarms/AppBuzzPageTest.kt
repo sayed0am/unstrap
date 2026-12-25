@@ -30,6 +30,7 @@ import org.openstrap.app.data.settings.AppBuzz
 import org.openstrap.app.data.settings.AppBuzzes
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.CallBuzz
+import org.openstrap.app.data.settings.CallBuzzLength
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.InstalledApps
 import org.openstrap.app.testing.ComposeRules
@@ -155,7 +156,7 @@ class AppBuzzPageTest {
         override fun refresh() = Unit
         override fun hasCallPermission() = true
         override suspend fun preview(pattern: BuzzPattern) { played = played + pattern }
-        override suspend fun previewCall(style: CallBuzz) = Unit
+        override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = Unit
     }
 
     private object Phone : InstalledApps {

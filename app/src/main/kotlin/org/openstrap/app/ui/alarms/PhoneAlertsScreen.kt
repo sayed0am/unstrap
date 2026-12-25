@@ -212,7 +212,7 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
         }
     }
 
-    // A sheet's Save is what writes the choice (and plays it once, as picking did before); Cancel leaves it as it was.
+    // A sheet's Save is what writes the choice (and plays it, as picking did before); Cancel leaves it as it was.
     when (picking) {
         "callBuzz" -> SegmentSheet(
             stringResource(R.string.you_phone_call_buzz), CallBuzz.entries.map { it.label }, callStyle.ordinal,
