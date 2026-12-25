@@ -12,6 +12,10 @@
     <string name="glow_workout_suggestion_see">查看</string>
     <string name="glow_workout_suggestion_figures">%1$d 分钟，平均 %2$d，最高 %3$d bpm</string>
     <string name="glow_workout_suggestion_hint">拖动滑块调整起止时间。</string>
+    <string name="glow_workout_handle_start">时段开始</string>
+    <string name="glow_workout_handle_end">时段结束</string>
+    <string name="glow_workout_handle_earlier">提前一分钟</string>
+    <string name="glow_workout_handle_later">推后一分钟</string>
     <string name="glow_workout_suggestion_zone">%1$d 区，%2$s</string>
     <string name="glow_workout_suggestion_choose">选择</string>
     <string name="glow_workout_add_taken">这段时间已有一次运动。请将滑块移开后再保存。</string>

@@ -213,7 +213,7 @@ internal fun pickedType(type: Int, sides: Map<Int, Boolean>): Int =
     Workouts.sidesOf(type)?.let { s -> s.type(Workouts.indoorSide(type, sides) ?: false) } ?: type
 
 /** Room either side of a range chart, so its handles sit whole inside it. */
-private val HandleInset = 14.dp
+internal val HandleInset = 14.dp
 
 /** How high a range chart is. */
 internal val RangeChartHeight = 120.dp
@@ -229,7 +229,7 @@ internal fun rangeScale(series: List<Pair<Long, Int>>): ClosedFloatingPointRange
 
 /**
  * Minute heart rate in its zones' colours, with two handles marking a range; outside it dims. [marks] are the bpm with a
- * line across, and [band] shades the range.
+ * line across, and [band] shades the range. A screen reader moves the handles through [RangeHandles].
  */
 @Composable
 internal fun RangeChart(
@@ -246,45 +246,48 @@ internal fun RangeChart(
     val range by rememberUpdatedState(from to to)
     val change by rememberUpdatedState(onChange)
     val markColor = OnSurface.line
-    Canvas(
-        modifier.height(RangeChartHeight).pointerInput(series, first, last) {
-            var dragging = 0
-            var f = 0L
-            var t = 0L
+    Box(modifier.height(RangeChartHeight)) {
+        Canvas(
+            Modifier.matchParentSize().pointerInput(series, first, last) {
+                var dragging = 0
+                var f = 0L
+                var t = 0L
+                val inset = HandleInset.toPx()
+                fun timeAt(x: Float) = (first + ((x - inset) / (size.width - 2 * inset) * (last - first)).toLong()).coerceIn(first, last)
+                detectHorizontalDragGestures(
+                    onDragStart = { o ->
+                        f = range.first
+                        t = range.second
+                        val at = timeAt(o.x)
+                        dragging = if (kotlin.math.abs(at - f) <= kotlin.math.abs(at - t)) 0 else 1
+                    },
+                ) { c, _ ->
+                    val at = timeAt(c.position.x) / 60 * 60
+                    if (dragging == 0) f = at.coerceAtMost(t - 60) else t = at.coerceAtLeast(f + 60)
+                    change(f, t)
+                }
+            },
+        ) {
+            val f = from
+            val t = to
             val inset = HandleInset.toPx()
-            fun timeAt(x: Float) = (first + ((x - inset) / (size.width - 2 * inset) * (last - first)).toLong()).coerceIn(first, last)
-            detectHorizontalDragGestures(
-                onDragStart = { o ->
-                    f = range.first
-                    t = range.second
-                    val at = timeAt(o.x)
-                    dragging = if (kotlin.math.abs(at - f) <= kotlin.math.abs(at - t)) 0 else 1
-                },
-            ) { c, _ ->
-                val at = timeAt(c.position.x) / 60 * 60
-                if (dragging == 0) f = at.coerceAtMost(t - 60) else t = at.coerceAtLeast(f + 60)
-                change(f, t)
+            fun x(time: Long) = inset + (time - first).toFloat() / (last - first) * (size.width - 2 * inset)
+            fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
+            if (band) drawRect(Ink.Faint, Offset(x(f), 0f), Size(x(t) - x(f), size.height))
+            marks.forEach { m -> drawLine(markColor, Offset(0f, y(m.toFloat())), Offset(size.width, y(m.toFloat())), 1.dp.toPx()) }
+            drawZoneLine(series.size, 2.dp.toPx(), at = { i -> series[i].let { (time, bpm) -> Offset(x(time), y(bpm.toFloat())) } }) { i ->
+                val (time, bpm) = series[i]
+                // More than five minutes without a reading breaks the line.
+                if (series[i + 1].first - time > 300) null
+                else ZONE_COLORS[WorkoutRecorder.liveZoneOf(bpm, maxHr, heartZones)].copy(alpha = if (time in f until t) 1f else 0.25f)
             }
-        },
-    ) {
-        val f = from
-        val t = to
-        val inset = HandleInset.toPx()
-        fun x(time: Long) = inset + (time - first).toFloat() / (last - first) * (size.width - 2 * inset)
-        fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
-        if (band) drawRect(Ink.Faint, Offset(x(f), 0f), Size(x(t) - x(f), size.height))
-        marks.forEach { m -> drawLine(markColor, Offset(0f, y(m.toFloat())), Offset(size.width, y(m.toFloat())), 1.dp.toPx()) }
-        drawZoneLine(series.size, 2.dp.toPx(), at = { i -> series[i].let { (time, bpm) -> Offset(x(time), y(bpm.toFloat())) } }) { i ->
-            val (time, bpm) = series[i]
-            // More than five minutes without a reading breaks the line.
-            if (series[i + 1].first - time > 300) null
-            else ZONE_COLORS[WorkoutRecorder.liveZoneOf(bpm, maxHr, heartZones)].copy(alpha = if (time in f until t) 1f else 0.25f)
+            listOf(f, t).forEach { time ->
+                val hx = x(time)
+                drawLine(Color.White, Offset(hx, 0f), Offset(hx, size.height), strokeWidth = 2.dp.toPx())
+                drawCircle(Color.White, radius = 7.dp.toPx(), center = Offset(hx, size.height / 2))
+            }
         }
-        listOf(f, t).forEach { time ->
-            val hx = x(time)
-            drawLine(Color.White, Offset(hx, 0f), Offset(hx, size.height), strokeWidth = 2.dp.toPx())
-            drawCircle(Color.White, radius = 7.dp.toPx(), center = Offset(hx, size.height / 2))
-        }
+        RangeHandles(first, last, from, to, onChange, Modifier.matchParentSize())
     }
 }
 

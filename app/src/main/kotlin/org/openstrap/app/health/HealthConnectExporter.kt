@@ -392,16 +392,14 @@ class HealthConnectExporter(
      * Heart rate: one record per hour with all samples in it. Its id is the hour, so it replaces the hour's record
      * written before, and [from] and [to] reach out to whole hours: a range starting mid hour would write that hour's
      * later part over the whole of it. A workout's own readings, one a second, take the place of the minutes they cover
-     * ([withWorkoutReadings]).
+     * ([workoutReadings], [withWorkoutReadings]).
      */
     internal suspend fun heartRate(from: Long, to: Long): List<Record> {
         val first = Math.floorDiv(from, 3600L) * 3600
         val last = (Math.floorDiv(to, 3600L) + 1) * 3600 - 1
         val hr = dao.heartRateOnce(first, last) + dao.activityOnce(first, last)
             .mapNotNull { m -> m.heartRate?.takeIf { it in HeartRate.VALID }?.let { HeartRateSample(m.timestamp, it) } }
-        val workouts = dao.appWorkoutHeartRateIn(first, last).map { HeartRateSample(it.timestamp, it.bpm) } +
-            dao.workoutHeartRateIn(first, last).map { HeartRateSample(it.timestamp, it.bpm) }
-        val readings = withWorkoutReadings(hr, workouts.filter { it.bpm in HeartRate.VALID })
+        val readings = withWorkoutReadings(hr, workoutReadings(first, last).filter { it.bpm in HeartRate.VALID })
         return readings.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
             val start = hour * 3600
             val end = samples.last().timestamp + 1 // not the end of the hour, which can be in the future
@@ -412,6 +410,24 @@ class HealthConnectExporter(
                 metadata = meta("hr:$start"),
             )
         }
+    }
+
+    /**
+     * The readings the workouts in [first, last] took, each inside its workout's shown times: not what a trim cut off,
+     * nor the three minutes the strap records past its end. The strap runs a session of its own beside a phone workout,
+     * so what a trim cut from the phone's is left out of the strap's too. The phone's come first, for a second both have.
+     */
+    private suspend fun workoutReadings(first: Long, last: Long): List<HeartRateSample> {
+        // A day back, as a trimmed workout can end before a cut that reaches into this range.
+        val phone = dao.appWorkoutsOnce(first - 86_400, last).mapNotNull { w -> w.end?.let { w to w.from..it } }
+        val phoneTimes = phone.associate { (w, shown) -> w.start to shown }
+        val strapTimes = dao.workoutsOnce(first, last).associate { it.start to it.start..it.end }
+        fun cut(at: Long) = phone.any { (w, shown) -> at !in shown && at in w.start..(w.recordedEnd ?: shown.last) }
+        return dao.appWorkoutHeartRateIn(first, last)
+            .filter { r -> phoneTimes[r.workoutStart]?.let { r.timestamp in it } == true }.map { HeartRateSample(it.timestamp, it.bpm) } +
+            dao.workoutHeartRateIn(first, last)
+                .filter { r -> strapTimes[r.workoutStart]?.let { r.timestamp in it } == true && !cut(r.timestamp) }
+                .map { HeartRateSample(it.timestamp, it.bpm) }
     }
 
     private suspend fun steps(from: Long, to: Long): List<Record> = dao.activityOnce(from, to).filter { Summaries.steps(it) > 0 }.map { m ->

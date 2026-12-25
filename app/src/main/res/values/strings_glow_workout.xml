@@ -34,6 +34,11 @@
     <string name="glow_workout_suggestion_figures"><xliff:g id="minutes" example="28">%1$d</xliff:g> min, average <xliff:g id="bpm" example="121">%2$d</xliff:g>, highest <xliff:g id="highest" example="138">%3$d</xliff:g> bpm</string>
     <!-- Under the stretch's heart rate: how to use the handles. -->
     <string name="glow_workout_suggestion_hint">Drag the handles to where it began and ended.</string>
+    <!-- A screen reader on the two handles of the heart rate chart that mark a workout's time, and what it can do with each. -->
+    <string name="glow_workout_handle_start">Start of the stretch</string>
+    <string name="glow_workout_handle_end">End of the stretch</string>
+    <string name="glow_workout_handle_earlier">Move a minute earlier</string>
+    <string name="glow_workout_handle_later">Move a minute later</string>
     <!-- A zone's number and the time in it. Short, up to five in a row. -->
     <string name="glow_workout_suggestion_zone">Zone <xliff:g id="zone" example="2">%1$d</xliff:g>, <xliff:g id="time" example="18:40">%2$s</xliff:g></string>
     <!-- Beside Sport while none is chosen yet. One word. -->
