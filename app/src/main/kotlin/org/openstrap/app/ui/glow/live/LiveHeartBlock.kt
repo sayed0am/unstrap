@@ -191,11 +191,13 @@ internal fun ChartLabels(from: String) = Row(Modifier.fillMaxWidth(), horizontal
 
 /**
  * The hero where the heart rate is the screen's one big number (indoor cardio and games): dashes and why when there's
- * none, else [line] under it. The zone is in the card below, never here.
+ * none, else [line] under it. A game's period ([period]) stays there either way, as it's nowhere else and the card
+ * below says why there's no number. The zone is in that card, never here.
  */
 @Composable
 internal fun LiveBpmHero(
-    r: WorkoutState.Recording, bpm: Int?, connected: Boolean, line: @Composable (bpm: Int, tint: Color) -> Unit,
+    r: WorkoutState.Recording, bpm: Int?, connected: Boolean, period: (@Composable (tint: Color) -> Unit)? = null,
+    line: @Composable (bpm: Int, tint: Color) -> Unit,
 ) {
     val color = liveColor(r)
     val tint = heroTint(color)
@@ -208,6 +210,7 @@ internal fun LiveBpmHero(
             unit = stringResource(R.string.workout_live_unit_bpm), unitColor = tint,
         )
         when {
+            period != null -> period(tint)
             bpm != null -> line(bpm, tint)
             connected -> HeroLine(stringResource(R.string.workout_live_wear_tighter), tint)
             else -> HeroLine(stringResource(R.string.workout_live_strap_lost), tint)

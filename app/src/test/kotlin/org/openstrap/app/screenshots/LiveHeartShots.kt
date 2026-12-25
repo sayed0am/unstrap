@@ -79,7 +79,11 @@ class LiveHeartShots : ScreenshotTest() {
         val start = NOW - 1110
         val r = WorkoutState.Recording(appWorkout(start = start, end = null, sportType = 60, target = "t:1800"), MAX_HR)
         val readings = readings(start) { t -> 88 - ((t - start) / 80).toInt() + wave(t, 90, 2) }
-        screen("live_yoga", r, 72, readings, ZoneSeconds(listOf(1110, 0, 0, 0, 0)), WorkoutRecorder.Stats(78, 92, 70))
+        // One text size: its screen dims itself after 10 s, before the clock gets to the others.
+        screen(
+            "live_yoga", r, 72, readings, ZoneSeconds(listOf(1110, 0, 0, 0, 0)), WorkoutRecorder.Stats(78, 92, 70),
+            fontScales = listOf(1f),
+        )
     }
 
     private fun run(name: String, connection: ConnectionState, bpm: Int?) {
@@ -136,9 +140,10 @@ class LiveHeartShots : ScreenshotTest() {
     private fun screen(
         name: String, r: WorkoutState.Recording, bpm: Int?, readings: List<Pair<Long, Int>>, zones: ZoneSeconds,
         stats: WorkoutRecorder.Stats, connection: ConnectionState = connected, route: List<Route.Point> = emptyList(),
+        fontScales: List<Float> = FONT_SCALES,
     ) {
         val trace = HeartTrace().apply { readings.forEach { add(it.first, it.second) } }.points()
-        shoot("live_heart", name, grainy = true, settle = ::awaitGlow) {
+        shoot("live_heart", name, grainy = true, settle = ::awaitGlow, fontScales = fontScales) {
             CompositionLocalProvider(LocalInspectionMode provides true, LocalLiveClock provides { NOW }) {
                 GlowWorkoutLiveScreen(
                     r, bpm, readings.takeLast(600), stats, zones, connection, PaddingValues(), {}, {}, {}, {}, {}, {},

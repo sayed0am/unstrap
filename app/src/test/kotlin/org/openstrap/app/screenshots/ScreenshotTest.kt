@@ -52,7 +52,7 @@ abstract class ScreenshotTest {
      */
     protected fun shoot(
         group: String, name: String, grainy: Boolean = false, prepare: () -> Unit = {}, settle: () -> Unit = {},
-        content: @Composable () -> Unit,
+        fontScales: List<Float> = FONT_SCALES, content: @Composable () -> Unit,
     ) {
         val scale = mutableFloatStateOf(1f)
         compose.mainClock.autoAdvance = false
@@ -67,7 +67,7 @@ abstract class ScreenshotTest {
         compose.mainClock.advanceTimeBy(SETTLE_MS)
         prepare()
         compose.mainClock.advanceTimeBy(SETTLE_MS)
-        FONT_SCALES.forEach { fontScale ->
+        fontScales.forEach { fontScale ->
             scale.floatValue = fontScale
             // The write reaches the composition on the next frame and is laid out on the one after: two steps, or the
             // picture is of the size before.

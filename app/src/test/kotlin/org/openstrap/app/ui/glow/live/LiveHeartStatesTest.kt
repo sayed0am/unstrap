@@ -34,11 +34,11 @@ class LiveHeartStatesTest {
     private val readings = (0 until 300).map { now - 300 + it to 140 }
     private val treadmill = WorkoutState.Recording(appWorkout(start = start, end = null, sportType = 2, target = "z:1-2"), 186)
 
-    private fun show(bpm: Int?, connection: ConnectionState = connected) {
+    private fun show(bpm: Int?, connection: ConnectionState = connected, r: WorkoutState.Recording = treadmill) {
         rules.compose.mainClock.autoAdvance = false
         rules.compose.setContent {
             GlowWorkoutLiveScreen(
-                treadmill, bpm, readings, null, ZoneSeconds(listOf(0, 0, 640, 0, 0)), connection, PaddingValues(),
+                r, bpm, readings, null, ZoneSeconds(listOf(0, 0, 640, 0, 0)), connection, PaddingValues(),
                 {}, {}, {}, {}, {}, {}, heartLine = FixedList(readings),
             )
         }
@@ -64,6 +64,13 @@ class LiveHeartStatesTest {
         says("No buzzes until it reads again")
         says("in zone", 0)
         rules.compose.onAllNodesWithContentDescription("Strap lost").assertCountEquals(0)
+    }
+
+    @Test fun `a game keeps its period without a reading`() {
+        val game = appWorkout(start = start, end = null, sportType = 216).copy(structure = "p:2x1800/600")
+        show(null, r = WorkoutState.Recording(game, 186, rounds = listOf(AppWorkoutRound(start, 0, start))))
+        says("1st half, ")
+        says("No reading")
     }
 
     @Test fun `with the strap lost, nothing old stays and it is said once per place`() {
