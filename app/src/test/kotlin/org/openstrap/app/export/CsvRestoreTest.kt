@@ -71,6 +71,8 @@ class CsvRestoreTest {
     private suspend fun contents(db: OpenStrapDatabase): Map<String, String> {
         val zip = ZipInputStream(ByteArrayInputStream(backup(db)))
         return buildMap { while (true) { val e = zip.nextEntry ?: break; put(e.name, zip.readBytes().toString(Charsets.UTF_8)) } }
+            // The manifest says when its zip was made, which differs between two backups of the same data.
+            .minus(CsvExporter.MANIFEST)
     }
 
     private suspend fun HealthDao.hr() = heartRateOnce(0, Long.MAX_VALUE / 2)

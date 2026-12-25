@@ -28,7 +28,6 @@ import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
 import androidx.work.WorkInfo
 import org.openstrap.app.data.settings.BackupEvery
-import org.openstrap.app.health.AutoHealthConnect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -106,13 +105,14 @@ class AutoBackup(
         if (settings.backup.first().on) schedule(context, every)
     }
 
-    /** The names in the backup folder, for saying how many a smaller Keep deletes. Empty when it can't be read. */
-    suspend fun folderNames(): List<String> {
-        val folder = settings.backup.first().folder ?: return emptyList()
-        return withContext(Dispatchers.IO) {
+    /** The names in the backup folder and today, for saying how many a smaller Keep deletes. None when it can't be read. */
+    suspend fun folderFiles(): Pair<List<String>, LocalDate> {
+        val folder = settings.backup.first().folder ?: return emptyList<String>() to LocalDate.now(zone)
+        val names = withContext(Dispatchers.IO) {
             runCatching { DocumentFile.fromTreeUri(context, folder.toUri())?.listFiles()?.filter { it.isFile }?.mapNotNull { it.name } }
                 .getOrNull().orEmpty()
         }
+        return names to LocalDate.now(zone)
     }
 
     /** Stops automatic backup and lets go of its folder. The backups already there stay. */
@@ -135,11 +135,7 @@ class AutoBackup(
         if (dir == null || !dir.exists() || !dir.isDirectory) throw Failed(BackupFailure.FolderGone)
         val today = LocalDate.now(zone)
         val name = BackupFiles.name(today)
-        // What a run that died part way left. A backup it had moved aside, with nothing in its place, is put back.
-        for (left in dir.listFiles().filter { it.isFile && it.name?.let(BackupFiles::isTemp) == true }) {
-            val was = left.name?.let(BackupFiles::asideOf)
-            if (was == null || dir.findFile(was) != null || !left.renameTo(was)) left.delete()
-        }
+        clearLeftovers(dir)
 
         val temp = dir.createFile(TEMP_MIME, BackupFiles.tempName(today)) ?: throw Failed(BackupFailure.CantWrite)
         var written = false
@@ -204,6 +200,7 @@ class AutoBackup(
 
     companion object {
         /** The timed work, daily or weekly. The name is from when it was only daily. */
+        private const val DAYS_PER_WEEK = 7L
         private const val DAILY = "auto-backup"
         const val AFTER_SYNC = "auto-backup-after-sync"
         private const val AFTER_WORKOUT = "auto-backup-retry"
@@ -222,9 +219,9 @@ class AutoBackup(
                 return
             }
             work.cancelUniqueWork(AFTER_SYNC)
-            val request = PeriodicWorkRequestBuilder<BackupWorker>(if (every == BackupEvery.WEEK) 7L else 1L, TimeUnit.DAYS)
+            val request = PeriodicWorkRequestBuilder<BackupWorker>(if (every == BackupEvery.WEEK) DAYS_PER_WEEK else 1L, TimeUnit.DAYS)
                 .setConstraints(Constraints.Builder().setRequiresCharging(true).setRequiresBatteryNotLow(true).build())
-                .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_MINUTES, TimeUnit.MINUTES)
                 .build()
             work.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.UPDATE, request)
         }
@@ -232,7 +229,7 @@ class AutoBackup(
         /** Back up now, asked during a workout: runs once it's over, trying again every half hour until then. */
         fun afterWorkout(context: Context) {
             val request = OneTimeWorkRequestBuilder<BackupWorker>()
-                .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_MINUTES, TimeUnit.MINUTES)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(AFTER_WORKOUT, ExistingWorkPolicy.REPLACE, request)
         }
@@ -245,9 +242,20 @@ class AutoBackup(
     }
 }
 
+/** What a run that died part way left. A backup it had moved aside, with nothing in its place, is put back. */
+private fun clearLeftovers(dir: DocumentFile) {
+    for (left in dir.listFiles().filter { it.isFile && it.name?.let(BackupFiles::isTemp) == true }) {
+        val was = left.name?.let(BackupFiles::asideOf)
+        if (was == null || dir.findFile(was) != null || !left.renameTo(was)) left.delete()
+    }
+}
+
+/** How long a backup that couldn't run waits before the next try. */
+private const val RETRY_MINUTES = 30L
+
 /**
- * Backup after each sync: queues one for [AutoHealthConnect.QUIET_MS] after the last sync ended, and at least
- * [AutoHealthConnect.GAP_MS] after the last backup. It doesn't wait for charging, only for the battery not to be low.
+ * Backup after each sync: queues one for [QUIET_MS] after the last sync ended, and at least [GAP_MS] after the last
+ * backup. It doesn't wait for charging, only for the battery not to be low.
  */
 class BackupAfterSync(
     private val context: Context,
@@ -267,19 +275,29 @@ class BackupAfterSync(
             val states = work.getWorkInfosForUniqueWorkFlow(AutoBackup.AFTER_SYNC).first().map { it.state }
             val policy = policy(states) ?: return@catching
             val running = WorkInfo.State.RUNNING in states
-            val delay = if (running) AutoHealthConnect.GAP_MS
-            else AutoHealthConnect.delayMs(System.currentTimeMillis(), backup.lastDone?.times(1000))
+            val delay = if (running) GAP_MS else delayMs(System.currentTimeMillis(), backup.lastDone?.times(MS_PER_SECOND))
             work.enqueueUniqueWork(
                 AutoBackup.AFTER_SYNC, policy,
                 OneTimeWorkRequestBuilder<BackupWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)
                     .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
-                    .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
+                    .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_MINUTES, TimeUnit.MINUTES)
                     .build(),
             )
         }.onFailure { Log.w("unstrap", "backup: not queued after the sync: $it") }
     }
 
     companion object {
+        /** A sync's end waits this long for the syncs that follow it, as the Health Connect write does. */
+        const val QUIET_MS = 60_000L
+
+        /** And backs up at most this often, however often the strap syncs. */
+        const val GAP_MS = 15 * 60_000L
+
+        private const val MS_PER_SECOND = 1000L
+
+        /** How long after a sync ending at [nowMs] to back up, the last backup done at [lastMs]. */
+        fun delayMs(nowMs: Long, lastMs: Long?): Long = maxOf(QUIET_MS, lastMs?.let { it + GAP_MS - nowMs } ?: 0L)
+
         /**
          * How a sync's backup joins what's queued in [states]. One still waiting is replaced, so it waits from the latest
          * sync. A running one is never cut off: the next follows it. Null when that next one is already queued.

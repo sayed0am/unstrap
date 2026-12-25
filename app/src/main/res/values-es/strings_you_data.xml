@@ -116,6 +116,7 @@
     <string name="you_backup_status_waiting_sync">Sin copia aún, se hará tras la próxima sincronización</string>
     <plurals name="you_backup_keep_going">
         <item quantity="one">%1$d copia anterior se borrará tras la siguiente.</item>
+        <item quantity="many">%1$d copias anteriores se borrarán tras la siguiente.</item>
         <item quantity="other">%1$d copias anteriores se borrarán tras la siguiente.</item>
     </plurals>
 </resources>

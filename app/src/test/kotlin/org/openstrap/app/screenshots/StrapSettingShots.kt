@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -67,12 +69,16 @@ class StrapSettingShots : ScreenshotTest() {
         val alarms = AlarmsViewModel(strap.controller)
         shoot(
             "strap", name, grainy = true,
-            prepare = { compose.waitUntil(WAIT_MS) { vm.paired.value != null } },
+            prepare = {
+                compose.waitUntil(WAIT_MS) { vm.paired.value != null }
+                awaitLight()
+            },
         ) {
             CompositionLocalProvider(LocalGlassHost provides GlassHost()) {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
+                    val state by alarms.state.collectAsState()
                     DeviceScreen(
-                        vm, PaddingValues(), onRequestBluetooth = {}, alarms = alarms.state.value, zeppSignedIn = true,
+                        vm, PaddingValues(), onRequestBluetooth = {}, alarms = state, zeppSignedIn = true,
                         lastSeen = null, onAlarms = {}, onPhoneAlerts = {}, onHealthAlerts = {}, onMoveReminder = {},
                         onShareHeartRate = {}, onFirmware = {}, onZeppAccount = {}, onBack = {},
                     )
@@ -84,8 +90,9 @@ class StrapSettingShots : ScreenshotTest() {
     private fun move(name: String) {
         val alarms = AlarmsViewModel(strap.controller)
         shoot("strap", name) {
+            val state by alarms.state.collectAsState()
             Box(Modifier.fillMaxWidth().height(914.dp)) {
-                MoveReminderScreen(alarms.state.value, connected = true, PaddingValues(), onChange = {}, onBack = {})
+                MoveReminderScreen(state, connected = true, PaddingValues(), onChange = {}, onBack = {})
             }
         }
     }

@@ -112,6 +112,8 @@ data class BackupState(
 enum class BackupEvery { SYNC, DAY, WEEK }
 
 /** How many backups automatic backup keeps in its folder; [EVERYTHING] deletes none. */
+// The counts are the choices themselves.
+@Suppress("MagicNumber")
 enum class BackupKeep(val count: Int?) { LAST_7(7), LAST_30(30), LAST_90(90), EVERYTHING(null) }
 
 data class StrapSnapshot(

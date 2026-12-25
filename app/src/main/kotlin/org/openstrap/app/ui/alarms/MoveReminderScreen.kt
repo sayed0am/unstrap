@@ -3,12 +3,16 @@ package org.openstrap.app.ui.alarms
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.R
+import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
@@ -46,6 +50,23 @@ private enum class MoveTime(val title: Int, val note: Int) {
     }
 }
 
+/** The move reminder page, read from the strap afresh as it opens. */
+@Composable
+internal fun MoveReminderPage(
+    alarms: AlarmsViewModel, connection: StateFlow<ConnectionState>, contentPadding: PaddingValues, onBack: () -> Unit,
+) {
+    DisposableEffect(alarms) {
+        alarms.refresh()
+        onDispose {}
+    }
+    val state by alarms.state.collectAsStateWithLifecycle()
+    val link by connection.collectAsStateWithLifecycle()
+    MoveReminderScreen(
+        state, link is ConnectionState.Connected, contentPadding,
+        onChange = { alarms.updateMoveReminder(it) }, onBack = onBack,
+    )
+}
+
 /**
  * The strap's move reminder (board HaloMoveReminder): the switch with its hours, then the midday break with its own.
  * With the switch off the rows under it are hidden, and the strap keeps their values. What shows is what the strap
@@ -70,8 +91,14 @@ internal fun MoveReminderScreen(
                     { on -> onChange { it.copy(on = on) } }, divider = false, enabled = enabled,
                 )
                 if (reminder.on) {
-                    NavRow(stringResource(R.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From }, enabled = enabled)
-                    NavRow(stringResource(R.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To }, enabled = enabled)
+                    NavRow(
+                        stringResource(R.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From },
+                        enabled = enabled,
+                    )
+                    NavRow(
+                        stringResource(R.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To },
+                        enabled = enabled,
+                    )
                 }
             }
         }
@@ -83,8 +110,14 @@ internal fun MoveReminderScreen(
                     { on -> onChange { it.copy(midday = it.midday?.copy(on = on)) } }, divider = false, enabled = enabled,
                 )
                 if (midday.on) {
-                    NavRow(stringResource(R.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom }, enabled = enabled)
-                    NavRow(stringResource(R.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo }, enabled = enabled)
+                    NavRow(
+                        stringResource(R.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom },
+                        enabled = enabled,
+                    )
+                    NavRow(
+                        stringResource(R.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo },
+                        enabled = enabled,
+                    )
                 }
             }
         }

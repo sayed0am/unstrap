@@ -36,12 +36,14 @@ data class MoveReminder(val on: Boolean, val from: Int, val to: Int, val midday:
         fun of(health: SettingsGroup): MoveReminder? {
             fun switch(key: Int) = health[key]?.bool
             fun time(key: Int) = health[key]?.takeIf { it.type == SettingsCodec.TYPE_TIME }?.number?.toInt()
-            return MoveReminder(
-                switch(KEY_ON) ?: return null, time(KEY_FROM) ?: return null, time(KEY_TO) ?: return null,
-                switch(KEY_BREAK_ON)?.let { on ->
-                    time(KEY_BREAK_FROM)?.let { from -> time(KEY_BREAK_TO)?.let { to -> Break(on, from, to) } }
-                },
-            )
+            val on = switch(KEY_ON)
+            val from = time(KEY_FROM)
+            val to = time(KEY_TO)
+            val breakOn = switch(KEY_BREAK_ON)
+            val breakFrom = time(KEY_BREAK_FROM)
+            val breakTo = time(KEY_BREAK_TO)
+            val midday = if (breakOn == null || breakFrom == null || breakTo == null) null else Break(breakOn, breakFrom, breakTo)
+            return if (on == null || from == null || to == null) null else MoveReminder(on, from, to, midday)
         }
     }
 }

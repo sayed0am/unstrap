@@ -253,11 +253,14 @@ class DeviceViewModel(
 
     fun setBackupKeep(keep: BackupKeep) = viewModelScope.launch { settings.setBackupKeep(keep) }
 
-    /** The names in the backup folder, read as the Keep sheet opens. */
-    private val _backupNames = MutableStateFlow(emptyList<String>())
-    val backupNames = _backupNames.asStateFlow()
+    /** What's in the backup folder, read as the Keep sheet opens. */
+    private val _backupFolder = MutableStateFlow(BackupFolder())
+    val backupFolder = _backupFolder.asStateFlow()
 
-    fun readBackupNames() = viewModelScope.launch { _backupNames.value = autoBackup.folderNames() }
+    fun readBackupFolder() = viewModelScope.launch {
+        val (names, today) = autoBackup.folderFiles()
+        _backupFolder.value = BackupFolder(names, today)
+    }
 
     /** Stops automatic backup and lets go of its folder. The backups already there stay. */
     fun turnOffBackup() = viewModelScope.launch { autoBackup.turnOff() }

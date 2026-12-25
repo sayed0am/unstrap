@@ -227,9 +227,11 @@ object SettingsCodec {
         return write(GROUP_HEALTH, health.version, listOf(setting))
     }
 
+    private const val MINUTES_PER_HOUR = 60
+
     /** A time of day, [minutes] after midnight, sent as the hour and then the minute. */
     fun timeSetting(key: Int, minutes: Int) =
-        Setting(key, TYPE_TIME, byteArrayOf((minutes / 60).toByte(), (minutes % 60).toByte()), minutes.toLong())
+        Setting(key, TYPE_TIME, byteArrayOf((minutes / MINUTES_PER_HOUR).toByte(), (minutes % MINUTES_PER_HOUR).toByte()), minutes.toLong())
 
     fun boolSetting(key: Int, on: Boolean) = Setting(key, TYPE_BOOL, byteArrayOf(if (on) 1 else 0), if (on) 1 else 0)
 

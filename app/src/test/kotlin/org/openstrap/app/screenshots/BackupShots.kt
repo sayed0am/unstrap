@@ -23,6 +23,7 @@ import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.app.ui.device.BackupFolder
 import org.openstrap.app.ui.device.BackupPage
 import org.robolectric.annotation.Config
 
@@ -50,7 +51,7 @@ class BackupShots : ScreenshotTest() {
         ) {
             CompositionLocalProvider(LocalGlassHost provides host) {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
-                    BackupPage(state, false, names, PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+                    BackupPage(state, false, BackupFolder(names, LocalDate.now()), PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                     host.layers.forEach { layer -> key(layer) { layer.content.value() } }
                 }
             }

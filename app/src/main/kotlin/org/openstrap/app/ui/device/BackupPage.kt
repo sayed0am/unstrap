@@ -7,6 +7,7 @@ import org.openstrap.app.ui.glow.PageVariant
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
@@ -44,7 +45,7 @@ fun BackupPage(
     state: BackupState,
     backingUp: Boolean,
     /** What the backup folder holds, for the Keep sheet's count of the ones that go. */
-    folderNames: List<String>,
+    folder: BackupFolder,
     contentPadding: PaddingValues,
     onTurnOn: () -> Unit,
     onTurnOff: () -> Unit,
@@ -111,10 +112,14 @@ fun BackupPage(
     val close = { sheet = null }
     when (sheet) {
         BackupSheet.Every -> EverySheet(state.every, { onEvery(it); close() }, close)
-        BackupSheet.Keep -> KeepSheet(state, folderNames, { onKeep(it); close() }, close)
+        BackupSheet.Keep -> KeepSheet(state, folder, { onKeep(it); close() }, close)
         null -> Unit
     }
 }
+
+/** The backup folder's names as read on [today], the day the next backup is counted from; null until read. */
+@Immutable
+data class BackupFolder(val names: List<String> = emptyList(), val today: LocalDate? = null)
 
 private enum class BackupSheet { Every, Keep }
 
@@ -136,9 +141,9 @@ private fun EverySheet(initial: BackupEvery, onSave: (BackupEvery) -> Unit, onDi
 }
 
 @Composable
-private fun KeepSheet(state: BackupState, folderNames: List<String>, onSave: (BackupKeep) -> Unit, onDismiss: () -> Unit) {
+private fun KeepSheet(state: BackupState, folder: BackupFolder, onSave: (BackupKeep) -> Unit, onDismiss: () -> Unit) {
     var picked by rememberSaveable { mutableStateOf(state.keep) }
-    val going = BackupFiles.goingNext(folderNames, picked.count, LocalDate.now(), state.every == BackupEvery.SYNC)
+    val going = folder.today?.let { BackupFiles.goingNext(folder.names, picked.count, it, state.every == BackupEvery.SYNC) } ?: 0
     HaloSheet(onDismiss, stringResource(R.string.you_backup_keep), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
         HaloCard(fill = CardFill.Rows) {
             BackupKeep.entries.forEachIndexed { i, keep ->

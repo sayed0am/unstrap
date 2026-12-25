@@ -18,7 +18,7 @@ import org.openstrap.app.ui.workout.PhoneSummary
 class SummaryShots : ScreenshotTest() {
     @get:Rule val zone = ZoneRule()
 
-    private fun summary(name: String, s: PhoneSummary) = shoot("summary", name, grainy = true) {
+    private fun summary(name: String, s: PhoneSummary) = shoot("summary", name, grainy = true, prepare = ::awaitLight) {
         Box(Modifier.fillMaxWidth().height(914.dp)) {
             GlowWorkoutSummaryScreen(
                 s, null, emptyList(), listOf(s.analysis), null, PaddingValues(),

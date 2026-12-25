@@ -8,6 +8,7 @@ import org.openstrap.app.data.db.OpenStrapDatabase
 import java.io.OutputStream
 import java.io.Writer
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -48,7 +49,7 @@ class CsvExporter(private val dao: HealthDao) {
         .put("format", FORMAT)
         .put("app", BuildConfig.VERSION_NAME)
         .put("database", OpenStrapDatabase.VERSION)
-        .put("made", iso(System.currentTimeMillis() / 1000))
+        .put("made", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString())
         .put("tables", tables)
         .toString(2)
 
