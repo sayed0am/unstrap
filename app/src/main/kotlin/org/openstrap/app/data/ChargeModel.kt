@@ -116,6 +116,8 @@ fun Recovery.charge(
     var hrvFactor = hrvFactor(params.hrvScore)
     val hrvScores = params.sleepHrvScore.sortedBy { it.first }
     var hi = 0
+    val lengths = params.sleepLengths.sortedBy { it.first.first }
+    var li = 0
     val scoredNightRest = params.nightRestingHr ?: params.restingHr
     var nightRest = scoredNightRest
     val references = params.sleepRestingHr.sortedBy { it.first }
@@ -220,7 +222,9 @@ fun Recovery.charge(
                 anchored = true
                 state = State.Sleep
                 val relax = hr?.let { (1.2f - 0.04f * (it - nightRest)).coerceIn(0.5f, 1.2f) } ?: 1f
-                delta = SLEEP_K * (STAGE_WEIGHT[m.sleepStage] ?: 0.8f) * relax * hrvFactor * (100 - c)
+                while (li < lengths.size && lengths[li].first.last < m.t) li++
+                val length = lengths.getOrNull(li)?.takeIf { m.t in it.first }?.second ?: 1f
+                delta = SLEEP_K * (STAGE_WEIGHT[m.sleepStage] ?: 0.8f) * relax * hrvFactor * length * (100 - c)
             }
 
             // A short heart-rate dropout (under [NO_WEAR_GAP_MINUTES], or not yet synced): the value holds.

@@ -79,6 +79,8 @@ The profile is birth year, sex and, when you set your own, sleep need in minutes
 
 Readiness moved by −3 to +8 a day. Being closer to the strap isn't the reason for the change, as the strap leaves sleep out. There were too few check-ins on scored days to compare against how the days felt.
 
+The same replay showed Energy at wake hardly moving with the night. What changed and the numbers are in [recovery.md](recovery.md#energy-0100-minute-by-minute), "Sleep length".
+
 ## Soft-minimum fusion
 
 Zepp combines its parts with a soft minimum (analysis `native/06-readiness.md` §4.8): each part weighs e^(−(s/100)²), so a low part counts up to e ≈ 2.7× a perfect one. unstrap uses a weighted mean, and caps the score at worst + 30 when a physiological part is below 40.

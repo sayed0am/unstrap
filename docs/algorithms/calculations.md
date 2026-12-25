@@ -301,7 +301,7 @@ A body-battery: sleep fills it, and the day drains it.
 
 | State | When | Change per minute |
 |---|---|---|
-| **Sleep** | inside a sleep stage | + 0.006 × stage weight × relaxation × HRV factor × (100 − charge) |
+| **Sleep** | inside a sleep stage | + 0.005 × stage weight × relaxation × HRV factor × sleep length × (100 − charge) |
 | **Not worn** | no heart rate, and the strap said it was off your body, or marked off-wrist, or a gap of 10+ minutes | − 0.0482 (charge ≥ 50) or − 0.0349 (below), then no value (see below) |
 | **No data** | a heart-rate gap under 10 minutes, or one not synced yet | 0, the value holds |
 | **Exercise** | HRR ≥ 30 % and moving, or 10+ minutes in a row at HRR ≥ 30 %, or in a workout's stress exclusion | − 0.04 − 0.32 × TRIMP of that minute |
@@ -322,9 +322,10 @@ Energy is always kept within 0–100.
 
 **Sleep details**
 * **Stage weight:** deep 1.0, light 0.8, REM 0.65, awake-inside-sleep 0.1.
-* **Relaxation:** 1.2 − 0.04 × (HR − that night's resting HR), kept between 0.5 and 1.2. A calmer heart recharges better.
+* **Relaxation:** 1.2 − 0.04 × (HR − the night's reference), kept between 0.5 and 1.2. A calmer heart recharges better. The reference is that night's lowest half hour, or your usual one when that is lower (the median of up to 60 earlier valid nights without a body-signal Watch or Alert, once there are 7), so a night that runs high all through recharges less.
 * **HRV factor:** 0.75 + 0.25 × (the sleep's HRV contributor ÷ 80), kept between 0.6 and 1.1. Each sleep uses its own night's contributor, so an earlier night in the replay isn't scored by tonight's HRV.
-* Recharge is a share of the room left, so it slows as you fill up. About 30 → 92 over 7.5 hours of normal sleep.
+* **Sleep length:** minutes asleep ÷ your sleep need, at most 1, for every minute of the night. With a 7-hour need, 5 hours asleep recharge at 71 % of the rate. Sleeps less than 2 hours apart count as one night, since the strap can split a night at a long wake. Naps recharge in full.
+* Recharge is a share of the room left, so it slows as you fill up. About 30 → 90 over 7.5 hours of normal sleep.
 
 **Exercise recovery details**
 * An "after-burn" tally adds up exercise TRIMP and halves about every 20 minutes once exercise stops (× 0.966 per minute).

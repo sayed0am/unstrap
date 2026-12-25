@@ -425,8 +425,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val simFrom = span.simFrom
         val simTo = span.simTo
         val day = span.day
-        val stages = (reads.sessions + reads.ahead).filter { it.end > simFrom && it.start < simTo }
-            .flatMap { s -> reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) } }
+        val sleeps = (reads.sessions + reads.ahead).filter { it.end > simFrom && it.start < simTo }
+        val stages = sleeps.flatMap { s -> reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) } }
         val stress = reads.stress.within(simFrom, simTo) { it.timestamp }.map { it.timestamp to it.value }
         val simActivity = reads.activity.within(simFrom, simTo) { it.timestamp }
         val steps = simActivity.associate { it.timestamp / 60 * 60 to it.steps }
@@ -449,16 +449,25 @@ class RecoveryEngine(private val dao: HealthDao) {
         // night gives each its own state); an Alert scales Charge from that sleep's start.
         val bodyByDay = BodySignals.evaluate(base.nights, base.causes).associate { it.day to it.state }
         val bodySignals = base.nights.map { it.start to (bodyByDay[it.day] ?: BodySignals.State.Normal) }
-        // Each main sleep in the run recharges against its own night's reference, the night after a past day's too.
+        // Each main sleep in the run recharges against its own night's reference, the night after a past day's too, or
+        // the usual one before it when that is lower.
         val refHr = base.hr + hrAhead.filter { it.first > day.to }
-        val nightRestingHr = base.mains[span.midnight]?.let { chargeNightRestingHr(it, reads.moved, refHr) } ?: base.tonight?.restingHr
-        val runMains = (base.mains.values + mainsByMorning(reads.ahead, span.zone).values).filter { it.end > simFrom && it.start < simTo }
+        val reference = { morning: Long, s: SleepSession ->
+            Recovery.chargeNightReference(
+                chargeNightRestingHr(s, reads.moved, refHr), Recovery.usualNightRestingHr(base.nights, morning, bodyByDay::get),
+            )
+        }
+        val nightRestingHr = base.mains[span.midnight]?.let { reference(span.midnight, it) } ?: base.tonight?.restingHr
+        val runMains = (base.mains + mainsByMorning(reads.ahead, span.zone)).filterValues { it.end > simFrom && it.start < simTo }
         val params = Recovery.ChargeParams(
             base.restingHr, base.maxHr, nightRestingHr, hrvScore, base.female, stressThreshold.value, bodySignals,
             mainSleepEnds = base.mains.values.map { it.end }.filter { it in simFrom until simTo },
             usualSleep = usualSleep(base.mains.filterKeys { it <= span.midnight }.values, span.date, span.zone),
-            sleepRestingHr = runMains.map { it.start to chargeNightRestingHr(it, reads.moved, refHr) },
+            sleepRestingHr = runMains.map { (morning, s) -> s.start to reference(morning, s) },
             sleepHrvScore = base.nights.filter { it.end > simFrom && it.start < simTo }.map { it.start to hrvContributor(readinessOf(it)) },
+            sleepLengths = Recovery.sleepLengths(
+                sleeps.map { Recovery.SleepSpan(it.start, it.end, asleepMinutes(it), main = runMains.containsValue(it)) }, base.sleepNeed,
+            ),
         )
         return Recovery.charge(minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start)
     }
@@ -467,7 +476,8 @@ class RecoveryEngine(private val dao: HealthDao) {
     private fun hrvContributor(r: Recovery.Readiness): Int? = r.contributors.firstOrNull { it.factor == Recovery.Factor.HrvBalance }?.score
 
     /**
-     * The reference Charge's sleep term measures each minute of the main sleep [s] against: its lowest 30-minute heart
+     * What Charge's sleep term measures each minute of the main sleep [s] against, unless the usual night's is lower
+     * ([Recovery.chargeNightReference]): its lowest 30-minute heart
      * rate as the strap detected the night. When the user moved its times ([moved]), that comes from the strap's own
      * session, so a trim that cuts off the calmest half hour doesn't make the sleep kept count as more restful. An
      * unmoved night keeps its own value, the one [night] works out as its resting heart rate.

@@ -530,7 +530,8 @@ object Recovery {
          */
         val usualSleep: List<LongRange> = emptyList(),
         /**
-         * Each main sleep's own night resting heart rate for the sleep relaxation term, as (sleep start, bpm), any order:
+         * What each main sleep's heart rate is measured against in the sleep relaxation term, its own lowest half hour or
+         * the usual night's when lower ([chargeNightReference]), as (sleep start, bpm), any order:
          * a sleep minute takes the latest that started at or before it, so a nap takes the night's before it. Without
          * one, or before the first, [nightRestingHr] stands in.
          */
@@ -541,7 +542,15 @@ object Recovery {
          * no HRV to go by and recharges as an average night would. Before the first, [hrvScore] stands in.
          */
         val sleepHrvScore: List<Pair<Long, Int?>> = emptyList(),
+        /**
+         * How much of the sleep need each night covered (0-1), from [sleepLengths]: every minute asleep inside a range
+         * recharges by that share. Sleep in none of them, a nap, recharges in full.
+         */
+        val sleepLengths: List<Pair<LongRange, Float>> = emptyList(),
     )
+
+    /** One recorded sleep or nap, for [sleepLengths]. [main] is the day's main sleep. */
+    data class SleepSpan(val start: Long, val end: Long, val asleepMinutes: Int, val main: Boolean)
 
     data class ChargePoint(val t: Long, val value: Float, val state: State)
 
@@ -579,8 +588,16 @@ object Recovery {
         val drained: Float get() = drainedExercise + drainedStress + drainedLiving
     }
 
-    /** Sleep recharge rate per minute, as a fraction of the remaining headroom (≈30 → 92 over 7.5 h). */
-    const val SLEEP_K = 0.0060f
+    /**
+     * Sleep recharge rate per minute, as a fraction of the remaining headroom (≈30 → 90 over 7.5 h). It was 0.0060 until
+     * 2026-12-25, which filled a night of 5 hours nearly as far as one of 8 (docs/algorithms/recovery.md).
+     */
+    const val SLEEP_K = 0.0050f
+    /**
+     * Sleeps with less than this between them are one night to [sleepLengths]: the strap splits a night at a long
+     * wake, and each part alone would look like a short one.
+     */
+    const val SAME_NIGHT_GAP_SECONDS = 2 * 3600L
     /**
      * Drain while awake and doing something, per minute (≈2.4 per hour): under every movement and stress minute, the
      * stress exclusion around a workout, and exercise recovery. Still, calm minutes don't pay it ([REST_DRAIN],
@@ -599,7 +616,7 @@ object Recovery {
      * Recharge of a Relax minute (awake, still, stress under [RELAX_BELOW]), per minute, as a fraction of the headroom:
      * 85 → 86 over 8 hours, 60 → 62.8. Zepp's 8 hours at a desk at stress 20 from 85 end at 86 (native 03 §11): its
      * mental pool gains a little and its physical pool, at rest between 80 and 100, barely moves (§4.3, §4.4). A
-     * calm day holds; sleep (SLEEP_K·weight, about 30 times this) is what fills Charge.
+     * calm day holds; sleep (SLEEP_K·weight, about 25 times this) is what fills Charge.
      */
     const val RELAX_K = 0.00015f
     /**
