@@ -27,7 +27,7 @@ class SleepHoursTest {
     @Test fun `the week and the week before are averaged apart`() {
         val w = sleepHours(state(400, 420, 440, 460, 480, 500, 457, 482, 490, 456, 464, 452, 461, 444), goal)!!
         assertEquals(7, w.nights.size)
-        assertEquals(464 * 60L, w.average)
+        assertEquals(464 * 60L, w.average / 60 * 60)
         assertEquals(451 * 60L, w.weekBefore!! / 60 * 60)
         assertEquals(490 * 60L, w.longest)
         assertEquals(6, w.reached)

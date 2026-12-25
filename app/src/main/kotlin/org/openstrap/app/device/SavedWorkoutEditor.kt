@@ -18,8 +18,8 @@ import org.openstrap.app.data.settings.SettingsStore
  * under [WorkoutSession]'s [lock], so it can't interleave with the end of a recording. Their days' calories rows follow
  * every change ([refreshDays]), and [onSaved] tells auto sync.
  */
-// Built once, by WorkoutSession, from what that was built with.
-@Suppress("LongParameterList")
+// Built once, by WorkoutSession, from what that was built with; one function per change a saved workout can have.
+@Suppress("LongParameterList", "TooManyFunctions")
 internal class SavedWorkoutEditor(
     private val dao: HealthDao,
     private val settings: SettingsStore,

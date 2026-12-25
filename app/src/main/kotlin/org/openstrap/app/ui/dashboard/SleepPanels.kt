@@ -149,7 +149,8 @@ internal class SleepHours(val nights: List<Pair<LocalDate, Long?>>, val goalSeco
 /** The week's [SleepHours] in whole minutes, as they are shown; null when none of its nights has sleep. */
 internal fun sleepHours(state: DayUiState, goalSeconds: Long): SleepHours? {
     // The night shown goes by the day's own figures, so Day and Week say the same length and score for it.
-    fun asleep(n: SleepNight) = (if (n.date == state.date) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
+    fun asleep(n: SleepNight) =
+        (if (n.date == state.date) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
     fun score(n: SleepNight) = if (n.date == state.date) state.sleep?.score else n.session?.score
     val week = state.nights.takeLast(SleepHistory.WEEK_NIGHTS)
     if (week.all { asleep(it) == null }) return null

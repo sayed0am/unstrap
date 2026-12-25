@@ -110,9 +110,17 @@ object WorkoutDetailCopy {
         return mostlyZone(zoneSeconds)?.let { strings.format(ids.second, shown, it + 1) } ?: strings.format(ids.first, shown)
     }
 
-    /** The hero's day ([DayWords.relative]): "Today", "Yesterday", "Tuesday", "Tue 21 Oct", "Tue 21 Oct 2025". */
-    fun day(start: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
-        DayWords.relative(Instant.ofEpochSecond(start).atZone(zone).toLocalDate(), today, locale)
+    /**
+     * The hero's day ([DayWords.relative]): "Today", "Yesterday", "Tuesday", "Tue 21 Oct", "Tue 21 Oct 2025"; "today" and
+     * "yesterday" when [midLine], after other words.
+     */
+    fun day(
+        start: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        midLine: Boolean = false,
+    ): String {
+        val date = Instant.ofEpochSecond(start).atZone(zone).toLocalDate()
+        return if (midLine) DayWords.inSentence(date, today, locale) else DayWords.relative(date, today, locale)
+    }
 
     /**
      * The workout's small facts, each left out when there's nothing to say: distance (from GPS, or estimated from

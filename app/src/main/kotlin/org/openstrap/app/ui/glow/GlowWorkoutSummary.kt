@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.width
 import org.openstrap.app.ui.dashboard.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import org.openstrap.app.ui.components.FixedList
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -199,7 +201,7 @@ fun GlowWorkoutSummaryScreen(
             a?.sportName ?: stringResource(R.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
             subtitle = a?.let {
-                val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000)
+                val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000, midLine = it.name != null)
                 if (it.name != null) namedSubtitle(it, time) else time
             },
             onTitle = if (a?.canName == true) ({ naming = true }) else null,
@@ -267,11 +269,12 @@ fun GlowWorkoutSummaryScreen(
         EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { loadInfo = false })
     }
     trim?.let { HaloTrimSheet(it) }
-    if (naming && a != null) NameTrainingSheet(a, workouts, onName, onDismiss = { naming = false })
+    if (naming && a != null) NameTrainingSheet(a, FixedList(workouts), onName, onDismiss = { naming = false })
 }
 
 /** The hero's note: when the workout ran, and how long of that it was paused: "17:42 to 18:14, paused 0:20". */
 @Composable
+@ReadOnlyComposable
 private fun heroTimes(a: WorkoutAnalysis): String {
     val times = Ranges.times(a.shownStart, a.end)
     val paused = a.durationSeconds - a.activeSeconds

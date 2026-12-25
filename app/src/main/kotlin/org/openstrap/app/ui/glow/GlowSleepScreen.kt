@@ -40,7 +40,6 @@ import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric

@@ -2,6 +2,8 @@ package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.mutableIntStateOf
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
@@ -134,7 +135,7 @@ fun GlowAddWorkoutScreen(
     recentSports: List<Int> = emptyList(),
     sides: Map<Int, Boolean> = emptyMap(),
     /** When the workouts already saved were: none can be saved over them. */
-    taken: List<LongRange> = emptyList(),
+    taken: FixedList<LongRange> = FixedList(),
 ) {
     val heartZones = LocalHeartZones.current
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +186,7 @@ fun GlowAddWorkoutScreen(
                     )
                 }
             }
-            RangeChart(series, first, last, from, to, maxHr, Modifier.fillMaxWidth()) { f, t -> from = f; to = t }
+            RangeChart(series, first, last, from, to, maxHr, { f, t -> from = f; to = t }, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth()) {
                 HaloNote(clock(first))
                 Spacer(Modifier.weight(1f))
@@ -217,9 +218,14 @@ private val HandleInset = 14.dp
 /** How high a range chart is. */
 internal val RangeChartHeight = 120.dp
 
+/** The bpm a range chart runs over with no readings, and the room it leaves past the lowest and highest. */
+private const val EMPTY_LOW = 60
+private const val EMPTY_HIGH = 180
+private const val SCALE_ROOM = 5f
+
 /** The bpm a range chart of [series] runs from and to. */
 internal fun rangeScale(series: List<Pair<Long, Int>>): ClosedFloatingPointRange<Float> =
-    (series.minOfOrNull { it.second } ?: 60) - 5f..(series.maxOfOrNull { it.second } ?: 180) + 5f
+    (series.minOfOrNull { it.second } ?: EMPTY_LOW) - SCALE_ROOM..(series.maxOfOrNull { it.second } ?: EMPTY_HIGH) + SCALE_ROOM
 
 /**
  * Minute heart rate in its zones' colours, with two handles marking a range; outside it dims. [marks] are the bpm with a
@@ -228,8 +234,8 @@ internal fun rangeScale(series: List<Pair<Long, Int>>): ClosedFloatingPointRange
 @Composable
 internal fun RangeChart(
     series: List<Pair<Long, Int>>, first: Long, last: Long, from: Long, to: Long, maxHr: Int,
-    modifier: Modifier = Modifier, marks: List<Int> = emptyList(), band: Boolean = false,
     onChange: (Long, Long) -> Unit,
+    modifier: Modifier = Modifier, marks: FixedList<Int> = FixedList(), band: Boolean = false,
 ) {
     val heartZones = LocalHeartZones.current
     val scale = remember(series) { rangeScale(series) }
@@ -239,6 +245,7 @@ internal fun RangeChart(
     // written back during composition (audit K6).
     val range by rememberUpdatedState(from to to)
     val change by rememberUpdatedState(onChange)
+    val markColor = OnSurface.line
     Canvas(
         modifier.height(RangeChartHeight).pointerInput(series, first, last) {
             var dragging = 0
@@ -266,7 +273,7 @@ internal fun RangeChart(
         fun x(time: Long) = inset + (time - first).toFloat() / (last - first) * (size.width - 2 * inset)
         fun y(v: Float) = size.height - (v - lo) / (hi - lo) * size.height
         if (band) drawRect(Ink.Faint, Offset(x(f), 0f), Size(x(t) - x(f), size.height))
-        marks.forEach { m -> drawLine(OnSurface.line, Offset(0f, y(m.toFloat())), Offset(size.width, y(m.toFloat())), 1.dp.toPx()) }
+        marks.forEach { m -> drawLine(markColor, Offset(0f, y(m.toFloat())), Offset(size.width, y(m.toFloat())), 1.dp.toPx()) }
         drawZoneLine(series.size, 2.dp.toPx(), at = { i -> series[i].let { (time, bpm) -> Offset(x(time), y(bpm.toFloat())) } }) { i ->
             val (time, bpm) = series[i]
             // More than five minutes without a reading breaks the line.

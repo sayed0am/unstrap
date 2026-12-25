@@ -9,7 +9,7 @@ import org.openstrap.app.data.HeartRate
 import java.time.LocalDate
 
 // A DAO is its queries, one function each: splitting it by count would only scatter them.
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 @Dao
 interface HealthDao : RangedReads {
     @Insert(onConflict = OnConflictStrategy.REPLACE)

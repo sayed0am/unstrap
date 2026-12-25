@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,10 +29,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.data.HeartZones
+import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.data.db.Workout
 import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.dashboard.LocalHeartZones
@@ -48,15 +52,15 @@ import kotlin.math.roundToInt
  */
 
 /** The heart rate line is drawn in ten-second steps: readable on a phone, and the card still says the time. */
-private const val HeartStep = 10L
+private const val HEART_STEP = 10L
 
 /**
  * Heart rate over the workout in its zones' colours (board HaloPastWorkout), a solid card: "Heart rate" with your
  * maximum, the average as a figure with the highest and lowest under it, then the line over a band for each zone, the
  * time in each at its right ([zones]; null where another card has the times), with the strap's minutes after the end
  * dimmer, as the drop. [afterEnd] false leaves those minutes out, on the summary, whose own card draws the drop. Hold
- * the line to scrub and the figure follows the finger (spec 2.7), with the scrub ticks. A phone workout's [trim] puts Trim in the title row and what was trimmed, with Undo, under the chart, there
- * even before any heart rate has arrived.
+ * the line to scrub and the figure follows the finger (spec 2.7), with the scrub ticks. A phone workout's [trim] puts
+ * Trim in the title row and what was trimmed, with Undo, under the chart, there even before any heart rate has arrived.
  */
 @Composable
 internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: WorkoutTrim? = null, afterEnd: Boolean = true) {
@@ -65,11 +69,11 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
     val tail = if (afterEnd) Workouts.RECOVERY_TAIL_S else 0L
     val last = (a.heartRate.maxOfOrNull { it.timestamp } ?: a.end).coerceIn(a.end, a.end + tail)
     val values = remember(a, afterEnd) {
-        val n = ((last - first) / HeartStep + 1).toInt().coerceAtLeast(2)
-        org.openstrap.app.data.Summaries.bucketMeans(a.heartRate, n, { ((it.timestamp - first) / HeartStep).toInt() }, { it.bpm.toFloat() })
+        val n = ((last - first) / HEART_STEP + 1).toInt().coerceAtLeast(2)
+        Summaries.bucketMeans(a.heartRate, n, { ((it.timestamp - first) / HEART_STEP).toInt() }, { it.bpm.toFloat() })
     }
     var scrubbed by remember { mutableStateOf<Int?>(null) }
-    val at = scrubbed?.let { i -> values.getOrNull(i)?.let { v -> first + i * HeartStep to v.roundToInt() } }
+    val at = scrubbed?.let { i -> values.getOrNull(i)?.let { v -> first + i * HEART_STEP to v.roundToInt() } }
     HaloCard {
         val max = if (a.heartRate.isNotEmpty()) stringResource(R.string.glow_summary_zones_max, a.maxHeartRate) else null
         HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = max, trailing = trim?.let { {
@@ -78,41 +82,15 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
                 icon = AppIcons.Scissors,
             )
         } })
-        val figure: String?
-        val figureLabel: String
-        val under: String?
-        if (at != null) {
-            figure = at.second.toString()
-            figureLabel = stringResource(R.string.glow_unit_bpm)
-            val atId = if (at.first > a.end) R.string.glow_workout_heart_at_after else R.string.glow_workout_heart_at
-            under = stringResource(atId, clock(at.first))
-        } else {
-            val high = w.maxHeartRate
-            val low = w.minHeartRate
-            figure = w.averageHeartRate?.toString()
-            figureLabel = stringResource(R.string.glow_workout_unit_bpm_average)
-            under = when {
-                high != null && low != null -> stringResource(R.string.glow_workout_heart_max_lowest, high, low)
-                high != null -> stringResource(R.string.glow_workout_heart_max, high)
-                low != null -> stringResource(R.string.glow_workout_heart_lowest, low)
-                else -> null
-            }
-        }
-        if (figure != null) Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Text(figure, color = Color.White, style = GlowType.figureLarge)
-                Text(figureLabel, Modifier.padding(bottom = Space.S4), color = SoftInk, style = GlowType.secondary)
-            }
-            if (under != null) Text(under, color = GlowType.noteColor, style = GlowType.noteSmall)
-        }
+        HeartFigure(w, at, a.end)
         if (a.heartRate.isEmpty()) Text(
             stringResource(R.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,
         ) else {
             val times = zones?.takeIf { it.sum() > 0 }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
                 ZoneHeartLine(
-                    values, first, a.end, a.maxHeartRate, a.historyRanges, times?.indices?.maxByOrNull { times[it] }, scrubbed,
-                    { scrubbed = it }, Modifier.weight(1f),
+                    FixedList(values), first, a.end, a.maxHeartRate, FixedList(a.historyRanges),
+                    times?.indices?.maxByOrNull { times[it] }, scrubbed, { scrubbed = it }, Modifier.weight(1f),
                 )
                 if (times != null) ZoneTimes(times)
             }
@@ -120,7 +98,7 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
                 HaloNote(clock(first))
                 Spacer(Modifier.weight(1f))
                 val after = stringResource(R.string.glow_workout_heart_drop_after, clock(a.end))
-                HaloNote(if (last > a.end + HeartStep) after else clock(a.end))
+                HaloNote(if (last > a.end + HEART_STEP) after else clock(a.end))
             }
             if (a.historyRanges.isNotEmpty()) Text(
                 stringResource(
@@ -130,6 +108,33 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
             )
         }
         trim?.let { TrimNote(it.summary, it.undo) }
+    }
+}
+
+/** The workout's average with its highest and lowest under it, or the reading under the finger ([at]: its time and bpm). */
+@Composable
+private fun HeartFigure(w: Workout, at: Pair<Long, Int>?, end: Long) {
+    val high = w.maxHeartRate
+    val low = w.minHeartRate
+    val figure = (at?.second ?: w.averageHeartRate)?.toString() ?: return
+    val under = when {
+        at != null -> stringResource(
+            if (at.first > end) R.string.glow_workout_heart_at_after else R.string.glow_workout_heart_at, clock(at.first),
+        )
+        high != null && low != null -> stringResource(R.string.glow_workout_heart_max_lowest, high, low)
+        high != null -> stringResource(R.string.glow_workout_heart_max, high)
+        low != null -> stringResource(R.string.glow_workout_heart_lowest, low)
+        else -> null
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
+            Text(figure, color = Color.White, style = GlowType.figureLarge)
+            Text(
+                stringResource(if (at != null) R.string.glow_unit_bpm else R.string.glow_workout_unit_bpm_average),
+                Modifier.padding(bottom = Space.S4), color = SoftInk, style = GlowType.secondary,
+            )
+        }
+        if (under != null) Text(under, color = GlowType.noteColor, style = GlowType.noteSmall)
     }
 }
 
@@ -170,20 +175,21 @@ internal fun bandPosition(bpm: Float, zones: HeartZones, maxHr: Int, lowest: Flo
 
 /**
  * The line itself over the zones' bands, the [most] used one brighter: each ten-second step in its zone's colour up to
- * the [end], dim white after it with a solid hairline mark at the end; minutes from the strap's [history] dimmed. [scrubbed] is the step under the finger, [onScrub] follows it.
+ * the [end], dim white after it with a solid hairline mark at the end; minutes from the strap's [history] dimmed.
+ * [scrubbed] is the step under the finger, [onScrub] follows it.
  */
 @Composable
 private fun ZoneHeartLine(
-    values: List<Float?>, first: Long, end: Long, maxHr: Int, history: List<LongRange>,
+    values: FixedList<Float?>, first: Long, end: Long, maxHr: Int, history: FixedList<LongRange>,
     most: Int?, scrubbed: Int?, onScrub: (Int?) -> Unit, modifier: Modifier = Modifier,
 ) {
     val heartZones = LocalHeartZones.current
-    var width by remember { mutableStateOf(0f) }
+    var width by remember { mutableFloatStateOf(0f) }
     val tick = rememberScrubHaptics()
     val known = values.filterNotNull()
     val lowest = known.minOrNull() ?: 0f
     val highest = known.maxOrNull() ?: 0f
-    val endIndex = ((end - first) / HeartStep).toInt()
+    val endIndex = ((end - first) / HEART_STEP).toInt()
     Canvas(
         modifier.height(HeartChartHeight).onSizeChanged { width = it.width.toFloat() }.scrub(values) { x ->
             val i = x?.let { nearestReading(values, it, width, 0f) }
@@ -206,7 +212,7 @@ private fun ZoneHeartLine(
         )
         drawZoneLine(values.size, 2.5.dp.toPx(), at = { i -> values[i]?.let { Offset(i * dx, y(it)) } }) { i ->
             val v = values[i] ?: return@drawZoneLine null
-            val t = first + i * HeartStep
+            val t = first + i * HEART_STEP
             val color = if (i >= endIndex) Ink.Tertiary else zoneColor(v.roundToInt(), maxHr, heartZones)
             // The strap's history, filled in after: the same line, dimmed (spec 2.7, no dashes).
             if (history.any { t in it }) color.copy(alpha = color.alpha * 0.45f) else color

@@ -44,21 +44,24 @@ object FamilySummary {
     /**
      * "This morning, 07:12", "Today, 18:40" (the afternoon), "This evening, 19:05", "Yesterday, 07:12"; another day by
      * [DayWords.relative]: "Saturday 10:00", "Tue 21 Oct 10:00". The time follows the phone's 12 or 24 hour setting.
+     * [midLine] is for after other words on the line: "this evening, 19:05"; a weekday keeps its capital.
      */
     fun whenLine(
         start: Long, now: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
         use24Hour: Boolean = org.openstrap.app.presentation.ClockSetting.use24Hour, strings: Strings = Strings.app,
+        midLine: Boolean = false,
     ): String {
+        fun word(res: Int, clock: String) = strings.format(res, clock).let { if (midLine) it.replaceFirstChar(Char::lowercase) else it }
         val t = Instant.ofEpochSecond(start).atZone(zone)
         val clock = TimeOfDay.format(start, zone, use24Hour, locale)
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         return when (t.toLocalDate()) {
             today -> when (t.hour) {
-                in 4..11 -> strings.format(R.string.workout_summary_when_morning, clock)
-                in 17..23 -> strings.format(R.string.workout_summary_when_evening, clock)
-                else -> strings.format(R.string.workout_summary_when_today, clock)
+                in 4..11 -> word(R.string.workout_summary_when_morning, clock)
+                in 17..23 -> word(R.string.workout_summary_when_evening, clock)
+                else -> word(R.string.workout_summary_when_today, clock)
             }
-            today.minusDays(1) -> strings.format(R.string.workout_summary_when_yesterday, clock)
+            today.minusDays(1) -> word(R.string.workout_summary_when_yesterday, clock)
             else -> strings.format(R.string.workout_summary_when_day, DayWords.relative(t.toLocalDate(), today, locale), clock)
         }
     }

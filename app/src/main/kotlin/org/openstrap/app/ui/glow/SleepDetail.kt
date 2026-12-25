@@ -301,14 +301,20 @@ private const val SECONDS_PER_HOUR = 3600f
 private fun SleepHoursChart(week: SleepHours, color: Color, onScrub: (DetailHeadline?) -> Unit) {
     val goal = week.goalSeconds
     Column {
-        ChartTitle(stringResource(R.string.glow_sleep_hours_asleep), stringResource(R.string.glow_sleep_goal_line, Units.duration(goal)))
+        ChartTitle(
+            stringResource(R.string.glow_sleep_hours_asleep), stringResource(R.string.glow_sleep_goal_line, Units.duration(goal)),
+        )
         DetailColumns(
-            week.nights.map { (_, asleep) -> asleep?.let { it / SECONDS_PER_HOUR } }, color, week.nights.map { DayWords.weekdayShort(it.first) },
+            week.nights.map { (_, asleep) -> asleep?.let { it / SECONDS_PER_HOUR } }, color,
+            week.nights.map { DayWords.weekdayShort(it.first) },
             // The column in white is the night shown; when it has no sleep none is, rather than another night.
             highlight = week.nights.lastIndex, goal = goal / SECONDS_PER_HOUR, valueLabels = true, step = HOURS_STEP,
             format = { Units.duration((it * SECONDS_PER_HOUR).roundToLong()) },
             // "8:02" over a column: "8 h 02" is too wide for one in some languages.
-            label = { h -> (h * SECONDS_PER_HOUR / SECONDS_PER_MIN).roundToInt().let { String.format(Locale.getDefault(), "%d:%02d", it / 60, it % 60) } },
+            label = { h ->
+                val minutes = (h * SECONDS_PER_HOUR / SECONDS_PER_MIN).roundToInt()
+                String.format(Locale.getDefault(), "%d:%02d", minutes / 60, minutes % 60)
+            },
             onScrub = { i ->
                 onScrub(
                     i?.let { week.nights[it] }?.let { (d, asleep) ->

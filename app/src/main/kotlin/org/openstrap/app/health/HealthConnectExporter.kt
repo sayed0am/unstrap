@@ -401,7 +401,8 @@ class HealthConnectExporter(
             .mapNotNull { m -> m.heartRate?.takeIf { it in HeartRate.VALID }?.let { HeartRateSample(m.timestamp, it) } }
         val workouts = dao.appWorkoutHeartRateIn(first, last).map { HeartRateSample(it.timestamp, it.bpm) } +
             dao.workoutHeartRateIn(first, last).map { HeartRateSample(it.timestamp, it.bpm) }
-        return withWorkoutReadings(hr, workouts.filter { it.bpm in HeartRate.VALID }).groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
+        val readings = withWorkoutReadings(hr, workouts.filter { it.bpm in HeartRate.VALID })
+        return readings.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
             val start = hour * 3600
             val end = samples.last().timestamp + 1 // not the end of the hour, which can be in the future
             HeartRateRecord(
@@ -724,22 +725,21 @@ internal const val HC_BATCH_READINGS = 30_000
 
 /** [records] in the calls they are written in, none over [HC_BATCH] records or, past its first, [HC_BATCH_READINGS]. */
 internal fun batches(records: List<Record>): List<List<Record>> {
-    val out = mutableListOf<List<Record>>()
-    var batch = mutableListOf<Record>()
+    val out = mutableListOf(mutableListOf<Record>())
     var readings = 0
     for (r in records) {
         val n = (r as? HeartRateRecord)?.samples?.size ?: 0
-        if (batch.isNotEmpty() && (batch.size == HC_BATCH || readings + n > HC_BATCH_READINGS)) {
-            out += batch
-            batch = mutableListOf()
+        if (out.last().isNotEmpty() && (out.last().size == HC_BATCH || readings + n > HC_BATCH_READINGS)) {
+            out += mutableListOf<Record>()
             readings = 0
         }
-        batch += r
+        out.last() += r
         readings += n
     }
-    if (batch.isNotEmpty()) out += batch
-    return out
+    return out.filter { it.isNotEmpty() }
 }
+
+private const val MINUTE_S = 60L
 
 /** How many workout readings a minute needs before they stand for all of it: with fewer the strap's own minute stays too. */
 private const val FULL_MINUTE_READINGS = 10
@@ -749,8 +749,8 @@ private const val PLAIN_MINUTE_READINGS = 2
 
 /** [minutes], the strap's day, with [workout]'s readings in place of the minutes they cover, in time order. */
 internal fun withWorkoutReadings(minutes: List<HeartRateSample>, workout: List<HeartRateSample>): List<HeartRateSample> {
-    val covered = workout.groupingBy { it.timestamp / 60 }.eachCount().filterValues { it >= FULL_MINUTE_READINGS }.keys
-    return (workout + minutes.filter { it.timestamp / 60 !in covered }).distinctBy { it.timestamp }.sortedBy { it.timestamp }
+    val covered = workout.groupingBy { it.timestamp / MINUTE_S }.eachCount().filterValues { it >= FULL_MINUTE_READINGS }.keys
+    return (workout + minutes.filter { it.timestamp / MINUTE_S !in covered }).distinctBy { it.timestamp }.sortedBy { it.timestamp }
 }
 
 /**
@@ -758,9 +758,9 @@ internal fun withWorkoutReadings(minutes: List<HeartRateSample>, workout: List<H
  * row again, their average, so an import doesn't fill the day with a row a second.
  */
 internal fun withoutWorkoutReadings(readings: List<HeartRateSample>): List<HeartRateSample> =
-    readings.groupBy { it.timestamp / 60 }.flatMap { (minute, all) ->
+    readings.groupBy { it.timestamp / MINUTE_S }.flatMap { (minute, all) ->
         if (all.size <= PLAIN_MINUTE_READINGS) all
-        else listOf(HeartRateSample(minute * 60, Math.round(all.map { it.bpm }.average()).toInt()))
+        else listOf(HeartRateSample(minute * MINUTE_S, Math.round(all.map { it.bpm }.average()).toInt()))
     }
 
 /** How far a zone's offset reaches from UTC, either way: a day's local midnight lies within it of its UTC midnight. */

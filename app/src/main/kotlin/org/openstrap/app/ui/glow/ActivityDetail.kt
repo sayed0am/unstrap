@@ -562,7 +562,9 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
         )
         shown?.first == null -> DetailHeadline.none(
             stringResource(R.string.glow_activity_recovered),
-            stringResource(R.string.glow_activity_recovered_after, (source ?: last).let { it.name ?: it.sportName.lowercase() }, ended.toString()),
+            (source ?: last).let {
+                stringResource(R.string.glow_activity_recovered_after, it.name ?: it.sportName.lowercase(), ended.toString())
+            },
         )
         else -> DetailHeadline(
             shown.first!!, pluralStringResource(R.plurals.glow_activity_hours_to_go, shown.first!!.toIntOrNull() ?: 0), shown.second,
@@ -588,7 +590,9 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
         } else null,
     ) {
         // Recovered says which workout under the word already.
-        if (source != null && shown?.first != null && ended != null) item { DetailSentence(ActivityCopy.recover(source.sportName, ended)) }
+        if (source != null && shown?.first != null && ended != null) {
+            item { DetailSentence(ActivityCopy.recover(source.sportName, ended, source.name)) }
+        }
         if (rated.isNotEmpty()) item {
             DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_activity_recent_workouts)) {
                 rated.take(5).forEachIndexed { i, w ->

@@ -33,11 +33,11 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import org.openstrap.app.presentation.TabCopy
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.openstrap.app.ui.components.FixedList
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -210,9 +210,10 @@ private fun PastSummary(
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         HaloPageList(contentPadding, variant = PageVariant.Tab, state = list) {
             item {
-                val day = WorkoutDetailCopy.day(a.shownStart, LocalDate.now())
+                val today = LocalDate.now()
+                val day = WorkoutDetailCopy.day(a.shownStart, today)
                 HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType),
-                    subtitle = if (a.name != null) namedSubtitle(a, day)
+                    subtitle = if (a.name != null) namedSubtitle(a, WorkoutDetailCopy.day(a.shownStart, today, midLine = true))
                     else stringResource(R.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
                     onTitle = if (a.canName) ({ naming = true }) else null,
                     titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
@@ -266,7 +267,7 @@ private fun PastSummary(
     }
     if (info) EffectInfo(a, usual, summary.strapWorkouts, summary.effectFromStrap, onDismiss = { info = false })
     HaloTrimSheet(trim)
-    if (naming) NameTrainingSheet(a, workouts, onName, onDismiss = { naming = false })
+    if (naming) NameTrainingSheet(a, FixedList(workouts), onName, onDismiss = { naming = false })
 }
 
 /**
