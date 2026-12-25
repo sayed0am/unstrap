@@ -25,13 +25,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.settings.AppBuzzes
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.settings.CallBuzzLength
@@ -62,6 +65,7 @@ class PhoneAlerts(
     @Volatile var notificationsOn = false
         private set
     @Volatile private var pattern = BuzzPattern.TWO_SHORT
+    @Volatile private var apps = AppBuzzes()
     @Volatile private var callStyle = CallBuzz.STEADY
     @Volatile private var callLength = CallBuzzLength.DEFAULT
     @Volatile private var quiet = QuietHours()
@@ -87,6 +91,7 @@ class PhoneAlerts(
             }
         }
         scope.launch { settings.notificationPattern.collect { pattern = it } }
+        scope.launch { settings.appBuzzes.collect { apps = it } }
         scope.launch { settings.callBuzzStyle.collect { callStyle = it } }
         scope.launch { settings.callBuzzLength.collect { callLength = it } }
         scope.launch { settings.quietHours.collect { quiet = it } }
@@ -105,6 +110,9 @@ class PhoneAlerts(
         val me = ComponentName(context, StrapNotificationListener::class.java)
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
+
+    /** Whether the strap is there to try a buzz on. */
+    val connected: Flow<Boolean> = strap.connection.map { it is ConnectionState.Connected }
 
     /** Plays [p] once, so the pattern picker can be felt. */
     suspend fun preview(p: BuzzPattern) = strap.buzz(p.millis)
@@ -326,11 +334,13 @@ class PhoneAlerts(
         if (callRinging || now - callNoticeAt < CALL_NOTICE_HOLD_MS) return
         if (!notificationsOn || !shouldBuzz(sbn, ranking, update)) return
         if (quietNow()) return
+        // Before the gap below, so an app that stays silent doesn't hold the next one's buzz back.
+        val play = apps.patternFor(sbn.packageName, pattern) ?: return
         synchronized(this) {
             if (now - lastBuzz < MIN_GAP_MS) return
             lastBuzz = now
         }
-        scope.launch { catching { strap.buzz(pattern.millis) }.onFailure { log("notification buzz not played: $it") } }
+        scope.launch { catching { strap.buzz(play.millis) }.onFailure { log("notification buzz not played: $it") } }
     }
 
     private fun quietNow(): Boolean = LocalTime.now().let { quiet.covers(it.hour * 60 + it.minute) }

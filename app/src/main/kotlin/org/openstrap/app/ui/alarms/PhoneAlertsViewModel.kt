@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.settings.AppBuzzes
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.settings.CallBuzzLength
@@ -26,6 +27,8 @@ import org.openstrap.app.device.PhoneAlerts
 interface BuzzAlerts {
     val callPermission: StateFlow<Boolean>
     val notificationAccess: StateFlow<Boolean>
+    /** Whether the strap is there to try a buzz on. */
+    val connected: Flow<Boolean>
     fun refresh()
     fun hasCallPermission(): Boolean
     suspend fun preview(pattern: BuzzPattern)
@@ -43,6 +46,8 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     val calls: StateFlow<Boolean> = settings.buzzOnCalls.state(false)
     val notifications: StateFlow<Boolean> = settings.buzzOnNotifications.state(false)
     val pattern: StateFlow<BuzzPattern> = settings.notificationPattern.state(BuzzPattern.TWO_SHORT)
+    /** The apps that buzz their own way, for the row that opens them. */
+    val apps: StateFlow<AppBuzzes> = settings.appBuzzes.state(AppBuzzes())
     val callStyle: StateFlow<CallBuzz> = settings.callBuzzStyle.state(CallBuzz.STEADY)
     val callLength: StateFlow<CallBuzzLength> = settings.callBuzzLength.state(CallBuzzLength.DEFAULT)
     val quiet: StateFlow<QuietHours> = settings.quietHours.state(QuietHours())
@@ -106,9 +111,10 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     private val noBuzz: String get() = Strings.app.get(R.string.you_strap_buzz_failed)
 }
 
-private fun PhoneAlerts.asBuzzAlerts(): BuzzAlerts = object : BuzzAlerts {
+internal fun PhoneAlerts.asBuzzAlerts(): BuzzAlerts = object : BuzzAlerts {
     override val callPermission: StateFlow<Boolean> get() = this@asBuzzAlerts.callPermission
     override val notificationAccess: StateFlow<Boolean> get() = this@asBuzzAlerts.notificationAccess
+    override val connected: Flow<Boolean> get() = this@asBuzzAlerts.connected
     override fun refresh() = this@asBuzzAlerts.refresh()
     override fun hasCallPermission(): Boolean = this@asBuzzAlerts.hasCallPermission()
     override suspend fun preview(pattern: BuzzPattern) = this@asBuzzAlerts.preview(pattern)

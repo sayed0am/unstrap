@@ -30,6 +30,7 @@ import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.openstrap.app.data.settings.AppBuzzes
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.settings.QuietHours
@@ -57,6 +58,13 @@ fun phoneAlertsSummary(calls: Boolean, notifications: Boolean, strings: Strings 
     },
 )
 
+/** The Apps that buzz row's value: "All", or "Only 7" while only the listed ones do. */
+internal fun appBuzzSummary(apps: AppBuzzes, strings: Strings = Strings.app): String = when {
+    !apps.only || apps.apps.isEmpty() -> strings.get(R.string.you_apps_summary_all)
+    apps.buzzing == 0 -> strings.get(R.string.you_apps_summary_none)
+    else -> strings.format(R.string.you_apps_summary_only, apps.buzzing)
+}
+
 /** Minutes after midnight on the phone's clock: "22:00", or "10:00 PM". */
 internal fun quietClock(minutes: Int): String = TimeOfDay.minutes(minutes)
 
@@ -73,7 +81,7 @@ internal fun quietHoursSummary(q: QuietHours, callsOn: Boolean, strings: Strings
  * offline too. (The off-body reminder is a row of its own on the Strap page.)
  */
 @Composable
-fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, onApps: () -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val calls by vm.calls.collectAsStateWithLifecycle()
@@ -81,6 +89,7 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
     val callPermission by vm.callPermission.collectAsStateWithLifecycle()
     val notificationAccess by vm.notificationAccess.collectAsStateWithLifecycle()
     val pattern by vm.pattern.collectAsStateWithLifecycle()
+    val apps by vm.apps.collectAsStateWithLifecycle()
     val callStyle by vm.callStyle.collectAsStateWithLifecycle()
     val callLength by vm.callLength.collectAsStateWithLifecycle()
     val previewError by vm.previewError.collectAsStateWithLifecycle()
@@ -167,6 +176,7 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
                 )
                 if (notificationsOn) {
                     NavRow(stringResource(R.string.you_phone_pattern), pattern.label, onClick = { picking = "pattern" })
+                    NavRow(stringResource(R.string.you_phone_apps), appBuzzSummary(apps), onClick = onApps)
                 }
             }
         }

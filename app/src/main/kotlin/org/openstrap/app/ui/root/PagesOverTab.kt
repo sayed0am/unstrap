@@ -54,6 +54,10 @@ import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
+import org.openstrap.app.ui.alarms.AppBuzzScreen
+import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
+import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.app.ui.alarms.bedtimeSummary
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
@@ -174,7 +178,8 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount -> {
+            Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.PhoneAlerts, Page.AppBuzz, Page.Firmware,
+            Page.ZeppAccount -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
             else -> DataPage(shown, hooks, profile, padding, open, close)
@@ -214,10 +219,17 @@ private fun StrapPage(
     val container = hooks.container
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
-        Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.PhoneAlerts -> PhoneAlertsScreen(
-            viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding, onBack = close,
+        Page.Alarms, Page.HealthAlerts -> alarmsVm?.let {
+            AlarmsPage(container, it, health = shown == Page.HealthAlerts, padding, onBedtime = { open(Page.BedtimeBuzz) }, close)
+        }
+        Page.BedtimeBuzz -> BedtimeBuzzScreen(
+            viewModel(key = "bedtimeBuzz", factory = ViewModelFactories.bedtimeBuzz(container)), padding, onBack = close,
         )
+        Page.PhoneAlerts -> PhoneAlertsScreen(
+            viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding,
+            onApps = { open(Page.AppBuzz) }, onBack = close,
+        )
+        Page.AppBuzz -> AppBuzzScreen(viewModel(key = "appBuzz", factory = ViewModelFactories.appBuzz(container)), padding, onBack = close)
         Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
         Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
         else -> Unit
@@ -280,13 +292,24 @@ private fun DataPage(
 
 /** The alarms, or the health alerts, read from the strap afresh as the page opens. */
 @Composable
-private fun AlarmsPage(alarms: AlarmsViewModel, health: Boolean, padding: PaddingValues, close: () -> Unit) {
+private fun AlarmsPage(
+    container: AppContainer,
+    alarms: AlarmsViewModel,
+    health: Boolean,
+    padding: PaddingValues,
+    onBedtime: () -> Unit,
+    close: () -> Unit,
+    bedtimeVm: BedtimeBuzzViewModel = viewModel(key = "bedtimeBuzz", factory = ViewModelFactories.bedtimeBuzz(container)),
+) {
     LaunchedEffect(Unit) { alarms.refresh() }
     val alarmsState by alarms.state.collectAsStateWithLifecycle()
     if (health) {
         HealthAlertsScreen(alarms, alarmsState, padding, onBack = close)
     } else {
-        AlarmsScreen(alarms, alarmsState, padding, onBack = close)
+        val chosen by bedtimeVm.chosen.collectAsStateWithLifecycle()
+        val plan by bedtimeVm.plan.collectAsStateWithLifecycle()
+        val bedtime = chosen?.let { c -> plan?.let { bedtimeSummary(c, it) } }
+        AlarmsScreen(alarms, alarmsState, padding, bedtime, onBedtime, onBack = close)
     }
 }
 

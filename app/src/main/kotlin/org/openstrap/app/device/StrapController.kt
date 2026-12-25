@@ -225,6 +225,15 @@ interface StrapController {
     suspend fun startCallBuzz(pulsed: Boolean)
     suspend fun stopCallBuzz()
 
+    /** Whether the strap is on the body, null while that isn't known (no link, or not reported). */
+    val worn: StateFlow<Boolean?> get() = NOT_KNOWN
+
+    /**
+     * Whether the wearer is asleep as the strap last said on this link, null until it does
+     * ([org.openstrap.protocol.services.SleepState]).
+     */
+    val asleep: StateFlow<Boolean?> get() = NOT_KNOWN
+
     /** True while Find strap is buzzing the strap. */
     val findingStrap: StateFlow<Boolean>
 
@@ -235,6 +244,9 @@ interface StrapController {
     suspend fun findStrap()
     suspend fun stopFindingStrap()
 }
+
+/** What a strap that never says is worth. */
+private val NOT_KNOWN: StateFlow<Boolean?> = kotlinx.coroutines.flow.MutableStateFlow(null)
 
 /** The strap couldn't be asked, or said no. [message] is fit to show. */
 class StrapCommandException(message: String) : Exception(message) {

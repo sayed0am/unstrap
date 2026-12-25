@@ -125,6 +125,7 @@ class PhoneAlertsViewModelTest {
     private class FakeAlerts : BuzzAlerts {
         override val callPermission: StateFlow<Boolean> = MutableStateFlow(true)
         override val notificationAccess: StateFlow<Boolean> = MutableStateFlow(true)
+        override val connected: Flow<Boolean> = MutableStateFlow(true)
         val played = mutableListOf<Any>()
         var fail: String? = null
         override fun refresh() = Unit

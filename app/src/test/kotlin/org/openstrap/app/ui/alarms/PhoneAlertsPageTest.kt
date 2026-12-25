@@ -66,7 +66,7 @@ class PhoneAlertsPageTest {
         val host = GlassHost()
         compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {
-                PhoneAlertsScreen(vm, PaddingValues(), {})
+                PhoneAlertsScreen(vm, PaddingValues(), {}, {})
                 host.layers.forEach { layer -> key(layer) { layer.content.value() } }
             }
         }
@@ -114,6 +114,7 @@ class PhoneAlertsPageTest {
     private object CallsOnly : BuzzAlerts {
         override val callPermission = MutableStateFlow(true)
         override val notificationAccess = MutableStateFlow(false)
+        override val connected = MutableStateFlow(true)
         override fun refresh() = Unit
         override fun hasCallPermission() = true
         override suspend fun preview(pattern: BuzzPattern) = Unit

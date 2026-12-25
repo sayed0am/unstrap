@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -309,7 +310,8 @@ internal enum class SegmentSize(val height: Dp, val label: TextStyle) {
 /**
  * A row of choices on a track ([OnSurface.track]), the chosen one on a white pill with a black label: Female or Male,
  * Day to Year, a route on or off, how you feel. [selected] -1 leaves none chosen. [role] is what each choice is to a
- * screen reader (a tab for the ranges that switch a detail's chart).
+ * screen reader (a tab for the ranges that switch a detail's chart). [dimmed] is a choice that can't be made yet, -1
+ * for none.
  */
 // Every caller builds its labels in place, so a stable list type wouldn't let this skip any more often.
 @Composable
@@ -320,6 +322,7 @@ internal fun GlowSegments(
     modifier: Modifier = Modifier,
     role: Role = Role.RadioButton,
     size: SegmentSize = SegmentSize.Regular,
+    dimmed: Int = -1,
 ) {
     // The track is drawn at [size]; the control's touch area is at least 48 high. The chosen pill is drawn behind the
     // labels and slides to the new segment (P6) instead of snapping; no nested layout, so a list item measures it once.
@@ -340,7 +343,10 @@ internal fun GlowSegments(
             )
             Box(
                 Modifier.weight(1f).fillMaxHeight().clip(Corner.Pill)
-                    .pressClickable({ onSelect(i) }, Corner.Pill, scale = SegmentSpec.PRESS)
+                    .let {
+                        if (i == dimmed) it.alpha(ButtonSpec.DISABLED).semantics(mergeDescendants = true) { disabled() }
+                        else it.pressClickable({ onSelect(i) }, Corner.Pill, scale = SegmentSpec.PRESS)
+                    }
                     .semantics { this.role = role; this.selected = on },
                 contentAlignment = Alignment.Center,
             ) {

@@ -655,6 +655,23 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[buzzPattern] = pattern.name }
     }
 
+    private val appBuzzList = stringPreferencesKey(SettingsKeys.APP_BUZZES)
+    private val appBuzzOnly = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.APP_BUZZ_ONLY)
+
+    private fun appBuzzesOf(prefs: Preferences) = AppBuzzes(AppBuzzes.parse(prefs[appBuzzList]), prefs[appBuzzOnly] == true)
+
+    /** The apps that buzz their own way; none to begin with, so every app follows [notificationPattern]. */
+    val appBuzzes: Flow<AppBuzzes> = read(::appBuzzesOf)
+
+    /** Changes the apps from what is stored, in one write, so two quick changes both count. */
+    suspend fun updateAppBuzzes(change: (AppBuzzes) -> AppBuzzes) {
+        store.edit {
+            val now = change(appBuzzesOf(it))
+            it[appBuzzList] = now.stored
+            it[appBuzzOnly] = now.only
+        }
+    }
+
     private val callBuzz = stringPreferencesKey(SettingsKeys.CALL_BUZZ)
 
     /** How the strap buzzes for a call; steady by default. */
@@ -692,6 +709,42 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     val quietHours: Flow<QuietHours> = read { prefs ->
         val d = QuietHours()
         QuietHours(prefs[quietOn] == true, prefs[quietFrom] ?: d.from, prefs[quietTo] ?: d.to, prefs[quietCalls] == true)
+    }
+
+    private val bedtimeOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BEDTIME_BUZZ)
+    private val bedtimeMinutes = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.BEDTIME_MINUTES)
+    private val bedtimeBefore = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.BEDTIME_BEFORE_MINUTES)
+    private val bedtimePattern = stringPreferencesKey(SettingsKeys.BEDTIME_PATTERN)
+    private val bedtimeNight = longPreferencesKey(SettingsKeys.BEDTIME_HANDLED_NIGHT)
+
+    private fun bedtimeOf(prefs: Preferences): BedtimeBuzzSettings {
+        val d = BedtimeBuzzSettings()
+        return BedtimeBuzzSettings(
+            prefs[bedtimeOn] == true, prefs[bedtimeMinutes]?.takeIf { it in 0 until MINUTES_A_DAY },
+            prefs[bedtimeBefore]?.takeIf { it in BedtimeBuzzSettings.BEFORE } ?: d.before,
+            BuzzPattern.entries.firstOrNull { it.name == prefs[bedtimePattern] } ?: d.pattern,
+        )
+    }
+
+    /** The buzz before bed; off by default, 30 minutes before the usual bedtime once turned on. */
+    val bedtimeBuzz: Flow<BedtimeBuzzSettings> = read(::bedtimeOf)
+
+    /** Changes the bedtime buzz from what is stored, in one write. */
+    suspend fun updateBedtimeBuzz(change: (BedtimeBuzzSettings) -> BedtimeBuzzSettings) {
+        store.edit {
+            val now = change(bedtimeOf(it))
+            it[bedtimeOn] = now.on
+            if (now.time == null) it.remove(bedtimeMinutes) else it[bedtimeMinutes] = now.time.mod(MINUTES_A_DAY)
+            it[bedtimeBefore] = now.before
+            it[bedtimePattern] = now.pattern.name
+        }
+    }
+
+    /** The night, by the day its evening is on, whose bedtime buzz was sent or skipped last. */
+    val bedtimeHandled: Flow<java.time.LocalDate?> = read { prefs -> prefs[bedtimeNight]?.let(java.time.LocalDate::ofEpochDay) }
+
+    suspend fun setBedtimeHandled(night: java.time.LocalDate) {
+        store.edit { it[bedtimeNight] = night.toEpochDay() }
     }
 
     suspend fun setQuietHours(q: QuietHours) {
@@ -885,6 +938,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     }
 
     companion object {
+        private const val MINUTES_A_DAY = 24 * 60
+
         /** Prefix of [sentToStrap]'s keys, removed with the strap: a new strap hasn't taken anything yet. */
         private const val SENT_TO_STRAP = "sent_to_strap_"
 
@@ -975,12 +1030,20 @@ object SettingsKeys {
     const val BUZZ_CALLS = "buzz_calls"
     const val BUZZ_NOTIFICATIONS = "buzz_notifications"
     const val BUZZ_PATTERN = "buzz_pattern"
+    const val APP_BUZZES = "app_buzzes"
+    const val APP_BUZZ_ONLY = "app_buzz_only"
     const val CALL_BUZZ = "call_buzz"
     const val CALL_BUZZ_LENGTH = "call_buzz_length"
     const val QUIET_HOURS = "quiet_hours"
     const val QUIET_FROM_MINUTES = "quiet_from_minutes"
     const val QUIET_TO_MINUTES = "quiet_to_minutes"
     const val QUIET_CALLS = "quiet_calls"
+    const val BEDTIME_BUZZ = "bedtime_buzz"
+    const val BEDTIME_MINUTES = "bedtime_minutes"
+    const val BEDTIME_BEFORE_MINUTES = "bedtime_before_minutes"
+    const val BEDTIME_PATTERN = "bedtime_pattern"
+    /** This phone's own record, so it isn't backed up. */
+    const val BEDTIME_HANDLED_NIGHT = "bedtime_handled_night"
     const val STRAP_BATTERY = "strap_battery"
     const val STRAP_CHARGING = "strap_charging"
     const val STRAP_LAST_SYNC_DONE = "strap_last_sync_done"
