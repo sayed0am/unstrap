@@ -3,8 +3,8 @@
     <string name="core_data_recovery_hrv">%1$s ms，相比常态 %2$s%%</string>
     <string name="core_data_recovery_resting_hr">%1$s bpm，相比常态 %2$s</string>
     <string name="core_data_recovery_asleep">已睡 %1$s</string>
-    <string name="core_data_recovery_no_debt">无睡眠负债</string>
-    <string name="core_data_recovery_debt">睡眠负债 %1$s</string>
+    <string name="core_data_recovery_no_shortfall">睡眠充足</string>
+    <string name="core_data_recovery_shortfall">平均每晚少睡 %1$s</string>
     <string name="core_data_recovery_lowest_hr">醒前 %1$s 达到最低心率</string>
     <string name="core_data_recovery_temperature">相比常态 %1$s °C</string>
     <string name="core_data_recovery_breathing">相比常态 %1$s 次/分钟</string>

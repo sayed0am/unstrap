@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalResources
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -315,7 +314,7 @@ private fun ChargeDetail(
         c == null || !c.anchored ->
             DetailHeadline.none(stringResource(R.string.glow_recovery_waiting), stringResource(R.string.glow_recovery_after_first_night))
         now == null ->
-            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_recovery_needs_heart_rate))
+            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_recovery_needs_night))
         else -> DetailHeadline(
             now.toString(),
             when {
@@ -381,9 +380,7 @@ private fun ChargeDetail(
                 )
                 // A figure the day doesn't have (no waking without a night's sleep) is left out, the others share the row.
                 val figures = listOf(
-                    atWake?.toString() to stringResource(
-                        if (c.strapOffOvernight) R.string.glow_recovery_at_start else R.string.glow_recovery_at_waking,
-                    ),
+                    atWake?.toString() to stringResource(R.string.glow_recovery_at_waking),
                     c.highest?.let(::chargeShown)?.toString() to stringResource(R.string.glow_recovery_highest),
                     c.lowest?.let(::chargeShown)?.toString() to stringResource(R.string.glow_recovery_lowest),
                 ).filter { it.first != null }
@@ -394,9 +391,6 @@ private fun ChargeDetail(
             Column {
                 val drained = TabCopy.drainedAmount(c.drained).toInt()
                 DetailSentence(DetailCopy.charge(now, atWake, drained, c.anchored, isToday, LocalTime.now().hour))
-                InfoCopy.chargeNotes(c).firstOrNull()?.let { note ->
-                    Box(Modifier.clickable { info = true }) { HaloNote(note, variant = NoteVariant.Caveat, dot = color) }
-                }
             }
         }
         item { ScoreRelated(Score.Energy, state, r, history, onOpen) }
@@ -404,7 +398,7 @@ private fun ChargeDetail(
 
     if (info) InfoSheet(
         InfoCopy.of(Score.Energy), color, now?.let(InfoCopy::chargeBar), now?.let { InfoCopy.HERE },
-        onDismiss = { info = false }, notes = InfoCopy.chargeNotes(c),
+        onDismiss = { info = false },
     )
 }
 

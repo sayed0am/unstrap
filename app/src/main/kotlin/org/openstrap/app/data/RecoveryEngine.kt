@@ -200,9 +200,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val loadFrom = DayWindow.of(date.minusDays(LOAD_DAYS.toLong()), zone).from
         val midnight = day.from
 
-        // Charge: start a week and a day early, so the starting guess has washed out through the first night and the
-        // week's wake values are there for a restart after a night with the strap off ([Recovery.charge]).
-        val simFrom = midnight - (Recovery.WAKE_HISTORY + 1) * 86_400L
+        // Charge: start a week and a day early, so the starting guess has washed out by the day shown.
+        val simFrom = midnight - Recovery.CHARGE_RUN_DAYS * 86_400L
 
         // For a past day, run on past its end (as far as there is data) so an evening with the strap off can be seen to
         // last the night, which makes it a gap rather than a drift ([Recovery.charge]). The window is still the day.
@@ -264,13 +263,14 @@ class RecoveryEngine(private val dao: HealthDao) {
         val strapWorkouts = dao.workoutsOnce(span.loadFrom, span.to)
         val phoneWorkouts = dao.appWorkoutsOnce(span.loadFrom, span.to)
         val resolved = sleepSource.resolvedOnce(span.from, span.to)
+        val off = sleepSource.offWristOnce(span.loadFrom, span.readTo)
         // A past day's Charge runs on past its end, so a sleep that began before then and ended later counts as sleep.
         val after = if (span.simTo > span.to + 1) {
             sleepSource.resolvedOnce(span.to + 1, span.simTo + SleepEdits.SLEEP_MAX_SECONDS).filter { !it.deleted && it.start < span.simTo }
         } else emptyList()
         return Reads(
-            activity = dao.activityOnce(span.loadFrom, span.readTo),
-            heartRate = dao.heartRateOnce(span.loadFrom, span.readTo),
+            activity = dao.activityOnce(span.loadFrom, span.readTo).activityWorn(off),
+            heartRate = dao.heartRateOnce(span.loadFrom, span.readTo).heartRateWorn(off),
             stress = dao.stressOnce(minOf(span.simFrom, span.calmFrom), span.readTo),
             strapWorkouts = strapWorkouts,
             phoneWorkouts = phoneWorkouts,
@@ -338,7 +338,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         // never changes: by the day a night belongs to, one moved past midnight would lose them. When two main sleeps
         // come from one strap day, the longer has them.
         val strapOwners = mains.values.groupBy { SleepHistory.strapDay(it, zone) }.mapValues { (_, v) -> v.maxBy { it.end - it.start } }
-        // Naps count toward a day's total sleep for the debt. A nap belongs to the day it ended, as every sleep.
+        // Naps count toward a day's total sleep for the sleep balance. A nap belongs to the day it ended, as every sleep.
         val napsByDay = sessions.filter { it.nap }.groupBy { Days.start(SleepHistory.nightOf(it, zone), zone) }
             .mapValues { (_, v) -> v.sumOf { asleepMinutes(it) } }
         val nights = mains.map { (morning, s) ->
@@ -424,8 +424,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val simFrom = span.simFrom
         val simTo = span.simTo
         val day = span.day
-        val stages = (reads.sessions + reads.ahead).filter { it.end > simFrom && it.start < simTo }
-            .flatMap { s -> reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) } }
+        val sleeps = (reads.sessions + reads.ahead).filter { it.end > simFrom && it.start < simTo }
+        val stages = sleeps.flatMap { s -> reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) } }
         val stress = reads.stress.within(simFrom, simTo) { it.timestamp }.map { it.timestamp to it.value }
         val simActivity = reads.activity.within(simFrom, simTo) { it.timestamp }
         val steps = simActivity.associate { it.timestamp / 60 * 60 to it.steps }
@@ -448,25 +448,39 @@ class RecoveryEngine(private val dao: HealthDao) {
         // night gives each its own state); an Alert scales Charge from that sleep's start.
         val bodyByDay = BodySignals.evaluate(base.nights, base.causes).associate { it.day to it.state }
         val bodySignals = base.nights.map { it.start to (bodyByDay[it.day] ?: BodySignals.State.Normal) }
-        // Each main sleep in the run recharges against its own night's reference, the night after a past day's too.
+        // Each main sleep in the run recharges against its own night's reference, the night after a past day's too, or
+        // the usual one before it when that is lower.
         val refHr = base.hr + hrAhead.filter { it.first > day.to }
-        val nightRestingHr = base.mains[span.midnight]?.let { chargeNightRestingHr(it, reads.moved, refHr) } ?: base.tonight?.restingHr
-        val runMains = (base.mains.values + mainsByMorning(reads.ahead, span.zone).values).filter { it.end > simFrom && it.start < simTo }
+        val reference = { morning: Long, s: SleepSession ->
+            Recovery.chargeNightReference(
+                chargeNightRestingHr(s, reads.moved, refHr), Recovery.usualNightRestingHr(base.nights, morning, bodyByDay::get),
+            )
+        }
+        val nightRestingHr = base.mains[span.midnight]?.let { reference(span.midnight, it) } ?: base.tonight?.restingHr
+        val runMains = (base.mains + mainsByMorning(reads.ahead, span.zone)).filterValues { it.end > simFrom && it.start < simTo }
         val params = Recovery.ChargeParams(
             base.restingHr, base.maxHr, nightRestingHr, hrvScore, base.female, stressThreshold.value, bodySignals,
-            mainSleepEnds = base.mains.values.map { it.end }.filter { it in simFrom until simTo },
+            mainSleeps = runMains.values.map { it.start until it.end },
             usualSleep = usualSleep(base.mains.filterKeys { it <= span.midnight }.values, span.date, span.zone),
-            sleepRestingHr = runMains.map { it.start to chargeNightRestingHr(it, reads.moved, refHr) },
+            sleepRestingHr = runMains.map { (morning, s) -> s.start to reference(morning, s) },
             sleepHrvScore = base.nights.filter { it.end > simFrom && it.start < simTo }.map { it.start to hrvContributor(readinessOf(it)) },
+            sleepLengths = Recovery.sleepLengths(
+                sleeps.map { Recovery.SleepSpan(it.start, it.end, asleepMinutes(it), main = runMains.containsValue(it)) }, base.sleepNeed,
+            ),
         )
-        return Recovery.charge(minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start)
+        val charge = Recovery.charge(
+            minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start,
+        )
+        // No sleep in the run but one before it: a long break from the strap, which the screens don't call the first nights.
+        return if (base.nights.isEmpty()) charge else charge.copy(anchored = true)
     }
 
     /** The HRV balance contributor of [r] (0-100), which scales how well that night's sleep recharges. Null without one. */
     private fun hrvContributor(r: Recovery.Readiness): Int? = r.contributors.firstOrNull { it.factor == Recovery.Factor.HrvBalance }?.score
 
     /**
-     * The reference Charge's sleep term measures each minute of the main sleep [s] against: its lowest 30-minute heart
+     * What Charge's sleep term measures each minute of the main sleep [s] against, unless the usual night's is lower
+     * ([Recovery.chargeNightReference]): its lowest 30-minute heart
      * rate as the strap detected the night. When the user moved its times ([moved]), that comes from the strap's own
      * session, so a trim that cuts off the calmest half hour doesn't make the sleep kept count as more restful. An
      * unmoved night keeps its own value, the one [night] works out as its resting heart rate.
@@ -575,8 +589,10 @@ class RecoveryEngine(private val dao: HealthDao) {
         zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000,
     ): EnergyExpenditure.Day? {
         val day = DayWindow.of(date, zone)
+        val off = sleepSource.offWristOnce(day.from, day.to)
         val reads = DayReads(
-            dao.activityOnce(day.from, day.to), dao.heartRateOnce(day.from, day.to), sleepSource.sessionsOnce(day.from, day.to),
+            dao.activityOnce(day.from, day.to).activityWorn(off), dao.heartRateOnce(day.from, day.to).heartRateWorn(off),
+            sleepSource.sessionsOnce(day.from, day.to),
             dao.workoutsOnce(day.from, day.to),
         )
         return calories(date, profile, restingHr, maxHr, vo2max, zone, now, reads)
@@ -598,6 +614,9 @@ class RecoveryEngine(private val dao: HealthDao) {
         val minuteSteps = reads.activity.filter { it.steps in 0..Recovery.MAX_MINUTE_STEPS }
             .associate { it.timestamp / 60 * 60 to it.steps }
         val minuteHr = minuteHeartRate(reads.heartRate, reads.activity).toMap()
+        // Off the body by the strap's own mode byte, with no sign of a person: the strap writes a minute of zero steps
+        // whether it's worn or not. A missing heart rate alone says nothing, as it can be set to every 30 minutes.
+        val offWrist = reads.activity.filter { Recovery.offWrist(it.kind) && it.steps == 0 }.mapTo(HashSet()) { it.timestamp / 60 * 60 }
         val sessions = reads.sessions
         val strap = reads.strapWorkouts
         val phone = HashMap<Long, Float>()
@@ -610,9 +629,10 @@ class RecoveryEngine(private val dao: HealthDao) {
         return EnergyExpenditure.day(
             times.map { t ->
                 val w = strap.firstOrNull { t in it.start until it.end }
+                val workoutKcal = phone[t] ?: w?.calories?.let { kcal -> kcal / ((w.end - w.start) / 60f).coerceAtLeast(1f) }
                 EnergyExpenditure.Minute(
-                    t, minuteSteps[t], minuteHr[t]?.let { Recovery.hrr(it, restingHr, maxHr) }, asleep(t),
-                    phone[t] ?: w?.calories?.let { kcal -> kcal / ((w.end - w.start) / 60f).coerceAtLeast(1f) },
+                    t, minuteSteps[t], minuteHr[t]?.let { Recovery.hrr(it, restingHr, maxHr) }, asleep(t), workoutKcal,
+                    worn = t !in offWrist || t in minuteHr || workoutKcal != null || asleep(t),
                 )
             },
             profile, age, vo2max,
@@ -775,9 +795,18 @@ class RecoveryEngine(private val dao: HealthDao) {
         )
     }
 
+    /** Activity with the minutes in [off] ([SleepSource.offWristOnce]) marked off the wrist, without their made-up heart rate. */
+    private fun List<org.openstrap.app.data.db.ActivityMinute>.activityWorn(off: List<LongRange>) =
+        if (off.isEmpty()) this
+        else map { m -> if (off.any { m.timestamp in it }) m.copy(heartRate = null, kind = Recovery.OFF_WRIST_KIND) else m }
+
+    /** Heart rate without the readings made up in [off]. */
+    private fun List<org.openstrap.app.data.db.HeartRateSample>.heartRateWorn(off: List<LongRange>) =
+        if (off.isEmpty()) this else filter { s -> off.none { s.timestamp in it } }
+
     companion object {
         /**
-         * The usual main sleep on each night of the Charge simulation (the [Recovery.WAKE_HISTORY] + 1 nights ending on
+         * The usual main sleep on each night of the Charge simulation (the [Recovery.CHARGE_RUN_DAYS] nights ending on
          * [date]'s morning): the median start and end, as clock times, of the last [USUAL_SLEEP_NIGHTS] [mains];
          * midnight to 06:00 without any. Each end counts from its own start, so a day sleep after a night shift that
          * runs past noon (08:00 to 16:00) is a range too rather than nothing. Starts count from the clock time opposite
@@ -804,7 +833,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 NO_SLEEP_WAKE to NO_SLEEP_WAKE
             }
             if (length <= 0) return emptyList()
-            return (0..Recovery.WAKE_HISTORY + 1).map { back ->
+            return (0..Recovery.CHARGE_RUN_DAYS).map { back ->
                 val end = date.minusDays(back.toLong()).atTime(LocalTime.ofSecondOfDay(wake)).atZone(zone).toEpochSecond()
                 end - length..end
             }

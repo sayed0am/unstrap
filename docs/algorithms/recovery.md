@@ -76,11 +76,11 @@ Most contributors are z-scores (deviation from the baseline centre in units of i
 * **Need** (`sleepNeed`): 480 min for ages 18–64, `SLEEP_NEED_65_MINUTES` = 450 from 65 (NSF 7–9 h and 7–8 h, above the AASM ≥ 7 h floor). The user can set their own, `SLEEP_NEED_MIN`–`SLEEP_NEED_MAX` = 420–540 min, in the profile (individual optimal sleep ran 7.3–9.3 h, Kitamura et al. 2016). The optional personal need learnt from unconstrained nights is not implemented yet.
 
 **Sleep balance** (weight 0.12)
-* Input: sleep debt (`sleepDebtMinutes`) over the last `SLEEP_DEBT_NIGHTS` = 14 nights, oldest to newest; missing nights are skipped and naps count toward total sleep. λ = `SLEEP_DEBT_DECAY` = 0.5^(1/7) ≈ 0.906 (half-life 7 nights). With d = need − TST: d ≥ 0 gives debt = debt·λ + d; d < 0 gives debt = max(0, debt·λ − min(|d|, 120 min)).
-* Score: 100 up to `SLEEP_DEBT_FREE_MINUTES` = 1 h of debt, then falling linearly to 0 at `SLEEP_DEBT_ZERO_MINUTES` = 6 h: 100 × (1 − (debt − 60) ÷ 300). So 2 h ≈ 80, 3 h ≈ 60, 4 h ≈ 40. Withheld with fewer than `SLEEP_DEBT_MIN_NIGHTS` = 7 of 14 nights.
-* Why the free hour and the 6 h end: debt is a decayed 14-night sum, so 30 min short every night settles near 4 h. The old 25 points an hour scored that 0. Now it scores about 40, and RISE's "keep it under 5 h" is where the score bottoms out once the free hour is counted.
-* Why a long night repays its whole surplus, up to 2 h: the first free night after restriction ran about 2.2 h above need (Kitamura 2016). Repaying half, at most an hour, left debt that had already been slept off.
-* The debt is cumulative, so it saturates fast: 30 min short every night for two weeks is about 4 h of debt, a score of 0. Worth checking at the review.
+* Input: the average shortfall (`sleepShortfall`) over the nights of the last `SLEEP_BALANCE_NIGHTS` = 14 days; missing nights are skipped and naps count toward total sleep. Per night d = max(need − TST, −120 min), weighted λ^age in days with λ = `SLEEP_BALANCE_DECAY` = 0.5^(1/7) ≈ 0.906 (half-life 7 nights): shortfall = max(0, Σ λ^age·d ÷ Σ λ^age).
+* Score: 100 up to `SLEEP_BALANCE_FREE_MINUTES` = 15 min a night, then falling linearly to 0 at `SLEEP_BALANCE_ZERO_MINUTES` = 2 h. So 30 min ≈ 86, 45 min ≈ 71, 1 h ≈ 57. Withheld with fewer than `SLEEP_BALANCE_MIN_NIGHTS` = 7 nights.
+* Why an average: until December 2026 this was a decayed sum (debt), 0 at 6 h. A steady shortfall settles at about 8 times itself, so 45 min a night reached 0 and nothing worse could show. On the developer's data it averaged 41 and moved the score more by its level than by any change in sleep.
+* Why 2 h is 0: two weeks at 6 h in bed cost as much attention as one or two nights without sleep (Van Dongen et al. 2003). The 15 free minutes and the straight line between are design choices.
+* Why a long night counts its whole surplus, up to 2 h: the first free night after restriction ran about 2.2 h above need (Kitamura 2016).
 * Why half-life 7: the old 4-night half-life discounted nights 8–14 to 25 % or less, undercounting the 14-day build-up. One 10 h recovery night is incomplete (Banks et al. 2010), and about 1 h of debt took 4 nights to clear (Kitamura 2016).
 * Source: Van Dongen et al. 2003 (Sleep 26:117): 6 h nights for 14 days caused deficits that built up night by night, equal to one or two nights of total deprivation, which subjects didn't notice.
 
@@ -169,7 +169,7 @@ The strap's method is unknown and may change with firmware, and a baseline that 
 
 Code: `ChargeModel.kt`.
 
-A body battery, simulated per minute. The simulation starts 8 days before the day shown (`WAKE_HISTORY` + 1), so the arbitrary starting value (50) washes out through the first night and the week's wake values are there for the not-worn restart below. For a past day it runs up to 14 h past the day's end (`LOOKAHEAD_SECONDS`, data permitting) only to see when the strap went back on. It reads every sleep that overlaps the run, not only those that end in the day, so the evening part of a night that ends the next morning counts as sleep on the day it began (Zepp's minute curve does the same). The day's own numbers still run midnight to midnight. Until the simulation has seen at least one sleep (`anchored`), no value is shown: charge is measured from how full a night left you, so without one the number would only echo the starting guess.
+A body battery, simulated per minute. The simulation starts 8 days before the day shown (`CHARGE_RUN_DAYS`), so the arbitrary starting value (50) washes out through the first nights. For a past day it runs up to 14 h past the day's end (`LOOKAHEAD_SECONDS`, data permitting) only to see when the strap went back on. It reads every sleep that overlaps the run, not only those that end in the day, so the evening part of a night that ends the next morning counts as sleep on the day it began (Zepp's minute curve does the same). The day's own numbers still run midnight to midnight. Until the simulation has seen at least one sleep (`anchored`), no value is shown: charge is measured from how full a night left you, so without one the number would only echo the starting guess.
 
 ### Minute states
 
@@ -177,7 +177,7 @@ Each minute gets a state, following Firstbeat's stress/recovery method (*Stress 
 
 | State | When | Effect per minute |
 |---|---|---|
-| Sleep | inside a sleep stage | `SLEEP_K`·w(stage)·relax·hrvFactor·(100 − C). Stage weights: deep 1.0, light 0.8, REM 0.65, awake-in-bed 0.1. relax = 1.2 − 0.04·(HR − night resting), limited to 0.5–1.2. hrvFactor comes from that sleep's own HRV contributor, as its morning's Readiness scored it (0.6–1.1, `sleepHrvScore`). |
+| Sleep | inside a sleep stage | `SLEEP_K`·w(stage)·relax·hrvFactor·length·(100 − C), `SLEEP_K` = 0.005. Stage weights: deep 1.0, light 0.8, REM 0.65, awake-in-bed 0.1. relax = 1.2 − 0.04·(HR − night reference), limited to 0.5–1.2. hrvFactor comes from that sleep's own HRV contributor, as its morning's Readiness scored it (0.6–1.1, `sleepHrvScore`). length = the share of the sleep need the night covered, at most 1 (below). |
 | Not worn | no heart rate, not asleep, and the strap reported itself off-body, or marked off-wrist, or a gap ≥ `NO_WEAR_GAP_MINUTES` = 10 | Zepp's drift, or no value (below) |
 | Exercise | HRR ≥ 0.30 and moving, in a sustained run (below) or in the stress exclusion | −`BASE_DRAIN` − 0.32·TRIMP(HRR). Also builds an EPOC-like debt. |
 | Exercise recovery | debt > 5 and HR not rising | −`BASE_DRAIN` only, even if the strap reports high stress |
@@ -188,14 +188,26 @@ Each minute gets a state, following Firstbeat's stress/recovery method (*Stress 
 | Rest | otherwise | −`REST_DRAIN`·C (0.0005·C: 0.04 at 80, 0.025 at 50) |
 | No data | a heart-rate dropout under 10 min, or a gap still open at the end of the data (not synced yet) | no change, the value holds |
 
-**Night resting, for the sleep term.** The relax factor's night resting is the night's lowest 30-minute average heart rate (as Readiness's `rhr_n`), taken over the night as the strap detected it. When the user moved the night's times, the engine takes it from the strap's own session, not the edited one, so a trim that cuts off the calmest half hour doesn't make the sleep kept count as more restful. On the Fold's 2 to 3 Nov night, trimmed from 11:05 PM to 3:00 AM, the edited night's own value would be 66 bpm against the strap's 59, and the kept sleep would recharge about 40 % faster a minute. A night with no edit uses its own value, as before. Readiness and the sleep pages still use the edited night. Each sleep in the run uses its own night's value (`ChargeParams.sleepRestingHr`, by the sleep's start), not the scored day's: a nap takes that of the main sleep before it, and a sleep without one falls back to the scored night's, then the daytime resting heart rate.
+**Night reference, for the sleep term.** The relax factor measures heart rate against the night's own lowest half hour, or the usual one when that is lower (`chargeNightReference`). The usual is the baseline Readiness scores resting HR against: the median of the last 60 valid nights before it that weren't in Watch or Alert, from 7 of them (`usualNightRestingHr`). Until 2026-12-25 only the night's own counted, so one raised all through (alcohol, illness, heat) passed for calm. The night's own value is its lowest 30-minute average heart rate (as Readiness's `rhr_n`), taken over the night as the strap detected it. When the user moved the night's times, the engine takes it from the strap's own session, not the edited one, so a trim that cuts off the calmest half hour doesn't make the sleep kept count as more restful. On the Fold's 2 to 3 Nov night, trimmed from 11:05 PM to 3:00 AM, the edited night's own value would be 66 bpm against the strap's 59, and the kept sleep would recharge about 40 % faster a minute. A night with no edit uses its own value, as before. Readiness and the sleep pages still use the edited night. Each sleep in the run uses its own night's value (`ChargeParams.sleepRestingHr`, by the sleep's start), not the scored day's: a nap takes that of the main sleep before it, and a sleep without one falls back to the scored night's, then the daytime resting heart rate.
 
 `BASE_DRAIN` = 0.04 (about 2.4/h) is the floor under every minute that is doing something: movement, stress, exercise recovery, the stress exclusion. "Moving" is `moving`, the same signal daily load uses: the strap counted 1–250 steps that minute.
+
+**Sleep length.** Every minute of a night recharges by min(1, minutes asleep / sleep need) (`sleepLengths`), so a short night loses twice: fewer minutes, each worth less. Zepp does the same with a score of the night's duration, start time and time awake (native 03 §4.2, §6); unstrap takes only the length, against the user's own need. A night is the main sleep with any sleep less than `SAME_NIGHT_GAP_SECONDS` = 2 h before or after it, because the strap can split a night at a long wake, and each part gets the whole night's share. Naps away from the night recharge in full.
+
+Until 2026-12-25 there was no such term and `SLEEP_K` was 0.006, so a night closed about 83 % of the gap to 100 whatever happened in it. In a replay of 23 real nights Energy at wake was 87 to 96 on 22 of them, for 4½ hours asleep as for 8:
+
+| Energy at wake, mean | Before | Length and `SLEEP_K` | And the night reference (above) | Zepp's formulas from the same bedtime Energy |
+|---|---|---|---|---|
+| Under 5.5 h asleep (7 nights) | 88 | 76 | 75 | 77 |
+| 5.5 to 7 h (12) | 92 | 86 | 84 | 86 |
+| 7 h or more (4) | 94 | 90 | 90 | 88 |
+
+The Zepp column runs its decompiled formulas (10.9.0) by hand, without its fitness, alarm and lifeload inputs. It isn't Zepp output. The night reference lowered most nights once there was a usual to compare with by up to 4 points, and one that ran far above it by 15.
 
 **No drain at rest.** Zepp's physical pool drains only with movement and HRR over 10 %; at rest it recharges slowly. A seated day falls through its mental pool, which drains while stress is 24 or more, and ever more slowly once the pool is under half (native 03 §4.3–4.4). unstrap has one pool, so:
 
 * A calm, still minute (Relax) has no drain, only its slow recharge, as Zepp's stress under 24 drains neither pool.
-* Relax recharges at `RELAX_K` = 0.00015 of the headroom a minute: 85 → 86 over 8 calm hours, 60 → 62.8. Zepp's toy replay of 8 hours at a desk at stress 20 goes from 85 to 86 (native 03 §11): its physical pool barely moves between 80 and 100 at rest and its mental pool gains a little. The earlier ¼ of light sleep (0.0012) gave 85 → 91.6, so a calm day climbed; now it holds and sleep, about 30 times faster, is what fills Energy.
+* Relax recharges at `RELAX_K` = 0.00015 of the headroom a minute: 85 → 86 over 8 calm hours, 60 → 62.8. Zepp's toy replay of 8 hours at a desk at stress 20 goes from 85 to 86 (native 03 §11): its physical pool barely moves between 80 and 100 at rest and its mental pool gains a little. The earlier ¼ of light sleep (0.0012) gave 85 → 91.6, so a calm day climbed; now it holds and sleep, about 25 times faster, is what fills Energy.
 * Any other still, awake minute outside workouts (Rest) drains in proportion to charge, `REST_DRAIN` = 0.0005 per point a minute. That equals the old flat 0.04 at 80 and halves by 40, so a desk day still runs Energy down, ever more slowly. Zepp's 8 hours at a desk at stress 35 take its total from 85 to 64 (native 03 §11); this takes 85 to 67, against 66 for the old flat drain, but from 50 it drains 11 rather than 19.
 
 **Raised heart rate while still.** Outside the stress exclusion, heart rate makes a minute Activity or Exercise only while moving. Sitting with a raised heart rate (heat, coffee, a fever, sitting stress) is Stress if the stress score says so, else Rest; it can't Relax, so the raised heart rate takes away any recharge. This is Zepp's movement gate (native 03 §4.3: "raised HR without movement only slows recharge") and matches daily load, which stopped counting sitting heart rate. Inside a workout and its 20 minutes after, heart rate counts as before, steps or not (cycling, weights). Outside one, a **sustained run** counts: `SUSTAINED_EFFORT_MINUTES` = 10 or more consecutive awake minutes at HRR ≥ 0.30 are effort for the whole run, steps or not (`sustainedEffort`), so unrecorded cycling or rowing drains as Exercise. 30 % of reserve is about 40 bpm over resting; caffeine adds a few bpm and a tense moment holds a raised heart rate for a minute or two, so neither lasts 10 minutes seated. Shorter runs stay Stress or Rest. Daily load counts the same runs (`sustainedRuns`, shared), so a minute without steps adds load exactly when it drains as Exercise here.
@@ -204,7 +216,7 @@ Each minute gets a state, following Firstbeat's stress/recovery method (*Stress 
 
 * **Short stretches drift.** Energy falls at the mean of Zepp's default no-wear slopes for its two pools: `NO_WEAR_DRIFT_HIGH` = −0.0482 a minute at or above 50 (about −2.9 an hour), `NO_WEAR_DRIFT_LOW` = −0.0349 below. Counted as living.
 * **Long stretches are a gap.** Once `NO_WEAR_LIMIT_MINUTES` = 384 not-worn minutes (6.4 h) have built up since the last wake, Energy is invalid: no points, so the chart shows a gap. A not-worn stretch that covers at least half (`USUAL_SLEEP_COVER`) of the usual sleep time is invalid from its start. The usual sleep time is the median clock start and end of the last 14 main sleeps (midnight to 06:00 without any). The clock times are read from 12 hours opposite their circular mean (`circularMean`), not from a fixed noon, so bedtimes either side of noon (a night-shift sleeper) don't split into two clusters 24 hours apart. Each night's range ends at the usual wake time on the day the sleep belongs to (its end), so an afternoon bedtime is placed on its own day too.
-* **Restart.** After a night off the wrist, Energy restarts when the strap is back on from the median of the last `WAKE_HISTORY` = 7 wake values (Energy at the end of each recorded main sleep, not counting the simulation's first), else `DEFAULT_WAKE` = 80: Zepp's start-value rule. Wake values, not day averages, which would carry the evening lows. That day is flagged `strapOffOvernight`; its "at wake" is the restart value, and the Energy card and Recovery screen say "Strap off overnight, Energy estimated." Before the first recorded sleep there is nothing to restart from, so Energy waits for one as before. After a long daytime stretch Energy stays a gap until the next recorded sleep, which starts from 50.
+* **Only a full night ends a gap.** After either gap Energy has no value until the next main sleep (`mainSleeps`), which starts from `RESTART_BEFORE_SLEEP` = 50. Putting the strap back on doesn't end it, and neither does a nap; on a day that has Energy a nap refills it as usual. So a day after a night with the strap off has no Energy at all. This is Zepp's rule: with no main sleep its whole day is invalid (`initFlag`, native 03 §1), and its help text says analysis resumes after "a full night of sleep" (10.10.5, `allDayBioChargeTips_content2`). Until 2026-12-25 unstrap showed an estimate from the median of the last 7 wake values once the strap was back on, and any sleep ended a long daytime gap.
 
 Future: learn the user's own no-wear drift from their quiet, awake, worn minutes over about 30 days, as Zepp does (native 03 §4.7), and keep the defaults until then.
 
@@ -236,14 +248,16 @@ Zepp does the same job differently. It computes a stress threshold on the phone 
 
 * 7.5 h of normal sleep takes charge from 30 to about 90.
 * A restless night (high HR, low HRV) recharges clearly less.
+* A night 4 bpm over the usual all through recharges at 1.04 / 1.2 of the usual night's rate; a calmer one than usual is measured against its own.
+* From 50 with a 7 h need, a full night of light sleep ends near 90, 5 h near 78 and 3 h near 62. A night the strap split counts as one, and a nap recharges in full.
 * A quiet waking day drains 0.0005·C a minute: 80 → about 59 over 10 hours.
 * A calm desk hour drains less than the old flat 2.4; with stress under 25 it recharges.
 * Sitting at 25 % of reserve with no steps drains exactly as rest, never as activity, and can't Relax; a raised heart rate walking drains as exercise.
 * 30 minutes at HRR 0.5 with no steps is Exercise throughout; 5 (or 9) such minutes aren't.
 * 8 calm, still hours from 85 end between 85 and 87.
-* A night with the strap off (11 h, over the usual sleep) is a gap, not a sleepless night: the next day restarts from the median wake value, is flagged, and stays above 45, where treating the night as awake leaves it 15+ lower. Two hours off the wrist drift by 120 × −0.0482; a 5-minute dropout holds; 7 hours off in the day are a gap after 384 minutes until the next sleep.
+* A night with the strap off (11 h, over the usual sleep) is a gap, not a sleepless night: the next day has no Energy even when worn, a nap in it doesn't bring any back, and the next night does, from 50. Two hours off the wrist drift by 120 × −0.0482; a 5-minute dropout holds; 7 hours off in the day are a gap after 384 minutes until the next night.
 * A recorded workout without steps drains exactly as before: `BASE_DRAIN` + 0.32·TRIMP a minute, then `BASE_DRAIN` in the 20 minutes after.
-* An Alert night recharges clearly less (30 → about 79 rather than 94 over 7.5 h of light sleep), the day after drains 1.3–1.5× as much, an Alert ends at the next sleep, and Watch changes nothing.
+* An Alert night recharges clearly less (30 → about 74 rather than 91 over 7.5 h of light sleep), the day after drains 1.3–1.5× as much, an Alert ends at the next sleep, and Watch changes nothing.
 * An hour at 60% of reserve drains 20–32.
 * A post-workout cool-down never counts as stress.
 * Stress 80 through a slow strength workout drains nothing as stress; the same reading 30 min after it does.
@@ -253,7 +267,7 @@ Zepp does the same job differently. It computes a stress threshold on the phone 
 
 ### What the screen shows
 
-* The charge at waking and now. After a night with the strap off, a small note: "Strap off overnight, Energy estimated.", and the start value is labelled as such.
+* The charge at waking and now. After a night with the strap off there is no Energy, and the card says it comes back after a full night.
 * What was recharged, and what was drained by movement, by physiological stress, and by simply being awake. This is our version of Zepp's physical/mental split. The stress drain is labelled "physiological stress (estimate)", not mental: consumer stress scores separate rest from lab stress tasks but barely track self-reported daily stress (Rosenbach et al. 2025), and Firstbeat's support is manufacturer-curated.
 * Not logged: Zepp's BioCharge `totalCharge`. A strap used only with unstrap returns nothing from the Readiness module's record command, and no channel for BioCharge results is known, so there is nothing to fit `SLEEP_K`, `BASE_DRAIN`, `REST_DRAIN` or the drains to yet. A full EPOC model and separate physical and mental pools are deferred until there is a calibration target.
 
@@ -310,7 +324,7 @@ Code: `LoadModel.kt`.
 
 * Cadence MET (`cadenceMet`, Moore et al. 2021): VO2 = −0.4367 + 0.001430·c² − 0.001455·age·c − 0.000009012·BMI·c² + 0.0008086·age·height (ml/kg/min, c in steps/min, height in cm), MET = VO2 ÷ 3.5, at least 1, age held to `MOORE_MIN_AGE`..`MOORE_MAX_AGE` = 21..84. About 1.6 / 3.3 / 5.4 at 60 / 100 / 130 spm for a 30-year-old, 175 cm, BMI 22.9. Sustained ≥ 145 spm (this and a neighbouring minute) uses ACSM running, VO2 = 3.5 + 0.2·v with v from the step length.
 * HR branch, "HR-assisted": awake, outside a workout, < 20 steps, ≥ 5 consecutive minutes (`HR_BRANCH_RUN_MINUTES`, the same as active minutes) with x ≥ 0.40 → max(EE, b + net(min(6, 1 + x·(VO2max/3.5 − 1)))). VO2max is the user's estimate when there is one, else `DEFAULT_VO2MAX` = 35 ml/kg/min (an unverified placeholder).
-* The daily total is "partial" below 20 h of data; PAL = TEE/BMR outside 1.2–2.5 is flagged. No thermic effect of food.
+* A minute off the body (`Recovery.offWrist`, no heart rate, steps, sleep or workout) is b: nothing active, and not data. The daily total is "partial" below 20 h of data; PAL = TEE/BMR outside 1.2–2.5 is flagged. No thermic effect of food.
 * 0.95, 1.15 and 1.3 are conventions, not 2024 Compendium values (sleeping and sitting quietly are both 1.0 there).
 
 ## Estimated fitness (VO2max, Activity screen)

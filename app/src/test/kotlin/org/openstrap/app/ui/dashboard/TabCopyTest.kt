@@ -82,6 +82,7 @@ class TabCopyTest {
         assertEquals("Up 5 since waking", TabCopy.chargeLine(89, 84, true))
         assertEquals("Same as at waking", TabCopy.chargeLine(84, 84, true))
         assertEquals("Energy starts after your first night. Sleep is what fills it.", TabCopy.chargeLine(null, null, false))
+        assertEquals("The strap was off too long to show Energy. It comes back after a full night with it on.", TabCopy.chargeLine(null, null, true))
     }
 
     @Test fun `the night against the rest of the week`() {
