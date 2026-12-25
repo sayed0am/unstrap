@@ -311,7 +311,6 @@ private const val SECONDS_PER_HOUR = 3600f
 @Composable
 private fun SleepHoursChart(week: SleepHours, color: Color, onOpen: (LocalDate) -> Unit, onScrub: (DetailHeadline?) -> Unit) {
     val goal = week.goalSeconds
-    val locale = Locale.getDefault()
     Column {
         ChartTitle(
             stringResource(R.string.glow_sleep_hours_asleep), stringResource(R.string.glow_sleep_goal_line, Units.duration(goal)),
@@ -336,7 +335,8 @@ private fun SleepHoursChart(week: SleepHours, color: Color, onOpen: (LocalDate) 
             },
             onOpen = { i -> onOpen(week.nights[i].first) },
             columnDescription = { i ->
-                week.nights[i].let { (d, asleep) -> SleepCopy.weekNight(d.dayOfWeek.getDisplayName(TextStyle.FULL, locale), asleep) }
+                val (day, asleep) = week.nights[i]
+                SleepCopy.weekNight(day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), asleep)
             },
         )
     }
