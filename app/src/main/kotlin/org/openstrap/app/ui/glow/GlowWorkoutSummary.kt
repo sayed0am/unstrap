@@ -179,8 +179,7 @@ fun GlowWorkoutSummaryScreen(
     var loadInfo by rememberSaveable { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
     val trim = summary?.let { rememberWorkoutTrim(it, onTrim, onUndoTrim) }
-    // Share and Done stay on the bottom edge; Delete waits at the end of the page. Nothing to share until the workout
-    // has loaded.
+    // Share and Done stay on the bottom edge. Nothing to share until the workout has loaded.
     HaloPageColumn(contentPadding, pinned = {
             // Share is a round icon at Done's height and Done takes the rest of the row (board HaloSummaryRun).
             if (a != null && hero != null) Row(
@@ -195,8 +194,8 @@ fun GlowWorkoutSummaryScreen(
             }
             else HaloButton(stringResource(R.string.glow_done), done, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, size = HaloButtonSize.Main)
         }) {
-        // Back, the sport and when, with Trim at the right (board HaloSummaryRun). Done is only on the bottom edge,
-        // beside Share.
+        // Back, the sport and when, with Trim and Delete in the menu at the right (board HaloSummaryMenu). Done is
+        // only on the bottom edge, beside Share.
         HaloPageHeader(
             a?.sportName ?: stringResource(R.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
@@ -207,7 +206,7 @@ fun GlowWorkoutSummaryScreen(
             onTitle = if (a?.canName == true) ({ naming = true }) else null,
             titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
             trailing = trim?.let { t ->
-                { HaloChip(stringResource(R.string.glow_trim), t.open, icon = AppIcons.Scissors) }
+                { WorkoutMenu(stringResource(R.string.glow_workout_delete_phone), onDelete, onTrim = t.open) }
             },
         )
         if (summary == null || a == null || trim == null) {
@@ -256,7 +255,6 @@ fun GlowWorkoutSummaryScreen(
         // Mind and body has no drop card (workout-rules.md, Summary).
         if (dropShown && family != Workouts.Family.MindBody) CalmDownHero(summary, live, usualDrop) { info = true }
         WorkoutLoadCard(a, usualLoad) { loadInfo = true }
-        DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete)
     }
     if (info) InfoSheet(
         Info(stringResource(R.string.glow_summary_drop_title), SummaryCopy.DROP_MEANING, emptyList(), "", "", ""),

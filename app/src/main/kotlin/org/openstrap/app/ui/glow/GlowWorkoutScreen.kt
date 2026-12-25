@@ -121,12 +121,16 @@ fun GlowWorkoutDetailScreen(
                 HaloPageHeader(
                     (shown ?: a)?.sportName ?: stringResource(R.string.glow_workout_untitled), onBack, subtitle = day,
                     titleSuffix = (shown ?: a)?.let { workoutTags(it.workout.sportType) },
-                    trailing = if ((shown ?: a)?.startedByYou == false) ({ HaloTag(TabCopy.AUTO_DETECTED) }) else null,
+                    trailing = if (shown == null) null else {
+                        { WorkoutMenu(stringResource(R.string.glow_workout_delete_strap), onDelete) }
+                    },
                 )
             }
             if (shown == null) return@HaloPageList
             val w = shown.workout
             val family = FamilySummary.familyOf(w.sportType, null)
+            // The header's corner holds the menu, so a workout the strap found says so here (board HaloPastWorkout).
+            if (!shown.startedByYou) item { HaloTag(TabCopy.AUTO_DETECTED) }
             item {
                 // The summary's hero with the length in dots: a strap workout has no kind of its own to show.
                 val sentence = WorkoutDetailCopy.sentence(w.sportType, shown.activeSeconds, w.trainingLoad, usual, zones)
@@ -155,7 +159,6 @@ fun GlowWorkoutDetailScreen(
             val drop = WorkoutDetailCopy.dropLine(shown.recovery60, shown.recoveryIsMeaningful, usualDrop)
             val loadShown = w.trainingLoad != null || (shown.recoveryMinutes ?: 0) > 0 || drop != null
             if (loadShown) item { WorkoutLoadCard(shown, usual, drop = drop, onInfo = { info = true }) }
-            item { DeleteWorkout(stringResource(R.string.glow_workout_delete_strap), onDelete) }
         }
     }
     if (info && shown != null) EffectInfo(shown, usual, emptyList(), false, onDismiss = { info = false })
@@ -163,8 +166,8 @@ fun GlowWorkoutDetailScreen(
 
 /**
  * A past phone workout (workouts spec 2.8, past): the summary's hero and the kind's own section, then everything this
- * page always had: the heart rate line with the drop after the end and Trim on it, the facts and the map, In your day,
- * Load with its (i), the splits where the kind's section doesn't show them, and Delete. No Done and nothing
+ * page always had: the heart rate line with the drop after the end, the facts and the map, In your day, Load with its
+ * (i), the splits where the kind's section doesn't show them. Share, Trim and Delete are in the header. No Done and nothing
  * earned: that was said when it ended.
  */
 @Composable
@@ -217,16 +220,17 @@ private fun PastSummary(
                     else stringResource(R.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
                     onTitle = if (a.canName) ({ naming = true }) else null,
                     titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
-                    // Share in the header's corner, matching the back button, so it is there without scrolling.
+                    // Share in the header's corner, so it is there without scrolling, then the menu (board HaloPastWorkout).
                     trailing = {
-                        HaloIconButton(
-                            AppIcons.UploadSimple, stringResource(R.string.glow_share), { sharing = true },
+                        WorkoutMenu(
+                            stringResource(R.string.glow_workout_delete_phone), onDelete,
+                            onTrim = trim.open, onShare = { sharing = true },
                         )
                     })
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-                    // The header's corner holds Share, so a workout the strap found says so here.
+                    // The header's corner holds Share and the menu, so a workout the strap found says so here.
                     if (foundTag) HaloTag(TabCopy.AUTO_DETECTED)
                     // The stored time in zones, as the summary, the share card and the family section read it, so
                     // the page shows one total.
@@ -236,7 +240,7 @@ private fun PastSummary(
                     SummaryHeroCard(hero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(a.shownStart, a.end))
                     FamilySection(
                         family, summary, emptyList(), others, weekStarts, heartLine = false, figures = hero.figures,
-                        // Always there, even before any heart rate, since it holds Trim.
+                        // Always there, even before any heart rate, since it says what was trimmed.
                         heart = { WorkoutHeartCard(a, zones, trim) },
                     )
                     val facts = WorkoutDetailCopy.facts(
@@ -260,7 +264,6 @@ private fun PastSummary(
                         WorkoutLoadCard(a, usual, drop = drop, onInfo = { info = true })
                     }
                     if (family != Workouts.Family.Distance && family != Workouts.Family.Strength) SplitsList(summary, liveRoute = emptyList())
-                    DeleteWorkout(stringResource(R.string.glow_workout_delete_phone), onDelete)
                 }
             }
         }

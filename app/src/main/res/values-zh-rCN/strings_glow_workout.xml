@@ -23,7 +23,7 @@
     <string name="glow_workout_add_no_heart">手环尚未同步当天的心率数据。请先同步，然后再试。</string>
     <string name="glow_workout_add_when">运动时间是？</string>
     <string name="glow_workout_add_hint">拖动滑块调整运动的起止时间。心率数据取自手环的分钟级记录。</string>
-    <string name="glow_workout_delete">删除此运动</string>
+    <string name="glow_workout_delete">删除运动</string>
     <string name="glow_workout_delete_confirm">要删除此运动吗？</string>
     <string name="glow_workout_delete_phone">其心率和时间记录将从 unstrap 中删除，手环自带的历史记录仍会保留。</string>
     <string name="glow_workout_delete_strap">其心率和时间记录将从 unstrap 中删除，下次同步也不会恢复。手环自带的历史记录仍会保留。</string>

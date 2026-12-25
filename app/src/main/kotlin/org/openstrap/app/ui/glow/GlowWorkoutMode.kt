@@ -294,38 +294,7 @@ internal fun RangeChart(
 /* ---------------------------------------------- Summary ---------------------------------------------- */
 
 /**
- * Delete workout (boards HaloSummaryRun, HaloPastWorkout): a destructive button with a trash icon, asking first; [what]
- * says what deleting it does. [wide] fills the width at 56 (a screen that ends on it); otherwise it is a small pill
- * centred under what it deletes.
- */
-@Composable
-internal fun DeleteWorkout(what: String, onDelete: () -> Unit, modifier: Modifier = Modifier, wide: Boolean = false) {
-    var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    val tap = { confirmDelete = true }
-    if (wide) {
-        HaloButton(
-            stringResource(R.string.glow_workout_delete), tap, modifier.fillMaxWidth(),
-            variant = HaloButtonVariant.Destructive, icon = AppIcons.Trash,
-        )
-    } else {
-        Box(modifier.fillMaxWidth().padding(top = Space.S4), contentAlignment = Alignment.Center) {
-            HaloButton(
-                stringResource(R.string.glow_workout_delete), tap,
-                variant = HaloButtonVariant.Destructive, size = HaloButtonSize.Card, icon = AppIcons.Trash,
-            )
-        }
-    }
-    if (confirmDelete) {
-        HaloConfirmSheet(
-            stringResource(R.string.glow_workout_delete_confirm), what, stringResource(R.string.glow_delete),
-            { confirmDelete = false; onDelete() }, { confirmDelete = false },
-            destructive = true,
-        )
-    }
-}
-
-/**
- * A phone workout's trim (the user's choice, 2026-11-04): "Trim" on its heart rate card opens the trimmer in a sheet
+ * A phone workout's trim: "Trim start and end" in its header's menu ([WorkoutMenu]) opens the trimmer in a sheet
  * ([HaloTrimSheet]), and what was done to its times reads under the card's chart with Undo ([TrimNote]). [onTrim] saves
  * new times, [onUndo] puts back the recorded ones. Whether the sheet is open outlives a rotation.
  */
