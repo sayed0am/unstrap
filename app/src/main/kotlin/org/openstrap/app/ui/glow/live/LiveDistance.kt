@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow.live
 
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.app.ui.glow.CardSpec
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.workout.ZoneSeconds
 import androidx.compose.foundation.layout.PaddingValues
@@ -160,7 +160,7 @@ internal fun LiveDistanceScreen(
     // Only what's above the dots slides: the note, the dots and the controls stay put under the pager, the dots
     // following the swipe. A drag on the map pans the map instead.
     val density = LocalDensity.current
-    var measured by remember { mutableStateOf(240.dp) }
+    var measured by remember { mutableStateOf(BAR_GUESS) }
     // On its side the bar is a column on the right, so the pages leave no room under them but keep clear of it on
     // their right, the pages' glow still across the whole screen.
     val landscape = LocalLiveLandscape.current
@@ -209,17 +209,21 @@ internal fun LiveDistanceScreen(
                     } else Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
                         // Board HaloLiveRun: the pace as the lit hero, the splits and the heart rate in a solid card, the figures.
                         PaceHero(r, pace, averagePace, speed, route, readings, Modifier.fillMaxWidth())
-                        SplitsCard(splits, giveWay()) {
-                            if (!split) {
+                        if (split) LiveCard(giveWay()) { Splits(splits) }
+                        else LiveHeartCard(
+                            giveWay(),
+                            before = {
+                                Splits(splits)
                                 Box(Modifier.fillMaxWidth().height(1.dp).background(Greys.Control))
-                                LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
-                                // With the largest text the splits leave little room: the line keeps it, not Start and Now.
+                            },
+                            // With the largest text the splits leave little room: the line keeps it, not Start and Now.
+                            chart = {
                                 LiveHeartChart(
-                                    heartLine, r.workout.start, { clock.value }, bpm, r.maxHeartRate, giveWay(),
+                                    heartLine, r.workout.start, { clock.value }, bpm, r.maxHeartRate,
                                     labels = LocalDensity.current.fontScale < LARGEST_TEXT,
                                 )
-                            }
-                        }
+                            },
+                        ) { LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds) }
                         LiveFigures(listOf(
                             liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
                             stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
@@ -404,21 +408,21 @@ private fun AveragePace(averagePace: () -> Double?, speed: Boolean, tint: Color)
 
 private const val LARGEST_TEXT = 1.3f
 
-/** The splits card: the kilometres as bars, and under them [heart], the heart rate block (board HaloLiveRunA). */
+/** The bar's height at the usual text size, so the first frame's page is already about its own height. */
+private val BAR_GUESS = 170.dp
+
+/** The kilometres as bars under their title, the top of the run's card (board HaloLiveRunA). */
 @Composable
-private fun SplitsCard(splits: List<Route.Split>, modifier: Modifier = Modifier, heart: @Composable ColumnScope.() -> Unit) {
-    LiveCard(modifier) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.workout_live_splits_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
-                modifier = Modifier.weight(1f))
-            Text(
-                stringResource(Units.res(R.string.workout_live_splits_note, R.string.workout_live_splits_note_mi)),
-                color = GlowType.noteColor, style = GlowType.noteSmall,
-            )
-        }
-        KmSplitBars(splits)
-        heart()
+private fun Splits(splits: List<Route.Split>) = Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.workout_live_splits_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+            modifier = Modifier.weight(1f))
+        Text(
+            stringResource(Units.res(R.string.workout_live_splits_note, R.string.workout_live_splits_note_mi)),
+            color = GlowType.noteColor, style = GlowType.noteSmall,
+        )
     }
+    KmSplitBars(splits)
 }
 
 /**

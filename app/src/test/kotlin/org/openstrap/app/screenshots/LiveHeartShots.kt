@@ -38,6 +38,16 @@ class LiveHeartShots : ScreenshotTest() {
 
     @Test fun run() = run("live_run", connected, 156)
 
+    /** A short phone: the chart and then the splits leave whole, never the bpm. */
+    @Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
+    @Test fun runShort() = run("live_run_short", connected, 156)
+
+    @Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
+    @Test fun strengthShort() = strength("live_strength_short", done = 2)
+
+    @Config(sdk = [35], qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test fun treadmillShort() = indoor("live_treadmill_short", 2, 142, steps = true)
+
     @Test fun runStrapLost() = run("live_run_strap_lost", ConnectionState.Disconnected, null)
 
     @Test fun treadmill() = indoor("live_treadmill", 2, 142, steps = true)

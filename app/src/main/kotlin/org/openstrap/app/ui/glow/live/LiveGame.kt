@@ -87,13 +87,14 @@ internal fun LiveGameScreen(
                     PeriodLine(r, periods, phase, { now.value }, { active.value }, tint)
                 }) else null,
             ) { beat, tint -> HeartOfMax(beat, r.maxHeartRate, tint) }
-            if (!split) LiveCard(giveWay()) {
+            if (!split) LiveHeartCard(
+                giveWay(), chart = { LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate) },
+            ) {
                 LiveZoneRow(
                     effort?.let { stringResource(R.string.workout_live_effort_of, it) }
                         ?: stringResource(R.string.workout_live_effort_none),
                     bpm, r.maxHeartRate, connected, zoneSeconds,
                 )
-                LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, giveWay())
             }
             LiveFigures(figures)
         }

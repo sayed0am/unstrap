@@ -4,6 +4,9 @@ import org.openstrap.app.presentation.Units
 import androidx.compose.runtime.ReadOnlyComposable
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.app.ui.glow.CardSpec
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import org.openstrap.app.presentation.dotFormat
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -235,8 +238,14 @@ private const val HEART_LINE_WINDOW_S = 120L
 private fun HeartRow(
     r: WorkoutState.Recording, bpm: Int?, connected: Boolean, readings: List<Pair<Long, Int>>, now: () -> Long,
     modifier: Modifier = Modifier,
-) = LiveCard(modifier) {
+) = LiveHeartCard(modifier, chart = { RecentWorkChart(r, bpm, readings, now) }) {
     LiveBpmRow(bpm, r.maxHeartRate, connected, seconds = null)
+}
+
+@Composable
+private fun RecentWorkChart(
+    r: WorkoutState.Recording, bpm: Int?, readings: List<Pair<Long, Int>>, now: () -> Long,
+) = Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
     val zones = LocalHeartZones.current
     val zone = WorkoutRecorder.liveZone(bpm ?: readings.lastOrNull()?.second, r.maxHeartRate, zones)
     val color = zone?.let { ZONE_COLORS[it] } ?: Color.White

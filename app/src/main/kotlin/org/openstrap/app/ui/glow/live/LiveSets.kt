@@ -152,32 +152,34 @@ internal fun LiveStrengthScreen(
         val moment = steady
         // Board HaloLiveStrengthSet and HaloLiveStrengthRest: the lit hero, a solid card, the plain figures, then the
         // screen's own next step as the one white tap, with Pause dark.
-        LiveBody {
+        LiveBody { tight ->
             StrengthHero(r, moment, momentNow, sport) { naming = true }
-            if (!compact) LiveCard(giveWay()) {
-                if (r.resting && !r.inSet) {
-                    LiveBpmRow(
-                        bpm, r.maxHeartRate, connected, zoneSeconds,
-                        unit = moment.drop?.takeIf { it > 0 && bpm != null }
-                            ?.let { stringResource(R.string.workout_live_bpm_down_unit, it) },
-                    )
-                    val since = r.sets.lastOrNull()?.end
-                    val rule = Strength.Rest.parse(r.workout.rest) ?: Strength.Rest.DEFAULT
-                    if (since != null) FallingHeart(remember(history, since) { history.filter { it.first >= since - 10 } }, rule.belowBpm)
+            if (!compact && r.resting && !r.inSet) {
+                val since = r.sets.lastOrNull()?.end
+                val rule = Strength.Rest.parse(r.workout.rest) ?: Strength.Rest.DEFAULT
+                val falling = remember(history, since) { history.filter { since != null && it.first >= since - 10 } }
+                LiveHeartCard(giveWay(), after = {
+                    FallingHeart(falling, rule.belowBpm)
                     // Two lines, what the line is and then when rest ends, so they never run into one sentence.
                     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
                         Text(stringResource(R.string.workout_live_sets_falling_description), color = GlowType.noteColor,
                             style = GlowType.noteSmall)
                         Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = GlowType.noteSmall)
                     }
-                } else {
-                    DoneSets(r.sets, history, r.maxHeartRate, logSets = r.logSets, pending = unlogged?.index)
-                    LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
-                    // No Start and Now under it, so Set done fits.
-                    LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, giveWay(), labels = false)
+                }) {
+                    LiveBpmRow(
+                        bpm, r.maxHeartRate, connected, zoneSeconds,
+                        unit = moment.drop?.takeIf { it > 0 && bpm != null }
+                            ?.let { stringResource(R.string.workout_live_bpm_down_unit, it) },
+                    )
                 }
-            }
-            if (!compact) {
+            } else if (!compact) LiveHeartCard(
+                giveWay(),
+                before = { DoneSets(r.sets, history, r.maxHeartRate, logSets = r.logSets, pending = unlogged?.index) },
+                // No Start and Now under it, so Set done fits.
+                chart = { LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, labels = false) },
+            ) { LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds) }
+            if (!compact && !tight) {
                 val kg = Strength.kgLifted(r.sets)?.let { Strength.kgText(it) }
                 val avg = history.takeIf { it.isNotEmpty() }?.let { h -> h.sumOf { it.second } / h.size }
                 LiveFigures(listOf(

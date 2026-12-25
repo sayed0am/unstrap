@@ -87,14 +87,18 @@ internal fun LiveIndoorScreen(
             val bpmInCard = card && (reps || short)
             if (split) ZoneTimeBar(zoneSeconds, WorkoutRecorder.liveZone(bpm, r.maxHeartRate, heartZones))
             else if (!bpmInCard) LiveBpmHero(r, bpm, connected) { beat, tint -> HeartOfMax(beat, r.maxHeartRate, tint) }
-            if (card) LiveCard(giveWay()) {
+            if (card) LiveHeartCard(
+                giveWay(),
+                chart = {
+                    LiveHeartChart(
+                        heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate,
+                        height = if (short) ShortChartHeight else LiveChartHeight, labels = !short,
+                    )
+                },
+                after = { if (!short) LiveTargetNote(r, bpm, { active.value }, kcal?.active) },
+            ) {
                 if (bpmInCard) LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
                 else LiveZoneRow(stringResource(R.string.workout_live_whole_workout), bpm, r.maxHeartRate, connected, zoneSeconds)
-                LiveHeartChart(
-                    heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate, giveWay(),
-                    height = if (short) ShortChartHeight else LiveChartHeight, labels = !short,
-                )
-                if (!short) LiveTargetNote(r, bpm, { active.value }, kcal?.active)
             }
             LiveFigures(figures, Modifier.padding(top = Space.S4))
         }
