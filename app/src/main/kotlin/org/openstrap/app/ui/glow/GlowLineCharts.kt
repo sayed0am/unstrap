@@ -324,8 +324,8 @@ internal fun NormalTrend(
     )
 }
 
-/** Which readings a [PlainLine] marks with a dot. The highest also gets a hairline along the foot. */
-enum class LineDots { None, Last, Ends, Highest }
+/** Which readings a [PlainLine] marks with a dot. */
+enum class LineDots { None, Last, Ends }
 
 /**
  * A plain line (chart kit): readings edge to edge in [color], no grid and no numbers, the low and high 4 dp in from the
@@ -368,11 +368,9 @@ fun PlainLine(
                 LineDots.None -> emptyList()
                 LineDots.Last -> listOf(p.last())
                 LineDots.Ends -> listOf(p.first(), p.last())
-                LineDots.Highest -> listOf(p[points.indices.maxBy { points[it].second }])
             }
-            val r = (if (dots == LineDots.Highest) 3.5.dp else 4.dp).toPx()
+            val r = 4.dp.toPx()
             onDrawBehind {
-                if (dots == LineDots.Highest) gridLine(size.height - ChartInk.HAIRLINE_DP * density / 2, Ink.Edge)
                 drawPath(path, color, style = line)
                 marked.forEach { drawCircle(dot, r, it) }
             }

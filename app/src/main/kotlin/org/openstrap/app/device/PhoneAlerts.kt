@@ -120,15 +120,16 @@ class PhoneAlerts(
     private val previews = AtomicInteger()
 
     /**
-     * Plays the call buzz [style] for a few seconds, so steady and pulsed can be compared. Not while a call rings.
-     * Picking the other one meanwhile takes over: only the latest preview sends the stop.
+     * Plays the call buzz [style] for [length] as a call would, but no longer than [callPreviewMillis] allows. Not while
+     * a call rings.
+     * Picking another one meanwhile takes over: only the latest preview sends the stop.
      */
-    suspend fun previewCall(style: CallBuzz) {
+    suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) {
         if (callRinging) return
         val mine = previews.incrementAndGet()
         try {
-            strap.startCallBuzz(style == CallBuzz.PULSED)
-            delay(CALL_PREVIEW_MS)
+            strap.startCallBuzz(style)
+            delay(callPreviewMillis(length, pulsed = style != CallBuzz.STEADY))
         } finally {
             if (!callRinging && previews.get() == mine) {
                 withContext(NonCancellable) { catching { strap.stopCallBuzz() }.onFailure { log("call buzz preview not stopped: $it") } }
@@ -249,12 +250,12 @@ class PhoneAlerts(
                 withTimeoutOrNull(CONNECT_WAIT_MS) { strap.connection.first { it is ConnectionState.Connected } }
                     ?: run { log("call ringing: the strap didn't connect in time"); return@launch }
             }
-            val pulsed = callStyle == CallBuzz.PULSED
-            catching { strap.startCallBuzz(pulsed) }
+            val style = callStyle
+            catching { strap.startCallBuzz(style) }
                 .onFailure { log("call buzz failed: ${it.message}"); return@launch }
             // The user's length: the buzz stops, but the call still counts as ringing, so other buzzes stay held back
             // and a second source of the same call doesn't start it again.
-            val length = callBuzzMillis(callLength, pulsed)
+            val length = callBuzzMillis(callLength, pulsed = style != CallBuzz.STEADY)
             if (length != null) {
                 delay(length)
                 log("call ringing: buzzed $length ms, stopped")
@@ -381,7 +382,6 @@ class PhoneAlerts(
         const val CONNECT_WAIT_MS = 15_000L
         /** Other notifications stay quiet this long after a call notification, until the ringing state arrives. */
         const val CALL_NOTICE_HOLD_MS = 3_000L
-        const val CALL_PREVIEW_MS = 4_000L
         const val SOURCE_PHONE = "phone"
         const val SOURCE_AUDIO = "audio"
         /** A burst of notifications (a group chat) buzzes once. */
@@ -397,6 +397,14 @@ class PhoneAlerts(
 internal fun callBuzzMillis(length: CallBuzzLength, pulsed: Boolean): Long? =
     length.seconds?.let { it * MS_PER_SECOND - if (pulsed) PULSE_REST_MS else 0 }
 
+/** How long the same buzz is played to try it: [length], up to 10 s, and 4 s when it has no end of its own. */
+internal fun callPreviewMillis(length: CallBuzzLength, pulsed: Boolean): Long {
+    val seconds = length.seconds?.coerceAtMost(PREVIEW_MAX_SECONDS) ?: PREVIEW_UNTIL_SECONDS
+    return checkNotNull(callBuzzMillis(CallBuzzLength(seconds), pulsed))
+}
+
+private const val PREVIEW_MAX_SECONDS = 10
+private const val PREVIEW_UNTIL_SECONDS = 4
 private const val MS_PER_SECOND = 1000L
 /** Half of the 400 ms between two pulses. */
 private const val PULSE_REST_MS = 200L

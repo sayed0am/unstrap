@@ -50,6 +50,12 @@ abstract class ScreenshotTest {
      * tap that moves the screen to the state to show. Animations stand still (the clock is not advanced on its own)
      * so a picture is the same on every run.
      */
+    /**
+     * A lit card draws its light on a background thread, in real time the test's clock doesn't move: waited for in
+     * [shoot]'s prepare, or the picture is of the plain colour under it on a busy machine.
+     */
+    protected fun awaitLight() = Thread.sleep(LIGHT_MS)
+
     protected fun shoot(
         group: String, name: String, grainy: Boolean = false, prepare: () -> Unit = {}, settle: () -> Unit = {},
         fontScales: List<Float> = FONT_SCALES, content: @Composable () -> Unit,
@@ -83,6 +89,7 @@ abstract class ScreenshotTest {
     companion object {
         const val TAG = "screenshot"
         const val SETTLE_MS = 2_000L
+        private const val LIGHT_MS = 1_000L
 
         /**
          * For a lit card, whose film grain starts at a random spot of its tile on every run (LitSurface): each pixel may

@@ -59,6 +59,8 @@ object SettingsBackup {
             CALL_BUZZ to Type.STRING,
             CALL_BUZZ_LENGTH to Type.STRING,
             UPDATE_AUTO to Type.BOOLEAN,
+            BACKUP_EVERY to Type.STRING,
+            BACKUP_KEEP to Type.STRING,
             ROUTE_ROADS to Type.BOOLEAN,
             QUIET_HOURS to Type.BOOLEAN,
             QUIET_FROM_MINUTES to Type.INT,

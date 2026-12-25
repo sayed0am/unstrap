@@ -13,6 +13,8 @@
     <string name="core_settings_call_steady">Steady</string>
     <!-- While a call rings: a pulse once a second. -->
     <string name="core_settings_call_pulsed">Pulsed</string>
+    <!-- While a call rings: a burst of very short pulses once a second, softer to feel. -->
+    <string name="core_settings_call_gentle">Gentle</string>
     <!-- How long the strap buzzes for a call, when it isn't a number of seconds: the whole time the call rings, until it is answered or ends. -->
     <string name="core_settings_call_until_answered">Until answered</string>
 </resources>

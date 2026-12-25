@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.device.callBuzzMillis
+import org.openstrap.app.device.callPreviewMillis
 
 /** How long a call buzzes is kept as seconds (#121), and the three lengths there were before still read. */
 class CallBuzzLengthTest {
@@ -33,5 +34,12 @@ class CallBuzzLengthTest {
         assertEquals(3_000L, callBuzzMillis(CallBuzzLength(3), pulsed = false))
         assertEquals(2_800L, callBuzzMillis(CallBuzzLength(3), pulsed = true))
         assertNull(callBuzzMillis(CallBuzzLength.UNTIL_ANSWERED, pulsed = true))
+    }
+
+    @Test fun `trying a buzz takes as long as a call's, up to 10 s`() {
+        assertEquals(3_000L, callPreviewMillis(CallBuzzLength(3), pulsed = false))
+        assertEquals(2_800L, callPreviewMillis(CallBuzzLength(3), pulsed = true))
+        assertEquals(10_000L, callPreviewMillis(CallBuzzLength(30), pulsed = false))
+        assertEquals(4_000L, callPreviewMillis(CallBuzzLength.UNTIL_ANSWERED, pulsed = false))
     }
 }

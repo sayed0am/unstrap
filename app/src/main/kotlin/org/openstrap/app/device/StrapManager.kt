@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ble.GattClient
@@ -107,6 +108,7 @@ class StrapManager(
         SyncCoordinator.Notifiers(AutoDetectNotifier(context), healthAlerts), ::log,
         workoutActive = { workoutActive },
         afterFinished = { s -> clock.write(s, StrapClock.Why.AFTER_SYNC) },
+        awake = SyncWakeLock(context),
     )
     private val clock = StrapClock(context, scope, connections, ::log)
     private val live: LiveHeartRateStream =
@@ -114,6 +116,7 @@ class StrapManager(
 
     override val connection: MutableStateFlow<ConnectionState> = connections.connection
     override val sync: MutableStateFlow<SyncState> = syncs.sync
+    override val syncSkipped: MutableSharedFlow<SyncSkip> = syncs.syncSkipped
     override val syncRecord: MutableStateFlow<SyncRecord> = syncs.syncRecord
     override val syncEnded: MutableSharedFlow<Unit> = syncs.syncEnded
     override val liveHeartRate: MutableStateFlow<Int?> = live.liveHeartRate
@@ -307,9 +310,8 @@ class StrapManager(
     }
 
     /**
-     * Each strap ping (`03` on 0x0015, about every 30 min; the session answers the pong) is Zepp's WAKE_UP: a steps
-     * query, the clock on every other ping since the app started, and every 12th a background sync. Ends with the
-     * connection.
+     * Each strap ping (`03` on 0x0015, about every 6 h; the session answers the pong) is Zepp's WAKE_UP: a steps
+     * query, the clock on every other ping since the app started, and a background sync. Ends with the connection.
      */
     private fun CoroutineScope.watchPings(s: ChannelSession) = launch {
         if (!s.services.has(Endpoints.CONNECT)) return@launch
@@ -624,7 +626,7 @@ class StrapManager(
     }
 
     /** Every sync the user asks for is Zepp's USER_ACTION: run only if 120 s have passed since the last good one. */
-    override fun syncNow() = syncs.userAction()
+    override fun syncNow() = syncs.userAction(asked = true)
 
     /** Debug aid, see [HistorySync.dumpRaw]. */
     fun dumpRaw(days: Int, types: Set<Int>? = null) = syncs.dumpRaw(days, types)
@@ -682,7 +684,7 @@ class StrapManager(
         live.setAppVisible(visible)
         syncs.setAppVisible(visible)
         val s = activeSession ?: return
-        if (visible) syncs.userAction()
+        if (visible) syncs.userAction(asked = false)
         if (visible || !workoutActive) updateStepsNotify(s, visible)
     }
 
@@ -744,7 +746,7 @@ class StrapManager(
 
     override suspend fun buzz(pattern: List<Int>) = buzzer.buzz(pattern)
 
-    override suspend fun startCallBuzz(pulsed: Boolean) = buzzer.startCallBuzz(pulsed)
+    override suspend fun startCallBuzz(style: CallBuzz) = buzzer.startCallBuzz(style)
 
     override suspend fun stopCallBuzz() = buzzer.stopCallBuzz()
 

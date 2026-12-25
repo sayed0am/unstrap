@@ -7,12 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.junit.Test
+import org.openstrap.app.R
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.settings.CallBuzzLength
 import org.openstrap.app.ui.alarms.BuzzLengthSheet
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.app.ui.device.WeightSheet
 import org.robolectric.annotation.Config
 
@@ -36,6 +40,21 @@ class NumberSheetShots : ScreenshotTest() {
 
     /** The tenths come after a comma in Spanish. */
     @Test @Config(qualifiers = "+es") fun spanishKilos() = sheet("weight_kg_es") { WeightSheet(78.4f, false, {}, {}, {}) }
+
+    /** The words are read in the composition, so each language's picture has its own. */
+    @Composable
+    private fun CallBuzzSheet() = SegmentSheet(
+        stringResource(R.string.you_phone_call_buzz),
+        listOf(R.string.core_settings_call_steady, R.string.core_settings_call_pulsed, R.string.core_settings_call_gentle)
+            .map { stringResource(it) },
+        CallBuzz.GENTLE.ordinal, {}, {},
+    )
+
+    @Test fun callBuzz() = sheet("call_buzz") { CallBuzzSheet() }
+
+    @Test @Config(qualifiers = "+es") fun spanishCallBuzz() = sheet("call_buzz_es") { CallBuzzSheet() }
+
+    @Test @Config(qualifiers = "+zh-rCN") fun chineseCallBuzz() = sheet("call_buzz_zh") { CallBuzzSheet() }
 
     @Test fun seconds() = sheet("buzz_length") { BuzzLengthSheet(CallBuzzLength(3), {}, {}) }
 

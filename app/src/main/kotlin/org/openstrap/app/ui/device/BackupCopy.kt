@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.device
 
 import org.openstrap.app.R
+import org.openstrap.app.data.settings.BackupEvery
+import org.openstrap.app.data.settings.BackupKeep
 import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.i18n.Strings
@@ -22,7 +24,9 @@ object BackupCopy {
     ): String {
         if (!state.on) return strings.get(R.string.you_backup_status_off)
         if (state.failed != null) return strings.get(R.string.you_backup_summary_failed)
-        val done = state.lastDone ?: return strings.get(R.string.you_backup_status_waiting)
+        val done = state.lastDone ?: return strings.get(
+            if (state.every == BackupEvery.SYNC) R.string.you_backup_status_waiting_sync else R.string.you_backup_status_waiting,
+        )
         return strings.format(R.string.you_backup_last, whenDone(done, now, zone, locale))
     }
 
@@ -91,6 +95,17 @@ object BackupCopy {
         val rows = strings.plural(R.plurals.you_backup_restored_skipped, skipped, Units.count(skipped.toLong(), locale))
         return strings.format(R.string.you_backup_restored_with_skipped, what, rows)
     }
+
+    fun every(every: BackupEvery, strings: Strings = Strings.app): String = strings.get(
+        when (every) {
+            BackupEvery.SYNC -> R.string.you_backup_every_sync
+            BackupEvery.DAY -> R.string.you_backup_every_day
+            BackupEvery.WEEK -> R.string.you_backup_every_week
+        },
+    )
+
+    fun keep(keep: BackupKeep, strings: Strings = Strings.app): String =
+        keep.count?.let { strings.format(R.string.you_backup_keep_last, it) } ?: strings.get(R.string.you_backup_keep_all)
 
     /** The Backup folder row's value. */
     fun folder(state: BackupState, strings: Strings = Strings.app): String =

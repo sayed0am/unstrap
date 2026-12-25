@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="you_backup_status_off">已关闭，每天在你选的文件夹保存压缩包</string>
+    <string name="you_backup_status_off">已关闭，zip 保存到你选择的文件夹</string>
     <string name="you_backup_status_waiting">暂无备份，充电时运行</string>
     <string name="you_backup_last">上次备份 %1$s</string>
     <string name="you_backup_summary_failed">上次备份失败</string>
@@ -9,7 +9,7 @@
     <string name="you_backup_failure_permission">unstrap 无法再访问该文件夹。请重新选择。</string>
     <string name="you_backup_failure_no_space">存储空间不足。</string>
     <string name="you_backup_failure_cant_write">unstrap 无法写入该文件夹。</string>
-    <string name="you_backup_failure_other">请重试，或等待明天的备份。</string>
+    <string name="you_backup_failure_other">请重试，或等待下次备份。</string>
     <plurals name="you_backup_restored_records_settings">
         <item quantity="other">已恢复 %1$s 条记录和你的设置。</item>
     </plurals>
@@ -34,8 +34,7 @@
     <string name="you_backup_folder">备份文件夹</string>
     <string name="you_backup_now">立即备份</string>
     <string name="you_backup_now_running">正在备份</string>
-    <string name="you_backup_now_note">每天把压缩包保存到 %2$s，并保留最近 %1$d 个。</string>
-    <string name="you_backup_off_note">开启时会请你选择文件夹。unstrap 每天在那里保存一个压缩包，并保留最近 %1$d 个。</string>
+    <string name="you_backup_off_note">开启时会请你选择一个文件夹，unstrap 会把 zip 保存在那里。</string>
     <string name="you_backup_restore_note">任何 unstrap 压缩包都可以。它会补全这台手机缺少的数据。</string>
     <string name="you_backup_save_copy">保存副本</string>
     <string name="you_backup_save_copy_note">保存到你选择的位置，unstrap 不会删除它。</string>
@@ -91,5 +90,19 @@
     <string name="you_backup_failed_permission">无法访问文件夹，请重新选择</string>
     <string name="you_backup_failed_no_space">手机空间不足</string>
     <string name="you_backup_failed_cant_write">无法写入文件夹</string>
-    <string name="you_backup_failed_other">请重试，或等待明天的备份</string>
+    <string name="you_backup_failed_other">请重试，或等待下次备份</string>
+    <string name="you_backup_every">备份频率</string>
+    <string name="you_backup_every_sync">每次同步后</string>
+    <string name="you_backup_every_day">每天</string>
+    <string name="you_backup_every_week">每周</string>
+    <string name="you_backup_every_sync_line">更新当天的文件，最多每 15 分钟一次</string>
+    <string name="you_backup_every_timed_line">手机充电时</string>
+    <string name="you_backup_keep">保留</string>
+    <string name="you_backup_keep_last">最近 %1$d 个</string>
+    <string name="you_backup_keep_all">全部</string>
+    <string name="you_backup_keep_note">每天一个文件。较旧的文件会在下次备份后删除，其他文件绝不会改动。</string>
+    <string name="you_backup_status_waiting_sync">尚无备份，将在下次同步后进行</string>
+    <plurals name="you_backup_keep_going">
+        <item quantity="other">下次备份后将删除 %1$d 个较旧的备份。</item>
+    </plurals>
 </resources>

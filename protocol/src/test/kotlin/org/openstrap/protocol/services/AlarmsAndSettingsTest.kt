@@ -69,6 +69,44 @@ class AlarmsAndSettingsTest {
     }
 
     @Test
+    fun moveReminderAndSharedHeartRateAsRead() {
+        val g = SettingsCodec.parse(health)!!
+        assertEquals(true, g[SettingsCodec.KEY_HR_PUSH]!!.bool)
+        val reminder = MoveReminder.of(g)!!
+        assertEquals(true, reminder.on)
+        assertEquals(8 * 60, reminder.from)
+        assertEquals(21 * 60, reminder.to)
+        assertEquals(MoveReminder.Break(true, 12 * 60, 14 * 60), reminder.midday)
+    }
+
+    @Test
+    fun shareHeartRateWrite() {
+        // Answered 06 01 on firmware 3.27.0.1 (hardware-tests 22).
+        val off = SettingsCodec.write(8, 3, listOf(SettingsCodec.boolSetting(SettingsCodec.KEY_HR_PUSH, false)))
+        assertArrayEquals("0508030001830b00".hexToBytes(), off)
+    }
+
+    @Test
+    fun moveReminderWritesItsSixKeysTogether() {
+        val reminder = MoveReminder(true, 8 * 60 + 30, 21 * 60, MoveReminder.Break(false, 12 * 60, 14 * 60 + 15))
+        assertArrayEquals(
+            "0508030006410b01 4230081e 43301500 440b00 45300c00 46300e0f".replace(" ", "").hexToBytes(),
+            SettingsCodec.write(8, 3, reminder.settings()),
+        )
+    }
+
+    @Test
+    fun aStrapThatListsNeitherSetting() {
+        val none = SettingsGroup(8, 3, emptyMap())
+        assertNull(MoveReminder.of(none))
+        assertNull(none[SettingsCodec.KEY_HR_PUSH])
+        // Without the break's keys the reminder is its three, and only those are written.
+        val g = SettingsGroup(8, 3, MoveReminder(false, 480, 1260, null).settings().associateBy { it.key })
+        assertNull(MoveReminder.of(g)!!.midday)
+        assertEquals(3, MoveReminder.of(g)!!.settings().size)
+    }
+
+    @Test
     fun calorieTarget() {
         val g = SettingsCodec.parse(health)!!
         assertEquals(300L, g[SettingsCodec.KEY_CALORIE_TARGET]!!.number)

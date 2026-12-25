@@ -32,7 +32,7 @@ interface BuzzAlerts {
     fun refresh()
     fun hasCallPermission(): Boolean
     suspend fun preview(pattern: BuzzPattern)
-    suspend fun previewCall(style: CallBuzz)
+    suspend fun previewCall(style: CallBuzz, length: CallBuzzLength)
 }
 
 /**
@@ -72,14 +72,17 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
 
     fun setBuzzOnNotifications(on: Boolean) = viewModelScope.launch { settings.setBuzzOnNotifications(on) }
 
-    /** Keeps [style] and plays it for a few seconds, so the two can be compared on the wrist. */
+    /** Keeps [style] and plays it for the length a call has, so it can be felt on the wrist. */
     fun pickCallBuzz(style: CallBuzz) = viewModelScope.launch {
         settings.setCallBuzzStyle(style)
-        _callPreviewError.value = catching { alerts.previewCall(style) }.exceptionOrNull()?.let { it.message ?: noBuzz }
+        _callPreviewError.value = catching { alerts.previewStoredCall(settings) }.exceptionOrNull()?.let { it.message ?: noBuzz }
     }
 
-    /** Keeps [length]; it isn't played, as waiting it out on the wrist tells nothing new. */
-    fun pickCallLength(length: CallBuzzLength) = viewModelScope.launch { settings.setCallBuzzLength(length) }
+    /** Keeps [length] and plays the call buzz for it. */
+    fun pickCallLength(length: CallBuzzLength) = viewModelScope.launch {
+        settings.setCallBuzzLength(length)
+        _callPreviewError.value = catching { alerts.previewStoredCall(settings) }.exceptionOrNull()?.let { it.message ?: noBuzz }
+    }
 
     /** Keeps [pattern] and plays it once, so it can be felt before the next notification. */
     fun pickPattern(pattern: BuzzPattern) = viewModelScope.launch {
@@ -111,6 +114,10 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     private val noBuzz: String get() = Strings.app.get(R.string.you_strap_buzz_failed)
 }
 
+/** Plays the call buzz as it is stored: the page's copy may not have caught up with a choice just saved. */
+private suspend fun BuzzAlerts.previewStoredCall(settings: SettingsStore) =
+    previewCall(settings.callBuzzStyle.first(), settings.callBuzzLength.first())
+
 internal fun PhoneAlerts.asBuzzAlerts(): BuzzAlerts = object : BuzzAlerts {
     override val callPermission: StateFlow<Boolean> get() = this@asBuzzAlerts.callPermission
     override val notificationAccess: StateFlow<Boolean> get() = this@asBuzzAlerts.notificationAccess
@@ -118,5 +125,5 @@ internal fun PhoneAlerts.asBuzzAlerts(): BuzzAlerts = object : BuzzAlerts {
     override fun refresh() = this@asBuzzAlerts.refresh()
     override fun hasCallPermission(): Boolean = this@asBuzzAlerts.hasCallPermission()
     override suspend fun preview(pattern: BuzzPattern) = this@asBuzzAlerts.preview(pattern)
-    override suspend fun previewCall(style: CallBuzz) = this@asBuzzAlerts.previewCall(style)
+    override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = this@asBuzzAlerts.previewCall(style, length)
 }

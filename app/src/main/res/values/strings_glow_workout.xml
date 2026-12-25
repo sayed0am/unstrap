@@ -60,8 +60,8 @@
     <!-- Under the day's heart rate: how to use the handles. -->
     <string name="glow_workout_add_hint">Drag the handles to where the workout began and ended. Its heart rate comes from the strap\'s minute records.</string>
 
-    <!-- The red button at the end of a workout's page. -->
-    <string name="glow_workout_delete">Delete this workout</string>
+    <!-- The red row of the menu in a workout's header. -->
+    <string name="glow_workout_delete">Delete workout</string>
     <!-- The question before a workout is deleted. -->
     <string name="glow_workout_delete_confirm">Delete this workout?</string>
     <!-- Under the question, for a workout recorded on the phone: what deleting it does. -->

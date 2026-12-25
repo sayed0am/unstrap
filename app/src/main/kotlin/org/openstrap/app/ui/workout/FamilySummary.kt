@@ -270,9 +270,6 @@ object FamilySummary {
         }
     }
 
-    /** Each zone's time on the zone strip, to the nearest minute, and a minute for any time under one. */
-    fun zoneMinutes(zones: List<Int>): List<Int> = zones.map { s -> if (s <= 0) 0 else Math.round(s / 60.0).toInt().coerceAtLeast(1) }
-
     /**
      * The heart rate as [points] evenly spaced values from [readings] (time, bpm), each the average of its stretch and
      * then of the [window] values round it, so the line draws smooth. Null where a stretch has no reading.

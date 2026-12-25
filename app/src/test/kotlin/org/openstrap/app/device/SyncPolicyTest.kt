@@ -9,11 +9,26 @@ class SyncPolicyTest {
     private val now = 1_794_054_000_000L
 
     @Test
-    fun everyTwelfthPingSyncs() {
-        val p = SyncPolicy()
-        val due = (1..36).filter { p.backgroundSyncDue() }
-        assertEquals(listOf(12, 24, 36), due)
-        assertEquals(36, p.wakeUps)
+    fun catchUpOnceTheLastFullSyncIsOverSixHoursOld() {
+        val sixHours = 6 * 3_600_000L
+        assertTrue(SyncPolicy.catchUpDue(now, null, null))
+        assertFalse(SyncPolicy.catchUpDue(now, now - sixHours, null))
+        assertTrue(SyncPolicy.catchUpDue(now, now - sixHours - 1, null))
+    }
+
+    @Test
+    fun aSyncSoonAfterAGoodOneIsQuietUnlessTheUserWaitsForIt() {
+        assertTrue(SyncPolicy.quiet(false, now, now - 30_000))
+        assertFalse(SyncPolicy.quiet(true, now, now - 30_000))
+        assertFalse(SyncPolicy.quiet(false, now, now - 121_000))
+        assertFalse(SyncPolicy.quiet(false, now, null))
+    }
+
+    @Test
+    fun catchUpWaitsAnHourAfterTheLastTry() {
+        val old = now - 24 * 3_600_000L
+        assertFalse(SyncPolicy.catchUpDue(now, old, now - 3_600_000))
+        assertTrue(SyncPolicy.catchUpDue(now, old, now - 3_600_001))
     }
 
     @Test

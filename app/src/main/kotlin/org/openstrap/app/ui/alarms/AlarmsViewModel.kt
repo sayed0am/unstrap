@@ -18,6 +18,7 @@ import org.openstrap.app.device.StrapManager
 import org.openstrap.app.ui.device.ErrorCopy
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
+import org.openstrap.protocol.services.MoveReminder
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
@@ -124,6 +125,24 @@ class AlarmsViewModel(private val strap: StrapController) : ViewModel() {
     fun setEnum(key: Int, value: Int) = writeHealth { listOf(SettingsCodec.enumSetting(key, value)) }
 
     fun setAutoOxygen(on: Boolean) = writeHealth { listOf(SettingsCodec.boolSetting(SettingsCodec.KEY_SMART_SPO2, on)) }
+
+    fun setShareHeartRate(on: Boolean) = writeStrapRow { listOf(SettingsCodec.boolSetting(SettingsCodec.KEY_HR_PUSH, on)) }
+
+    /** Writes the whole reminder with [change] applied to what the strap holds. */
+    fun updateMoveReminder(change: (MoveReminder) -> MoveReminder) = writeStrapRow { g ->
+        MoveReminder.of(g)?.let { change(it).settings() }.orEmpty()
+    }
+
+    /** A health write from the Strap page's rows: refused or unanswered, it says the one thing those rows say. */
+    private fun writeStrapRow(build: (SettingsGroup) -> List<Setting>) = run {
+        val g = _state.value.health ?: throw StrapCommandException(Strings.app.get(R.string.you_alarms_not_loaded))
+        try {
+            strap.writeHealthSettings(g.version, build(g))
+        } catch (e: StrapCommandException) {
+            (strap as? StrapManager)?.log("strap setting not taken: ${e.message}")
+            throw StrapCommandException(R.string.you_strap_setting_not_taken)
+        }
+    }
 
     private fun writeHealth(build: (SettingsGroup) -> List<Setting>) = run {
         val g = _state.value.health ?: throw StrapCommandException(Strings.app.get(R.string.you_alarms_not_loaded))

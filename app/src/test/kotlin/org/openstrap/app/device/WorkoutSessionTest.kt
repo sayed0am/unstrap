@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.Activity
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.db.ActivityMinute
@@ -1226,6 +1227,7 @@ class WorkoutSessionTest {
         val readings = MutableSharedFlow<Int>(replay = 1, extraBufferCapacity = 64)
         override val connection = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
         override val sync: StateFlow<SyncState> = MutableStateFlow(SyncState.Idle)
+        override val syncSkipped = MutableSharedFlow<SyncSkip>()
         override val syncRecord: StateFlow<SyncRecord> = MutableStateFlow(SyncRecord())
         /** A sync's end, for the test to send. */
         val synced = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
@@ -1277,7 +1279,7 @@ class WorkoutSessionTest {
 
         val sportStates: MutableList<Pair<SportSession.State, Boolean>> = Collections.synchronizedList(mutableListOf())
         override suspend fun sportSessionKeepAlive() = Unit
-        override suspend fun startCallBuzz(pulsed: Boolean) = Unit
+        override suspend fun startCallBuzz(style: CallBuzz) = Unit
         override suspend fun stopCallBuzz() = Unit
         override suspend fun findStrap() = Unit
         override suspend fun stopFindingStrap() = Unit

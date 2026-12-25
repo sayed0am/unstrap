@@ -118,7 +118,7 @@ class PhoneAlertsPageTest {
         override fun refresh() = Unit
         override fun hasCallPermission() = true
         override suspend fun preview(pattern: BuzzPattern) = Unit
-        override suspend fun previewCall(style: CallBuzz) = Unit
+        override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = Unit
     }
 
     private companion object {

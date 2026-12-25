@@ -127,11 +127,6 @@ class FamilySummaryTest {
     }
 
     @Test
-    fun zoneMinutesRoundAndKeepAMinuteForAShortStay() {
-        assertEquals(listOf(6, 0, 1, 31, 17), FamilySummary.zoneMinutes(listOf(360, 0, 20, 1850, 1020)))
-    }
-
-    @Test
     fun theHeartLineAveragesAndSmooths() {
         val flat = FamilySummary.heartLine((0L..600L step 5).map { it to 80 }, 30, window = 5)
         assertEquals(30, flat.size)

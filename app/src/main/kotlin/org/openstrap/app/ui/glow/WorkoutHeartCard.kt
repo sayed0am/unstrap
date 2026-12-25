@@ -35,7 +35,6 @@ import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
@@ -54,8 +53,8 @@ private const val HEART_STEP = 10L
  * maximum, the average as a figure with the highest and lowest under it, then the line over a band for each zone, the
  * time in each at its right ([zones]; null where another card has the times), with the strap's minutes after the end
  * dimmer, as the drop. [afterEnd] false leaves those minutes out, on the summary, whose own card draws the drop. Hold
- * the line to scrub and the figure follows the finger (spec 2.7), with the scrub ticks. A phone workout's [trim] puts
- * Trim in the title row and what was trimmed, with Undo, under the chart, there even before any heart rate has arrived.
+ * the line to scrub and the figure follows the finger (spec 2.7), with the scrub ticks. A phone workout's [trim] says
+ * what was trimmed, with Undo, under the chart, there even before any heart rate has arrived.
  */
 @Composable
 internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: WorkoutTrim? = null, afterEnd: Boolean = true) {
@@ -71,12 +70,7 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
     val at = scrubbed?.let { i -> values.getOrNull(i)?.let { v -> first + i * HEART_STEP to v.roundToInt() } }
     HaloCard {
         val max = if (a.heartRate.isNotEmpty()) stringResource(R.string.glow_summary_zones_max, a.maxHeartRate) else null
-        HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = max, trailing = trim?.let { {
-            HaloButton(
-                stringResource(R.string.glow_trim), it.open, variant = HaloButtonVariant.Glass, size = HaloButtonSize.Small,
-                icon = AppIcons.Scissors,
-            )
-        } })
+        HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = max)
         HeartFigure(w, at, a.end)
         if (a.heartRate.isEmpty()) Text(
             stringResource(R.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,

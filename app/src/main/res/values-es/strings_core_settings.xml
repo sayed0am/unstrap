@@ -6,5 +6,6 @@
     <string name="core_settings_buzz_long">Largo</string>
     <string name="core_settings_call_steady">Constante</string>
     <string name="core_settings_call_pulsed">Pulsado</string>
+    <string name="core_settings_call_gentle">Suave</string>
     <string name="core_settings_call_until_answered">Hasta contestar</string>
 </resources>

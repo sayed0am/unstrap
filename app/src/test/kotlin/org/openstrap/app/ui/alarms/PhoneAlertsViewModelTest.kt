@@ -106,12 +106,13 @@ class PhoneAlertsViewModelTest {
         assertNull(vm.callPreviewError.value)
     }
 
-    @Test fun `the call length is 10 s by default, and picking one keeps it without a buzz`() = runBlocking {
+    @Test fun `the call length is 10 s by default, and picking one keeps it and plays the chosen buzz for it`() = runBlocking {
         val vm = vm()
         assertEquals(CallBuzzLength(10), settings.callBuzzLength.first())
-        vm.pickCallLength(CallBuzzLength.UNTIL_ANSWERED).join()
-        assertEquals(CallBuzzLength.UNTIL_ANSWERED, settings.callBuzzLength.first())
-        assertEquals(emptyList<Any>(), alerts.played)
+        vm.pickCallBuzz(CallBuzz.GENTLE).join()
+        vm.pickCallLength(CallBuzzLength(3)).join()
+        assertEquals(CallBuzzLength(3), settings.callBuzzLength.first())
+        assertEquals(listOf<Any>(CallBuzz.GENTLE to CallBuzzLength(10), CallBuzz.GENTLE to CallBuzzLength(3)), alerts.played)
     }
 
     @Test fun `the switches write the settings`() = runBlocking {
@@ -131,7 +132,7 @@ class PhoneAlertsViewModelTest {
         override fun refresh() = Unit
         override fun hasCallPermission() = true
         override suspend fun preview(pattern: BuzzPattern) = play(pattern)
-        override suspend fun previewCall(style: CallBuzz) = play(style)
+        override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = play(style to length)
         private fun play(what: Any) {
             fail?.let { throw IllegalStateException(it) }
             played += what
