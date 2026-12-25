@@ -59,6 +59,10 @@ class AppContainer(val app: Application) {
     val companion = CompanionLink(app, settings)
     val phoneAlerts = PhoneAlerts(app, settings, strap)
     val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(app, settings, healthConnect, strap, scope = appScope)
+
+    init {
+        org.openstrap.app.export.BackupAfterSync(app, settings, strap.syncEnded, appScope)
+    }
     val workout = org.openstrap.app.device.WorkoutSession(
         app, database.healthDao(), settings, strap, maxHeartRates, callRinging = { phoneAlerts.callRinging }, onSaved = autoHealthConnect::workoutSaved,
         onRemoved = autoHealthConnect::workoutDiscarded,

@@ -10,12 +10,10 @@ import java.time.LocalDate
  * files with exactly these names are ever deleted: anything else in the folder is the user's.
  */
 object BackupFiles {
-    /** How many dated backups are kept; older ones are deleted after each new one. */
-    const val KEEP = 7
-
     // Before the app was renamed unstrap its backups were "OpenStrap-backup-<date>". Both stay ours, so old backups are
     // still found, kept in the count and deleted in turn.
     private val BACKUP = Regex("""^(?:unstrap|OpenStrap)-backup-(\d{4}-\d{2}-\d{2})\.zip$""")
+    private val ASIDE = Regex("""^((?:unstrap|OpenStrap)-backup-\d{4}-\d{2}-\d{2})-previous\.part$""")
     private val TEMP = Regex("""^(?:unstrap|OpenStrap)-backup-\d{4}-\d{2}-\d{2}(?:-previous)?\.part$""")
 
     /** "unstrap-backup-2026-10-29.zip". */
@@ -34,9 +32,29 @@ object BackupFiles {
     /** A half-written backup left by a run that died part way. */
     fun isTemp(name: String): Boolean = TEMP.matches(name)
 
-    /** Of the names in the folder, the backups to delete: every one of ours but the [keep] newest. */
-    fun toDelete(names: List<String>, keep: Int = KEEP): List<String> =
-        names.mapNotNull { n -> dateOf(n)?.let { n to it } }.sortedByDescending { it.second }.drop(keep).map { it.first }
+    /** The name a "-previous" temp was moved aside from, or null when [name] isn't one. */
+    fun asideOf(name: String): String? = ASIDE.matchEntire(name)?.let { "${it.groupValues[1]}.zip" }
+
+    /**
+     * Of the names in the folder, the backups to delete once [written] is in place: every one of ours but it and the
+     * newest, [keep] in all. Null [keep] is everything. [written] stays even when the folder holds files dated later.
+     */
+    fun toDelete(names: List<String>, keep: Int?, written: String): List<String> {
+        if (keep == null) return emptyList()
+        val others = names.filter { it != written }.mapNotNull { n -> dateOf(n)?.let { n to it } }
+        return others.sortedByDescending { it.second }.drop((keep - 1).coerceAtLeast(0)).map { it.first }
+    }
+
+    /**
+     * How many of the folder's backups go after the next one, for [keep]. The next one replaces today's file only when
+     * backup follows each sync and [today]'s is already there; else it's one more.
+     */
+    fun goingNext(names: List<String>, keep: Int?, today: LocalDate, replacesToday: Boolean): Int {
+        if (keep == null) return 0
+        val ours = names.mapNotNull(::dateOf)
+        val after = ours.size + if (replacesToday && today in ours) 0 else 1
+        return (after - keep).coerceAtLeast(0)
+    }
 
     /** What an exception thrown while writing means for the user. */
     // An early return per cause reads as the list of causes it is.

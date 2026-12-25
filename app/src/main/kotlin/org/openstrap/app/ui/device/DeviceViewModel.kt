@@ -22,6 +22,8 @@ import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.settings.BackupEvery
+import org.openstrap.app.data.settings.BackupKeep
 import org.openstrap.app.data.settings.PairedDevice
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.CompanionLink
@@ -237,7 +239,7 @@ class DeviceViewModel(
 
     /**
      * Automatic backup into the folder [uri] the user just picked: keeps the right to write there across restarts, lets
-     * go of the folder before, starts the daily backup and makes the first one now.
+     * go of the folder before, schedules the backup and makes the first one now.
      */
     fun chooseBackupFolder(uri: Uri) = viewModelScope.launch {
         if (!autoBackup.chooseFolder(uri)) {
@@ -247,10 +249,20 @@ class DeviceViewModel(
         backUpNow(quiet = true)
     }
 
+    fun setBackupEvery(every: BackupEvery) = viewModelScope.launch { autoBackup.setEvery(every) }
+
+    fun setBackupKeep(keep: BackupKeep) = viewModelScope.launch { settings.setBackupKeep(keep) }
+
+    /** The names in the backup folder, read as the Keep sheet opens. */
+    private val _backupNames = MutableStateFlow(emptyList<String>())
+    val backupNames = _backupNames.asStateFlow()
+
+    fun readBackupNames() = viewModelScope.launch { _backupNames.value = autoBackup.folderNames() }
+
     /** Stops automatic backup and lets go of its folder. The backups already there stay. */
     fun turnOffBackup() = viewModelScope.launch { autoBackup.turnOff() }
 
-    /** One backup now, the daily one's way. During a workout it waits for the end instead. [quiet] says only a failure. */
+    /** One backup now, the automatic one's way. During a workout it waits for the end instead. [quiet] says only a failure. */
     fun backUpNow(quiet: Boolean = false) = viewModelScope.launch {
         if (_backingUp.value) return@launch
         _backingUp.value = true

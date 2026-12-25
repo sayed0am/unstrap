@@ -55,7 +55,7 @@ import java.time.ZoneId
         BadgeRow::class,
         WeekResult::class,
     ],
-    version = 33,
+    version = OpenStrapDatabase.VERSION,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6),
@@ -77,6 +77,8 @@ abstract class OpenStrapDatabase : RoomDatabase() {
     abstract fun healthDao(): HealthDao
 
     companion object {
+        const val VERSION = 33
+
         /**
          * Migrations Room can't make itself, after the automatic ones above. [zone] is asked for when the day keys are
          * converted ([DayKeyMigration]), so it is the phone's zone when the database first opens after the upgrade.

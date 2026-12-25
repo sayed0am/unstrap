@@ -102,9 +102,17 @@ data class BackupState(
     val lastDone: Long?,
     val failed: BackupFailure?,
     val failedAt: Long?,
+    val every: BackupEvery = BackupEvery.DAY,
+    val keep: BackupKeep = BackupKeep.LAST_7,
 ) {
     val on get() = folder != null
 }
+
+/** How often automatic backup writes. A phone that had backup on before there was a choice stays on [DAY]. */
+enum class BackupEvery { SYNC, DAY, WEEK }
+
+/** How many backups automatic backup keeps in its folder; [EVERYTHING] deletes none. */
+enum class BackupKeep(val count: Int?) { LAST_7(7), LAST_30(30), LAST_90(90), EVERYTHING(null) }
 
 data class StrapSnapshot(
     val paired: Boolean,
@@ -827,13 +835,27 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     private val backupDone = longPreferencesKey(SettingsKeys.BACKUP_LAST_DONE)
     private val backupFailed = stringPreferencesKey(SettingsKeys.BACKUP_FAILED)
     private val backupFailedAt = longPreferencesKey(SettingsKeys.BACKUP_FAILED_AT)
+    private val backupEvery = stringPreferencesKey(SettingsKeys.BACKUP_EVERY)
+    private val backupKeep = stringPreferencesKey(SettingsKeys.BACKUP_KEEP)
 
     val backup: Flow<BackupState> = read { prefs ->
         BackupState(
             prefs[backupFolder], prefs[backupFolderName], prefs[backupDone],
             prefs[backupFailed]?.let { v -> BackupFailure.entries.firstOrNull { it.name == v } },
             prefs[backupFailedAt],
+            BackupEvery.entries.firstOrNull { it.name == prefs[backupEvery] } ?: BackupEvery.DAY,
+            // A choice this version doesn't know (from a newer one) must not delete anything.
+            prefs[backupKeep]?.let { v -> BackupKeep.entries.firstOrNull { it.name == v } ?: BackupKeep.EVERYTHING }
+                ?: BackupKeep.LAST_7,
         )
+    }
+
+    suspend fun setBackupEvery(every: BackupEvery) {
+        store.edit { it[backupEvery] = every.name }
+    }
+
+    suspend fun setBackupKeep(keep: BackupKeep) {
+        store.edit { it[backupKeep] = keep.name }
     }
 
     /** Turns automatic backup on, or moves it to another folder; the last run's result goes with the old folder. */
@@ -1054,6 +1076,8 @@ object SettingsKeys {
     const val BACKUP_LAST_DONE = "backup_last_done"
     const val BACKUP_FAILED = "backup_failed"
     const val BACKUP_FAILED_AT = "backup_failed_at"
+    const val BACKUP_EVERY = "backup_every"
+    const val BACKUP_KEEP = "backup_keep"
     const val UPDATE_AUTO = "update_auto"
     const val UPDATE_CHECKED_AT = "update_checked_at"
     const val UPDATE_NOTIFIED_TAG = "update_notified_tag"

@@ -26,16 +26,22 @@ import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
+import androidx.work.WorkInfo
+import org.openstrap.app.data.settings.BackupEvery
+import org.openstrap.app.health.AutoHealthConnect
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import org.openstrap.app.data.settings.BackupFailure
 
 /**
- * Automatic backup: once a day, while the phone charges, the same zip as Save a copy (every table and the settings)
- * goes into a folder the user chose, which Google Drive, Nextcloud or Syncthing may keep somewhere else too. Written
- * under a temporary name and renamed when complete ([BackupFiles]), the [BackupFiles.KEEP] newest kept. Never while a
- * workout records: the run waits and tries again. A failure is kept for the You page to say, never a notification.
+ * Automatic backup: every day or week while the phone charges, or after each sync ([BackupEvery]), the same zip as Save
+ * a copy (every table and the settings) goes into a folder the user chose, which Google Drive, Nextcloud or Syncthing
+ * may keep somewhere else too. One file a day, written under a temporary name and renamed when complete
+ * ([BackupFiles]); older ones are deleted past the [BackupKeep] choice. Never while a workout records: the run waits and
+ * tries again. A failure is kept for the You page to say, never a notification.
  * [restored] and [workout] are the workout session's, so a backup never runs beside a recording.
  */
 class AutoBackup(
@@ -90,8 +96,23 @@ class AutoBackup(
         if (before != null && before != uri.toString()) releaseFolder(before)
         val name = withContext(Dispatchers.IO) { runCatching { DocumentFile.fromTreeUri(context, uri)?.name }.getOrNull() }
         settings.setBackupFolder(uri.toString(), name)
-        schedule(context)
+        schedule(context, settings.backup.first().every)
         return true
+    }
+
+    /** The new choice, with the schedule that goes with it while backup is on. */
+    suspend fun setEvery(every: BackupEvery) {
+        settings.setBackupEvery(every)
+        if (settings.backup.first().on) schedule(context, every)
+    }
+
+    /** The names in the backup folder, for saying how many a smaller Keep deletes. Empty when it can't be read. */
+    suspend fun folderNames(): List<String> {
+        val folder = settings.backup.first().folder ?: return emptyList()
+        return withContext(Dispatchers.IO) {
+            runCatching { DocumentFile.fromTreeUri(context, folder.toUri())?.listFiles()?.filter { it.isFile }?.mapNotNull { it.name } }
+                .getOrNull().orEmpty()
+        }
     }
 
     /** Stops automatic backup and lets go of its folder. The backups already there stay. */
@@ -114,8 +135,11 @@ class AutoBackup(
         if (dir == null || !dir.exists() || !dir.isDirectory) throw Failed(BackupFailure.FolderGone)
         val today = LocalDate.now(zone)
         val name = BackupFiles.name(today)
-        // What a run that died part way left.
-        dir.listFiles().filter { it.name?.let(BackupFiles::isTemp) == true }.forEach { it.delete() }
+        // What a run that died part way left. A backup it had moved aside, with nothing in its place, is put back.
+        for (left in dir.listFiles().filter { it.isFile && it.name?.let(BackupFiles::isTemp) == true }) {
+            val was = left.name?.let(BackupFiles::asideOf)
+            if (was == null || dir.findFile(was) != null || !left.renameTo(was)) left.delete()
+        }
 
         val temp = dir.createFile(TEMP_MIME, BackupFiles.tempName(today)) ?: throw Failed(BackupFailure.CantWrite)
         var written = false
@@ -142,8 +166,16 @@ class AutoBackup(
             if (!written) deleteQuietly(temp)
         }
 
-        for (old in BackupFiles.toDelete(dir.listFiles().mapNotNull { it.name })) dir.findFile(old)?.delete()
+        prune(dir, name)
         return name
+    }
+
+    /** Deletes what's past the Keep choice, only after [written] is in place and never while a workout records. */
+    private suspend fun prune(dir: DocumentFile, written: String) {
+        val keep = settings.backup.first().keep
+        if (workout.value is WorkoutState.Recording) return
+        val names = dir.listFiles().filter { it.isFile }.mapNotNull { it.name }
+        for (old in BackupFiles.toDelete(names, keep.count, written)) dir.findFile(old)?.let(::deleteQuietly)
     }
 
     /** For a provider that can't rename: the complete temp copied to [name], then deleted. A failed copy leaves nothing. */
@@ -171,19 +203,30 @@ class AutoBackup(
     }
 
     companion object {
+        /** The timed work, daily or weekly. The name is from when it was only daily. */
         private const val DAILY = "auto-backup"
+        const val AFTER_SYNC = "auto-backup-after-sync"
         private const val AFTER_WORKOUT = "auto-backup-retry"
         private const val TEMP_MIME = "application/octet-stream"
         private const val ZIP_MIME = "application/zip"
         private const val FOLDER_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
-        /** Starts the daily backup; a no-op when it's already scheduled. */
-        fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<BackupWorker>(1, TimeUnit.DAYS)
+        /**
+         * The timed backup [every] asks for, keeping its place when already scheduled. After each sync has none:
+         * [BackupAfterSync] queues those.
+         */
+        fun schedule(context: Context, every: BackupEvery) {
+            val work = WorkManager.getInstance(context)
+            if (every == BackupEvery.SYNC) {
+                work.cancelUniqueWork(DAILY)
+                return
+            }
+            work.cancelUniqueWork(AFTER_SYNC)
+            val request = PeriodicWorkRequestBuilder<BackupWorker>(if (every == BackupEvery.WEEK) 7L else 1L, TimeUnit.DAYS)
                 .setConstraints(Constraints.Builder().setRequiresCharging(true).setRequiresBatteryNotLow(true).build())
                 .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
                 .build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.KEEP, request)
+            work.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.UPDATE, request)
         }
 
         /** Back up now, asked during a workout: runs once it's over, trying again every half hour until then. */
@@ -197,18 +240,66 @@ class AutoBackup(
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(DAILY)
             WorkManager.getInstance(context).cancelUniqueWork(AFTER_WORKOUT)
+            WorkManager.getInstance(context).cancelUniqueWork(AFTER_SYNC)
         }
     }
 }
 
-/** The daily backup's worker ([AutoBackup.schedule]); a workout recording sends it back to wait. */
+/**
+ * Backup after each sync: queues one for [AutoHealthConnect.QUIET_MS] after the last sync ended, and at least
+ * [AutoHealthConnect.GAP_MS] after the last backup. It doesn't wait for charging, only for the battery not to be low.
+ */
+class BackupAfterSync(
+    private val context: Context,
+    private val settings: SettingsStore,
+    syncEnded: Flow<Unit>,
+    scope: CoroutineScope,
+) {
+    init {
+        scope.launch { syncEnded.collect { queue() } }
+    }
+
+    private suspend fun queue() {
+        catching {
+            val backup = settings.backup.first()
+            if (!backup.on || backup.every != BackupEvery.SYNC) return@catching
+            val work = WorkManager.getInstance(context)
+            val states = work.getWorkInfosForUniqueWorkFlow(AutoBackup.AFTER_SYNC).first().map { it.state }
+            val policy = policy(states) ?: return@catching
+            val running = WorkInfo.State.RUNNING in states
+            val delay = if (running) AutoHealthConnect.GAP_MS
+            else AutoHealthConnect.delayMs(System.currentTimeMillis(), backup.lastDone?.times(1000))
+            work.enqueueUniqueWork(
+                AutoBackup.AFTER_SYNC, policy,
+                OneTimeWorkRequestBuilder<BackupWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                    .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+                    .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.MINUTES)
+                    .build(),
+            )
+        }.onFailure { Log.w("unstrap", "backup: not queued after the sync: $it") }
+    }
+
+    companion object {
+        /**
+         * How a sync's backup joins what's queued in [states]. One still waiting is replaced, so it waits from the latest
+         * sync. A running one is never cut off: the next follows it. Null when that next one is already queued.
+         */
+        fun policy(states: List<WorkInfo.State>): ExistingWorkPolicy? = when {
+            WorkInfo.State.RUNNING !in states -> ExistingWorkPolicy.REPLACE
+            WorkInfo.State.BLOCKED in states -> null
+            else -> ExistingWorkPolicy.APPEND_OR_REPLACE
+        }
+    }
+}
+
+/** Automatic backup's worker ([AutoBackup.schedule], [BackupAfterSync]); a workout recording sends it back to wait. */
 class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as OpenStrapApp).container
         val backup = AutoBackup(
             applicationContext, container.settings, container.workout.restored, container.workout.state, container.backups,
         )
-        // A failure is kept for the You page, and tomorrow's run tries again.
+        // A failure is kept for the You page, and the next run tries again.
         return when (backup.run()) {
             AutoBackup.Outcome.Recording -> Result.retry()
             else -> Result.success()
