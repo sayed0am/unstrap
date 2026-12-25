@@ -238,44 +238,39 @@ private const val HEART_LINE_WINDOW_S = 120L
 private fun HeartRow(
     r: WorkoutState.Recording, bpm: Int?, connected: Boolean, readings: List<Pair<Long, Int>>, now: () -> Long,
     modifier: Modifier = Modifier,
-) = LiveHeartCard(modifier, chart = { RecentWorkChart(r, bpm, readings, now) }) {
-    LiveBpmRow(bpm, r.maxHeartRate, connected, seconds = null)
-}
-
-@Composable
-private fun RecentWorkChart(
-    r: WorkoutState.Recording, bpm: Int?, readings: List<Pair<Long, Int>>, now: () -> Long,
-) = Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
-    val zones = LocalHeartZones.current
-    val zone = WorkoutRecorder.liveZone(bpm ?: readings.lastOrNull()?.second, r.maxHeartRate, zones)
-    val color = zone?.let { ZONE_COLORS[it] } ?: Color.White
-    val described = stringResource(R.string.workout_live_last_2_min_work)
-    val noBpmDot = GlowType.noteColor
-    Canvas(giveWay().fillMaxWidth().height(HiitChartHeight).semantics { contentDescription = described }) {
-        val last = readings.lastOrNull()
-        // As the whole workout's line: up to the latest reading, or with none, up to now with the gap left empty.
-        val end = if (bpm != null && last != null) last.first else now()
-        val from = end - HEART_LINE_WINDOW_S + 1
-        val dot = 3.5.dp.toPx()
-        val width = size.width - dot
-        fun x(t: Long) = ((t - from).toFloat() / (HEART_LINE_WINDOW_S - 1)).coerceIn(0f, 1f) * width
-        workSpans(r.rounds, from, end).forEach { (a, b) ->
-            drawRoundRect(Greys.Control, Offset(x(a), 0f), Size(x(b) - x(a), size.height), CornerRadius(3.dp.toPx()))
+) = LiveHeartCard(modifier, chart = {
+    Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
+        val zones = LocalHeartZones.current
+        val zone = WorkoutRecorder.liveZone(bpm ?: readings.lastOrNull()?.second, r.maxHeartRate, zones)
+        val color = zone?.let { ZONE_COLORS[it] } ?: Color.White
+        val described = stringResource(R.string.workout_live_last_2_min_work)
+        val noBpmDot = GlowType.noteColor
+        Canvas(giveWay().fillMaxWidth().height(HiitChartHeight).semantics { contentDescription = described }) {
+            val last = readings.lastOrNull()
+            // As the whole workout's line: up to the latest reading, or with none, up to now with the gap left empty.
+            val end = if (bpm != null && last != null) last.first else now()
+            val from = end - HEART_LINE_WINDOW_S + 1
+            val dot = 3.5.dp.toPx()
+            val width = size.width - dot
+            fun x(t: Long) = ((t - from).toFloat() / (HEART_LINE_WINDOW_S - 1)).coerceIn(0f, 1f) * width
+            workSpans(r.rounds, from, end).forEach { (a, b) ->
+                drawRoundRect(Greys.Control, Offset(x(a), 0f), Size(x(b) - x(a), size.height), CornerRadius(3.dp.toPx()))
+            }
+            val values = bucketRecent(readings, end, HEART_LINE_WINDOW_S)
+            val known = values.filterNotNull()
+            if (known.isEmpty()) return@Canvas
+            val lo = known.min()
+            val span = (known.max() - lo).coerceAtLeast(1f)
+            val inset = 4.dp.toPx()
+            fun at(i: Int, v: Float) =
+                Offset(i / (values.size - 1f) * width, inset + (1f - (v - lo) / span) * (size.height - 2 * inset))
+            val latest = values.indexOfLast { it != null }
+            drawZoneLine(values.size, 2.4.dp.toPx(), at = { i -> values[i]?.let { at(i, it) } }) { color }
+            values[latest]?.let { drawCircle(if (bpm != null) Color.White else noBpmDot, dot, at(latest, it)) }
         }
-        val values = bucketRecent(readings, end, HEART_LINE_WINDOW_S)
-        val known = values.filterNotNull()
-        if (known.isEmpty()) return@Canvas
-        val lo = known.min()
-        val span = (known.max() - lo).coerceAtLeast(1f)
-        val inset = 4.dp.toPx()
-        fun at(i: Int, v: Float) =
-            Offset(i / (values.size - 1f) * width, inset + (1f - (v - lo) / span) * (size.height - 2 * inset))
-        val latest = values.indexOfLast { it != null }
-        drawZoneLine(values.size, 2.4.dp.toPx(), at = { i -> values[i]?.let { at(i, it) } }) { color }
-        values[latest]?.let { drawCircle(if (bpm != null) Color.White else noBpmDot, dot, at(latest, it)) }
+        ChartLabels(described)
     }
-    ChartLabels(described)
-}
+}) { LiveBpmRow(bpm, r.maxHeartRate, connected, seconds = null) }
 
 /** The work periods of [rounds] between [from] and [to], cut to them: what the HIIT line shades. */
 internal fun workSpans(rounds: List<AppWorkoutRound>, from: Long, to: Long): List<Pair<Long, Long>> = rounds.mapNotNull { round ->

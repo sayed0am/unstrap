@@ -620,7 +620,7 @@ internal fun LitHeartPill(bpm: Int?, maxHr: Int?, paused: Boolean, height: Dp, m
             Text(WorkoutCopy.noHeartRate(paused), color = GlowType.noteColor, style = GlowType.secondary)
             return@Row
         }
-        Icon(AppIcons.Heartbeat, null, tint = Color.White, modifier = Modifier.size(IconSize.GlyphS))
+        BeatingHeart(bpm, IconSize.GlyphS, full = AppIcons.Heartbeat)
         Text("$bpm", color = Color.White, style = GlowType.figureInline)
         val zone = maxHr?.let { WorkoutRecorder.liveZone(bpm, it, heartZones) }
         Text(stringResource(R.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
