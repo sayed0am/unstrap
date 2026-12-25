@@ -220,7 +220,7 @@ internal fun TabsPager(
                 nav.stack(t), isOpen = { it.isNotEmpty() }, keys = { s -> s.map(Detail::keyOf) }, minWidth = SideBySideWidth,
                 detail = { stack -> stack.lastOrNull()?.let { detail(t, it) } },
             ) {
-                PullToSync(strap.sync, connected, container.strap::syncNow) {
+                PullToSync(strap.sync, connected, container.strap.syncSkipped, container.strap::syncNow) {
                     Box(Modifier.dayHeld(shown.pending)) { TabRoot(
                         t, nav, shown, histories, today, container, dayVm, workoutsVm, rootVm, live, padding, showCharge,
                         onChargeConsume, header, onOpenPage, seeHabitAge,

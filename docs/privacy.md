@@ -24,6 +24,7 @@ You can skip the sign-in and paste the key and token by hand instead.
 - **Notifications** for the "Helio Strap" connection notification, health alerts, the off-body reminder and new versions of unstrap.
 - **Health Connect** read and write, only if you export to or restore from it.
 - **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).
+- **Wake lock** to keep the phone awake while a background sync runs, at most 10 minutes at a time.
 - **Internet** only for the Zepp sign-in, firmware, workout maps and unstrap updates (see [Network use](#network-use)).
 - **Install unknown apps** only to install an unstrap update you tapped. Android asks you to allow it the first time.
 - **Keep strap connected in the background.** At the end of pairing, or from that row on the strap page, unstrap asks Android to link the strap to it as a companion device. Android shows its own prompt for that strap. It's a plain link, not Android's watch profile, so unstrap doesn't get access to calls, contacts or calendar. Once it's linked, Android leaves unstrap out of battery optimization and lets it reconnect from the background. On Android 12 and newer, Android also wakes unstrap when the strap comes into range, so it reconnects after the app is stopped or the phone restarts, without opening the app. Forget this strap removes the link. On phones without companion device support, or if you turn the prompt down, the row asks to turn off battery optimization for unstrap instead.

@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import androidx.annotation.StringRes
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.i18n.Strings
 import org.openstrap.protocol.services.Alarm
@@ -23,10 +24,18 @@ sealed interface ConnectionState {
 
 sealed interface SyncState {
     data object Idle : SyncState
-    /** [progress] is the share of data types done (0 to 1), when known. */
-    data class Running(val step: String, val progress: Float? = null) : SyncState
+    /** [progress] is the share of data types done (0 to 1), when known. [quiet]: it doesn't open the header's gap. */
+    data class Running(val step: String, val progress: Float? = null, val quiet: Boolean = false) : SyncState
     data class Done(val atEpochSeconds: Long) : SyncState
     data class Failed(val reason: String) : SyncState
+}
+
+/** Why a sync the user asked for sent nothing. */
+enum class SyncSkip {
+    /** The last good sync was under 2 minutes ago. */
+    UpToDate,
+    /** The last sync started under a minute ago and didn't end well. */
+    JustTried,
 }
 
 /**
@@ -78,6 +87,8 @@ data class StrapInfo(
 interface StrapController {
     val connection: StateFlow<ConnectionState>
     val sync: StateFlow<SyncState>
+    /** A [syncNow] that sent nothing, and why. */
+    val syncSkipped: SharedFlow<SyncSkip>
 
     /** When syncs last ran and how they ended, kept while the app runs, in the background too. */
     val syncRecord: StateFlow<SyncRecord>
@@ -131,7 +142,7 @@ interface StrapController {
 
     /**
      * A sync the user asked for (pull-to-refresh, the widget, the notification, Sync now). As Zepp's user action, it
-     * runs only if more than 120 s have passed since the last good sync, else nothing happens.
+     * runs only if more than 120 s have passed since the last good sync, or one failed since, else [syncSkipped] says so.
      */
     fun syncNow()
 

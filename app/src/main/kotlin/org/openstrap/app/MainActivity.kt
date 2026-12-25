@@ -107,6 +107,7 @@ import org.openstrap.app.ui.root.rememberPairingStage
 import org.openstrap.app.ui.root.rememberPermissionGates
 import org.openstrap.app.ui.root.rememberPreviewedDay
 import org.openstrap.app.ui.root.rememberShownDay
+import org.openstrap.app.ui.root.SyncSkippedToast
 import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
@@ -391,6 +392,7 @@ private fun AppRoot(
         day, previewed.recovery, previewed.recoveryFailure, running != null, forced, workoutsVm, onNewDay = dayVm::select,
     )
     val strap = rememberStrapHeader(strapFacts, day, preview)
+    SyncSkippedToast(container.strap.syncSkipped)
     val shown = rememberShownDay(previewed, rootVm, today.clockDate, strap.now, preview, dataPreview)
     val histories = remember(container) {
         Histories { m, from, to -> container.health.daily(m, from, to) }

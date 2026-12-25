@@ -1198,6 +1198,7 @@ class WorkoutSessionTest {
         val readings = MutableSharedFlow<Int>(replay = 1, extraBufferCapacity = 64)
         override val connection = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
         override val sync: StateFlow<SyncState> = MutableStateFlow(SyncState.Idle)
+        override val syncSkipped = MutableSharedFlow<SyncSkip>()
         override val syncRecord: StateFlow<SyncRecord> = MutableStateFlow(SyncRecord())
         /** A sync's end, for the test to send. */
         val synced = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
