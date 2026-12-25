@@ -25,7 +25,6 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -569,13 +568,12 @@ private fun WakingHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
 private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit, onRetry: () -> Unit, modifier: Modifier, noSleep: Boolean = false) {
     val c = ctx.rec?.charge
     val now = ctx.charge
-    var info by rememberSaveable { mutableStateOf(false) }
     // The midday hero is Energy's orange lit from above, like every hero at its moment's angle (HaloTodayMidday).
     HaloCard(modifier, tone = CardTone.lit(heroStyle(MetricColors.charge, lightAngle ?: LightAngle.Above)), onClick = onOpen) {
         Column {
             val start = c?.takeIf { it.anchored && !ctx.noNight }?.atWake?.toInt()
             HaloTitle(stringResource(R.string.glow_today_energy_title), note = start?.let {
-                    stringResource(if (c.strapOffOvernight) R.string.glow_today_energy_at_start else R.string.glow_today_energy_waking, it)
+                    stringResource(R.string.glow_today_energy_waking, it)
                 }, marker = ctx.mark(ctx.newest).takeIf { now != null }, tag = ctx.partial)
             // Charge is worked out with Recovery, so when that fails it says so rather than waiting for a first night.
             val failed = ctx.recoveryFailure != null
@@ -594,14 +592,6 @@ private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
                 HaloButton(TRY_AGAIN, onRetry, variant = HaloButtonVariant.Primary, size = HaloButtonSize.Card)
                 return@Column
             }
-            // The caveat marker: tapping it opens Charge's info sheet, which explains the estimated start. One caveat a
-            // card (spec 7.1): a Partial day tag, or the no sleep sentence, already says the day is short of wear.
-            if (c?.strapOffOvernight == true && !noSleep && ctx.partial == null) Text(
-                stringResource(R.string.glow_today_strap_off),
-                color = Ink.Secondary, style = GlowType.secondary,
-                modifier = Modifier.padding(top = Space.S8)
-                    .clickable(onClickLabel = stringResource(R.string.glow_today_about_energy)) { info = true },
-            )
             // No lone dash in a hero: before the first night the sentence says Charge starts after it.
             if (now == null) return@Column
             Spacer(Modifier.height(Space.S24))
@@ -622,11 +612,6 @@ private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
             )
         }
     }
-    if (info) InfoSheet(
-        org.openstrap.app.ui.dashboard.InfoCopy.of(org.openstrap.app.ui.dashboard.Score.Energy), MetricColors.charge,
-        now?.let(org.openstrap.app.ui.dashboard.InfoCopy::chargeBar), now?.let { org.openstrap.app.ui.dashboard.InfoCopy.HERE },
-        onDismiss = { info = false }, notes = org.openstrap.app.ui.dashboard.InfoCopy.chargeNotes(c),
-    )
 }
 
 /**
@@ -647,7 +632,7 @@ private fun WindowHero(ctx: TodayContext, lightAngle: Float?, onStart: (Int) -> 
                 if (usual != null) TodayCopy.windowUsualTitle(sport) else TodayCopy.windowTitle(ctx.score),
                 note = usual?.let(TodayCopy::windowAround),
             )
-            HeroSentence(TodayCopy.windowSentence(ctx.score, ctx.charge))
+            HeroSentence(TodayCopy.windowSentence(ctx.score, ctx.charge, ctx.firstNights))
             val lines = listOfNotNull(
                 ctx.state.restingHeartRate?.let { stringResource(R.string.core_today_window_resting, it) },
                 last?.let { TodayCopy.windowLast(sport, it, ctx.now, ctx.zone) },

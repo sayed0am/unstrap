@@ -46,7 +46,7 @@ import java.time.temporal.ChronoUnit
 
 /** Energy as the widget reads it, from the day's [Recovery.ChargeDay]. */
 data class MomentEnergy(
-    /** Energy now, whole, as the Charge detail's headline ([chargeShown]); null before the first night. */
+    /** Energy now, whole, as the Charge detail's headline ([chargeShown]); null before the first night or with the strap off. */
     val now: Int?,
     val atWake: Int?,
     val recharged: Int,
@@ -487,7 +487,11 @@ data class MomentWidgetModel(
                 shortWords = listOf(strings.get(R.string.system_widget_moment_left)),
                 figures = if (now == null) emptyList() else figures,
                 sentences = sentences,
-                waiting = if (now == null) AFTER_FIRST_NIGHT else null,
+                waiting = when {
+                    now != null -> null
+                    energy?.anchored == true -> RecoveryWidgetModel.NO_READING
+                    else -> AFTER_FIRST_NIGHT
+                },
                 start = null, startLabel = null, recording = null,
                 chart = if (now == null) null else chart,
                 // Energy is lit to its level from below (spec 2.5), as Today's Charge hero.

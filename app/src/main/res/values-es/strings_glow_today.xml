@@ -3,10 +3,7 @@
     <string name="glow_today_recovery_title">Recuperación</string>
     <string name="glow_today_energy_at_waking">Energía al despertar %1$d</string>
     <string name="glow_today_energy_title">Energía</string>
-    <string name="glow_today_energy_at_start">%1$d al empezar</string>
     <string name="glow_today_energy_waking">%1$d al despertar</string>
-    <string name="glow_today_strap_off">Banda quitada por la noche, inicio estimado</string>
-    <string name="glow_today_about_energy">Acerca de la energía</string>
     <string name="glow_today_recharged">Recargado %1$d</string>
     <string name="glow_today_drained">Consumido %1$s</string>
     <string name="glow_today_now">Ahora</string>

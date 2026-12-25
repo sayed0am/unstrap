@@ -118,6 +118,10 @@ A running average where recent days count more: each day, v = λ·today + (1 −
 * The strap's own nightly rows (its readiness with the night's HRV and resting HR, and the sleep-apnea summary, whose day is its time + 2 hours) are keyed by the strap's day for the session. They go with the main sleep from that strap session (`SleepHistory.strapDay`), which an edit never changes, so a night that moves day keeps them.
 * Time windows allow two hours of slack so a daylight-saving change doesn't drop a day.
 
+### Sleep logged off the body
+
+The strap can log a sleep while it lies on a table, with a made-up heart rate of about 58 bpm. A sleep or nap is left out everywhere (`SleepSource`) when it has **no HRV reading at all** and at least 10 skin temperatures averaging **under 30 °C**. The heart rate in it is left out of every score too. On 39 days of real data this took out all 4 such sleeps (23 to 25 °C) and none of the 35 real ones, naps included (32 °C and up). Without temperatures there is no telling, so the sleep stays, and one you moved yourself stays as you set it.
+
 ---
 
 ## 3. The night: turning sleep into numbers
@@ -213,7 +217,7 @@ Each contributor scores 0–100. Weights are a design choice, and the evidence r
 | **HRV balance** | 30 % | 0.4 × z(tonight) + 0.6 × z(7-night average), on the log scale, through the dead zone, then z → score. The 7-night average needs ≥ 3 valid nights in the past 7 days (tonight included); below 5 it's marked "thin". Without it, tonight alone. The detail shows the % difference from usual. |
 | **Resting heart rate** | 22 % | Tonight's lowest 30-minute average vs baseline, flipped so lower is better, through the dead zone, then z → score. |
 | **Last night's sleep** | 16 % | The strap's sleep score when it gave one, otherwise unstrap's (section 9). |
-| **Sleep balance** | 12 % | 100 up to 1 h of sleep debt (section 9), then falling linearly to 0 at 6 h. So 2 h of debt → 80, 3 h → 60 and 4 h → 40. |
+| **Sleep balance** | 12 % | 100 up to 15 minutes short a night on average (section 9), then falling linearly to 0 at 2 h. So 30 min → 86, 45 min → 71 and 1 h → 57. |
 | **Body temperature** | 6 % | Distance from your usual nightly skin temperature, in **either** direction, through the dead zone, then z → score. |
 | **Breathing rate** | 4 % | Like temperature: a change either way counts. |
 | **Previous day's load** | 4 % | Yesterday's training load ÷ your usual (fitness, section 8, up to the day before). A ratio up to 1.5 → 100, then −25 points per extra 1.0, never below 30. Needs 7 days of load. |
@@ -292,12 +296,12 @@ A body-battery: sleep fills it, and the day drains it.
 
 ### How it runs
 
-* The simulation starts **8 days before** the selected day at 50. The first night washes the starting guess out, and the week gives the wake values for a restart after a night with the strap off. For a past day it runs up to 14 hours past the day's end, only to see when the strap went back on.
+* The simulation starts **8 days before** the selected day at 50. The first nights wash the starting guess out. For a past day it runs up to 14 hours past the day's end, only to see when the strap went back on.
 * Every minute gets one state, checked **in this order**:
 
 | State | When | Change per minute |
 |---|---|---|
-| **Sleep** | inside a sleep stage | + 0.006 × stage weight × relaxation × HRV factor × (100 − charge) |
+| **Sleep** | inside a sleep stage | + 0.005 × stage weight × relaxation × HRV factor × sleep length × (100 − charge) |
 | **Not worn** | no heart rate, and the strap said it was off your body, or marked off-wrist, or a gap of 10+ minutes | − 0.0482 (charge ≥ 50) or − 0.0349 (below), then no value (see below) |
 | **No data** | a heart-rate gap under 10 minutes, or one not synced yet | 0, the value holds |
 | **Exercise** | HRR ≥ 30 % and moving, or 10+ minutes in a row at HRR ≥ 30 %, or in a workout's stress exclusion | − 0.04 − 0.32 × TRIMP of that minute |
@@ -312,15 +316,16 @@ Energy is always kept within 0–100.
 
 * **Moving** means the strap counted 1–250 steps that minute, as for daily load. Sitting with a raised heart rate (heat, coffee, a fever) isn't Activity or Exercise outside a workout, short of a sustained run (below): it's Stress if the stress score says so, otherwise Rest, and it can't Relax.
 * **Sustained effort:** 10 or more minutes in a row at HRR ≥ 30 % outside a workout count as Exercise even without steps (unrecorded cycling or rowing). Shorter spikes stay Stress or Rest.
-* **Not worn** uses the strap's own off-body reports where unstrap was connected to hear them, plus the heart-rate gap guess everywhere (an "on body" report doesn't cancel it, as it may be stale). Energy then follows Zepp: it drifts down at Zepp's default no-wear rate (about 2.9 an hour above 50). After 384 not-worn minutes (6.4 hours) since waking, or straight away when the strap is off over your usual sleep time, there is no value (a gap in the chart). After a night off, Energy restarts when the strap is back on from the median of your last 7 wake values (80 without any), and the day says "Strap off overnight, Energy estimated." After a long stretch off in the day, the gap lasts until the next sleep, which starts from 50.
+* **Not worn** uses the strap's own off-body reports where unstrap was connected to hear them, plus the heart-rate gap guess everywhere (an "on body" report doesn't cancel it, as it may be stale). Energy then follows Zepp: it drifts down at Zepp's default no-wear rate (about 2.9 an hour above 50). After 384 not-worn minutes (6.4 hours) since waking, or straight away when the strap is off over your usual sleep time, there is no value (a gap in the chart). Only the next full night ends that, starting from 50. Putting the strap back on doesn't, and neither does a nap, so a day after a night with the strap off has no Energy at all, as in Zepp.
 * **Rest drain** is proportional to charge, so a desk day still runs Energy down but more slowly as it falls, as Zepp's mental pool does; Zepp's physical pool doesn't drain at rest at all.
 * **Body-signal Alert:** from the start of a night in Alert until the next sleep starts, every gain is × 0.5 and every drain × 1.5 (Zepp's health-alarm limits). Watch changes nothing.
 
 **Sleep details**
 * **Stage weight:** deep 1.0, light 0.8, REM 0.65, awake-inside-sleep 0.1.
-* **Relaxation:** 1.2 − 0.04 × (HR − that night's resting HR), kept between 0.5 and 1.2. A calmer heart recharges better.
+* **Relaxation:** 1.2 − 0.04 × (HR − the night's reference), kept between 0.5 and 1.2. A calmer heart recharges better. The reference is that night's lowest half hour, or your usual one when that is lower (the median of up to 60 earlier valid nights without a body-signal Watch or Alert, once there are 7), so a night that runs high all through recharges less.
 * **HRV factor:** 0.75 + 0.25 × (the sleep's HRV contributor ÷ 80), kept between 0.6 and 1.1. Each sleep uses its own night's contributor, so an earlier night in the replay isn't scored by tonight's HRV.
-* Recharge is a share of the room left, so it slows as you fill up. About 30 → 92 over 7.5 hours of normal sleep.
+* **Sleep length:** minutes asleep ÷ your sleep need, at most 1, for every minute of the night. With a 7-hour need, 5 hours asleep recharge at 71 % of the rate. Sleeps less than 2 hours apart count as one night, since the strap can split a night at a long wake. Naps recharge in full.
+* Recharge is a share of the room left, so it slows as you fill up. About 30 → 90 over 7.5 hours of normal sleep.
 
 **Exercise recovery details**
 * An "after-burn" tally adds up exercise TRIMP and halves about every 20 minutes once exercise stops (× 0.966 per minute).
@@ -436,14 +441,14 @@ Total sleep in "What shaped the score" is rated against need, plus Zepp's oversl
 * 8 h for ages 18–64, 7 h 30 m from 65.
 * You can set your own between 7 h and 9 h in the profile.
 
-### Sleep debt
+### Sleep balance
 
-Built over the last 14 nights, oldest first. Naps count, and missing nights are skipped. For each night, shortfall d = need − total sleep:
+How short of your need a night ran, on average over the last 14 days. Naps count, and missing nights are skipped.
 
-* **Short night (d ≥ 0):** debt = debt × 0.906 + d
-* **Long night (d < 0):** debt = max(0, debt × 0.906 − min(the surplus, 2 h))
+* For each night: need − total sleep. A long night makes up for short ones, by at most 2 h.
+* **Average shortfall** = the mean of those, where a night counts 0.906 times as much for each day of its age (half as much after a week), never below 0. Needs 7 nights.
 
-0.906 means old debt halves over 7 nights. A long night repays all its extra sleep, at most 2 h: in the lab the first free night ran about 2.2 h above need (Kitamura 2016), and one lie-in still can't undo a short week on its own. Needs 7 of the 14 nights.
+In the lab the first free night ran about 2.2 h above need (Kitamura 2016), hence the 2 h. This was a running sum, "sleep debt", until December 2026. A sum of small shortfalls settles at about 8 times the nightly one, so 45 minutes short every night scored 0, the same as 3 hours did.
 
 ### Sleep Regularity Index (SRI)
 
@@ -536,6 +541,7 @@ Taken in this order:
 | Minute | kcal |
 |---|---|
 | Inside a recorded workout | a strap workout's own calories spread evenly over its minutes, a phone workout's own per-minute calories (shaped by its heart rate, scaled to its saved total), never below b |
+| Strap off the body | b, so nothing active |
 | Asleep | 0.95 × b |
 | ≥ 60 steps | b + extra for the activity's MET (below) |
 | A few steps, or steps in a neighbouring minute | 1.3 × b |
@@ -556,7 +562,8 @@ Taken in this order:
 
 ### Day totals
 
-* Only minutes with data are added up. Under 20 hours of data, the day is marked **partial**.
+* A minute is **off the body** when the strap's own mode byte says so and it has no heart rate, steps, sleep or workout. (The strap writes a minute of zero steps whether it's worn or not, so a day in a drawer used to read as 260 active kcal.) A missing heart rate alone doesn't count, since it can be measured as rarely as every 30 minutes.
+* Unworn minutes add resting burn to the total but aren't data. Under 20 hours of data, the day is marked **partial**.
 * **Activity level (PAL)** = total ÷ BMR on a full day. Outside 1.2–2.5 it's flagged as likely a wear or profile problem.
 
 ---

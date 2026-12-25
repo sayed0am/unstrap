@@ -114,7 +114,11 @@ class BacktestTest {
                 .addMigrations(*org.openstrap.app.data.db.OpenStrapDatabase.MIGRATIONS).allowMainThreadQueries().build()
         }
         val profile = System.getProperty("openstrap.backtestProfile")?.split(',')?.let { p ->
-            UserProfile(birthYear = p.getOrNull(0)?.toIntOrNull(), sex = p.getOrNull(1)?.let { s -> UserProfile.Sex.entries.firstOrNull { it.name.equals(s, true) } })
+            UserProfile(
+                birthYear = p.getOrNull(0)?.toIntOrNull(),
+                sex = p.getOrNull(1)?.let { s -> UserProfile.Sex.entries.firstOrNull { it.name.equals(s, true) } },
+                sleepNeedMinutes = p.getOrNull(2)?.toIntOrNull(),
+            )
         } ?: UserProfile()
         val dao = target.healthDao()
         val sleeps = dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2)

@@ -260,14 +260,17 @@ internal class SyncCoordinator(
 
     /**
      * After a sync, keeps each day's calories row ([org.openstrap.app.data.DailyCaloriesHistory]): the first time every day
-     * with data, then the recent days, and all of them again when the profile they were worked out with has changed.
+     * with data, then the recent days, and all of them again when the profile or rule they were worked out with has changed.
      */
     private suspend fun updateDailyCalories() {
         val profile = settings.profile.first()
         val key = org.openstrap.app.data.DailyCaloriesHistory.profileKey(profile)
         val changed = settings.lastSync(DAILY_CALORIES_PROFILE) != key
-        val written = org.openstrap.app.data.DailyCaloriesHistory(dao).update(profile, profileChanged = changed)
+        val model = org.openstrap.app.data.DailyCaloriesHistory.MODEL.toLong()
+        val written = org.openstrap.app.data.DailyCaloriesHistory(dao)
+            .update(profile, profileChanged = changed, modelChanged = settings.lastSync(DAILY_CALORIES_MODEL) != model)
         settings.setLastSync(DAILY_CALORIES_PROFILE, key)
+        settings.setLastSync(DAILY_CALORIES_MODEL, model)
         if (written > 0) log("daily energy: $written days")
     }
 
@@ -300,6 +303,8 @@ internal class SyncCoordinator(
          * written with. Stored under its first name, so the key saved before the rename still counts.
          */
         const val DAILY_CALORIES_PROFILE = "daily_energy_profile"
+        /** The [org.openstrap.app.data.DailyCaloriesHistory.MODEL] the daily calories rows were last written with. */
+        const val DAILY_CALORIES_MODEL = "daily_energy_model"
         /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
     }
