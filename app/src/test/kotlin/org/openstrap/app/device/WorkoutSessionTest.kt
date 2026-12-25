@@ -480,6 +480,34 @@ class WorkoutSessionTest {
     }
 
     @Test
+    fun theLiveChartsLineComesBackFromTheStoredReadingsAndStartsAgainWithTheNextWorkout() {
+        val t0 = clock.now - 600
+        runBlocking {
+            db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1))
+            db.healthDao().insertAppWorkoutHeartRate((0 until 600).map { AppWorkoutHeartRate(t0, t0 + it, 100 + it / 10) })
+        }
+        val s = session()
+        s.restore()
+        s.restored.await { it }
+        s.recording()
+        val line = s.heartLine.value
+        // Ten minutes in steps of ten seconds, the last point the latest reading itself.
+        assertEquals(60, line.size)
+        assertEquals(t0 + 599 to 159, line.last())
+        assertEquals(100, line.first().second)
+
+        s.end()
+        s.state.await { it is WorkoutState.Ended }
+        s.dismissSummary()
+        s.start(sportType = 1)
+        s.recording { it.workout.start != t0 }
+        assertEquals(emptyList<Pair<Long, Int?>>(), s.heartLine.value)
+        clock.advance(Duration.ofSeconds(1))
+        reading(s, 150)
+        assertEquals(listOf(clock.now to 150), s.heartLine.value)
+    }
+
+    @Test
     fun aPauseBetweenTwoReadingsIsNotTimeInZone() {
         val s = session()
         s.start(sportType = 1)
