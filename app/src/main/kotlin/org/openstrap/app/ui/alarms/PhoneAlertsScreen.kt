@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
 import org.openstrap.app.data.settings.QuietHours
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.StrapNotificationListener
@@ -178,13 +177,14 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
             }
         }
         previewError?.let { msg -> item { HaloNote(msg, color = MetricColors.warn) } }
-        if (notificationsOn) item {
+        // For calls alone too: someone who only has those on wants the night quiet as well (#121).
+        if (callsOn || notificationsOn) item {
             PageGroup(heading = stringResource(R.string.you_phone_quiet)) {
                 SwitchRow(
                     stringResource(R.string.you_phone_quiet),
                     // The summary is only needed here when it warns (the same start and end).
                     if (quiet.on && quiet.from == quiet.to) quietHoursSummary(quiet, callsOn) else null, quiet.on,
-                    { on -> vm.updateQuietHours { it.copy(on = on) } },
+                    { on -> vm.setQuietHours(on, notificationsOn) },
                     divider = false,
                 )
                 if (quiet.on) {
@@ -208,9 +208,8 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
             stringResource(R.string.you_phone_call_buzz), CallBuzz.entries.map { it.label }, callStyle.ordinal,
             onSave = { vm.pickCallBuzz(CallBuzz.entries[it]); picking = null }, onDismiss = { picking = null },
         )
-        "callLength" -> SegmentSheet(
-            stringResource(R.string.you_phone_call_length), CallBuzzLength.entries.map { it.label }, callLength.ordinal,
-            onSave = { vm.pickCallLength(CallBuzzLength.entries[it]); picking = null }, onDismiss = { picking = null },
+        "callLength" -> BuzzLengthSheet(
+            callLength, onSave = { vm.pickCallLength(it); picking = null }, onDismiss = { picking = null },
         )
         "pattern" -> SegmentSheet(
             stringResource(R.string.you_phone_pattern), BuzzPattern.entries.map { it.label }, pattern.ordinal,

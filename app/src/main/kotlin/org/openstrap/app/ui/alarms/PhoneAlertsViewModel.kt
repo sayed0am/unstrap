@@ -44,7 +44,7 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     val notifications: StateFlow<Boolean> = settings.buzzOnNotifications.state(false)
     val pattern: StateFlow<BuzzPattern> = settings.notificationPattern.state(BuzzPattern.TWO_SHORT)
     val callStyle: StateFlow<CallBuzz> = settings.callBuzzStyle.state(CallBuzz.STEADY)
-    val callLength: StateFlow<CallBuzzLength> = settings.callBuzzLength.state(CallBuzzLength.TEN)
+    val callLength: StateFlow<CallBuzzLength> = settings.callBuzzLength.state(CallBuzzLength.DEFAULT)
     val quiet: StateFlow<QuietHours> = settings.quietHours.state(QuietHours())
     val callPermission: StateFlow<Boolean> get() = alerts.callPermission
     val notificationAccess: StateFlow<Boolean> get() = alerts.notificationAccess
@@ -73,7 +73,7 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
         _callPreviewError.value = catching { alerts.previewCall(style) }.exceptionOrNull()?.let { it.message ?: noBuzz }
     }
 
-    /** Keeps [length]; it isn't played, as waiting out 15 s on the wrist tells nothing new. */
+    /** Keeps [length]; it isn't played, as waiting it out on the wrist tells nothing new. */
     fun pickCallLength(length: CallBuzzLength) = viewModelScope.launch { settings.setCallBuzzLength(length) }
 
     /** Keeps [pattern] and plays it once, so it can be felt before the next notification. */
@@ -87,6 +87,13 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
         _previewError.value = null
         _callPreviewError.value = null
     }
+
+    /**
+     * Turns quiet hours on or off. Turned on while [notifications] don't buzz, they hold calls back too: with only calls
+     * to buzz for, they would do nothing otherwise.
+     */
+    fun setQuietHours(on: Boolean, notifications: Boolean) =
+        updateQuietHours { it.copy(on = on, calls = it.calls || (on && !notifications)) }
 
     /** Quiet hours as [change] makes them from what is stored. One change at a time, so two quick taps both count. */
     fun updateQuietHours(change: (QuietHours) -> QuietHours) = viewModelScope.launch {

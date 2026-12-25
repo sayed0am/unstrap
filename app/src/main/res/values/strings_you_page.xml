@@ -106,6 +106,9 @@
     <!-- Under the Units row and in its sheet: what the choice changes. -->
     <string name="you_profile_units_covers">Distances, pace, weight and height.</string>
     <string name="you_profile_weight">Weight</string>
+    <!-- Said by a screen reader for the two wheels the weight is picked on: the whole kilograms or pounds, then the tenths. -->
+    <string name="you_profile_weight_whole">Whole number</string>
+    <string name="you_profile_weight_tenths">Tenths</string>
     <string name="you_profile_unit_lb">lb</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">Height</string>
@@ -120,6 +123,7 @@
     <!-- The unit for hours, short. -->
     <string name="you_unit_h">h</string>
     <string name="you_unit_min">min</string>
+    <string name="you_unit_s">s</string>
     <!-- The sleep goal sheet (board HaloSleepGoalSheet): its title, the sleep need under the wheels, where it comes from, and the note. -->
     <string name="you_sleep_goal_title">Sleep goal</string>
     <string name="you_sleep_goal_need">Sleep need %1$s</string>

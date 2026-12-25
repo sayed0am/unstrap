@@ -40,9 +40,9 @@
     <!-- Steps' unit, shown beside a figure such as 13,860. -->
     <string name="core_unit_steps">steps</string>
     <!-- Body weight in pounds, on the profile. -->
-    <string name="core_unit_lb"><xliff:g id="pounds" example="165">%1$d</xliff:g> lb</string>
+    <string name="core_unit_lb"><xliff:g id="pounds" example="172.8">%1$s</xliff:g> lb</string>
     <!-- Body weight in kilograms, on the profile. -->
-    <string name="core_unit_kg"><xliff:g id="kilograms" example="75">%1$d</xliff:g> kg</string>
+    <string name="core_unit_kg"><xliff:g id="kilograms" example="78.4">%1$s</xliff:g> kg</string>
     <!-- Height in feet and inches, on the profile. -->
     <string name="core_unit_feet_inches"><xliff:g id="feet" example="5">%1$d</xliff:g>′<xliff:g id="inches" example="10">%2$d</xliff:g>″</string>
     <!-- Height in centimetres, on the profile. -->

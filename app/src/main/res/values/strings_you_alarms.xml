@@ -115,6 +115,14 @@
     <string name="you_phone_call_buzz">Call buzz</string>
     <!-- Above the choice of how long the strap buzzes for a ringing call. -->
     <string name="you_phone_call_length">Buzz length</string>
+    <!-- On the two sides of the switch over the buzz length: pick a number of seconds. The other side is "Until answered". -->
+    <string name="you_phone_call_length_set">Set seconds</string>
+    <!-- Said by a screen reader for the wheel the seconds are picked on. -->
+    <string name="you_phone_call_length_wheel">Seconds</string>
+    <!-- Under the wheel: what the picked number of seconds does. -->
+    <string name="you_phone_call_length_set_note">The strap buzzes for <xliff:g id="seconds" example="3">%1$d</xliff:g> s, or less if you answer sooner.</string>
+    <!-- Under "Until answered": what it does, and the most seconds the strap ever buzzes. -->
+    <string name="you_phone_call_length_until_note">The strap buzzes until you answer or the call ends, for <xliff:g id="seconds" example="60">%1$d</xliff:g> s at most.</string>
     <!-- The notifications switch's title. -->
     <string name="you_phone_notifications">Notifications</string>
     <string name="you_phone_notifications_note">Buzzes for notifications that make a sound.</string>

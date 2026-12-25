@@ -65,6 +65,8 @@
     <string name="you_profile_units_imperial">Imperial</string>
     <string name="you_profile_units_covers">Distancias, ritmo, peso y estatura.</string>
     <string name="you_profile_weight">Peso</string>
+    <string name="you_profile_weight_whole">Número entero</string>
+    <string name="you_profile_weight_tenths">Décimas</string>
     <string name="you_profile_unit_lb">lb</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">Altura</string>
@@ -74,6 +76,7 @@
     <string name="you_profile_pregnant">Embarazada</string>
     <string name="you_unit_h">h</string>
     <string name="you_unit_min">min</string>
+    <string name="you_unit_s">s</string>
     <string name="you_sleep_goal_title">Meta de sueño</string>
     <string name="you_sleep_goal_need">Necesidad de sueño %1$s</string>
     <string name="you_sleep_goal_need_profile">Según tu perfil</string>

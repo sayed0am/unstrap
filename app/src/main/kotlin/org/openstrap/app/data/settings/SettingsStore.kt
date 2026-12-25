@@ -143,17 +143,35 @@ enum class CallBuzz(@StringRes private val labelId: Int) {
     val label: String get() = Strings.app.get(labelId)
 }
 
-/** How long the strap buzzes for a ringing call: [millis], or until it's answered or ends when null. 10 s by default. */
-// The lengths are the choices themselves.
-@Suppress("MagicNumber")
-enum class CallBuzzLength(@StringRes private val labelId: Int, val millis: Long?) {
-    FIVE(R.string.core_settings_call_5s, 5_000L),
-    TEN(R.string.core_settings_call_10s, 10_000L),
-    FIFTEEN(R.string.core_settings_call_15s, 15_000L),
-    UNTIL_ANSWERED(R.string.core_settings_call_until_answered, null),
-    ;
+/** How long the strap buzzes for a ringing call: [seconds], or until it's answered or ends when null. 10 s by default. */
+data class CallBuzzLength(val seconds: Int?) {
+    /** "3 s", or "Until answered". */
+    val label: String
+        get() = seconds?.let { Strings.app.format(R.string.core_unit_seconds, it.toString()) }
+            ?: Strings.app.get(R.string.core_settings_call_until_answered)
 
-    val label: String get() = Strings.app.get(labelId)
+    /** As it is kept: the seconds, or [UNTIL]. */
+    val stored: String get() = seconds?.toString() ?: UNTIL
+
+    companion object {
+        /** The seconds to pick from. */
+        val SECONDS = 1..30
+        /** A missed call can end without the phone saying so, so no buzz runs longer than this. */
+        const val LIMIT_SECONDS = 60
+        const val DEFAULT_SECONDS = 10
+        val DEFAULT = CallBuzzLength(DEFAULT_SECONDS)
+        val UNTIL_ANSWERED = CallBuzzLength(null)
+
+        private const val UNTIL = "UNTIL_ANSWERED"
+        /** What the three lengths there were up to 3.1.5 are kept as, on phones and in backups. */
+        private val OLD = mapOf("FIVE" to 5, "TEN" to 10, "FIFTEEN" to 15)
+
+        /** The length kept as [stored], [DEFAULT] for none or one that can't be read. */
+        fun of(stored: String?): CallBuzzLength = when (stored) {
+            UNTIL -> UNTIL_ANSWERED
+            else -> (OLD[stored] ?: stored?.toIntOrNull())?.takeIf { it in SECONDS }?.let(::CallBuzzLength) ?: DEFAULT
+        }
+    }
 }
 
 /**
@@ -651,12 +669,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     private val callBuzzLengthKey = stringPreferencesKey(SettingsKeys.CALL_BUZZ_LENGTH)
 
     /** How long the strap buzzes for a call; 10 s by default, for those who had calls on before too. */
-    val callBuzzLength: Flow<CallBuzzLength> = read { prefs ->
-        CallBuzzLength.entries.firstOrNull { it.name == prefs[callBuzzLengthKey] } ?: CallBuzzLength.TEN
-    }
+    val callBuzzLength: Flow<CallBuzzLength> = read { prefs -> CallBuzzLength.of(prefs[callBuzzLengthKey]) }
 
     suspend fun setCallBuzzLength(length: CallBuzzLength) {
-        store.edit { it[callBuzzLengthKey] = length.name }
+        store.edit { it[callBuzzLengthKey] = length.stored }
     }
 
     suspend fun setBuzzOnCalls(enabled: Boolean) {

@@ -73,6 +73,10 @@
     <string name="you_phone_open_settings">Abrir configuración</string>
     <string name="you_phone_call_buzz">Vibración de llamada</string>
     <string name="you_phone_call_length">Duración de la vibración</string>
+    <string name="you_phone_call_length_set">Elegir segundos</string>
+    <string name="you_phone_call_length_wheel">Segundos</string>
+    <string name="you_phone_call_length_set_note">La banda vibra durante %1$d s, o menos si contestas antes.</string>
+    <string name="you_phone_call_length_until_note">La banda vibra hasta que contestes o termine la llamada, %1$d s como máximo.</string>
     <string name="you_phone_notifications">Notificaciones</string>
     <string name="you_phone_notifications_note">Vibra para las notificaciones que emiten un sonido.</string>
     <string name="you_phone_notifications_access">Necesita acceso a las notificaciones.</string>

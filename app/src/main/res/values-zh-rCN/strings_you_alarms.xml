@@ -71,6 +71,10 @@
     <string name="you_phone_open_settings">打开设置</string>
     <string name="you_phone_call_buzz">来电振动</string>
     <string name="you_phone_call_length">震动时长</string>
+    <string name="you_phone_call_length_set">设定秒数</string>
+    <string name="you_phone_call_length_wheel">秒数</string>
+    <string name="you_phone_call_length_set_note">手环振动 %1$d 秒，提前接听则立即停止。</string>
+    <string name="you_phone_call_length_until_note">手环会一直振动，直到接听或来电结束，最长 %1$d 秒。</string>
     <string name="you_phone_notifications">通知</string>
     <string name="you_phone_notifications_note">收到有声音的通知时振动。</string>
     <string name="you_phone_notifications_access">需要通知访问权限。</string>

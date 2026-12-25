@@ -63,7 +63,7 @@ class PhoneAlerts(
         private set
     @Volatile private var pattern = BuzzPattern.TWO_SHORT
     @Volatile private var callStyle = CallBuzz.STEADY
-    @Volatile private var callLength = CallBuzzLength.TEN
+    @Volatile private var callLength = CallBuzzLength.DEFAULT
     @Volatile private var quiet = QuietHours()
 
     /** Re-checked by [refresh]; the screen calls it on resume, after the user may have granted access. */
@@ -241,14 +241,15 @@ class PhoneAlerts(
                 withTimeoutOrNull(CONNECT_WAIT_MS) { strap.connection.first { it is ConnectionState.Connected } }
                     ?: run { log("call ringing: the strap didn't connect in time"); return@launch }
             }
-            catching { strap.startCallBuzz(callStyle == CallBuzz.PULSED) }
+            val pulsed = callStyle == CallBuzz.PULSED
+            catching { strap.startCallBuzz(pulsed) }
                 .onFailure { log("call buzz failed: ${it.message}"); return@launch }
             // The user's length: the buzz stops, but the call still counts as ringing, so other buzzes stay held back
             // and a second source of the same call doesn't start it again.
-            val length = callLength.millis
-            if (length != null && length < MAX_RING_MS) {
+            val length = callBuzzMillis(callLength, pulsed)
+            if (length != null) {
                 delay(length)
-                log("call ringing: buzzed ${length / 1000} s, stopped")
+                log("call ringing: buzzed $length ms, stopped")
                 catching { strap.stopCallBuzz() }.onFailure { log("call buzz not stopped: $it") }
                 delay(MAX_RING_MS - length)
             } else {
@@ -365,7 +366,7 @@ class PhoneAlerts(
     }
 
     private companion object {
-        const val MAX_RING_MS = 60_000L
+        const val MAX_RING_MS = CallBuzzLength.LIMIT_SECONDS * 1000L
         /** How long a call waits for a reconnecting strap. */
         const val CONNECT_WAIT_MS = 15_000L
         /** Other notifications stay quiet this long after a call notification, until the ringing state arrives. */
@@ -377,3 +378,15 @@ class PhoneAlerts(
         const val MIN_GAP_MS = 5_000L
     }
 }
+
+/**
+ * How long a call's buzz runs before it is stopped, or null to leave it on until the call ends. Pulses start once a
+ * second and rest at the end of it, so a [pulsed] buzz stops within the last rest: stopped on the second, one more
+ * pulse could get in first.
+ */
+internal fun callBuzzMillis(length: CallBuzzLength, pulsed: Boolean): Long? =
+    length.seconds?.let { it * MS_PER_SECOND - if (pulsed) PULSE_REST_MS else 0 }
+
+private const val MS_PER_SECOND = 1000L
+/** Half of the 400 ms between two pulses. */
+private const val PULSE_REST_MS = 200L
