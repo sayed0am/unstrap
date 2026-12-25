@@ -82,7 +82,7 @@ private val STAGE_WEIGHT = mapOf(
  * Not-worn time ([notWorn]) follows Zepp (native 03 §1, §4.7): Charge drifts down at [NO_WEAR_DRIFT_HIGH] /
  * [NO_WEAR_DRIFT_LOW] until [NO_WEAR_LIMIT_MINUTES] not-worn minutes have built up since the last wake, then it is
  * invalid (no points). A not-worn stretch over the usual sleep time is invalid from its start, so a night off the
- * wrist is a gap, not a sleepless night, and Charge restarts when the strap is back on from the median of the last
+ * wrist is a gap, not a sleepless night, and Charge restarts when the strap is back on ([backOn]) from the median of the last
  * [WAKE_HISTORY] wake values ([DEFAULT_WAKE] without any), flagged [ChargeDay.strapOffOvernight]. Any other
  * invalid stretch stays a gap until the next recorded sleep, which starts from [RESTART_BEFORE_SLEEP].
  */
@@ -186,7 +186,7 @@ fun Recovery.charge(
 
                 // Back on after a night off: restart from the usual wake. Before any sleep (the first days of
                 // wearing) there is nothing to restart from, so Charge still waits for the first night.
-                m.hr != null && invalidOvernight && anchored -> {
+                m.hr != null && invalidOvernight && anchored && backOn(minutes, off, i) -> {
                     invalid = false
                     c = wakes.takeLast(WAKE_HISTORY).median() ?: DEFAULT_WAKE
                     anchored = true
@@ -424,11 +424,14 @@ fun Recovery.minutes(
      * keep no [WorkoutPhase], so heart rate there is effort only while moving, as anywhere outside a workout.
      */
     stressTails: List<LongRange> = emptyList(),
+    /** Skin temperatures (time, °C), for [Minute.skin]. */
+    skin: List<Pair<Long, Float>> = emptyList(),
 ): List<Minute> {
     val excluded = stressExcluded(workouts, stressTails)
     val active = MinuteRanges(workouts)
     val after = MinuteRanges(stressExcluded(workouts))
     val hrByMinute = hr.associate { (it.first / 60 * 60) to it.second }
+    val skinByMinute = skin.associate { (it.first / 60 * 60) to it.second }
     // A reading taken in the exclusion must not be held into the minutes after it either.
     val stressSorted = stress.filter { stressCounts(it.first, excluded) }.sortedBy { it.first }
     val stageSorted = stages.sortedBy { it.first }
@@ -458,7 +461,7 @@ fun Recovery.minutes(
             worn = wearSorted[wi].second
             wi++
         }
-        out += Minute(t, hrByMinute[t], steps[t] ?: 0, s, stage, phase, t in offWrist, worn)
+        out += Minute(t, hrByMinute[t], steps[t] ?: 0, s, stage, phase, t in offWrist, worn, skinByMinute[t])
         t += 60
     }
     return out

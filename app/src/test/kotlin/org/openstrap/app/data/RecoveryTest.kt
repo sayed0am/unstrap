@@ -514,6 +514,47 @@ class RecoveryTest {
     }
 
     @Test
+    fun falseHeartRatesOffTheWristDontRestartEnergy() {
+        val (minutes, p) = strapOffNight()
+        val window = 2880 * 60L until 4320 * 60L
+        val back = 3300 * 60L
+        fun day(skin: (Long) -> Float?) = Recovery.charge(minutes.map { if (it.t >= back) it.copy(skin = skin(it.t)) else it }, p, window, start = 50f)
+        val worn = day { null }
+        // Heart rate all day at room temperature, even with the strap saying it is worn: on a table, no number at all.
+        val table = day { 23f }
+        assertTrue(table.points.isEmpty())
+        assertEquals(null, table.atWake)
+        assertTrue(!table.strapOffOvernight)
+        assertTrue(Recovery.charge(minutes.map { if (it.t >= back) it.copy(skin = 23f, worn = true) else it }, p, window, start = 50f).points.isEmpty())
+        // Warm: the same restart as without temperatures, the first cool minutes on the wrist included.
+        assertEquals(worn.atWake!!, day { if (it < back + 5 * 60) 24f else 32f }.atWake!!, 0f)
+        // Put on for real two hours after the false ones: it restarts then, not before.
+        val later = day { if (it < back + 120 * 60) 23f else 32f }
+        assertEquals(worn.atWake, later.atWake!!, 0f)
+        assertTrue(later.points.first().t in back + 110 * 60..back + 120 * 60)
+    }
+
+    @Test
+    fun aFewMinutesOnTheWristDontRestartEnergy() {
+        // Nine warm minutes, then off again: picked up, not worn.
+        val (minutes, p) = strapOffNight()
+        val on = 3300 * 60L until 3309 * 60L
+        val touched = minutes.map {
+            when {
+                it.t in on -> it.copy(skin = 31f)
+                it.t > on.last -> Minute(it.t, null, 0, null, null, offWrist = true)
+                else -> it
+            }
+        }
+        val r = Recovery.charge(touched, p, 2880 * 60L until 4320 * 60L, start = 50f)
+        assertTrue(r.points.isEmpty())
+        assertTrue(!r.strapOffOvernight)
+        // The same where the data ends after them: nothing says yet that it stayed on.
+        val open = minutes.map { if (it.t in on) it.copy(skin = 31f) else if (it.t > on.last) Minute(it.t, null, 0, null, null) else it }
+        assertTrue(Recovery.charge(open, p, 2880 * 60L until 4320 * 60L, start = 50f).points.isEmpty())
+    }
+
+    @Test
     fun shortTimeOffTheWristDriftsDown() {
         // Two hours off the wrist mid-morning, from about 80: Zepp's drift, about 2.9 an hour, not a hold.
         val minutes = run(60) { Minute(it * 60L, 64, 0, 20, null) } +

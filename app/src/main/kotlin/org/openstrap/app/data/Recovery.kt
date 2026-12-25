@@ -101,6 +101,8 @@ object Recovery {
          * null where no recorded state covers the minute (e.g. while disconnected). See [notWorn].
          */
         val worn: Boolean? = null,
+        /** Skin temperature in °C, null where none was logged. Tells a real return to the wrist from a false one ([backOn]). */
+        val skin: Float? = null,
     )
 
     /**
@@ -646,6 +648,13 @@ object Recovery {
     /** Wake values the restart median uses, and the value without any (Zepp's start rule, native 03 §12). */
     const val WAKE_HISTORY = 7
     const val DEFAULT_WAKE = 80f
+    /**
+     * After a night off Charge restarts only from this many worn minutes in a row, at this median skin temperature or
+     * more ([backOn]). On a real database skin passed 28 °C, nearly always within 10 minutes, each time the strap
+     * went back on, and stayed at 22 to 26 °C in the false returns but one, which lasted 9 minutes.
+     */
+    const val BACK_ON_MINUTES = 15
+    const val BACK_ON_SKIN_C = 28f
     /** Charge at the next recorded sleep after a long daytime not-worn stretch: the simulation's own neutral start. */
     const val RESTART_BEFORE_SLEEP = 50f
     /**

@@ -442,7 +442,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val wear = reads.wear.map { it.timestamp to it.worn }
         val minutes = Recovery.minutes(
             simFrom, simTo, simHr, steps, stress, stages, workouts = base.workoutRanges, offWrist = offWrist, wear = wear,
-            stressTails = reads.stressTails,
+            stressTails = reads.stressTails, skin = reads.skin.within(simFrom, simTo) { it.timestamp }.map { it.timestamp to it.celsius },
         )
         val hrvScore = hrvContributor(readiness)
         // Each main sleep's body-signal state, by the rule Readiness uses (it only looks backwards, so one pass over every
