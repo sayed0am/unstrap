@@ -59,6 +59,7 @@ import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
 import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.bedtimeSummary
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
+import org.openstrap.app.ui.alarms.MoveReminderScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
 import org.openstrap.app.ui.device.AppShortcutsPage
@@ -167,7 +168,7 @@ private fun OverPages(
 ) {
     val container = hooks.container
     // Read from the strap when first needed (the Strap page's rows show what it holds), and again on each page that edits it.
-    val needsAlarms = pages.any { it == Page.Strap || it == Page.Alarms || it == Page.HealthAlerts }
+    val needsAlarms = pages.any { it == Page.Strap || it == Page.Alarms || it == Page.HealthAlerts || it == Page.MoveReminder }
     val alarmsVm: AlarmsViewModel? = if (needsAlarms) viewModel(key = "alarms", factory = ViewModelFactories.alarms(container)) else null
     // One page. [list] is set for the You or Strap page as the list beside a pane: its rows open there, the row whose
     // page is open is marked, and its back closes everything.
@@ -178,8 +179,8 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.PhoneAlerts, Page.AppBuzz, Page.Firmware,
-            Page.ZeppAccount -> {
+            Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.MoveReminder, Page.PhoneAlerts, Page.AppBuzz,
+            Page.Firmware, Page.ZeppAccount -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
             else -> DataPage(shown, hooks, profile, padding, open, close)
@@ -222,6 +223,7 @@ private fun StrapPage(
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let {
             AlarmsPage(container, it, health = shown == Page.HealthAlerts, padding, onBedtime = { open(Page.BedtimeBuzz) }, close)
         }
+        Page.MoveReminder -> alarmsVm?.let { MoveReminderPage(container, it, padding, close) }
         Page.BedtimeBuzz -> BedtimeBuzzScreen(
             viewModel(key = "bedtimeBuzz", factory = ViewModelFactories.bedtimeBuzz(container)), padding, onBack = close,
         )
@@ -311,6 +313,15 @@ private fun AlarmsPage(
         val bedtime = chosen?.let { c -> plan?.let { bedtimeSummary(c, it) } }
         AlarmsScreen(alarms, alarmsState, padding, bedtime, onBedtime, onBack = close)
     }
+}
+
+/** The move reminder, read from the strap afresh as the page opens. */
+@Composable
+private fun MoveReminderPage(container: AppContainer, alarms: AlarmsViewModel, padding: PaddingValues, close: () -> Unit) {
+    LaunchedEffect(Unit) { alarms.refresh() }
+    val state by alarms.state.collectAsStateWithLifecycle()
+    val connection by container.strap.connection.collectAsStateWithLifecycle()
+    MoveReminderScreen(state, connection is ConnectionState.Connected, padding, onChange = { alarms.updateMoveReminder(it) }, onBack = close)
 }
 
 /** The You page: who you are, your goals, your data and the app. */
@@ -414,6 +425,8 @@ private fun StrapPageHost(
         onAlarms = { open(Page.Alarms) },
         onPhoneAlerts = { open(Page.PhoneAlerts) },
         onHealthAlerts = { open(Page.HealthAlerts) },
+        onMoveReminder = { open(Page.MoveReminder) },
+        onShareHeartRate = { alarms.setShareHeartRate(it) },
         onFirmware = { open(Page.Firmware) },
         onZeppAccount = { open(Page.ZeppAccount) },
         onBack = onBack,
