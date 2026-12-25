@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.alarms
 
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
 import androidx.compose.foundation.background
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +54,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
@@ -59,6 +63,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.first
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType
@@ -68,7 +73,8 @@ import kotlin.math.abs
 /*
  * The time as two wheels (HaloAlarmSheet and HaloQuietHoursSheet boards): Funnel Display Light, the chosen number at 48
  * on a #17181C pill 64 tall, its neighbours at 32 and 40% white, the next ones at 24 and 18%. The hour and the minute
- * wheel sit either side of a colon; a phone on a 12 hour clock gets a third, short wheel for AM and PM.
+ * wheel sit either side of a colon; a phone on a 12 hour clock gets a third, short wheel for AM and PM. Hours and minutes
+ * go round as a clock does, 23 to 00 and 55 to 00.
  */
 
 private val RowHeight = 56.dp
@@ -77,6 +83,9 @@ private const val HOURS_A_DAY = 24
 private const val HALF_DAY = 12
 private const val MINUTES_AN_HOUR = 60
 private const val MINUTE_STEP = 5
+
+/** How often a wheel that goes round repeats its values. It opens in the middle, further from either end than anyone scrolls. */
+private const val LAPS = 200
 private val HourWheelWidth = 96.dp
 private val MeridiemWheelWidth = 84.dp
 private val UnitWidth = 40.sp
@@ -98,23 +107,21 @@ internal fun TimeWheels(initial: Int, onChange: (Int) -> Unit, modifier: Modifie
     val picked = hour * MINUTES_AN_HOUR + minute
     SideEffect { onChange(picked) }
     WheelBand(modifier) {
-        if (use24Hour) {
-            Wheel((0 until HOURS_A_DAY).toList(), hour, { hour = it }, ::two, Modifier.width(HourWheelWidth))
-        } else {
-            // 12 first, then 1 to 11: the hour within its half of the day.
-            val twelve = listOf(HALF_DAY) + (1 until HALF_DAY)
-            Wheel(
-                twelve, if (hour % HALF_DAY == 0) HALF_DAY else hour % HALF_DAY,
-                { hour = it % HALF_DAY + hour / HALF_DAY * HALF_DAY }, ::two, Modifier.width(HourWheelWidth),
-            )
-        }
+        // The whole day on a 12 hour clock too, so that past 11 PM comes 12 AM.
+        Wheel(
+            (0 until HOURS_A_DAY).toList(), hour, { hour = it },
+            { two(if (use24Hour) it else (it + HALF_DAY - 1) % HALF_DAY + 1) }, Modifier.width(HourWheelWidth), round = true, follow = true,
+        )
         Text(":", Modifier.padding(horizontal = Space.S8), color = Color.White, style = GlowType.figureLarge)
-        Wheel((0 until MINUTES_AN_HOUR step minuteStep).toList(), minute, { minute = it }, ::two, Modifier.width(HourWheelWidth))
+        Wheel(
+            (0 until MINUTES_AN_HOUR step minuteStep).toList(), minute, { minute = it }, ::two,
+            Modifier.width(HourWheelWidth), round = true,
+        )
         if (!use24Hour) {
             val names = remember { DateFormatSymbols.getInstance().amPmStrings }
             Wheel(
                 listOf(0, 1), hour / HALF_DAY, { hour = hour % HALF_DAY + it * HALF_DAY }, { names[it] },
-                Modifier.width(MeridiemWheelWidth),
+                Modifier.width(MeridiemWheelWidth), follow = true,
             )
         }
     }
@@ -212,25 +219,26 @@ internal fun NumberWheels(unit: String, modifier: Modifier = Modifier, wheels: @
 
 /**
  * One wheel: [values] with the [chosen] one centred, snapping to each. Scrolling reports the centred value to [onPick].
- * [align] is where the numbers sit across it: against the point, on either side of one.
+ * [align] is where the numbers sit across it: against the point, on either side of one. A wheel that goes [round] has its
+ * first value after its last. One that [follow]s turns to [chosen] when something else changes it.
  */
 @Composable
 internal fun WheelScope.Wheel(
     values: List<Int>, chosen: Int, onPick: (Int) -> Unit, label: (Int) -> String, modifier: Modifier = Modifier,
-    align: Alignment.Horizontal = Alignment.CenterHorizontally,
+    align: Alignment.Horizontal = Alignment.CenterHorizontally, round: Boolean = false, follow: Boolean = false,
 ) {
-    val start = remember { values.indexOf(chosen).coerceAtLeast(0) }
+    val context = LocalContext.current
+    // TalkBack steps through the rows one by one, and would never get past a wheel without an end.
+    val laps = rememberSaveable { if (round && !touchExploration(context)) LAPS else 1 }
+    val start = remember { laps / 2 * values.size + values.indexOf(chosen).coerceAtLeast(0) }
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start)
-    // Two blank rows lead and trail, so the first and last value can reach the middle.
-    val centre by remember {
-        derivedStateOf {
-            val px = state.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 1
-            (state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset * 2 >= px) 1 else 0).coerceIn(0, values.lastIndex)
-        }
-    }
+    val rows = remember(state, values, laps) { WheelRows(state, values, laps) }
     val pick by rememberUpdatedState(onPick)
     // Watched, not read in a SideEffect: a scroll doesn't run that again, so the pick never left the wheel.
-    LaunchedEffect(state, values) { snapshotFlow { centre }.collect { c -> values.getOrNull(c)?.let { pick(it) } } }
+    LaunchedEffect(rows) { snapshotFlow { rows.picked }.collect { v -> if (v != null) pick(v) } }
+    val wanted by rememberUpdatedState(chosen)
+    val name by rememberUpdatedState(label)
+    if (follow) LaunchedEffect(rows, chosen) { rows.turnTo({ wanted }) { name(it) } }
     val fling = rememberSnapFlingBehavior(state)
     val reach = remember(state, fling) { WheelTouch.Reach(state, fling) }
     DisposableEffect(touch, reach) {
@@ -246,18 +254,64 @@ internal fun WheelScope.Wheel(
         state = state, flingBehavior = fling,
         horizontalAlignment = align,
     ) {
-        items(values.size + 2 * VISIBLE_PAD) { i ->
+        items(rows.count + 2 * VISIBLE_PAD) { i ->
             val v = i - VISIBLE_PAD
             Box(Modifier.height(RowHeight), contentAlignment = Alignment.Center) {
-                if (v in values.indices) {
-                    val (style, alpha) = when (abs(v - centre)) {
+                if (v in 0 until rows.count) {
+                    val (style, alpha) = when (abs(v - rows.centre)) {
                         0 -> GlowType.wheelChosen to 1f
                         1 -> GlowType.wheelNear to GlowType.WHEEL_NEAR_ALPHA
                         else -> GlowType.wheelFar to GlowType.WHEEL_FAR_ALPHA
                     }
-                    Text(label(values[v]), Modifier.alpha(alpha), color = Color.White, style = style, maxLines = 1)
+                    Text(label(rows.value(v)), Modifier.alpha(alpha), color = Color.White, style = style, maxLines = 1)
                 }
             }
         }
     }
 }
+
+/** A wheel's rows: its [values], [laps] times over. */
+@Stable
+private class WheelRows(private val state: LazyListState, private val values: List<Int>, private val laps: Int) {
+    val count = values.size * laps
+
+    /** The row in the middle. Two blank rows lead and trail, so the first and last value can reach it. */
+    val centre by derivedStateOf {
+        val px = state.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 1
+        (state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset * 2 >= px) 1 else 0).coerceIn(0, count - 1)
+    }
+
+    private var turning by mutableStateOf(false)
+
+    /** The value in the middle, or null while the wheel turns by itself: what passes then isn't picked. */
+    val picked: Int? get() = if (turning) null else value(centre)
+
+    fun value(row: Int): Int = values[row % values.size]
+
+    /**
+     * Turns the wheel to [wanted] once it's at rest, the short way round. To a row that reads the same (3 AM to 3 PM on the
+     * hour wheel) it goes at once, so nothing is seen to move.
+     */
+    suspend fun turnTo(wanted: () -> Int, label: (Int) -> String) {
+        // A wheel being turned has the say: what it picks last is what's chosen once it stops.
+        snapshotFlow { state.isScrollInProgress }.first { !it }
+        val from = centre
+        val to = values.indexOf(wanted())
+        if (to < 0 || value(from) == values[to]) return
+        val row = from + turn(from % values.size, to, values.size, round = laps > 1)
+        turning = true
+        try {
+            if (label(value(from)) == label(values[to])) state.scrollToItem(row) else state.animateScrollToItem(row)
+        } finally {
+            turning = false
+        }
+    }
+}
+
+/** The rows from [from] to [to] on a wheel of [size]: down is positive, and the short way when it goes [round]. */
+internal fun turn(from: Int, to: Int, size: Int, round: Boolean): Int =
+    if (round) (to - from + size + size / 2).mod(size) - size / 2 else to - from
+
+/** Whether a screen reader is on that moves through the page by touch, as TalkBack does. */
+private fun touchExploration(context: Context): Boolean =
+    context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true

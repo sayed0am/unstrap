@@ -92,21 +92,26 @@ class WheelTouchTest {
 
     @Test fun `past a wheel's end the sheet stays`() {
         open(ONE_45)
-        // AM is the first of its wheel, and 12 the hour's: neither has anything above it.
+        // AM is the first of its wheel, with nothing above it.
         touch { drag(0.83f, -4f) }
         assertEquals(ONE_45, picked)
+    }
+
+    @Test fun `past 12 the hour goes round and the sheet stays`() {
+        open(ONE_45)
         touch { drag(0.25f, -4f) }
-        assertEquals(45, picked)
+        assertTrue("the evening before: $picked", picked / 60 in 20..23)
+        assertEquals(45, picked % 60)
     }
 
     @Test fun `a fling past the end doesn't close it`() {
         open(ONE_45)
         touch {
-            down(Offset(width * 0.25f, height * 0.3f))
+            down(Offset(width * 0.83f, height * 0.3f))
             repeat(6) { moveBy(Offset(0f, height * 0.1f), delayMillis = 10) }
             up()
         }
-        assertEquals(45, picked)
+        assertEquals(ONE_45, picked)
     }
 
     @Test fun `the number itself still turns`() {
