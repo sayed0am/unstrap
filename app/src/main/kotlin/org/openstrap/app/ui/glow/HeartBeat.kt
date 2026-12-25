@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,13 +39,15 @@ internal fun rememberHeartBeat(bpm: Int?): () -> Float {
         beat.snapTo(0f)
         if (beating) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             beat.snapTo(0f)
+            var due = withFrameMillis { it }
             while (true) {
                 val period = beatMs(latest ?: break)
-                val rise = period * RISE_PERCENT / PERCENT
-                val fall = period * FALL_PERCENT / PERCENT
-                beat.animateTo(1f, tween(rise, easing = FastOutSlowInEasing))
-                beat.animateTo(0f, tween(fall, easing = FastOutSlowInEasing))
-                delay((period - rise - fall).toLong())
+                beat.animateTo(1f, tween(period * RISE_PERCENT / PERCENT, easing = FastOutSlowInEasing))
+                beat.animateTo(0f, tween(period * FALL_PERCENT / PERCENT, easing = FastOutSlowInEasing))
+                // From when this beat was due, not from now, or each beat's late frames would add up.
+                due += period
+                val now = withFrameMillis { it }
+                if (now < due) delay(due - now) else due = now
             }
         }
     }

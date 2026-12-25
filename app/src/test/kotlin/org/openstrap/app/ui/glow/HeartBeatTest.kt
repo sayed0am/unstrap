@@ -41,13 +41,13 @@ class HeartBeatTest {
 
     @Test fun `it beats as often as the heart does`() {
         start()
-        assertTrue(beatsIn(10_000).toString(), beatsIn(10_000) in 9..10)
+        val slow = beatsIn(10_000)
+        assertTrue("$slow", slow in 9..11)
         bpm.value = 150
         Snapshot.sendApplyNotifications()
         beatsIn(1_000)
-        // A frame or two of each beat goes to starting it, so a little under 25.
         val quick = beatsIn(10_000)
-        assertTrue("$quick", quick in 22..25)
+        assertTrue("$quick", quick in 24..26)
     }
 
     @Test fun `without a heart rate it rests`() {
