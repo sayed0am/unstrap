@@ -1,10 +1,5 @@
 <resources>
     <string name="app_name">Unstrap</string>
-    <string name="shortcut_run">Start run</string>
-    <string name="shortcut_strength">Start strength</string>
-    <!-- The long form of a launcher shortcut, shown where the launcher has room. -->
-    <string name="shortcut_run_long">Start a run</string>
-    <string name="shortcut_strength_long">Start a strength workout</string>
     <string name="tile_workout">Start workout</string>
     <!-- Home screen widgets (widgets spec 8). -->
     <string name="widget_moment_name">Moment</string>
@@ -17,4 +12,13 @@
     <string name="widget_sleep_description">Last night\'s score, time asleep and stages</string>
     <string name="widget_start_name">Start a workout</string>
     <string name="widget_start_description">Start your usual sport in one tap</string>
+
+    <!-- #102 App icon shortcuts -->
+    <string name="app_shortcuts_title">App icon shortcuts</string>
+    <string name="app_shortcuts_count">%1$d of %2$d</string>
+    <string name="app_shortcuts_note">Hold the unstrap icon on your home screen to see them. Some phones show fewer.</string>
+    <string name="app_shortcuts_empty">No shortcuts. Add one to see it when you hold the unstrap icon.</string>
+    <string name="app_shortcuts_add">Add a shortcut</string>
+    <string name="app_shortcuts_full">Four is the most. Remove one to add another.</string>
+    <string name="app_shortcuts_remove">Remove %1$s</string>
 </resources>

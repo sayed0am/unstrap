@@ -41,6 +41,7 @@ object SettingsBackup {
             TODAY_HIDDEN to Type.STRING,
             TODAY_PINNED to Type.STRING,
             PLAIN_NUMBERS to Type.BOOLEAN,
+            APP_SHORTCUTS to Type.STRING,
             CELEBRATE_GOAL to Type.BOOLEAN,
             WEEKLY_RECAP to Type.BOOLEAN,
             FIRST_SCORE_DAY to Type.LONG,

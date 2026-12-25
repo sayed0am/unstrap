@@ -11,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.R
+import org.openstrap.app.data.settings.AppShortcuts
 import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.HealthConnectAuto
@@ -115,6 +116,9 @@ fun YouPage(
     /** The big numbers as plain digits rather than dots, said on the Appearance row, which opens that page. */
     plainNumbers: Boolean,
     onAppearance: () -> Unit,
+    /** How many shortcuts the app icon's menu has, said on its row, which opens the App icon shortcuts page. */
+    appShortcutCount: Int,
+    onAppShortcuts: () -> Unit,
     /** Auto sync to Health Connect, said on its row; the row opens the Health Connect page. */
     healthConnectAuto: HealthConnectAuto,
     /** Whether Health Connect is there or can be installed, for the row's stopped wording. */
@@ -199,6 +203,11 @@ fun YouPage(
                     stringResource(if (plainNumbers) R.string.you_row_plain_numbers else R.string.you_appearance_dot_numbers),
                     onClick = onAppearance, below = true, divider = false,
                     icon = AppIcons.SlidersHorizontal, selected = selected == PageRowKeys.APPEARANCE,
+                )
+                NavRow(
+                    stringResource(R.string.app_shortcuts_title),
+                    stringResource(R.string.app_shortcuts_count, appShortcutCount, AppShortcuts.MAX), onClick = onAppShortcuts,
+                    below = true, icon = AppIcons.Lightning, selected = selected == PageRowKeys.APP_SHORTCUTS,
                 )
                 NavRow(
                     stringResource(R.string.you_row_updates), UpdateCopy.summary(updates, installedVersion, now), onClick = onUpdates,

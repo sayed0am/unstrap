@@ -310,13 +310,18 @@ internal fun SportTile(
  * for none, drawn as a stronger tile with a white ring. Choose has the same parts.
  */
 @Composable
-internal fun SportPicker(selected: Int, recent: List<Int>, contentPadding: PaddingValues, onPick: (Int) -> Unit, onBack: () -> Unit) {
+internal fun SportPicker(
+    selected: Int, recent: List<Int>, contentPadding: PaddingValues, onPick: (Int) -> Unit, onBack: () -> Unit,
+    /** The page's title when it isn't Choose's own, and a part before the search field (the app icon shortcuts' Sync now). */
+    title: String? = null, top: (@Composable () -> Unit)? = null,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val chosen = Workouts.tileType(selected)
     HaloPageList(contentPadding, variant = PageVariant.Workout) {
-        item { HaloPageHeader(stringResource(if (selected >= 0) R.string.glow_choose_change_title else
+        item { HaloPageHeader(title ?: stringResource(if (selected >= 0) R.string.glow_choose_change_title else
             R.string.glow_choose_pick_title), onBack) }
         if (selected >= 0) item(key = "now") { NowCard(selected) }
+        if (top != null) item(key = "top") { top() }
         item { HaloSearchField(query, stringResource(R.string.glow_choose_search), { query = it }) }
         if (query.isNotBlank()) {
             item(key = "found") { SearchResults(query, onPick) }

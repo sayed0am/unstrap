@@ -51,6 +51,7 @@ import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
+import org.openstrap.app.ui.device.AppShortcutsPage
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
 import org.openstrap.app.ui.components.GrowProgress
@@ -253,6 +254,11 @@ private fun DataPage(
             val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
             AppearancePage(plainNumbers, padding, onPlainNumbers = hooks.rootVm::setPlainNumbers, onBack = close)
         }
+        Page.AppShortcuts -> {
+            val shortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
+            val sides by hooks.rootVm.workoutSides.collectAsStateWithLifecycle()
+            AppShortcutsPage(shortcuts, sides, padding, onChange = hooks.rootVm::setAppShortcuts, onBack = close)
+        }
         Page.Diagnostics -> {
             val log by container.strap.log.collectAsStateWithLifecycle()
             DiagnosticsScreen(log, padding, onBack = close)
@@ -297,6 +303,7 @@ private fun YouPageHost(
     val youMaxHr by hooks.workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
+    val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -316,6 +323,8 @@ private fun YouPageHost(
         onWorkouts = { open(Page.WorkoutSettings) },
         plainNumbers = plainNumbers,
         onAppearance = { open(Page.Appearance) },
+        appShortcutCount = appShortcuts.size,
+        onAppShortcuts = { open(Page.AppShortcuts) },
         healthConnectAuto = hcAuto,
         healthConnectAvailability = hcAvailability,
         onHealthConnect = { open(Page.HealthConnect) },

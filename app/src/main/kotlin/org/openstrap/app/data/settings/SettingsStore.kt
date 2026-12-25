@@ -437,6 +437,15 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     val todayHiddenNames: Flow<List<String>?> = read { prefs -> prefs[todayHidden]?.split(',')?.filter { it.isNotEmpty() } }
     val todayPinnedNames: Flow<List<String>?> = read { prefs -> prefs[todayPinned]?.split(',')?.filter { it.isNotEmpty() } }
 
+    private val appShortcutsKey = stringPreferencesKey(SettingsKeys.APP_SHORTCUTS)
+
+    /** The app icon's shortcuts in their order, as [AppShortcuts] ids: Run and Strength until the person picks others. */
+    val appShortcuts: Flow<List<String>> = read { AppShortcuts.parse(it[appShortcutsKey]) }
+
+    suspend fun setAppShortcuts(ids: List<String>) {
+        store.edit { it[appShortcutsKey] = AppShortcuts.format(ids) }
+    }
+
     private val plainNumbersKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.PLAIN_NUMBERS)
 
     /** The big numbers as plain digits rather than dots, in the app and the widgets. Off by default. */
@@ -930,6 +939,7 @@ object SettingsKeys {
     const val TODAY_HIDDEN = "today_hidden"
     const val TODAY_PINNED = "today_pinned"
     const val PLAIN_NUMBERS = "plain_numbers"
+    const val APP_SHORTCUTS = "app_shortcuts"
     const val CELEBRATE_GOAL = "celebrate_goal"
     const val WEEKLY_RECAP = "weekly_recap"
     const val GOAL_MOMENT_WEEK = "goal_moment_week"
