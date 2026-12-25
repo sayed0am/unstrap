@@ -36,6 +36,9 @@ import org.openstrap.app.presentation.StartSport
 object AppShortcutPublisher {
     private const val TAG = "AppShortcuts"
 
+    /** The id of the shortcut that was tapped. */
+    private const val EXTRA_SHORTCUT = "shortcut"
+
     /** Many launchers show only this many characters of a shortcut's short label. */
     const val SHORT_LABEL_MAX = 10
 
@@ -58,13 +61,21 @@ object AppShortcutPublisher {
         }
     }
 
+    /** Tells Android which shortcut [intent] came from, if it came from one, so the launcher knows which ones get used. */
+    fun reportUsed(context: Context, intent: Intent) {
+        val id = intent.getStringExtra(EXTRA_SHORTCUT)?.takeIf(AppShortcuts::valid) ?: return
+        intent.removeExtra(EXTRA_SHORTCUT)
+        runCatching { ShortcutManagerCompat.reportShortcutUsed(context, id) }
+            .onFailure { Log.w(TAG, "shortcuts: use not reported: $it") }
+    }
+
     private fun publish(context: Context, ids: List<String>, sides: Map<Int, Boolean>) {
         val density = context.resources.displayMetrics.density
         val shortcuts = ids.mapIndexedNotNull { rank, id -> shortcut(context, id, rank, sides, density) }
         ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
     }
 
-    private fun shortcut(
+    internal fun shortcut(
         context: Context,
         id: String,
         rank: Int,
@@ -74,7 +85,7 @@ object AppShortcutPublisher {
         val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
         if (sport == null && id != AppShortcuts.SYNC_NOW) return null
         val intent = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA_SHORTCUT, id)
         val strings = Strings.app
         val short: String
         val long: String

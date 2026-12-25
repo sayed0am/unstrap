@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.openstrap.app.device.BlePermissions
+import org.openstrap.app.shortcuts.AppShortcutPublisher
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.WorkoutState
@@ -201,6 +202,7 @@ class MainActivity : ComponentActivity() {
      * notification its metric's screen for its day.
      */
     private fun showWorkoutFromIntent() {
+        AppShortcutPublisher.reportUsed(this, intent)
         // The Moment widget: Today as it is now, never a forced moment.
         if (intent.getStringExtra(EXTRA_MOMENT) == MOMENT_NOW) {
             intent.removeExtra(EXTRA_MOMENT)

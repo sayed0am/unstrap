@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -140,6 +141,7 @@ fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, o
 
 /** The Bedtime row's value: "Usual, 23:09", "Usual" while there isn't one, or the time that was set. */
 @Composable
+@ReadOnlyComposable
 private fun bedtimeValue(time: Int?, usual: Int?): String = when {
     time != null -> TimeOfDay.minutes(time)
     usual != null -> stringResource(R.string.you_bedtime_usual, TimeOfDay.minutes(usual))
