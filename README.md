@@ -28,6 +28,9 @@ unstrap is a calm Android app for the **Amazfit Helio Strap**. Other apps hand y
 ## New in 3.2.0
 
 <p align="center">
+  <img src="docs/screenshots/3.2.0/highlights.jpg" width="100%" alt="New in 3.2.0: live heart rate, a buzz pattern for each app, a weight page, your week of sleep in hours, and background sync">
+</p>
+<p align="center">
   <img src="docs/screenshots/3.2.0/heart-rate.jpg" width="49%" alt="Your heart rate, live as you train: run, treadmill and strength screens">
   <img src="docs/screenshots/3.2.0/buzz.jpg" width="49%" alt="A buzz you can tell apart: each app with its own pattern">
 </p>
