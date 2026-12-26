@@ -18,6 +18,13 @@ interface InstalledApps {
     suspend fun icon(app: String, px: Int): Bitmap?
 }
 
+/** The name of the app [packageName] on this phone, or null when it isn't here or has no icon on the home screen. */
+fun appLabel(context: Context, packageName: String): String? = try {
+    context.packageManager.run { getApplicationInfo(packageName, 0).loadLabel(this).toString() }
+} catch (_: PackageManager.NameNotFoundException) {
+    null
+}
+
 /**
  * [InstalledApps] from the package manager. The manifest's launcher `<queries>` entry is what lets it see them, so no
  * permission to list every package is asked for.

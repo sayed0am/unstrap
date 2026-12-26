@@ -43,7 +43,8 @@ internal object ViewModelFactories {
     fun root(c: AppContainer, workouts: StateFlow<List<WorkoutAnalysis>>): ViewModelProvider.Factory = viewModelFactory {
         initializer {
             AppRootViewModel(
-                c.settings, c.health, c.database.healthDao(), c.strap, c.workout, c.rewards, c.healthConnect, c.updater, workouts,
+                c.settings, c.health, c.database.healthDao(), c.strap, c.workout, c.rewards, c.healthConnect, c.updater, c.weightLog,
+                workouts,
             )
         }
     }
@@ -53,7 +54,7 @@ internal object ViewModelFactories {
             DeviceViewModel(
                 c.settings, c.strap, c.companion, c.scanner::scan, c.backups,
                 AutoBackup(c.app, c.settings, c.workout.restored, c.workout.state, c.backups),
-                c.healthConnect, c.autoHealthConnect,
+                c.healthConnect, c.autoHealthConnect, c.healthConnectWeight,
                 { SampleData.load(c.database.healthDao()) },
             )
         }

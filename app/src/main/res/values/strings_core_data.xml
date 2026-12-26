@@ -50,7 +50,7 @@
     <!-- VO2 max, why there is no estimate: the profile has no sex. -->
     <string name="core_data_vo2_needs_sex">Needs your sex, as the equation differs for women and men.</string>
     <!-- VO2 max, why there is no estimate: no recent weight and height. -->
-    <string name="core_data_vo2_needs_body">Needs a weight and height entered in the last 90 days.</string>
+    <string name="core_data_vo2_needs_body">Needs a weigh-in from the last 90 days and your height.</string>
     <!-- VO2 max, why there is no estimate: the activity question is unanswered or too old. -->
     <string name="core_data_vo2_needs_activity">Answer the activity question, asked every 6 months.</string>
     <!-- VO2 max, why there is no estimate: medication or pregnancy set in the profile. -->

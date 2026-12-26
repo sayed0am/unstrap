@@ -90,7 +90,12 @@ import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
 import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.app.device.appLabel
+import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.ui.weight.WeightActions
+import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.app.update.Releases
+import java.time.ZoneId
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -249,6 +254,7 @@ private fun DataPage(
     close: () -> Unit,
 ) {
     val container = hooks.container
+    val weighIns by hooks.rootVm.weighIns.collectAsStateWithLifecycle()
     when (shown) {
         Page.HealthConnect -> HealthConnectPageHost(hooks, padding, close)
         Page.Backup -> BackupPageHost(hooks, padding, close)
@@ -261,8 +267,20 @@ private fun DataPage(
             RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
-            onHeartZones = { open(Page.HeartZones) },
+            onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
+            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today,
         )
+        Page.Weight -> {
+            val context = LocalContext.current
+            // A name is asked of the phone once per app, however long the log.
+            val names = remember(context) { mutableMapOf<String, String?>() }
+            WeightPage(
+                weighIns, padding,
+                WeightActions(hooks.rootVm::logWeight, hooks.rootVm::editWeighIn, hooks.rootVm::deleteWeighIn),
+                appName = { app -> names.getOrPut(app) { appLabel(context, app) } },
+                onHealthConnect = { open(Page.HealthConnect) }, onBack = close,
+            )
+        }
         Page.HeartZones -> HeartZonesPage(container, padding, hooks.rootVm::setMaxHeartRate, hooks.rootVm::setHeartZones, close)
         Page.WorkoutSettings -> {
             val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
@@ -340,6 +358,7 @@ private fun YouPageHost(
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
     val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
+    val weighIns by hooks.rootVm.weighIns.collectAsStateWithLifecycle()
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -350,6 +369,8 @@ private fun YouPageHost(
     YouPage(
         profile, goals, Recovery.sleepNeed(profile.age(), profile.sleepNeedMinutes), log.size, padding,
         onProfile = { open(Page.Profile) },
+        weightLine = weighIns?.let { WeightCopy(it.imperial, it.today, ZoneId.systemDefault()).youLine(it.entries.firstOrNull()) },
+        onWeight = { open(Page.Weight) },
         maxHeartRate = youMaxHr,
         onHeartZones = { open(Page.HeartZones) },
         onGoals = onGoals,
@@ -431,6 +452,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
     val context = LocalContext.current
     val deviceVm = hooks.deviceVm
     val hcAuto by deviceVm.healthConnectAuto.collectAsStateWithLifecycle()
+    val weightRead by deviceVm.weightRead.collectAsStateWithLifecycle()
     val hcAvailability = rememberHealthConnectAvailability()
     // As on the You page: the switch says so when permissions were taken back meanwhile.
     LifecycleResumeEffect(Unit) {
@@ -452,6 +474,7 @@ private fun HealthConnectPageHost(hooks: PageHooks, padding: PaddingValues, onBa
         caloriesMissing = hooks.healthConnect.caloriesMissing,
         onOfferCalories = hooks.healthConnect.offerCalories,
         offersSkinTemperature = hooks.healthConnect.offersSkinTemperature,
+        weight = weightRead, onWeight = hooks.healthConnect.weight,
     )
 }
 

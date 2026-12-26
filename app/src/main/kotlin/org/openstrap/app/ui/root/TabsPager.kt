@@ -273,6 +273,7 @@ private fun TabRoot(
         Tab.Today -> CompositionLocalProvider(LocalGlowMood provides (today.moment?.let(::momentMood) ?: GlowMood.Day)) {
             val edits by rootVm.todayEdits.collectAsStateWithLifecycle()
             val habitAgeSeen by rootVm.habitAgeSeenAsOf.collectAsStateWithLifecycle()
+            val weight by rootVm.weighIns.collectAsStateWithLifecycle()
             GlowTodayScreen(
                 day, live.bpm, header = { TabHeader(Tab.Today, header) }, contentPadding = padding, moment = today.moment,
                 onOpenMetric = { openStack(Tab.Today, Detail.OfMetric(it)) },
@@ -308,6 +309,7 @@ private fun TabRoot(
                 onSyncNow = container.strap::syncNow,
                 usualBedtime = today.usualBedtime,
                 wear = shown.wear, firstScore = shown.firstScore,
+                weight = weight, onOpenWeight = { onOpenPage(Page.Weight) },
             )
         }
         Tab.Recovery -> GlowRecoveryScreen(

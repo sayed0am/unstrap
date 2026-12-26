@@ -33,7 +33,9 @@ import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.health.HealthConnectAutoSync
+import org.openstrap.app.data.WeightLog
 import org.openstrap.app.health.HealthConnectExporter
+import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.SettingsStrap
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.ui.alarms.AlarmsViewModel
@@ -61,10 +63,12 @@ class StrapSettingShots : ScreenshotTest() {
     private fun page(name: String) {
         runBlocking { settings.savePairedDevice(PairedDevice("AA:BB:CC:DD:EE:FF", "00".repeat(16), "Amazfit Helio Strap")) }
         val exporter = HealthConnectExporter(context, db.healthDao())
+        val log = WeightLog(db.healthDao(), settings, scope)
         val vm = DeviceViewModel(
             settings, strap.controller, CompanionLink(context, settings), { emptyFlow() }, Backups,
             AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), Backups),
-            exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, scope), sampleData = {},
+            exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, log, scope),
+            HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName), sampleData = {},
         )
         val alarms = AlarmsViewModel(strap.controller)
         shoot(

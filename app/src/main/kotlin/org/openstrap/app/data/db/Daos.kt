@@ -557,6 +557,28 @@ interface HealthDao : RangedReads {
     @Query("DELETE FROM sleep_edit WHERE strapStart = :strapStart")
     suspend fun deleteSleepEdit(strapStart: Long)
 
+    /** The weigh-ins, newest first, the removed ones left out. Two at one time go by which was changed last. */
+    @Query("SELECT * FROM weigh_in WHERE deleted = 0 ORDER BY time DESC, updatedAt DESC, id")
+    fun weighIns(): Flow<List<WeighIn>>
+
+    /** [weighIns], read once. */
+    @Query("SELECT * FROM weigh_in WHERE deleted = 0 ORDER BY time DESC, updatedAt DESC, id")
+    suspend fun weighInsOnce(): List<WeighIn>
+
+    /** Every weigh-in with the removed ones, oldest first, for the backup and Health Connect. */
+    @Query("SELECT * FROM weigh_in ORDER BY time, id")
+    suspend fun weighInsAll(): List<WeighIn>
+
+    @Query("SELECT * FROM weigh_in WHERE id = :id")
+    suspend fun weighInOnce(id: String): WeighIn?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertWeighIns(entries: List<WeighIn>)
+
+    /** Takes [ids] out for good, for weigh-ins their own app removed. The user's removals keep their row ([WeighIn.deleted]). */
+    @Query("DELETE FROM weigh_in WHERE id IN (:ids)")
+    suspend fun purgeWeighIns(ids: List<String>)
+
     /** Sessions the strap started in [from, to], for finding the one a delete removes for good. */
     @Query("SELECT * FROM sleep_session WHERE start BETWEEN :from AND :to ORDER BY start")
     suspend fun sleepSessionsStartingOnce(from: Long, to: Long): List<SleepSession>

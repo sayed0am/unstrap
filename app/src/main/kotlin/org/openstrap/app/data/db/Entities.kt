@@ -710,3 +710,34 @@ data class DailyCaloriesRow(
 ) {
     val hourlyKcal: List<Float> get() = hourly.split(',').map { it.toFloatOrNull() ?: 0f }
 }
+
+/**
+ * One weigh-in ([org.openstrap.app.data.WeightLog]), typed by the user or read from Health Connect. A removed one keeps
+ * its row with [deleted] set, as [SleepEdit] does: without it, one from Health Connect would come back on the next read,
+ * and a removal made while copying is off would never reach Health Connect.
+ */
+@Entity(tableName = "weigh_in")
+data class WeighIn(
+    /**
+     * A random id for a typed one, the record's own id for one from Health Connect. It stays through edits and
+     * restores, which is what keeps an entry from being copied twice.
+     */
+    @PrimaryKey val id: String,
+    /** When it was taken, epoch seconds. */
+    val time: Long,
+    val kg: Float,
+    /** [TYPED] or [HEALTH_CONNECT]. */
+    @ColumnInfo(defaultValue = "0") val source: Int = TYPED,
+    /** The package of the app that wrote it to Health Connect, null for a typed one. */
+    val origin: String? = null,
+    /** When it was last changed, epoch milliseconds: the version its Health Connect record carries. */
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
+    @ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
+) {
+    val typed: Boolean get() = source == TYPED
+
+    companion object {
+        const val TYPED = 0
+        const val HEALTH_CONNECT = 1
+    }
+}

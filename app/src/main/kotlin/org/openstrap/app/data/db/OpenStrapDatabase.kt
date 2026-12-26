@@ -54,6 +54,7 @@ import java.time.ZoneId
         PersonalBest::class,
         BadgeRow::class,
         WeekResult::class,
+        WeighIn::class,
     ],
     version = OpenStrapDatabase.VERSION,
     autoMigrations = [
@@ -69,7 +70,7 @@ import java.time.ZoneId
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25, spec = SleepEditMigration::class),
         AutoMigration(from = 28, to = 29), AutoMigration(from = 29, to = 30),
-        AutoMigration(from = 32, to = 33),
+        AutoMigration(from = 32, to = 33), AutoMigration(from = 33, to = 34),
     ],
 )
 @TypeConverters(DayKeyConverter::class)
@@ -77,7 +78,7 @@ abstract class OpenStrapDatabase : RoomDatabase() {
     abstract fun healthDao(): HealthDao
 
     companion object {
-        const val VERSION = 33
+        const val VERSION = 34
 
         /**
          * Migrations Room can't make itself, after the automatic ones above. [zone] is asked for when the day keys are

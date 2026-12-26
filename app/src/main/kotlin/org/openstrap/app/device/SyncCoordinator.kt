@@ -306,13 +306,18 @@ internal class SyncCoordinator(
      * with data, then the recent days, and all of them again when the profile or rule they were worked out with has changed.
      */
     private suspend fun updateDailyCalories() {
+        // The weight kept before there was a log is in it from here on, and the days are known by the key without one.
+        org.openstrap.app.data.WeightLog.begin(dao, settings)
         val profile = settings.profile.first()
         val key = org.openstrap.app.data.DailyCaloriesHistory.profileKey(profile)
-        val changed = settings.lastSync(DAILY_CALORIES_PROFILE) != key
+        val changed = settings.lastSync(org.openstrap.app.data.DailyCaloriesHistory.PROFILE_KEY) != key
         val model = org.openstrap.app.data.DailyCaloriesHistory.MODEL.toLong()
-        val written = org.openstrap.app.data.DailyCaloriesHistory(dao)
+        val history = org.openstrap.app.data.DailyCaloriesHistory(dao)
+        // What a weigh-in's rewrite left undone goes first, as it takes the phone workouts with it.
+        history.rewriteOwed(settings)
+        val written = history
             .update(profile, profileChanged = changed, modelChanged = settings.lastSync(DAILY_CALORIES_MODEL) != model)
-        settings.setLastSync(DAILY_CALORIES_PROFILE, key)
+        settings.setLastSync(org.openstrap.app.data.DailyCaloriesHistory.PROFILE_KEY, key)
         settings.setLastSync(DAILY_CALORIES_MODEL, model)
         if (written > 0) log("daily energy: $written days")
     }
@@ -343,11 +348,6 @@ internal class SyncCoordinator(
          * kept its local midnight under another key, so the upgrade morning can push once more at most.
          */
         const val BODY_SIGNALS_PUSHED = "body_signals_push_day"
-        /**
-         * [org.openstrap.app.data.DailyCaloriesHistory.profileKey] of the profile the daily calories rows were last
-         * written with. Stored under its first name, so the key saved before the rename still counts.
-         */
-        const val DAILY_CALORIES_PROFILE = "daily_energy_profile"
         /** The [org.openstrap.app.data.DailyCaloriesHistory.MODEL] the daily calories rows were last written with. */
         const val DAILY_CALORIES_MODEL = "daily_energy_model"
         /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */

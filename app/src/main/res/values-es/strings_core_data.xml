@@ -21,7 +21,7 @@
     <string name="core_data_edit_runs_into_sleep">Eso te quita horas de sueño a las %1$s.</string>
     <string name="core_data_vo2_needs_age">Necesita una edad entre 20 y 79 años.</string>
     <string name="core_data_vo2_needs_sex">Necesita tu sexo, porque la ecuación es distinta para mujeres y hombres.</string>
-    <string name="core_data_vo2_needs_body">Necesita un peso y una altura ingresados en los últimos 90 días.</string>
+    <string name="core_data_vo2_needs_body">Necesita un pesaje de los últimos 90 días y tu altura.</string>
     <string name="core_data_vo2_needs_activity">Responde la pregunta de actividad, que se hace cada 6 meses.</string>
     <string name="core_data_vo2_medication">No se muestra con betabloqueantes ni durante el embarazo, porque entonces la frecuencia cardíaca en reposo no refleja la condición física.</string>
     <string name="core_data_vo2_needs_resting_hr">Necesita al menos 5 noches de frecuencia cardíaca en reposo en las últimas 2 semanas.</string>
