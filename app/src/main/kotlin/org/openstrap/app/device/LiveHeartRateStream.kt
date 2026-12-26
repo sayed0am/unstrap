@@ -206,11 +206,15 @@ internal class LiveHeartRateStream(
                 LiveHeartRate.parsePush(p)?.let { offer(HeartRateSources.Source.CHANNEL, it, noReading = false) }
             }
         }
-        // Each keep-alive is answered alike; log each different reply once.
-        val seen = mutableSetOf<String>()
+        // A run of keep-alives is answered alike; log the answer each time it changes (`05 00` open, `05 03` closed).
+        var last: String? = null
         launch {
             s.messagesFor(Endpoints.OPEN_APP).collect { p ->
-                if (p.isNotEmpty() && p.u8(0) == OPEN_REPLY && seen.add(p.toHex())) log("live hr 001d < ${p.toHex()}")
+                val hex = p.toHex()
+                if (p.isNotEmpty() && p.u8(0) == OPEN_REPLY && hex != last) {
+                    last = hex
+                    log("live hr 001d < $hex")
+                }
             }
         }
         if (channel) return

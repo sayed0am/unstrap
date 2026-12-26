@@ -233,6 +233,18 @@ object SettingsCodec {
     fun timeSetting(key: Int, minutes: Int) =
         Setting(key, TYPE_TIME, byteArrayOf((minutes / MINUTES_PER_HOUR).toByte(), (minutes % MINUTES_PER_HOUR).toByte()), minutes.toLong())
 
+    /**
+     * The write that turns HR during activity (key 4) on for a strap that measures continuously with it off, given its
+     * HEALTH group as read ([health]): the interval and the switch in one message, as Zepp's HrIntervalInit sends them
+     * when it sets a strap up (d/jsj.java:210-221). Zepp never leaves a strap continuous with the switch off. Null when
+     * the interval isn't continuous, the strap doesn't report the switch, or it is on already.
+     */
+    fun activityHrRepair(health: SettingsGroup): ByteArray? {
+        val continuous = health[KEY_HR_INTERVAL]?.number == HR_CONTINUOUS.toLong()
+        if (!continuous || health[KEY_ACTIVITY_HR]?.bool != false) return null
+        return write(GROUP_HEALTH, health.version, listOf(enumSetting(KEY_HR_INTERVAL, HR_CONTINUOUS), boolSetting(KEY_ACTIVITY_HR, true)))
+    }
+
     fun boolSetting(key: Int, on: Boolean) = Setting(key, TYPE_BOOL, byteArrayOf(if (on) 1 else 0), if (on) 1 else 0)
 
     /** Restarts the strap: GENERAL key 45 = true; [version] is the GENERAL group version as read. Answered `06 01`, then the link drops. */

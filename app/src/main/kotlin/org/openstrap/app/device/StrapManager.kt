@@ -298,6 +298,7 @@ class StrapManager(
             watchDataAvailable(s)
             watchProfile(s)
             watchCalorieGoal(s)
+            launch { ActivityHeartRate.repair(s, commands, settings, ::log) }
             watchHealthAlerts(s)
             watchAlarms(s)
             watchSettings(s)
