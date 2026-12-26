@@ -25,29 +25,13 @@ unstrap is a calm Android app for the **Amazfit Helio Strap**. Other apps hand y
 
 <sub>All pictures use sample data, not a real person's readings.</sub>
 
-## New in 3.2.0
-
-<p align="center">
-  <img src="docs/screenshots/3.2.0/highlights.jpg" width="100%" alt="New in 3.2.0: live heart rate, a buzz pattern for each app, a weight page, your week of sleep in hours, and background sync">
-</p>
-<p align="center">
-  <img src="docs/screenshots/3.2.0/heart-rate.jpg" width="49%" alt="Your heart rate, live as you train: run, treadmill and strength screens">
-  <img src="docs/screenshots/3.2.0/buzz.jpg" width="49%" alt="A buzz you can tell apart: each app with its own pattern">
-</p>
-<p align="center">
-  <img src="docs/screenshots/3.2.0/weight.jpg" width="49%" alt="Weight, on its own page: 78.4 kg, down 1.2 kg since 16 October">
-  <img src="docs/screenshots/3.2.0/sleep-week.jpg" width="49%" alt="Your week of sleep, in hours, against your goal">
-</p>
-
-Also a bedtime buzz, the strap's move reminder, background sync and sharing your heart rate with gym machines. [Everything in 3.2.0](docs/releases/v3.2.0.md).
-
 ## What it feels like
 
 Most health apps hand you a wall of numbers. unstrap tries to answer one question at a time, in plain words.
 
 - **Today changes with your day.** The app has moments: waking up, midday, your usual workout time, after a workout, evening and night. Each one leads with what matters then. In the morning it's how you slept and how recovered you are. Before your usual run it's whether you're ready for effort. In the evening it's the day in one sentence and when to head to bed.
 - **Sentences first, numbers second.** "Recovered enough for your usual training" comes before the 81. Every number is compared with your own normal, not a stranger's.
-- **Calm by design.** Dark screens, soft light instead of charts where it can, one colour per metric and no streaks, badges or nagging. Light that rises in a card is a level, like Energy filling up.
+- **Calm by design.** Dark screens, soft light instead of charts where it can, one colour per metric and no nagging. Light that rises in a card is a level, like Energy filling up.
 - **One tap to the why.** Every card opens a page with the reasoning, the last week, and what moved the number.
 
 <p align="center">
@@ -57,18 +41,61 @@ Most health apps hand you a wall of numbers. unstrap tries to answer one questio
 
 ## Features
 
+**Recovery and body**
+
 - **Recovery** each morning from HRV, resting heart rate and sleep, with what drove it
-- **Energy**, your energy through the day: sleep fills it, effort and stress drain it
-- **Sleep** stages, score, regularity, naps and night vitals
-- **Activity**: steps, active minutes, Heart points, Load and time to recover
-- **Workouts** started on the phone with live heart rate and zones, GPS maps and the strap buzzing you back into your zone
-- **Weight** with its own page and trend, and Health Connect both ways
-- **Buzzes on the strap** for calls, the apps you pick (each with its own pattern), bedtime, alarms, health alerts and time to move
-- **Live heart rate**, which gym machines and other apps can read too
-- **Background sync** about every 6 hours
-- **Find strap**, restart, firmware updates and an off-body reminder
-- **Your data is yours**: CSV export and import, and Android Health Connect
-- **Foldables and tablets**: two columns, with details opening beside the list
+- **Energy** through the day: sleep fills it, effort and stress drain it
+- **Body signals** against your own normal: resting heart rate, HRV, blood oxygen, skin temperature, breathing rate and stress
+- **Day, week, month and year** for each of them
+- **Habit Age**, an estimate of how your habits are ageing you, and what moves it
+- **Weight**, with its own page, a trend and a card on Today
+
+**Sleep**
+
+- Stages, sleep score, night vitals, regularity and sleep balance
+- Hours asleep over the week, against your goal
+- Naps, found on their own
+- Change when you fell asleep and woke up, or delete a night, with undo
+
+**Activity**
+
+- Steps, active minutes, Heart points and distance
+- Active calories, split into workouts, walking and everyday moving
+- Load against your usual, time to recover and VO2 max
+- Goals, bests, badges and a weekly recap
+
+**Workouts**
+
+- Start from the phone, a widget, an app icon shortcut or the quick settings tile, in dozens of sports
+- Live heart rate with your zone, your time in it and a line of the session
+- A buzz on the strap when you leave your target zone
+- Runs, walks and rides with GPS, pace, splits and a map, and routes you can follow on roads and share as GPX
+- Strength with sets, rest and a log, and intervals with presets or your own
+- Workouts the strap finds on its own, to look at before you save
+- Name, trim or delete a workout, and share it as a picture
+
+**On the strap**
+
+- Buzzes for calls, with their own length and pattern
+- Buzzes for notifications, with a pattern for each app or only the apps you pick
+- Quiet hours, alarms, a bedtime buzz and a move reminder
+- Health alerts for high or low heart rate, high stress, low blood oxygen and irregular rhythm
+- Share your heart rate with gym machines and other apps
+- Find strap, restart, firmware updates and an off-body reminder
+
+**Your phone**
+
+- Today follows your day, and you choose its cards
+- Five home screen widgets, each in three sizes
+- Background sync about every 6 hours
+- Foldables and tablets: two columns, with details opening beside the list
+- English, Spanish and Simplified Chinese, kilometres or miles, and plain numbers if you don't like the dots
+
+**Your data**
+
+- Health Connect both ways: copy your days out, bring them back, and read your weight
+- Automatic backups to a folder you choose, and CSV export and import
+- Updates from inside the app
 
 I use it every day with one strap on one Android 16 phone. Other phones and firmware are untested, so reports are welcome. Something not right? **You → Diagnostics → copy** captures a log to attach to an issue.
 
