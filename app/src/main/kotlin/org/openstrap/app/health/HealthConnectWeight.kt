@@ -1,6 +1,9 @@
 package org.openstrap.app.health
 
 import android.util.Log
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.units.Mass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -8,7 +11,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.settings.SettingsStore
+import java.time.Instant
+import java.time.ZoneOffset
 
 /**
  * Reads weigh-ins from Health Connect while the user's "Use weight from Health Connect" is on: as the app comes to the
@@ -81,3 +87,23 @@ class HealthConnectWeight(
         const val MILLIS = 1000L
     }
 }
+
+/** What [writeWeights] did: the records written, and the newest change it covered, to start from the next time. */
+class WeightsWritten(val records: Int, val upTo: Long)
+
+/** The records for [HealthConnectExporter.exportWeights], out of the whole log [entries]. */
+internal suspend fun RecordStore.writeWeights(entries: List<WeighIn>, after: Long, offset: (Long) -> ZoneOffset): WeightsWritten {
+    val changed = entries.filter { it.typed && it.updatedAt > after }
+    val (removed, kept) = changed.partition { it.deleted }
+    batches(kept.map { weightRecord(it, offset(it.time)) }).forEach { insert(it) }
+    removed.map { WEIGHT_PREFIX + it.id }.chunked(HC_BATCH).forEach { deleteClientIds(WeightRecord::class, it) }
+    return WeightsWritten(kept.size, maxOf(after, changed.maxOfOrNull { it.updatedAt } ?: after))
+}
+
+/** [entry] with its own id and [WeighIn.updatedAt] as the version, so an edit replaces what was written before. */
+internal fun weightRecord(entry: WeighIn, offset: ZoneOffset) = WeightRecord(
+    time = Instant.ofEpochSecond(entry.time), zoneOffset = offset,
+    // Through its text: 78.4f as a double is 78.4000015.
+    weight = Mass.kilograms(entry.kg.toString().toDouble()),
+    metadata = Metadata.manualEntry(clientRecordId = WEIGHT_PREFIX + entry.id, clientRecordVersion = entry.updatedAt),
+)

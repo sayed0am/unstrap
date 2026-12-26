@@ -24,15 +24,16 @@ A single day can't support a fit, so we collect first. Possible changes once the
 ## What is collected
 
 * **When:** at the end of every sync (`HistorySync.syncReadiness`), unstrap asks the strap for its score (`08 <since>`).
-* **What comes back:** the strap holds only its latest score and returns it whatever `since` is. A history therefore exists only for days the phone synced.
+* **What comes back:** one record per day. Asking for the last 7 days returned 4 to 8 records each time on firmware 3.27.0.1 ([#120](https://github.com/sayed0am/unstrap/issues/120), from another strap, not repeated on ours). This page used to say the strap holds only its latest score. That came from a test on 3.25.0.3, probably on a strap with one day of data.
+* **What unstrap asks for:** scores after the newest one it has, as Zepp does, so days missed between syncs come with the next one. With none saved it asks for about the last 2 days, so a new install misses older scores the strap may still hold.
 * **Stored in:** table `strap_readiness`, one row per local day (`day` = local midnight, epoch seconds).
   * `score`
   * `hrvScore`, `restingHrScore`, `skinTemperatureScore`, `breathingScore`
   * `sleepHrv` (ms) and `sleepRestingHr` (bpm)
-  * `algorithmVersion` (the strap reported `4.3`). A score marked `4.4` seems to be made by Zepp's phone code and written back to the strap. It combines the parts differently (see "Soft-minimum fusion"), so don't compare the two as one
+  * `algorithmVersion` (the strap reported `4.3`). A score marked `4.4` seems to be made by Zepp's phone code and written back to the strap. It combines the parts differently (see "Soft-minimum fusion"), so don't compare the two as one. unstrap keeps a `4.3` score it has saved when a `4.4` one arrives for the same day. If Zepp writes its score before unstrap syncs, the `4.3` one is already gone from the strap
 * **unstrap's own score is not stored.** It is computed from the synced data (`RecoveryEngine`), so the score for any past day can be recomputed during the comparison.
 
-**Gaps:** a day the phone doesn't sync before the next morning's score replaces it is lost. Open the app at least once a day while collecting.
+**Gaps:** in a check of 44 days (2026-11-07 to 2026-12-20), the 13 without a score were the ones with no sleep recorded, or about an hour of it. How many days the strap keeps isn't tested, so sync at least once a week while collecting.
 
 ## Pulling the data
 

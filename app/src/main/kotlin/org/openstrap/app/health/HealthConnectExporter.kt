@@ -3,6 +3,7 @@ package org.openstrap.app.health
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.metadata.DataOrigin
@@ -10,6 +11,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.HeartRate
+import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.db.ActivityMinute
 import org.openstrap.app.data.db.HeartRateSample
@@ -24,7 +26,6 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.units.Energy
-import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -323,7 +324,7 @@ class HealthConnectExporter(
      * The sleep sessions [sleepRange] reaches, as shown. Each carries [now] as its version, so it replaces the record
      * with its id that an earlier export wrote.
      */
-    private suspend fun sleep(from: Long, to: Long, now: Long): List<Record> {
+    internal suspend fun sleep(from: Long, to: Long, now: Long): List<Record> {
         val records = mutableListOf<Record>()
         // Every night [sleepRange] reaches (from a day before [from]) is written again, so a night ending
         // just before the range isn't taken out of Health Connect and left out.
@@ -333,14 +334,9 @@ class HealthConnectExporter(
             // A deleted one isn't written, so the delete below takes it out of Health Connect.
             val strapSession = r.strap
             val s = r.shown ?: continue
-            // Rows synced before stage ends were made exclusive can be zero length; Health Connect rejects those,
-            // and stages must stay inside the session.
-            val stages = sleep.stagesOnce(r).mapNotNull {
-                val start = it.start.coerceAtLeast(s.start)
-                val end = maxOf(it.end, it.start + 60).coerceAtMost(s.end)
-                if (end <= start) return@mapNotNull null
+            val stages = exportStages(sleep.stagesOnce(r), s.start, s.end).map {
                 SleepSessionRecord.Stage(
-                    Instant.ofEpochSecond(start), Instant.ofEpochSecond(end),
+                    Instant.ofEpochSecond(it.start), Instant.ofEpochSecond(it.end),
                     when (it.stage) {
                         SleepStage.AWAKE -> SleepSessionRecord.STAGE_TYPE_AWAKE
                         SleepStage.LIGHT -> SleepSessionRecord.STAGE_TYPE_LIGHT
@@ -350,12 +346,17 @@ class HealthConnectExporter(
                     },
                 )
             }
-            records += SleepSessionRecord(
-                startTime = Instant.ofEpochSecond(s.start), startZoneOffset = offset(s.start),
-                endTime = Instant.ofEpochSecond(s.end), endZoneOffset = offset(s.end),
-                stages = stages,
-                metadata = meta("sleep:${strapSession.start}", now),
-            )
+            try {
+                records += SleepSessionRecord(
+                    startTime = Instant.ofEpochSecond(s.start), startZoneOffset = offset(s.start),
+                    endTime = Instant.ofEpochSecond(s.end), endZoneOffset = offset(s.end),
+                    stages = stages,
+                    metadata = meta("sleep:${strapSession.start}", now),
+                )
+            } catch (_: IllegalArgumentException) {
+                // One night it won't take must not stop the rest of the copy. Nothing of the night goes in the log.
+                Log.w("unstrap", "Health Connect refused a night, left out of the copy")
+            }
         }
 
         return records
@@ -739,26 +740,6 @@ internal interface RecordStore {
     suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter)
 }
 
-/** What [writeWeights] did: the records written, and the newest change it covered, to start from the next time. */
-class WeightsWritten(val records: Int, val upTo: Long)
-
-/** The records for [HealthConnectExporter.exportWeights], out of the whole log [entries]. */
-internal suspend fun RecordStore.writeWeights(entries: List<WeighIn>, after: Long, offset: (Long) -> ZoneOffset): WeightsWritten {
-    val changed = entries.filter { it.typed && it.updatedAt > after }
-    val (removed, kept) = changed.partition { it.deleted }
-    batches(kept.map { weightRecord(it, offset(it.time)) }).forEach { insert(it) }
-    removed.map { WEIGHT_PREFIX + it.id }.chunked(HC_BATCH).forEach { deleteClientIds(WeightRecord::class, it) }
-    return WeightsWritten(kept.size, maxOf(after, changed.maxOfOrNull { it.updatedAt } ?: after))
-}
-
-/** [entry] with its own id and [WeighIn.updatedAt] as the version, so an edit replaces what was written before. */
-internal fun weightRecord(entry: WeighIn, offset: ZoneOffset) = WeightRecord(
-    time = Instant.ofEpochSecond(entry.time), zoneOffset = offset,
-    // Through its text: 78.4f as a double is 78.4000015.
-    weight = Mass.kilograms(entry.kg.toString().toDouble()),
-    metadata = Metadata.manualEntry(clientRecordId = WEIGHT_PREFIX + entry.id, clientRecordVersion = entry.updatedAt),
-)
-
 /**
  * Writes [records], replacing OpenStrap's own records of each type in [replaced] over its range: the new records go
  * in first, and only then are the old ones that weren't written again (by clientRecordId) removed, so a failed insert
@@ -897,6 +878,20 @@ internal suspend fun RecordStore.dropPhoneWorkout(start: Long, from: Long, to: L
         val stale = ownRecords(type, range).orEmpty().filter { it.metadata.clientRecordId == id }.map { it.metadata.id }
         stale.chunked(HC_BATCH).forEach { deleteIds(type, it) }
     }
+}
+
+/**
+ * [stages] as Health Connect takes them: inside [start] to [end], in time order, each longer than nothing and none over
+ * the next, or it refuses the whole night. Rows synced before stage ends were made exclusive can be zero length: a stage
+ * under a minute is stretched to one, but only as far as the next one's start.
+ */
+private fun exportStages(stages: List<SleepStage>, start: Long, end: Long): List<SleepStage> {
+    val inOrder = stages.sortedBy { it.start }
+    val stretched = inOrder.mapIndexed { i, st ->
+        val next = inOrder.getOrNull(i + 1)?.start ?: end
+        st.copy(end = maxOf(st.end, minOf(st.start + MINUTE_S, next)))
+    }
+    return SleepEdits.clean(stretched, start, end)
 }
 
 /** The blood oxygen percents that are kept, and so exported: Zepp's range. */
