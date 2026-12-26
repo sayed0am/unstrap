@@ -77,13 +77,6 @@ object WorkoutCopy {
             strings.format(R.string.core_workout_rest_rule_below, belowBpm)
         }
 
-    /** A set done as one line: "10 × 60 kg, 51 s, peak 148", or without the log "51 s, peak 148". */
-    fun setLine(s: org.openstrap.app.data.db.AppWorkoutSet, peak: Int?, strings: Strings = Strings.app): String = listOfNotNull(
-        setLoad(s, strings).ifEmpty { null },
-        s.end?.let { Units.length(it - s.start) },
-        peak?.let { setPeak(it, strings) },
-    ).reduceOrNull { a, b -> strings.format(R.string.core_workout_list, a, b) }.orEmpty()
-
     /** What a set lifted: "10 × 60 kg", "10 reps", or nothing without the log. */
     fun setLoad(s: org.openstrap.app.data.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
         s.weightKg?.let { strings.format(R.string.core_workout_set_weight, r, org.openstrap.app.data.Strength.kgText(it)) }

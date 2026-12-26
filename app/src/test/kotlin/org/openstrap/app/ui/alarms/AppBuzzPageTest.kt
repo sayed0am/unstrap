@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope
@@ -61,9 +64,9 @@ class AppBuzzPageTest {
         scope.cancel()
     }
 
-    private fun open(apps: AppBuzzes = AppBuzzes()) {
+    private fun open(apps: AppBuzzes = AppBuzzes(), phone: InstalledApps = Phone) {
         runBlocking { settings.updateAppBuzzes { apps } }
-        vm = AppBuzzViewModel(settings, alerts, Phone)
+        vm = AppBuzzViewModel(settings, alerts, phone)
         val host = GlassHost()
         compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {
@@ -144,6 +147,17 @@ class AppBuzzPageTest {
         assertEquals("All", appBuzzSummary(AppBuzzes(only = true)))
     }
 
+    @Test fun `a search that finds many apps draws them as the list nears its end`() {
+        open(phone = Many)
+        tap("Add an app")
+        compose.onNode(hasSetTextAction()).performTextInput("app")
+        compose.waitForIdle()
+        assertEquals(true, shows("App 000"))
+        assertEquals(false, shows("App 199"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("App 199"))
+        assertEquals(true, shows("App 199"))
+    }
+
     @Test fun `apps are headed by their first letter, accents and other scripts included`() {
         assertEquals(listOf('A', 'E', '#', '#', '#'), listOf("aha", "Éxito", "1Password", "微信", "").map(::appHeading))
     }
@@ -161,6 +175,11 @@ class AppBuzzPageTest {
 
     private object Phone : InstalledApps {
         override suspend fun names() = mapOf("signal" to "Signal", "gmail" to "Gmail")
+        override suspend fun icon(app: String, px: Int): Bitmap? = null
+    }
+
+    private object Many : InstalledApps {
+        override suspend fun names() = (0 until 200).associate { "app$it" to "App %03d".format(java.util.Locale.ROOT, it) }
         override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 

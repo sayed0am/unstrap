@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.alarms
 
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
@@ -64,7 +65,16 @@ class AppBuzzViewModel(
         _tryError.value = null
     }
 
-    suspend fun icon(app: String, px: Int): ImageBitmap? = installed.icon(app, px)?.asImageBitmap()
+    /** The icons read so far, so a row that scrolls back into sight doesn't read its own again. */
+    private val icons = LruCache<Pair<String, Int>, ImageBitmap>(ICONS_KEPT)
+
+    suspend fun icon(app: String, px: Int): ImageBitmap? =
+        icons[app to px] ?: installed.icon(app, px)?.asImageBitmap()?.also { icons.put(app to px, it) }
 
     private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.Eagerly, initial)
+
+    private companion object {
+        /** About 8 MB of icons on a sharp screen. */
+        const val ICONS_KEPT = 150
+    }
 }
