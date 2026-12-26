@@ -120,6 +120,26 @@ class AlarmsAndSettingsTest {
     }
 
     @Test
+    fun activityHrRepair() {
+        // The strap as read: continuous (fe) with HR during activity off. Both go in one message, keys in order.
+        val g = SettingsCodec.parse(health)!!
+        assertArrayEquals("05080300020110fe040b01".hexToBytes(), SettingsCodec.activityHrRepair(g))
+        fun group(interval: Int, activity: Boolean?) = SettingsGroup(
+            8, 3,
+            listOfNotNull(
+                SettingsCodec.enumSetting(SettingsCodec.KEY_HR_INTERVAL, interval),
+                activity?.let { SettingsCodec.boolSetting(SettingsCodec.KEY_ACTIVITY_HR, it) },
+            ).associateBy { it.key },
+        )
+        // Already on, a slower interval (the user's choice there), or a strap without the switch: nothing to send.
+        assertEquals(null, SettingsCodec.activityHrRepair(group(SettingsCodec.HR_CONTINUOUS, true)))
+        assertEquals(null, SettingsCodec.activityHrRepair(group(10, false)))
+        assertEquals(null, SettingsCodec.activityHrRepair(group(0, false)))
+        assertEquals(null, SettingsCodec.activityHrRepair(group(SettingsCodec.HR_CONTINUOUS, null)))
+        assertEquals(null, SettingsCodec.activityHrRepair(SettingsGroup(8, 3, emptyMap())))
+    }
+
+    @Test
     fun settingsWrite() {
         val req = SettingsCodec.write(8, 3, listOf(SettingsCodec.enumSetting(SettingsCodec.KEY_HIGH_HR_ALERT, 120)))
         assertArrayEquals("05080300010210 78".replace(" ", "").hexToBytes(), req)
