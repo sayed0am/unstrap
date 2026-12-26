@@ -101,9 +101,11 @@ fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, o
         item {
             PageGroup(footnote = stringResource(R.string.you_bedtime_note)) {
                 val line = next?.takeIf { chosen.on }?.let { stringResource(it.line, TimeOfDay.format(it.time)) }
+                // The next buzz is worked out a moment after the switch, so only a missing bedtime says so.
+                val needsBedtime = chosen.on && chosen.time == null && plan.usual == null
                 SwitchRow(
                     stringResource(R.string.you_bedtime_title),
-                    line ?: stringResource(if (chosen.on) R.string.you_bedtime_none else R.string.you_bedtime_off), chosen.on,
+                    line ?: stringResource(if (needsBedtime) R.string.you_bedtime_none else R.string.you_bedtime_off), chosen.on,
                     { on -> if (on && chosen.time == null && plan.usual == null) picking = "time" else vm.setOn(on) },
                     divider = false,
                 )

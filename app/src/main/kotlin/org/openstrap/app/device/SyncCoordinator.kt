@@ -417,12 +417,12 @@ internal class SyncPolicy {
          */
         fun quiet(waits: Boolean, nowMs: Long, lastSuccessMs: Long?): Boolean = !waits && !successGapPassed(nowMs, lastSuccessMs)
 
-        fun gapPassed(nowMs: Long, lastMs: Long?, gapMs: Long): Boolean = lastMs == null || nowMs - lastMs > gapMs
+        /** More than [gapMs] since [lastMs], or nothing yet. A time still to come is from before the phone's clock was put back. */
+        fun gapPassed(nowMs: Long, lastMs: Long?, gapMs: Long): Boolean = lastMs == null || lastMs > nowMs || nowMs - lastMs > gapMs
 
         /** Whether a background connect syncs: the last full sync at [lastFullMs], the last try at [lastStartMs]. */
         fun catchUpDue(nowMs: Long, lastFullMs: Long?, lastStartMs: Long?): Boolean =
-            (lastFullMs == null || nowMs - lastFullMs > CATCH_UP_AFTER_MS) &&
-                (lastStartMs == null || nowMs - lastStartMs > CATCH_UP_RETRY_MS)
+            gapPassed(nowMs, lastFullMs, CATCH_UP_AFTER_MS) && gapPassed(nowMs, lastStartMs, CATCH_UP_RETRY_MS)
 
         /** Zepp's `gjo(1000, 59000)`. */
         fun backgroundDelayMs(random: kotlin.random.Random = kotlin.random.Random): Long =

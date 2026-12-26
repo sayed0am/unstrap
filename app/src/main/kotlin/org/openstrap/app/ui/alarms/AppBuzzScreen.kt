@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.AppBuzz
@@ -97,6 +98,10 @@ fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: (
     var adding by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler { if (adding) adding = false else onBack() }
+    LifecycleResumeEffect(Unit) {
+        vm.readNames()
+        onPauseOrDispose { }
+    }
     val apps = stored
     if (adding && apps != null) {
         AddApp(apps, names?.let(::AppNames), vm::icon, contentPadding, onPick = { vm.add(it); adding = false }, onBack = { adding = false })

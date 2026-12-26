@@ -16,6 +16,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,12 +68,18 @@ class AppBuzzPageTest {
         scope.cancel()
     }
 
+    /** The page's own lifecycle, to leave the app and come back with. */
+    private val page = object : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
+
     private fun open(apps: AppBuzzes = AppBuzzes(), phone: InstalledApps = Phone) {
+        page.lifecycle.currentState = Lifecycle.State.RESUMED
         runBlocking { settings.updateAppBuzzes { apps } }
         vm = AppBuzzViewModel(settings, alerts, phone)
         val host = GlassHost()
         compose.setContent {
-            CompositionLocalProvider(LocalGlassHost provides host) {
+            CompositionLocalProvider(LocalGlassHost provides host, LocalLifecycleOwner provides page) {
                 AppBuzzScreen(vm, PaddingValues(), {})
                 host.layers.forEach { layer -> key(layer) { layer.content.value() } }
             }
@@ -158,6 +168,24 @@ class AppBuzzPageTest {
         assertEquals(true, shows("App 199"))
     }
 
+    @Test fun `an app installed while the page was open is there on coming back`() {
+        val phone = Growing()
+        open(phone = phone)
+        phone.apps += "new" to "Newcomer"
+        compose.runOnUiThread {
+            page.lifecycle.currentState = Lifecycle.State.CREATED
+            page.lifecycle.currentState = Lifecycle.State.RESUMED
+        }
+        waitFor { vm.names.value?.containsKey("new") == true }
+        tap("Add an app")
+        assertEquals(true, shows("Newcomer"))
+        // A read that fails keeps the names it had.
+        phone.broken = true
+        vm.readNames()
+        compose.waitForIdle()
+        assertEquals("Newcomer", vm.names.value?.get("new"))
+    }
+
     @Test fun `apps are headed by their first letter, accents and other scripts included`() {
         assertEquals(listOf('A', 'E', '#', '#', '#'), listOf("aha", "Éxito", "1Password", "微信", "").map(::appHeading))
     }
@@ -175,6 +203,13 @@ class AppBuzzPageTest {
 
     private object Phone : InstalledApps {
         override suspend fun names() = mapOf("signal" to "Signal", "gmail" to "Gmail")
+        override suspend fun icon(app: String, px: Int): Bitmap? = null
+    }
+
+    private class Growing : InstalledApps {
+        var apps = mapOf("signal" to "Signal")
+        var broken = false
+        override suspend fun names() = if (broken) error("no package manager") else apps
         override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 

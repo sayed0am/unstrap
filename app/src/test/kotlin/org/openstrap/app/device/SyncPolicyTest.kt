@@ -39,6 +39,15 @@ class SyncPolicyTest {
     }
 
     @Test
+    fun aSyncFromBeforeTheClockWasPutBackHoldsNothingUp() {
+        val ahead = now + 24 * 3_600_000L
+        assertTrue(SyncPolicy.gapPassed(now, ahead, SyncPolicy.OPEN_GAP_MS))
+        assertTrue(SyncPolicy.successGapPassed(now, ahead))
+        assertTrue(SyncPolicy.catchUpDue(now, ahead, ahead))
+        assertFalse(SyncPolicy.gapPassed(now, now, SyncPolicy.OPEN_GAP_MS))
+    }
+
+    @Test
     fun noMockWithoutAPreviousStart() {
         val p = SyncPolicy()
         assertFalse(p.mock(null, now))

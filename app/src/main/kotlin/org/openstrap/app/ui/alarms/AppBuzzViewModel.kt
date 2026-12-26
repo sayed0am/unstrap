@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,8 +45,16 @@ class AppBuzzViewModel(
     /** Why the last Try it didn't play on the strap, or null. */
     val tryError = _tryError.asStateFlow()
 
+    private var reading: Job? = null
+
     init {
-        viewModelScope.launch { _names.value = catching { installed.names() }.getOrDefault(emptyMap()) }
+        readNames()
+    }
+
+    /** Reads the phone's apps, again each time the page is back in front: one may have been installed since. */
+    fun readNames() {
+        if (reading?.isActive == true) return
+        reading = viewModelScope.launch { _names.value = catching { installed.names() }.getOrNull() ?: _names.value.orEmpty() }
     }
 
     fun setOnly(only: Boolean) = viewModelScope.launch { settings.updateAppBuzzes { it.copy(only = only) } }

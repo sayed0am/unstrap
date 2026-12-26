@@ -94,6 +94,8 @@ class BedtimeBuzzPageTest {
         waitFor { vm.chosen.value == BedtimeBuzzSettings(on = true) }
         compose.waitForIdle()
         compose.onNodeWithText("Usual, 23:09").assertExists()
+        // The next buzz isn't worked out yet, and it has a bedtime to go by.
+        compose.onNodeWithText("Needs a bedtime").assertDoesNotExist()
     }
 
     @Test fun `without one the switch asks for a time, and Cancel leaves it off`() {
