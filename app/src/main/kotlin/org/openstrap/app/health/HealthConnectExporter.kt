@@ -26,7 +26,6 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.units.Energy
-import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -740,26 +739,6 @@ internal interface RecordStore {
 
     suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter)
 }
-
-/** What [writeWeights] did: the records written, and the newest change it covered, to start from the next time. */
-class WeightsWritten(val records: Int, val upTo: Long)
-
-/** The records for [HealthConnectExporter.exportWeights], out of the whole log [entries]. */
-internal suspend fun RecordStore.writeWeights(entries: List<WeighIn>, after: Long, offset: (Long) -> ZoneOffset): WeightsWritten {
-    val changed = entries.filter { it.typed && it.updatedAt > after }
-    val (removed, kept) = changed.partition { it.deleted }
-    batches(kept.map { weightRecord(it, offset(it.time)) }).forEach { insert(it) }
-    removed.map { WEIGHT_PREFIX + it.id }.chunked(HC_BATCH).forEach { deleteClientIds(WeightRecord::class, it) }
-    return WeightsWritten(kept.size, maxOf(after, changed.maxOfOrNull { it.updatedAt } ?: after))
-}
-
-/** [entry] with its own id and [WeighIn.updatedAt] as the version, so an edit replaces what was written before. */
-internal fun weightRecord(entry: WeighIn, offset: ZoneOffset) = WeightRecord(
-    time = Instant.ofEpochSecond(entry.time), zoneOffset = offset,
-    // Through its text: 78.4f as a double is 78.4000015.
-    weight = Mass.kilograms(entry.kg.toString().toDouble()),
-    metadata = Metadata.manualEntry(clientRecordId = WEIGHT_PREFIX + entry.id, clientRecordVersion = entry.updatedAt),
-)
 
 /**
  * Writes [records], replacing OpenStrap's own records of each type in [replaced] over its range: the new records go
