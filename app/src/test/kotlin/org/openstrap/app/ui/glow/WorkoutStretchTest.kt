@@ -23,6 +23,10 @@ class WorkoutStretchTest {
         assertTrue(runsInto(taken, t0 + 540, t0 + 1200))
         assertFalse(runsInto(taken, t0 + 660, t0 + 1200))
         assertFalse(runsInto(emptyList(), t0, t0 + 600))
+        // One that ends as the other starts touches it, no more.
+        assertFalse(runsInto(taken, t0 + 600, t0 + 1200))
+        assertFalse(runsInto(taken, t0 - 600, t0))
+        assertTrue(runsInto(taken, t0 + 60, t0 + 120))
     }
 
     @Test

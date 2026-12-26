@@ -100,7 +100,7 @@ internal fun LiveMapScreen(
                 verticalArrangement = Arrangement.spacedBy(Space.S8),
             ) {
                 LiveTopBar(r, connected, controls, null, time, status, battery, quiet = false)
-                if (heartPill) LitHeartPill(bpm, r.maxHeartRate, r.paused, 36.dp)
+                if (heartPill) LitHeartPill(bpm, r.maxHeartRate, r.paused, connected, 36.dp)
             }
             // On its side the map is short, so the buttons hang under the GPS pill instead of rising into it.
             Column(

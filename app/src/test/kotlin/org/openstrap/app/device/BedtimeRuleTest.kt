@@ -28,6 +28,17 @@ class BedtimeRuleTest {
         assertEquals(NextBuzz(friday.plusDays(1), at("2026-11-14T22:39")), next("2026-11-13T22:39", 23 * 60 + 9))
     }
 
+    @Test fun `one whose alarm is only late is still tonight's`() {
+        val planned = at("2026-11-13T22:39")
+        fun next(now: String, handled: LocalDate? = null, bedtime: Int = 23 * 60 + 9) =
+            BedtimeRule.next(at(now), dubai, bedtime, 30, handled, planned)
+        assertEquals(NextBuzz(friday, planned), next("2026-11-13T22:45"))
+        // Past what an alarm can be late, played already, or moved since: tomorrow's.
+        assertEquals(friday.plusDays(1), next("2026-11-13T22:51").night)
+        assertEquals(friday.plusDays(1), next("2026-11-13T22:45", handled = friday).night)
+        assertEquals(friday.plusDays(1), next("2026-11-13T22:45", bedtime = 23 * 60).night)
+    }
+
     @Test fun `a bedtime after midnight belongs to the evening before`() {
         assertEquals(NextBuzz(friday, at("2026-11-13T23:45")), next("2026-11-13T21:00", 15))
         // Past midnight and still ahead of a 01:30 bedtime: Friday's night, not Saturday's.

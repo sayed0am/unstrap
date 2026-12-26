@@ -140,6 +140,15 @@ class OffWristTest {
         assertEquals((1440 - 421) / 1440f * bmr * 0.15f, d.activeKcal, 1f)
     }
 
+    @Test fun `the evening of a night on a table isn't worn either`() = runBlocking {
+        minutes(first, kind = 0, hr = 58)
+        night(first.plusDays(1), worn = false)
+        val table = midnight(first.plusDays(1)) - 3600
+        assertEquals(listOf(table..table + 8 * 3600), source.offWristOnce(midnight(first), midnight(first) + 86_399))
+        // From 23:00 on.
+        assertEquals(1440 - 60, kcal(first).minutesWithData)
+    }
+
     @Test fun `a new rule writes an old row again, on a day without data too`() = runBlocking {
         minutes(first, kind = 3, hr = null)
         dao.insertDailyCalories(listOf(DailyCaloriesRow(first, 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))

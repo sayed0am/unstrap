@@ -1,9 +1,11 @@
 package org.openstrap.app.ui.alarms
 
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,8 +45,16 @@ class AppBuzzViewModel(
     /** Why the last Try it didn't play on the strap, or null. */
     val tryError = _tryError.asStateFlow()
 
+    private var reading: Job? = null
+
     init {
-        viewModelScope.launch { _names.value = catching { installed.names() }.getOrDefault(emptyMap()) }
+        readNames()
+    }
+
+    /** Reads the phone's apps, again each time the page is back in front: one may have been installed since. */
+    fun readNames() {
+        if (reading?.isActive == true) return
+        reading = viewModelScope.launch { _names.value = catching { installed.names() }.getOrNull() ?: _names.value.orEmpty() }
     }
 
     fun setOnly(only: Boolean) = viewModelScope.launch { settings.updateAppBuzzes { it.copy(only = only) } }
@@ -64,7 +74,16 @@ class AppBuzzViewModel(
         _tryError.value = null
     }
 
-    suspend fun icon(app: String, px: Int): ImageBitmap? = installed.icon(app, px)?.asImageBitmap()
+    /** The icons read so far, so a row that scrolls back into sight doesn't read its own again. */
+    private val icons = LruCache<Pair<String, Int>, ImageBitmap>(ICONS_KEPT)
+
+    suspend fun icon(app: String, px: Int): ImageBitmap? =
+        icons[app to px] ?: installed.icon(app, px)?.asImageBitmap()?.also { icons.put(app to px, it) }
 
     private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.Eagerly, initial)
+
+    private companion object {
+        /** About 8 MB of icons on a sharp screen. */
+        const val ICONS_KEPT = 150
+    }
 }

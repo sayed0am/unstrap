@@ -20,6 +20,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.BackupResult
+import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -104,6 +105,23 @@ class CsvBackupsTest {
         assertEquals(BackupResult.Saved, oldPhone.exportSettings(json))
         assertEquals(BackupResult.Restored(0, settings = true, skipped = 0), newPhone.importSettings(json))
         assertEquals(7_500, newSettings.goals.first().steps)
+    }
+
+    @Test fun `restored calories are worked out again, the usual bedtime stays chosen`() = runBlocking {
+        oldDb.healthDao().insertHeartRate(listOf(HeartRateSample(1792195200L, 60)))
+        oldSettings.updateBedtimeBuzz { it.copy(on = true, time = 23 * 60) }
+        newSettings.setLastSync(DailyCaloriesHistory.MODEL_KEY, DailyCaloriesHistory.MODEL.toLong())
+        newSettings.updateBedtimeBuzz { it.copy(time = 22 * 60) }
+        newSettings.updateBedtimeBuzz { it.copy(time = null) }
+        val zip = file("copy.zip")
+        oldPhone.exportCsv(zip)
+        newPhone.importCsv(zip)
+        assertEquals(0L, newSettings.lastSync(DailyCaloriesHistory.MODEL_KEY))
+        assertEquals(null, newSettings.bedtimeBuzz.first().time)
+        // A second restore brings nothing, so there is nothing to work out.
+        newSettings.setLastSync(DailyCaloriesHistory.MODEL_KEY, DailyCaloriesHistory.MODEL.toLong())
+        newPhone.importCsv(zip)
+        assertEquals(DailyCaloriesHistory.MODEL.toLong(), newSettings.lastSync(DailyCaloriesHistory.MODEL_KEY))
     }
 
     @Test fun `a file that isn't a copy fails without throwing`() = runBlocking {

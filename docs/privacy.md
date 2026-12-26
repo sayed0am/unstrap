@@ -26,7 +26,9 @@ You can skip the sign-in and paste the key and token by hand instead.
   - **Writing weight** is asked for with the other optional kinds. unstrap writes only the weights you typed, and takes one out again when you delete it here. A weight it read from another app is never written.
   - **Reading weight** is asked for only by **Use weight from Health Connect** on **You → Health Connect**, which is off until you switch it on. unstrap then reads the last 30 days of weights any app wrote there, when you open unstrap and at most every 15 minutes, never in the background. They stay on this phone. Turning it off, or taking the permission back, keeps the ones already read.
 - **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).
-- **Wake lock** to keep the phone awake while a background sync runs, at most 10 minutes at a time.
+- **Wake lock** to keep the phone awake while a background sync runs (at most 10 minutes at a time), while a workout records (at most 12 hours) and while the strap's firmware is updated (at most 30 minutes).
+- **Alarms and reminders** to buzz before bed and to change a widget on time. unstrap doesn't ask for it. Without it they come a few minutes late.
+- **Run at startup** only to set the bedtime buzz's alarm again after the phone restarts.
 - **Internet** only for the Zepp sign-in, firmware, workout maps and unstrap updates (see [Network use](#network-use)).
 - **Install unknown apps** only to install an unstrap update you tapped. Android asks you to allow it the first time.
 - **Keep strap connected in the background.** At the end of pairing, or from that row on the strap page, unstrap asks Android to link the strap to it as a companion device. Android shows its own prompt for that strap. It's a plain link, not Android's watch profile, so unstrap doesn't get access to calls, contacts or calendar. Once it's linked, Android leaves unstrap out of battery optimization and lets it reconnect from the background. On Android 12 and newer, Android also wakes unstrap when the strap comes into range, so it reconnects after the app is stopped or the phone restarts, without opening the app. Forget this strap removes the link. On phones without companion device support, or if you turn the prompt down, the row asks to turn off battery optimization for unstrap instead.
@@ -36,7 +38,8 @@ You can skip the sign-in and paste the key and token by hand instead.
 Both are off until you switch them on in **You → Alarms & alerts → Phone alerts**.
 
 - **Incoming calls** needs the phone-state permission. unstrap uses it only to know when a call is ringing, answered or over. It never reads numbers, contacts or the call log. During Do Not Disturb the strap buzzes only if Do Not Disturb lets calls from anyone through. Calls let through only as starred contacts or repeat callers ring the phone but not the strap, because telling them apart would need the caller's number.
-- **Notifications** needs notification access. unstrap looks only at whether a notification would make a sound (Do Not Disturb and silent apps are followed) and at its category. It never reads the title or text, stores nothing, and sends the strap only a buzz. It asks Android only for notifications that alert, plus conversations. You can narrow that further, or leave out apps, on the notification-access page.
+- **Notifications** needs notification access. unstrap looks only at which app a notification is from, whether it would make a sound (Do Not Disturb and silent apps are followed) and its category. It never reads the title or text, keeps no record of notifications, and sends the strap only a buzz. It asks Android only for notifications that alert, plus conversations. You can narrow that further, or leave out apps, on the notification-access page.
+- **Apps**, under Notifications, is where you choose how each app buzzes. To let you pick one, unstrap reads the names and icons of the apps on your home screen while that page is open, on the phone only. It keeps the apps you add and how each one buzzes, in its settings and in the backups you make.
 
 ## Backup and restore
 

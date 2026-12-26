@@ -12,12 +12,15 @@ import android.bluetooth.BluetoothProfile
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -250,6 +253,23 @@ class StrapConnectTest {
     }
 
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun aTimeoutAsTheConnectIsCancelledGoesNowhere() = runTest {
+        val address = "AA:BB:CC:00:00:10"
+        pair(address)
+        val strap = StrapManager(context, settings, db.healthDao(), backgroundScope)
+        strap.connect()
+        strap.connection.first { it == ConnectionState.Connecting }
+        // To the instant the connect times out, and the disconnect gets on the lane ahead of what the timeout resumes.
+        advanceTimeBy(CONNECT_TIMEOUT_MS)
+        strap.disconnect()
+        runCurrent()
+        // The timeout belongs to nobody by then. Thrown on, it would be an uncaught exception, which fails this test.
+        strap.connection.first { it == ConnectionState.Disconnected }
+        assertTrue(open(address).isEmpty())
+    }
+
+    @Test
     fun racingConnectsLeaveOneClientOpen() {
         val address = "AA:BB:CC:00:00:05"
         pair(address)
@@ -284,5 +304,6 @@ class StrapConnectTest {
     private companion object {
         const val THREADS = 8
         const val CALLS = 25
+        const val CONNECT_TIMEOUT_MS = 30_000L
     }
 }

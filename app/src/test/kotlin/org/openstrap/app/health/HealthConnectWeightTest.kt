@@ -114,6 +114,16 @@ class HealthConnectWeightTest {
         assertEquals(1, log.entries.first().size)
     }
 
+    @Test fun `a restored weigh-in outlives the first reads, one read here goes with its record`() = runTest {
+        val restored = WeighIn("b", now - 5_000, 79f, WeighIn.HEALTH_CONNECT, "com.health.openscale", updatedAt = (now - 5_000) * 1000)
+        db.healthDao().upsertWeighIns(listOf(restored))
+        weight.turnOn()
+        source.records = emptyList()
+        now += 15 * 60
+        open()
+        assertEquals(listOf("b"), log.entries.first().map { it.id })
+    }
+
     private class Store : RecordStore {
         val written = mutableListOf<WeightRecord>()
         val removed = mutableListOf<String>()

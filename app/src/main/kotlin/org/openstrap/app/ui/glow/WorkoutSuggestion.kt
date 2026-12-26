@@ -141,8 +141,11 @@ internal fun zoneSecondsIn(series: List<Pair<Long, Int>>, from: Long, to: Long, 
     return out.toList()
 }
 
-/** Whether [from] to [to] runs into one of the workouts already saved over [taken]: then it can't be saved. */
-internal fun runsInto(taken: List<LongRange>, from: Long, to: Long): Boolean = taken.any { it.last >= from && it.first <= to }
+/**
+ * Whether [from] to [to] runs into one of the workouts already saved over [taken]: then it can't be saved. Starting as
+ * one ends, or ending as one starts, doesn't.
+ */
+internal fun runsInto(taken: List<LongRange>, from: Long, to: Long): Boolean = taken.any { it.last > from && it.first < to }
 
 /** What the sport picker opens with: the sports you did last, newest first, and the side (outdoor or not) last chosen for each. */
 @Immutable

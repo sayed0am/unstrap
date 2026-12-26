@@ -53,19 +53,29 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
             .filter { d -> d <= today && (all || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
         if (days.isEmpty()) return 0
 
-        // Max HR is today's for every day, so it's worked out once, and VO2max once a week and weight ([calories]).
+        // Max HR is today's for every day, so it's worked out once.
         val maxHr = engine.maxHeartRate(profile, today, zone)
-        val vo2 = HashMap<Pair<LocalDate, Float?>, Float?>()
-        val weighIns = dao.weighInsOnce()
-        val firstDay = Weeks.firstDay()
+        val vo2max = WeeklyVo2max(profile, zone, dao.weighInsOnce())
         var written = 0
-        for (d in days) {
-            val v = vo2.getOrPut(Weeks.start(d, firstDay) to Weights.on(weighIns, d, zone)?.kg) {
-                catching { engine.vo2max(profile, d, zone, firstDay) }.onFailure { log("VO2max for $d", it) }.getOrNull()
-            }
-            if (write(d, profile, maxHr, v, zone, now)) written++
-        }
+        for (d in days) if (write(d, profile, maxHr, vo2max.on(d), zone, now)) written++
         return written
+    }
+
+    /** VO2max for a run of days, worked out once a week and weight, which is all it moves with ([calories]). */
+    private inner class WeeklyVo2max(
+        private val profile: UserProfile, private val zone: ZoneId, private val weighIns: List<org.openstrap.app.data.db.WeighIn>,
+    ) {
+        private val firstDay = Weeks.firstDay()
+        private val known = HashMap<Pair<LocalDate, Float?>, Float?>()
+
+        suspend fun on(d: LocalDate): Float? {
+            val week = Weeks.start(d, firstDay) to Weights.on(weighIns, d, zone)?.kg
+            // Not getOrPut, which would work a week without one out again for each of its days.
+            if (week !in known) {
+                known[week] = catching { engine.vo2max(profile, d, zone, firstDay) }.onFailure { log("VO2max for $d", it) }.getOrNull()
+            }
+            return known[week]
+        }
     }
 
     /**
@@ -81,12 +91,10 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         val first = Instant.ofEpochSecond(from).atZone(zone).toLocalDate()
         val last = Instant.ofEpochSecond(maxOf(from, to)).atZone(zone).toLocalDate()
         val maxHr = engine.maxHeartRate(profile, Instant.ofEpochSecond(now).atZone(zone).toLocalDate(), zone)
+        val vo2max = WeeklyVo2max(profile, zone, dao.weighInsOnce())
         var d = first
         while (d <= last) {
-            if (only == null || d in only) {
-                val vo2max = catching { engine.vo2max(profile, d, zone) }.onFailure { log("VO2max for $d", it) }.getOrNull()
-                write(d, profile, maxHr, vo2max, zone, now)
-            }
+            if (only == null || d in only) write(d, profile, maxHr, vo2max.on(d), zone, now)
             d = d.plusDays(1)
         }
     }
@@ -167,6 +175,10 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
         /** The rule the rows follow; a change writes them all again. 2: unworn minutes are resting burn, not activity. */
         const val MODEL = 2
+
+        /** Settings key ([SettingsStore.lastSync]): the [MODEL] the rows were last written with, 0 to write them all again. */
+        const val MODEL_KEY = "daily_energy_model"
+
         private const val DEFAULT_RESTING_HR = 60f
 
         /** [e] as the row for [day]. */

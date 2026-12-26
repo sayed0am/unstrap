@@ -5,9 +5,11 @@ import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
+import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -59,6 +61,9 @@ class CsvBackups(
                 .onFailure { warn("restore: settings not restored: $it") }
                 .getOrDefault(0)
         } ?: 0
+        // The backup's calories may follow an older rule, so the next sync writes every day again.
+        if (result.total > 0) settings.setLastSync(DailyCaloriesHistory.MODEL_KEY, 0)
+        if (restored > 0) scheduleBackup()
         BackupResult.Restored(result.total, restored > 0, result.skipped)
     } }.getOrElse { BackupResult.Failed(it) }
 
@@ -70,8 +75,19 @@ class CsvBackups(
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
-        withWeight { BackupResult.Restored(0, settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0, 0) }
+        withWeight {
+            val restored = settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0
+            if (restored) scheduleBackup()
+            BackupResult.Restored(0, restored, 0)
+        }
     }.getOrElse { BackupResult.Failed(it) }
+
+    /** How often to back up may have been restored: with backup already on here, its schedule follows. */
+    private suspend fun scheduleBackup() {
+        val backup = settings.backup.first()
+        if (!backup.on) return
+        catching { AutoBackup.schedule(context, backup.every) }.onFailure { warn("restore: backup not scheduled again: $it") }
+    }
 
     private suspend fun <T> withWeight(restore: suspend () -> T): T = weightLog.restoring(restore)
 

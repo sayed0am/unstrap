@@ -50,8 +50,10 @@ object BedtimeRule {
     /**
      * The next buzz after [now], [before] minutes ahead of [bedtime] (minutes after midnight), leaving out the night
      * that was already [handled]. A bedtime before noon is the next day's, so 00:30 belongs to the evening before it.
+     * The one [planned], whose alarm is set, is still the next while its alarm may only be late.
      */
-    fun next(now: Instant, zone: ZoneId, bedtime: Int, before: Int, handled: LocalDate?): NextBuzz {
+    @Suppress("LongParameterList") // The clock, the choice and what was done, all plain values.
+    fun next(now: Instant, zone: ZoneId, bedtime: Int, before: Int, handled: LocalDate?, planned: Instant? = null): NextBuzz {
         val clock = LocalTime.ofSecondOfDay(bedtime * SECONDS_A_MINUTE)
         val today = now.atZone(zone).toLocalDate()
         return generateSequence(today.minusDays(1)) { it.plusDays(1) }
@@ -60,7 +62,7 @@ object BedtimeRule {
                 val day = if (bedtime < NOON) night.plusDays(1) else night
                 NextBuzz(night, day.atTime(clock).atZone(zone).toInstant().minusSeconds(before * SECONDS_A_MINUTE))
             }
-            .first { it.at > now }
+            .first { it.at > now || (it.at == planned && Duration.between(it.at, now) <= LATEST) }
     }
 
     /** How things stand when a buzz is due. [worn] and [asleep] are null when the strap hasn't said. */
@@ -127,22 +129,25 @@ class BedtimeBuzz(
             val usual = health.usualBedtime(now.atZone(zone).toLocalDate())?.let { it.hour * MINUTES_AN_HOUR + it.minute }
             val bedtime = chosen.time ?: usual
             val next = if (chosen.on && bedtime != null) {
-                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandled.first())
+                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandled.first(), settings.bedtimePlanned.first())
             } else null
+            settings.setBedtimePlanned(next?.at)
             _plan.value = BedtimePlan(usual, next)
             setAlarm(next)
         }.onFailure { log("bedtime buzz not set: $it") }
         Unit
     }
 
-    /** The alarm for the buzz of [night], due [at]: buzzes or leaves it, then sets the next night's. */
+    /** The alarm for the buzz of [night], due [at]: sets the next night's, then buzzes or leaves this one. */
     suspend fun due(night: LocalDate, at: Instant) {
         val chosen = settings.bedtimeBuzz.first()
-        if (!chosen.on || settings.bedtimeHandled.first() == night) return schedule()
         // Kept first, so a second alarm or a restart half way through can't buzz twice.
-        settings.setBedtimeHandled(night)
-        catching { buzz(chosen, at) }.onFailure { log("bedtime buzz not played: ${it.message}") }
+        val play = scheduling.withLock {
+            (chosen.on && settings.bedtimeHandled.first() != night).also { if (it) settings.setBedtimeHandled(night) }
+        }
+        // Before the buzz, which can wait on the strap for longer than Android gives the broadcast.
         schedule()
+        if (play) catching { buzz(chosen, at) }.onFailure { log("bedtime buzz not played: ${it.message}") }
     }
 
     private suspend fun buzz(chosen: BedtimeBuzzSettings, at: Instant) {

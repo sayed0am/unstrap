@@ -16,6 +16,9 @@ class BuzzStrap(connected: Boolean = true) {
     val syncEnded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val buzzes = CopyOnWriteArrayList<List<Int>>()
 
+    /** Run as a pattern is played. */
+    var onBuzz: () -> Unit = {}
+
     val controller: StrapController =
         Proxy.newProxyInstance(StrapController::class.java.classLoader, arrayOf(StrapController::class.java)) { proxy, method, args ->
             when (method.name) {
@@ -29,6 +32,7 @@ class BuzzStrap(connected: Boolean = true) {
                 "buzz" -> {
                     @Suppress("UNCHECKED_CAST")
                     buzzes += args[0] as List<Int>
+                    onBuzz()
                 }
                 "hashCode" -> System.identityHashCode(proxy)
                 "equals" -> proxy === args[0]

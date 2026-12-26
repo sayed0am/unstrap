@@ -10,7 +10,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -23,6 +25,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.AppBuzz
@@ -95,6 +98,10 @@ fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: (
     var adding by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler { if (adding) adding = false else onBack() }
+    LifecycleResumeEffect(Unit) {
+        vm.readNames()
+        onPauseOrDispose { }
+    }
     val apps = stored
     if (adding && apps != null) {
         AddApp(apps, names?.let(::AppNames), vm::icon, contentPadding, onPick = { vm.add(it); adding = false }, onBack = { adding = false })
@@ -180,6 +187,8 @@ private fun AddApp(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(apps, names, query) { names?.let { appsToAdd(apps, it.byApp, query) } }
+    // A letter or two finds most of the phone's apps. The list draws a card whole, so it grows as its end comes into sight.
+    var shown by remember(query) { mutableIntStateOf(FOUND_ROWS) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_apps_add), onBack) }
         item { HaloSearchField(query, stringResource(R.string.you_apps_search), { query = it }) }
@@ -188,10 +197,16 @@ private fun AddApp(
             found.isEmpty() -> item { HaloNote(stringResource(R.string.you_apps_no_match)) }
             query.isBlank() -> found.groupBy { appHeading(it.name) }.toSortedMap(compareBy({ it == '#' }, { it }))
                 .forEach { (letter, rows) -> pickRows(letter.toString(), AppRows(rows), icon, onPick) }
-            else -> pickRows(null, AppRows(found), icon, onPick)
+            else -> {
+                pickRows(null, AppRows(found.take(shown)), icon, onPick)
+                if (found.size > shown) item(key = shown) { LaunchedEffect(Unit) { shown += FOUND_ROWS } }
+            }
         }
     }
 }
+
+/** How many of a search's apps are drawn at a time: more than a tall phone shows. */
+internal const val FOUND_ROWS = 24
 
 private fun LazyListScope.pickRows(
     heading: String?, apps: AppRows, icon: suspend (String, Int) -> ImageBitmap?, onPick: (String) -> Unit,

@@ -256,7 +256,9 @@ private fun HeartRow(
             workSpans(r.rounds, from, end).forEach { (a, b) ->
                 drawRoundRect(Greys.Control, Offset(x(a), 0f), Size(x(b) - x(a), size.height), CornerRadius(3.dp.toPx()))
             }
-            val values = bucketRecent(readings, end, HEART_LINE_WINDOW_S)
+            // Drawn every second, so only the window's readings are gone through, not the whole workout's. The first point
+            // takes in the few seconds before it too.
+            val values = bucketRecent(readings.takeLastWhile { it.first > from - BUCKET_S }, end, HEART_LINE_WINDOW_S)
             val known = values.filterNotNull()
             if (known.isEmpty()) return@Canvas
             val lo = known.min()

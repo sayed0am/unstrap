@@ -315,10 +315,12 @@ internal class SyncCoordinator(
         val history = org.openstrap.app.data.DailyCaloriesHistory(dao)
         // What a weigh-in's rewrite left undone goes first, as it takes the phone workouts with it.
         history.rewriteOwed(settings)
-        val written = history
-            .update(profile, profileChanged = changed, modelChanged = settings.lastSync(DAILY_CALORIES_MODEL) != model)
+        val written = history.update(
+            profile, profileChanged = changed,
+            modelChanged = settings.lastSync(org.openstrap.app.data.DailyCaloriesHistory.MODEL_KEY) != model,
+        )
         settings.setLastSync(org.openstrap.app.data.DailyCaloriesHistory.PROFILE_KEY, key)
-        settings.setLastSync(DAILY_CALORIES_MODEL, model)
+        settings.setLastSync(org.openstrap.app.data.DailyCaloriesHistory.MODEL_KEY, model)
         if (written > 0) log("daily energy: $written days")
     }
 
@@ -348,8 +350,6 @@ internal class SyncCoordinator(
          * kept its local midnight under another key, so the upgrade morning can push once more at most.
          */
         const val BODY_SIGNALS_PUSHED = "body_signals_push_day"
-        /** The [org.openstrap.app.data.DailyCaloriesHistory.MODEL] the daily calories rows were last written with. */
-        const val DAILY_CALORIES_MODEL = "daily_energy_model"
         /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
     }
@@ -417,12 +417,12 @@ internal class SyncPolicy {
          */
         fun quiet(waits: Boolean, nowMs: Long, lastSuccessMs: Long?): Boolean = !waits && !successGapPassed(nowMs, lastSuccessMs)
 
-        fun gapPassed(nowMs: Long, lastMs: Long?, gapMs: Long): Boolean = lastMs == null || nowMs - lastMs > gapMs
+        /** More than [gapMs] since [lastMs], or nothing yet. A time still to come is from before the phone's clock was put back. */
+        fun gapPassed(nowMs: Long, lastMs: Long?, gapMs: Long): Boolean = lastMs == null || lastMs > nowMs || nowMs - lastMs > gapMs
 
         /** Whether a background connect syncs: the last full sync at [lastFullMs], the last try at [lastStartMs]. */
         fun catchUpDue(nowMs: Long, lastFullMs: Long?, lastStartMs: Long?): Boolean =
-            (lastFullMs == null || nowMs - lastFullMs > CATCH_UP_AFTER_MS) &&
-                (lastStartMs == null || nowMs - lastStartMs > CATCH_UP_RETRY_MS)
+            gapPassed(nowMs, lastFullMs, CATCH_UP_AFTER_MS) && gapPassed(nowMs, lastStartMs, CATCH_UP_RETRY_MS)
 
         /** Zepp's `gjo(1000, 59000)`. */
         fun backgroundDelayMs(random: kotlin.random.Random = kotlin.random.Random): Long =

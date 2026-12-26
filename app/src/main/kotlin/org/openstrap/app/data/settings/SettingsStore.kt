@@ -699,6 +699,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     private val weightReadOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ)
     private val weightReadAt = longPreferencesKey(SettingsKeys.WEIGHT_READ_AT)
+    private val weightReadFirst = longPreferencesKey(SettingsKeys.WEIGHT_READ_FIRST)
     private val weightReadStopped = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ_STOPPED)
 
     /** Reading weigh-ins from Health Connect. It is this phone's, like its permission, so a backup leaves it out. */
@@ -721,8 +722,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     }
 
     suspend fun setWeightReadAt(epochSeconds: Long) {
-        store.edit { it[weightReadAt] = epochSeconds }
+        store.edit {
+            it[weightReadAt] = epochSeconds
+            if (it[weightReadFirst] == null) it[weightReadFirst] = epochSeconds
+        }
     }
+
+    /** When this phone first read weigh-ins, epoch seconds, null before it has. */
+    suspend fun weightFirstRead(): Long? = store.data.first()[weightReadFirst]
 
     private val buzzCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_CALLS)
     private val buzzNotifications = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_NOTIFICATIONS)
@@ -805,6 +812,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     private val bedtimeBefore = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.BEDTIME_BEFORE_MINUTES)
     private val bedtimePattern = stringPreferencesKey(SettingsKeys.BEDTIME_PATTERN)
     private val bedtimeNight = longPreferencesKey(SettingsKeys.BEDTIME_HANDLED_NIGHT)
+    private val bedtimeDue = longPreferencesKey(SettingsKeys.BEDTIME_PLANNED_AT)
 
     private fun bedtimeOf(prefs: Preferences): BedtimeBuzzSettings {
         val d = BedtimeBuzzSettings()
@@ -823,7 +831,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit {
             val now = change(bedtimeOf(it))
             it[bedtimeOn] = now.on
-            if (now.time == null) it.remove(bedtimeMinutes) else it[bedtimeMinutes] = now.time.mod(MINUTES_A_DAY)
+            // The usual bedtime is kept as a choice too, or restoring a backup would put an older fixed time back.
+            it[bedtimeMinutes] = now.time?.mod(MINUTES_A_DAY) ?: USUAL_BEDTIME
             it[bedtimeBefore] = now.before
             it[bedtimePattern] = now.pattern.name
         }
@@ -834,6 +843,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     suspend fun setBedtimeHandled(night: java.time.LocalDate) {
         store.edit { it[bedtimeNight] = night.toEpochDay() }
+    }
+
+    /** When the bedtime buzz whose alarm is set comes, null for none. */
+    val bedtimePlanned: Flow<java.time.Instant?> = read { prefs -> prefs[bedtimeDue]?.let(java.time.Instant::ofEpochMilli) }
+
+    suspend fun setBedtimePlanned(at: java.time.Instant?) {
+        store.edit { if (at == null) it.remove(bedtimeDue) else it[bedtimeDue] = at.toEpochMilli() }
     }
 
     suspend fun setQuietHours(q: QuietHours) {
@@ -1043,6 +1059,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     companion object {
         private const val MINUTES_A_DAY = 24 * 60
 
+        /** The bedtime stored for the usual one: no time of day, so any version reads it as none chosen. */
+        private const val USUAL_BEDTIME = -1
+
         /** Prefix of [sentToStrap]'s keys, removed with the strap: a new strap hasn't taken anything yet. */
         private const val SENT_TO_STRAP = "sent_to_strap_"
 
@@ -1135,6 +1154,7 @@ object SettingsKeys {
     const val HEALTH_CONNECT_AUTO_STOPPED = "health_connect_auto_stopped"
     const val WEIGHT_READ = "weight_read"
     const val WEIGHT_READ_AT = "weight_read_at"
+    const val WEIGHT_READ_FIRST = "weight_read_first"
     const val WEIGHT_READ_STOPPED = "weight_read_stopped"
     const val BUZZ_CALLS = "buzz_calls"
     const val BUZZ_NOTIFICATIONS = "buzz_notifications"
@@ -1153,6 +1173,7 @@ object SettingsKeys {
     const val BEDTIME_PATTERN = "bedtime_pattern"
     /** This phone's own record, so it isn't backed up. */
     const val BEDTIME_HANDLED_NIGHT = "bedtime_handled_night"
+    const val BEDTIME_PLANNED_AT = "bedtime_planned_at"
     const val STRAP_BATTERY = "strap_battery"
     const val STRAP_CHARGING = "strap_charging"
     const val STRAP_LAST_SYNC_DONE = "strap_last_sync_done"

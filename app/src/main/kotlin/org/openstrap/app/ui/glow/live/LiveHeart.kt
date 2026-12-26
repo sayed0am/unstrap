@@ -251,7 +251,8 @@ internal fun TimeTargetNote(active: () -> Long, seconds: Long) {
     HaloNote(stringResource(R.string.workout_live_time_target, workoutClock(active()), minutes))
 }
 
-private const val BUCKET_S = 5L
+/** How many seconds [bucketRecent] averages into a point. */
+internal const val BUCKET_S = 5L
 private const val WINDOW_S = 600L
 
 /** The last [windowS] seconds (ten minutes by default) in five-second averages, oldest first; gaps stay null and break the line. */
