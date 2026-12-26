@@ -162,11 +162,13 @@ class HealthRepository(
     /**
      * Emits whenever new heart-rate, stress or sleep data lands, a strap workout comes or goes, a sleep's times are
      * changed, or a finished phone workout is saved, trimmed, ended earlier or deleted, so derived scores can refresh.
-     * A phone workout moves Recovery, Load and Energy as much as a strap one (data integrity item 19).
+     * A phone workout moves Recovery, Load and Energy as much as a strap one (data integrity item 19). A weigh-in does
+     * too, as it can change the weight of the day shown without changing yours now.
      */
     fun changes(): Flow<Unit> = kotlinx.coroutines.flow.combine(
         dao.latestHeartRateTime(), dao.latestStressTime(), dao.latestSleepEnd(), dao.workoutCountFlow().distinctUntilChanged(),
-        dao.sleepEdits().distinctUntilChanged(), dao.appWorkouts().distinctUntilChanged(),
+        dao.sleepEdits().distinctUntilChanged(),
+        combine(dao.appWorkouts().distinctUntilChanged(), dao.weighIns().distinctUntilChanged()) { w, k -> w to k },
     ) { }
 
     /**
@@ -341,7 +343,7 @@ class HealthRepository(
         val RECOVERY_TABLES = arrayOf(
             "activity_minute", "heart_rate", "stress", "hrv", "skin_temperature", "breath_rate", "resting_hr", "pai",
             "spo2", "osa_result", "strap_readiness", "wear_event", "daily_max_hr", "workout", "workout_hr",
-            "app_workout", "app_workout_hr", "sleep_session", "sleep_edit", "sleep_stage",
+            "app_workout", "app_workout_hr", "sleep_session", "sleep_edit", "sleep_stage", "weigh_in",
         )
 
         // Built once, at app start, so the spread's copy of the table names costs nothing.

@@ -103,6 +103,9 @@ fun YouPage(
     logLines: Int,
     contentPadding: PaddingValues,
     onProfile: () -> Unit,
+    /** The newest weigh-in, said on the Weight row, which opens that page; null until read. */
+    weightLine: String?,
+    onWeight: () -> Unit,
     /** Your max heart rate once worked out, said on the Heart rate zones row, which opens that page. */
     maxHeartRate: Int?,
     onHeartZones: () -> Unit,
@@ -151,6 +154,10 @@ fun YouPage(
                     stringResource(R.string.you_row_profile), profile.summary(), onClick = onProfile, below = true, divider = false,
                     icon = AppIcons.User,
                     selected = selected == PageRowKeys.PROFILE,
+                )
+                NavRow(
+                    stringResource(R.string.weight_title), weightLine.orEmpty(), onClick = onWeight, below = true, icon = AppIcons.Scale,
+                    selected = selected == PageRowKeys.WEIGHT,
                 )
                 NavRow(
                     org.openstrap.app.ui.workout.HeartZonesCopy.TITLE, org.openstrap.app.ui.workout.HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,

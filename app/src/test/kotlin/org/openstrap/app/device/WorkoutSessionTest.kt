@@ -443,7 +443,7 @@ class WorkoutSessionTest {
     @Test
     fun theLiveKcalIsKeptWhileRecording() {
         val settings = SettingsStore(context)
-        runBlocking { settings.saveProfile(profile()) }
+        runBlocking { settings.saveProfile(profile()); settings.setWeight(70f, null) }
         try {
             val s = session(settings = settings)
             s.start(sportType = 1)
@@ -456,7 +456,7 @@ class WorkoutSessionTest {
             s.end()
             s.state.await { it !is WorkoutState.Recording }
         } finally {
-            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()) }
+            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()); settings.setWeight(null, null) }
         }
     }
 
@@ -745,7 +745,7 @@ class WorkoutSessionTest {
     @Test
     fun aRestartAddsToTheDistanceStoredBeforeIt() {
         val settings = SettingsStore(context)
-        runBlocking { settings.saveProfile(profile()) }
+        runBlocking { settings.saveProfile(profile()); settings.setWeight(70f, null) }
         try {
             // Killed ten minutes into a walk with 1 km stored from steps, and the app comes back at once.
             val t0 = clock.now - 600
@@ -770,7 +770,7 @@ class WorkoutSessionTest {
             assertEquals(1_000 + 500 * Activity.stepLength(100, 175), saved.distanceMeters!!, 0.5f)
             assertTrue(saved.distanceFromSteps)
         } finally {
-            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()) }
+            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()); settings.setWeight(null, null) }
         }
     }
 

@@ -182,6 +182,8 @@ class MainActivity : ComponentActivity() {
         (application as OpenStrapApp).container.companion.refresh()
         // Call and notification access may have been granted in system settings meanwhile.
         (application as OpenStrapApp).container.phoneAlerts.refresh()
+        // A weigh-in on a scale reaches unstrap here, as the app is opened.
+        (application as OpenStrapApp).container.healthConnectWeight.appOpened()
         // Debug extras only: the real launch extras are read once, in onCreate and onNewIntent.
         handleDebugIntent(previews)
     }

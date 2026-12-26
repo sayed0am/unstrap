@@ -2,9 +2,12 @@ package org.openstrap.app.data
 
 import android.util.Log
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.db.DailyCaloriesRow
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.restingHrIn
+import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.UserProfile
 import java.time.Instant
 import java.time.LocalDate
@@ -18,6 +21,9 @@ import java.time.ZoneId
  * have a row but no data included. Phone workouts from before
  * version 20 get their kcal first, so their days count it, and after a profile change every phone workout's kcal is
  * worked out again first, so a day never fits its minutes to a total from the old profile.
+ *
+ * Each day uses the weight it had ([Weights.on]), so a new weigh-in moves only the days from it to the next one, which
+ * [rewriteOwed] works out again.
  *
  * Both writers work a day out with [calories], so a day's page and its bar in the week show the same kcal (data
  * integrity item 18).
@@ -47,13 +53,14 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
             .filter { d -> d <= today && (all || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
         if (days.isEmpty()) return 0
 
-        // Max HR is today's for every day, so it's worked out once, and VO2max once a week ([calories]).
+        // Max HR is today's for every day, so it's worked out once, and VO2max once a week and weight ([calories]).
         val maxHr = engine.maxHeartRate(profile, today, zone)
-        val vo2 = HashMap<LocalDate, Float?>()
+        val vo2 = HashMap<Pair<LocalDate, Float?>, Float?>()
+        val weighIns = dao.weighInsOnce()
         val firstDay = Weeks.firstDay()
         var written = 0
         for (d in days) {
-            val v = vo2.getOrPut(Weeks.start(d, firstDay)) {
+            val v = vo2.getOrPut(Weeks.start(d, firstDay) to Weights.on(weighIns, d, zone)?.kg) {
                 catching { engine.vo2max(profile, d, zone, firstDay) }.onFailure { log("VO2max for $d", it) }.getOrNull()
             }
             if (write(d, profile, maxHr, v, zone, now)) written++
@@ -64,10 +71,11 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     /**
      * Writes the rows of the days from [from] to [to] (epoch seconds) again, for a phone workout edited, trimmed or
      * deleted there: its kcal moved, and the day's must follow without waiting for a sync. The day shown rewrites its
-     * own anyway.
+     * own anyway. With [only], just those of the days.
      */
     suspend fun updateDays(
         from: Long, to: Long, profile: UserProfile, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond,
+        only: Set<LocalDate>? = null,
     ) {
         if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
         val first = Instant.ofEpochSecond(from).atZone(zone).toLocalDate()
@@ -75,10 +83,53 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         val maxHr = engine.maxHeartRate(profile, Instant.ofEpochSecond(now).atZone(zone).toLocalDate(), zone)
         var d = first
         while (d <= last) {
-            val vo2max = catching { engine.vo2max(profile, d, zone) }.onFailure { log("VO2max for $d", it) }.getOrNull()
-            write(d, profile, maxHr, vo2max, zone, now)
+            if (only == null || d in only) {
+                val vo2max = catching { engine.vo2max(profile, d, zone) }.onFailure { log("VO2max for $d", it) }.getOrNull()
+                write(d, profile, maxHr, vo2max, zone, now)
+            }
             d = d.plusDays(1)
         }
+    }
+
+    /**
+     * Works out again the days a change to the weight log moved ([SettingsStore.weightOwed]), [CHUNK_DAYS] at a time from
+     * the earliest, their phone workouts first as [update] does. How far it got is stored after each part, so one cut
+     * short carries on where it stopped the next time this runs, which is after a sync at the latest. One at a time: a
+     * second call waits, then does what the first left.
+     */
+    suspend fun rewriteOwed(settings: SettingsStore, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond) =
+        rewriteLock.withLock {
+            while (rewritePart(settings, zone, now)) Unit
+        }
+
+    /** The next part of [rewriteOwed]. Whether there was one. */
+    private suspend fun rewritePart(settings: SettingsStore, zone: ZoneId, now: Long): Boolean {
+        val owed = settings.weightOwed() ?: return false
+        val profile = settings.profile.first()
+        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+        val next = if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) null else {
+            val stored = dao.dailyCaloriesDaysOnce().filter { it <= today && it.toEpochDay() in owed }.sorted()
+            val after = stored.getOrNull(CHUNK_DAYS)
+            val to = minOf(after?.minusDays(1) ?: today, LocalDate.ofEpochDay(owed.last))
+            rewrite(LocalDate.ofEpochDay(owed.first), to, stored.take(CHUNK_DAYS), profile, zone, now)
+            after
+        }
+        settings.weightOwedDone(owed, next?.toEpochDay())
+        return true
+    }
+
+    /** One part of [rewriteOwed]: the kcal of the phone workouts started from [from] to [to], then the rows of [days]. */
+    private suspend fun rewrite(from: LocalDate, to: LocalDate, days: List<LocalDate>, profile: UserProfile, zone: ZoneId, now: Long) {
+        val effects = WorkoutEffectEngine(dao)
+        val rows = days.toMutableSet()
+        for (w in dao.appWorkoutsOnce(Days.start(from, zone), Days.end(to, zone) - 1)) {
+            val end = w.end
+            if (end == null || Days.date(w.from, zone) !in from..to) continue
+            catching { effects.backfillKcal(w, profile, zone, again = true) }.onFailure { log("phone workout ${w.start} kcal", it) }
+            // One over midnight moves the day after too.
+            rows += Days.date(end, zone)
+        }
+        if (rows.isNotEmpty()) updateDays(Days.start(rows.min(), zone), Days.start(rows.max(), zone), profile, zone, now, only = rows)
     }
 
     /** Works out [d] ([calories]) and writes its row. False when the model can't. */
@@ -133,10 +184,23 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         )
 
         /**
-         * What in the profile moves a day's calories: weight, height, age, sex and a tested max HR. When it differs from
+         * What in the profile moves every day's calories: height, age, sex and a tested max HR. Not the weight, which
+         * is each day's own and has [rewriteOwed]. When it differs from
          * the one the rows were written with, every row is written again. Built from a string, whose hash is the same
          * in every process, as it is stored and compared after the app restarts. An enum's own hash is not.
          */
-        fun profileKey(p: UserProfile): Long = "${p.weightKg}|${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
+        fun profileKey(p: UserProfile): Long = "${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
+
+        /** [profileKey] as it was before the weight log, with the weight in it, for [WeightLog.begin] to know the rows by. */
+        fun profileKeyWithWeight(p: UserProfile): Long =
+            "${p.weightKg}|${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
+
+        /** Settings keys: the [profileKey] the rows were last written with, and the [profileKeyWithWeight] before it. */
+        const val PROFILE_KEY = "daily_calories_profile"
+        const val PROFILE_KEY_WITH_WEIGHT = "daily_energy_profile"
+
+        /** The days [rewriteOwed] does before it stores how far it got. */
+        private const val CHUNK_DAYS = 14
+        private val rewriteLock = Mutex()
     }
 }

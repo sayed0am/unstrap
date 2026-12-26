@@ -524,7 +524,7 @@ Minutes with more than 250 steps are treated as bad data.
 
 ## 11. Energy expenditure (calories)
 
-It needs weight, height and age, and is built minute by minute on top of your resting burn. No allowance for digesting food is added.
+It needs weight, height and age, and is built minute by minute on top of your resting burn. Each day uses **the weight you had that day**: the newest weigh-in up to the end of it, or the first one for days before you logged any. A weigh-in added, changed or removed works out again the calories of only the days whose weight it moves (`WeightLog.kt`). No allowance for digesting food is added.
 
 ### Resting burn (BMR, Mifflin–St Jeor)
 
@@ -595,7 +595,7 @@ VO2max (ml/kg/min) = METs × 3.5
 **Withheld when** any of these holds:
 * age is outside 20–79
 * sex isn't set
-* weight and height weren't entered in the last 90 days
+* height isn't set, or the newest weigh-in is more than 90 days old
 * the activity question wasn't answered in the last 6 months
 * you're taking beta-blockers or are pregnant (resting HR doesn't reflect fitness then)
 * there aren't enough resting-HR nights

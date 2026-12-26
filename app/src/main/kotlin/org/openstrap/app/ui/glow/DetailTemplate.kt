@@ -274,7 +274,7 @@ private val WashHeight = 420.dp
 private val HeadlineGap = 24.dp
 
 @Composable
-private fun DetailHero(color: Color, gutter: Dp, content: @Composable () -> Unit) {
+internal fun DetailHero(color: Color, gutter: Dp, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(bottomStart = GlowLayout.CardCorner, bottomEnd = GlowLayout.CardCorner)
     Column(
         Modifier

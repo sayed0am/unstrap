@@ -34,6 +34,8 @@ object MetricColors {
     val spo2 = Color(0xFF38BDF8)
     val stress = Color(0xFFF062C0)
     val hrv = Color(0xFF2DD4BF)
+    /** Weight: sand, a colour no other metric has and one that says nothing about up or down (boards HaloWeight). */
+    val weight = Color(0xFFD9B27C)
     /**
      * Skin temperature at your normal: grey-white. Its colour comes from the reading ([temperatureFor]), cooler toward
      * ice cyan and warmer toward dusty rose, so it never shares Energy's orange (calmer pass, 14 Nov 2026).

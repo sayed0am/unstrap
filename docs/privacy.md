@@ -22,7 +22,9 @@ You can skip the sign-in and paste the key and token by hand instead.
 - **Nearby devices (Bluetooth)** to find and connect to the strap.
 - **Location** only if you turn on GPS for an outdoor workout, and only while that workout records. Never in the background otherwise. The route is used for distance, pace and the map, then discarded unless you choose **Keep route on this phone**. Without location, distance comes from the strap's steps (shown with ≈).
 - **Notifications** for the "Helio Strap" connection notification, health alerts, the off-body reminder and new versions of unstrap.
-- **Health Connect** read and write, only if you export to or restore from it.
+- **Health Connect** read and write, only if you export to or restore from it, or turn on **Use weight from Health Connect**.
+  - **Writing weight** is asked for with the other optional kinds. unstrap writes only the weights you typed, and takes one out again when you delete it here. A weight it read from another app is never written.
+  - **Reading weight** is asked for only by **Use weight from Health Connect** on **You → Health Connect**, which is off until you switch it on. unstrap then reads the last 30 days of weights any app wrote there, when you open unstrap and at most every 15 minutes, never in the background. They stay on this phone. Turning it off, or taking the permission back, keeps the ones already read.
 - **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).
 - **Wake lock** to keep the phone awake while a background sync runs, at most 10 minutes at a time.
 - **Internet** only for the Zepp sign-in, firmware, workout maps and unstrap updates (see [Network use](#network-use)).
@@ -39,4 +41,4 @@ Both are off until you switch them on in **You → Alarms & alerts → Phone ale
 ## Backup and restore
 
 - **You → Export CSV** saves a zip with one CSV per table. **Import CSV** restores it on this phone or a new one. Data the strap synced always wins. The backup only fills in the days before the phone's earliest record. Import after the strap's first sync on a new phone. A failed import changes nothing.
-- **Restore from Health Connect** brings back what unstrap wrote there, even after unstrap was uninstalled. Like the CSV import, it only fills gaps.
+- **Restore from Health Connect** brings back what unstrap wrote there, even after unstrap was uninstalled. Like the CSV import, it only fills gaps. Weights are the exception: Restore leaves them out, and **Use weight from Health Connect** brings back the ones you typed in the last 30 days.

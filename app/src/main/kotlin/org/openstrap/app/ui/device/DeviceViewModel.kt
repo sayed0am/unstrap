@@ -63,6 +63,7 @@ class DeviceViewModel(
     private val autoBackup: AutoBackup,
     private val healthConnect: HealthConnectExporter,
     private val autoHealthConnect: HealthConnectAutoSync,
+    private val healthConnectWeight: org.openstrap.app.health.HealthConnectWeight,
     private val sampleData: suspend () -> Unit,
 ) : ViewModel() {
     /** The words of its messages, in res/values/strings_you_*.xml. Read on each use, so they follow the app's language. */
@@ -288,9 +289,7 @@ class DeviceViewModel(
 
     fun exportHealthConnect() = viewModelScope.launch {
         _message.value = catching {
-            val now = System.currentTimeMillis() / 1000
-            val n = healthConnect.export(now - 30L * 24 * 3600, now)
-            settings.setHealthConnectSynced(now)
+            val n = autoHealthConnect.copyNow()
             strings.plural(R.plurals.you_hc_wrote, n, n)
         }.getOrElse { failed("health connect export", it, ErrorCopy.healthConnect(strings.get(R.string.you_hc_write_failed), it)) }
     }
@@ -307,6 +306,18 @@ class DeviceViewModel(
             strings.plural(R.plurals.you_hc_auto_wrote, n, n)
         }.getOrElse {
             failed("health connect auto sync", it, ErrorCopy.healthConnect(strings.get(R.string.you_hc_auto_failed), it))
+        }
+    }
+
+    /** Reading weigh-ins from Health Connect, for its switch. */
+    val weightRead: StateFlow<org.openstrap.app.data.settings.WeightRead> =
+        settings.weightRead.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.app.data.settings.WeightRead())
+
+    /** The weight switch. On is called once the permission is granted, and reads the last 30 days at once. */
+    fun setWeightRead(on: Boolean) = viewModelScope.launch {
+        if (!on) { healthConnectWeight.turnOff(); return@launch }
+        catching { healthConnectWeight.turnOn() }.onFailure {
+            _message.value = failed("health connect weight", it, ErrorCopy.healthConnect(strings.get(R.string.you_hc_weight_failed), it))
         }
     }
 

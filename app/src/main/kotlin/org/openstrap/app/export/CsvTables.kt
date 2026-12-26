@@ -43,6 +43,7 @@ import org.openstrap.app.data.db.Spo2Sample
 import org.openstrap.app.data.db.StrapReadinessRow
 import org.openstrap.app.data.db.StressSample
 import org.openstrap.app.data.db.WearEventRow
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.db.WorkoutHeartRate
 import java.time.Instant
@@ -522,6 +523,16 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         Key("day_tag", "day", "day_epoch", part = Unique("tag", "tag"), day = TAG_DAY),
         { d, f, t -> d.dayTagsAll().legacyIn(f, t) { it.day } }, { legacy(it.day).let { m -> listOf(iso(m), m, it.tag, it.day) } },
         { DayTagRow(it.date(TAG_DAY), it.string("tag")) }, { d, r -> d.insertDayTags(r) }),
+    // The weight log, the removed entries too: without them an older one would come back from Health Connect.
+    CsvTable("weigh_in.csv", "id,time,epoch,kg,source,origin,updated_ms,deleted",
+        Key("weigh_in", "time", "epoch", unique = Unique("id", "id")),
+        { d, f, t -> d.weighInsAll().filter { it.time in f..t } },
+        { listOf(it.id, iso(it.time), it.time, it.kg, it.source, it.origin, it.updatedAt, it.deleted) },
+        {
+            WeighIn(it.string("id"), it.long("epoch"), it.float("kg"), it.intOrNull("source") ?: WeighIn.TYPED,
+                if (it.has("origin")) it.string("origin") else null, it.longOrNull("updated_ms") ?: 0, it.bool("deleted"))
+        },
+        { d, r -> d.upsertWeighIns(r) }),
     CsvTable("night_metrics.csv", "day,day_epoch,updated_epoch,hrv_ln,hrv_samples,rhr_lowest30,rhr_mean_sleep,rhr_p10,hr_minutes,strap_hrv,strap_resting_hr,date",
         Key("night_metrics", "day", "day_epoch", day = NIGHT_DAY),
         { d, f, t -> d.nightMetricsAll().legacyIn(f, t) { it.day } },

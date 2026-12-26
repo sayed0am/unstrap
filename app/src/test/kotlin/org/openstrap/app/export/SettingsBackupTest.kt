@@ -21,6 +21,7 @@ class SettingsBackupTest {
         "goal_active_hours" to 10,
         "today_hidden" to "Stress,Energy",
         "today_pinned" to "",
+        "today_shown" to "Weight",
         "first_score_day" to 20_380L,
         "workout_sides" to "1:1,2:0",
         "buzz_pattern" to "ONE_LONG",
@@ -40,6 +41,7 @@ class SettingsBackupTest {
             "zepp_app_token" to "token", "zepp_login_token" to "login", "zepp_user_id" to "123",
             "companion_association_id" to 4, "last_sync_hr" to 1L, "strap_last_sync_done" to 1L,
             "backup_folder" to "content://x", "buzz_calls" to true, "strap_sessions" to true,
+            "weight_read" to true, "weight_owed_from" to 1L,
         )
         val json = SettingsBackup.toJson(settings + secrets)
         for (key in secrets.keys) assertFalse(key, key in json)
@@ -76,6 +78,7 @@ class SettingsBackupTest {
             "companion_association_id", "companion_declined", "held_disconnected",
             "strap_battery", "strap_charging", "strap_last_sync_done", "strap_sync_failing_since", "strap_sessions",
             "buzz_calls", "buzz_notifications", "health_connect_auto", "health_connect_synced", "health_connect_auto_stopped",
+            "weight_read", "weight_read_at", "weight_read_stopped", "weight_owed_from", "weight_owed_to",
             "backup_folder", "backup_folder_name", "backup_last_done", "backup_failed", "backup_failed_at",
             "goal_moment_week", "recap_week", "rewards_started", "history_badges_waiting", "habit_age_seen", "habit_age_seen_day",
             "update_checked_at", "update_notified_tag", "update_installing_tag", "update_seen_tag", "workout_live", "bedtime_handled_night",

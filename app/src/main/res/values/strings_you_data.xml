@@ -96,11 +96,26 @@
     <string name="you_hc_open">Open Health Connect</string>
     <string name="you_hc_open_note">Permissions and data</string>
     <!-- The note and button when the optional permissions (calories, breathing rate, VO2 max) are off: asks for just those. -->
-    <string name="you_hc_calories_note">Calories, breathing rate and VO2 max are left out until you allow them.</string>
-    <string name="you_hc_calories_offer">Allow calories, breathing rate and VO2 max</string>
+    <string name="you_hc_calories_note">Calories, breathing rate, VO2 max and weight are left out until you allow them.</string>
+    <string name="you_hc_calories_offer">Allow calories, VO2 max and more</string>
     <!-- The same two, on a phone whose Health Connect also takes skin temperature. -->
-    <string name="you_hc_optional_skin_note">Calories, breathing rate, VO2 max and skin temperature are left out until you allow them.</string>
+    <string name="you_hc_optional_skin_note">Calories, breathing rate, VO2 max, weight and skin temperature are left out until you allow them.</string>
     <string name="you_hc_optional_skin_offer">Allow skin temperature and more</string>
+    <!-- The switch that reads weigh-ins a scale's app wrote to Health Connect. -->
+    <string name="you_hc_weight">Use weight from Health Connect</string>
+    <string name="you_hc_weight_off">Off</string>
+    <!-- On, before its first read. -->
+    <string name="you_hc_weight_on">On</string>
+    <!-- On, with the last read. The time is "today at 07:33" or "on Tue 12 Oct". -->
+    <string name="you_hc_weight_last">Last read <xliff:g id="when" example="today at 07:33">%1$s</xliff:g></string>
+    <!-- The switch turned itself off because its permission was taken back. -->
+    <string name="you_hc_weight_stopped">Stopped, permission turned off</string>
+    <!-- Under the switch. -->
+    <string name="you_hc_weight_note">Read each time you open unstrap. Your newest weigh-in counts, typed or read.</string>
+    <!-- Under the switch once it stopped. -->
+    <string name="you_hc_weight_stopped_note">Weigh-ins already here stay. Turn it on to allow it again.</string>
+    <!-- What failed, before the reason (you_error_hc). -->
+    <string name="you_hc_weight_failed">Couldn\'t read weight from Health Connect</string>
     <!-- Where Health Connect is a Play Store app that's missing or out of date: the button, and why. -->
     <string name="you_hc_install">Install Health Connect</string>
     <string name="you_hc_install_note">On this phone Health Connect is an app from the Play Store. Install it to copy your data there.</string>
@@ -145,7 +160,7 @@
     <string name="you_error_hc_no_answer">Health Connect didn\'t answer. Try again.</string>
     <!-- Backup page banner (Halo) and the Health Connect page's note under Copy now and Restore. -->
     <string name="you_backup_banner_failed">Last backup failed</string>
-    <string name="you_hc_actions_note">Copy now sends the last 30 days. Restore brings back what unstrap saved there.</string>
+    <string name="you_hc_actions_note">Copy now sends the last 30 days and all the weights you typed. Restore brings back what unstrap saved there.</string>
     <string name="you_backup_failed_folder_gone">The folder is no longer available</string>
     <string name="you_backup_failed_permission">Can\'t reach the folder, choose it again</string>
     <string name="you_backup_failed_no_space">Not enough space on this phone</string>
