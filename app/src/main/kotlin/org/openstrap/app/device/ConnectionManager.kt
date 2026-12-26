@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -208,7 +209,7 @@ internal class ConnectionManager(
         context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.isEnabled == false
 
     /** On the lane, so the cancel and the new job are one step that nothing else can come between. */
-    // The catch-all rethrows whenever this job is cancelled, by asking the job rather than the exception's type (C1).
+    // The catch-all ends as cancelled whenever this job is, by asking the job rather than the exception's type (C1).
     @Suppress("SuspendFunSwallowedCancellation", "TooGenericExceptionCaught")
     private fun startConnect() {
         connectJob?.cancel()
@@ -265,7 +266,8 @@ internal class ConnectionManager(
                     // Whoever cancelled this (Disconnect, a newer connect, the lost link) owns the state now. A client
                     // it didn't take over is closed here, so it can't keep a GATT slot.
                     if (gatt !== client) client.close()
-                    throw e
+                    // Ends as cancelled. [e] can be a timeout from the same moment, and thrown on it would be uncaught.
+                    throw CancellationException("connect cancelled", e)
                 }
                 log("connect failed: $e")
                 connection.value = ConnectionState.Failed(ConnectErrors.reason(e))
