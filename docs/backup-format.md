@@ -21,7 +21,7 @@ written out beside it as ISO 8601.
 {
   "format": 1,
   "app": "3.2.0",
-  "database": 33,
+  "database": 34,
   "made": "2026-11-13T09:00:00Z",
   "tables": [
     {"file": "heart_rate.csv", "columns": ["..."], "rows": 1440}
@@ -34,6 +34,13 @@ written out beside it as ISO 8601.
 - `database`: that version's database version.
 - `made`: when the zip was written, UTC.
 - `tables`: each CSV file, with its columns in order and how many rows it has, not counting the first line.
+
+## weigh_in.csv
+
+One row for each weigh-in, from database version 34 on. `source` is 0 for one you typed and 1 for one read from Health
+Connect, whose app is in `origin`. `updated_ms` is in milliseconds. A row with `deleted` 1 was removed in unstrap and is
+kept so that it doesn't come back. A backup without this file has only the weight in `settings.json`, which becomes the
+first weigh-in on restore.
 
 ## What stays the same
 

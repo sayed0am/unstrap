@@ -18,8 +18,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.db.HeartRateSample
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.SettingsStore
@@ -44,8 +46,8 @@ class CsvBackupsTest {
 
     private val oldSettings by lazy { settings("old") }
     private val newSettings by lazy { settings("new") }
-    private val oldPhone by lazy { CsvBackups(context, oldDb, oldSettings, CsvExporter(oldDb.healthDao()), logged::add) }
-    private val newPhone by lazy { CsvBackups(context, newDb, newSettings, CsvExporter(newDb.healthDao()), logged::add) }
+    private val oldPhone by lazy { CsvBackups(context, oldDb, oldSettings, CsvExporter(oldDb.healthDao()), WeightLog(oldDb.healthDao(), oldSettings, scope), logged::add) }
+    private val newPhone by lazy { CsvBackups(context, newDb, newSettings, CsvExporter(newDb.healthDao()), WeightLog(newDb.healthDao(), newSettings, scope), logged::add) }
 
     @Before fun open() {
         oldDb = inMemoryDb(); newDb = inMemoryDb()
@@ -68,6 +70,32 @@ class CsvBackupsTest {
         assertEquals(9_000, newSettings.goals.first().steps)
         // Twice changes nothing.
         assertEquals(BackupResult.Restored(0, settings = false, skipped = 0), newPhone.importCsv(zip))
+    }
+
+    @Test fun `the weight log comes back with its removed ones, twice the same, and an entry removed here stays removed`() = runBlocking {
+        val day = 1792195200L
+        val old = listOf(
+            WeighIn("a", day, 79.6f, updatedAt = 1), WeighIn("b", day + 86_400, 78.8f, updatedAt = 2, deleted = true),
+            WeighIn("c", day + 172_800, 78.4f, WeighIn.HEALTH_CONNECT, "com.health.openscale", 3),
+        )
+        oldDb.healthDao().upsertWeighIns(old)
+        val zip = file("weight.zip")
+        oldPhone.exportCsv(zip)
+        newPhone.importCsv(zip)
+        assertEquals(old, newDb.healthDao().weighInsAll())
+        assertEquals(78.4f to day + 172_800, newSettings.profile.first().let { it.weightKg to it.bodyMeasuredAt })
+        newDb.healthDao().upsertWeighIns(listOf(old[0].copy(deleted = true, updatedAt = 9)))
+        newPhone.importCsv(zip)
+        assertEquals(listOf("c"), newDb.healthDao().weighInsOnce().map { it.id })
+    }
+
+    @Test fun `a backup from before the weight log gives its profile's weight`() = runBlocking {
+        val json = File(folder.root, "old.json").apply {
+            writeText("""{"version":1,"settings":{"profile_weight_kg":72.5,"profile_body_measured_at":1792195200,"profile_height_cm":176}}""")
+        }
+        newPhone.importSettings(Uri.fromFile(json))
+        assertEquals(listOf(72.5f to 1792195200L), newDb.healthDao().weighInsOnce().map { it.kg to it.time })
+        assertEquals(72.5f, newSettings.profile.first().weightKg)
     }
 
     @Test fun `the settings alone round trip`() = runBlocking {

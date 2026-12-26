@@ -104,8 +104,10 @@ class RecoveryEngine(private val dao: HealthDao) {
      * The whole model for [date], in three steps: [gather] reads every table once over the spans of [Span], [basis]
      * turns the rows into what each score stands on (nights, resting and max HR, daily loads), and each score is then
      * worked out from those and put together here. Only [calories] reads on its own, as it also runs without the rest.
+     * [current] is the profile as it is now; the scores use the weight of [date] ([Weights.on]).
      */
-    suspend fun compute(date: LocalDate, profile: UserProfile, zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000): RecoveryResult {
+    suspend fun compute(date: LocalDate, current: UserProfile, zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000): RecoveryResult {
+        val profile = current.on(date, dao, zone)
         val span = Span(date, zone, now)
         val reads = gather(span)
         val base = basis(span, reads, profile)
@@ -582,7 +584,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      * [compute] uses it, and so does the daily calories history for days nobody opened. Every minute with data (a step
      * record, heart rate, sleep, or a phone workout's minute) counts; no row is missing, never zero. A phone workout's
      * minutes take its own kcal ([phoneWorkoutKcal]), so the day counts what the workout says; a strap workout's are
-     * the strap's kcal pro-rated.
+     * the strap's kcal pro-rated. The weight is the one [date] had ([Weights.on]), whatever [profile] says.
      */
     suspend fun calories(
         date: LocalDate, profile: UserProfile, restingHr: Float, maxHr: Float, vo2max: Float?,
@@ -595,7 +597,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             sleepSource.sessionsOnce(day.from, day.to),
             dao.workoutsOnce(day.from, day.to),
         )
-        return calories(date, profile, restingHr, maxHr, vo2max, zone, now, reads)
+        return calories(date, profile.on(date, dao, zone), restingHr, maxHr, vo2max, zone, now, reads)
     }
 
     /** What [calories] reads of its day, so [compute] can hand over what it read already. */
@@ -659,7 +661,8 @@ class RecoveryEngine(private val dao: HealthDao) {
 
     /**
      * VO2max as of [date] by the rule [compute] uses ([RecoveryResult.vo2max]): Jurca as of the first day of the
-     * week ([Weeks]), on the nightly resting HR of the two weeks before it. Null when withheld.
+     * week ([Weeks]), on the nightly resting HR of the two weeks before it and the weight of [date] ([Weights.on]). Null
+     * when withheld.
      */
     suspend fun vo2max(
         profile: UserProfile,
@@ -675,7 +678,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val nights = mainsByMorning(sleepSource.sessionsOnce(from, to), zone).mapNotNull { (morning, s) ->
             night(morning, s, hr, hrv, emptyList(), emptyList(), emptyList(), null).validRestingHr?.let { morning to it }
         }.toMap()
-        return Vo2max.estimate(profile, profile.age(weekStart), nights, DayWindow.of(weekStart, zone).from).first?.value?.toFloat()
+        val then = profile.on(date, dao, zone)
+        return Vo2max.estimate(then, profile.age(weekStart), nights, DayWindow.of(weekStart, zone).from).first?.value?.toFloat()
     }
 
     /** Live heart rate is stored several times a minute; the model works in minutes. */

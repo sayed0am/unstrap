@@ -74,7 +74,7 @@ internal fun EditTodaySheet(edits: TodayEdits, onSave: (TodayEdits) -> Unit, onD
         if (e.pinned.isNotEmpty()) HaloTitle(stringResource(R.string.glow_today_edit_rest), variant = TitleVariant.Group)
         HaloCard(fill = CardFill.Rows) {
             rest.forEachIndexed { i, card ->
-                val shown = card !in e.hidden
+                val shown = !e.hides(card)
                 // The whole row flips the switch, as a SwitchRow does, so the switch needs no padded target of its own
                 // and every row is as high as a pinned one.
                 HaloRow(
@@ -182,12 +182,12 @@ private fun PinnedCards(pinned: List<TodayCard>, onMove: (Int, Int) -> Unit, onU
 /** The drag handle's touch target, before each pinned row. */
 private val HANDLE = 44.dp
 
-/** Keeps [TodayEdits] in a saved state bundle as the hidden and the pinned cards' names, pins in their order. */
+/** Keeps [TodayEdits] in a saved state bundle as the hidden, the pinned and the switched on cards' names, pins in their order. */
 internal val TodayEditsSaver: Saver<TodayEdits, Any> = listSaver(
-    save = { e -> listOf(ArrayList(e.hidden.map { it.name }), ArrayList(e.pinned.map { it.name })) },
+    save = { e -> listOf(ArrayList(e.hidden.map { it.name }), ArrayList(e.pinned.map { it.name }), ArrayList(e.shown.map { it.name })) },
     restore = { v ->
         @Suppress("UNCHECKED_CAST")
         fun cards(i: Int) = (v[i] as List<String>).map(TodayCard::valueOf)
-        TodayEdits(cards(0).toSet(), cards(1))
+        TodayEdits(cards(0).toSet(), cards(1), cards(2).toSet())
     },
 )

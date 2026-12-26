@@ -17,12 +17,14 @@ import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.RestingHeartRate
 import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.Spo2Sample
+import org.openstrap.app.data.db.WeighIn
 import java.time.Duration
 import kotlin.reflect.KClass
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.units.Energy
+import androidx.health.connect.client.units.Mass
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -33,6 +35,7 @@ import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -75,6 +78,8 @@ class HealthConnectExporter(
 
         override suspend fun deleteIds(type: KClass<out Record>, ids: List<String>) = client.deleteRecords(type, ids, emptyList())
 
+        override suspend fun deleteClientIds(type: KClass<out Record>, ids: List<String>) = client.deleteRecords(type, emptyList(), ids)
+
         override suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter) = client.deleteRecords(type, range)
     }
 
@@ -85,12 +90,14 @@ class HealthConnectExporter(
      */
     private val writeLock = Mutex()
 
-    /** Every record of [type] in [range] that OpenStrap wrote, a page at a time. */
-    private suspend fun <T : Record> readAll(type: KClass<T>, range: TimeRangeFilter): List<T> {
+    /** Every record of [type] in [range] that OpenStrap wrote, or that any app did with no [origins], a page at a time. */
+    private suspend fun <T : Record> readAll(
+        type: KClass<T>, range: TimeRangeFilter, origins: Set<DataOrigin> = setOf(DataOrigin(context.packageName)),
+    ): List<T> {
         val out = mutableListOf<T>()
         var page: String? = null
         do {
-            val request = ReadRecordsRequest(type, range, setOf(DataOrigin(context.packageName)), pageSize = 1000, pageToken = page)
+            val request = ReadRecordsRequest(type, range, origins, pageSize = 1000, pageToken = page)
             val response = client.readRecords(request)
             out += response.records
             page = response.pageToken
@@ -111,7 +118,7 @@ class HealthConnectExporter(
 
     /**
      * Asked for with [permissions], but not needed: without them everything else is still written and those records
-     * (calories, breathing rate, VO2 max, skin temperature) are left out, so a grant from before them, or one turned
+     * (calories, breathing rate, VO2 max, weight, skin temperature) are left out, so a grant from before them, or one turned
      * off, keeps working. Skin temperature is only asked for where this phone's Health Connect has it.
      */
     val optionalPermissions: Set<String>
@@ -120,6 +127,7 @@ class HealthConnectExporter(
             HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class),
             HealthPermission.getWritePermission(RespiratoryRateRecord::class),
             HealthPermission.getWritePermission(Vo2MaxRecord::class),
+            HealthPermission.getWritePermission(WeightRecord::class),
         ) + listOfNotNull(SKIN_TEMPERATURE_PERMISSION.takeIf { skinTemperatureAvailable() })
 
     /** What a write asks Health Connect for: the needed ones with the optional ones, so they are offered in the same screen. */
@@ -135,6 +143,12 @@ class HealthConnectExporter(
             HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
             HealthPermission.getReadPermission(RestingHeartRateRecord::class),
         ) + listOfNotNull(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY.takeIf { historyAvailable() })
+
+    /**
+     * For "Use weight from Health Connect" alone. Not one of [readPermissions]: any of those counts as leave to restore,
+     * and this one reads what other apps wrote.
+     */
+    val weightReadPermission: String = HealthPermission.getReadPermission(WeightRecord::class)
 
     private fun historyAvailable() = has(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
 
@@ -159,6 +173,21 @@ class HealthConnectExporter(
     /** The record reads the user has granted (any of them is enough to import that kind). */
     suspend fun hasReadPermissions(): Boolean =
         client.permissionController.getGrantedPermissions().any { it in readPermissions }
+
+    /** Weight as every app wrote it, for [HealthConnectWeight]. */
+    val weightSource = object : HealthConnectWeight.Source {
+        override fun isAvailable(): Boolean = this@HealthConnectExporter.isAvailable()
+
+        override suspend fun canRead(): Boolean = weightReadPermission in client.permissionController.getGrantedPermissions()
+
+        override suspend fun weights(from: Long, to: Long): List<FoundWeight> =
+            readAll(WeightRecord::class, TimeRangeFilter.between(Instant.ofEpochSecond(from), Instant.ofEpochSecond(to)), emptySet()).map {
+                FoundWeight(
+                    it.metadata.id, it.time.epochSecond, it.weight.inKilograms.toFloat(), it.metadata.dataOrigin.packageName,
+                    it.metadata.clientRecordId, it.metadata.clientRecordVersion,
+                )
+            }
+    }
 
     private val device = Device(type = Device.TYPE_FITNESS_BAND, manufacturer = "Amazfit", model = "Helio Strap")
 
@@ -191,6 +220,16 @@ class HealthConnectExporter(
     /** Exports everything in [from, to] (epoch seconds). Returns the number of records written. */
     suspend fun export(from: Long, to: Long): Int = withContext(work) {
         store.writeSerially(writeLock) { batch(from, to, nowSeconds()) }
+    }
+
+    /**
+     * Writes the typed weigh-ins changed since [after] (epoch milliseconds, [WeighIn.updatedAt]) and takes out the ones
+     * removed since, or all of them after 0. One read from Health Connect is never written: its own app has it there.
+     * Nothing without the weight permission.
+     */
+    suspend fun exportWeights(after: Long): WeightsWritten? {
+        if (HealthPermission.getWritePermission(WeightRecord::class) !in client.permissionController.getGrantedPermissions()) return null
+        return writeLock.withLock { store.writeWeights(dao.weighInsAll(), after, ::offset) }
     }
 
     /** The time now, read once a write has the lock: sleep carries it as its version, and the lower of two is ignored. */
@@ -694,8 +733,31 @@ internal interface RecordStore {
 
     suspend fun deleteIds(type: KClass<out Record>, ids: List<String>)
 
+    /** As [deleteIds], by clientRecordId; an id Health Connect doesn't have is passed over. */
+    suspend fun deleteClientIds(type: KClass<out Record>, ids: List<String>)
+
     suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter)
 }
+
+/** What [writeWeights] did: the records written, and the newest change it covered, to start from the next time. */
+class WeightsWritten(val records: Int, val upTo: Long)
+
+/** The records for [HealthConnectExporter.exportWeights], out of the whole log [entries]. */
+internal suspend fun RecordStore.writeWeights(entries: List<WeighIn>, after: Long, offset: (Long) -> ZoneOffset): WeightsWritten {
+    val changed = entries.filter { it.typed && it.updatedAt > after }
+    val (removed, kept) = changed.partition { it.deleted }
+    batches(kept.map { weightRecord(it, offset(it.time)) }).forEach { insert(it) }
+    removed.map { WEIGHT_PREFIX + it.id }.chunked(HC_BATCH).forEach { deleteClientIds(WeightRecord::class, it) }
+    return WeightsWritten(kept.size, maxOf(after, changed.maxOfOrNull { it.updatedAt } ?: after))
+}
+
+/** [entry] with its own id and [WeighIn.updatedAt] as the version, so an edit replaces what was written before. */
+internal fun weightRecord(entry: WeighIn, offset: ZoneOffset) = WeightRecord(
+    time = Instant.ofEpochSecond(entry.time), zoneOffset = offset,
+    // Through its text: 78.4f as a double is 78.4000015.
+    weight = Mass.kilograms(entry.kg.toString().toDouble()),
+    metadata = Metadata.manualEntry(clientRecordId = WEIGHT_PREFIX + entry.id, clientRecordVersion = entry.updatedAt),
+)
 
 /**
  * Writes [records], replacing OpenStrap's own records of each type in [replaced] over its range: the new records go

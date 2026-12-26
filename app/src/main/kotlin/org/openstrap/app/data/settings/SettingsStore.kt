@@ -61,7 +61,7 @@ data class UserProfile(
     /** Usual physical activity, level 1-5 as index 0-4 (Jurca 2005's question), and when it was last answered. */
     val activityLevel: Int? = null,
     val activityAnsweredAt: Long? = null,
-    /** When weight and height were last confirmed (epoch seconds); the VO2max estimate wants them under 90 days old. */
+    /** When the newest weigh-in was taken (epoch seconds); the VO2max estimate wants it under 90 days old. */
     val bodyMeasuredAt: Long? = null,
     /** Resting heart rate doesn't reflect fitness on beta-blockers or in pregnancy, so VO2max is withheld. */
     val betaBlocker: Boolean = false,
@@ -133,6 +133,12 @@ data class HealthConnectAuto(val on: Boolean = false, val lastSynced: Long? = nu
     enum class Stopped { PERMISSIONS, UNAVAILABLE }
 }
 
+/**
+ * "Use weight from Health Connect": [on] or off (off by default), when it was last read ([lastRead], epoch seconds), and
+ * whether it turned itself off because the permission was taken back ([stopped]).
+ */
+data class WeightRead(val on: Boolean = false, val lastRead: Long? = null, val stopped: Boolean = false)
+
 /** Notification buzz patterns: alternating vibrate and pause milliseconds for the strap's motor. */
 enum class BuzzPattern(@StringRes private val labelId: Int, val millis: List<Int>) {
     ONE_SHORT(R.string.core_settings_buzz_single, listOf(200)),
@@ -202,6 +208,7 @@ data class QuietHours(val on: Boolean = false, val from: Int = 22 * 60, val to: 
 }
 
 /** The app's settings. Tests keep them in a store of their own ([of]). */
+@Suppress("LargeClass") // every setting there is, each with its key and its write
 class SettingsStore private constructor(private val store: DataStore<Preferences>) {
     constructor(context: Context) : this(context.dataStore)
 
@@ -399,20 +406,56 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         ).also { UnitSetting.system = it.unitSystem }
     }
 
+    /** Saves [p] without its weight and that weight's date, which come from the weight log alone ([setWeight]). */
     suspend fun saveProfile(p: UserProfile) {
         store.edit {
             if (p.birthYear != null) it[birthYear] = p.birthYear else it.remove(birthYear)
             if (p.sex != null) it[sex] = p.sex.name else it.remove(sex)
-            if (p.weightKg != null) it[weight] = p.weightKg else it.remove(weight)
             if (p.heightCm != null) it[height] = p.heightCm else it.remove(height)
             if (p.imperial != null) it[imperial] = p.imperial else it.remove(imperial)
             if (p.sleepNeedMinutes != null) it[sleepNeed] = p.sleepNeedMinutes else it.remove(sleepNeed)
             if (p.maxHeartRate != null) it[maxHr] = p.maxHeartRate else it.remove(maxHr)
             if (p.activityLevel != null) it[activityLevel] = p.activityLevel else it.remove(activityLevel)
             if (p.activityAnsweredAt != null) it[activityAt] = p.activityAnsweredAt else it.remove(activityAt)
-            if (p.bodyMeasuredAt != null) it[bodyAt] = p.bodyMeasuredAt else it.remove(bodyAt)
             it[betaBlocker] = p.betaBlocker
             it[pregnant] = p.pregnant
+        }
+    }
+
+    /**
+     * Sets only the weight and when it was taken, from the newest weigh-in: called by
+     * [org.openstrap.app.data.WeightLog] and nothing else. Null for both when there is none left.
+     */
+    suspend fun setWeight(kg: Float?, measuredAt: Long?) {
+        store.edit {
+            if (kg != null) it[weight] = kg else it.remove(weight)
+            if (measuredAt != null) it[bodyAt] = measuredAt else it.remove(bodyAt)
+        }
+    }
+
+    private val weightOwedFrom = longPreferencesKey(SettingsKeys.WEIGHT_OWED_FROM)
+    private val weightOwedTo = longPreferencesKey(SettingsKeys.WEIGHT_OWED_TO)
+
+    /** The days (epoch days) whose calories a change to the weight log still has to work out again, null when none. */
+    suspend fun weightOwed(): LongRange? = read { p -> p[weightOwedFrom]?.let { f -> p[weightOwedTo]?.let { t -> f..t } } }.first()
+
+    /** Adds [days] to [weightOwed]. */
+    suspend fun oweWeight(days: LongRange) {
+        store.edit {
+            it[weightOwedFrom] = minOf(days.first, it[weightOwedFrom] ?: days.first)
+            it[weightOwedTo] = maxOf(days.last, it[weightOwedTo] ?: days.last)
+        }
+    }
+
+    /**
+     * The days of [owed] before [next] are done; null when all are. Left alone when the log changed meanwhile and
+     * more is owed than [owed], so nothing owed since is lost.
+     */
+    suspend fun weightOwedDone(owed: LongRange, next: Long?) {
+        store.edit {
+            if (it[weightOwedFrom] != owed.first || it[weightOwedTo] != owed.last) return@edit
+            if (next != null && next <= owed.last) it[weightOwedFrom] = next
+            else { it.remove(weightOwedFrom); it.remove(weightOwedTo) }
         }
     }
 
@@ -464,10 +507,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     private val todayHidden = stringPreferencesKey(SettingsKeys.TODAY_HIDDEN)
     private val todayPinned = stringPreferencesKey(SettingsKeys.TODAY_PINNED)
+    private val todayShown = stringPreferencesKey(SettingsKeys.TODAY_SHOWN)
 
     /** Edit Today's choices: the cards hidden and the ones pinned under the hero, by name. Null until first edited. */
     val todayHiddenNames: Flow<List<String>?> = read { prefs -> prefs[todayHidden]?.split(',')?.filter { it.isNotEmpty() } }
     val todayPinnedNames: Flow<List<String>?> = read { prefs -> prefs[todayPinned]?.split(',')?.filter { it.isNotEmpty() } }
+
+    /** The cards that are off until switched on in Edit Today, and were, by name. */
+    val todayShownNames: Flow<List<String>?> = read { prefs -> prefs[todayShown]?.split(',')?.filter { it.isNotEmpty() } }
 
     private val appShortcutsKey = stringPreferencesKey(SettingsKeys.APP_SHORTCUTS)
 
@@ -566,10 +613,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[firstScore] = epochDay }
     }
 
-    suspend fun saveTodayEdits(hidden: List<String>, pinned: List<String>) {
+    suspend fun saveTodayEdits(hidden: List<String>, pinned: List<String>, shown: List<String> = emptyList()) {
         store.edit {
             it[todayHidden] = hidden.joinToString(",")
             it[todayPinned] = pinned.joinToString(",")
+            it[todayShown] = shown.joinToString(",")
             // What changed's tile choice, which Edit Today replaced.
             it.remove(stringPreferencesKey("today_tiles"))
         }
@@ -647,6 +695,33 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     /** OpenStrap wrote to Health Connect at [epochSeconds]. */
     suspend fun setHealthConnectSynced(epochSeconds: Long) {
         store.edit { it[hcSynced] = epochSeconds }
+    }
+
+    private val weightReadOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ)
+    private val weightReadAt = longPreferencesKey(SettingsKeys.WEIGHT_READ_AT)
+    private val weightReadStopped = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ_STOPPED)
+
+    /** Reading weigh-ins from Health Connect. It is this phone's, like its permission, so a backup leaves it out. */
+    val weightRead: Flow<WeightRead> = read { WeightRead(it[weightReadOn] == true, it[weightReadAt], it[weightReadStopped] == true) }
+
+    /** The user's switch; either way clears that it last stopped. */
+    suspend fun setWeightRead(on: Boolean) {
+        store.edit {
+            it[weightReadOn] = on
+            it.remove(weightReadStopped)
+        }
+    }
+
+    /** The permission is gone: off, and the Health Connect page says so. */
+    suspend fun stopWeightRead() {
+        store.edit {
+            it[weightReadOn] = false
+            it[weightReadStopped] = true
+        }
+    }
+
+    suspend fun setWeightReadAt(epochSeconds: Long) {
+        store.edit { it[weightReadAt] = epochSeconds }
     }
 
     private val buzzCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_CALLS)
@@ -1027,6 +1102,8 @@ object SettingsKeys {
     const val PROFILE_ACTIVITY_LEVEL = "profile_activity_level"
     const val PROFILE_ACTIVITY_ANSWERED_AT = "profile_activity_answered_at"
     const val PROFILE_BODY_MEASURED_AT = "profile_body_measured_at"
+    const val WEIGHT_OWED_FROM = "weight_owed_from"
+    const val WEIGHT_OWED_TO = "weight_owed_to"
     const val PROFILE_BETA_BLOCKER = "profile_beta_blocker"
     const val PROFILE_PREGNANT = "profile_pregnant"
     const val PROFILE_HR_ZONES = "profile_hr_zones"
@@ -1037,6 +1114,7 @@ object SettingsKeys {
     const val GOAL_WORKOUTS_WEEK = "goal_workouts_week"
     const val TODAY_HIDDEN = "today_hidden"
     const val TODAY_PINNED = "today_pinned"
+    const val TODAY_SHOWN = "today_shown"
     const val PLAIN_NUMBERS = "plain_numbers"
     const val APP_SHORTCUTS = "app_shortcuts"
     const val CELEBRATE_GOAL = "celebrate_goal"
@@ -1055,6 +1133,9 @@ object SettingsKeys {
     const val HEALTH_CONNECT_AUTO = "health_connect_auto"
     const val HEALTH_CONNECT_SYNCED = "health_connect_synced"
     const val HEALTH_CONNECT_AUTO_STOPPED = "health_connect_auto_stopped"
+    const val WEIGHT_READ = "weight_read"
+    const val WEIGHT_READ_AT = "weight_read_at"
+    const val WEIGHT_READ_STOPPED = "weight_read_stopped"
     const val BUZZ_CALLS = "buzz_calls"
     const val BUZZ_NOTIFICATIONS = "buzz_notifications"
     const val BUZZ_PATTERN = "buzz_pattern"

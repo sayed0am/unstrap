@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
@@ -22,7 +23,7 @@ import org.openstrap.app.ui.components.LocalGlassHost
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The profile's weight and height stay as stored, to the gram, unless the user picks another. */
+/** The profile's height stays as stored unless the user picks another. The weight is the log's and only shown here. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w400dp-h900dp")
 class ProfileUnitsTest {
@@ -56,23 +57,37 @@ class ProfileUnitsTest {
         compose.waitForIdle()
     }
 
-    @Test fun `changing something else in imperial leaves them`() {
+    @Test fun `changing something else in imperial leaves it`() {
         open(stored.copy(imperial = true))
         tap("Taking beta-blockers")
         save()
-        assertEquals(stored.weightKg, saved!!.weightKg)
         assertEquals(stored.heightCm, saved!!.heightCm)
         assertEquals(true, saved!!.betaBlocker)
     }
 
-    @Test fun `switching the units leaves them`() {
+    @Test fun `the weight row opens the Weight page and isn't part of what Save writes`() {
+        var opened = 0
+        val host = GlassHost()
+        compose.setContent {
+            CompositionLocalProvider(LocalGlassHost provides host) {
+                ProfileScreen(stored.copy(imperial = false), PaddingValues(), { saved = it }, {}, weighIn = WeighIn("a", now(), 78.4f), today = java.time.LocalDate.now(), onWeight = { opened++ })
+            }
+        }
+        compose.onNodeWithText("Logged today").assertExists()
+        tap("78.4 kg")
+        assertEquals(1, opened)
+        assertEquals(null, saved)
+    }
+
+    private fun now() = System.currentTimeMillis() / 1000
+
+    @Test fun `switching the units leaves it`() {
         open(stored.copy(imperial = false))
         tap("Units")
         tap("Imperial")
         tap("Save")
         save()
         assertEquals(true, saved!!.imperial)
-        assertEquals(stored.weightKg, saved!!.weightKg)
         assertEquals(stored.heightCm, saved!!.heightCm)
     }
 }

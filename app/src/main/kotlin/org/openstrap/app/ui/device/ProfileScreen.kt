@@ -28,7 +28,13 @@ import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.SwitchRow
+import org.openstrap.app.data.db.WeighIn
+import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.ui.glow.HaloRow
+import org.openstrap.app.ui.glow.RowLine
+import org.openstrap.app.ui.glow.RowTrail
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** One line for the settings row: "34 years, male, 72 kg, 178 cm", or a prompt when empty. */
 fun UserProfile.summary(strings: Strings = Strings.app): String =
@@ -53,13 +59,16 @@ fun UserProfile.summary(strings: Strings = Strings.app): String =
  * wide); back leaves without saving, asking first if anything was changed.
  */
 @Composable
-fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (UserProfile) -> Unit, onBack: () -> Unit, onHeartZones: () -> Unit = {}) {
+fun ProfileScreen(
+    profile: UserProfile, contentPadding: PaddingValues, onSave: (UserProfile) -> Unit, onBack: () -> Unit, onHeartZones: () -> Unit = {},
+    /** The newest weigh-in, shown on the Weight row as seen from [today], which opens the Weight page. */
+    weighIn: WeighIn? = null, today: LocalDate? = null, onWeight: () -> Unit = {},
+) {
     var age by rememberSaveable { mutableStateOf(profile.age()?.toString().orEmpty()) }
     var sex by rememberSaveable { mutableIntStateOf(when (profile.sex) { UserProfile.Sex.Female -> 0; UserProfile.Sex.Male -> 1; null -> 2 }) }
     var imperial by rememberSaveable { mutableStateOf(profile.usesImperial) }
-    // Kept in kg and cm whatever the units, and only a pick changes them: tenths and inches are rounded for showing, so
-    // reading them back on Save would move a weight and height nobody touched.
-    var weightKg by rememberSaveable { mutableStateOf(profile.weightKg) }
+    // Kept in cm whatever the units, and only a pick changes it: inches are rounded for showing, so reading them back on
+    // Save would move a height nobody touched.
     var heightCm by rememberSaveable { mutableStateOf(profile.heightCm) }
     var activity by rememberSaveable { mutableIntStateOf(profile.activityLevel ?: -1) }
     var betaBlocker by rememberSaveable { mutableStateOf(profile.betaBlocker) }
@@ -67,16 +76,15 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
     var sleepNeed by rememberSaveable { mutableStateOf(profile.sleepNeedMinutes?.let { formatNumber(it / 60f) }.orEmpty()) }
 
     val ageValue = age.trim().toIntOrNull()?.takeIf { it in 10..100 }
-    val weightValue = weightKg?.takeIf { it in 25f..300f }
     val heightValue = heightCm?.takeIf { it in 100..250 }
     // Hours, so "7.5" is 450 min; only 7-9 h is accepted (Recovery.SLEEP_NEED_MIN..MAX).
     val sleepNeedValue = sleepNeed.trim().replace(',', '.').toFloatOrNull()?.let { Math.round(it * 60) }
         ?.takeIf { it in org.openstrap.app.data.Recovery.SLEEP_NEED_MIN..org.openstrap.app.data.Recovery.SLEEP_NEED_MAX }
-    val valid = (age.isBlank() || ageValue != null) && (weightKg == null || weightValue != null) &&
+    val valid = (age.isBlank() || ageValue != null) &&
         (heightCm == null || heightValue != null) && (sleepNeed.isBlank() || sleepNeedValue != null)
 
     // What the fields held when the page opened, so back knows whether there is anything to lose.
-    val fields = listOf(age, sex, imperial, weightKg, heightCm, activity, betaBlocker, pregnant, sleepNeed).joinToString("\u0000")
+    val fields = listOf(age, sex, imperial, heightCm, activity, betaBlocker, pregnant, sleepNeed).joinToString("\u0000")
     val initial = rememberSaveable { fields }
     val dirty = fields != initial
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -96,14 +104,12 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
             profile.copy(
                 birthYear = ageValue?.let { LocalDate.now().year - it },
                 sex = when (sex) { 0 -> UserProfile.Sex.Female; 1 -> UserProfile.Sex.Male; else -> null },
-                weightKg = weightValue,
                 heightCm = heightValue,
                 imperial = imperial,
                 sleepNeedMinutes = sleepNeedValue,
                 activityLevel = activity.takeIf { it in 0..4 },
                 // Saving confirms the answers, so the VO2 max estimate's freshness checks restart.
                 activityAnsweredAt = if (activity in 0..4) System.currentTimeMillis() / 1000 else null,
-                bodyMeasuredAt = if (weightValue != null && heightValue != null) System.currentTimeMillis() / 1000 else null,
                 betaBlocker = betaBlocker,
                 pregnant = pregnant,
             ),
@@ -113,6 +119,7 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
     // Each value opens a picker sheet with Cancel and Save (HaloProfile and HaloProfileAgeSheet boards). A sheet's Save
     // only changes the page's draft; the header's Save pill, shown while there are edits, is what keeps them.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
+    val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, ZoneId.systemDefault()) } }
     val notSet = stringResource(R.string.you_profile_not_set)
     val levels = remember { org.openstrap.app.data.Vo2max.ACTIVITY_LEVELS }
     // The row says a word for the level, the picker the whole description.
@@ -158,9 +165,12 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
                     stringResource(if (imperial) R.string.you_profile_units_imperial else R.string.you_profile_units_metric),
                     onClick = { sheet = "units" }, divider = false,
                 )
-                NavRow(
-                    stringResource(R.string.you_profile_weight), weightValue?.let { Units.formatWeight(it, imperial) } ?: notSet,
-                    onClick = { sheet = "weight" },
+                // Not part of the page's draft: weight has a log of its own, and Save here can't put back an older one.
+                HaloRow(
+                    stringResource(R.string.you_profile_weight),
+                    line = if (weighIn == null || copy == null) null else ({ RowLine(copy.logged(weighIn)) }),
+                    value = weighIn?.let { copy?.withUnit(it.kg) } ?: notSet,
+                    trail = { RowTrail.Chevron() }, onClick = onWeight,
                 )
                 NavRow(
                     stringResource(R.string.you_profile_height), heightValue?.let { Units.formatHeight(it, imperial) } ?: notSet,
@@ -223,10 +233,6 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
             if (imperial) 1 else 0,
             onSave = { imperial = it == 1; sheet = null }, onDismiss = { sheet = null },
             note = stringResource(R.string.you_profile_units_covers),
-        )
-        "weight" -> WeightSheet(
-            weightKg, imperial,
-            onSave = { weightKg = it; sheet = null }, onDismiss = { sheet = null }, onClear = { weightKg = null; sheet = null },
         )
         // Saving the number the sheet opened with leaves the height as it was, unrounded.
         "height" -> if (imperial) {

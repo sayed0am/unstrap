@@ -52,13 +52,22 @@ class AppContainer(val app: Application) {
     /** The max heart rate every zone goes by: `maxHeartRates.current` to follow it, `maxHeartRates.now()` to read it once. */
     val maxHeartRates = org.openstrap.app.data.MaxHeartRates(database.healthDao(), settings.profile)
     val rewards = org.openstrap.app.data.RewardsKeeper(database.healthDao(), settings, maxHeartRates)
+    /** Every weigh-in, and the only way to change one: your weight in the profile follows it. */
+    val weightLog = org.openstrap.app.data.WeightLog(database.healthDao(), settings, appScope)
     val scanner = BleScanner(app)
     val csv = CsvExporter(database.healthDao())
     val healthConnect = HealthConnectExporter(app, database.healthDao())
     val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope)
     val companion = CompanionLink(app, settings)
     val phoneAlerts = PhoneAlerts(app, settings, strap)
-    val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(app, settings, healthConnect, strap, scope = appScope)
+    val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(
+        app, settings, healthConnect, strap, weightLog, scope = appScope,
+    )
+    /** Weigh-ins other apps wrote to Health Connect, read while the user has that on. */
+    val healthConnectWeight =
+        org.openstrap.app.health.HealthConnectWeight(
+            healthConnect.weightSource, settings, weightLog, scope = appScope, self = app.packageName,
+        )
 
     init {
         org.openstrap.app.export.BackupAfterSync(app, settings, strap.syncEnded, appScope)
@@ -85,7 +94,7 @@ class AppContainer(val app: Application) {
     )
     /** Save a copy, Restore and automatic backup's zip. What a restore couldn't do goes to Diagnostics. */
     val backups: org.openstrap.app.data.BackupRepository =
-        org.openstrap.app.export.CsvBackups(app, database, settings, csv, log = { (strap as? StrapManager)?.log(it) })
+        org.openstrap.app.export.CsvBackups(app, database, settings, csv, weightLog, log = { (strap as? StrapManager)?.log(it) })
     /**
      * Today's steps with the strap's live counter on top: one anchor, so Today and the widgets count alike (audit A5).
      * It follows the strap's readings to know the day each came on.
@@ -98,6 +107,8 @@ class AppContainer(val app: Application) {
         org.openstrap.app.data.RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
 
     init {
+        // The weight kept before there was a log becomes its first entry.
+        appScope.launch { org.openstrap.app.data.WeightLog.begin(database.healthDao(), settings) }
         // The Recovery cache follows the data from here on.
         health.start(appScope, HealthRepository.recoveryInputs(database))
     }

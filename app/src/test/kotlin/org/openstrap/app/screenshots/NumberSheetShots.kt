@@ -17,7 +17,8 @@ import org.openstrap.app.ui.alarms.BuzzLengthSheet
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.SegmentSheet
-import org.openstrap.app.ui.device.WeightSheet
+import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.ui.weight.WeighInSheet
 import org.robolectric.annotation.Config
 
 /** Pins the sheets a number is scrolled to in: the weight and its tenths, and how long a call buzzes. */
@@ -34,12 +35,21 @@ class NumberSheetShots : ScreenshotTest() {
         }
     }
 
-    @Test fun kilos() = sheet("weight_kg") { WeightSheet(78.4f, false, {}, {}, {}) }
+    /** On Friday 13 November 2026 at 07:31, whatever day the test runs. */
+    @Composable
+    private fun LogSheet(imperial: Boolean) {
+        val now = 1_794_555_060L
+        val zone = java.time.ZoneOffset.UTC
+        val copy = WeightCopy(imperial, java.time.LocalDate.of(2026, 11, 13), zone, use24Hour = true)
+        WeighInSheet(null, 78.4f, imperial, copy, { _, _ -> }, {}, zone = zone, clock = { now })
+    }
 
-    @Test fun pounds() = sheet("weight_lb") { WeightSheet(78.4f, true, {}, {}, {}) }
+    @Test fun kilos() = sheet("weight_kg") { LogSheet(false) }
+
+    @Test fun pounds() = sheet("weight_lb") { LogSheet(true) }
 
     /** The tenths come after a comma in Spanish. */
-    @Test @Config(qualifiers = "+es") fun spanishKilos() = sheet("weight_kg_es") { WeightSheet(78.4f, false, {}, {}, {}) }
+    @Test @Config(qualifiers = "+es") fun spanishKilos() = sheet("weight_kg_es") { LogSheet(false) }
 
     /** The words are read in the composition, so each language's picture has its own. */
     @Composable

@@ -22,6 +22,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.AppContainer
+import org.openstrap.app.data.Days
+import org.openstrap.app.data.Weights
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.EnergyExpenditure
 import org.openstrap.app.data.RecoveryResult
@@ -103,12 +105,18 @@ internal fun DetailHost(
         is Detail.Workout -> {
             val opened by workoutsVm.opened.collectAsStateWithLifecycle()
             // Only the answer for this workout counts: the one before it may still be showing as the new key loads.
+            val weighIns by container.weightLog.entries.collectAsStateWithLifecycle(emptyList())
+            // The weight you had that day, as the day's Calories have it.
+            val then = remember(profile, weighIns, detail.start) {
+                val zone = ZoneId.systemDefault()
+                Weights.on(weighIns, Days.date(detail.start, zone), zone)?.let { profile.copy(weightKg = it.kg) } ?: profile
+            }
             val found = (opened as? OpenedWorkout.Found)?.analysis?.takeIf { it.workout.start == detail.start }
             if (opened == OpenedWorkout.Missing(detail.start)) WorkoutMissing(padding, onBack = pop) else WorkoutDetail(
                 found, padding, onBack = pop,
                 onDelete = { container.workout.discard(detail.start); pop() },
                 workoutsVm = workoutsVm, session = container.workout,
-                bmrPerMinute = EnergyExpenditure.bmrPerMinute(profile, profile.age()),
+                bmrPerMinute = EnergyExpenditure.bmrPerMinute(then, then.age()),
                 recovery = shown.recovery, days = container.days,
                 // Its day's Calories: the day shown moves to it, as a strip pick does.
                 onOpenDay = { d -> dayVm.select(d); push(Detail.OfScore(Score.Calories)) },

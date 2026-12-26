@@ -65,6 +65,8 @@ object AppIcons {
     /** The tap caret on cards and rows that open something (spec 2.5): CaretRight at stroke 2. */
     val TapCaret: ImageVector by lazy { hugeicon("TapCaret", arrayOf("M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"), CARET, false, true) }
     val User: ImageVector by lazy { line("User", "M20 21.0001C19.713 17.269 16.7289 14.3151 12.995 14.0662L12 13.9999C11.6446 14.0096 11.3134 14.0225 11.0008 14.0378C7.3 14.2192 4.28417 17.3057 4 21.0001", "M8 6.9999A4 4 0 1 0 16 6.9999A4 4 0 1 0 8 6.9999Z") }
+    /** A bathroom scale, drawn to the HaloYouWeight board's own icon. */
+    val Scale: ImageVector by lazy { line("Scale", "M6.5 4H17.5A2.5 2.5 0 0 1 20 6.5V17.5A2.5 2.5 0 0 1 17.5 20H6.5A2.5 2.5 0 0 1 4 17.5V6.5A2.5 2.5 0 0 1 6.5 4Z", "M8 10.5A5.5 5.5 0 0 1 16 10.5", "M12 12.5L13.5 9.5") }
     /** MinusSign and PlusSign, for a goal's step buttons. */
     val Minus: ImageVector by lazy { line("Minus", "M20 12L4 12") }
     val Plus: ImageVector by lazy { line("Plus", "M12 4V20M20 12H4") }
