@@ -12,23 +12,45 @@ Wake up to how recovered you are. Train when your body is ready. Wind down when 
 unstrap is a calm Android app for the **Amazfit Helio Strap**. Other apps hand you dashboards to read. unstrap tells you how you slept, how ready you are and what your day needs, in plain words. It replaces the Zepp app, syncs your sleep, heart rate, HRV, SpO₂, stress and workouts, and keeps everything on your phone.
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="19%" alt="Today in the morning: Recovery 77, and how your body looks against your normal">
-  <img src="docs/screenshots/evening.png" width="19%" alt="Today in the evening: the day in one line, Energy and steps">
-  <img src="docs/screenshots/recovery-detail.png" width="19%" alt="The Recovery page: the score, its last seven days and what drove it">
-  <img src="docs/screenshots/sleep.png" width="19%" alt="Sleep: last night's stages and night vitals">
-  <img src="docs/screenshots/workout-live.png" width="19%" alt="During a walk: the pace in dots, 142 bpm in zone 3">
+  <img src="docs/screenshots/in-hand.jpg" width="100%" alt="A hand holding a phone with unstrap open: Recovery 81, slept 7 h 57, recovered enough for your usual training">
 </p>
 
-<sub>The first four use the sample data debug builds can generate. The workout is a real walk with a real strap.</sub>
+<p align="center">
+  <img src="docs/screenshots/today.png" width="19%" alt="Today in the morning: Recovery 81, and how your body looks against your normal">
+  <img src="docs/screenshots/evening.png" width="19%" alt="Today in the evening: the day in one line, Energy, steps and heart rate">
+  <img src="docs/screenshots/recovery-detail.png" width="19%" alt="Recovery: the score, its last seven days and what drove it">
+  <img src="docs/screenshots/sleep.png" width="19%" alt="Sleep: last night's stages and night vitals">
+  <img src="docs/screenshots/workout-live.png" width="19%" alt="During a run: the pace in dots, splits, and 156 bpm in zone 4">
+</p>
+
+<sub>All pictures use sample data, not a real person's readings.</sub>
+
+## New in 3.2.0
+
+<p align="center">
+  <img src="docs/screenshots/3.2.0/heart-rate.jpg" width="49%" alt="Your heart rate, live as you train: run, treadmill and strength screens">
+  <img src="docs/screenshots/3.2.0/buzz.jpg" width="49%" alt="A buzz you can tell apart: each app with its own pattern">
+</p>
+<p align="center">
+  <img src="docs/screenshots/3.2.0/weight.jpg" width="49%" alt="Weight, on its own page: 78.4 kg, down 1.2 kg since 16 October">
+  <img src="docs/screenshots/3.2.0/sleep-week.jpg" width="49%" alt="Your week of sleep, in hours, against your goal">
+</p>
+
+Also a bedtime buzz, the strap's move reminder, background sync and sharing your heart rate with gym machines. [Everything in 3.2.0](docs/releases/v3.2.0.md).
 
 ## What it feels like
 
 Most health apps hand you a wall of numbers. unstrap tries to answer one question at a time, in plain words.
 
 - **Today changes with your day.** The app has moments: waking up, midday, your usual workout time, after a workout, evening and night. Each one leads with what matters then. In the morning it's how you slept and how recovered you are. Before your usual run it's whether you're ready for effort. In the evening it's the day in one sentence and when to head to bed.
-- **Sentences first, numbers second.** "Recovered enough for your usual training" comes before the 74. Every number is compared with your own normal, not a stranger's.
+- **Sentences first, numbers second.** "Recovered enough for your usual training" comes before the 81. Every number is compared with your own normal, not a stranger's.
 - **Calm by design.** Dark screens, soft light instead of charts where it can, one colour per metric and no streaks, badges or nagging. Light that rises in a card is a level, like Energy filling up.
 - **One tap to the why.** Every card opens a page with the reasoning, the last week, and what moved the number.
+
+<p align="center">
+  <img src="docs/screenshots/cards.jpg" width="49%" alt="Your body, in plain words: the Recovery, Sleep and Heart rate cards above an open hand">
+  <img src="docs/screenshots/layers.jpg" width="49%" alt="Today, layer by layer: its cards lifted off the phone">
+</p>
 
 ## Features
 
@@ -36,8 +58,11 @@ Most health apps hand you a wall of numbers. unstrap tries to answer one questio
 - **Energy**, your energy through the day: sleep fills it, effort and stress drain it
 - **Sleep** stages, score, regularity, naps and night vitals
 - **Activity**: steps, active minutes, Heart points, Load and time to recover
-- **Workouts** started on the phone with live heart-rate zones, GPS maps and the strap buzzing you back into your zone
-- **Live heart rate**, alarms, health alerts and call or notification buzzes on the strap
+- **Workouts** started on the phone with live heart rate and zones, GPS maps and the strap buzzing you back into your zone
+- **Weight** with its own page and trend, and Health Connect both ways
+- **Buzzes on the strap** for calls, the apps you pick (each with its own pattern), bedtime, alarms, health alerts and time to move
+- **Live heart rate**, which gym machines and other apps can read too
+- **Background sync** about every 6 hours
 - **Find strap**, restart, firmware updates and an off-body reminder
 - **Your data is yours**: CSV export and import, and Android Health Connect
 - **Foldables and tablets**: two columns, with details opening beside the list
@@ -47,6 +72,15 @@ I use it every day with one strap on one Android 16 phone. Other phones and firm
 ## Install
 
 Download the APK from the [latest release](https://github.com/sayed0am/unstrap/releases/latest) and open it on your phone (Android 11 or newer). After that, unstrap tells you when a new version is out, shows what changed, and installs it from **You → Updates**. Updates keep your data.
+
+If Play Protect blocks the install, it is because unstrap asks for notification access, which it uses to buzz the strap. Installing it with [Obtainium](https://github.com/ImranR98/Obtainium) instead of from the browser may avoid the block.
+
+If it is still blocked, turn Play Protect off just for the install:
+
+1. Open the **Google Play Store**, tap your profile icon, then **Play Protect**, then the gear icon.
+2. Turn off **Scan apps with Play Protect**.
+3. Install unstrap.
+4. **Turn Scan apps with Play Protect back on right away.** It checks all your other apps too.
 
 To pair, you need your strap's auth key:
 
