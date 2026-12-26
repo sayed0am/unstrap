@@ -474,7 +474,7 @@ data class SportEffectRow(
 
 /**
  * The strap's own readiness for a day (module 0x0049), kept next to OpenStrap's so the two can be compared
- * and ours fitted later. The strap keeps only its latest score, so each sync saves it.
+ * and ours fitted later. A score of the strap's own stays when Zepp's phone code later writes one over it on the strap.
  */
 @Entity(tableName = "strap_readiness")
 data class StrapReadinessRow(
