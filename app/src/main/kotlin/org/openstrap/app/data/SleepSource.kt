@@ -37,12 +37,14 @@ class SleepSource(private val dao: HealthDao) {
 
     /**
      * When the strap lay off the body and logged sleep there, over [from, to]. It makes up a heart rate then too (about
-     * 58 bpm on a table), so the models leave out the heart rate in these ranges.
+     * 58 bpm on a table), so the models leave out the heart rate in these ranges. Sleeps are read by their end, so one
+     * under way at [to] is looked for as far on as a sleep can last.
      */
     suspend fun offWristOnce(from: Long, to: Long): List<LongRange> {
-        val off = offWristStarts(from, to)
+        val ends = if (to > Long.MAX_VALUE - SleepEdits.SLEEP_MAX_SECONDS) to else to + SleepEdits.SLEEP_MAX_SECONDS
+        val off = offWristStarts(from, ends)
         if (off.isEmpty()) return emptyList()
-        return SleepEdits.resolve(dao.sleepSessionsOnce(widen(from, -1), widen(to, 1)), dao.sleepEditsOnce())
+        return SleepEdits.resolve(dao.sleepSessionsOnce(widen(from, -1), widen(ends, 1)), dao.sleepEditsOnce())
             .filter { it.strap.start in off && !it.moved && it.strap.start <= to && it.strap.end >= from }
             .map { it.strap.start..it.strap.end }
     }

@@ -17,7 +17,8 @@ class FoundWeight(val id: String, val time: Long, val kg: Float, val app: String
  *  - a record known here is brought up to date, and one the user removed stays removed
  *  - one unstrap wrote itself is left alone, or comes back as typed after a reinstall
  *  - the same weigh-in from two apps counts once, the one already here winning
- *  - a record its app took out goes here too, within the days read
+ *  - a record its app took out goes here too, within the days read, if it was read on this phone: one a backup brought
+ *    is kept, as its app may not have written to this phone's Health Connect yet
  */
 internal object WeightImport {
     /** How far back a read goes: what Health Connect allows without its history permission. */
@@ -30,8 +31,12 @@ internal object WeightImport {
     /** Floats a tenth apart can be a hair more than a tenth. */
     private const val EPSILON = 0.001f
 
-    /** [found] is every record from [from] to [now]; [here] every entry of the log, the removed ones too. */
-    fun read(found: List<FoundWeight>, here: List<WeighIn>, from: Long, now: Long, self: String): WeightLog.Read {
+    /**
+     * [found] is every record from [from] to [now]; [here] every entry of the log, the removed ones too. [firstRead] is
+     * when this phone first read, [now] for the first time: an entry last written before then came with a backup.
+     */
+    @Suppress("LongParameterList") // What was read and what is there, with the times and app to tell them by.
+    fun read(found: List<FoundWeight>, here: List<WeighIn>, from: Long, now: Long, self: String, firstRead: Long): WeightLog.Read {
         val known = here.associateBy { it.id }
         val (own, others) = found.filter { it.kg in Weights.RANGE_KG && it.time <= now }
             .sortedWith(compareBy({ it.time }, { it.id })).partition { it.app == self }
@@ -45,7 +50,8 @@ internal object WeightImport {
             if (!twin) new += WeighIn(r.id, r.time, r.kg, WeighIn.HEALTH_CONNECT, r.app, updatedAt = now * MILLIS)
         }
         val ids = found.mapTo(HashSet()) { it.id }
-        val gone = here.filter { !it.typed && !it.deleted && it.time in from..now && it.id !in ids }.map { it.id }
+        val gone = here.filter { !it.typed && !it.deleted && it.time in from..now && it.id !in ids && it.updatedAt >= firstRead * MILLIS }
+            .map { it.id }
         return WeightLog.Read(back + changed + new, gone)
     }
 

@@ -22,8 +22,8 @@ class WeightImportTest {
 
     private fun typed(id: String, ago: Long, kg: Float, deleted: Boolean = false) = WeighIn(id, now - ago, kg, updatedAt = 1, deleted = deleted)
 
-    private fun read(found: List<FoundWeight>, here: List<WeighIn> = emptyList()): WeightLog.Read =
-        WeightImport.read(found, here, from, now, self)
+    private fun read(found: List<FoundWeight>, here: List<WeighIn> = emptyList(), firstRead: Long = 0): WeightLog.Read =
+        WeightImport.read(found, here, from, now, self, firstRead)
 
     private fun WeightLog.Read.ids() = write.map { it.id }
 
@@ -41,6 +41,16 @@ class WeightImportTest {
         assertEquals(77.9f, r.write.single().kg)
         // Only within the days read: an older entry is out of the read's sight, not gone.
         assertEquals(listOf("b"), r.gone)
+    }
+
+    @Test fun `one a backup brought stays when its app has written nothing here yet`() {
+        // Last written before this phone read for the first time.
+        val here = listOf(imported("a", 100, 78.4f))
+        assertTrue(read(emptyList(), here, firstRead = now).gone.isEmpty())
+        assertEquals(listOf("a"), read(emptyList(), here).gone)
+        // Read here, then taken out there.
+        val own = read(listOf(found("b", 100, 78.4f)), firstRead = now).write
+        assertEquals(listOf("b"), read(emptyList(), own, firstRead = now).gone)
     }
 
     @Test fun `one removed here stays removed`() {

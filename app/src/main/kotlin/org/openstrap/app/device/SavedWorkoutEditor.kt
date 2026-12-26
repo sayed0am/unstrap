@@ -57,12 +57,12 @@ internal class SavedWorkoutEditor(
 
     /**
      * Saves a stretch nobody started as a workout ("Save as workout", or added after the fact), built from the
-     * strap's history. A stretch over a workout already saved is refused.
+     * strap's history. A stretch over a workout already saved is refused, one that only touches it isn't.
      */
     fun saveFromHistory(from: Long, to: Long, sportType: Int) {
         scope.launch {
             lock.withLock {
-                if (to - from < MIN_LENGTH_S || dao.appWorkoutsOnce(from, to).isNotEmpty()) return@withLock
+                if (to - from < MIN_LENGTH_S || dao.appWorkoutsOnce(from + 1, to - 1).isNotEmpty()) return@withLock
                 val w = AppWorkout(
                     start = from, end = to, sportType = sportType, source = AppWorkout.SOURCE_SUGGESTED, endReason = AppWorkout.END_USER,
                 )

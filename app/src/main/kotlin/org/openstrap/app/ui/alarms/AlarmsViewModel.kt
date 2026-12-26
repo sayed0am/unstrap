@@ -9,6 +9,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.catching
@@ -134,7 +135,7 @@ class AlarmsViewModel(private val strap: StrapController) : ViewModel() {
     }
 
     /** A health write from the Strap page's rows: refused or unanswered, it says the one thing those rows say. */
-    private fun writeStrapRow(build: (SettingsGroup) -> List<Setting>) = run {
+    private fun writeStrapRow(build: (SettingsGroup) -> List<Setting>) = runWhenIdle {
         val g = _state.value.health ?: throw StrapCommandException(Strings.app.get(R.string.you_alarms_not_loaded))
         try {
             strap.writeHealthSettings(g.version, build(g))
@@ -144,10 +145,21 @@ class AlarmsViewModel(private val strap: StrapController) : ViewModel() {
         }
     }
 
-    private fun writeHealth(build: (SettingsGroup) -> List<Setting>) = run {
+    private fun writeHealth(build: (SettingsGroup) -> List<Setting>) = runWhenIdle {
         val g = _state.value.health ?: throw StrapCommandException(Strings.app.get(R.string.you_alarms_not_loaded))
         strap.writeHealthSettings(g.version, build(g))
     }
+
+    /**
+     * [run] once nothing else is running. A health setting's sheet closes on Save, so a write that comes while the page is
+     * read again waits its turn: it is worked out from what the strap holds by then.
+     */
+    private fun runWhenIdle(action: suspend () -> Unit): Deferred<Boolean> =
+        if (!_state.value.busy) run(action)
+        else viewModelScope.async {
+            while (_state.value.busy) _state.first { !it.busy }
+            run(action).await()
+        }
 
     /**
      * Runs [action] against the strap, then re-reads everything so the screen shows what the strap holds. Completes with

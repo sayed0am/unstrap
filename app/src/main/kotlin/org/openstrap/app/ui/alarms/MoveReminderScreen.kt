@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.R
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
+import org.openstrap.app.ui.glow.BannerKind
+import org.openstrap.app.ui.glow.HaloBanner
+import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
@@ -55,15 +58,17 @@ private enum class MoveTime(val title: Int, val note: Int) {
 internal fun MoveReminderPage(
     alarms: AlarmsViewModel, connection: StateFlow<ConnectionState>, contentPadding: PaddingValues, onBack: () -> Unit,
 ) {
-    DisposableEffect(alarms) {
-        alarms.refresh()
-        onDispose {}
-    }
     val state by alarms.state.collectAsStateWithLifecycle()
     val link by connection.collectAsStateWithLifecycle()
+    val connected = link is ConnectionState.Connected
+    // As it opens, and as the strap comes back: a page Android brought back opens before the strap has connected.
+    DisposableEffect(alarms, connected) {
+        if (connected || alarms.state.value.health == null) alarms.refresh()
+        onDispose {}
+    }
     MoveReminderScreen(
-        state, link is ConnectionState.Connected, contentPadding,
-        onChange = { alarms.updateMoveReminder(it) }, onBack = onBack,
+        state, connected, contentPadding,
+        onChange = { alarms.updateMoveReminder(it) }, onRetry = alarms::refresh, onBack = onBack,
     )
 }
 
@@ -75,7 +80,7 @@ internal fun MoveReminderPage(
 @Composable
 internal fun MoveReminderScreen(
     state: AlarmsUiState, connected: Boolean, contentPadding: PaddingValues,
-    onChange: ((MoveReminder) -> MoveReminder) -> Unit, onBack: () -> Unit,
+    onChange: ((MoveReminder) -> MoveReminder) -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
     var picking by rememberSaveable { mutableStateOf<MoveTime?>(null) }
@@ -83,7 +88,13 @@ internal fun MoveReminderScreen(
     val enabled = connected && !state.busy
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_strap_row_move), onBack) }
-        if (reminder == null) return@HaloPageList
+        if (reminder == null) {
+            if (state.busy) item { HaloCard { HaloNote(stringResource(R.string.you_alarms_reading)) } }
+            else state.healthError?.let { item {
+                HaloBanner(BannerKind.Warn, it, action = stringResource(R.string.you_alarms_try_again), onAction = onRetry)
+            } }
+            return@HaloPageList
+        }
         item {
             PageGroup(footnote = stringResource(R.string.you_move_footnote)) {
                 SwitchRow(

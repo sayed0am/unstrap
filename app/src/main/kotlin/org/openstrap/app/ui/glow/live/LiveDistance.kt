@@ -255,7 +255,8 @@ internal fun LiveDistanceScreen(
         LiveBottomBar(
             r, connected, contentPadding, controls, lap, { pager.currentPage + pager.currentPageOffsetFraction },
                 LiveView.entries.size, onPage,
-            onHeight = { if (it != measured) measured = it }, strapNote = split,
+            // Said by the heart rate's own place where there is one: a short upright window's figures leave it out.
+            onHeight = { if (it != measured) measured = it }, strapNote = split || (compact && !landscape && !reps),
             modifier = if (landscape) Modifier.align(Alignment.CenterEnd).width(side) else Modifier.align(Alignment.BottomCenter),
         )
     }

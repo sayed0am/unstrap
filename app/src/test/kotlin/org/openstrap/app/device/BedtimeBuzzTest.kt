@@ -105,6 +105,26 @@ class BedtimeBuzzTest {
         assertEquals(1, alarms.scheduledAlarms.size)
     }
 
+    @Test fun `the next night's alarm is set before the strap is waited for`() {
+        turnOn(23 * 60)
+        strap.onBuzz = { assertEquals(true, buzz.plan.value!!.next!!.night != today) }
+        due()
+        assertEquals(1, strap.buzzes.size)
+    }
+
+    @Test fun `a sync while the alarm is late leaves it set`() {
+        // A bedtime whose buzz was due a minute ago, planned before it was.
+        val at = Instant.now().minusSeconds(60).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+        val bedtime = at.plusSeconds(30 * 60).atZone(ZoneOffset.UTC).let { it.hour * 60 + it.minute }
+        runBlocking {
+            settings.updateBedtimeBuzz { it.copy(on = true, time = bedtime, before = 30) }
+            settings.setBedtimePlanned(at)
+            buzz.schedule()
+        }
+        assertEquals(at, buzz.plan.value!!.next!!.at)
+        assertEquals(at.toEpochMilli(), alarms.scheduledAlarms.single().triggerAtMs)
+    }
+
     @Test fun `a skipped buzz isn't sent later that night`() {
         turnOn(23 * 60)
         recording = true

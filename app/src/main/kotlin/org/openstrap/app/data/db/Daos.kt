@@ -804,6 +804,12 @@ interface HealthDao : RangedReads {
     @Query("SELECT MAX(`end`) FROM sleep_session")
     fun latestSleepEnd(): Flow<Long?>
 
+    @Query("SELECT MAX(timestamp) FROM hrv")
+    fun latestHrvTime(): Flow<Long?>
+
+    @Query("SELECT MAX(timestamp) FROM skin_temperature")
+    fun latestSkinTemperatureTime(): Flow<Long?>
+
     // Morning check-in, day tags and OpenStrap's own nightly inputs (evidence-review.md, implementation step 1).
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckIns(rows: List<CheckInRow>)

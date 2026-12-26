@@ -30,6 +30,7 @@ import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.settings.PairedDevice
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.CompanionLink
+import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.health.HealthConnectAutoSync
@@ -91,12 +92,13 @@ class StrapSettingShots : ScreenshotTest() {
         }
     }
 
-    private fun move(name: String) {
+    private fun move(name: String, connected: Boolean = true) {
+        if (!connected) strap.connection.value = ConnectionState.Disconnected
         val alarms = AlarmsViewModel(strap.controller)
         shoot("strap", name) {
             val state by alarms.state.collectAsState()
             Box(Modifier.fillMaxWidth().height(914.dp)) {
-                MoveReminderScreen(state, connected = true, PaddingValues(), onChange = {}, onBack = {})
+                MoveReminderScreen(state, connected = connected, PaddingValues(), onChange = {}, onRetry = {}, onBack = {})
             }
         }
     }
@@ -104,6 +106,8 @@ class StrapSettingShots : ScreenshotTest() {
     @Test fun strapPage() = page("strap_page")
 
     @Test fun moveReminder() = move("move_reminder")
+
+    @Test fun moveReminderUnread() = move("move_reminder_unread", connected = false)
 
     @Test @Config(qualifiers = "+es") fun spanishMoveReminder() = move("move_reminder_es")
 

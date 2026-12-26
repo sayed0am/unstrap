@@ -68,7 +68,8 @@ class HealthConnectWeight(
     private suspend fun read(now: Long) = one.withLock {
         val from = now - WeightImport.DAYS * DAY_S
         val found = source.weights(from, now)
-        log.read { here -> WeightImport.read(found, here, from, now, self) }
+        val first = settings.weightFirstRead() ?: now
+        log.read { here -> WeightImport.read(found, here, from, now, self, first) }
         settings.setWeightReadAt(now)
         Log.i(TAG, "health connect: weight read")
     }

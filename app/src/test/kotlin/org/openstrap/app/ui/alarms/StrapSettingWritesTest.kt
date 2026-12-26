@@ -57,6 +57,18 @@ class StrapSettingWritesTest {
         assertEquals(21 * 60, reminder.to)
     }
 
+    @Test fun `a time saved while the page is read again is written once that ends`() {
+        strap.holdRead = true
+        vm.refresh()
+        assertTrue(vm.state.value.busy)
+        vm.updateMoveReminder { it.copy(from = 10 * 60) }
+        assertTrue(strap.writes.isEmpty())
+        strap.releaseRead()
+        assertEquals(10 * 60, reminder.from)
+        assertEquals(1, strap.writes.size)
+        assertEquals(false, vm.state.value.busy)
+    }
+
     @Test fun `a refused write leaves the control as it was and says so`() {
         strap.refuses = true
         vm.setShareHeartRate(false)

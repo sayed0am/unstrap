@@ -554,7 +554,7 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         { legacy(it.asOf).let { m -> listOf(iso(m), m, it.estimate, it.low, it.high, it.updatedAt, it.asOf) } },
         { HabitAgeWeekRow(it.date(HABIT_DAY), it.float("estimate"), it.int("low"), it.int("high"), it.long("updated_epoch")) },
         { d, r -> r.forEach { row -> d.insertHabitAgeWeek(row) } }),
-    // Worked out from the data above, but kept so a later change of model doesn't rewrite the history that was shown.
+    // Worked out from the data above, but kept so the weeks show at once. A restore has them worked out again ([CsvBackups]).
     CsvTable("daily_energy.csv", "day,day_epoch,updated_epoch,total_kcal,active_kcal,bmr_kcal,minutes_with_data,partial,workout_kcal,walking_kcal,hourly_active_kcal,date",
         Key("daily_energy", "day", "day_epoch", day = CALORIES_DAY),
         { d, f, t -> d.dailyCaloriesAll().legacyIn(f, t) { it.day } },
