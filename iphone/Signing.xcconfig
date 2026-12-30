@@ -1,5 +1,5 @@
-// A stand-in until the app has its permanent ID, which the App Store never lets change.
-PRODUCT_BUNDLE_IDENTIFIER = local.unstrap.iphone
+// The app's permanent ID, registered with Apple.
+PRODUCT_BUNDLE_IDENTIFIER = app.unstrap.ios
 CODE_SIGN_STYLE = Automatic
 
 // To run on your own iPhone, put your team and an ID of your own in Signing.local.xcconfig, which Git ignores:
