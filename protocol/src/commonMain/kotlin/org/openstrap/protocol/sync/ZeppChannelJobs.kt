@@ -11,9 +11,7 @@ import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.PaiCodec
 import org.openstrap.protocol.services.ReadinessCodec
 import org.openstrap.protocol.services.SleepModuleCodec
-import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
-import kotlin.time.Instant
 
 /**
  * The history sync's jobs on channel modules rather than GDSP (Zepp 10.10.5): readiness `08`, `0C`, `06` (0x0049), PAI
@@ -52,7 +50,7 @@ internal class ZeppChannelJobs(
     /** The newest score's day, 0 for none, null for no score reply. */
     private suspend fun storeScores(reply: ByteArray): Long? {
         val scores = ReadinessCodec.parseScores(reply) ?: return null
-        log("readiness: ${scores.joinToString { "${Instant.fromEpochSeconds(it.day)} ${it.score}" }.ifEmpty { "none" }}")
+        log("readiness: ${scores.size} scores")
         if (scores.isNotEmpty()) keeper.store(scores)
         return scores.maxOfOrNull { it.day } ?: 0
     }
@@ -74,7 +72,7 @@ internal class ZeppChannelJobs(
             PaiCodec.isReply(it)
         }
         val records = PaiCodec.parse(reply)
-        log("pai: ${records?.size ?: reply.toHex()} records")
+        log("pai: " + (records?.let { "${it.size} records" } ?: "${reply.size} bytes, not read"))
         if (!records.isNullOrEmpty()) {
             keeper.store(records)
             keeper.setPlace(key, ZeppCursors.onWrite(records.maxOf { it.timestamp } + 1, now))

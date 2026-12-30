@@ -165,7 +165,7 @@ class GdspClient(
                 }
                 is GdspMessage.TransferComplete -> complete = got
                 is GdspMessage.DataAvailable -> onDataAvailable(got)
-                is GdspMessage.Malformed -> log("history: unexpected during transfer: ${got.reason} ${got.raw.toHex()}")
+                is GdspMessage.Malformed -> log("history: unexpected during transfer: ${got.reason}, ${got.raw.size} bytes")
                 else -> log("history: unexpected during transfer: $got")
             }
         }

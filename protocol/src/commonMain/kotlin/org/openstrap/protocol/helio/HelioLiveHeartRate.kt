@@ -80,7 +80,7 @@ internal class HelioLiveHeartRate(
         var pushes = 0
         launch(start = CoroutineStart.UNDISPATCHED) {
             session.messagesFor(Endpoints.HEART_RATE).collect { p ->
-                if (pushes++ == 0) log("live hr 0048 < ${p.toHex()}")
+                if (pushes++ == 0) log("live hr: first push, ${p.size} bytes")
                 Commands.parsePush(p)?.let { onReading(HeartRateReading(it)) }
             }
         }
@@ -105,7 +105,7 @@ internal class HelioLiveHeartRate(
         var measurements = 0
         launch(start = CoroutineStart.UNDISPATCHED) {
             link.valuesOf(StandardBluetooth.HEART_RATE).collect { value ->
-                if (measurements++ == 0) log("live hr 2a37 < ${value.toHex()}")
+                if (measurements++ == 0) log("live hr: first 2A37 value, ${value.size} bytes")
                 HeartRateMeasurement.parse(value)?.let(onReading)
             }
         }

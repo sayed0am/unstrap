@@ -75,7 +75,7 @@ internal class HelioRecords(private val zone: TimeZone, private val log: (String
         val start = r.resolveTime(main.first().start, zone)
         val end = r.resolveTime(r.mainSleepEndFixed.takeIf { it > main.first().start } ?: (main.last().stop + 1), zone)
         if (end <= start || end - start > LONGEST_SLEEP_S) {
-            log("history: implausible sleep window $start..$end, skipped")
+            log("history: implausible sleep window of ${end - start} s, skipped")
             return null
         }
         return Sleep(
