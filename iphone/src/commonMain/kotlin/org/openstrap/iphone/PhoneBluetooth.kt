@@ -24,18 +24,18 @@ interface PhoneBluetooth {
      * Connects to the strap [id], which [find] gave, and finds its services. Waits for as long as the strap is out of
      * reach, also while iOS has put the app to sleep: iOS keeps the wish and wakes the app once the strap is there.
      *
-     * [afterSeconds] is how long iOS lets pass before it tries, after a try that failed. The app can't wait by itself:
-     * asleep, it would never get to the next try.
+     * iOS has the wish before this waits for anything.
      */
-    suspend fun connect(id: String, afterSeconds: Int = 0): BluetoothLink
+    suspend fun connect(id: String): BluetoothLink
 
     /** Ends the connection, or the wish for one. */
     suspend fun disconnect()
 }
 
 /** Asks iOS not to put the app to sleep for a moment. iOS gives about half a minute. */
-fun interface Awake {
-    fun hold(why: String): Hold
+interface Awake {
+    /** [onEnd] is called when iOS wants the time back before [Hold.release], or gives none. On any thread. */
+    fun hold(why: String, onEnd: () -> Unit = {}): Hold
 
     fun interface Hold {
         /** Once is enough, and more does no harm. */

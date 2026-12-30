@@ -25,7 +25,7 @@ Open `iphone/unstrap.xcodeproj`, pick a simulator and press Run. The simulator h
 
 1. Pair, wait for the first sync, then lock the iPhone and leave the app alone. Don't swipe it away: iOS then stops waking it.
 2. In the morning, look before you do anything else. **Syncs** should show some that say "app in the background", and **Minutes received** should be near 1,440 of 1,440.
-3. Share the log from the **Log** page. It says when iOS woke the app, why, and how long each sync took. It never holds the key.
+3. Share the log from the **Log** page. It says when iOS woke the app, why, and how long each sync took. It never holds the key or a reading, only how many came and from when.
 
 ## How it fits together
 
@@ -40,4 +40,4 @@ Open `iphone/unstrap.xcodeproj`, pick a simulator and press Run. The simulator h
 Two things differ from Android, because iOS puts a waiting app to sleep and wakes it only for Bluetooth:
 
 - When the strap asks for a sync, it starts at once. Android waits up to a minute first, as Zepp does.
-- After a connection that fails, iOS does the waiting before the next try, not the app.
+- After a connection that fails, the app waits before the next try: 5 s, 15 s, 1 min, then 5 min. In the background iOS allows about half a minute, so there the next try comes by then.

@@ -21,7 +21,7 @@ internal class SavedInDefaults(private val defaults: NSUserDefaults = NSUserDefa
 
 /**
  * What happened, a line each with its time, kept across restarts: after a night it says when iOS woke the app and what
- * the strap sent. It never holds the key. Written on one thread.
+ * the strap sent. It never holds the key or a reading. Written on one thread.
  */
 internal class LogFile(val path: String, private val onLine: (String) -> Unit) {
     private val time = NSDateFormatter().apply {

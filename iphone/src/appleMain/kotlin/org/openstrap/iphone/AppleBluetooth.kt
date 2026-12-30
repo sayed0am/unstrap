@@ -72,7 +72,7 @@ class AppleBluetooth(
         }
     }
 
-    override suspend fun connect(id: String, afterSeconds: Int): BluetoothLink {
+    override suspend fun connect(id: String): BluetoothLink {
         val peripheral = peripherals[id]
             ?: central.retrievePeripheralsWithIdentifiers(listOf(NSUUID(id))).firstOrNull() as? CBPeripheral
             ?: throw StrapUnknownException()
@@ -85,8 +85,7 @@ class AppleBluetooth(
                 log("iOS kept the connection")
                 made.begun()
             } else {
-                val options = mapOf<Any?, Any>(START_DELAY to afterSeconds)
-                central.connectPeripheral(peripheral, options.takeIf { afterSeconds > 0 })
+                central.connectPeripheral(peripheral, null)
                 answer.await()
             }
             made.discover()
@@ -168,10 +167,5 @@ class AppleBluetooth(
         @kotlinx.cinterop.ObjCSignatureOverride
         override fun centralManager(central: CBCentralManager, didDisconnectPeripheral: CBPeripheral, error: NSError?) =
             linkEnded(didDisconnectPeripheral, error)
-    }
-
-    private companion object {
-        /** `CBConnectPeripheralOptionStartDelayKey`, which Kotlin 2.4.21 leaves out on the iPhone. Read there and on a Mac. */
-        const val START_DELAY = "kCBConnectOptionStartDelay"
     }
 }

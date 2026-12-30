@@ -21,8 +21,8 @@ internal class PretendBluetooth(
     override val state = MutableStateFlow(BluetoothState.ON)
     override val key = PretendHelio.KEY
 
-    /** Every wait a [connect] was given. */
-    val waits = mutableListOf<Int>()
+    /** When each [connect] was asked for. */
+    val asked = mutableListOf<Long>()
 
     private val near = MutableStateFlow(true)
     private val history = WornHistory(now() - WORN_S, now)
@@ -37,9 +37,8 @@ internal class PretendBluetooth(
         return ID
     }
 
-    override suspend fun connect(id: String, afterSeconds: Int): BluetoothLink {
-        waits += afterSeconds
-        delay(afterSeconds * MS_PER_S)
+    override suspend fun connect(id: String): BluetoothLink {
+        asked += now()
         near.first { it }
         delay(CONNECT_MS)
         val made = PretendHelio(history).also { strap = it }

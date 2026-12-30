@@ -36,9 +36,20 @@ class StrapKeeperTest {
         val lines = mutableListOf<String>()
         val bluetooth = PretendBluetooth(scope, { lines += it }, now)
         var holding = 0
+
+        /** iOS wants the time back, by what it was asked for. */
+        val ends = mutableMapOf<String, () -> Unit>()
+        private val awake = object : Awake {
+            override fun hold(why: String, onEnd: () -> Unit): Awake.Hold {
+                holding++
+                ends[why] = onEnd
+                var held = true
+                return Awake.Hold { if (held) holding--; held = false }
+            }
+        }
         val keeper = StrapKeeper(
             scope, HelioKind,
-            PhoneParts(bluetooth, saved, { holding++; var held = true; Awake.Hold { if (held) holding--; held = false } }, { lines += it }, now),
+            PhoneParts(bluetooth, saved, awake, { lines += it }, now),
         )
         val state get() = keeper.state.value
         fun pair(key: String = PretendHelio.KEY, onLogin: () -> Unit = {}) = keeper.start(key.hexToByteArray(), onLogin)
@@ -131,6 +142,7 @@ class StrapKeeperTest {
         app.pair()
         wait(5.minutes)
         app.bluetooth.move(near = false)
+        val gone = app.now()
         wait(7.hours)
         assertEquals(Stage.WAITING, app.state.stage)
         assertNull(app.state.battery)
@@ -140,7 +152,8 @@ class StrapKeeperTest {
         assertEquals(listOf(SyncReason.CATCH_UP, SyncReason.CATCH_UP), app.state.syncs.map { it.why })
         assertEquals(1440, app.state.dayMinutes)
         // The wish for the strap went to iOS at once, with no wait.
-        assertEquals(listOf(0, 0), app.bluetooth.waits)
+        assertEquals(2, app.bluetooth.asked.size)
+        assertTrue(app.bluetooth.asked.last() <= gone + 1, "asked for only later")
     }
 
     @Test
@@ -174,7 +187,7 @@ class StrapKeeperTest {
         wait(1.hours)
         assertEquals(Stage.REFUSED, app.state.stage)
         assertEquals(0, logins)
-        assertEquals(1, app.bluetooth.waits.size)
+        assertEquals(1, app.bluetooth.asked.size)
         assertFalse(app.keeper.paired, "tied to a strap it can't use")
         // The right one afterwards works.
         app.pair { logins++ }
@@ -188,18 +201,107 @@ class StrapKeeperTest {
     fun waitsLongerAfterEachConnectionThatEndsAtOnce() = runTest {
         val app = App(this)
         app.pair()
-        repeat(7) {
+        val waits = List(6) {
             while (app.state.stage != Stage.CONNECTED) wait(1.seconds)
-            app.bluetooth.move(near = false)
-            app.bluetooth.move(near = true)
-            runCurrent()
+            val dropped = dropOnce(app)
+            val before = app.bluetooth.asked.size
+            while (app.bluetooth.asked.size == before) wait(1.seconds)
+            app.bluetooth.asked.last() - dropped
         }
-        assertEquals(listOf(0, 5, 15, 60, 300, 300, 300), app.bluetooth.waits.take(7))
+        assertEquals(listOf(5L, 15, 60, 300, 300, 300), waits)
         while (app.state.stage != Stage.CONNECTED) wait(1.seconds)
         wait(2.minutes)
+        assertEquals(dropOnce(app), app.bluetooth.asked.last(), "a connection that held is wanted back at once")
+        assertEquals(0, app.holding)
+    }
+
+    /** Lets go of the strap and has it back in reach at once. Returns when that was. */
+    private fun TestScope.dropOnce(app: App): Long {
         app.bluetooth.move(near = false)
-        wait(1.seconds)
-        assertEquals(0, app.bluetooth.waits.last(), "a connection that held is wanted back at once")
+        app.bluetooth.move(near = true)
+        runCurrent()
+        return app.now()
+    }
+
+    /** Paired, and in the 60 seconds after three connections in a row that ended at once. */
+    private fun TestScope.waitingApp(): App {
+        val app = App(this)
+        app.pair()
+        repeat(3) {
+            while (app.state.stage != Stage.CONNECTED) wait(1.seconds)
+            dropOnce(app)
+        }
+        wait(20.seconds)
+        assertEquals(3, app.bluetooth.asked.size)
+        assertEquals(1, app.holding, "iOS could put the app to sleep with no wish for the strap")
+        return app
+    }
+
+    /** Asleep without a wish for the strap, the app would never be woken again. */
+    @Test
+    fun asksForTheStrapBeforeIosPutsTheAppToSleep() = runTest {
+        val app = waitingApp()
+        app.ends.getValue("wait")()
+        runCurrent()
+        assertEquals(app.now(), app.bluetooth.asked.last())
+        assertEquals(4, app.bluetooth.asked.size)
+        assertEquals(0, app.holding)
+        wait(10.seconds)
+        assertEquals(Stage.CONNECTED, app.state.stage)
+        assertEquals(4, app.bluetooth.asked.size)
+    }
+
+    @Test
+    fun openingTheAppEndsTheWait() = runTest {
+        val app = waitingApp()
+        app.keeper.setVisible(true)
+        runCurrent()
+        assertEquals(4, app.bluetooth.asked.size)
+        wait(10.seconds)
+        assertEquals(Stage.CONNECTED, app.state.stage)
+        assertEquals(0, app.holding)
+    }
+
+    @Test
+    fun bluetoothThatGoesOffDuringTheWaitIsWaitedFor() = runTest {
+        val app = waitingApp()
+        app.bluetooth.state.value = BluetoothState.OFF
+        wait(10.minutes)
+        assertEquals(Stage.NO_BLUETOOTH, app.state.stage)
+        assertEquals(3, app.bluetooth.asked.size)
+        assertEquals(0, app.holding)
+        app.bluetooth.state.value = BluetoothState.ON
+        wait(6.minutes)
+        assertEquals(Stage.CONNECTED, app.state.stage)
+    }
+
+    @Test
+    fun forgettingDuringTheWaitEndsIt() = runTest {
+        val app = waitingApp()
+        app.keeper.forget()
+        wait(10.minutes)
+        assertEquals(3, app.bluetooth.asked.size)
+        assertEquals(0, app.holding)
+        assertEquals(Stage.NO_STRAP, app.state.stage)
+    }
+
+    /** People share the log, so it says how much came, never what. */
+    @Test
+    fun theLogHoldsNoKeyAndNoReadings() = runTest {
+        val app = App(this)
+        app.keeper.setVisible(true)
+        app.pair()
+        wait(1.minutes)
+        assertNotNull(app.state.bpm)
+        assertEquals(1440, app.state.dayMinutes)
+        assertTrue(app.lines.any { it.startsWith("history ") && " bytes (" in it }, "the sync isn't in the log at all")
+        val bytes = Regex("[0-9a-f]{8,}")
+        // What the strap says about itself and about a transfer: no readings.
+        val about = listOf("services", "auth info", "device features", "battery version", "gdsp <")
+        val told = app.lines.filter { line -> bytes.containsMatchIn(line) && about.none { line.startsWith(it) } }
+        assertEquals(emptyList(), told)
+        assertTrue(app.lines.none { PretendHelio.KEY in it.lowercase() })
+        assertTrue(app.lines.none { it.startsWith("live hr") && "push" in it && " < " in it })
     }
 
     /** What came before the drop stays, the sync is written down as cut off, and the next connection goes on with it. */
@@ -214,9 +316,10 @@ class StrapKeeperTest {
         assertEquals("The connection ended", app.state.syncs.single().problem)
         assertEquals(Stage.WAITING, app.state.stage)
         assertNull(app.state.syncProgress)
-        assertEquals(0, app.holding)
+        assertEquals(1, app.holding, "only the wait for the next try")
         app.bluetooth.move(near = true)
         wait(20.seconds)
+        assertEquals(0, app.holding)
         assertNull(app.state.syncs.first().problem)
         assertEquals(1440, app.state.dayMinutes)
     }
@@ -250,7 +353,7 @@ class StrapKeeperTest {
         assertTrue(app.state.received.isEmpty() && app.state.syncs.isEmpty())
         assertFalse(app.keeper.paired)
         assertEquals(emptyMap(), app.saved.all)
-        assertEquals(1, app.bluetooth.waits.size, "it connected again")
+        assertEquals(1, app.bluetooth.asked.size, "it connected again")
     }
 
     private companion object {

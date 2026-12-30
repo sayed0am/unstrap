@@ -1,9 +1,11 @@
 package org.openstrap.iphone
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -11,12 +13,16 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import org.openstrap.core.strap.BluetoothLink
 import org.openstrap.core.strap.HistoryResult
+import org.openstrap.core.strap.LinkException
 import org.openstrap.core.strap.LinkLostException
 import org.openstrap.core.strap.LoginRefusedException
 import org.openstrap.core.strap.Strap
@@ -39,7 +45,7 @@ class PhoneParts(
  * is opened, when the strap asks, and after a long time out of reach.
  *
  * iOS puts a waiting app to sleep and wakes it only for Bluetooth, so nothing here counts on a timer while in the
- * background. Everything runs in [scope], which has one thread.
+ * background: a wait there is cut short when iOS wants the app to sleep. Everything runs in [scope], which has one thread.
  */
 // Each reason to sync or connect, and each step of a connection, as a small function.
 @Suppress("TooManyFunctions")
@@ -154,9 +160,7 @@ class StrapKeeper(private val scope: CoroutineScope, private val kind: StrapKind
             phone.bluetooth.find(StrapKinds(kind))
         }
         stage(Stage.WAITING)
-        val wait = ReconnectRules.waitSeconds(failures)
-        log("connecting" + if (wait > 0) ", iOS waits $wait s first" else "")
-        val link = phone.bluetooth.connect(id, wait)
+        val link = connect(id, ReconnectRules.waitSeconds(failures))
         log("connected, longest write ${link.maxWriteSize}")
         // Until the strap is logged in and its first sync has a hold of its own: a link nobody uses is no use.
         val awake = phone.awake.hold("log in")
@@ -184,6 +188,41 @@ class StrapKeeper(private val scope: CoroutineScope, private val kind: StrapKind
             requests = null
             strap.close()
         }
+    }
+
+    /**
+     * Connects after [wait] seconds. In the background iOS gives about half a minute for that, and the strap is asked for
+     * before it is over: an app that sleeps without a wish for the strap is never woken again.
+     */
+    private suspend fun connect(id: String, wait: Int): BluetoothLink = coroutineScope {
+        val cut = CompletableDeferred<String>()
+        val awake = if (wait > 0) phone.awake.hold("wait") { cut.complete("iOS gives no more time") } else null
+        try {
+            if (wait > 0) pause(wait, cut)
+            if (phone.bluetooth.state.value != BluetoothState.ON) throw LinkException("Bluetooth went off")
+            log("connecting")
+            // At once, so iOS has the wish before the hold ends.
+            val link = async(start = CoroutineStart.UNDISPATCHED) { phone.bluetooth.connect(id) }
+            awake?.release()
+            link.await()
+        } finally {
+            awake?.release()
+        }
+    }
+
+    /** Waits [seconds], less when [cut] says why or the app is opened: someone is looking then. */
+    private suspend fun pause(seconds: Int, cut: CompletableDeferred<String>) {
+        log("waiting $seconds s before the next try")
+        val early = withTimeoutOrNull(seconds * MS_PER_S) {
+            coroutineScope {
+                val opened = launch(start = CoroutineStart.UNDISPATCHED) {
+                    visible.drop(1).first { it }
+                    cut.complete("the app was opened")
+                }
+                cut.await().also { opened.cancel() }
+            }
+        }
+        if (early != null) log("$early, so the next try is now")
     }
 
     private suspend fun CoroutineScope.loggedIn(strap: Strap) {
@@ -294,6 +333,7 @@ class StrapKeeper(private val scope: CoroutineScope, private val kind: StrapKind
         const val QUEUE = 5
         const val DAY_S = 86_400L
         const val MINUTE_S = 60L
+        const val MS_PER_S = 1_000L
     }
 }
 

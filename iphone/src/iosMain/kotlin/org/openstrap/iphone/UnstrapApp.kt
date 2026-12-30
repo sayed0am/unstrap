@@ -1,11 +1,13 @@
 package org.openstrap.iphone
 
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.openstrap.protocol.helio.HelioKind
 import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIApplication
@@ -37,13 +39,14 @@ class UnstrapApp(private val keys: KeySafe, private val screen: Screen) {
     private val phone = thisPhone(scope, strapQueue.queue, ::log)
     private val keeper = StrapKeeper(
         scope, HelioKind,
-        PhoneParts(phone.bluetooth, SavedInDefaults(), ExtraTime(::log), ::log) { Clock.System.now().epochSeconds },
+        PhoneParts(phone.bluetooth, SavedInDefaults(), ExtraTime(scope, ::log), ::log) { Clock.System.now().epochSeconds },
     )
 
     /** Only in the simulator. */
     val pretend: PretendControls? get() = phone.pretend
 
     init {
+        remove(firstLogPath)
         log("== app started")
         main.launch { keeper.state.collect(screen::show) }
         if (keeper.paired) {
@@ -83,17 +86,27 @@ class UnstrapApp(private val keys: KeySafe, private val screen: Screen) {
     companion object {
         private val KEY = Regex("[0-9a-fA-F]{32}")
 
-        val logPath: String
-            get() = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first().toString() + "/unstrap-log.txt"
+        private val documents: String
+            get() = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first().toString()
+
+        val logPath: String get() = "$documents/unstrap-log-2.txt"
+
+        /** The first version's log. It held bytes of health readings, so it doesn't stay on the phone. */
+        private val firstLogPath: String get() = "$documents/unstrap-log.txt"
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
+private fun remove(path: String) {
+    NSFileManager.defaultManager.removeItemAtPath(path, null)
+}
+
 /** iOS's extra time for work begun in the background. */
-private class ExtraTime(private val log: (String) -> Unit) : Awake {
+private class ExtraTime(private val scope: CoroutineScope, private val log: (String) -> Unit) : Awake {
     // Taken on the main thread, where the app is made. Asking for time works on any.
     private val app = UIApplication.sharedApplication
 
-    override fun hold(why: String): Awake.Hold {
+    override fun hold(why: String, onEnd: () -> Unit): Awake.Hold {
         var task = UIBackgroundTaskInvalid
         fun end() {
             if (task == UIBackgroundTaskInvalid) return
@@ -102,8 +115,11 @@ private class ExtraTime(private val log: (String) -> Unit) : Awake {
         }
         task = app.beginBackgroundTaskWithName(why) {
             log("iOS ends the extra time to $why")
-            end()
+            onEnd()
+            // After what [onEnd] set off, which runs there too. iOS ends an app that keeps the time.
+            scope.launch { end() }
         }
+        if (task == UIBackgroundTaskInvalid) onEnd()
         return Awake.Hold(::end)
     }
 }

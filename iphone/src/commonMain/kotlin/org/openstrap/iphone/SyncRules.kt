@@ -20,7 +20,11 @@ internal object SyncRules {
     fun due(now: Long, last: Long?, gap: Long) = last == null || last > now || now - last > gap
 }
 
-/** How long iOS waits before the next connect, by how many in a row went wrong. One that just ended is wanted back at once. */
+/**
+ * How long to wait before the next connect, by how many in a row went wrong. One that just ended is wanted back at once.
+ *
+ * The app does the waiting. iOS has an option for it, but an iPhone 17 Pro on iOS 27.2 connected long before it was over.
+ */
 internal object ReconnectRules {
     private val WAITS_S = listOf(0, 5, 15, 60, 300)
 
