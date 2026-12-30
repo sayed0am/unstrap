@@ -14,4 +14,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "OpenStrap"
-include(":app", ":core", ":protocol", ":straps:heartrate", ":straps:testing", ":baselineprofile", ":bluetooth-test")
+include(":app", ":core", ":protocol", ":straps:heartrate", ":straps:testing", ":straps:pretend-helio",
+    ":baselineprofile", ":iphone", ":bluetooth-test")

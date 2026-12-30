@@ -278,10 +278,8 @@ internal class HelioSync(
                 ok = false
                 break@loop
             }
-            log(
-                "history ${spec.type}: ${payload.size} bytes (${chunk.sizeField}×$unit) from ${Instant.fromEpochSeconds(headerTime)}: " +
-                    payload.copyOf(minOf(LOGGED_BYTES, payload.size)).toHex(),
-            )
+            // Never the bytes themselves: they are health readings, and people share the log.
+            log("history ${spec.type}: ${payload.size} bytes (${chunk.sizeField}×$unit) from ${Instant.fromEpochSeconds(headerTime)}")
             val context = ParseContext(headerTime, activityRecordSize = recordSize(spec.code, payload, chunk.sizeField))
             val result = checkNotNull(spec.parser) { "${spec.type} has no parser" }.parse(payload, context)
             // Zepp parses after the ACK and tells the strap nothing of a parse failure.
@@ -421,7 +419,6 @@ internal class HelioSync(
         private const val RETRIES = 3
         private val SINGLE_TRY = setOf(79, 96)
         private const val DUMP_CHUNKS = 5
-        private const val LOGGED_BYTES = 32
         private const val SMALL_RECORD = 4
         private const val ENDPOINT_DIGITS = 4
 

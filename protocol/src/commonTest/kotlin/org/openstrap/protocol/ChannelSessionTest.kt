@@ -7,6 +7,7 @@ import org.openstrap.protocol.auth.AuthException
 import org.openstrap.protocol.services.BatteryInfo
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.transport.ChunkFlags
+import org.openstrap.straps.pretendhelio.SimulatedStrap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

@@ -32,6 +32,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)
             implementation(project(":straps:testing"))
+            implementation(project(":straps:pretend-helio"))
         }
         jvmTest.dependencies {
             implementation(libs.junit)

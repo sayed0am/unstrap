@@ -4,12 +4,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import org.openstrap.protocol.ByteWriter
 import org.openstrap.protocol.ChannelSession
-import org.openstrap.protocol.SimulatedStrap
 import org.openstrap.protocol.hexToBytes
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.ReadinessCodec
 import org.openstrap.protocol.services.StrapReadiness
 import org.openstrap.protocol.u32
+import org.openstrap.straps.pretendhelio.SimulatedStrap
 import org.openstrap.straps.testing.MemoryKeeper
 import kotlin.test.Test
 import kotlin.test.assertEquals

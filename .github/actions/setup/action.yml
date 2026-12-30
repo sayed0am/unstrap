@@ -23,3 +23,5 @@ runs:
       with:
         path: ~/.m2/repository/org/robolectric
         key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+        # Any change to the versions file changes the key: fall back to the last saved jars, which mostly still fit.
+        restore-keys: robolectric-

@@ -22,8 +22,10 @@ Don't copy code from Gadgetbridge or any other AGPL or GPL project. Reading anot
 | `core/` | What the app asks of any strap. It names no strap and no phone. |
 | `straps/<name>/` | One strap. It uses `core` and nothing else of ours. |
 | `straps/testing/` | The tests every strap has to pass, and a pretend Bluetooth link. |
+| `straps/pretend-helio/` | A made up Helio Strap. The tests use it, and the iPhone app in the simulator. |
 | `protocol/` | The Helio Strap. It came first, so it has its own folder. |
 | `app/` | The Android app. `Straps.kt` lists the straps it knows. |
+| `iphone/` | The iPhone app, at its start. |
 
 A strap gets an open Bluetooth connection and hands back plain readings. It never opens the database, shows text or works out a score.
 
@@ -34,6 +36,7 @@ A strap gets an open Bluetooth connection and hands back plain readings. It neve
 3. **Write the `Strap`.** Opening, login, battery and firmware come first. Then the extras it has:
    - `liveHeartRate` for heart rate as it is measured.
    - `history` for what it recorded while the app was away.
+   - `syncCalls` if the strap says by itself when it has something new. On an iPhone that is what wakes the app at night.
    - Leave out what the strap can't do.
 4. **Write its tests.** Extend `StrapContractTest` and build a bench that answers as your strap does, using `PretendLink`. Use bytes recorded from a real strap. Test your own parsers beside it.
 5. **Run them on both phones' code** (the iPhone line needs a Mac with Xcode):

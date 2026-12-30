@@ -1,23 +1,28 @@
 package org.openstrap.bluetoothtest
 
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.openstrap.core.strap.BluetoothLink
 import org.openstrap.core.strap.HistoryResult
 import org.openstrap.core.strap.LinkException
 import org.openstrap.core.strap.LoginRefusedException
 import org.openstrap.core.strap.StrapKinds
+import org.openstrap.iphone.AppleBluetooth
+import org.openstrap.iphone.BluetoothState
 import org.openstrap.protocol.helio.HelioKind
 import org.openstrap.protocol.helio.HelioStrap
-import platform.CoreBluetooth.CBPeripheral
 import platform.Foundation.NSUserDefaults
-import kotlin.time.TimeSource
 
 /** Where the test says how it goes. The window implements it. */
 interface StrapTestScreen {
@@ -64,7 +69,7 @@ class StrapTest(private val screen: StrapTestScreen) {
             } catch (e: Exception) {
                 screen.show("Failed: ${e.message ?: e}")
             } finally {
-                bluetooth.disconnect()
+                withContext(NonCancellable) { bluetooth.disconnect() }
                 screen.ended()
             }
         }
@@ -80,7 +85,7 @@ class StrapTest(private val screen: StrapTestScreen) {
     }
 
     private suspend fun test(key: ByteArray) = coroutineScope {
-        bluetooth.ready()
+        ready()
         val link = connect()
         screen.say("longest write ${link.maxWriteSize} bytes")
         val strap = HelioKind.strap(link, key, screen::say)
@@ -99,10 +104,21 @@ class StrapTest(private val screen: StrapTestScreen) {
         }
     }
 
+    /** Waits for Bluetooth, and for the person to allow it the first time. */
+    private suspend fun ready() {
+        bluetooth.begin()
+        val problem = when (bluetooth.state.first { it != BluetoothState.STARTING }) {
+            BluetoothState.NOT_ALLOWED -> "Bluetooth isn't allowed for this app"
+            BluetoothState.OFF -> "Bluetooth is off"
+            BluetoothState.UNSUPPORTED -> "This device has no Bluetooth"
+            else -> return
+        }
+        throw LinkException(problem)
+    }
+
     /** By the saved ID first, as an iPhone app would after a restart, then by a search. */
-    private suspend fun connect(): AppleBluetoothLink {
-        val saved = NSUserDefaults.standardUserDefaults.stringForKey(SAVED_ID)?.let(bluetooth::known)
-        if (saved != null) {
+    private suspend fun connect(): BluetoothLink {
+        NSUserDefaults.standardUserDefaults.stringForKey(SAVED_ID)?.let { saved ->
             show("Connecting by the saved ID")
             try {
                 return connect(saved)
@@ -114,10 +130,12 @@ class StrapTest(private val screen: StrapTestScreen) {
         return connect(bluetooth.find(StrapKinds(HelioKind)))
     }
 
-    private suspend fun connect(peripheral: CBPeripheral): AppleBluetoothLink {
+    /** CoreBluetooth itself would wait forever for a strap out of reach. */
+    private suspend fun connect(id: String): BluetoothLink {
         val started = TimeSource.Monotonic.markNow()
-        val link = bluetooth.connect(peripheral, CONNECT_MS)
-        NSUserDefaults.standardUserDefaults.setObject(peripheral.identifier.UUIDString, SAVED_ID)
+        val link = withTimeoutOrNull(CONNECT_MS) { bluetooth.connect(id) }
+            ?: throw LinkException("No connection in ${CONNECT_MS / MS_PER_S} s")
+        NSUserDefaults.standardUserDefaults.setObject(id, SAVED_ID)
         show("Connected after ${started.elapsedNow().inWholeMilliseconds} ms")
         return link
     }

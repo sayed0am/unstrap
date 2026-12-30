@@ -4,7 +4,7 @@ plugins {
 }
 
 // A Mac app that tries the shared strap code on a real strap before the iPhone app exists (build.sh). It builds for the
-// iPhone too, so the Bluetooth link here can move into that app as it is.
+// iPhone too, and uses that app's Bluetooth link.
 kotlin {
     jvmToolchain(21)
     macosArm64 {
@@ -24,6 +24,8 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core"))
             implementation(project(":protocol"))
+            implementation(project(":iphone"))
+            implementation(libs.coroutines.core)
         }
     }
 }

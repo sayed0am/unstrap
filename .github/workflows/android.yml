@@ -63,7 +63,7 @@ jobs:
       # detekt checks the debug build only: release differs by four stub files in app/src/release, and checking it too
       # compiled the whole app a second time, about 5 of this step's 7 minutes.
       - name: Lint and static analysis
-        run: ./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm
+        run: ./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm :straps:pretend-helio:detektMainJvm
 
       # Only when lint ran: a missing report would hide a failure before it.
       - uses: github/codeql-action/upload-sarif@v4
@@ -96,7 +96,11 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Shared tests on an iPhone simulator
-        run: ./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :bluetooth-test:compileKotlinIosArm64
+        run: ./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :iphone:detektCommonMainSourceSet :iphone:detektAppleMainSourceSet :iphone:detektIosMainSourceSet :iphone:detektIosSimulatorArm64MainSourceSet :bluetooth-test:compileKotlinMacosArm64
+
+      # The app itself, for an iPhone and unsigned: nothing here has a signing key.
+      - name: Build the iPhone app
+        run: xcodebuild -project iphone/unstrap.xcodeproj -scheme unstrap -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build
 
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -106,6 +110,7 @@ jobs:
             core/build/reports/tests/
             protocol/build/reports/tests/
             straps/*/build/reports/tests/
+            iphone/build/reports/tests/
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

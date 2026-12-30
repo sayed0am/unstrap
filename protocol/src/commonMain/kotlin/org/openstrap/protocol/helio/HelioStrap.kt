@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.transform
 import org.openstrap.core.strap.Advert
 import org.openstrap.core.strap.Battery
 import org.openstrap.core.strap.BluetoothLink
@@ -15,9 +16,13 @@ import org.openstrap.core.strap.ReadingFact
 import org.openstrap.core.strap.Strap
 import org.openstrap.core.strap.StrapFacts
 import org.openstrap.core.strap.StrapKind
+import org.openstrap.core.strap.SyncCall
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.catching
 import org.openstrap.protocol.hex
+import org.openstrap.protocol.history.FetchCodec
+import org.openstrap.protocol.history.GdspMessage
+import org.openstrap.protocol.history.HistoryDataType
 import org.openstrap.protocol.services.BatteryInfo
 import org.openstrap.protocol.services.ConnectCodec
 import org.openstrap.protocol.services.DeviceFeatures
@@ -84,6 +89,12 @@ class HelioStrap(
 
     override suspend fun logIn() = session.handshake(requireNotNull(key) { "The Helio Strap needs its key" })
 
+    /** The two questions Zepp asks on every connect that the [history] and the [channel] need the answers to. */
+    override suspend fun settle() {
+        queryFeatures()
+        queryMtu()
+    }
+
     override fun close() = session.stop()
 
     /** Zepp's `yst.X0`: the module version, then the level, read once more after 2 s if that came back empty. */
@@ -120,6 +131,15 @@ class HelioStrap(
     override val liveHeartRate: LiveHeartRate = HelioLiveHeartRate(session, link, log)
 
     override val history = HelioHistory(session, link, log)
+
+    /** Its ping about every 6 hours, and its news of a type. After a workout Zepp syncs everything too. */
+    override val syncCalls: Flow<SyncCall> = session.messages.transform { m ->
+        if (m.endpoint == Endpoints.CONNECT && m.payload.firstOrNull() == ConnectCodec.PING[0]) emit(SyncCall(null))
+        if (m.endpoint != Endpoints.HISTORY) return@transform
+        val news = FetchCodec.parse(m.payload) as? GdspMessage.DataAvailable ?: return@transform
+        if (news.typesToSync.isNotEmpty()) emit(SyncCall(news.typesToSync.toSet()))
+        if (news.type == HistoryDataType.SPORT_SUMMARY || news.type == HistoryDataType.SPORT_DETAIL) emit(SyncCall(null))
+    }
 
     /**
      * What the strap can do (0x0028), into the [session]: the [history] picks what to fetch by it. Asked after [logIn],

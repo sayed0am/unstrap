@@ -1,4 +1,4 @@
-package org.openstrap.bluetoothtest
+package org.openstrap.iphone
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow

@@ -1,9 +1,11 @@
-package org.openstrap.protocol
+package org.openstrap.straps.pretendhelio
 
 import kotlinx.coroutines.flow.MutableSharedFlow
+import org.openstrap.protocol.StrapLink
 import org.openstrap.protocol.crypto.Aes
 import org.openstrap.protocol.crypto.B163
 import org.openstrap.protocol.crypto.ChannelCipher
+import org.openstrap.protocol.hexToBytes
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.transport.AckStatus
 import org.openstrap.protocol.transport.ChunkFlags
@@ -14,7 +16,9 @@ import org.openstrap.protocol.transport.buildChunks
  * A simulated strap speaking the device side of docs/protocol/01: version query, services list,
  * ECDH auth and an encrypted battery endpoint.
  */
-internal class SimulatedStrap(private val authKey: ByteArray, private val moreServices: String = "") : StrapLink {
+// The numbers are the bytes on the wire, as docs/protocol/01 has them.
+@Suppress("MagicNumber")
+class SimulatedStrap(private val authKey: ByteArray, private val moreServices: String = "") : StrapLink {
     override val payloadMtu = 20
     override val controlNotifications = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
     override val dataNotifications = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
@@ -41,7 +45,7 @@ internal class SimulatedStrap(private val authKey: ByteArray, private val moreSe
 
     private val reassembler = Reassembler({ true }, { sid, data, len ->
         // The device decrypts with its own rx counter, which starts at the phone's tx counter.
-        cipher!!.decrypt(sid, data, len)
+        checkNotNull(cipher) { "An encrypted message before the login" }.decrypt(sid, data, len)
     }) { msg -> received.tryEmit(Triple(msg.endpoint, msg.payload, lastFlags)); respond(msg.endpoint, msg.payload) }
 
     override suspend fun writeControl(data: ByteArray) {
@@ -95,7 +99,7 @@ internal class SimulatedStrap(private val authKey: ByteArray, private val moreSe
                     outbox += endpoint to byteArrayOf(0x10, 4, 1) + challenge + keys.publicKey
                 }
                 5 -> {
-                    val c = pendingCipher!!
+                    val c = checkNotNull(pendingCipher) { "The proof before the keys" }
                     val ok = payload.copyOfRange(1, 17).contentEquals(Aes.encrypt(authKey, challenge)) &&
                         payload.copyOfRange(17, 33).contentEquals(Aes.encrypt(c.sessionKey, challenge))
                     outbox += endpoint to byteArrayOf(0x10, 5, if (ok) 1 else 0x26)

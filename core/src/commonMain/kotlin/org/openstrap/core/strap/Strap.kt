@@ -11,6 +11,9 @@ data class Battery(val percent: Int, val charging: Boolean?)
 /** The strap turned the app down: a wrong key, or something the person has to put right first. Trying again won't help. */
 open class LoginRefusedException(message: String) : Exception(message)
 
+/** The strap says it is time to sync: everything, or [only] the kinds it has news of, as [History.sync] takes them. */
+data class SyncCall(val only: Set<Int>?)
+
 /**
  * One connection to a strap: the basics every strap has, then the extras. The app calls [open], [logIn], and only then
  * the rest. It is made new for each connection, so it can keep what it learned about this one.
@@ -24,6 +27,9 @@ interface Strap {
 
     /** Proves the app may use the strap. Throws [LoginRefusedException] when it is turned down. */
     suspend fun logIn() = Unit
+
+    /** Asks once what the rest needs to know, such as what the strap can do. Right after [logIn]. */
+    suspend fun settle() = Unit
 
     /** The connection ended or is about to. Sends nothing. */
     fun close() = Unit
@@ -42,6 +48,9 @@ interface Strap {
     val liveHeartRate: LiveHeartRate? get() = null
 
     val history: History? get() = null
+
+    /** When the strap itself asks to be synced. It wakes an app that waits in the background. */
+    val syncCalls: Flow<SyncCall> get() = emptyFlow()
 }
 
 /** A moment of live heart rate. */
