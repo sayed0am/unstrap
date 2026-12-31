@@ -21,7 +21,6 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HrStreamMark
@@ -29,6 +28,7 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

@@ -12,11 +12,11 @@ import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.BedtimeBuzzSettings
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.BedtimePlan
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.BedtimeBuzzSettings
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.SettingsStore
 import java.time.Clock
 
 /** The Bedtime buzz page (issue #87): its settings, and the plan [org.openstrap.app.device.BedtimeBuzz] makes of them. */

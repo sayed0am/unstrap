@@ -2,13 +2,14 @@ package org.openstrap.app.data
 
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.HabitAgeWeekRow
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.settings.UserProfile
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
-import org.openstrap.core.db.HealthDao
 
 /**
  * Loads six months of daily inputs for [Healthspan] and runs it. The estimate is weekly: as of local midnight of the

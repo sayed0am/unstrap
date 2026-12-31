@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.settings.SettingsStore
 
 /**
  * Registers the paired strap with Android's companion device manager (a plain association, no watch profile).

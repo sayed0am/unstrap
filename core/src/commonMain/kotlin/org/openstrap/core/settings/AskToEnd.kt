@@ -1,6 +1,4 @@
-package org.openstrap.app.data.settings
-
-import org.openstrap.app.data.Workouts
+package org.openstrap.core.settings
 
 /** Most workouts ask after 8 still minutes out of the box. */
 private const val MOST_MINUTES = 8
@@ -16,21 +14,14 @@ enum class AskToEndGroup(val defaultMinutes: Int?) {
     /** Runs, rides, walks, strength, HIIT and everything else not below. */
     Most(MOST_MINUTES),
 
-    /** Padel, tennis and the other games with long breaks ([Workouts.Family.Games]). */
+    /** Padel, tennis and the other games with long breaks. */
     Games(GAMES_MINUTES),
 
-    /** Yoga and Pilates ([Workouts.Family.MindBody]): long still moments are part of it. */
+    /** Yoga and Pilates: long still moments are part of it. */
     MindBody(null),
     ;
 
-    companion object {
-        /** The group a sport's time comes from, by its family. */
-        fun of(sportType: Int): AskToEndGroup = when (Workouts.family(sportType)) {
-            Workouts.Family.MindBody -> MindBody
-            Workouts.Family.Games -> Games
-            else -> Most
-        }
-    }
+    companion object
 }
 
 /**
@@ -50,9 +41,6 @@ data class AskToEnd(
         AskToEndGroup.MindBody -> mindBody
     }
 
-    /** How long [sportType] waits still before the app asks, in seconds, or null when it doesn't ask. */
-    fun stillSecondsFor(sportType: Int): Long? = if (!on) null else minutes(AskToEndGroup.of(sportType))?.let { it * SECONDS_A_MINUTE }
-
     /** This with [group]'s time set to [minutes] (null for Off). */
     fun with(group: AskToEndGroup, minutes: Int?): AskToEnd = when (group) {
         AskToEndGroup.Most -> copy(most = minutes)
@@ -66,8 +54,6 @@ data class AskToEnd(
 
         /** How Off is stored: no group waits zero minutes. */
         const val OFF = 0
-
-        private const val SECONDS_A_MINUTE = 60L
 
         /** A stored time read back: [OFF] is Off, nothing stored is [default]. */
         fun read(stored: Int?, default: Int?): Int? = when (stored) {

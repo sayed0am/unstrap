@@ -1,7 +1,7 @@
 package org.openstrap.app.export
 
 import org.json.JSONObject
-import org.openstrap.app.data.settings.SettingsKeys
+import org.openstrap.core.settings.SettingsKeys
 
 /**
  * The settings a backup carries, as settings.json beside the CSV files: what the user chose about themselves and the
@@ -9,7 +9,7 @@ import org.openstrap.app.data.settings.SettingsKeys
  * battery and sync cursors (a restored cursor would skip history), call and notification buzzing and Health Connect
  * auto sync (each needs a permission granted on this phone), the experimental strap sessions, the backup folder itself
  * (its permission belongs to one phone), and what the app keeps for itself, such as the weeks a recap or goal moment
- * last showed and the update checks. Keys are [SettingsKeys], as [org.openstrap.app.data.settings.SettingsStore]
+ * last showed and the update checks. Keys are [SettingsKeys], as [org.openstrap.core.settings.SettingsStore]
  * stores them.
  */
 object SettingsBackup {

@@ -83,7 +83,7 @@ class SettingsBackupTest {
             "goal_moment_week", "recap_week", "rewards_started", "history_badges_waiting", "habit_age_seen", "habit_age_seen_day",
             "update_checked_at", "update_notified_tag", "update_installing_tag", "update_seen_tag", "workout_live", "bedtime_handled_night", "bedtime_planned_at",
         )
-        val keys = org.openstrap.app.data.settings.SettingsKeys::class.java.declaredFields
+        val keys = org.openstrap.core.settings.SettingsKeys::class.java.declaredFields
             .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == String::class.java && !it.name.endsWith("_PREFIX") }
             .map { it.get(null) as String }
         for (key in keys) assertTrue("$key is neither backed up nor left out", SettingsBackup.carries(key) != (key in leftOut))

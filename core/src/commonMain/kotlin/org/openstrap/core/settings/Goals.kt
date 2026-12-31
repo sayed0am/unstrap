@@ -1,6 +1,7 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
 import org.openstrap.core.scores.Stats
+import kotlin.math.roundToInt
 
 /** Your daily targets. The defaults are the app's old fixed goals, and the strap's 300 for calories. */
 data class Goals(
@@ -10,7 +11,7 @@ data class Goals(
     /** Active kcal a day, sent to the strap as its calorie target (HEALTH key 0x53). */
     val calories: Int = DEFAULT_CALORIES,
     /** Workouts a week (workouts spec 3.1), [WORKOUTS_PER_WEEK]. */
-    val workoutsPerWeek: Int = org.openstrap.app.data.Rewards.DEFAULT_GOAL,
+    val workoutsPerWeek: Int = DEFAULT_WORKOUTS_PER_WEEK,
 ) {
     val sleepSeconds: Long get() = sleepMinutes * 60L
 
@@ -23,7 +24,8 @@ data class Goals(
         val STEPS = 1000..50000
         val SLEEP_MINUTES = 4 * 60..12 * 60
         val ACTIVE_HOURS = 1..18
-        val WORKOUTS_PER_WEEK = org.openstrap.app.data.Rewards.GOALS
+        const val DEFAULT_WORKOUTS_PER_WEEK = 3
+        val WORKOUTS_PER_WEEK = 1..14
         /** The strap's own range for its calorie target. */
         val CALORIES = 200..3000
         /** What the minus and plus buttons move the calorie goal by. */
@@ -55,6 +57,6 @@ object CalorieGoal {
      */
     fun suggested(fullDays: List<Float>): Int? {
         if (fullDays.size < MIN_FULL_DAYS) return null
-        return Stats.median(fullDays)?.let { median -> (Math.round(median * 1.1f / 10f) * 10).coerceIn(Goals.CALORIES) }
+        return Stats.median(fullDays)?.let { median -> ((median * 1.1f / 10f).roundToInt() * 10).coerceIn(Goals.CALORIES) }
     }
 }

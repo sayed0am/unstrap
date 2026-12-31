@@ -1,9 +1,5 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -16,18 +12,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
+import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloSheet
-import java.util.concurrent.TimeUnit.MINUTES
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.settings.Goals
+import java.util.concurrent.TimeUnit.MINUTES
 
 /**
  * The sleep goal on its own, in a sheet over the You page (board HaloSleepGoalSheet): the hours and the minutes on two

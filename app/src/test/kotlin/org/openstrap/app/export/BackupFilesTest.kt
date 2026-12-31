@@ -5,11 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.core.settings.BackupFailure
+import org.openstrap.core.settings.BackupKeep
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.time.LocalDate
-import org.openstrap.app.data.settings.BackupFailure
-import org.openstrap.app.data.settings.BackupKeep
 
 class BackupFilesTest {
     private val day = LocalDate.of(2026, 10, 29)

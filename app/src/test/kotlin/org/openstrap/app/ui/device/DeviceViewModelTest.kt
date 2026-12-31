@@ -30,7 +30,6 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -42,6 +41,7 @@ import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.OutputStream
@@ -58,7 +58,7 @@ class DeviceViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
-        SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } })
+        SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } })
     }
     private lateinit var db: OpenStrapDatabase
     private val commands = Collections.synchronizedList(mutableListOf<String>())

@@ -1,4 +1,4 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
 /**
  * The app icon's long-press shortcuts (issue #102): up to [MAX] of them in the person's order, each a sport to start

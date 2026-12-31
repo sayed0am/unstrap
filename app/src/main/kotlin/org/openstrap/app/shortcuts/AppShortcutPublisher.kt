@@ -17,16 +17,17 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.AppShortcuts
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.ui.glow.draw.drawIcon
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.ControlSurface
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.sportFamilyColor
-import org.openstrap.app.presentation.StartSport
+import org.openstrap.core.settings.AppShortcuts
+import org.openstrap.core.settings.SettingsStore
 
 /**
  * The launcher's long-press menu for the app icon (issue #102): the person's shortcuts, in their order, set as dynamic

@@ -3,11 +3,6 @@
 
 package org.openstrap.app.ui.root
 
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Text
@@ -16,38 +11,44 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.AppContainer
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.Weights
+import org.openstrap.app.R
 import org.openstrap.app.data.DayRepository
+import org.openstrap.app.data.Days
 import org.openstrap.app.data.EnergyExpenditure
 import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.Weights
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.glow.ActivityDetailContext
+import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
 import org.openstrap.app.ui.glow.GlowScoreDetailScreen
+import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
 import org.openstrap.app.ui.glow.GlowWorkoutsScreen
-import org.openstrap.app.ui.glow.DetailDay
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.LocalDetailDay
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.OpenedWorkout
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.settings.UserProfile
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * What a tab's stack shows on top: the same screens on every tab, each pushing onto the stack it's on. A switcher pick

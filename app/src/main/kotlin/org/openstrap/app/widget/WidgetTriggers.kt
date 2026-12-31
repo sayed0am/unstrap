@@ -4,19 +4,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.StrapSnapshot
 import org.openstrap.app.device.SyncState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.protocol.services.StepTotals
 
 /**

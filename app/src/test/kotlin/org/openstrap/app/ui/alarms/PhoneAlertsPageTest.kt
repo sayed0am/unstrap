@@ -29,13 +29,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzzLength
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -49,7 +49,7 @@ class PhoneAlertsPageTest {
     private val compose get() = rules.compose
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
-        SettingsStore.of(
+        SettingsStore(
             PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } },
         )
     }

@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.device.callBuzzMillis
 import org.openstrap.app.device.callPreviewMillis
+import org.openstrap.core.settings.CallBuzzLength
 
 /** How long a call buzzes is kept as seconds (#121), and the three lengths there were before still read. */
 class CallBuzzLengthTest {

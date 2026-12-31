@@ -8,7 +8,7 @@ import kotlin.math.ceil
  *
  * Everything that reads a zone ([Workouts.zoneOf], [WorkoutRecorder.liveZone] and [WorkoutRecorder.zonePosition], so
  * zone goals, live zones, zone time and the route's colours) is handed the zones to read, as stored
- * ([org.openstrap.app.data.settings.SettingsStore.heartZones]). Stored as [encode]; [STANDARD] until moved.
+ * ([org.openstrap.core.settings.SettingsStore.heartZones]). Stored as [encode]; [STANDARD] until moved.
  */
 data class HeartZones(val starts: List<Float>) {
     init {
@@ -84,7 +84,7 @@ data class HeartZones(val starts: List<Float>) {
 /** Max heart rate as the Heart rate zones page shows it: the [bpm], where it comes from, and the day it was [learnedOn]. */
 data class MaxHeartRate(val bpm: Int, val source: Source, val learnedOn: java.time.LocalDate? = null) {
     enum class Source {
-        /** You set it yourself ([org.openstrap.app.data.settings.UserProfile.maxHeartRate]). */
+        /** You set it yourself ([org.openstrap.core.settings.UserProfile.maxHeartRate]). */
         Set,
         /** Your workouts went higher than the estimate, on two days that agree ([Recovery.observedPeak]). */
         Learned,

@@ -3,6 +3,7 @@ package org.openstrap.app.data.settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.openstrap.core.settings.WorkoutLive
 
 class WorkoutLiveTest {
     @Test fun `kept figures read back as written`() {

@@ -20,6 +20,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.openstrap.core.settings.Goals
+import org.openstrap.core.settings.SettingsKeys
+import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.StrapSnapshot
 import java.lang.reflect.Modifier
 import java.util.Collections
 
@@ -30,7 +34,7 @@ class ForgetDeviceTest {
     private val store: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } }
     }
-    private val settings by lazy { SettingsStore.of(store) }
+    private val settings by lazy { SettingsStore(store) }
 
     @After fun stop() = scope.cancel()
 

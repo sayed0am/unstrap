@@ -17,11 +17,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.AppBuzz
-import org.openstrap.app.data.settings.AppBuzzes
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.BuzzStrap
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
@@ -35,7 +35,7 @@ class PhoneAlertsAppsTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
-        SettingsStore.of(
+        SettingsStore(
             PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } },
         )
     }

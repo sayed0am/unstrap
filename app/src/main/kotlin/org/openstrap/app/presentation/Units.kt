@@ -2,9 +2,9 @@ package org.openstrap.app.presentation
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.UnitSetting
-import org.openstrap.app.data.settings.UnitSystem
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.UnitSetting
+import org.openstrap.core.settings.UnitSystem
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId

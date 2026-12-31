@@ -1,6 +1,6 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.settings.UnitSetting
+import org.openstrap.core.settings.UnitSetting
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow

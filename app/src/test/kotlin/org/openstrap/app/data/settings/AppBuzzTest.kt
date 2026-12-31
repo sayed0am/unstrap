@@ -3,6 +3,9 @@ package org.openstrap.app.data.settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
 
 /** How each app buzzes (#77): its own choice, Buzz pattern's, or nothing. */
 class AppBuzzTest {

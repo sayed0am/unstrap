@@ -3,11 +3,11 @@ package org.openstrap.app.health
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.settings.HealthConnectAuto
 import org.openstrap.app.health.AutoHealthConnect.GAP_MS
 import org.openstrap.app.health.AutoHealthConnect.MAX_S
 import org.openstrap.app.health.AutoHealthConnect.QUIET_MS
 import org.openstrap.app.health.AutoHealthConnect.RECENT_S
+import org.openstrap.core.settings.HealthConnectAuto
 
 /** Auto sync to Health Connect: what range a sync writes, how long it waits, a workout's range and when it stops. */
 class AutoHealthConnectTest {

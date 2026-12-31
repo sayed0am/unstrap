@@ -1,17 +1,17 @@
 package org.openstrap.app.presentation
 
-import org.junit.Assert.assertEquals
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Vo2max
 import org.openstrap.app.data.readiness
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.settings.Goals
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale

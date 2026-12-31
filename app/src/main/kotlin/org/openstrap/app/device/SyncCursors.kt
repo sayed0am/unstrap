@@ -1,6 +1,6 @@
 package org.openstrap.app.device
 
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.settings.SettingsStore
 
 /** Where [HistorySync] keeps how far each kind of data got, in epoch seconds, by the strap's key (`gdsp_<code>`). */
 internal interface SyncCursors {

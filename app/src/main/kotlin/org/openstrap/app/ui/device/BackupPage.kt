@@ -1,39 +1,39 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
-import java.time.LocalDate
-import org.openstrap.app.data.settings.BackupEvery
-import org.openstrap.app.data.settings.BackupKeep
+import androidx.compose.ui.res.stringResource
+import org.openstrap.app.R
+import org.openstrap.app.export.BackupFiles
+import org.openstrap.app.ui.glow.ActionRow
+import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.ChoiceRow
+import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloNote
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.data.settings.BackupState
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.export.BackupFiles
+import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.settings.BackupEvery
+import org.openstrap.core.settings.BackupKeep
+import org.openstrap.core.settings.BackupState
+import java.time.LocalDate
 
 /**
  * The Backup page, from the You page, in one panel: automatic backup (the switch, with the last backup or why it failed

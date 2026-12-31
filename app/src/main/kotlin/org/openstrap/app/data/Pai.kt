@@ -1,6 +1,6 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.settings.UserProfile
 import kotlin.math.exp
 import kotlin.math.ln
 

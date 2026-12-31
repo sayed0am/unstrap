@@ -14,6 +14,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.openstrap.app.data.Workouts
+import org.openstrap.core.settings.AskToEnd
+import org.openstrap.core.settings.AskToEndGroup
+import org.openstrap.core.settings.SettingsStore
 
 /** "Ask to end when I stop": which group each sport takes its time from, the times out of the box, and how they're kept. */
 class AskToEndTest {
@@ -56,7 +59,7 @@ class AskToEndTest {
     }
 
     @Test fun `the store gives the defaults until set, and keeps Off apart from unset`() = runBlocking {
-        val settings = SettingsStore.of(
+        val settings = SettingsStore(
             PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb").also { it.delete() } },
         )
         assertEquals(AskToEnd(), settings.askToEnd.first())

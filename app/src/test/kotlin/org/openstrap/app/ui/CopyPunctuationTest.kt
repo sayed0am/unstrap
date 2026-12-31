@@ -30,7 +30,7 @@ class CopyPunctuationTest {
     /** Everything under ui/ and widget/, every *Copy*.kt, the notification text in StrapService and data the UI shows as is. */
     private fun sources(): List<File> {
         val all = kotlinRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
-        val named = setOf("device/StrapService.kt", "data/Recovery.kt", "data/settings/Goals.kt")
+        val named = setOf("device/StrapService.kt", "data/Recovery.kt")
         return all.filter { f ->
             val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
             path.startsWith("ui/") || path.startsWith("widget/") || "Copy" in f.name || path in named

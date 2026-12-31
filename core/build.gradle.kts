@@ -56,6 +56,8 @@ kotlin {
             api(libs.datetime)
             // The database (db/). Each phone opens it with its own SQLite.
             api(libs.room.runtime)
+            // The settings (settings/). Each phone opens its own file.
+            api(libs.datastore.preferences.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -71,7 +73,7 @@ kotlin {
 }
 
 // Same rules as :app (config/detekt.yml). Old findings live in detekt-baseline-mainJvm.xml, read by detektMainJvm: what
-// came from :app's baseline with the queries and migrations.
+// came from :app's baseline with the queries, migrations and settings.
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))

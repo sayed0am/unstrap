@@ -12,7 +12,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.export.CsvImporter
 import org.openstrap.core.db.CheckInRow
 import org.openstrap.core.db.DayTagRow
@@ -22,6 +21,7 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File

@@ -102,7 +102,7 @@ class HardcodedEnglishTest {
             ("data/DetailRoutes.kt" to "") to "Health Connect detail route ids, read back by the app, never shown",
             ("device/HealthAlertNotifier.kt" to "") to "Names of the metric screens an alert opens, never shown",
             ("device/LeftRecording.kt" to "End") to "Why a workout left recording was ended, for the diagnostics log",
-            ("data/settings/SettingsStore.kt" to "PairedDevice") to "The strap's product name, a name in every language",
+            ("data/settings/AppSettings.kt" to "SettingsStore") to "The strap's product name, a name in every language",
             ("device/StrapManager.kt" to "step") to "Connection steps named in the diagnostics log",
             ("device/StrapPresenceService.kt" to "appeared") to "Presence events named in the diagnostics log",
             ("device/WorkoutGapFill.kt" to "") to "Its result line for the diagnostics log",

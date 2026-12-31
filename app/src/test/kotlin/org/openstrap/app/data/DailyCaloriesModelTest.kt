@@ -16,7 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.settings.SettingsStore
 
 /** A restore's "write every day again" holds when a sync's calories step is already running. */
 class DailyCaloriesModelTest {
@@ -25,7 +25,7 @@ class DailyCaloriesModelTest {
     private val store: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } }
     }
-    private val settings by lazy { SettingsStore.of(store) }
+    private val settings by lazy { SettingsStore(store) }
     private val model = DailyCaloriesHistory.MODEL.toLong()
 
     @After fun stop() = scope.cancel()

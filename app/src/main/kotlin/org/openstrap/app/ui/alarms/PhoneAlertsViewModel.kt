@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.alarms
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.Flow
@@ -14,14 +12,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.openstrap.app.R
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.AppBuzzes
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
-import org.openstrap.app.data.settings.QuietHours
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.PhoneAlerts
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzzLength
+import org.openstrap.core.settings.QuietHours
+import org.openstrap.core.settings.SettingsStore
 
 /** What the Phone alerts page needs from [PhoneAlerts]: the two accesses and the buzz previews. */
 interface BuzzAlerts {

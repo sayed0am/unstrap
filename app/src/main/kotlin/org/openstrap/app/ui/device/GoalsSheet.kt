@@ -1,21 +1,12 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.HaloStepper
-import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.glow.StepperNumber
-import androidx.compose.foundation.layout.fillMaxSize
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -36,22 +27,31 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.CalorieGoal
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.presentation.GoalCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.glow.ButtonPair
+import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.app.ui.glow.HaloStepper
+import org.openstrap.app.ui.glow.NoteVariant
+import org.openstrap.app.ui.glow.StepperNumber
+import org.openstrap.app.ui.glow.StepperSize
+import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.settings.CalorieGoal
+import org.openstrap.core.settings.Goals
 
 /**
  * Steps, calories, sleep and active hours to aim for each day, and workouts a week, in a sheet over the You page (board

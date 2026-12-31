@@ -180,9 +180,9 @@ class WorkoutRecorderTest {
 
     /* ---------------------------------------------- Energy --------------------------------------------- */
 
-    private val man = org.openstrap.app.data.settings.UserProfile(sex = org.openstrap.app.data.settings.UserProfile.Sex.Male, weightKg = 70f, heightCm = 175)
+    private val man = org.openstrap.core.settings.UserProfile(sex = org.openstrap.core.settings.UserProfile.Sex.Male, weightKg = 70f, heightCm = 175)
     private val age = 30
-    private val b = EnergyExpenditure.bmr(70f, 175, 30, org.openstrap.app.data.settings.UserProfile.Sex.Male) / 1440f
+    private val b = EnergyExpenditure.bmr(70f, 175, 30, org.openstrap.core.settings.UserProfile.Sex.Male) / 1440f
     private fun live(from: Long, until: Long, bpm: (Long) -> Int) = (from until until).map { AppWorkoutHeartRate(start, it, bpm(it)) }
     private fun minutes(w: AppWorkout, hr: List<AppWorkoutHeartRate>, steps: Map<Long, Int> = emptyMap(), now: Long = w.end ?: start) =
         WorkoutRecorder.kcalMinutes(w, hr, steps, restingHr = 60f, maxHr = 190f, profile = man, age = age, vo2max = 42f, now = now)!!
@@ -291,7 +291,7 @@ class WorkoutRecorderTest {
         assertEquals(atPause.active / 5 * 7, after.active, 1e-2f)
         // Without a profile there's no figure.
         assertNull(WorkoutRecorder.liveKcalTick(running, readings, emptyList(), emptyList(), emptyMap(), 60f, 190f,
-            org.openstrap.app.data.settings.UserProfile(), age, 42f, start + 300, null))
+            org.openstrap.core.settings.UserProfile(), age, 42f, start + 300, null))
     }
 
     @Test

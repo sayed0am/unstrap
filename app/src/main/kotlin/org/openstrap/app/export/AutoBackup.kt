@@ -13,27 +13,27 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
-import androidx.work.WorkInfo
-import org.openstrap.app.data.settings.BackupEvery
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import org.openstrap.core.settings.BackupEvery
+import org.openstrap.core.settings.BackupFailure
+import org.openstrap.core.settings.SettingsStore
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
-import org.openstrap.app.data.settings.BackupFailure
 
 /**
  * Automatic backup: every day or week while the phone charges, or after each sync ([BackupEvery]), the same zip as Save

@@ -37,8 +37,10 @@ import org.openstrap.app.data.Route
 import org.openstrap.app.data.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.db.toRow
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.heartZones
+import org.openstrap.app.data.settings.openSettings
+import org.openstrap.app.data.settings.setHeartZones
+import org.openstrap.app.data.settings.setSportSettings
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
@@ -51,6 +53,8 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting
@@ -102,7 +106,7 @@ class WorkoutSessionTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> uncaught += e })
 
     private fun session(
-        leftWaitMs: Long = WorkoutSession.LEFT_WAIT_MS, on: Context = context, settings: SettingsStore = SettingsStore(context),
+        leftWaitMs: Long = WorkoutSession.LEFT_WAIT_MS, on: Context = context, settings: SettingsStore = openSettings(context),
         restoreRetryMs: Long = WorkoutSession.RESTORE_RETRY_MS,
     ) = WorkoutSession(
         on, dao, settings, strap, MaxHeartRates(dao, flowOf(profile())), clock = { clock.now }, scope = scope,
@@ -398,10 +402,10 @@ class WorkoutSessionTest {
     @Test
     fun aRestartBringsBackTheRestTimeAddedAndTheKcal() {
         val t0 = clock.now - 600
-        val settings = SettingsStore(context)
+        val settings = openSettings(context)
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1))
-            settings.setWorkoutLive(org.openstrap.app.data.settings.WorkoutLive(t0, 20, 50f, 120f))
+            settings.setWorkoutLive(org.openstrap.core.settings.WorkoutLive(t0, 20, 50f, 120f))
         }
         val s = session(settings = settings)
         s.restore()
@@ -412,7 +416,7 @@ class WorkoutSessionTest {
     @Test
     fun aRestartKeepsSetsOffForStrength() {
         val t0 = clock.now - 600
-        val settings = SettingsStore(context)
+        val settings = openSettings(context)
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 52))
             settings.setSportSettings(52, org.openstrap.app.data.SportSettings(trackSets = false))
@@ -429,10 +433,10 @@ class WorkoutSessionTest {
     @Test
     fun anotherWorkoutsKeptFiguresAreNotRestored() {
         val t0 = clock.now - 600
-        val settings = SettingsStore(context)
+        val settings = openSettings(context)
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1))
-            settings.setWorkoutLive(org.openstrap.app.data.settings.WorkoutLive(t0 - 3_600, 20, 50f, 120f))
+            settings.setWorkoutLive(org.openstrap.core.settings.WorkoutLive(t0 - 3_600, 20, 50f, 120f))
         }
         val s = session(settings = settings)
         s.restore()
@@ -442,7 +446,7 @@ class WorkoutSessionTest {
 
     @Test
     fun theLiveKcalIsKeptWhileRecording() {
-        val settings = SettingsStore(context)
+        val settings = openSettings(context)
         runBlocking { settings.saveProfile(profile()); settings.setWeight(70f, null) }
         try {
             val s = session(settings = settings)
@@ -456,7 +460,7 @@ class WorkoutSessionTest {
             s.end()
             s.state.await { it !is WorkoutState.Recording }
         } finally {
-            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()); settings.setWeight(null, null) }
+            runBlocking { settings.saveProfile(org.openstrap.core.settings.UserProfile()); settings.setWeight(null, null) }
         }
     }
 
@@ -744,7 +748,7 @@ class WorkoutSessionTest {
 
     @Test
     fun aRestartAddsToTheDistanceStoredBeforeIt() {
-        val settings = SettingsStore(context)
+        val settings = openSettings(context)
         runBlocking { settings.saveProfile(profile()); settings.setWeight(70f, null) }
         try {
             // Killed ten minutes into a walk with 1 km stored from steps, and the app comes back at once.
@@ -770,7 +774,7 @@ class WorkoutSessionTest {
             assertEquals(1_000 + 500 * Activity.stepLength(100, 175), saved.distanceMeters!!, 0.5f)
             assertTrue(saved.distanceFromSteps)
         } finally {
-            runBlocking { settings.saveProfile(org.openstrap.app.data.settings.UserProfile()); settings.setWeight(null, null) }
+            runBlocking { settings.saveProfile(org.openstrap.core.settings.UserProfile()); settings.setWeight(null, null) }
         }
     }
 
@@ -864,8 +868,8 @@ class WorkoutSessionTest {
      * A session whose "Ask to end when I stop" is [ask], recording [sport] since nine minutes ago: a minute of effort,
      * then eight calm minutes after it, so the wearer has been still since a minute in.
      */
-    private fun stoppedNineMinutesIn(ask: org.openstrap.app.data.settings.AskToEnd, sport: Int = 1): Pair<WorkoutSession, Long> {
-        val settings = SettingsStore.of(store)
+    private fun stoppedNineMinutesIn(ask: org.openstrap.core.settings.AskToEnd, sport: Int = 1): Pair<WorkoutSession, Long> {
+        val settings = SettingsStore(store)
         runBlocking { settings.setAskToEnd(ask) }
         val s = session(settings = settings)
         s.askToEndSetting.await("ask to end") { it == ask }
@@ -882,7 +886,7 @@ class WorkoutSessionTest {
     /** The stop question waits the sport's own time: with Most workouts at 10 minutes, nine still minutes don't ask yet. */
     @Test
     fun theEndQuestionWaitsTheConfiguredTime() {
-        val (s, t0) = stoppedNineMinutesIn(org.openstrap.app.data.settings.AskToEnd(most = 10))
+        val (s, t0) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(most = 10))
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
         // Eleven still minutes: past ten, so it asks, ending where the effort stopped.
@@ -894,7 +898,7 @@ class WorkoutSessionTest {
     /** A group set to Off never asks, however long the wearer stays still. */
     @Test
     fun anOffGroupNeverAsks() {
-        val (s, _) = stoppedNineMinutesIn(org.openstrap.app.data.settings.AskToEnd(most = null))
+        val (s, _) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(most = null))
         clock.advance(Duration.ofSeconds(3_600))
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
@@ -902,7 +906,7 @@ class WorkoutSessionTest {
 
     @Test
     fun theSwitchOffNeverAsks() {
-        val (s, _) = stoppedNineMinutesIn(org.openstrap.app.data.settings.AskToEnd(on = false))
+        val (s, _) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(on = false))
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
     }
@@ -910,7 +914,7 @@ class WorkoutSessionTest {
     /** Yoga is Off out of the box: nine still minutes of it don't ask, where a run (8 minutes) would. */
     @Test
     fun yogaDoesNotAskByDefault() {
-        val (s, _) = stoppedNineMinutesIn(org.openstrap.app.data.settings.AskToEnd(), sport = 53)
+        val (s, _) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(), sport = 53)
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
     }
@@ -918,11 +922,11 @@ class WorkoutSessionTest {
     /** A change made while the workout records applies to it at once. */
     @Test
     fun aChangeAppliesToTheRunningWorkout() {
-        val settings = SettingsStore.of(store)
-        val (s, t0) = stoppedNineMinutesIn(org.openstrap.app.data.settings.AskToEnd(most = null))
+        val settings = SettingsStore(store)
+        val (s, t0) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(most = null))
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
-        val now = org.openstrap.app.data.settings.AskToEnd(most = 5)
+        val now = org.openstrap.core.settings.AskToEnd(most = 5)
         runBlocking { settings.setAskToEnd(now) }
         s.askToEndSetting.await("ask to end") { it == now }
         s.checkStopped()
@@ -1168,7 +1172,7 @@ class WorkoutSessionTest {
     /** The zones in use follow only what's stored (audit A8). */
     @Test
     fun storedZonesComeIntoUse() {
-        val settings = SettingsStore.of(store)
+        val settings = SettingsStore(store)
         val s = session(settings = settings)
         runBlocking { settings.setHeartZones(moved) }
         assertEquals(moved, s.heartZones.await("zones") { it == moved })
@@ -1177,7 +1181,7 @@ class WorkoutSessionTest {
     /** A move that the store fails to write leaves the zones as they are on disk, where they used to change first. */
     @Test
     fun aFailedWriteLeavesTheZonesInUseAsStored() = runBlocking {
-        val failing = SettingsStore.of(object : DataStore<Preferences> by store {
+        val failing = SettingsStore(object : DataStore<Preferences> by store {
             override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = throw IOException("disk full")
         })
         val s = session(settings = failing)

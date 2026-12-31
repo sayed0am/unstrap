@@ -35,8 +35,8 @@ import kotlinx.coroutines.withContext
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.net.Http
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.toHex
 import java.io.File
 import java.io.IOException

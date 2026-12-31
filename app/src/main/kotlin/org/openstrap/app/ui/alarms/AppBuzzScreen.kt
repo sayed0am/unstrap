@@ -28,9 +28,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.AppBuzz
-import org.openstrap.app.data.settings.AppBuzzes
-import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloNote
@@ -48,6 +45,9 @@ import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
 import java.text.Collator
 import java.text.Normalizer
 

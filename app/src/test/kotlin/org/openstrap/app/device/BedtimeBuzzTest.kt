@@ -19,12 +19,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.bedtimeHandledNight
+import org.openstrap.app.data.settings.setBedtimePlannedAt
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -42,7 +44,7 @@ class BedtimeBuzzTest {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val db = inMemoryDb()
     private val settings by lazy {
-        SettingsStore.of(
+        SettingsStore(
             PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } },
         )
     }
@@ -100,7 +102,7 @@ class BedtimeBuzzTest {
         due()
         due()
         assertEquals(listOf(BuzzPattern.ONE_LONG.millis), strap.buzzes.toList())
-        assertEquals(today, runBlocking { settings.bedtimeHandled.first() })
+        assertEquals(today, runBlocking { settings.bedtimeHandledNight.first() })
         assertEquals(true, buzz.plan.value!!.next!!.night != today)
         assertEquals(1, alarms.scheduledAlarms.size)
     }
@@ -118,7 +120,7 @@ class BedtimeBuzzTest {
         val bedtime = at.plusSeconds(30 * 60).atZone(ZoneOffset.UTC).let { it.hour * 60 + it.minute }
         runBlocking {
             settings.updateBedtimeBuzz { it.copy(on = true, time = bedtime, before = 30) }
-            settings.setBedtimePlanned(at)
+            settings.setBedtimePlannedAt(at)
             buzz.schedule()
         }
         assertEquals(at, buzz.plan.value!!.next!!.at)
@@ -149,6 +151,6 @@ class BedtimeBuzzTest {
     @Test fun `an alarm left over after it was turned off does nothing`() {
         due()
         assertEquals(emptyList<Any>(), strap.buzzes.toList())
-        assertNull(runBlocking { settings.bedtimeHandled.first() })
+        assertNull(runBlocking { settings.bedtimeHandledNight.first() })
     }
 }

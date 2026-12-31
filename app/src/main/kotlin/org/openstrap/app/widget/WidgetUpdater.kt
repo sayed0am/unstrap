@@ -29,12 +29,13 @@ import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.launchForBroadcast
 import org.openstrap.app.presentation.StrapBands
+import org.openstrap.core.settings.SettingsStore
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

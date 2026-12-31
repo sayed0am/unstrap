@@ -24,12 +24,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
-import org.openstrap.app.data.settings.QuietHours
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.endMain
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzzLength
+import org.openstrap.core.settings.QuietHours
+import org.openstrap.core.settings.SettingsStore
 
 /** The Phone alerts page writes through its view model, and quiet hours change from what is stored (audit A2). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,7 +42,7 @@ class PhoneAlertsViewModelTest {
     /** Closed, reads wait as a cold store's first read does, and writes still land. */
     private val readable = MutableStateFlow(true)
     private val settings by lazy {
-        SettingsStore.of(object : DataStore<Preferences> by store {
+        SettingsStore(object : DataStore<Preferences> by store {
             override val data: Flow<Preferences> = store.data.onStart { readable.first { it } }
         })
     }

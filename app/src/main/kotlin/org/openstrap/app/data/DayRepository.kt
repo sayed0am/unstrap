@@ -1,7 +1,6 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
 import org.openstrap.core.db.DailyCaloriesRow
@@ -15,6 +14,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.settings.UserProfile
 import java.time.LocalDate
 
 /**
