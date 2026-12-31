@@ -1,8 +1,8 @@
 package org.openstrap.app.data
 
 import org.openstrap.app.R
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Stats
 import java.time.LocalDate
 import kotlin.math.abs
@@ -105,7 +105,7 @@ object Recovery {
     )
 
     /**
-     * Whether the activity record's mode byte ([org.openstrap.app.data.db.ActivityMinute.kind]) says the strap was off
+     * Whether the activity record's mode byte ([org.openstrap.core.db.ActivityMinute.kind]) says the strap was off
      * the wrist: low nibble 3 or 6, or 0x7E, the values Zepp's BioCharge reads as no wear (native 03 §2.2). On a real
      * database 974 of 989 kind-3 minutes and all 46 kind-6 minutes had no heart rate.
      */

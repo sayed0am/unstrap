@@ -3,6 +3,7 @@ package org.openstrap.app.data.db
 import androidx.room.RenameTable
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import org.openstrap.core.db.SleepEdit
 
 /**
  * Version 24 to 25: `nap_edit` becomes `sleep_edit` ([SleepEdit]), one table for sleep and naps that can also mark a

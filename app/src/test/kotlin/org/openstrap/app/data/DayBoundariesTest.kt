@@ -2,9 +2,9 @@ package org.openstrap.app.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.health.CalorieRecords
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.SleepSession
 import java.time.LocalDate
 import java.time.ZoneId
 

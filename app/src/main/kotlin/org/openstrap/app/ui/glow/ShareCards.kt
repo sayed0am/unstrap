@@ -247,7 +247,7 @@ private const val MAX_EXERCISES = 4
  * Each named exercise in the order first done: "5 × 10, top 65 kg" when every set had the same reps, else "4 sets,
  * top 65 kg", without the top when nothing was weighed. Sets without a name aren't listed.
  */
-internal fun exerciseRows(sets: List<org.openstrap.app.data.db.AppWorkoutSet>, strings: Strings = Strings.app): List<Pair<String, String>> {
+internal fun exerciseRows(sets: List<org.openstrap.core.db.AppWorkoutSet>, strings: Strings = Strings.app): List<Pair<String, String>> {
     val done = sets.filter { it.end != null && !it.exercise.isNullOrBlank() }
     return done.groupBy { it.exercise!!.trim().lowercase() }.values.map { mine ->
         val n = mine.size

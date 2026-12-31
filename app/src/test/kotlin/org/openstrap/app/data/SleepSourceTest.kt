@@ -11,9 +11,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

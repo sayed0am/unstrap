@@ -12,12 +12,12 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.SleepSession
 import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

@@ -62,13 +62,13 @@ object Strength {
      * else what was last logged for it ([lastReps], [lastKg] from the exercise list), else [DEFAULT_REPS] and
      * [DEFAULT_KG].
      */
-    fun prefill(exercise: String?, sets: List<org.openstrap.app.data.db.AppWorkoutSet>, lastReps: Int?, lastKg: Float?): Pair<Int, Float> {
+    fun prefill(exercise: String?, sets: List<org.openstrap.core.db.AppWorkoutSet>, lastReps: Int?, lastKg: Float?): Pair<Int, Float> {
         val here = sets.lastOrNull { it.reps != null && it.exercise.equals(exercise, ignoreCase = true) }
         return (here?.reps ?: lastReps ?: DEFAULT_REPS) to (here?.weightKg ?: lastKg ?: DEFAULT_KG)
     }
 
     /** Kilograms lifted: reps times weight over the sets logged with both; null when none was. */
-    fun kgLifted(sets: List<org.openstrap.app.data.db.AppWorkoutSet>): Float? {
+    fun kgLifted(sets: List<org.openstrap.core.db.AppWorkoutSet>): Float? {
         val logged = sets.filter { it.reps != null && it.weightKg != null }
         return if (logged.isEmpty()) null else logged.sumOf { it.reps!! * it.weightKg!!.toDouble() }.toFloat()
     }

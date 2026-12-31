@@ -15,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.data.Structure
-import org.openstrap.app.data.db.SavedWorkout
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.db.SavedWorkout
 
 /*
  * Run intervals saved by name (boards HaloReadyEveryKind and HaloSaveIntervals): Save intervals and Saved under the

@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -9,8 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.Structure
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.data.HeartZones
 
 class FamilySummaryTest {

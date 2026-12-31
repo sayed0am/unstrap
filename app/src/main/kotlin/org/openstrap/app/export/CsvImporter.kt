@@ -1,12 +1,13 @@
 package org.openstrap.app.export
 
 import androidx.room.withTransaction
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.DayKeyMerge
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.DismissedWorkout
 import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.DismissedWorkout
 import java.io.InputStream
 import java.time.ZoneId
 import java.util.zip.ZipInputStream
@@ -152,7 +153,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
          * Workouts deleted on the old phone that the strap re-sent here before the restore: the restored marker keeps
          * them out of later syncs, and they go now, with their heart rate and their effect, as a delete would.
          */
-        private suspend fun removeResent(deleted: List<org.openstrap.app.data.db.DeletedWorkout>) {
+        private suspend fun removeResent(deleted: List<org.openstrap.core.db.DeletedWorkout>) {
             val dao = db.healthDao()
             for (d in deleted.filter { dao.workoutOnce(it.start) != null }) {
                 dao.deleteWorkoutHeartRate(d.start)
@@ -227,7 +228,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
     private fun <T> CsvTable<T>.parsed(index: Map<String, Int>, record: List<String>, zone: ZoneId): Parsed<T>? = runCatching {
         val cells = CsvRow(index, record, zone)
         val day = key.day
-        val time = if (day != null) DayKey.of(cells.date(day)) else cells.long(key.epoch)
+        val time = if (day != null) DayKey.of(cells.date(day).toJavaLocalDate()) else cells.long(key.epoch)
         val id = (key.unique ?: key.part)?.let { cells.string(it.csv) }
         Parsed(time, key.span?.let { cells.long(it.epoch) } ?: time, id, parse(cells), day?.let(cells::legacy))
     }.getOrNull()

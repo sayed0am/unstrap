@@ -2,9 +2,9 @@ package org.openstrap.app.device
 
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 
 /**
  * A workout the app was killed during, found with no reading for [WorkoutSession.LEFT_RECORDING_S] when the app came

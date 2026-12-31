@@ -2,14 +2,14 @@ package org.openstrap.app.data
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.app.data.db.AppWorkoutSet
-import org.openstrap.app.data.db.BadgeRow
-import org.openstrap.app.data.db.PersonalBest
-import org.openstrap.app.data.db.WeekResult
 import org.openstrap.app.i18n.Strings
 
 /**

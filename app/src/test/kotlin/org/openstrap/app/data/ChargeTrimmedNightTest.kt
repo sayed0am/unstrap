@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.Recovery.Minute
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 
 /**
  * A night trimmed at its start, as on the Fold on 3 Nov 2026: 11:05 PM to 8:16 AM cut to 3:00 AM to 8:16 AM, with

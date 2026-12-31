@@ -1,8 +1,9 @@
 package org.openstrap.app.health
 
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyCaloriesRow
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -23,7 +24,7 @@ object CalorieRecords {
      * its records.
      */
     fun activeHours(rows: List<DailyCaloriesRow>, zone: ZoneId, now: Long): List<Span> = rows.flatMap { row ->
-        val date = row.day
+        val date = row.day.toJavaLocalDate()
         row.hourlyKcal.withIndex().mapNotNull { (h, kcal) ->
             if (h > 23 || kcal <= 0f) return@mapNotNull null
             // A clock gap (spring forward) moves the hour on; that hour holds nothing anyway.
@@ -39,8 +40,9 @@ object CalorieRecords {
      * is the day's local midnight in [zone] ([DayKey.legacyMidnight]), the id it had before days were stored as dates.
      */
     fun dayTotals(rows: List<DailyCaloriesRow>, zone: ZoneId, now: Long): List<Span> = rows.mapNotNull { row ->
-        val start = DayKey.legacyMidnight(row.day, zone)
-        val end = Days.end(row.day, zone)
+        val day = row.day.toJavaLocalDate()
+        val start = DayKey.legacyMidnight(day, zone)
+        val end = Days.end(day, zone)
         if (row.partial || end > now || row.totalKcal <= 0f) return@mapNotNull null
         Span("total:$start", start, end, row.totalKcal.toDouble(), row.updatedAt)
     }

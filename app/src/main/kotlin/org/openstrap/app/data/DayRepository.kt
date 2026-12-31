@@ -1,20 +1,20 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.BreathRate
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DailyPai
-import org.openstrap.app.data.db.HealthAlertRow
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.PaiSample
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.StressSample
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.BreathRate
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyPai
+import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.StressSample
 import java.time.LocalDate
 
 /**
@@ -52,7 +52,7 @@ interface DayRepository {
     fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> = kotlinx.coroutines.flow.flowOf(emptyMap())
 
     /** The stored personal best of [kind] ([Rewards.Kind]) as it changes, null without one. */
-    fun personalBest(kind: String): Flow<org.openstrap.app.data.db.PersonalBest?> = kotlinx.coroutines.flow.flowOf(null)
+    fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = kotlinx.coroutines.flow.flowOf(null)
 
     /** The most steps of any day before [date], over all the history, read once, null without any. */
     suspend fun mostStepsBefore(date: LocalDate): Int? = null

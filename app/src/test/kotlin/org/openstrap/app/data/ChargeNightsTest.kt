@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -8,15 +9,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.StressSample
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.StressSample
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -68,7 +69,7 @@ class ChargeNightsTest {
         }
         dao.insertHeartRate(hr)
         dao.insertStress(stress)
-        dao.insertRestingHr((-1..8).map { RestingHeartRate(date.minusDays(it.toLong()), 66) })
+        dao.insertRestingHr((-1..8).map { RestingHeartRate(date.minusDays(it.toLong()).toKotlinLocalDate(), 66) })
     }
 
     private suspend fun compute(d: LocalDate, now: Long) = RecoveryEngine(dao).compute(d, profile(), zone, now)

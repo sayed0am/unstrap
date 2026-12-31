@@ -13,11 +13,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutRound
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutRound
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutRound
 
 class PhasesTest {
     private val start = 1_000L

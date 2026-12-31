@@ -1,6 +1,9 @@
 package org.openstrap.app.data.db
 
 import org.openstrap.app.data.DayKey
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.StrapReadinessRow
 import java.time.ZoneId
 
 // Reads of the day tables by a span of moments, for the callers that work in moments: the days whose local midnight in

@@ -12,7 +12,7 @@ import org.openstrap.app.data.Recovery.MinuteRanges
 import org.openstrap.app.data.Recovery.State
 import org.openstrap.app.data.Recovery.StressThreshold
 import org.openstrap.app.data.Recovery.WorkoutPhase
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Stats
 
 // Charge: the minute-by-minute simulation, the minutes it runs on, and the personal stress threshold and the

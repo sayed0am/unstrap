@@ -84,7 +84,7 @@ fun GlowWorkoutLiveScreen(
     onLiveView: (Int) -> Unit = {},
     kcal: WorkoutRecorder.Kcal? = null,
     /** Strength: the exercises logged before, naming the exercise, and the log card's Save. */
-    exercises: List<org.openstrap.app.data.db.ExerciseRow> = emptyList(),
+    exercises: List<org.openstrap.core.db.ExerciseRow> = emptyList(),
     onExercise: (String?) -> Unit = {},
     onLogSet: (index: Int, exercise: String?, reps: Int, kg: Float) -> Unit = { _, _, _, _ -> },
     /** Rounds: Skip, Skip rest, Done or Start rounds; and +10 s on a rest. */

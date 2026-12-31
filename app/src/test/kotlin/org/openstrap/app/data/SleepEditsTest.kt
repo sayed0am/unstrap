@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -9,9 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.SleepEditCopy
 
 class SleepEditsTest {

@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.StageSpan
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 
 /** One set of figures for a night, never more than the night is long, however many stage rows were stored for it. */
 class SleepNightTest {

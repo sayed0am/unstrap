@@ -8,7 +8,7 @@ import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.core.db.AppWorkout
 
 /** A free training's name stands for its sport's, and the names used before are offered again. */
 class NameTrainingTest {

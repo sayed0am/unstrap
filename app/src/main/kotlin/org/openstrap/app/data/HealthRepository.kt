@@ -8,26 +8,28 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.db.ActivityExtendedMinute
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.DailyAggregate
-import org.openstrap.app.data.db.DailyMaxHr
-import org.openstrap.app.data.db.DailyPai
-import org.openstrap.app.data.db.HealthAlertRow
-import org.openstrap.app.data.db.BreathRate
-import org.openstrap.app.data.db.CheckInRow
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.PaiSample
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.StressSample
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.ActivityExtendedMinute
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.BreathRate
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyAggregate
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.DailyPai
+import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.StressSample
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -155,7 +157,9 @@ class HealthRepository(
     /** Saves the check-in for [date]; null clears it. */
     suspend fun saveCheckIn(date: LocalDate, feeling: Int?) {
         if (feeling == null) dao.deleteCheckIn(date)
-        else dao.insertCheckIns(listOf(CheckInRow(date, feeling.coerceIn(CheckIn.MIN, CheckIn.MAX), System.currentTimeMillis() / 1000)))
+        else dao.insertCheckIns(listOf(CheckInRow(
+            date.toKotlinLocalDate(), feeling.coerceIn(CheckIn.MIN, CheckIn.MAX), System.currentTimeMillis() / 1000,
+        )))
     }
 
 
@@ -198,7 +202,7 @@ class HealthRepository(
     fun sleepStages(r: SleepEdits.Resolved): Flow<List<SleepStage>> = sleep.stages(r)
     /** The strap's own stages for its session [strap], unclipped. */
     fun strapStages(strap: SleepSession): Flow<List<SleepStage>> = sleep.strapStages(strap)
-    fun sleepEdits(): Flow<List<org.openstrap.app.data.db.SleepEdit>> = dao.sleepEdits()
+    fun sleepEdits(): Flow<List<org.openstrap.core.db.SleepEdit>> = dao.sleepEdits()
 
     /** Keeps [start] to [end] as the strap's session [strap]'s times; its own times again drop the edit. */
     suspend fun setSleepTimes(strap: SleepSession, start: Long, end: Long) {
@@ -257,7 +261,7 @@ class HealthRepository(
         if (metric == DailyMetric.RestingHr) return dao.restingHr(from, to).map { rows ->
             rows.map { r ->
                 val bpm = r.bpm.toFloat()
-                DayStat(r.day, bpm, bpm, bpm, 1)
+                DayStat(r.day.toJavaLocalDate(), bpm, bpm, bpm, 1)
             }
         }
         // Stress leaves out readings in and just after workouts, so it's aggregated here rather than in SQL.
@@ -308,7 +312,7 @@ class HealthRepository(
         }
 
     /** The stored personal best of [kind] ([Rewards.Kind]) as it changes, null without one. */
-    fun personalBest(kind: String): Flow<org.openstrap.app.data.db.PersonalBest?> =
+    fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> =
         dao.personalBests().map { bests -> bests.firstOrNull { it.kind == kind } }
 
     /** The most steps of any day before [date], over all the history, read once, null without a day with steps. */
@@ -316,8 +320,8 @@ class HealthRepository(
         dao.dailyStepsOnce(0, DayWindow.of(date, zone).from - 1).maxOfOrNull { it.value.toInt() }?.takeIf { it > 0 }
 
     /** Each day's stored calories from [from] to [to] ([DailyCaloriesHistory]), by local day, for Calories' ranges. */
-    fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, org.openstrap.app.data.db.DailyCaloriesRow>> =
-        dao.dailyCalories(from, to).map { rows -> rows.associateBy { it.day } }
+    fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, org.openstrap.core.db.DailyCaloriesRow>> =
+        dao.dailyCalories(from, to).map { rows -> rows.associateBy { it.day.toJavaLocalDate() } }
 
     /**
      * The calorie goal the last [org.openstrap.app.data.settings.CalorieGoal.DAYS] suggest: from the active kcal of

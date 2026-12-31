@@ -4,10 +4,13 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.core.db.HabitAgeWeekRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -45,12 +48,12 @@ class HabitAgeWeekMigrationTest {
             assertEquals(emptyList<HabitAgeWeekRow>(), dao.habitAgeWeeksAll())
             val first = LocalDate.of(2026, 1, 4)
             val second = first.plusWeeks(1)
-            dao.insertHabitAgeWeek(HabitAgeWeekRow(first, 30.1f, 28, 32, 1))
-            dao.insertHabitAgeWeek(HabitAgeWeekRow(second, 29.2f, 27, 31, 2))
+            dao.insertHabitAgeWeek(HabitAgeWeekRow(first.toKotlinLocalDate(), 30.1f, 28, 32, 1))
+            dao.insertHabitAgeWeek(HabitAgeWeekRow(second.toKotlinLocalDate(), 29.2f, 27, 31, 2))
             // The same Sunday again replaces it.
-            dao.insertHabitAgeWeek(HabitAgeWeekRow(second, 29.4f, 27, 31, 3))
+            dao.insertHabitAgeWeek(HabitAgeWeekRow(second.toKotlinLocalDate(), 29.4f, 27, 31, 3))
             assertEquals(listOf(30.1f, 29.4f), dao.habitAgeWeeksOnce(first, second).map { it.estimate })
-            assertEquals(listOf(first), dao.habitAgeWeeksOnce(first, second.minusDays(1)).map { it.asOf })
+            assertEquals(listOf(first), dao.habitAgeWeeksOnce(first, second.minusDays(1)).map { it.asOf.toJavaLocalDate() })
         } finally {
             room.close()
             listOf("", "-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }

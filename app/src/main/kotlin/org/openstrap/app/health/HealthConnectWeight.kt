@@ -11,8 +11,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.WeighIn
 import java.time.Instant
 import java.time.ZoneOffset
 

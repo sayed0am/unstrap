@@ -1,5 +1,8 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -7,9 +10,6 @@ import java.time.ZoneId
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.db.BadgeRow
-import org.openstrap.app.data.db.PersonalBest
-import org.openstrap.app.data.db.WeekResult
 import org.openstrap.app.i18n.Strings
 
 /*

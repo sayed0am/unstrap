@@ -2,18 +2,19 @@ package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DayTagRow
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.RestingHeartRate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -45,17 +46,17 @@ class DayKeyTravelTest {
     @Test fun `a check-in saved in Dubai is that day's in New York`() = runTest {
         inZone("Asia/Dubai")
         repo.saveCheckIn(d, 4)
-        dao.insertDayTags(listOf(DayTagRow(d, "travel")))
+        dao.insertDayTags(listOf(DayTagRow(d.toKotlinLocalDate(), "travel")))
         inZone("America/New_York")
         assertEquals(4, repo.checkIn(d).first()?.feeling)
         assertEquals(null, repo.checkIn(d.minusDays(1)).first())
-        assertEquals(listOf(DayTagRow(d, "travel")), dao.dayTagsOnce(d, d))
+        assertEquals(listOf(DayTagRow(d.toKotlinLocalDate(), "travel")), dao.dayTagsOnce(d, d))
     }
 
     @Test fun `resting heart rate and energy keep their dates after a flight`() = runTest {
         inZone("Pacific/Auckland")
-        dao.insertRestingHr(listOf(RestingHeartRate(d, 52), RestingHeartRate(d.plusDays(1), 54)))
-        dao.insertDailyCalories(listOf(DailyCaloriesRow(d, 1000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, "")))
+        dao.insertRestingHr(listOf(RestingHeartRate(d.toKotlinLocalDate(), 52), RestingHeartRate(d.plusDays(1).toKotlinLocalDate(), 54)))
+        dao.insertDailyCalories(listOf(DailyCaloriesRow(d.toKotlinLocalDate(), 1000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, "")))
         inZone("Europe/London")
         val stats = repo.daily(DailyMetric.RestingHr, d, d.plusDays(1)).first()
         assertEquals(listOf(d to 52f, d.plusDays(1) to 54f), stats.map { it.date to it.value })

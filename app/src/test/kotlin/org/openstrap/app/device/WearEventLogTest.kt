@@ -13,7 +13,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.WearEventRow
+import org.openstrap.core.db.WearEventRow
 
 /** Wear changes are stored one at a time, in order; wear_event is keyed by the second with REPLACE. */
 @OptIn(ExperimentalCoroutinesApi::class)

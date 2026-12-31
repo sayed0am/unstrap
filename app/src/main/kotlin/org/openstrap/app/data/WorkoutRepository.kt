@@ -1,11 +1,11 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutSet
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.WorkoutHeartRate
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.WorkoutHeartRate
 import java.time.LocalDate
 
 /** The strap's workouts and the phone's, analysed, and what their pages and summaries read. */

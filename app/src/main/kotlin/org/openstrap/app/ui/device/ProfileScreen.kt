@@ -28,11 +28,11 @@ import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.glow.HaloRow
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
+import org.openstrap.core.db.WeighIn
 import java.time.LocalDate
 import java.time.ZoneId
 

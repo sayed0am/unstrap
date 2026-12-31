@@ -2,6 +2,8 @@ package org.openstrap.app.data.db
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutSet
 
 /**
  * Workouts, first release (workouts spec 4), in one migration: a workout's rounds or periods ([AppWorkout.structure]),

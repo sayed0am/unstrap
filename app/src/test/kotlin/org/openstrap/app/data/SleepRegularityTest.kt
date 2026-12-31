@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.SleepRegularity.Band
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 
 class SleepRegularityTest {
     private val day = 86_400L

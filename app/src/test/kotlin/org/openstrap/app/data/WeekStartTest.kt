@@ -3,9 +3,9 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.db.BadgeRow
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.testing.LocaleRule
+import org.openstrap.core.db.BadgeRow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset

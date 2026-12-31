@@ -12,11 +12,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.SportEffectRow
+import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.SportEffectRow
 import java.time.LocalDate
 
 /**

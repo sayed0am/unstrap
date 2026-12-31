@@ -4,8 +4,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.Weights
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.WeighIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

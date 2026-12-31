@@ -3,7 +3,7 @@ package org.openstrap.app.device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
-import org.openstrap.app.data.db.DeletedWorkout
+import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.protocol.history.RecoveryHeartRate
 import org.openstrap.protocol.history.SpotHeartRate
 import org.openstrap.protocol.history.SportEffect

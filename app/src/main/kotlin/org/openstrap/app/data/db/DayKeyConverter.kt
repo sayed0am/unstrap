@@ -1,6 +1,8 @@
 package org.openstrap.app.data.db
 
 import androidx.room.TypeConverter
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import java.time.LocalDate
 
@@ -13,4 +15,9 @@ object DayKeyConverter {
     @TypeConverter fun toKey(date: LocalDate): Long = DayKey.of(date)
 
     @TypeConverter fun toDate(key: Long): LocalDate = DayKey.date(key)
+
+    // The same for the rows, which are in :core and use the date both phones have. Queries still take java.time's.
+    @TypeConverter fun rowToKey(date: kotlinx.datetime.LocalDate): Long = toKey(date.toJavaLocalDate())
+
+    @TypeConverter fun rowToDate(key: Long): kotlinx.datetime.LocalDate = toDate(key).toKotlinLocalDate()
 }

@@ -4,8 +4,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.data.SportTypes
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.SleepStage
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs

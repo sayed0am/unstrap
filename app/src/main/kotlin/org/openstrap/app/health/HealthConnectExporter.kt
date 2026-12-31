@@ -8,18 +8,21 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.ReadRecordsRequest
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.HeartRate
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Summaries
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.WeighIn
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.WeighIn
 import java.time.Duration
 import kotlin.reflect.KClass
 import androidx.health.connect.client.permission.HealthPermission
@@ -45,7 +48,6 @@ import androidx.health.connect.client.units.Temperature
 import androidx.health.connect.client.units.TemperatureDelta
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.SleepStage
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -288,7 +290,7 @@ class HealthConnectExporter(
      */
     internal suspend fun restingHr(from: Long, to: Long, zone: ZoneId): List<RestingHeartRateRecord> =
         dao.restingHrOnce(Days.date(from, zone), Days.date(to, zone)).map { r ->
-            val midnight = DayKey.legacyMidnight(r.day, zone)
+            val midnight = DayKey.legacyMidnight(r.day.toJavaLocalDate(), zone)
             RestingHeartRateRecord(
                 time = Instant.ofEpochSecond(midnight), zoneOffset = zone.rules.getOffset(Instant.ofEpochSecond(midnight)),
                 beatsPerMinute = r.bpm.toLong(),
@@ -585,7 +587,7 @@ class HealthConnectExporter(
     }
 
     /** Workouts recorded on the phone, as exercise sessions; GPS distance with them (a step estimate stays here). */
-    private fun workouts(list: List<org.openstrap.app.data.db.AppWorkout>): List<Record> {
+    private fun workouts(list: List<org.openstrap.core.db.AppWorkout>): List<Record> {
         val records = mutableListOf<Record>()
         for (w in list) {
             val end = w.end ?: continue
@@ -711,7 +713,8 @@ class HealthConnectExporter(
         // OpenStrap's own records sit at a local midnight with that zone's offset, so their own offset gives the date.
         val rhr = of(RestingHeartRateRecord::class).map {
             val t = it.time.epochSecond
-            RestingHeartRate(it.zoneOffset?.let { o -> DayKey.dayOf(t, o) } ?: DayKey.dayOf(t, zone), it.beatsPerMinute.toInt())
+            val day = it.zoneOffset?.let { o -> DayKey.dayOf(t, o) } ?: DayKey.dayOf(t, zone)
+            RestingHeartRate(day.toKotlinLocalDate(), it.beatsPerMinute.toInt())
         }
         dao.insertRestingHrIfMissing(rhr); n += rhr.size
         return n

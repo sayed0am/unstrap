@@ -5,7 +5,7 @@ Status: proposal, 2026-10-17. This is the step before moving the whole app to th
 
 ## 1. What the app stores today
 
-All tables are in `data/db/Entities.kt`; all are written by `device/HistorySync.kt`. "Shown" means a screen renders
+All tables are in `Entities.kt` (`org.openstrap.core.db`, in `core/`); all are written by `device/HistorySync.kt`. "Shown" means a screen renders
 it; "Used" means a computation reads it but no screen shows it directly.
 
 ### 1.1 Room tables

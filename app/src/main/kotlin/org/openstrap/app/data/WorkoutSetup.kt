@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.SavedWorkout
+import org.openstrap.core.db.SavedWorkout
+
 
 /**
  * What Ready was set to the last time a sport was started (workouts spec 2.2, 4): Ready opens on it, and Start on
@@ -31,7 +32,7 @@ data class SportSettings(
     val sets: Int? = null,
     /** Strength: a card after each set for its reps and weight. */
     val log: Boolean = false,
-    /** Intervals and games: rounds or periods ([AppWorkout.structure][org.openstrap.app.data.db.AppWorkout]); null for open. */
+    /** Intervals and games: rounds or periods ([AppWorkout.structure][org.openstrap.core.db.AppWorkout]); null for open. */
     val structure: String? = null,
 ) {
     fun encode(): String = listOfNotNull(
@@ -90,7 +91,7 @@ data class WorkoutPlan(
     val setsTarget: Int? = null,
     /** Strength: a log card after each set. */
     val logSets: Boolean = false,
-    /** Rounds or periods, as [org.openstrap.app.data.db.AppWorkout.structure]. */
+    /** Rounds or periods, as [org.openstrap.core.db.AppWorkout.structure]. */
     val structure: String? = null,
 )
 

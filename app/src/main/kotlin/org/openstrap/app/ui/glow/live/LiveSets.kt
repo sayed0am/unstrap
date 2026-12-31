@@ -54,8 +54,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.data.Strength
-import org.openstrap.app.data.db.AppWorkoutSet
-import org.openstrap.app.data.db.ExerciseRow
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.components.HapticEvent
@@ -82,6 +80,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import org.openstrap.app.R
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.ExerciseRow
 
 
 /**

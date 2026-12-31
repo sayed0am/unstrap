@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.SleepSession
+import org.openstrap.app.data.db.strapDate
+import org.openstrap.core.db.SleepSession
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -12,8 +14,6 @@ import org.openstrap.app.data.Strength
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutSummaryData
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
@@ -84,10 +84,12 @@ object FamilySummary {
         return order.map { name ->
             val mine = done.filter { it.exercise?.trim()?.takeIf(String::isNotEmpty)?.lowercase() == name?.lowercase() }
             ExerciseSets(name, mine.mapIndexed { i, s ->
-                val text = if (s.reps != null && s.weightKg != null) {
-                    strings.format(R.string.workout_summary_set_reps_kg, s.reps, Strength.kgText(s.weightKg))
-                } else if (s.reps != null) {
-                    strings.plural(R.plurals.workout_summary_set_reps, s.reps, s.reps)
+                val reps = s.reps
+                val kg = s.weightKg
+                val text = if (reps != null && kg != null) {
+                    strings.format(R.string.workout_summary_set_reps_kg, reps, Strength.kgText(kg))
+                } else if (reps != null) {
+                    strings.plural(R.plurals.workout_summary_set_reps, reps, reps)
                 } else if (logged) {
                     strings.get(R.string.workout_summary_set_skipped)
                 } else {

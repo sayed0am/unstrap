@@ -230,9 +230,9 @@ class LoadTest {
     }
 
     @Test fun `a strap run under a phone run is the same run`() {
-        val phone = org.openstrap.app.data.db.AppWorkout(start = 0, end = 3600, sportType = SportTypes.OUTDOOR_RUN, pauses = "600-899")
-        val strap = org.openstrap.app.data.db.Workout(10, 3590, SportTypes.OUTDOOR_RUN, 3580, null, null, null, null, null, null, null, null, null)
-        val walk = org.openstrap.app.data.db.Workout(7200, 9000, SportTypes.WALK, 1800, null, null, null, null, null, null, null, null, null)
+        val phone = org.openstrap.core.db.AppWorkout(start = 0, end = 3600, sportType = SportTypes.OUTDOOR_RUN, pauses = "600-899")
+        val strap = org.openstrap.core.db.Workout(10, 3590, SportTypes.OUTDOOR_RUN, 3580, null, null, null, null, null, null, null, null, null)
+        val walk = org.openstrap.core.db.Workout(7200, 9000, SportTypes.WALK, 1800, null, null, null, null, null, null, null, null, null)
         val runs = Recovery.runs(listOf(phone), listOf(strap, walk))
         assertEquals(1, runs.size)
         // The phone run's active time, less its 5-minute pause.

@@ -1,54 +1,58 @@
 package org.openstrap.app.export
 
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.ActivityExtendedMinute
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutRoutePoint
-import org.openstrap.app.data.db.BadgeRow
-import org.openstrap.app.data.db.ExerciseRow
-import org.openstrap.app.data.db.SavedWorkout
-import org.openstrap.app.data.db.WeekResult
-import org.openstrap.app.data.db.AppWorkoutSet
-import org.openstrap.app.data.db.DismissedWorkout
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.BreathRate
-import org.openstrap.app.data.db.CheckInRow
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DailyMaxHr
-import org.openstrap.app.data.db.DeletedWorkout
-import org.openstrap.app.data.db.DayTagRow
-import org.openstrap.app.data.db.HabitAgeWeekRow
-import org.openstrap.app.data.db.HealthAlertRow
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.HrvSdnnSample
-import org.openstrap.app.data.db.NightMetricsRow
-import org.openstrap.app.data.db.OsaEventRow
-import org.openstrap.app.data.db.OsaResultRow
-import org.openstrap.app.data.db.PaiSample
-import org.openstrap.app.data.db.PersonalBest
-import org.openstrap.app.data.db.RecoveryHeartRateRow
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepSpo2Sample
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.StrapReadinessRow
-import org.openstrap.app.data.db.StressSample
-import org.openstrap.app.data.db.WearEventRow
-import org.openstrap.app.data.db.WeighIn
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
+import org.openstrap.app.data.db.strapDate
+import org.openstrap.core.db.ActivityExtendedMinute
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutRoutePoint
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.BreathRate
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.DeletedWorkout
+import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.ExerciseRow
+import org.openstrap.core.db.HabitAgeWeekRow
+import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.HrvSdnnSample
+import org.openstrap.core.db.NightMetricsRow
+import org.openstrap.core.db.OsaEventRow
+import org.openstrap.core.db.OsaResultRow
+import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.RecoveryHeartRateRow
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepSpo2Sample
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.db.StressSample
+import org.openstrap.core.db.WearEventRow
+import org.openstrap.core.db.WeekResult
+import org.openstrap.core.db.WeighIn
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.datetime.LocalDate as RowDate
 
 /**
  * One CSV row, read by column name so files from older exports (fewer columns, other order) still import. [zone] is
@@ -74,8 +78,8 @@ class CsvRow(private val index: Map<String, Int>, private val cells: List<String
      * A day column: its `yyyy-MM-dd` [DayColumn.date] when the file has one, else its older local midnight
      * ([DayColumn.legacy]) as its date in the phone's zone now (user, 2026-11-03), as the migration reads the database's.
      */
-    fun date(day: DayColumn): LocalDate =
-        cell(day.date)?.let(LocalDate::parse) ?: DayKey.fromLegacy(long(day.legacy), zone)
+    fun date(day: DayColumn): RowDate =
+        (cell(day.date)?.let(LocalDate::parse) ?: DayKey.fromLegacy(long(day.legacy), zone)).toKotlinLocalDate()
 
     /** The older local midnight of a day column, for a row from a file without its date: what a merge compares. */
     fun legacy(day: DayColumn): Long? = if (has(day.date)) null else longOrNull(day.legacy)
@@ -177,6 +181,8 @@ private fun sleepDay(start: Long, end: Long, nap: Boolean): Long =
 /** [date]'s local midnight in the phone's zone, what the older day columns hold ([DayColumn.legacy]). */
 private fun legacy(date: LocalDate) = DayKey.legacyMidnight(date, ZoneId.systemDefault())
 
+private fun legacy(date: RowDate) = legacy(date.toJavaLocalDate())
+
 /**
  * The epoch days whose local midnight in the phone's zone is in [from, to], as [legacyIn] picks a day table's rows, for
  * a table that keys a row by its epoch day. The ends are held to the years a date can have, as a whole backup's end is
@@ -189,12 +195,12 @@ private fun epochDaysIn(from: Long, to: Long): LongRange {
 }
 
 /** The rows of a day table whose older key ([legacy]) is in [from, to], as the read of the local midnights gave. */
-private fun <T> List<T>.legacyIn(from: Long, to: Long, day: (T) -> LocalDate) = filter { legacy(day(it)) in from..to }
+private fun <T> List<T>.legacyIn(from: Long, to: Long, day: (T) -> RowDate) = filter { legacy(day(it)) in from..to }
 
 /** The strap's day of a sleep row from its file: the date, else the older local midnight, else [sleepDay]. */
 private fun sleepDayOf(row: CsvRow, start: Long, end: Long, nap: Boolean): Long = when {
-    row.has(SLEEP_DAY.date) -> DayKey.of(row.date(SLEEP_DAY))
-    (row.longOrNull(SLEEP_DAY.legacy) ?: 0) > 0 -> DayKey.of(row.date(SLEEP_DAY))
+    row.has(SLEEP_DAY.date) -> DayKey.of(row.date(SLEEP_DAY).toJavaLocalDate())
+    (row.longOrNull(SLEEP_DAY.legacy) ?: 0) > 0 -> DayKey.of(row.date(SLEEP_DAY).toJavaLocalDate())
     else -> sleepDay(start, end, nap)
 }
 
@@ -516,7 +522,7 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         { legacy(it.day).let { m -> listOf(iso(m), m, it.feeling, it.updatedAt, it.day) } },
         {
             CheckInRow(it.date(CHECK_IN_DAY), it.int("feeling"),
-                it.longOrNull("updated_epoch") ?: it.longOrNull("day_epoch") ?: DayKey.of(it.date(CHECK_IN_DAY)))
+                it.longOrNull("updated_epoch") ?: it.longOrNull("day_epoch") ?: DayKey.of(it.date(CHECK_IN_DAY).toJavaLocalDate()))
         },
         { d, r -> d.insertCheckIns(r) }),
     CsvTable("day_tag.csv", "day,day_epoch,tag,date",

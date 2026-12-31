@@ -1,8 +1,8 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.ZoneId
 

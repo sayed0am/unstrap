@@ -13,14 +13,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.testing.workout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -69,8 +69,8 @@ class RoomWorkoutRepositoryTest {
 
     @Test fun `the strength rest recovery averages the rests that fell under the level`() {
         val sets = listOf(
-            org.openstrap.app.data.db.AppWorkoutSet(start, 0, start + 60, start + 100, start + 200),
-            org.openstrap.app.data.db.AppWorkoutSet(start, 1, start + 300, start + 360, start + 460),
+            org.openstrap.core.db.AppWorkoutSet(start, 0, start + 60, start + 100, start + 200),
+            org.openstrap.core.db.AppWorkoutSet(start, 1, start + 300, start + 360, start + 460),
         )
         val readings = listOf(start + 130 to 105, start + 380 to 120, start + 410 to 100)
         assertEquals(40L, WorkoutSummaryData.restRecovery(sets, readings, 110))

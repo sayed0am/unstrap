@@ -13,7 +13,7 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.WearEventRow
+import org.openstrap.core.db.WearEventRow
 
 /**
  * Zepp's "Wear Reminders" for the strap (codemap 07 §4 N5): a notification while the strap reports it is off-body,

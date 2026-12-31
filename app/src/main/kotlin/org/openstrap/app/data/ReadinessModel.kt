@@ -14,7 +14,7 @@ import org.openstrap.app.data.Recovery.HrvRange
 import org.openstrap.app.data.Recovery.Night
 import org.openstrap.app.data.Recovery.Phase
 import org.openstrap.app.data.Recovery.Readiness
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln

@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.TimeWheels
 import org.openstrap.app.ui.dashboard.DayCalendarSheet
@@ -45,6 +44,7 @@ import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.db.WeighIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

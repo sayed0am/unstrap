@@ -89,7 +89,7 @@ fun GlowWorkoutReadyScreen(
     /** The max heart rate zones are shares of, once worked out, for a zone goal's heart rates. */
     maxHeartRate: Int? = null,
     onYourZones: () -> Unit = {},
-    saved: List<org.openstrap.app.data.db.SavedWorkout> = emptyList(),
+    saved: List<org.openstrap.core.db.SavedWorkout> = emptyList(),
     onSaveIntervals: (name: String, structure: String) -> Unit = { _, _ -> },
     /** Rounds to open on instead of last time's, from a saved workout picked on Choose. */
     structure: String? = null,

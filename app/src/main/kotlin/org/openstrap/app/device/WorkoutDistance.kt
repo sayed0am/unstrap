@@ -2,7 +2,7 @@ package org.openstrap.app.device
 
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.core.db.AppWorkout
 
 /**
  * A phone workout's distance over the range it shows, pauses left out: GPS once its fixes settle, else the strap's

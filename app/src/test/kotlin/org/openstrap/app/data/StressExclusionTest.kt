@@ -7,10 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.Recovery.State
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.StressSample
-import org.openstrap.app.data.db.Workout
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.StressSample
+import org.openstrap.core.db.Workout
 import java.lang.reflect.Proxy
 import java.time.LocalDate
 import java.time.ZoneOffset

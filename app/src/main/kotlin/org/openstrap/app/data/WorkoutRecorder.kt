@@ -1,10 +1,10 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 
 /**
  * A workout recorded on the phone, worked out in pure Kotlin like [Recovery]: which minutes the phone missed, how the
@@ -155,7 +155,7 @@ object WorkoutRecorder {
      * over every second it measured, where the live stream can miss stretches (on the strap, 255 seconds against 205
      * live, the shared ones within 2 bpm). Its VO2max stays the phone's. Null without an EPOC, so the model's figures stand.
      */
-    fun withStrapRecord(w: AppWorkout, s: Workout, effect: org.openstrap.app.data.db.SportEffectRow?): AppWorkout? {
+    fun withStrapRecord(w: AppWorkout, s: Workout, effect: org.openstrap.core.db.SportEffectRow?): AppWorkout? {
         val epoc = effect?.epoc ?: s.trainingLoad?.toFloat() ?: return null
         return w.copy(
             epoc = epoc, aerobicTrainingEffect = s.aerobicTrainingEffect, anaerobicTrainingEffect = s.anaerobicTrainingEffect,

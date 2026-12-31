@@ -1,9 +1,9 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import kotlin.math.abs
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 
 /**
  * The user's own times for a sleep or nap the strap detected, or its removal ([SleepEdit]). The strap's rows and
@@ -103,15 +103,18 @@ object SleepEdits {
      * The strap's score when [shown] keeps it ([keepsScore]), else [anchored] to it for a main sleep the strap scored
      * ([user] the shown span, [own] the strap's); a nap has none.
      */
-    private fun score(strap: SleepSession, shown: SleepSession, user: Part, own: Part): Int? = when {
-        keepsScore(strap, shown.start, shown.end) -> strap.score
-        strap.nap || strap.score == null -> null
-        else -> anchored(
-            strap.score,
-            Recovery.sleepScore(Recovery.Night(shown.day, shown.start, shown.end, user.asleep, wasoMinutes = user.waso)),
-            Recovery.sleepScore(Recovery.Night(strap.day, strap.start, strap.end, own.asleep, wasoMinutes = own.waso)),
-            (shown.end - shown.start) - (strap.end - strap.start),
-        )
+    private fun score(strap: SleepSession, shown: SleepSession, user: Part, own: Part): Int? {
+        val score = strap.score
+        return when {
+            keepsScore(strap, shown.start, shown.end) -> score
+            strap.nap || score == null -> null
+            else -> anchored(
+                score,
+                Recovery.sleepScore(Recovery.Night(shown.day, shown.start, shown.end, user.asleep, wasoMinutes = user.waso)),
+                Recovery.sleepScore(Recovery.Night(strap.day, strap.start, strap.end, own.asleep, wasoMinutes = own.waso)),
+                (shown.end - shown.start) - (strap.end - strap.start),
+            )
+        }
     }
 
     /**

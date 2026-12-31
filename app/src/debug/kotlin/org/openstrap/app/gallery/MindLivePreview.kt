@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.glow.live.LiveControls
 import org.openstrap.app.ui.glow.live.LiveMindScreen
+import org.openstrap.core.db.AppWorkout
 
 /**
  * The whole Mind and body live screen, a yoga session ten minutes in, for its dimming (`--es section mind`): it dims

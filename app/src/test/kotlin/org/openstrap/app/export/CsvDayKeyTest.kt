@@ -1,6 +1,7 @@
 package org.openstrap.app.export
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -9,14 +10,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.CheckInRow
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DayTagRow
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
@@ -86,9 +87,9 @@ class CsvDayKeyTest {
         val result = restore(zip)
         assertEquals(0, result.skipped)
         val dao = phone.healthDao()
-        assertEquals(listOf(RestingHeartRate(d, 52), RestingHeartRate(d.plusDays(1), 54)), dao.restingHrAll().sortedBy { it.day })
-        assertEquals(listOf(CheckInRow(d, 4, m + 3600)), dao.checkInsAll())
-        assertEquals(listOf(DayTagRow(d, "alcohol")), dao.dayTagsAll())
+        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 52), RestingHeartRate(d.plusDays(1).toKotlinLocalDate(), 54)), dao.restingHrAll().sortedBy { it.day })
+        assertEquals(listOf(CheckInRow(d.toKotlinLocalDate(), 4, m + 3600)), dao.checkInsAll())
+        assertEquals(listOf(DayTagRow(d.toKotlinLocalDate(), "alcohol")), dao.dayTagsAll())
         assertEquals(DayKey.of(d), dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2).single().day)
     }
 
@@ -112,19 +113,19 @@ class CsvDayKeyTest {
         val result = restore(zip)
         assertEquals(0, result.skipped)
         val dao = phone.healthDao()
-        assertEquals(listOf(RestingHeartRate(d, 50)), dao.restingHrAll())
+        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 50)), dao.restingHrAll())
         assertEquals(181, dao.dailyMaxHrAll().single().bpm)
-        assertEquals(listOf(CheckInRow(d, 2, 500)), dao.checkInsAll())
-        assertEquals(setOf(DayTagRow(d, "alcohol"), DayTagRow(d, "travel")), dao.dayTagsAll().toSet())
+        assertEquals(listOf(CheckInRow(d.toKotlinLocalDate(), 2, 500)), dao.checkInsAll())
+        assertEquals(setOf(DayTagRow(d.toKotlinLocalDate(), "alcohol"), DayTagRow(d.toKotlinLocalDate(), "travel")), dao.dayTagsAll().toSet())
     }
 
     @Test fun `a backup made in Auckland restores in New York on exactly its dates`() = runTest {
         // 18 hours apart in January: an old key alone would come back a day early.
         val o = old.healthDao()
-        o.insertRestingHr(listOf(RestingHeartRate(d, 55), RestingHeartRate(d.plusDays(1), 57)))
-        o.insertCheckIns(listOf(CheckInRow(d, 3, 1000)))
-        o.insertDayTags(listOf(DayTagRow(d, "late_meal")))
-        o.insertDailyCalories(listOf(DailyCaloriesRow(d, 2000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, List(24) { "1.5" }.joinToString(","))))
+        o.insertRestingHr(listOf(RestingHeartRate(d.toKotlinLocalDate(), 55), RestingHeartRate(d.plusDays(1).toKotlinLocalDate(), 57)))
+        o.insertCheckIns(listOf(CheckInRow(d.toKotlinLocalDate(), 3, 1000)))
+        o.insertDayTags(listOf(DayTagRow(d.toKotlinLocalDate(), "late_meal")))
+        o.insertDailyCalories(listOf(DailyCaloriesRow(d.toKotlinLocalDate(), 2000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, List(24) { "1.5" }.joinToString(","))))
         o.insertSleepSessions(listOf(SleepSession(midnight(d, auckland) - 3 * 3600, midnight(d, auckland) + 7 * 3600, DayKey.of(d), score = 70)))
         inZone(auckland)
         val zip = ByteArrayOutputStream().also { CsvExporter(o).exportZip(it) }.toByteArray()

@@ -1,5 +1,12 @@
 package org.openstrap.app.data.db
 
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.HabitAgeWeekRow
+import org.openstrap.core.db.NightMetricsRow
+import org.openstrap.core.db.StrapReadinessRow
+
 /**
  * Which row a day keeps when two old keys turn out to be one date ([DayKeyMigration], and a restore of an old backup):
  * rows written in two zones for the same date, after travel. One set of rules for both, per table.

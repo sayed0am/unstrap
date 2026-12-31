@@ -23,9 +23,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import org.openstrap.app.R
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.db.AppWorkout
 
 /*
  * Naming a free training (boards HaloNamedTraining, HaloNameTrainingSheet): a pencil by its title on its summary and

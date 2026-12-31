@@ -19,14 +19,14 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

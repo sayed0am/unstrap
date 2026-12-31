@@ -22,11 +22,11 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.StrapUuids
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthAlertRow
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.WearEventRow
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.WearEventRow
 import org.openstrap.protocol.services.Gender
 import org.openstrap.protocol.services.HealthAlert
 import org.openstrap.protocol.services.SleepState

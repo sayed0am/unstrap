@@ -459,9 +459,10 @@ internal fun SplitsList(summary: PhoneSummary, liveRoute: List<Route.Point>): Bo
             note = pluralStringResource(R.plurals.glow_summary_sets_done, sets.size, sets.size),
         ) {
             sets.forEachIndexed { i, set ->
+                val end = set.end!!
                 MetricRow(
-                    stringResource(R.string.glow_summary_set, set.index + 1), MetricColors.heart, workoutClock(set.end!! - set.start),
-                    set.restEnd?.let { stringResource(R.string.glow_summary_set_rest, workoutClock(it - set.end)) },
+                    stringResource(R.string.glow_summary_set, set.index + 1), MetricColors.heart, workoutClock(end - set.start),
+                    set.restEnd?.let { stringResource(R.string.glow_summary_set_rest, workoutClock(it - end)) },
                     divider = i > 0, icon = Score.Load.rowIcon(),
                 )
             }

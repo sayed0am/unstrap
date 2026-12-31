@@ -1,6 +1,7 @@
 package org.openstrap.app.widget
 
 import org.openstrap.app.presentation.StartSport
+import org.openstrap.core.db.Workout
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -14,7 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.HeartZones
 
 /** Widgets spec 3.5: what the Start widget offers from your workouts, this week's line, recording, and how it fits. */

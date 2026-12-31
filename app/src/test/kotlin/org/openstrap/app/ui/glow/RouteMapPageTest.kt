@@ -23,9 +23,9 @@ import org.openstrap.app.R
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.db.AppWorkout
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

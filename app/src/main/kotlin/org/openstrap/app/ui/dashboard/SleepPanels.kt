@@ -188,7 +188,7 @@ internal const val NAP_DAY_TO_HOUR = 22
  * The span of [date] the naps picture covers, in epoch seconds: [NAP_DAY_FROM_HOUR] to [NAP_DAY_TO_HOUR], stretched to
  * the hour so a nap outside it still fits.
  */
-internal fun napDaySpan(date: java.time.LocalDate, naps: List<org.openstrap.app.data.db.SleepSession>, zone: ZoneId): LongRange {
+internal fun napDaySpan(date: java.time.LocalDate, naps: List<org.openstrap.core.db.SleepSession>, zone: ZoneId): LongRange {
     val from = date.atTime(NAP_DAY_FROM_HOUR, 0).atZone(zone).toEpochSecond()
     val to = date.atTime(NAP_DAY_TO_HOUR, 0).atZone(zone).toEpochSecond()
     val hour = 3600L

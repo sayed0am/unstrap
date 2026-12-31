@@ -6,10 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.PersonalBest
-import org.openstrap.app.data.db.WeekResult
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream

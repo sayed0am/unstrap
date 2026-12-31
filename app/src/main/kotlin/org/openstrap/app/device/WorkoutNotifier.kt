@@ -15,9 +15,9 @@ import org.openstrap.app.R
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
+import org.openstrap.core.db.AppWorkout
 
 /**
  * Owns the workout notifications that outlive [StrapService]: Saved, and the Keep recording notice. Both follow the

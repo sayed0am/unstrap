@@ -2819,8 +2819,8 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.app.data.db.ExerciseRow> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `exercises: ImmutableList&lt;org.openstrap.app.data.db.ExerciseRow>` or create an `@Immutable` wrapper for this class: `@Immutable data class ExercisesList(val items: List&lt;org.openstrap.app.data.db.ExerciseRow>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    exercises: List&lt;org.openstrap.app.data.db.ExerciseRow> = emptyList(),"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.core.db.ExerciseRow> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `exercises: ImmutableList&lt;org.openstrap.core.db.ExerciseRow>` or create an `@Immutable` wrapper for this class: `@Immutable data class ExercisesList(val items: List&lt;org.openstrap.core.db.ExerciseRow>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    exercises: List&lt;org.openstrap.core.db.ExerciseRow> = emptyList(),"
         errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/live/LiveHeart.kt"
@@ -3303,8 +3303,8 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.app.data.db.SavedWorkout> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `saved: ImmutableList&lt;org.openstrap.app.data.db.SavedWorkout>` or create an `@Immutable` wrapper for this class: `@Immutable data class SavedList(val items: List&lt;org.openstrap.app.data.db.SavedWorkout>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    saved: List&lt;org.openstrap.app.data.db.SavedWorkout> = emptyList(),"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.core.db.SavedWorkout> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `saved: ImmutableList&lt;org.openstrap.core.db.SavedWorkout>` or create an `@Immutable` wrapper for this class: `@Immutable data class SavedList(val items: List&lt;org.openstrap.core.db.SavedWorkout>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    saved: List&lt;org.openstrap.core.db.SavedWorkout> = emptyList(),"
         errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ReadyScreen.kt"

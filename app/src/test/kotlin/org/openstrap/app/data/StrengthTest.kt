@@ -49,7 +49,7 @@ class StrengthTest {
     }
 
     private fun set(i: Int, exercise: String?, reps: Int?, kg: Float?) =
-        org.openstrap.app.data.db.AppWorkoutSet(1, i, 100L * i, 100L * i + 40, exercise = exercise, reps = reps, weightKg = kg)
+        org.openstrap.core.db.AppWorkoutSet(1, i, 100L * i, 100L * i + 40, exercise = exercise, reps = reps, weightKg = kg)
 
     @Test
     fun theLogCardFillsFromTheLastSetOfThatExercise() {

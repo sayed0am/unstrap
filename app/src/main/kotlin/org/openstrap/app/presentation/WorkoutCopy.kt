@@ -78,7 +78,7 @@ object WorkoutCopy {
         }
 
     /** What a set lifted: "10 × 60 kg", "10 reps", or nothing without the log. */
-    fun setLoad(s: org.openstrap.app.data.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
+    fun setLoad(s: org.openstrap.core.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
         s.weightKg?.let { strings.format(R.string.core_workout_set_weight, r, org.openstrap.app.data.Strength.kgText(it)) }
             ?: strings.plural(R.plurals.core_workout_set_reps, r, r)
     }.orEmpty()

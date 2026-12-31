@@ -5,8 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.ui.glow.GlowStage
+import org.openstrap.core.db.SleepStage
 
 /** The charts' shared geometry (widgets spec 6.2): what the cards and a widget's chart bitmaps both draw. */
 class ChartSpecTest {

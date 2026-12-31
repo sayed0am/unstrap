@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,31 +13,31 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.DismissedWorkout
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.BadgeRow
-import org.openstrap.app.data.db.CheckInRow
-import org.openstrap.app.data.db.DayTagRow
-import org.openstrap.app.data.db.HealthAlertRow
-import org.openstrap.app.data.db.StressSample
-import org.openstrap.app.data.db.ExerciseRow
-import org.openstrap.app.data.db.SavedWorkout
-import org.openstrap.app.data.db.WeekResult
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DeletedWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.RecoveryHeartRateRow
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.WearEventRow
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.data.Workouts
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.DeletedWorkout
+import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.ExerciseRow
+import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.RecoveryHeartRateRow
+import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.StressSample
+import org.openstrap.core.db.WearEventRow
+import org.openstrap.core.db.WeekResult
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
@@ -264,7 +265,7 @@ class CsvRestoreTest {
     }
 
     @Test fun `daily energy and a phone workout's kcal target come back, before the phone's own days`() = runTest {
-        fun energy(d: LocalDate, total: Float) = DailyCaloriesRow(d, DayKey.of(d) + 86_399, total, 450f, 1650f, 1440, false, 120f, 200f, List(24) { "%.1f".format(java.util.Locale.ROOT, it * 1.5f) }.joinToString(","))
+        fun energy(d: LocalDate, total: Float) = DailyCaloriesRow(d.toKotlinLocalDate(), DayKey.of(d) + 86_399, total, 450f, 1650f, 1440, false, 120f, 200f, List(24) { "%.1f".format(java.util.Locale.ROOT, it * 1.5f) }.joinToString(","))
         old.healthDao().insertDailyCalories(listOf(energy(date.minusDays(2), 2100f), energy(date.minusDays(1), 2200f), energy(date, 2300f)))
         val w = AppWorkout(day - 86_400 + 17 * 3600, day - 86_400 + 18 * 3600, 1, target = "k:300", activeKcal = 320f, totalKcal = 410f, targetReachedAt = day - 86_400 + 17 * 3600 + 2900)
         old.healthDao().insertAppWorkouts(listOf(w))
@@ -285,7 +286,7 @@ class CsvRestoreTest {
         d.insertBadges(listOf(BadgeRow("first_workout", w.end!!, workoutStart = w.start), BadgeRow("steps_10k", day - 3 * 86_400, day = 20_740)))
         d.upsertWeekResults(listOf(WeekResult(20_733, 3, 4, true), WeekResult(20_740, 5, 2, false)))
         d.upsertSavedWorkout(SavedWorkout(name = "Tuesday intervals", sport = 30, structure = "i:6x60/30", createdAt = day - 5 * 86_400))
-        d.upsertExercise(ExerciseRow("Bench press", 8, 60f, w.end))
+        d.upsertExercise(ExerciseRow("Bench press", 8, 60f, w.end!!))
         // The phone already logged the bench press since: it keeps its own last reps and weight.
         phone.healthDao().upsertExercise(ExerciseRow("Bench press", 5, 70f, day))
         val zip = backup(old)
@@ -306,7 +307,7 @@ class CsvRestoreTest {
         fillOldPhone()
         val d = old.healthDao()
         d.insertStress((0 until 30).map { StressSample(day - (30 - it) * 86_400L + 12 * 3600, 30 + it) })
-        d.insertCheckIns((0 until 30).map { CheckInRow(date.minusDays(30L - it), 3, day - (30 - it) * 86_400L + 8 * 3600) })
+        d.insertCheckIns((0 until 30).map { CheckInRow(date.minusDays(30L - it).toKotlinLocalDate(), 3, day - (30 - it) * 86_400L + 8 * 3600) })
         val first = d.workouts().first().minBy { it.start }
         val effectEnd = first.end + 60
         d.insertSportEffects(listOf(SportEffectRow(effectEnd, 600, null, null, null, null, null, null, null)))
@@ -361,9 +362,9 @@ class CsvRestoreTest {
 
     @Test fun `a day tag or alert the phone lacks comes back beside the one it has at that time`() = runTest {
         val alertAt = day - 86_400 + 15 * 3600
-        old.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(2), "alcohol"), DayTagRow(date.minusDays(1), "alcohol"), DayTagRow(date.minusDays(1), "late_meal")))
+        old.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(2).toKotlinLocalDate(), "alcohol"), DayTagRow(date.minusDays(1).toKotlinLocalDate(), "alcohol"), DayTagRow(date.minusDays(1).toKotlinLocalDate(), "late_meal")))
         old.healthDao().insertHealthAlerts(listOf(HealthAlertRow(alertAt, 1, 140), HealthAlertRow(alertAt, 2, 80)))
-        phone.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(1), "alcohol")))
+        phone.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(1).toKotlinLocalDate(), "alcohol")))
         phone.healthDao().insertHealthAlerts(listOf(HealthAlertRow(alertAt, 1, 150)))
         val zip = backup(old)
         val result = restore(zip)

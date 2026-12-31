@@ -5,10 +5,10 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream

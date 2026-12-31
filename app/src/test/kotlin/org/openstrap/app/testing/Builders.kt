@@ -1,9 +1,9 @@
 package org.openstrap.app.testing
 
 import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.Workout
 
 /** A strap workout with only what the test cares about named. Everything the strap may leave out is null. */
 fun workout(

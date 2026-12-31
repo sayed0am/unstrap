@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -8,14 +9,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.StrapReadinessRow
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.StrapReadinessRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -89,7 +90,7 @@ class ReadinessTrendTest {
     @Test fun `the strap's score is the one for the strap's own night`() = runTest {
         // The strap keys every night to the day before its morning (its clock a day behind, say).
         seed(strapLag = 1)
-        fun row(day: LocalDate, score: Int) = StrapReadinessRow(day, 0, score, null, null, null, null, null, null, "test")
+        fun row(day: LocalDate, score: Int) = StrapReadinessRow(day.toKotlinLocalDate(), 0, score, null, null, null, null, null, null, "test")
         dao.insertStrapReadiness(listOf(row(date.minusDays(1), 77), row(date, 12)))
         val r = compute(date)
         assertEquals(date.minusDays(1), r.tonight?.strapDay)

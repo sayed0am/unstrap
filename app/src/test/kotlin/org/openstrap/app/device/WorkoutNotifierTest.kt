@@ -14,10 +14,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.core.db.AppWorkout
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.openstrap.app.data.db.AppWorkout
 
 /** Saved and the Keep recording notice follow the session's state, whatever the service is doing (audit S10). */
 @OptIn(ExperimentalCoroutinesApi::class)

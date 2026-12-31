@@ -1,13 +1,12 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import org.openstrap.app.data.DayKey
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
-/** All timestamps are epoch seconds (UTC). A day is a [LocalDate], stored as its [DayKey]. */
+/** All timestamps are epoch seconds (UTC). A day is a [LocalDate], stored as the epoch second of its UTC midnight. */
 
 @Entity(tableName = "heart_rate")
 data class HeartRateSample(
@@ -39,8 +38,8 @@ data class SleepSession(
     @PrimaryKey val start: Long,
     val end: Long,
     /**
-     * The day the strap assigned this sleep to, as a [DayKey] (its date's UTC midnight), 0 for
-     * rows from before v2. Kept as the raw key for the 0, read it as [strapDate].
+     * The day the strap assigned this sleep to, as a day key (its date's UTC midnight), 0 for
+     * rows from before v2. Kept as the raw key for the 0.
      */
     @ColumnInfo(defaultValue = "0") val day: Long = 0,
     @ColumnInfo(defaultValue = "0") val nap: Boolean = false,
@@ -54,16 +53,13 @@ data class SleepSession(
     /** Who worked this sleep out: always [FROM_STRAP] since version 31 ([FROM_MINUTES] rows were deleted then). */
     @ColumnInfo(defaultValue = "0") val source: Int = FROM_STRAP,
 ) {
-    /** The strap's day for this sleep, null for a row from before v2. */
-    val strapDate: LocalDate? get() = day.takeIf { it != 0L }?.let(DayKey::date)
-
     companion object {
         /** The strap's own sleep result (history type 72). */
         const val FROM_STRAP = 0
 
         /**
          * A night unstrap used to make from the strap's per-minute sleep signal, before version 31. None are made now,
-         * and [MinuteSleepMigration] deleted the old ones: unstrap shows the strap's own result as is, as Zepp does.
+         * and `MinuteSleepMigration` deleted the old ones: unstrap shows the strap's own result as is, as Zepp does.
          */
         const val FROM_MINUTES = 1
     }
@@ -72,7 +68,7 @@ data class SleepSession(
 /**
  * The user's own times for a sleep or nap the strap detected, or its removal, kept apart from [SleepSession] because a
  * sync rewrites the day's sessions. Keyed by the strap's start for the session, which stays the same across syncs or
- * moves a few minutes ([org.openstrap.app.data.SleepEdits.resolve] allows for that). The strap's rows are never
+ * moves a few minutes (`SleepEdits.resolve` allows for that). The strap's rows are never
  * changed by an edit, so Undo and Restore bring back exactly what was there.
  */
 @Entity(tableName = "sleep_edit")
@@ -83,7 +79,7 @@ data class SleepEdit(
     /** The user's times; both null when not moved. */
     val start: Long? = null,
     val end: Long? = null,
-    /** Removed: left out of everything. Its session goes for good after [org.openstrap.app.data.SleepEdits.KEEP_DAYS]. */
+    /** Removed: left out of everything. Its session goes for good after `SleepEdits.KEEP_DAYS`. */
     @ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
     /** When it was last changed, epoch seconds: for the Deleted sleep list and the clean up. */
     @ColumnInfo(defaultValue = "0") val editedAt: Long = 0,
@@ -186,7 +182,10 @@ data class Workout(
     val trainingLoad: Int?,
     val vo2max: Int?,
     val steps: Int?,
-    /** The summary's Type.subtype: 1 auto-detected, 6 a phone workout mirrored on the strap, 0 normal (codemap 05 §8). Null before version 17. */
+    /**
+     * The summary's Type.subtype: 1 auto-detected, 6 a phone workout mirrored on the strap, 0 normal.
+     * Null before version 17.
+     */
     val subtype: Int? = null,
 )
 
@@ -225,7 +224,7 @@ data class AppWorkout(
     val recordedEnd: Long? = null,
     /** The start as trimmed; null for [start]. [start] stays the key. */
     val shownStart: Long? = null,
-    /** What it aims for ([org.openstrap.app.data.WorkoutTarget.code]); null for none. */
+    /** What it aims for (`WorkoutTarget.code`); null for none. */
     val target: String? = null,
     /** GPS on for this workout (outdoor sports only, off by default). */
     @ColumnInfo(defaultValue = "0") val useGps: Boolean = false,
@@ -234,13 +233,13 @@ data class AppWorkout(
     /** Metres covered: from GPS, or estimated from the strap's steps ([distanceFromSteps]) without it. */
     val distanceMeters: Float? = null,
     @ColumnInfo(defaultValue = "0") val distanceFromSteps: Boolean = false,
-    /** Strength: how rest ends ([org.openstrap.app.data.Strength.Rest.code]) and how many sets are planned. */
+    /** Strength: how rest ends (`Strength.Rest.code`) and how many sets are planned. */
     val rest: String? = null,
     val setsTarget: Int? = null,
     /** Lap marks, epoch seconds, comma separated; see [lapMarks]. */
     @ColumnInfo(defaultValue = "") val laps: String = "",
     /**
-     * What the workout did ([org.openstrap.app.data.WorkoutEffect]): peak EPOC in ml/kg, aerobic training effect 0 to 5,
+     * What the workout did (`WorkoutEffect`): peak EPOC in ml/kg, aerobic training effect 0 to 5,
      * recovery time and, for outdoor runs, VO2max in ml/kg/min. Worked out when it ends and again on a trim or a gap
      * fill; null on workouts from before version 14 until they are opened.
      */
@@ -252,7 +251,7 @@ data class AppWorkout(
     val anaerobicTrainingEffect: Float? = null,
     /**
      * The effect figures and [averageHeartRate] and [maxHeartRate] are the strap's own, from a record it kept of nearly
-     * all of this workout ([org.openstrap.app.data.WorkoutEffectEngine.strapEffect]), rather than OpenStrap's model and
+     * all of this workout (`WorkoutEffectEngine.strapEffect`), rather than OpenStrap's model and
      * live readings.
      */
     @ColumnInfo(defaultValue = "0") val effectFromStrap: Boolean = false,
@@ -263,7 +262,7 @@ data class AppWorkout(
      */
     val ownRecoveryMinutes: Int? = null,
     /**
-     * kcal over the shown range less pauses, above rest and in all ([org.openstrap.app.data.EnergyExpenditure.workoutMinutes]).
+     * kcal over the shown range less pauses, above rest and in all (`EnergyExpenditure.workoutMinutes`).
      * Worked out when it ends and again on a trim or a gap fill; null without a profile, and on workouts from before
      * version 20 until the daily calories history fills them in.
      */
@@ -272,17 +271,17 @@ data class AppWorkout(
     /** When the live active kcal first reached a kcal [target], epoch seconds; null until then and for other targets. */
     val targetReachedAt: Long? = null,
     /**
-     * Rounds or periods ([org.openstrap.app.data.Phases]): intervals ("t:20/10x8"), run reps ("r:400m/90x6") or a
+     * Rounds or periods (`Phases`): intervals ("t:20/10x8"), run reps ("r:400m/90x6") or a
      * game's periods ("p:2x2700/900"); null for an open workout. Added in version 25.
      */
     val structure: String? = null,
     /**
-     * A GPS run's fastest stretches ([org.openstrap.app.data.Rewards.Stretch.code]), worked out from the route when it
+     * A GPS run's fastest stretches (`Rewards.Stretch.code`), worked out from the route when it
      * ends, kept or not, so its bests can be worked out again later. Null without GPS. Added in version 25.
      */
     val stretches: String? = null,
     /**
-     * What you called a free training ([org.openstrap.app.data.SportGroups.canName]), shown for its sport's name; null
+     * What you called a free training (`SportGroups.canName`), shown for its sport's name; null
      * without one. At most [NAME_LENGTH] characters. Added in version 33.
      */
     val name: String? = null,
@@ -300,9 +299,11 @@ data class AppWorkout(
 
     /** Seconds spent paused between [from] and [now], the pause under way included. */
     fun pausedSeconds(now: Long): Long =
-        pauseRanges.sumOf { (minOf(it.last, now) - maxOf(it.first, from)).coerceAtLeast(0) } + (pausedAt?.let { (now - maxOf(it, from)).coerceAtLeast(0) } ?: 0)
+        pauseRanges.sumOf { (minOf(it.last, now) - maxOf(it.first, from)).coerceAtLeast(0) } +
+            (pausedAt?.let { (now - maxOf(it, from)).coerceAtLeast(0) } ?: 0)
 
-    fun withPause(from: Long, to: Long) = copy(pauses = (pauseRanges.map { "${it.first}-${it.last}" } + "$from-$to").joinToString(","), pausedAt = null)
+    fun withPause(from: Long, to: Long) =
+        copy(pauses = (pauseRanges.map { "${it.first}-${it.last}" } + "$from-$to").joinToString(","), pausedAt = null)
 
     companion object {
         /** The longest [name], in characters. */
@@ -371,7 +372,7 @@ data class ExerciseRow(
 )
 
 /**
- * A personal best ([org.openstrap.app.data.Rewards]) by its [kind] ("run_5k", "lift:Bench press"): the [value] in its
+ * A personal best (`Rewards`) by its [kind] ("run_5k", "lift:Bench press"): the [value] in its
  * kind's unit, the [date] it was set (epoch seconds: the workout's shown start, or the local midnight of a day's
  * steps) and the workout that set it, if one did (version 25).
  */
@@ -407,7 +408,7 @@ data class WeekResult(
 
 /**
  * One GPS fix of a workout whose route the wearer chose to keep on the phone. Speed, bearing, altitude and their
- * accuracies came in version 13 and are null on older rows ([org.openstrap.app.data.Route.Point]).
+ * accuracies came in version 13 and are null on older rows (`Route.Point`).
  */
 @Entity(tableName = "app_workout_route", primaryKeys = ["workoutStart", "timestamp"])
 data class AppWorkoutRoutePoint(
@@ -421,14 +422,7 @@ data class AppWorkoutRoutePoint(
     val altitude: Double? = null,
     val speedAccuracy: Float? = null,
     val bearingAccuracy: Float? = null,
-) {
-    val point get() = org.openstrap.app.data.Route.Point(timestamp, lat, lon, accuracy, speed, bearing, altitude, speedAccuracy, bearingAccuracy)
-
-    companion object {
-        fun of(workoutStart: Long, p: org.openstrap.app.data.Route.Point) =
-            AppWorkoutRoutePoint(workoutStart, p.t, p.lat, p.lon, p.accuracy, p.speed, p.bearing, p.altitude, p.speedAccuracy, p.bearingAccuracy)
-    }
-}
+)
 
 /**
  * A strap workout deleted in OpenStrap, so a later sync doesn't bring it back: the strap still holds it and re-sends
@@ -442,7 +436,7 @@ data class DeletedWorkout(
     val deletedAt: Long,
 )
 
-/** A stretch answered "Not a workout", so it isn't offered again ([org.openstrap.app.data.WorkoutSuggestions]). */
+/** A stretch answered "Not a workout", so it isn't offered again (`WorkoutSuggestions`). */
 @Entity(tableName = "app_workout_dismissed", indices = [Index("end")])
 data class DismissedWorkout(
     @PrimaryKey val start: Long,
@@ -603,19 +597,19 @@ data class WearEventRow(
     val worn: Boolean?,
 )
 
-/** A phone workout's finished sets, counted for the workout lists ([HealthDao.setCounts]). */
+/** A phone workout's finished sets, counted for the workout lists (`HealthDao.setCounts`). */
 data class SetCount(val workoutStart: Long, val sets: Int)
 
 /**
  * What a workout's HR stream looks like from outside: its last sample, how many there are and their bpm summed. The
- * workout lists work zones out again only when it changes ([HealthDao.workoutHeartRateMarks]).
+ * workout lists work zones out again only when it changes (`HealthDao.workoutHeartRateMarks`).
  */
 data class HrStreamMark(val workoutStart: Long, val lastSample: Long, val samples: Int, val bpmSum: Long)
 
-/** One local day of a sampled metric: its average (or total, for steps), lowest, highest and sample count. */
-/** A table's row count and latest time ([HealthDao.activityStampOnce]). */
+/** A table's row count and latest time (`HealthDao.activityStampOnce`). */
 data class TableStamp(val rowCount: Long, val latest: Long?)
 
+/** One local day of a sampled metric: its average (or total, for steps), lowest, highest and sample count. */
 data class DailyAggregate(
     /** The local date as SQLite prints it, `yyyy-MM-dd`. */
     val day: String,
@@ -689,7 +683,7 @@ data class HabitAgeWeekRow(
 )
 
 /**
- * One local day's calories as the engine last worked it out ([org.openstrap.app.data.EnergyExpenditure.Day]), so week,
+ * One local day's calories as the engine last worked it out (`EnergyExpenditure.Day`), so week,
  * month and year views don't run the model for every day. Rewritten whenever the day is worked out again. The table
  * keeps its first name, `daily_energy`, and so does its backup file, `daily_energy.csv`.
  */
@@ -712,7 +706,7 @@ data class DailyCaloriesRow(
 }
 
 /**
- * One weigh-in ([org.openstrap.app.data.WeightLog]), typed by the user or read from Health Connect. A removed one keeps
+ * One weigh-in (`WeightLog`), typed by the user or read from Health Connect. A removed one keeps
  * its row with [deleted] set, as [SleepEdit] does: without it, one from Health Connect would come back on the next read,
  * and a removal made while copying is off would never reach Health Connect.
  */

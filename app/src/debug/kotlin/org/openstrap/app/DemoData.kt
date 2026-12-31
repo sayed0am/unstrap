@@ -1,29 +1,30 @@
 package org.openstrap.app
 
-import org.openstrap.app.data.db.ActivityExtendedMinute
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.DailyMaxHr
-import org.openstrap.app.data.db.HrvSdnnSample
-import org.openstrap.app.data.db.OsaResultRow
-import org.openstrap.app.data.db.RecoveryHeartRateRow
-import org.openstrap.app.data.db.SleepSpo2Sample
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
-import org.openstrap.app.data.db.BreathRate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.PaiSample
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.StressSample
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutRoutePoint
+import org.openstrap.core.db.ActivityExtendedMinute
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkoutRoutePoint
+import org.openstrap.core.db.BreathRate
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.HrvSdnnSample
+import org.openstrap.core.db.OsaResultRow
+import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.RecoveryHeartRateRow
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepSpo2Sample
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.StressSample
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.cos
@@ -63,7 +64,7 @@ object DemoData {
                 deepMinutes = mins(SleepStage.DEEP), lightMinutes = mins(SleepStage.LIGHT), remMinutes = mins(SleepStage.REM),
                 awakeMinutes = mins(SleepStage.AWAKE), wakeCount = stages.count { it.stage == SleepStage.AWAKE },
             )), stages = stages)
-            dao.insertRestingHr(listOf(RestingHeartRate(date, 56 + rnd.nextInt(0, 6))))
+            dao.insertRestingHr(listOf(RestingHeartRate(date.toKotlinLocalDate(), 56 + rnd.nextInt(0, 6))))
             dao.insertBreathRate((0 until 14).map { BreathRate(sleepStart + it * 1800L, 13 + rnd.nextInt(0, 3)) })
             dao.insertHrv((0 until 8).map { HrvSample(sleepStart + it * 3600L, (if (back % 2 == 0) 40 else 48) + rnd.nextInt(0, 12)) })
 
@@ -123,7 +124,7 @@ object DemoData {
                     weeklyLoad = 380f + (20 - back) * 6, monthlyLoad = 1400f, optimalLoadMin = 300, optimalLoadMax = 600, maximalHeartRate = 192,
                 )))
                 dao.insertRecoveryHeartRate(listOf(RecoveryHeartRateRow(runStart, ByteArray(180) { (150 - it / 3).toByte() })))
-                dao.insertDailyMaxHr(listOf(DailyMaxHr(date, hr.maxOf { it.bpm })))
+                dao.insertDailyMaxHr(listOf(DailyMaxHr(date.toKotlinLocalDate(), hr.maxOf { it.bpm })))
             }
             // Through the night: blood oxygen every five minutes and HRV (SDNN) every couple of hours, day and night.
             dao.insertSleepSpo2((sleepStart until sleepEnd step 300L).map { SleepSpo2Sample(it, 94 + rnd.nextInt(0, 5)) })

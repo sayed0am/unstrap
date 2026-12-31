@@ -25,6 +25,8 @@ kotlin {
         commonMain.dependencies {
             api(libs.coroutines.core)
             api(libs.datetime)
+            // The annotations on the database's row types (db/Entities.kt). The database itself is still in :app.
+            api(libs.room.common)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

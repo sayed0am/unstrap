@@ -4,13 +4,13 @@ import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Workout
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Workout
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

@@ -932,11 +932,6 @@
     <ID>MaxLineLength:DetailTemplate.kt:*</ID>
     <ID>MaxLineLength:DetailTemplate.kt:DetailSibling$internal</ID>
     <ID>MaxLineLength:DeviceViewModel.kt:DeviceViewModel$.</ID>
-    <ID>MaxLineLength:Entities.kt:AppWorkout$fun withPause</ID>
-    <ID>MaxLineLength:Entities.kt:AppWorkout$pauseRanges.sumOf { (minOf(it.last, now) - maxOf(it.first, from)).coerceAtLeast(0) } + (pausedAt?.let { (now - maxOf(it, from)).coerceAtLeast(0) } ?: 0)</ID>
-    <ID>MaxLineLength:Entities.kt:AppWorkoutRoutePoint$val point get() = org.openstrap.app.data.Route.Point(timestamp, lat, lon, accuracy, speed, bearing, altitude, speedAccuracy, bearingAccuracy)</ID>
-    <ID>MaxLineLength:Entities.kt:AppWorkoutRoutePoint.Companion$AppWorkoutRoutePoint(workoutStart, p.t, p.lat, p.lon, p.accuracy, p.speed, p.bearing, p.altitude, p.speedAccuracy, p.bearingAccuracy)</ID>
-    <ID>MaxLineLength:Entities.kt:Workout$/** The summary's Type.subtype: 1 auto-detected, 6 a phone workout mirrored on the strap, 0 normal (codemap 05 §8). Null before version 17. */</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$fun</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$return peaks.map { p -&gt; p?.let { (if (top &lt;= floor) 1.0 else (it - floor) / (top - floor)).toFloat().coerceIn(PEAK_MIN_SHARE, 1f) } }</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$val low = r.restEnd?.takeIf { it &gt; workEnd }?.let { end -&gt; readings.filter { it.first in workEnd..end }.minOfOrNull { it.second } }</ID>

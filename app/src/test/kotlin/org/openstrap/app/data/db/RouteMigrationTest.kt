@@ -47,7 +47,7 @@ class RouteMigrationTest {
 
             // New fixes keep everything the phone gave.
             val fix = Route.Point(106, 51.5, -0.1, 4f, speed = 1.4f, bearing = 90f, altitude = 31.5, speedAccuracy = 0.3f, bearingAccuracy = 8f)
-            room.healthDao().insertRoutePoints(listOf(AppWorkoutRoutePoint.of(100, fix)))
+            room.healthDao().insertRoutePoints(listOf(fix.toRow(100)))
             assertEquals(fix, room.healthDao().routeOnce(100).last().point)
         } finally {
             room.close()

@@ -8,7 +8,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.openstrap.app.R
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.dashboard.DayUiState
@@ -16,6 +15,7 @@ import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.SleepNight
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.SleepScoreDetail
+import org.openstrap.core.db.SleepSession
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneId

@@ -31,13 +31,13 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.SleepNight
 import org.openstrap.app.data.Summaries
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.Units

@@ -3,9 +3,9 @@ package org.openstrap.app.device
 import kotlinx.coroutines.flow.first
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.DeletedWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.Workout
+import org.openstrap.core.db.DeletedWorkout
+import org.openstrap.core.db.Workout
 import org.openstrap.core.strap.HistoryKeeper
 import org.openstrap.core.strap.StrapRecord
 import org.openstrap.protocol.history.WorkoutDetail

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.db.Workout
+import org.openstrap.core.db.Workout
 import java.time.LocalDate
 import java.time.ZoneOffset
 

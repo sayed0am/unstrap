@@ -2,6 +2,7 @@ package org.openstrap.app.data.db
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import org.openstrap.core.db.SleepSession
 
 /**
  * Version 30 to 31: the nights unstrap made from the strap's minute sleep signal go. unstrap shows the strap's own

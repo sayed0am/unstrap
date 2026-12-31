@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.SportTypes
-import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.Activity
 
 /** Item 11 of the 2026-11-03 data integrity review: a workout's distance follows the range it shows. */

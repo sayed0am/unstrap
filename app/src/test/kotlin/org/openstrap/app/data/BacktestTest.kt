@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -11,16 +12,16 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.CheckInRow
-import org.openstrap.app.data.db.DayTagRow
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.StrapReadinessRow
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.export.CsvImporter
+import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.StrapReadinessRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -63,12 +64,12 @@ class BacktestTest {
         val day11 = day10.plusDays(1)
         d.insertStrapReadiness(
             listOf(
-                StrapReadinessRow(day10, at10, 88, 80, 75, 100, 100, 50, 54, "4.3"),
-                StrapReadinessRow(day11, at10 + 86_400, 84, 80, 75, 100, 100, 50, 54, "4.4"),
+                StrapReadinessRow(day10.toKotlinLocalDate(), at10, 88, 80, 75, 100, 100, 50, 54, "4.3"),
+                StrapReadinessRow(day11.toKotlinLocalDate(), at10 + 86_400, 84, 80, 75, 100, 100, 50, 54, "4.4"),
             ),
         )
-        d.insertCheckIns(listOf(CheckInRow(day10, 4, at10)))
-        d.insertDayTags(listOf(DayTagRow(day10, "alcohol"), DayTagRow(day10, "travel")))
+        d.insertCheckIns(listOf(CheckInRow(day10.toKotlinLocalDate(), 4, at10)))
+        d.insertDayTags(listOf(DayTagRow(day10.toKotlinLocalDate(), "alcohol"), DayTagRow(day10.toKotlinLocalDate(), "travel")))
 
         val rows = Backtest(d, zone).run(first, first.plusDays(19), UserProfile(birthYear = 1990, sex = UserProfile.Sex.Male))
         assertEquals(20, rows.size)

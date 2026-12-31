@@ -3,8 +3,6 @@ package org.openstrap.app.widget
 import org.openstrap.app.R
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.Summaries
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
@@ -12,6 +10,8 @@ import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.draw.stageTotals
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import java.time.LocalDate
 import java.time.ZoneId
 import org.openstrap.app.presentation.Units
