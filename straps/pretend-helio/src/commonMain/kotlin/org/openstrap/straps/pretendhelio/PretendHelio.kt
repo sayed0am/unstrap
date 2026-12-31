@@ -113,7 +113,7 @@ class PretendHelio(
         }
     }
 
-    /** The strap's side of a history fetch (docs/protocol/02). */
+    /** The strap's side of a history fetch (docs/protocol.md, "History"). */
     private fun historyReply(request: ByteArray): ByteArray = when (val op = request.u8(0)) {
         FetchCodec.OP_QUERY_VERSION -> reply(op).u8(1).u8(1).u16(history.types.size)
             .apply { history.types.forEach { u8(it).u8(1) } }.toByteArray()

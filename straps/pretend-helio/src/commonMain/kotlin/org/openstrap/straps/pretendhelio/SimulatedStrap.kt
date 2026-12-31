@@ -13,10 +13,10 @@ import org.openstrap.protocol.transport.Reassembler
 import org.openstrap.protocol.transport.buildChunks
 
 /**
- * A simulated strap speaking the device side of docs/protocol/01: version query, services list,
+ * A simulated strap speaking the device side of docs/protocol.md: version query, services list,
  * ECDH auth and an encrypted battery endpoint.
  */
-// The numbers are the bytes on the wire, as docs/protocol/01 has them.
+// The numbers are the bytes on the wire, as docs/protocol.md has them.
 @Suppress("MagicNumber")
 class SimulatedStrap(private val authKey: ByteArray, private val moreServices: String = "") : StrapLink {
     override val payloadMtu = 20

@@ -11,7 +11,7 @@ import org.openstrap.protocol.hex
 import kotlin.concurrent.Volatile
 import kotlin.uuid.Uuid
 
-/** The Helio Strap's Bluetooth layout (docs/protocol/01 §1.1). */
+/** The Helio Strap's Bluetooth layout (docs/protocol.md, "Bluetooth layout"). */
 object HelioBluetooth {
     private const val DIGITS = 4
 

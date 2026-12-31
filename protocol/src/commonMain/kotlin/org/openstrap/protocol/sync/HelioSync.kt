@@ -46,9 +46,9 @@ internal class HelioFacts {
 }
 
 /**
- * One sync of the strap's history with the GDSP fetch protocol (docs/protocol/02), in Zepp's order and with its cursors.
- * Control runs over channel endpoint 0x004B when listed, otherwise HUAMI(0004); data always arrives on HUAMI(0005). Each
- * type keeps its own cursor so an interrupted sync resumes.
+ * One sync of the strap's history with the GDSP fetch protocol (docs/protocol.md, "History"), in Zepp's order and with
+ * its cursors. Control runs over channel endpoint 0x004B when listed, otherwise HUAMI(0004); data always arrives on
+ * HUAMI(0005). Each type keeps its own cursor so an interrupted sync resumes.
  */
 // The sync's steps, each a small function.
 @Suppress("TooManyFunctions")

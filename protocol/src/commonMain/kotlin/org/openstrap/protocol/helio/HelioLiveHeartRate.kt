@@ -1,9 +1,7 @@
 package org.openstrap.protocol.helio
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -17,6 +15,7 @@ import org.openstrap.protocol.catching
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
+import kotlin.concurrent.Volatile
 import org.openstrap.protocol.services.LiveHeartRate as Commands
 
 /** The Helio's live heart rate: the channel push (0x0048), or the standard 2A37 on a strap without it, as in Zepp 10.10.5. */
@@ -27,61 +26,90 @@ internal class HelioLiveHeartRate(
 ) : LiveHeartRate {
     private val onChannel get() = session.services.has(Endpoints.HEART_RATE)
 
-    /**
-     * A start or a keep-alive that failed is logged, and it goes on listening: the strap may send all the same, and only
-     * the caller knows when nobody wants it any more.
-     */
-    // The catch-all rethrows a cancellation.
-    @Suppress("SuspendFunSwallowedCancellation", "TooGenericExceptionCaught")
+    /** The open stream has brought a heart rate, so it runs whatever the strap answered to the start. */
+    @Volatile private var heard = false
+
+    /** It ends only when it is cancelled: a start that failed is tried again, and a failed keep-alive only logged. */
     override suspend fun stream(onReading: (HeartRateReading) -> Unit) = coroutineScope {
         val channel = onChannel
-        try {
-            if (channel) listenOnChannel(onReading) else listenToStandard(onReading)
-            if (channel) openChannel() else openStandard()
-            while (true) {
-                delay(Commands.KEEP_ALIVE_MS)
-                keepAlive(channel)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            log("live hr failed: $e")
-            onReading(HeartRateReading(null))
+        heard = false
+        if (channel) listenOnChannel(onReading) else listenToStandard(onReading)
+        startUntilItRuns(channel)
+        while (true) {
+            delay(Commands.KEEP_ALIVE_MS)
+            // Zepp only logs the keep-alive's result: a failed one doesn't stop the stream.
+            catching { keepAlive(channel) }.onFailure { log("live hr keep-alive failed: $it") }
         }
-        awaitCancellation()
     }
 
-    private suspend fun openChannel() {
-        // Zepp's `az5`: up to 15 s for the open's answer, and 0x0048 only once it is `05 00`.
-        val opened = session.request(Endpoints.OPEN_APP, Commands.OPEN, OPEN_TIMEOUT_MS) { it.u8(0) == OPEN_REPLY }
-        log("live hr open: ${opened.toHex()}")
-        check(opened.size >= 2 && opened.u8(1) == OPEN_OK) { "live hr open refused: ${opened.toHex()}" }
+    /**
+     * Starts the stream, and again after a wait each time it fails, for as long as something uses it: the strap runs no
+     * session of its own for a walk, run, treadmill or cycling, so this stream is all the heart rate they have.
+     */
+    private suspend fun startUntilItRuns(channel: Boolean) {
+        var tries = 0
+        while (true) {
+            val started = catching { if (channel) openChannel() else openStandard() }
+                .onFailure { log("live hr start failed: $it") }.getOrDefault(false)
+            if (started || heard) return
+            val wait = RETRY_WAITS_MS[tries.coerceAtMost(RETRY_WAITS_MS.lastIndex)]
+            tries++
+            log("live hr not started, try ${tries + 1} in $wait ms")
+            delay(wait)
+            if (heard) return
+        }
+    }
+
+    /**
+     * The 0x001D open, then the 0x0048 subscribe; true once the strap accepts the subscribe. Zepp's `az5` gives up unless
+     * the open answers `05 00` within 15 s. Here a refused or missing answer is only logged, since the strap sends heart
+     * rate on the subscribe alone.
+     */
+    private suspend fun openChannel(): Boolean {
+        catching { session.request(Endpoints.OPEN_APP, Commands.OPEN, OPEN_TIMEOUT_MS) { it.isNotEmpty() && it.u8(0) == OPEN_REPLY } }
+            .onSuccess {
+                val ok = it.size >= 2 && it.u8(1) == OPEN_OK
+                log(if (ok) "live hr open: ${it.toHex()}" else "live hr open refused: ${it.toHex()}, subscribing anyway")
+            }
+            .onFailure { log("live hr open failed, subscribing anyway: $it") }
         val subscribed = session.request(Endpoints.HEART_RATE, Commands.SUBSCRIBE, SUBSCRIBE_TIMEOUT_MS) {
-            it.u8(0) == SUBSCRIBE_REPLY
+            it.isNotEmpty() && it.u8(0) == SUBSCRIBE_REPLY
         }
         log("live hr subscribe: ${subscribed.toHex()}")
+        return subscribed.size >= 2 && subscribed.u8(1) == SUBSCRIBE_OK
     }
 
-    private suspend fun openStandard() {
+    private suspend fun openStandard(): Boolean {
         link.write(HelioBluetooth.HEART_RATE_CONTROL, Commands.LEGACY_START, withReply = true)
         log("live hr started via 2A39")
+        return true
     }
 
     private suspend fun keepAlive(channel: Boolean) {
         if (channel) {
-            // Zepp only logs the keep-alive's result: a failed one doesn't stop the stream.
-            catching { session.send(Endpoints.OPEN_APP, Commands.KEEP_ALIVE) }.onFailure { log("live hr keep-alive failed: $it") }
+            session.send(Endpoints.OPEN_APP, Commands.KEEP_ALIVE)
         } else {
             link.write(HelioBluetooth.HEART_RATE_CONTROL, Commands.LEGACY_KEEP_ALIVE, withReply = true)
         }
     }
 
     private fun CoroutineScope.listenOnChannel(onReading: (HeartRateReading) -> Unit) {
-        var pushes = 0
+        // The subscribe's own answer comes here too, so the first push with and without a reading are logged by themselves:
+        // they tell a stream that never started from a strap that can't read the pulse. Never the number itself, as people
+        // share the log.
+        var emptyLogged = false
         launch(start = CoroutineStart.UNDISPATCHED) {
             session.messagesFor(Endpoints.HEART_RATE).collect { p ->
-                if (pushes++ == 0) log("live hr: first push, ${p.size} bytes")
-                Commands.parsePush(p)?.let { onReading(HeartRateReading(it)) }
+                if (p.isEmpty() || p.u8(0) != PUSH) return@collect
+                val bpm = Commands.parsePush(p)
+                if (bpm != null && !heard) {
+                    log("live hr: first reading, ${p.size} bytes")
+                    heard = true
+                } else if (bpm == null && !emptyLogged) {
+                    emptyLogged = true
+                    log("live hr: the strap sends no reading, ${p.size} bytes")
+                }
+                if (bpm != null) onReading(HeartRateReading(bpm))
             }
         }
         // A run of keep-alives is answered alike; log the answer each time it changes (`05 00` open, `05 03` closed).
@@ -127,5 +155,10 @@ internal class HelioLiveHeartRate(
         const val SUBSCRIBE_TIMEOUT_MS = 5_000L
         const val OPEN_REPLY = 0x05
         const val SUBSCRIBE_REPLY = 0x04
+        const val SUBSCRIBE_OK = 0x01
+        const val PUSH = 0x05
+
+        /** The waits between tries to start, the last one for every try after it. */
+        val RETRY_WAITS_MS = longArrayOf(2_000, 5_000, 10_000, 30_000)
     }
 }

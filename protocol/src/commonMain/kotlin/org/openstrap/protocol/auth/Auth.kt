@@ -10,7 +10,7 @@ import org.openstrap.protocol.hex
 import org.openstrap.protocol.secureRandomBytes
 import org.openstrap.protocol.u8
 
-/** Auth endpoint and status codes (docs/protocol/01 §3.4). */
+/** Auth endpoint and status codes (docs/protocol.md, "Login"). */
 object Auth {
     const val ENDPOINT = 0x0082
 
