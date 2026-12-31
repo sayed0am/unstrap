@@ -12,6 +12,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.workout
 import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.RecoveryHeartRateRow
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.WorkoutHeartRate

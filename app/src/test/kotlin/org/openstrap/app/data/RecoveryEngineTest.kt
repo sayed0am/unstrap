@@ -5,9 +5,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepSession
 import java.lang.reflect.Proxy

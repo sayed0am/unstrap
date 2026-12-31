@@ -52,8 +52,8 @@ class HabitAgeWeekMigrationTest {
             dao.insertHabitAgeWeek(HabitAgeWeekRow(second.toKotlinLocalDate(), 29.2f, 27, 31, 2))
             // The same Sunday again replaces it.
             dao.insertHabitAgeWeek(HabitAgeWeekRow(second.toKotlinLocalDate(), 29.4f, 27, 31, 3))
-            assertEquals(listOf(30.1f, 29.4f), dao.habitAgeWeeksOnce(first, second).map { it.estimate })
-            assertEquals(listOf(first), dao.habitAgeWeeksOnce(first, second.minusDays(1)).map { it.asOf.toJavaLocalDate() })
+            assertEquals(listOf(30.1f, 29.4f), dao.habitAgeWeeksOnce(first.toKotlinLocalDate(), second.toKotlinLocalDate()).map { it.estimate })
+            assertEquals(listOf(first), dao.habitAgeWeeksOnce(first.toKotlinLocalDate(), second.minusDays(1).toKotlinLocalDate()).map { it.asOf.toJavaLocalDate() })
         } finally {
             room.close()
             listOf("", "-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }

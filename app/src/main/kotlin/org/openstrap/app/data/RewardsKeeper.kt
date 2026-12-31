@@ -7,8 +7,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.HealthDao
 
 /**
  * Keeps the stored rewards ([Rewards]) in step with the workouts: works the weeks, bests and badges out again from

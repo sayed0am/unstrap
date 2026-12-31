@@ -4,14 +4,13 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.HrvSdnnSample
@@ -31,6 +30,7 @@ import org.openstrap.core.db.StrapReadinessRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.db.StressSample as DbStress
+import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.strap.BloodOxygenRecord
 import org.openstrap.core.strap.BreathingRateRecord
 import org.openstrap.core.strap.HeartRateRecord
@@ -113,11 +113,11 @@ internal class HistoryStore(
 
     /** The times of the strap and phone workouts that could own an effect ending at [end], each to its real end. */
     private suspend fun workoutsBefore(end: Long, now: Long): List<LongRange> {
-        val from = end - Workouts.EFFECT_WINDOW_S
+        val from = end - WorkoutMatch.EFFECT_WINDOW_S
         val strap = dao.workoutsOnce(from, end).map { w ->
-            w.start..Workouts.endOf(w, dao.workoutHeartRateOnce(w.start).lastOrNull()?.timestamp, null)
+            w.start..WorkoutMatch.endOf(w, dao.workoutHeartRateOnce(w.start).lastOrNull()?.timestamp, null)
         }
-        return strap + dao.appWorkoutsOnce(from, end).map { Workouts.phoneRange(it, now) }
+        return strap + dao.appWorkoutsOnce(from, end).map { WorkoutMatch.phoneRange(it, now) }
     }
 
     internal suspend fun store(received: List<StrapRecord>, partMinute: Long? = null) {
@@ -258,7 +258,7 @@ internal class HistoryStore(
     private suspend fun withoutZeppRewrites(rows: List<StrapReadinessRow>): List<StrapReadinessRow> {
         val zepp = rows.filter { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION }
         if (zepp.isEmpty()) return rows
-        val own = dao.strapReadinessOnce(zepp.minOf { it.day }.toJavaLocalDate(), zepp.maxOf { it.day }.toJavaLocalDate())
+        val own = dao.strapReadinessOnce(zepp.minOf { it.day }, zepp.maxOf { it.day })
             .filter { it.score != null && it.algorithmVersion != Recovery.ZEPP_ALGORITHM_VERSION }
             .mapTo(HashSet()) { it.day }
         return rows.filterNot { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION && it.day in own }
@@ -301,8 +301,9 @@ internal class HistoryStore(
      */
     private suspend fun storeSleep(r: SleepDayRecord) {
         val day = r.day.toJavaLocalDate()
-        r.night?.let { dao.replaceSleepDay(day, nap = false, listOf(session(it, day, nap = false)), stages(it)) }
-        r.naps?.let { naps -> dao.replaceSleepDay(day, nap = true, naps.map { session(it, day, nap = true) }, naps.flatMap(::stages)) }
+        val rowDay = day.toKotlinLocalDate()
+        r.night?.let { dao.replaceSleepDay(rowDay, nap = false, listOf(session(it, day, nap = false)), stages(it)) }
+        r.naps?.let { naps -> dao.replaceSleepDay(rowDay, nap = true, naps.map { session(it, day, nap = true) }, naps.flatMap(::stages)) }
     }
 
     private fun session(s: Sleep, day: LocalDate, nap: Boolean) = SleepSession(

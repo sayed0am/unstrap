@@ -1,10 +1,10 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * A workout the app was killed during, found with no reading for [WorkoutSession.LEFT_RECORDING_S] when the app came
@@ -104,7 +104,8 @@ internal object LeftRecording {
         val steps = dao.activityOnce(w.start, horizon).filter { it.steps in 0..MAX_STEPS }
             .associate { it.timestamp / MINUTE_S * MINUTE_S to it.steps }
         val twinEnd = dao.workoutsOnce(left.leftAt, left.reopenedAt)
-            .filter { it.start <= left.leftAt && it.end > left.leftAt && Workouts.sameWorkout(it.start..it.end, w.start..left.reopenedAt) }
+            .filter { it.start <= left.leftAt && it.end > left.leftAt }
+            .filter { WorkoutMatch.sameWorkout(it.start..it.end, w.start..left.reopenedAt) }
             .maxOfOrNull { it.end }
         return Seen(stored + filled, filled, steps, historyTo, twinEnd, restingHr, maxHr)
     }

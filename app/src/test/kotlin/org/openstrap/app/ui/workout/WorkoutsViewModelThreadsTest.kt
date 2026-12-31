@@ -28,7 +28,6 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RoomWorkoutRepository
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.testing.FixedClock
@@ -38,6 +37,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner

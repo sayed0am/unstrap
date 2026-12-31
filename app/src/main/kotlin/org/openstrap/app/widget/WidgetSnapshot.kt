@@ -1,5 +1,6 @@
 package org.openstrap.app.widget
 
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.HeartZones
 import android.util.Log
 import kotlinx.coroutines.flow.first
@@ -17,7 +18,6 @@ import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.StrapSnapshot
 import org.openstrap.app.data.settings.UserProfile
@@ -28,8 +28,10 @@ import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.protocol.services.StepTotals
 import java.time.Instant
 import java.time.LocalDate
@@ -188,8 +190,8 @@ class WidgetSnapshot(
     private suspend fun recentWorkouts(t: Long): RecentWorkouts {
         val from = t - MomentResolver.USUAL_WORKOUT_DAYS * 86_400L
         val phone = dao.appWorkoutsOnce(from, t)
-        // The strap's record of a phone workout is that workout, as in the lists ([Workouts.sameWorkout]).
-        val strap = dao.workoutsOnce(from, t).filter { Workouts.phoneTwin(it, phone, t) == null }
+        // The strap's record of a phone workout is that workout, as in the lists ([WorkoutMatch.sameWorkout]).
+        val strap = dao.workoutsOnce(from, t).filter { WorkoutMatch.phoneTwin(it, phone, t) == null }
         return RecentWorkouts(strap, phone)
     }
 
@@ -311,7 +313,9 @@ class WidgetSnapshot(
         val hr = read("heart rate", emptyList()) { dao.heartRateOnce(day.from, day.to) }
         val series = Summaries.heartRateSeries(hr, minutes)
         val heart = Summaries.bucketAverage(series).map { ChartPoint(it.first, it.second.toFloat()) }
-        val resting = read("resting heart rate", null) { dao.restingHrOnce(today, today).firstOrNull()?.bpm }
+        val resting = read("resting heart rate", null) {
+            today.toKotlinLocalDate().let { dao.restingHrOnce(it, it) }.firstOrNull()?.bpm
+        }
             ?: Summaries.restingHrFallback(series)
         return MomentWidgetInput(
             inputs = inputs,

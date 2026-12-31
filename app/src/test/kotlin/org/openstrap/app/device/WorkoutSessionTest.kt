@@ -36,6 +36,7 @@ import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Activity
@@ -44,7 +45,6 @@ import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.FixedClock

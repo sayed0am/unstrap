@@ -1,6 +1,7 @@
 package org.openstrap.app
 
-import org.openstrap.app.data.db.HealthDao
+import org.openstrap.core.db.HealthDao
+
 
 /** Sample data exists only in debug builds. */
 object DemoData {

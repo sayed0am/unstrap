@@ -1,6 +1,7 @@
 package org.openstrap.app.data.db
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,6 +30,7 @@ class ReplaceTransactionsTest {
     private val dao get() = db.healthDao()
     private val h = 3600L
     private val day = LocalDate.of(1970, 1, 5)
+    private val rowDay = day.toKotlinLocalDate()
     private val night = SleepSession(100 * h, 108 * h, DayKey.of(day), nap = false, score = 80)
     private val stages = listOf(
         SleepStage(100 * h, 102 * h, night.start, SleepStage.DEEP),
@@ -47,9 +49,9 @@ class ReplaceTransactionsTest {
         db.openHelper.writableDatabase.execSQL("CREATE TRIGGER fail_$table BEFORE DELETE ON $table WHEN $where BEGIN SELECT RAISE(ABORT, 'disk full'); END")
 
     @Test fun `replaceSleepDay swaps the night for the new copy`() = runTest {
-        dao.replaceSleepDay(day, nap = false, listOf(night), stages)
+        dao.replaceSleepDay(rowDay, nap = false, listOf(night), stages)
         val newer = night.copy(start = 101 * h, score = 85)
-        dao.replaceSleepDay(day, nap = false, listOf(newer), listOf(SleepStage(101 * h, 108 * h, newer.start, SleepStage.REM)))
+        dao.replaceSleepDay(rowDay, nap = false, listOf(newer), listOf(SleepStage(101 * h, 108 * h, newer.start, SleepStage.REM)))
 
         assertEquals(listOf(newer), dao.sleepSessionsOnce(0, 200 * h))
         assertEquals(emptyList<SleepStage>(), dao.sleepStagesOnce(night.start))
@@ -58,20 +60,20 @@ class ReplaceTransactionsTest {
 
     @Test fun `replaceSleepDay leaves the other kind alone`() = runTest {
         val nap = SleepSession(114 * h, 115 * h, DayKey.of(day), nap = true)
-        dao.replaceSleepDay(day, nap = false, listOf(night), stages)
-        dao.replaceSleepDay(day, nap = true, listOf(nap), emptyList())
-        dao.replaceSleepDay(day, nap = true, emptyList(), emptyList())
+        dao.replaceSleepDay(rowDay, nap = false, listOf(night), stages)
+        dao.replaceSleepDay(rowDay, nap = true, listOf(nap), emptyList())
+        dao.replaceSleepDay(rowDay, nap = true, emptyList(), emptyList())
 
         assertEquals(listOf(night), dao.sleepSessionsOnce(0, 200 * h))
         assertEquals(stages, dao.sleepStagesOnce(night.start))
     }
 
     @Test fun `replaceSleepDay that fails mid insert keeps the old night`() = runTest {
-        dao.replaceSleepDay(day, nap = false, listOf(night), stages)
+        dao.replaceSleepDay(rowDay, nap = false, listOf(night), stages)
         failInsertsInto("sleep_stage")
 
         val newer = night.copy(start = 101 * h, score = 85)
-        val thrown = runCatching { dao.replaceSleepDay(day, nap = false, listOf(newer), listOf(SleepStage(101 * h, 108 * h, newer.start, SleepStage.REM))) }
+        val thrown = runCatching { dao.replaceSleepDay(rowDay, nap = false, listOf(newer), listOf(SleepStage(101 * h, 108 * h, newer.start, SleepStage.REM))) }
         assertTrue(thrown.isFailure)
 
         assertEquals(listOf(night), dao.sleepSessionsOnce(0, 200 * h))

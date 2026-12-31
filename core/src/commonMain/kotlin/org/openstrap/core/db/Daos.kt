@@ -1,62 +1,13 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.data.HeartRate
-import org.openstrap.core.db.ActivityExtendedMinute
-import org.openstrap.core.db.ActivityMinute
-import org.openstrap.core.db.AppWorkout
-import org.openstrap.core.db.AppWorkoutHeartRate
-import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.db.AppWorkoutRoutePoint
-import org.openstrap.core.db.AppWorkoutSet
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.BreathRate
-import org.openstrap.core.db.CheckInRow
-import org.openstrap.core.db.DailyAggregate
-import org.openstrap.core.db.DailyCaloriesRow
-import org.openstrap.core.db.DailyMaxHr
-import org.openstrap.core.db.DailyPai
-import org.openstrap.core.db.DayTagRow
-import org.openstrap.core.db.DeletedWorkout
-import org.openstrap.core.db.DismissedWorkout
-import org.openstrap.core.db.ExerciseRow
-import org.openstrap.core.db.HabitAgeWeekRow
-import org.openstrap.core.db.HealthAlertRow
-import org.openstrap.core.db.HeartRateSample
-import org.openstrap.core.db.HourSteps
-import org.openstrap.core.db.HrStreamMark
-import org.openstrap.core.db.HrvSample
-import org.openstrap.core.db.HrvSdnnSample
-import org.openstrap.core.db.NightMetricsRow
-import org.openstrap.core.db.OsaEventRow
-import org.openstrap.core.db.OsaResultRow
-import org.openstrap.core.db.PaiSample
-import org.openstrap.core.db.PersonalBest
-import org.openstrap.core.db.RawRecord
-import org.openstrap.core.db.RecoveryHeartRateRow
-import org.openstrap.core.db.RestingHeartRate
-import org.openstrap.core.db.SavedWorkout
-import org.openstrap.core.db.SetCount
-import org.openstrap.core.db.SkinTemperature
-import org.openstrap.core.db.SleepEdit
-import org.openstrap.core.db.SleepSession
-import org.openstrap.core.db.SleepSpo2Sample
-import org.openstrap.core.db.SleepStage
-import org.openstrap.core.db.Spo2Sample
-import org.openstrap.core.db.SportEffectRow
-import org.openstrap.core.db.StrapReadinessRow
-import org.openstrap.core.db.StressSample
-import org.openstrap.core.db.TableStamp
-import org.openstrap.core.db.WearEventRow
-import org.openstrap.core.db.WeekResult
-import org.openstrap.core.db.WeighIn
-import org.openstrap.core.db.Workout
-import org.openstrap.core.db.WorkoutHeartRate
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.WorkoutMatch
 
 private const val OFF_WRIST_SLEEPS = "SELECT * FROM sleep_session AS s WHERE s.`end` BETWEEN :from AND :to " +
     "AND NOT EXISTS (SELECT 1 FROM hrv WHERE timestamp BETWEEN s.start AND s.`end`) " +
@@ -134,17 +85,17 @@ interface HealthDao : RangedReads {
 
     /**
      * Deletes a strap workout: its row, its HR stream and recovery HR, and the sport effect that is only its own
-     * ([org.openstrap.app.data.Workouts.ownEffect]). It is remembered in [DeletedWorkout] so the strap's next re-send
+     * ([WorkoutMatch.ownEffect]). It is remembered in [DeletedWorkout] so the strap's next re-send
      * isn't stored, and its time as "Not a workout" so the same stretch isn't offered as a suggestion.
      */
     @androidx.room.Transaction
     suspend fun deleteStrapWorkout(start: Long, now: Long) {
         val w = workoutOnce(start) ?: return
-        val until = start + org.openstrap.app.data.Workouts.EFFECT_WINDOW_S
+        val until = start + WorkoutMatch.EFFECT_WINDOW_S
         val effects = sportEffectsOnce(start, until)
         val others = workoutsOnce(start, until).map { it.start }.filter { it != start } + appWorkoutsOnce(start, until).map { it.from }
-        val own = org.openstrap.app.data.Workouts.ownEffect(w, effects, others)
-        val end = org.openstrap.app.data.Workouts.endOf(w, workoutHeartRateOnce(start).maxOfOrNull { it.timestamp }, own)
+        val own = WorkoutMatch.ownEffect(w, effects, others)
+        val end = WorkoutMatch.endOf(w, workoutHeartRateOnce(start).maxOfOrNull { it.timestamp }, own)
         deleteWorkoutHeartRate(start)
         deleteRecoveryHeartRate(start)
         own?.let { deleteSportEffect(it.end) }
@@ -461,15 +412,15 @@ interface HealthDao : RangedReads {
 
     /**
      * Discards the phone workout [start] whole: the workout, the strap's own records of it
-     * ([org.openstrap.app.data.Workouts.strapTwins]) and its time as "Not a workout", in one transaction. Its time range
+     * ([WorkoutMatch.strapTwins]) and its time as "Not a workout", in one transaction. Its time range
      * is read before anything is deleted, and a failure undoes all of it, so a retry finds the workout still there and
      * does the twin cleanup too. [now] is when it happens. Returns the workout as it was, null if it was gone already.
      */
     @androidx.room.Transaction
     suspend fun discardAppWorkout(start: Long, now: Long): AppWorkout? {
         val w = appWorkoutOnce(start)
-        val range = w?.takeIf { it.end != null }?.let { org.openstrap.app.data.Workouts.phoneRange(it, now) }
-        val twins = range?.let { org.openstrap.app.data.Workouts.strapTwins(workoutsOnce(it.first, it.last), it) }.orEmpty()
+        val range = w?.takeIf { it.end != null }?.let { WorkoutMatch.phoneRange(it, now) }
+        val twins = range?.let { WorkoutMatch.strapTwins(workoutsOnce(it.first, it.last), it) }.orEmpty()
         // Gone before its twins: a start trimmed into a twin would make it another owner of the strap's effect, and the
         // effect would stay, its recovery carried into the next workout.
         deleteAppWorkout(start)
@@ -513,7 +464,7 @@ interface HealthDao : RangedReads {
     @Query("SELECT * FROM strap_readiness ORDER BY day")
     suspend fun strapReadinessAll(): List<StrapReadinessRow>
 
-    // The day tables whole, as days ([org.openstrap.app.data.DayKey]): a span of moments can't be read as dates.
+    // The day tables whole, as days: a span of moments can't be read as dates.
     @Query("SELECT * FROM resting_hr ORDER BY day")
     suspend fun restingHrAll(): List<RestingHeartRate>
 
@@ -572,7 +523,7 @@ interface HealthDao : RangedReads {
 
     /**
      * Removes for good the sleep sessions starting at [sessionStarts] with their stages, and saves [markers] over
-     * their edits ([org.openstrap.app.data.SleepSource.purgeExpired]), all or none.
+     * their edits, all or none.
      */
     @androidx.room.Transaction
     suspend fun purgeSleepEdits(sessionStarts: List<Long>, markers: List<SleepEdit>) {
@@ -928,7 +879,7 @@ interface HealthDao : RangedReads {
     suspend fun activityCountAfterOnce(after: Long): Long
 
     /**
-     * Steps per local hour of each local day, for your usual steps by this time of day ([org.openstrap.app.data.UsualSteps]).
+     * Steps per local hour of each local day, for your usual steps by this time of day.
      * Minutes over 250 steps are left out as bad data, as in [dailyStepsOnce].
      */
     @Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, CAST(strftime('%H', timestamp, 'unixepoch', 'localtime') AS INTEGER) AS hour, SUM(steps) AS steps FROM activity_minute WHERE timestamp BETWEEN :from AND :to AND steps BETWEEN 0 AND 250 GROUP BY day, hour ORDER BY day, hour")
@@ -943,7 +894,7 @@ interface HealthDao : RangedReads {
     suspend fun wornMinutesOnce(from: Long, to: Long): List<Long>
 
     /**
-     * A cheap fingerprint of what Habit Age reads in a window ([org.openstrap.app.data.HealthspanEngine]), one count and
+     * A cheap fingerprint of what Habit Age reads in a window, one count and
      * value sums per table: it changes when a sync adds rows, when a row is replaced in place with new values (a minute
      * re-sent with more steps, a night's resting HR logged again), and when any sleep is moved, deleted or restored
      * (every edit changes its editedAt). [fromDay] to [toDay] are the window's days, for the nightly rows keyed by day.
@@ -967,13 +918,6 @@ interface HealthDao : RangedReads {
             " FROM night_metrics WHERE day BETWEEN :fromDay AND :toDay)",
     )
     suspend fun dataFingerprint(from: Long, to: Long, fromDay: LocalDate, toDay: LocalDate): String
-
-    /**
-     * The newest key a strap history type left in its table, a `SELECT MAX(...)` the sync builds from the table each
-     * type fills, where a type with no cursor starts ([org.openstrap.app.device.HistorySync]).
-     */
-    @androidx.room.RawQuery
-    suspend fun newestKeyOnce(query: androidx.sqlite.db.SupportSQLiteQuery): Long?
 }
 
 /**
@@ -984,7 +928,7 @@ interface HealthDao : RangedReads {
 interface RangedReads {
     /**
      * The sleeps ending in [from, to] that the strap logged while it was off the body: not one HRV reading, and at
-     * least [readings] skin temperatures averaging under [celsius] ([org.openstrap.app.data.SleepSource.WORN_SKIN_C]).
+     * least [readings] skin temperatures averaging under [celsius].
      */
     @Query(OFF_WRIST_SLEEPS)
     suspend fun offWristSleepsOnce(from: Long, to: Long, readings: Int, celsius: Float): List<SleepSession>

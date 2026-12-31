@@ -12,10 +12,10 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.HeartRate
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Summaries
 import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.RestingHeartRate
@@ -47,13 +47,14 @@ import androidx.health.connect.client.units.Percentage
 import androidx.health.connect.client.units.Temperature
 import androidx.health.connect.client.units.TemperatureDelta
 import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.db.HealthDao
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * Pushes locally stored data into Android Health Connect, and reads it back. Each exported record carries a stable
@@ -289,7 +290,7 @@ class HealthConnectExporter(
      * record. After a change of zone the id is new, and [dropMovedRestingHr] takes out the old one.
      */
     internal suspend fun restingHr(from: Long, to: Long, zone: ZoneId): List<RestingHeartRateRecord> =
-        dao.restingHrOnce(Days.date(from, zone), Days.date(to, zone)).map { r ->
+        dao.restingHrOnce(Days.date(from, zone).toKotlinLocalDate(), Days.date(to, zone).toKotlinLocalDate()).map { r ->
             val midnight = DayKey.legacyMidnight(r.day.toJavaLocalDate(), zone)
             RestingHeartRateRecord(
                 time = Instant.ofEpochSecond(midnight), zoneOffset = zone.rules.getOffset(Instant.ofEpochSecond(midnight)),
@@ -403,7 +404,8 @@ class HealthConnectExporter(
         if (!active && !total) return emptyList<Record>() to emptyList()
         val zone = ZoneId.systemDefault()
         val (a, b) = CalorieRecords.days(from, to, zone)
-        val rows = CalorieRecords.dates(a to b, zone).let { dao.dailyCaloriesOnce(it.start, it.endInclusive) }
+        val rows = CalorieRecords.dates(a to b, zone)
+            .let { dao.dailyCaloriesOnce(it.start.toKotlinLocalDate(), it.endInclusive.toKotlinLocalDate()) }
         val range = TimeRangeFilter.between(Instant.ofEpochSecond(a), Instant.ofEpochSecond(minOf(b, now)))
         val records = mutableListOf<Record>()
         val replaced = mutableListOf<Pair<KClass<out Record>, TimeRangeFilter>>()
@@ -546,14 +548,14 @@ class HealthConnectExporter(
 
     /**
      * The strap's own VO2 max, one record per strap workout that has a figure of 1 to 100 (the workout's, else its
-     * sport effect's, as the app shows it), at the workout's end, [Workouts.endOf] with its effect. Only the records
+     * sport effect's, as the app shows it), at the workout's end, [WorkoutMatch.endOf] with its effect. Only the records
      * with that time in [from, to] are returned, so a replaced range matches them. OpenStrap's own estimates aren't sent.
      */
     internal suspend fun vo2max(from: Long, to: Long): List<Record> {
-        val reach = org.openstrap.app.data.Workouts.EFFECT_WINDOW_S
+        val reach = WorkoutMatch.EFFECT_WINDOW_S
         val effects = dao.sportEffectsOnce(from, to + reach)
         return dao.workoutsOnce(from - reach, to).mapNotNull { w ->
-            val effect = org.openstrap.app.data.Workouts.effectOf(w, effects)
+            val effect = WorkoutMatch.effectOf(w, effects)
             val value = (w.vo2max ?: effect?.vo2max?.let(Math::round))?.takeIf { it in 1..100 } ?: return@mapNotNull null
             val time = effect?.end ?: w.end
             if (time !in from..to) return@mapNotNull null

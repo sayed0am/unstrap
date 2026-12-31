@@ -5,6 +5,8 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * A workout recorded on the phone, worked out in pure Kotlin like [Recovery]: which minutes the phone missed, how the
@@ -150,7 +152,7 @@ object WorkoutRecorder {
         stats(shown(w, hr)).let { w.copy(averageHeartRate = it?.average, maxHeartRate = it?.max) }
 
     /**
-     * [w] with the figures of [s], the strap's own record of nearly all of it ([Workouts.strapCovers]), and [effect], its
+     * [w] with the figures of [s], the strap's own record of nearly all of it ([WorkoutMatch.strapCovers]), and [effect], its
      * sport effect: its EPOC as Load, both training effects, its recovery time, and its average and peak heart rate,
      * over every second it measured, where the live stream can miss stretches (on the strap, 255 seconds against 205
      * live, the shared ones within 2 bpm). Its VO2max stays the phone's. Null without an EPOC, so the model's figures stand.

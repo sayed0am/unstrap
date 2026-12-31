@@ -1,8 +1,8 @@
 package org.openstrap.app.data
 
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.RestingHeartRate
@@ -52,7 +52,8 @@ object SampleData {
             }
             // The day's night replaces what is there, as a sync does, under the strap's day key.
             dao.replaceSleepDay(
-                date, nap = false, sessions = listOf(SleepSession(sleepStart, sleepEnd, day = DayKey.of(date))), stages = stages,
+                date.toKotlinLocalDate(), nap = false,
+                sessions = listOf(SleepSession(sleepStart, sleepEnd, day = DayKey.of(date))), stages = stages,
             )
 
             val minutes = mutableListOf<ActivityMinute>()

@@ -50,7 +50,7 @@ class DayKeyTravelTest {
         inZone("America/New_York")
         assertEquals(4, repo.checkIn(d).first()?.feeling)
         assertEquals(null, repo.checkIn(d.minusDays(1)).first())
-        assertEquals(listOf(DayTagRow(d.toKotlinLocalDate(), "travel")), dao.dayTagsOnce(d, d))
+        assertEquals(listOf(DayTagRow(d.toKotlinLocalDate(), "travel")), dao.dayTagsOnce(d.toKotlinLocalDate(), d.toKotlinLocalDate()))
     }
 
     @Test fun `resting heart rate and energy keep their dates after a flight`() = runTest {

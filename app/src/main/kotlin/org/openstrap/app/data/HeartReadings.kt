@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.HeartRate
+
 /** Pure helpers over a day's stored heart rate readings (time, bpm); kept free of Android types so they're unit-testable. */
 object HeartReadings {
     /** The readings of [series] taken from [from] to [to]. */

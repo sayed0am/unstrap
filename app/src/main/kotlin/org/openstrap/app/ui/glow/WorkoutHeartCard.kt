@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.rememberScrubHaptics
@@ -39,6 +38,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.Workout
 import kotlin.math.roundToInt
+import org.openstrap.core.scores.WorkoutMatch
 
 /*
  * A workout's heart rate card, on its summary (boards HaloSummaryRunMore, HaloSummaryStrengthMore) and on the page of a
@@ -60,7 +60,7 @@ private const val HEART_STEP = 10L
 internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: WorkoutTrim? = null, afterEnd: Boolean = true) {
     val w = a.workout
     val first = a.shownStart
-    val tail = if (afterEnd) Workouts.RECOVERY_TAIL_S else 0L
+    val tail = if (afterEnd) WorkoutMatch.RECOVERY_TAIL_S else 0L
     val last = (a.heartRate.maxOfOrNull { it.timestamp } ?: a.end).coerceIn(a.end, a.end + tail)
     val values = remember(a, afterEnd) {
         val n = ((last - first) / HEART_STEP + 1).toInt().coerceAtLeast(2)

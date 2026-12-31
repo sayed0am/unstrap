@@ -25,7 +25,7 @@ import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRepository
 import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import java.time.Clock
 import java.time.LocalDate

@@ -3,9 +3,10 @@ package org.openstrap.app.device
 import kotlinx.coroutines.flow.first
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.core.db.DeletedWorkout
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.strap.HistoryKeeper
 import org.openstrap.core.strap.StrapRecord
 import org.openstrap.protocol.history.WorkoutDetail
@@ -33,11 +34,11 @@ internal class RoomHistoryKeeper(
     override suspend fun firstMinuteAfter(time: Long): Long? = dao.firstActivityAfter(time)
 
     /**
-     * Whether the strap workout [row] is the strap's copy ([Workouts.sameWorkout]) of a time marked as no workout: a
+     * Whether the strap workout [row] is the strap's copy ([WorkoutMatch.sameWorkout]) of a time marked as no workout: a
      * phone workout discarded or ended under a minute, a strap workout deleted, or a suggestion turned down.
      */
     private suspend fun discardedPhoneWorkout(row: Workout): Boolean =
-        dao.dismissedWorkoutsAll().any { Workouts.sameWorkout(row.start..row.end, it.start..it.end) }
+        dao.dismissedWorkoutsAll().any { WorkoutMatch.sameWorkout(row.start..row.end, it.start..it.end) }
 
     /** A strap workout, its summary and detail together: left out when it was deleted or discarded here. */
     private suspend fun storeWorkout(summary: WorkoutSummary, detail: WorkoutDetail?) {
@@ -59,7 +60,7 @@ internal class RoomHistoryKeeper(
             dao.inTransaction { store.store(listOfNotNull(summary, detail)) }
             val row = workoutRow(summary)
             // One you started on the phone over the same time is the same workout: nothing new to tell.
-            val yours = Workouts.phoneTwin(row, dao.appWorkoutsOnce(row.start, row.end), now) != null
+            val yours = WorkoutMatch.phoneTwin(row, dao.appWorkoutsOnce(row.start, row.end), now) != null
             if (!yours && Workouts.notifyAutoDetected(row, storedBefore, now)) {
                 catching { onAutoDetected(row) }.onFailure { log("auto-detect notification: $it") }
             }

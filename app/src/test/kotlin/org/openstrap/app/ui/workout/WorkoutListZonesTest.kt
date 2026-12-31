@@ -27,6 +27,7 @@ import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HrStreamMark
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.WorkoutMatch
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.openstrap.app.data.HeartZones
@@ -79,7 +80,7 @@ class WorkoutListZonesTest {
         assertEquals(page.zoneSeconds, strapRow.zoneSeconds)
         assertTrue(strapRow.zoneSeconds[1] > 0 && strapRow.zoneSeconds[3] > 0)
         // The row's end still comes from the last sample, as before.
-        assertEquals(Workouts.endOf(hard, hr.last().timestamp, null), strapRow.end)
+        assertEquals(WorkoutMatch.endOf(hard, hr.last().timestamp, null), strapRow.end)
 
         val phoneRow = list.single { it.fromPhone }
         assertEquals(WorkoutRecorder.analyse(phone, phoneHr, maxHr, HeartZones.STANDARD).zoneSeconds, phoneRow.zoneSeconds)

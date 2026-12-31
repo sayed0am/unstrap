@@ -175,7 +175,7 @@ class RewardsKeeperTest {
         // nothing kept the two apart: then both would write against the same weeks.
         val bothRead = java.util.concurrent.CountDownLatch(2)
         val dao = java.lang.reflect.Proxy.newProxyInstance(
-            org.openstrap.app.data.db.HealthDao::class.java.classLoader, arrayOf(org.openstrap.app.data.db.HealthDao::class.java),
+            org.openstrap.core.db.HealthDao::class.java.classLoader, arrayOf(org.openstrap.core.db.HealthDao::class.java),
         ) { _, m, args ->
             when (m.name) {
                 "weekResultsOnce" -> {
@@ -190,7 +190,7 @@ class RewardsKeeperTest {
             } catch (e: java.lang.reflect.InvocationTargetException) {
                 throw e.cause!!
             }
-        } as org.openstrap.app.data.db.HealthDao
+        } as org.openstrap.core.db.HealthDao
         val keeper = RewardsKeeper(dao, settings)
         kotlinx.coroutines.coroutineScope {
             repeat(2) { launch(kotlinx.coroutines.Dispatchers.Default) { keeper.refresh(listed, 3) } }

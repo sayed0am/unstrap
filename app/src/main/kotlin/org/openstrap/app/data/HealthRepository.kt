@@ -10,7 +10,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.ActivityExtendedMinute
@@ -21,6 +20,7 @@ import org.openstrap.core.db.DailyAggregate
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.PaiSample
@@ -147,16 +147,16 @@ class HealthRepository(
 
     private suspend fun logNight(n: Recovery.Night) {
         // The strap's row for the strap's own night, which may be another day's when the night was moved.
-        val strap = n.strapDay?.let { dao.strapReadinessOnce(it, it).firstOrNull() }
+        val strap = n.strapDay?.let { dao.strapReadinessOnce(it.toKotlinLocalDate(), it.toKotlinLocalDate()).firstOrNull() }
         dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, System.currentTimeMillis() / 1000, ZoneId.systemDefault())))
     }
 
     /** The morning check-in for [date], 1-5, or null before the user answered. */
-    fun checkIn(date: LocalDate): Flow<CheckInRow?> = dao.checkIn(date)
+    fun checkIn(date: LocalDate): Flow<CheckInRow?> = dao.checkIn(date.toKotlinLocalDate())
 
     /** Saves the check-in for [date]; null clears it. */
     suspend fun saveCheckIn(date: LocalDate, feeling: Int?) {
-        if (feeling == null) dao.deleteCheckIn(date)
+        if (feeling == null) dao.deleteCheckIn(date.toKotlinLocalDate())
         else dao.insertCheckIns(listOf(CheckInRow(
             date.toKotlinLocalDate(), feeling.coerceIn(CheckIn.MIN, CheckIn.MAX), System.currentTimeMillis() / 1000,
         )))
@@ -244,21 +244,23 @@ class HealthRepository(
         }
     }
     fun hrv(w: DayWindow): Flow<List<HrvSample>> = dao.hrv(w.from, w.to)
-    fun restingHr(from: LocalDate, to: LocalDate): Flow<List<RestingHeartRate>> = dao.restingHr(from, to)
+    fun restingHr(from: LocalDate, to: LocalDate): Flow<List<RestingHeartRate>> =
+        dao.restingHr(from.toKotlinLocalDate(), to.toKotlinLocalDate())
     fun skinTemperature(w: DayWindow): Flow<List<SkinTemperature>> = dao.skinTemperature(w.from, w.to)
     fun breathRate(w: DayWindow): Flow<List<BreathRate>> = dao.breathRate(w.from, w.to)
     fun latestPai(before: Long): Flow<PaiSample?> = dao.latestPai(before)
 
     fun activityExtended(w: DayWindow): Flow<List<ActivityExtendedMinute>> = dao.activityExtended(w.from, w.to)
     fun healthAlerts(w: DayWindow): Flow<List<HealthAlertRow>> = dao.healthAlerts(w.from, w.to)
-    fun dailyMaxHr(date: LocalDate): Flow<DailyMaxHr?> = dao.dailyMaxHr(date, date).map { it.lastOrNull() }
+    fun dailyMaxHr(date: LocalDate): Flow<DailyMaxHr?> =
+        date.toKotlinLocalDate().let { dao.dailyMaxHr(it, it) }.map { it.lastOrNull() }
 
     /** One value per local day from [from] to [to], for week, month and year views. Days without data are absent. */
     fun daily(metric: DailyMetric, from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<List<DayStat>> {
         val a = DayWindow.of(from, zone).from
         val b = DayWindow.of(to, zone).to
         // The strap stores one resting HR per day already, keyed by its date.
-        if (metric == DailyMetric.RestingHr) return dao.restingHr(from, to).map { rows ->
+        if (metric == DailyMetric.RestingHr) return dao.restingHr(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows ->
             rows.map { r ->
                 val bpm = r.bpm.toFloat()
                 DayStat(r.day.toJavaLocalDate(), bpm, bpm, bpm, 1)
@@ -321,7 +323,7 @@ class HealthRepository(
 
     /** Each day's stored calories from [from] to [to] ([DailyCaloriesHistory]), by local day, for Calories' ranges. */
     fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, org.openstrap.core.db.DailyCaloriesRow>> =
-        dao.dailyCalories(from, to).map { rows -> rows.associateBy { it.day.toJavaLocalDate() } }
+        dao.dailyCalories(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows -> rows.associateBy { it.day.toJavaLocalDate() } }
 
     /**
      * The calorie goal the last [org.openstrap.app.data.settings.CalorieGoal.DAYS] suggest: from the active kcal of
@@ -329,7 +331,7 @@ class HealthRepository(
      */
     suspend fun suggestedCalorieGoal(today: LocalDate = LocalDate.now()): Int? {
         val days = org.openstrap.app.data.settings.CalorieGoal.DAYS.toLong()
-        val rows = dao.dailyCaloriesOnce(today.minusDays(days), today.minusDays(1))
+        val rows = dao.dailyCaloriesOnce(today.minusDays(days).toKotlinLocalDate(), today.minusDays(1).toKotlinLocalDate())
         return org.openstrap.app.data.settings.CalorieGoal.suggested(rows.filter { !it.partial }.map { it.activeKcal })
     }
 

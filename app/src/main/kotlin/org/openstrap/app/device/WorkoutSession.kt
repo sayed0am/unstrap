@@ -30,13 +30,14 @@ import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.Route
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutMatch
 
 sealed interface WorkoutState {
     data object Idle : WorkoutState
@@ -821,7 +822,7 @@ class WorkoutSession(
 
     /**
      * Deletes a phone workout, and closes its summary if it is the one showing. The strap's own records of it
-     * ([Workouts.strapTwins]) go too, as they show as this one: left, they would come back as a workout of their own.
+     * ([WorkoutMatch.strapTwins]) go too, as they show as this one: left, they would come back as a workout of their own.
      */
     fun discard(start: Long) = editor.discard(start)
 

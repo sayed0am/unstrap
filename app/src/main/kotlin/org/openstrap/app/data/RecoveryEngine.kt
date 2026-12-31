@@ -2,13 +2,13 @@ package org.openstrap.app.data
 
 import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.dailyMaxHrIn
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.strapReadinessIn
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.Stats

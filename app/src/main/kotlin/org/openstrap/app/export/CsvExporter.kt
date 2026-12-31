@@ -3,7 +3,6 @@ package org.openstrap.app.export
 import org.json.JSONArray
 import org.json.JSONObject
 import org.openstrap.app.BuildConfig
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
 import java.io.OutputStream
 import java.io.Writer
@@ -11,6 +10,7 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.openstrap.core.db.HealthDao
 
 /**
  * Writes each table of user data ([CSV_TABLES]) as a CSV file inside one zip. Timestamps are ISO-8601 UTC plus raw epoch seconds.

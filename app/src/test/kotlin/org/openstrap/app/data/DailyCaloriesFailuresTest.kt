@@ -4,23 +4,23 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.daysUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.temporal.ChronoUnit
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -43,8 +43,8 @@ class DailyCaloriesFailuresTest {
 
     /** The database, with the read of a day's resting HR for its calories ([DailyCaloriesHistory.calories]) replaced by [read]. */
     private fun dao(read: suspend () -> Nothing): HealthDao = object : HealthDao by db.healthDao() {
-        override suspend fun restingHrOnce(from: LocalDate, to: LocalDate): List<RestingHeartRate> =
-            if (ChronoUnit.DAYS.between(from, to) == Recovery.RHR_DAYS.toLong()) read() else db.healthDao().restingHrOnce(from, to)
+        override suspend fun restingHrOnce(from: kotlinx.datetime.LocalDate, to: kotlinx.datetime.LocalDate): List<RestingHeartRate> =
+            if (from.daysUntil(to) == Recovery.RHR_DAYS) read() else db.healthDao().restingHrOnce(from, to)
     }
 
     private suspend fun update(dao: HealthDao) = DailyCaloriesHistory(dao).updateDays(

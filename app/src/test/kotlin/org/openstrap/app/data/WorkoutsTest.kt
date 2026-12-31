@@ -6,6 +6,7 @@ import org.junit.Test
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.WorkoutMatch
 
 class WorkoutsTest {
     private val start = 1_000_000L
@@ -123,24 +124,24 @@ class WorkoutsTest {
         // As on 29 Oct: a walk started on the phone 21:36 to 23:31, the strap's auto-detected "Activity" 22:53 to 23:31.
         val walk = org.openstrap.core.db.AppWorkout(start, start + 6892, 3)
         val detected = Workout(start + 4638, start + 6876, 223, 2238, 277, 117, 140, 90, 1f, 0.1f, 16, null, null, subtype = 1)
-        assertEquals(walk, Workouts.phoneTwin(detected, listOf(walk), start + 9000))
+        assertEquals(walk, WorkoutMatch.phoneTwin(detected, listOf(walk), start + 9000))
         val listed = Workouts.listed(listOf(detected), emptyList(), emptyList(), listOf(walk), emptyMap(), 190, now = start + 9000)
         assertEquals(listOf(true), listed.map { it.fromPhone })
         // Noticed 5 min before Start: the same. 50 min before, mostly outside: its own.
-        org.junit.Assert.assertTrue(Workouts.sameWorkout((start - 300)..(start + 1500), start..(start + 6892)))
-        org.junit.Assert.assertFalse(Workouts.sameWorkout((start - 3000)..(start + 600), start..(start + 6892)))
+        org.junit.Assert.assertTrue(WorkoutMatch.sameWorkout((start - 300)..(start + 1500), start..(start + 6892)))
+        org.junit.Assert.assertFalse(WorkoutMatch.sameWorkout((start - 3000)..(start + 600), start..(start + 6892)))
         // Right after it ended: another workout.
-        org.junit.Assert.assertFalse(Workouts.sameWorkout((start + 6950)..(start + 9000), start..(start + 6892)))
+        org.junit.Assert.assertFalse(WorkoutMatch.sameWorkout((start + 6950)..(start + 9000), start..(start + 6892)))
         // A walk 18:00 to 18:30, then the gym 18:28 to 19:30: starting inside isn't enough, an hour lies outside.
-        org.junit.Assert.assertFalse(Workouts.sameWorkout((start + 1680)..(start + 5400), start..(start + 1800)))
+        org.junit.Assert.assertFalse(WorkoutMatch.sameWorkout((start + 1680)..(start + 5400), start..(start + 1800)))
         // Ran on 8 min past Stop: still the same.
-        org.junit.Assert.assertTrue(Workouts.sameWorkout((start + 600)..(start + 2280), start..(start + 1800)))
+        org.junit.Assert.assertTrue(WorkoutMatch.sameWorkout((start + 600)..(start + 2280), start..(start + 1800)))
         // While the walk still records, its range runs to now.
-        org.junit.Assert.assertTrue(Workouts.sameWorkout((start + 4638)..(start + 6876), Workouts.phoneRange(walk.copy(end = null), start + 7000)))
+        org.junit.Assert.assertTrue(WorkoutMatch.sameWorkout((start + 4638)..(start + 6876), WorkoutMatch.phoneRange(walk.copy(end = null), start + 7000)))
         // A workout left running for hours holds two of the strap's: both are its, by start.
         val forgotten = start..(start + 20_000)
         val second = detected.copy(start = start + 12_000, end = start + 13_800)
-        assertEquals(listOf(detected.start, second.start), Workouts.strapTwins(listOf(second, detected), forgotten).map { it.start })
+        assertEquals(listOf(detected.start, second.start), WorkoutMatch.strapTwins(listOf(second, detected), forgotten).map { it.start })
         // With no phone workout over it, the strap's is listed as before.
         assertEquals(1, Workouts.listed(listOf(detected), emptyList(), emptyList(), emptyList(), emptyMap(), 190).size)
     }
@@ -151,21 +152,21 @@ class WorkoutsTest {
         // 0 to 30 min, 11 min of the strap's copy lies outside, more than the 10 min allowed, so it listed twice.
         val walk = org.openstrap.core.db.AppWorkout(start, start + 1800, 3, recordedEnd = start + 2460)
         val strapCopy = Workout(start, start + 2460, 3, 2460, 200, 110, 130, 80, 1f, 0.1f, 10, null, null)
-        assertEquals(walk, Workouts.phoneTwin(strapCopy, listOf(walk), start + 9000))
+        assertEquals(walk, WorkoutMatch.phoneTwin(strapCopy, listOf(walk), start + 9000))
         assertEquals(1, Workouts.listed(listOf(strapCopy), emptyList(), emptyList(), listOf(walk), emptyMap(), 190, now = start + 9000).size)
         // Trimmed at both ends: still the strap's copy of it.
         val trimmed = walk.copy(shownStart = start + 900, end = start + 1500)
-        assertEquals(trimmed, Workouts.phoneTwin(strapCopy, listOf(trimmed), start + 9000))
-        assertEquals(listOf(strapCopy.start), Workouts.strapTwins(listOf(strapCopy), Workouts.phoneRange(trimmed, start + 9000)).map { it.start })
+        assertEquals(trimmed, WorkoutMatch.phoneTwin(strapCopy, listOf(trimmed), start + 9000))
+        assertEquals(listOf(strapCopy.start), WorkoutMatch.strapTwins(listOf(strapCopy), WorkoutMatch.phoneRange(trimmed, start + 9000)).map { it.start })
     }
 
     @Test
     fun onlyARecordOfNearlyAllOfAPhoneWorkoutStandsForItsEffect() {
         val walk = start..(start + 6892)
         // A session the strap ran alongside, a few seconds off at each end: its figures are the walk's.
-        org.junit.Assert.assertTrue(Workouts.strapCovers((start + 3)..(start + 6880), walk))
+        org.junit.Assert.assertTrue(WorkoutMatch.strapCovers((start + 3)..(start + 6880), walk))
         // The strap noticed only the last 37 minutes: a third of it, so the model stands.
-        org.junit.Assert.assertFalse(Workouts.strapCovers((start + 4638)..(start + 6876), walk))
+        org.junit.Assert.assertFalse(WorkoutMatch.strapCovers((start + 4638)..(start + 6876), walk))
     }
 
     @Test

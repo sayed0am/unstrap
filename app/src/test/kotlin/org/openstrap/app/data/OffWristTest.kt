@@ -156,9 +156,9 @@ class OffWristTest {
         val history = DailyCaloriesHistory(dao)
         val now = midnight(first.plusDays(30))
         history.update(you, profileChanged = false, zone = ZoneOffset.UTC, now = now)
-        assertEquals(263f, dao.dailyCaloriesOnce(first, first).single().activeKcal, 1e-3f)
+        assertEquals(263f, dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single().activeKcal, 1e-3f)
         history.update(you, profileChanged = false, zone = ZoneOffset.UTC, now = now, modelChanged = true)
-        val row = dao.dailyCaloriesOnce(first, first).single()
+        val row = dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single()
         assertEquals(0f, row.activeKcal, 1e-3f)
         assertTrue(row.partial)
     }

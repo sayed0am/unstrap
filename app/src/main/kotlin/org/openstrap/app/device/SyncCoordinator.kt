@@ -16,8 +16,8 @@ import kotlinx.coroutines.withTimeout
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.HealthDao
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.helio.HelioStrap
 

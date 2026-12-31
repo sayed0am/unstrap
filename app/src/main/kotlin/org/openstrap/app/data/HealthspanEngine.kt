@@ -2,13 +2,13 @@ package org.openstrap.app.data
 
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.HabitAgeWeekRow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
+import org.openstrap.core.db.HealthDao
 
 /**
  * Loads six months of daily inputs for [Healthspan] and runs it. The estimate is weekly: as of local midnight of the
@@ -32,7 +32,8 @@ class HealthspanEngine(private val dao: HealthDao) {
         val asOf = DayWindow.of(sunday, zone).from
         val from = DayWindow.of(sunday.minusDays(Healthspan.WINDOW_DAYS.toLong()), zone).from
         val days = DayKey.datesIn(from, asOf - 1, zone)
-        val key = Key(asOf, profile, dao.dataFingerprint(from, asOf - 1, days.start, days.endInclusive))
+        val fingerprint = dao.dataFingerprint(from, asOf - 1, days.start.toKotlinLocalDate(), days.endInclusive.toKotlinLocalDate())
+        val key = Key(asOf, profile, fingerprint)
         cached?.let { (k, v) -> if (k == key) return v }
         val age = profile.age(sunday)
         val d = daily(sunday, from, asOf, zone)
@@ -48,7 +49,7 @@ class HealthspanEngine(private val dao: HealthDao) {
                 sunday.toKotlinLocalDate(), it.estimate, it.low, it.high, System.currentTimeMillis() / 1000,
             ))
         }
-        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8), sunday.minusDays(1))
+        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8).toKotlinLocalDate(), sunday.minusDays(1).toKotlinLocalDate())
             .map { Days.start(it.asOf.toJavaLocalDate(), zone) to it.estimate }
         val outcome = Healthspan.Outcome(
             result, withheld, age, missing, d.firstDay?.let { firstEstimate(it, zone) }?.takeIf { withheld == Healthspan.Withheld.Learning },
@@ -126,7 +127,8 @@ class HealthspanEngine(private val dao: HealthDao) {
         val asleep = mains.mapValues { RecoveryEngine.asleepMinutes(it.value) }
 
         // Resting HR: the logged lowest 30-minute mean, else worked out from the night's heart rate the same way.
-        val logged = DayKey.datesIn(from, to, zone).let { dao.nightMetricsOnce(it.start, it.endInclusive) }
+        val logged = DayKey.datesIn(from, to, zone)
+            .let { dao.nightMetricsOnce(it.start.toKotlinLocalDate(), it.endInclusive.toKotlinLocalDate()) }
             .associateBy { Days.start(it.day.toJavaLocalDate(), zone) }
         val valid = mains.filterValues { s -> s.end - s.start >= Recovery.MIN_VALID_SLEEP_MINUTES * 60L }
         val nightHr = nightHeartRates(valid.filterKeys { logged[it]?.rhrLowest30 == null }.values)
