@@ -11,7 +11,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Device side of DFU V5 (docs/protocol/03 §3.3–3.4). */
+/** Device side of DFU V5 (docs/protocol.md, "Firmware update"). */
 private class SimulatedDfu(
     val window: Int = 64,
     var state: Int = DfuState.IDLE,

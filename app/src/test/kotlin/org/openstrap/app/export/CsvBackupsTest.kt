@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -23,6 +24,7 @@ import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.device.WorkoutHeartRateRepair
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
@@ -116,12 +118,28 @@ class CsvBackupsTest {
         val zip = file("copy.zip")
         oldPhone.exportCsv(zip)
         newPhone.importCsv(zip)
-        assertEquals(0L, newSettings.lastSync(DailyCaloriesHistory.MODEL_KEY))
+        assertNotEquals(DailyCaloriesHistory.MODEL.toLong(), newSettings.lastSync(DailyCaloriesHistory.MODEL_KEY))
         assertEquals(null, newSettings.bedtimeBuzz.first().time)
         // A second restore brings nothing, so there is nothing to work out.
         newSettings.setLastSync(DailyCaloriesHistory.MODEL_KEY, DailyCaloriesHistory.MODEL.toLong())
         newPhone.importCsv(zip)
         assertEquals(DailyCaloriesHistory.MODEL.toLong(), newSettings.lastSync(DailyCaloriesHistory.MODEL_KEY))
+    }
+
+    @Test fun `restored workouts have their heart rate checked, a sync under way included`() = runBlocking {
+        val key = WorkoutHeartRateRepair.CHECKED_KEY
+        val rule = WorkoutHeartRateRepair.RULE.toLong()
+        oldDb.healthDao().insertHeartRate(listOf(HeartRateSample(1792195200L, 60)))
+        val zip = file("copy.zip")
+        oldPhone.exportCsv(zip)
+        // The first check of all starts, and the restore lands before it is saved as done.
+        val seen = newSettings.lastSync(key)
+        newPhone.importCsv(zip)
+        assertEquals(false, WorkoutHeartRateRepair.saveChecked(newSettings, seen))
+        assertNotEquals(rule, newSettings.lastSync(key))
+        // The next one covers what was restored.
+        assertEquals(true, WorkoutHeartRateRepair.saveChecked(newSettings, newSettings.lastSync(key)))
+        assertEquals(rule, newSettings.lastSync(key))
     }
 
     @Test fun `a file that isn't a copy fails without throwing`() = runBlocking {

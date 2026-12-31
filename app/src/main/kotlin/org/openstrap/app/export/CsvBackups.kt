@@ -13,6 +13,7 @@ import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.device.WorkoutHeartRateRepair
 import org.openstrap.core.db.OpenStrapDatabase
 import java.io.FileNotFoundException
 import java.io.InputStream
@@ -62,7 +63,11 @@ class CsvBackups(
                 .getOrDefault(0)
         } ?: 0
         // The backup's calories may follow an older rule, so the next sync writes every day again.
-        if (result.total > 0) settings.setLastSync(DailyCaloriesHistory.MODEL_KEY, 0)
+        if (result.total > 0) {
+            DailyCaloriesHistory.rewriteAll(settings)
+            // And its workouts may still have a wrong heart rate.
+            WorkoutHeartRateRepair.checkAll(settings)
+        }
         if (restored > 0) scheduleBackup()
         BackupResult.Restored(result.total, restored > 0, result.skipped)
     } }.getOrElse { BackupResult.Failed(it) }
