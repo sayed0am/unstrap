@@ -12,13 +12,13 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.export.CsvImporter
 import org.openstrap.core.db.CheckInRow
 import org.openstrap.core.db.DayTagRow
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StrapReadinessRow
@@ -126,7 +126,7 @@ class BacktestTest {
             listOf("", "-wal", "-shm").map { File(source.path + it) }.filter { it.exists() }
                 .forEach { it.copyTo(File(dir, "openstrap.db" + it.name.removePrefix(source.name))) }
             Room.databaseBuilder(ApplicationProvider.getApplicationContext(), OpenStrapDatabase::class.java, File(dir, "openstrap.db").absolutePath)
-                .addMigrations(*org.openstrap.app.data.db.OpenStrapDatabase.MIGRATIONS).allowMainThreadQueries().build()
+                .addMigrations(*org.openstrap.core.db.OpenStrapDatabase.migrations()).allowMainThreadQueries().build()
         }
         val profile = System.getProperty("openstrap.backtestProfile")?.split(',')?.let { p ->
             UserProfile(

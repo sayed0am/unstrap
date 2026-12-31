@@ -1,58 +1,14 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
-import android.content.Context
 import androidx.room.AutoMigration
+import androidx.room.ConstructedBy
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
-import org.openstrap.core.db.ActivityExtendedMinute
-import org.openstrap.core.db.ActivityMinute
-import org.openstrap.core.db.AppWorkout
-import org.openstrap.core.db.AppWorkoutHeartRate
-import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.db.AppWorkoutRoutePoint
-import org.openstrap.core.db.AppWorkoutSet
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.BreathRate
-import org.openstrap.core.db.CheckInRow
-import org.openstrap.core.db.DailyCaloriesRow
-import org.openstrap.core.db.DailyMaxHr
-import org.openstrap.core.db.DayTagRow
-import org.openstrap.core.db.DeletedWorkout
-import org.openstrap.core.db.DismissedWorkout
-import org.openstrap.core.db.ExerciseRow
-import org.openstrap.core.db.HabitAgeWeekRow
-import org.openstrap.core.db.HealthAlertRow
-import org.openstrap.core.db.HealthDao
-import org.openstrap.core.db.HeartRateSample
-import org.openstrap.core.db.HrvSample
-import org.openstrap.core.db.HrvSdnnSample
-import org.openstrap.core.db.NightMetricsRow
-import org.openstrap.core.db.OsaEventRow
-import org.openstrap.core.db.OsaResultRow
-import org.openstrap.core.db.PaiSample
-import org.openstrap.core.db.PersonalBest
-import org.openstrap.core.db.RawRecord
-import org.openstrap.core.db.RecoveryHeartRateRow
-import org.openstrap.core.db.RestingHeartRate
-import org.openstrap.core.db.SavedWorkout
-import org.openstrap.core.db.SkinTemperature
-import org.openstrap.core.db.SleepEdit
-import org.openstrap.core.db.SleepSession
-import org.openstrap.core.db.SleepSpo2Sample
-import org.openstrap.core.db.SleepStage
-import org.openstrap.core.db.Spo2Sample
-import org.openstrap.core.db.SportEffectRow
-import org.openstrap.core.db.StrapReadinessRow
-import org.openstrap.core.db.StressSample
-import org.openstrap.core.db.WearEventRow
-import org.openstrap.core.db.WeekResult
-import org.openstrap.core.db.WeighIn
-import org.openstrap.core.db.Workout
-import org.openstrap.core.db.WorkoutHeartRate
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @Database(
     entities = [
@@ -119,23 +75,28 @@ import java.time.ZoneId
     ],
 )
 @TypeConverters(DayKeyConverter::class)
+@ConstructedBy(OpenStrapDatabaseConstructor::class)
 abstract class OpenStrapDatabase : RoomDatabase() {
     abstract fun healthDao(): HealthDao
 
     companion object {
         const val VERSION = 34
 
+        /** The database's file name. */
+        const val FILE = "openstrap.db"
+
         /**
          * Migrations Room can't make itself, after the automatic ones above. [zone] is asked for when the day keys are
          * converted ([DayKeyMigration]), so it is the phone's zone when the database first opens after the upgrade.
+         * [log] gets a line on what that conversion did.
          */
-        fun migrations(zone: () -> ZoneId = ZoneId::systemDefault): Array<Migration> =
-            arrayOf(WorkoutsMigration, IndicesMigration, DayKeyMigration(zone), MinuteSleepMigration, OrphanSleepEditMigration)
-
-        /** [migrations] in the phone's zone. */
-        val MIGRATIONS = migrations()
-
-        fun create(context: Context): OpenStrapDatabase =
-            Room.databaseBuilder(context, OpenStrapDatabase::class.java, "openstrap.db").addMigrations(*MIGRATIONS).build()
+        fun migrations(zone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() }, log: (String) -> Unit = {}): Array<Migration> =
+            arrayOf(WorkoutsMigration, IndicesMigration, DayKeyMigration(zone, log), MinuteSleepMigration, OrphanSleepEditMigration)
     }
+}
+
+/** Makes the database. Room writes the real one for each phone. */
+@Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
+expect object OpenStrapDatabaseConstructor : RoomDatabaseConstructor<OpenStrapDatabase> {
+    override fun initialize(): OpenStrapDatabase
 }

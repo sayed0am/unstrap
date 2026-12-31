@@ -24,7 +24,7 @@ object SourceTree {
     val module: File get() = checkNotNull(root.parentFile?.parentFile)
 
     /** Room's exported schemas, one `<version>.json` each. */
-    val schemas: File get() = File(module, "schemas/org.openstrap.app.data.db.OpenStrapDatabase")
+    val schemas: File get() = File(module.parentFile, "core/schemas/org.openstrap.core.db.OpenStrapDatabase")
 }
 
 /**

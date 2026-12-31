@@ -6,9 +6,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

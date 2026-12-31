@@ -456,7 +456,6 @@
     <ID>MagicNumber:SleepCopy.kt:SleepCopy$60L</ID>
     <ID>MagicNumber:SleepDetail.kt:100f</ID>
     <ID>MagicNumber:SleepDetail.kt:60</ID>
-    <ID>MagicNumber:SleepEditMigration.kt:SleepEditMigration$1000</ID>
     <ID>MagicNumber:SleepEdits.kt:SleepEdits$60</ID>
     <ID>MagicNumber:SleepEdits.kt:SleepEdits$86_399</ID>
     <ID>MagicNumber:SleepEdits.kt:SleepEdits$86_400</ID>
@@ -631,8 +630,6 @@
     <ID>MagicNumber:Workouts.kt:Workouts$5</ID>
     <ID>MagicNumber:Workouts.kt:Workouts$60</ID>
     <ID>MagicNumber:Workouts.kt:Workouts$60L</ID>
-    <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$25</ID>
-    <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$26</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$1000</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$200</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$299</ID>
@@ -1070,8 +1067,6 @@
     <ID>MaxLineLength:WorkoutSetup.kt:WorkoutSetup$saved.filter { Structure.parse(it.structure) != null }.take(SAVED_CHIPS).map { RecentChip.Saved(it.name, it.sport, it.structure) }</ID>
     <ID>MaxLineLength:WorkoutTileService.kt:WorkoutTileService$val pending = PendingIntent.getActivity(this, REQUEST_TILE, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)</ID>
     <ID>MaxLineLength:Workouts.kt:Workouts$fun</ID>
-    <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$"`workStart` INTEGER NOT NULL, `workEnd` INTEGER, `restEnd` INTEGER, `peakBpm` INTEGER, PRIMARY KEY(`workoutStart`, `index`))"</ID>
-    <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$*</ID>
     <ID>MaxLineLength:YouPage.kt:org.openstrap.app.ui.workout.HeartZonesCopy.TITLE</ID>
     <ID>MaxLineLength:ZeppCloud.kt:BoundDevice$override fun toString</ID>
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$.</ID>
@@ -1257,7 +1252,6 @@
     <ID>ReturnCount:ZeppCloud.kt:ZeppCloud$private fun decodeJson: JSONObject?</ID>
     <ID>SpreadOperator:Insights.kt:(*PinnedFade.stops(-ramp, 0f, size.height), startY = -ramp, endY = size.height)</ID>
     <ID>SpreadOperator:Insights.kt:TabBarFade$(*stops, startY = top, endY = bottom)</ID>
-    <ID>SpreadOperator:OpenStrapDatabase.kt:OpenStrapDatabase.Companion$(*MIGRATIONS)</ID>
     <ID>ThrowsCount:AutoBackup.kt:AutoBackup$private suspend fun write: String</ID>
     <ID>ThrowsCount:StrapManager.kt:StrapManager$override suspend fun installFirmware</ID>
     <ID>ThrowsCount:ZeppCloud.kt:ZeppCloud$fun parseAppTokens: AppTokenRefresh</ID>

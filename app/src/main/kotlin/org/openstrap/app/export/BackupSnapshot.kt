@@ -3,10 +3,10 @@ package org.openstrap.app.export
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
-import org.openstrap.app.data.db.OpenStrapDatabase
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.openstrap.core.db.OpenStrapDatabase
 import java.io.Closeable
 import java.io.File
 import java.util.UUID

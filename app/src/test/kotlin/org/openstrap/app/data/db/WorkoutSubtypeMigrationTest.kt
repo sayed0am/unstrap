@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -22,7 +23,7 @@ class WorkoutSubtypeMigrationTest {
     fun oldWorkoutsHaveNoSubtype() = runTest {
         val file = File(System.getProperty("java.io.tmpdir"), "openstrap-migration-${System.nanoTime()}.db")
         // Built from the exported schema, so it's the database version 16 really made.
-        val schema = JSONObject(File("schemas/org.openstrap.app.data.db.OpenStrapDatabase/16.json").readText()).getJSONObject("database")
+        val schema = JSONObject(File("../core/schemas/org.openstrap.core.db.OpenStrapDatabase/16.json").readText()).getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             val entities = schema.getJSONArray("entities")
             for (i in 0 until entities.length()) {
@@ -39,7 +40,7 @@ class WorkoutSubtypeMigrationTest {
         }
 
         val room = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), OpenStrapDatabase::class.java, file.absolutePath)
-            .addMigrations(*OpenStrapDatabase.MIGRATIONS).allowMainThreadQueries().build()
+            .addMigrations(*OpenStrapDatabase.migrations()).allowMainThreadQueries().build()
         try {
             val old = room.healthDao().workout(100).first()!!
             assertEquals(700L, old.end)

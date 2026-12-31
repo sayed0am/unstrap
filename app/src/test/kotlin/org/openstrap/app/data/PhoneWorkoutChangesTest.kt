@@ -12,10 +12,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SkinTemperature
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

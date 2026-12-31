@@ -13,7 +13,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
@@ -21,6 +20,7 @@ import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SkinTemperature
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession

@@ -20,8 +20,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -30,11 +30,11 @@ import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
 import java.util.Collections
-import org.openstrap.app.data.HeartZones
 
 /** Each second's glance, which walks the whole route, is worked out off the main thread (audit C7). */
 @RunWith(RobolectricTestRunner::class)

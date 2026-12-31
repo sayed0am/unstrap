@@ -13,6 +13,8 @@ import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
 import org.openstrap.app.testing.MigrationHarness
 import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.DayKeyMerge
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

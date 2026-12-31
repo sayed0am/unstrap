@@ -1,11 +1,6 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
-import org.openstrap.core.db.CheckInRow
-import org.openstrap.core.db.DailyCaloriesRow
-import org.openstrap.core.db.DailyMaxHr
-import org.openstrap.core.db.HabitAgeWeekRow
-import org.openstrap.core.db.NightMetricsRow
-import org.openstrap.core.db.StrapReadinessRow
+import kotlin.math.abs
 
 /**
  * Which row a day keeps when two old keys turn out to be one date ([DayKeyMigration], and a restore of an old backup):
@@ -53,7 +48,7 @@ object DayKeyMerge {
     fun winner(rule: Rule, candidates: List<Candidate>, midnight: Long): Long {
         require(candidates.isNotEmpty())
         val order = when (rule) {
-            Rule.NEAREST_MIDNIGHT -> compareBy<Candidate> { -Math.abs(it.old - midnight) }
+            Rule.NEAREST_MIDNIGHT -> compareBy<Candidate> { -abs(it.old - midnight) }
             Rule.HIGHEST, Rule.NEWEST -> compareBy { it.value }
             Rule.UNION -> error("a union keeps a row per tag")
         }

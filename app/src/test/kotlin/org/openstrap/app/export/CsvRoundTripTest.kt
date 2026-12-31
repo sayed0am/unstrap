@@ -7,11 +7,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.DayKeyMerge
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.export.CsvExporter.Companion.writeCsv
 import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.DayKeyMerge
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream

@@ -34,7 +34,7 @@ those, and changing what's stored would cost current users their updates or data
 |---|---|---|
 | Application ID `org.openstrap.app` (and `.dev`, `.demo`) | `app/build.gradle.kts` | A new ID is a new app to Android. The in-app update couldn't install over it, and data would stay in the old app. |
 | Kotlin packages `org.openstrap.app.*`, `org.openstrap.protocol.*` | all sources | Invisible to users. Renaming would touch every file and every open branch for nothing. |
-| `OpenStrapDatabase`, `openstrap.db`, `app/schemas/org.openstrap...` | `data/db` | Room's schema folder follows the class name. Migrations and their tests depend on it. |
+| `OpenStrapDatabase`, `openstrap.db`, `core/schemas/org.openstrap...` | `core`, `db` | Room's schema folder follows the class name. Migrations and their tests depend on it. |
 | Health Connect ids `openstrap:` and `openstrap:sleep:` | `HealthConnectExporter.kt:135`, `SleepImport.kt:37` | Records already written carry them. A new prefix would duplicate everything on the next sync and break sleep import. |
 | Intent actions `org.openstrap.app.*` | `StrapService.kt:599-627` | Internal, and pending intents from the old build may still be live after an update. |
 | Signing secrets `OPENSTRAP_*` | `.github/workflows/android.yml`, `app/build.gradle.kts` | Renaming means re-adding secrets in GitHub. No gain. |

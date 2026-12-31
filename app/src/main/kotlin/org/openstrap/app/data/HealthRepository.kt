@@ -10,7 +10,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
@@ -23,6 +22,7 @@ import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.RestingHeartRate
 import org.openstrap.core.db.SkinTemperature

@@ -3,7 +3,7 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.DayKeyMerge
+import org.openstrap.core.db.DayKeyMerge
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

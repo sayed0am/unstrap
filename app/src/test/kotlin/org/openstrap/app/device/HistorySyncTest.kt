@@ -16,12 +16,12 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattException
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.workout
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.strap.BluetoothCharacteristic
 import org.openstrap.core.strap.BluetoothLink
