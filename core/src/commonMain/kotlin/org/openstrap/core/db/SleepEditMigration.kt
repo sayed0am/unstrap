@@ -1,9 +1,9 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
 import androidx.room.RenameTable
 import androidx.room.migration.AutoMigrationSpec
-import androidx.sqlite.db.SupportSQLiteDatabase
-import org.openstrap.core.db.SleepEdit
+import androidx.sqlite.SQLiteConnection
+import kotlin.time.Clock
 
 /**
  * Version 24 to 25: `nap_edit` becomes `sleep_edit` ([SleepEdit]), one table for sleep and naps that can also mark a
@@ -12,7 +12,7 @@ import org.openstrap.core.db.SleepEdit
  */
 @RenameTable(fromTableName = "nap_edit", toTableName = "sleep_edit")
 class SleepEditMigration : AutoMigrationSpec {
-    override fun onPostMigrate(db: SupportSQLiteDatabase) {
-        db.execSQL("UPDATE sleep_edit SET nap = 1, deleted = 0, editedAt = ?", arrayOf<Any>(System.currentTimeMillis() / 1000))
+    override fun onPostMigrate(connection: SQLiteConnection) {
+        connection.run("UPDATE sleep_edit SET nap = 1, deleted = 0, editedAt = ?", Clock.System.now().epochSeconds)
     }
 }

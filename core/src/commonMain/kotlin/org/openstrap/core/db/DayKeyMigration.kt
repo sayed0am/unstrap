@@ -1,11 +1,11 @@
-package org.openstrap.app.data.db
+package org.openstrap.core.db
 
-import android.util.Log
 import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Days
-import java.time.ZoneId
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import org.openstrap.core.scores.DayKey
 
 /**
  * Version 27 to 28, item 17: every stored day becomes its calendar date's UTC midnight ([DayKey]) instead of the local
@@ -17,30 +17,29 @@ import java.time.ZoneId
  * changes nothing.
  */
 @Suppress("MagicNumber") // The versions it runs between are what the migration is.
-class DayKeyMigration(private val zone: () -> ZoneId) : Migration(27, 28) {
-    override fun migrate(db: SupportSQLiteDatabase) {
+class DayKeyMigration(private val zone: () -> TimeZone, private val log: (String) -> Unit) : Migration(27, 28) {
+    override fun migrate(connection: SQLiteConnection) {
         val zone = zone()
         val notes = mutableListOf<String>()
         for (t in DayKeyMerge.TABLES) {
-            val (moved, merged) = convertKeyed(db, t, zone)
+            val (moved, merged) = convertKeyed(connection, t, zone)
             notes += "${t.name} $moved moved, $merged merged"
         }
-        notes += "sleep_session ${convertSleep(db, zone)} moved"
-        Log.i(TAG, "day keys in $zone: ${notes.joinToString()}")
+        notes += "sleep_session ${convertSleep(connection, zone)} moved"
+        log("day keys in $zone: ${notes.joinToString()}")
     }
 
     /** Each distinct non-zero key of [column] in [table], with its new key. */
-    private fun keyMap(db: SupportSQLiteDatabase, table: String, column: String, zone: ZoneId): Map<Long, Long> =
-        db.query("SELECT DISTINCT `$column` FROM `$table` WHERE `$column` != 0").use { c ->
-            buildMap { while (c.moveToNext()) c.getLong(0).let { put(it, DayKey.of(DayKey.fromLegacy(it, zone))) } }
-        }
+    private fun keyMap(db: SQLiteConnection, table: String, column: String, zone: TimeZone): Map<Long, Long> =
+        db.rows("SELECT DISTINCT `$column` FROM `$table` WHERE `$column` != 0") { it.getLong(0) }
+            .associateWith { DayKey.of(DayKey.fromLegacy(it, zone)) }
 
     /**
      * A table keyed by its day: rows that become one date are merged first, then every row whose key changes is taken
      * out and put back under its new key. Updating in place could clash for a moment with a row not yet moved. Returns
      * the rows moved and the rows merged away.
      */
-    private fun convertKeyed(db: SupportSQLiteDatabase, t: DayKeyMerge.Table, zone: ZoneId): Pair<Int, Int> {
+    private fun convertKeyed(db: SQLiteConnection, t: DayKeyMerge.Table, zone: TimeZone): Pair<Int, Int> {
         val map = keyMap(db, t.name, t.column, zone)
         var merged = 0
         for ((new, olds) in map.keys.groupBy { map.getValue(it) }) {
@@ -51,7 +50,7 @@ class DayKeyMigration(private val zone: () -> ZoneId) : Migration(27, 28) {
         if (changed.isEmpty()) return 0 to merged
         val cols = "`${t.column}`"
         db.execSQL("CREATE TEMP TABLE day_map (old INTEGER PRIMARY KEY NOT NULL, new INTEGER NOT NULL)")
-        for (old in changed) db.execSQL("INSERT INTO day_map (old, new) VALUES (?, ?)", arrayOf<Any>(old, map.getValue(old)))
+        for (old in changed) db.run("INSERT INTO day_map (old, new) VALUES (?, ?)", old, map.getValue(old))
         db.execSQL("CREATE TEMP TABLE day_moved AS SELECT * FROM `${t.name}` WHERE $cols IN (SELECT old FROM day_map)")
         db.execSQL("DELETE FROM `${t.name}` WHERE $cols IN (SELECT old FROM day_map)")
         db.execSQL("UPDATE day_moved SET $cols = (SELECT new FROM day_map WHERE old = day_moved.$cols)")
@@ -63,34 +62,32 @@ class DayKeyMigration(private val zone: () -> ZoneId) : Migration(27, 28) {
     }
 
     /** Keeps one of the rows at [olds] by the table's rule and deletes the rest. Returns how many went. */
-    private fun mergeRows(db: SupportSQLiteDatabase, t: DayKeyMerge.Table, olds: List<Long>, new: Long, zone: ZoneId): Int {
+    private fun mergeRows(db: SQLiteConnection, t: DayKeyMerge.Table, olds: List<Long>, new: Long, zone: TimeZone): Int {
         val candidates = olds.map { old ->
             val value = t.value?.let { v ->
-                db.query("SELECT `$v` FROM `${t.name}` WHERE `${t.column}` = ?", arrayOf<Any>(old)).use { c ->
-                    if (c.moveToFirst()) c.getLong(0) else 0L
-                }
+                db.rows("SELECT `$v` FROM `${t.name}` WHERE `${t.column}` = ?", old) { if (it.isNull(0)) 0L else it.getLong(0) }
+                    .firstOrNull()
             } ?: 0L
             DayKeyMerge.Candidate(old, value)
         }
-        val keep = DayKeyMerge.winner(t.rule, candidates, Days.start(DayKey.date(new), zone))
+        val keep = DayKeyMerge.winner(t.rule, candidates, DayKey.date(new).atStartOfDayIn(zone).epochSeconds)
         val gone = olds.filter { it != keep }
-        for (old in gone) db.execSQL("DELETE FROM `${t.name}` WHERE `${t.column}` = ?", arrayOf<Any>(old))
+        for (old in gone) db.run("DELETE FROM `${t.name}` WHERE `${t.column}` = ?", old)
         return gone.size
     }
 
     /** Day tags at [olds], one date: each tag keeps one row ([DayKeyMerge.unionKeep]). Returns how many went. */
-    private fun mergeTags(db: SupportSQLiteDatabase, t: DayKeyMerge.Table, olds: List<Long>): Int {
+    private fun mergeTags(db: SQLiteConnection, t: DayKeyMerge.Table, olds: List<Long>): Int {
         val holders = HashMap<String, MutableList<Long>>()
         for (old in olds) {
-            db.query("SELECT tag FROM `${t.name}` WHERE `${t.column}` = ?", arrayOf<Any>(old)).use { c ->
-                while (c.moveToNext()) holders.getOrPut(c.getString(0)) { mutableListOf() } += old
-            }
+            val tags = db.rows("SELECT tag FROM `${t.name}` WHERE `${t.column}` = ?", old) { it.getText(0) }
+            for (tag in tags) holders.getOrPut(tag) { mutableListOf() } += old
         }
         var gone = 0
         for ((tag, at) in holders) {
             val keep = DayKeyMerge.unionKeep(at)
             for (old in at.filter { it != keep }) {
-                db.execSQL("DELETE FROM `${t.name}` WHERE `${t.column}` = ? AND tag = ?", arrayOf<Any>(old, tag))
+                db.run("DELETE FROM `${t.name}` WHERE `${t.column}` = ? AND tag = ?", old, tag)
                 gone++
             }
         }
@@ -102,22 +99,18 @@ class DayKeyMigration(private val zone: () -> ZoneId) : Migration(27, 28) {
      * own old key). Rows from before v2 keep 0. Two strap days that become one date then share a key, which only
      * happens across 12 hours or more of travel, and only the strap's re-send of that date reads it.
      */
-    private fun convertSleep(db: SupportSQLiteDatabase, zone: ZoneId): Int {
+    private fun convertSleep(db: SQLiteConnection, zone: TimeZone): Int {
         val changed = keyMap(db, "sleep_session", "day", zone).filter { (old, new) -> old != new }
         if (changed.isEmpty()) return 0
         db.execSQL("CREATE TEMP TABLE day_map (old INTEGER PRIMARY KEY NOT NULL, new INTEGER NOT NULL)")
-        for ((old, new) in changed) db.execSQL("INSERT INTO day_map (old, new) VALUES (?, ?)", arrayOf<Any>(old, new))
+        for ((old, new) in changed) db.run("INSERT INTO day_map (old, new) VALUES (?, ?)", old, new)
         val moved = "day IN (SELECT old FROM day_map)"
-        val rows = db.query("SELECT COUNT(*) FROM sleep_session WHERE $moved").use { c -> c.moveToFirst(); c.getInt(0) }
+        val rows = count(db, "sleep_session WHERE $moved")
         db.execSQL("UPDATE sleep_session SET day = (SELECT new FROM day_map WHERE old = sleep_session.day) WHERE $moved")
         db.execSQL("DROP TABLE day_map")
         return rows
     }
 
-    private fun count(db: SupportSQLiteDatabase, table: String): Int =
-        db.query("SELECT COUNT(*) FROM $table").use { c -> c.moveToFirst(); c.getInt(0) }
-
-    private companion object {
-        const val TAG = "DayKeyMigration"
-    }
+    private fun count(db: SQLiteConnection, table: String): Int =
+        db.rows("SELECT COUNT(*) FROM $table") { it.getLong(0).toInt() }.single()
 }

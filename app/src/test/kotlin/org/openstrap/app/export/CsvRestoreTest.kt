@@ -13,7 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.app.data.DayKey
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
@@ -27,6 +27,7 @@ import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RecoveryHeartRateRow
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.db.SleepSession
@@ -42,11 +43,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.time.LocalDate
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
-import java.time.LocalDate
-import org.openstrap.app.data.DayKey
 
 /** Export and restore against a real database: the backup fills what the phone is missing, and keeps what it has. */
 @RunWith(RobolectricTestRunner::class)

@@ -18,14 +18,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.DailyCaloriesHistory
-import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WeighIn
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

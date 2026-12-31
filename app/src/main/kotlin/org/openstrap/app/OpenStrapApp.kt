@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.ble.BleScanner
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.app.data.db.openDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
@@ -38,7 +38,7 @@ class AppContainer(val app: Application) {
     val appScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("unstrap", "app scope: uncaught $e", e) },
     )
-    val database = OpenStrapDatabase.create(app)
+    val database = openDatabase(app)
     val settings = SettingsStore(app)
 
     init {

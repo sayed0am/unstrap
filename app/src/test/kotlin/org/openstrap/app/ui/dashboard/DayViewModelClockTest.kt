@@ -24,11 +24,11 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.RoomDayRepository
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

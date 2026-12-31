@@ -2,8 +2,8 @@ package org.openstrap.app.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -13,11 +13,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

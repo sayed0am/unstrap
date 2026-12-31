@@ -10,12 +10,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.CheckInRow
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DayTagRow
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
 import org.openstrap.core.db.SleepSession
 import org.robolectric.RobolectricTestRunner

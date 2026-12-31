@@ -7,8 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.protocol.ByteWriter
 import org.openstrap.protocol.services.ReadinessCodec
 import org.robolectric.RobolectricTestRunner

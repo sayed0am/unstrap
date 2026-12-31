@@ -44,7 +44,7 @@ The strap's protocol was worked out by static analysis and checked on a real str
 
 ## Data
 
-- A database version change needs a migration, the exported schema in `app/schemas/`, and a migration test.
+- A database version change needs a migration, the exported schema in `core/schemas/`, and a migration test.
 - Backups made by older versions must still restore.
 - Anything written to Health Connect needs a stable client record ID, so copying twice doesn't duplicate it and edits and deletes follow.
 - Values that feed the scores (weight, height, age, max heart rate) only change when the user means to change them.

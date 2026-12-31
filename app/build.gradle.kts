@@ -3,7 +3,6 @@ import java.util.Locale
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
     alias(libs.plugins.roborazzi)
 }
@@ -191,10 +190,6 @@ listOf("Debug", "Release").forEach { variant ->
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 // The backtest harness (BacktestReplay, docs/algorithms/readiness-calibration.md):
 // ./gradlew testDebugUnitTest --tests '*BacktestReplay*' -Pbacktest=/path/openstrap.db [-PbacktestProfile=1990,Male,450]
 // Source scan tests read app/src/main from here, so they do not depend on the working directory.
@@ -238,7 +233,6 @@ dependencies {
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
 
     implementation(libs.datastore.preferences)
     implementation(libs.health.connect)

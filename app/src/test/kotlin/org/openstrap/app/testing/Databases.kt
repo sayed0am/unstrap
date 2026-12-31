@@ -4,9 +4,10 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.datetime.toKotlinTimeZone
 import org.json.JSONObject
 import org.junit.rules.ExternalResource
-import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.core.db.OpenStrapDatabase
 import java.io.File
 import java.time.ZoneId
 
@@ -49,11 +50,11 @@ class MigrationHarness : ExternalResource() {
 
     /**
      * [file] opened through Room at the current version, migrating it on the way. [zone] is the phone's zone the day
-     * keys are converted in ([org.openstrap.app.data.db.DayKeyMigration]), the JVM's when null.
+     * keys are converted in ([org.openstrap.core.db.DayKeyMigration]), the JVM's when null.
      */
     fun open(file: File, zone: ZoneId? = null): OpenStrapDatabase =
         Room.databaseBuilder(ApplicationProvider.getApplicationContext(), OpenStrapDatabase::class.java, file.absolutePath)
-            .addMigrations(*(zone?.let { z -> OpenStrapDatabase.migrations { z } } ?: OpenStrapDatabase.MIGRATIONS))
+            .addMigrations(*(zone?.let { z -> OpenStrapDatabase.migrations(zone = { z.toKotlinTimeZone() }) } ?: OpenStrapDatabase.migrations()))
             .allowMainThreadQueries().build().also { opened += it }
 
     override fun after() {

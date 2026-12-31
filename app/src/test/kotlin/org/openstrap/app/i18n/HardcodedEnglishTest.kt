@@ -100,7 +100,6 @@ class HardcodedEnglishTest {
             ("ble/GattClient.kt" to "fail") to "Why a GATT call failed, for the diagnostics log. Callers show their own words",
             ("ble/GattClient.kt" to "failAny") to "Why the link failed, for the diagnostics log. Callers show their own words",
             ("data/DetailRoutes.kt" to "") to "Health Connect detail route ids, read back by the app, never shown",
-            ("data/db/DayKeyMigration.kt" to "") to "The migration's notes for the diagnostics log",
             ("device/HealthAlertNotifier.kt" to "") to "Names of the metric screens an alert opens, never shown",
             ("device/LeftRecording.kt" to "End") to "Why a workout left recording was ended, for the diagnostics log",
             ("data/settings/SettingsStore.kt" to "PairedDevice") to "The strap's product name, a name in every language",

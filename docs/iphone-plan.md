@@ -61,7 +61,7 @@ Scores must come out exactly as before.
 
 Most of the main scores can't move yet. They use the database's row types (`Entities.kt`), which move first in step 2, and many hold words shown on screen. Until the row types have moved:
 
-- Move the small helpers: `DayKey`, `Days`, `Weeks`, `HeartRate`, `SportTypes`, `UsualSteps` and `ZoneCache`.
+- Move the small helpers: the rest of `DayKey` (the key itself is in `core`), `Days`, `Weeks`, `HeartRate`, `SportTypes`, `UsualSteps` and `ZoneCache`.
 - Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see.
 
 For every move:
@@ -79,10 +79,10 @@ For every move:
 
 This is people's real history, and it can't be downloaded again.
 
-- Room stays, at the same version. The files in `app/schemas/` stay the same to the byte.
+- Room stays, at the same version. The files in `core/schemas/` stay the same to the byte.
 - Every older version must still update to the current one, and backups made by older versions must still restore. The migration tests stay and pass.
 - The database goes inside `core`, not into a module of its own, so the scores keep using the same types. `core` gets an Android target for Room.
-- It comes in small pull requests. The row types and the queries are in `core`. The database class, its converters and its migrations are next.
+- It comes in small pull requests. The row types, the queries, the database class, its converters and its migrations are in `core`. Only the call that opens the file is in `app/`.
 - It is tried on a real phone, over a copy of real data, before it is merged. The maintainer does that.
 
 ## Step 3: settings

@@ -3,24 +3,24 @@ package org.openstrap.app.export
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
-import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.openstrap.app.BuildConfig
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.Instant
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /** The settings file in a backup, and zips from before it. */

@@ -8,6 +8,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -20,7 +21,7 @@ class MinuteSleepMigrationTest {
     fun minuteNightsGoStrapNightsStay() = runTest {
         val file = File(System.getProperty("java.io.tmpdir"), "openstrap-migration-${System.nanoTime()}.db")
         // Built from the exported schema, so it's the database version 30 really made.
-        val schema = JSONObject(File("schemas/org.openstrap.app.data.db.OpenStrapDatabase/30.json").readText()).getJSONObject("database")
+        val schema = JSONObject(File("../core/schemas/org.openstrap.core.db.OpenStrapDatabase/30.json").readText()).getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             val entities = schema.getJSONArray("entities")
             for (i in 0 until entities.length()) {
@@ -41,7 +42,7 @@ class MinuteSleepMigrationTest {
         }
 
         val room = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), OpenStrapDatabase::class.java, file.absolutePath)
-            .addMigrations(*OpenStrapDatabase.MIGRATIONS).allowMainThreadQueries().build()
+            .addMigrations(*OpenStrapDatabase.migrations()).allowMainThreadQueries().build()
         try {
             val db = room.openHelper.readableDatabase
             assertEquals(listOf(1000L), db.query("SELECT start FROM sleep_session").use { c -> List(c.count) { c.moveToNext(); c.getLong(0) } })

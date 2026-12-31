@@ -26,9 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayWindow
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RoomWorkoutRepository
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
@@ -39,6 +39,7 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -46,7 +47,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Collections
-import org.openstrap.app.data.HeartZones
 
 /**
  * The workouts list is worked out off the main thread (audit C7), the suggestions' window moves on at midnight

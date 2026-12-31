@@ -32,10 +32,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.PairedDevice
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
