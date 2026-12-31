@@ -171,7 +171,7 @@ composeCompiler {
 // only: release adds four stub files to the same main sources, and checking it meant a second full compile.
 detekt {
     buildUponDefaultConfig = true
-    config.setFrom(rootProject.file("config/detekt.yml"))
+    config.setFrom(rootProject.file("config/detekt.yml"), rootProject.file("config/detekt-app.yml"))
     baseline = file("detekt-baseline.xml")
 }
 
@@ -275,4 +275,5 @@ dependencies {
 
     lintChecks(libs.slack.compose.lint)
     detektPlugins(libs.compose.rules.detekt)
+    detektPlugins(project(":detekt-rules"))
 }

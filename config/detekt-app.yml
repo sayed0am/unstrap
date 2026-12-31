@@ -1,0 +1,7 @@
+# Our own detekt rules, in detekt-rules/. Only :app loads them, and the other modules' runs refuse settings for rules
+# they don't have, so these sit apart from detekt.yml. The shared modules have no java.time to mix up.
+unstrap:
+  active: true
+  # A java.time date and a kotlinx-datetime one compile side by side with == and are never equal.
+  MixedDateComparison:
+    active: true

@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "OpenStrap"
 include(":app", ":core", ":protocol", ":straps:heartrate", ":straps:testing", ":straps:pretend-helio",
-    ":baselineprofile", ":iphone", ":bluetooth-test")
+    ":baselineprofile", ":iphone", ":bluetooth-test", ":detekt-rules")
