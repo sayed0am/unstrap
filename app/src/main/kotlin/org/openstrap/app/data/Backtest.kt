@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
 import java.time.LocalDate
@@ -32,9 +33,9 @@ class Backtest(private val dao: HealthDao, private val zone: ZoneId = ZoneId.sys
     /** Every day from [from] to [to] inclusive. */
     suspend fun run(from: LocalDate, to: LocalDate, profile: UserProfile): List<Row> {
         val engine = RecoveryEngine(dao)
-        val strap = dao.strapReadinessOnce(from.minusDays(2), to.plusDays(2)).associateBy { it.day }
-        val checkIns = dao.checkInsOnce(from, to).associateBy { it.day }
-        val tags = dao.dayTagsOnce(from, to).groupBy({ it.day }, { it.tag })
+        val strap = dao.strapReadinessOnce(from.minusDays(2), to.plusDays(2)).associateBy { it.day.toJavaLocalDate() }
+        val checkIns = dao.checkInsOnce(from, to).associateBy { it.day.toJavaLocalDate() }
+        val tags = dao.dayTagsOnce(from, to).groupBy({ it.day.toJavaLocalDate() }, { it.tag })
         val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.toList()
         return days.map { date ->
             val day = DayWindow.of(date, zone)

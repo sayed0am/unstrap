@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -8,13 +9,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.NightMetricsRow
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.app.data.db.strapDate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.NightMetricsRow
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -55,7 +57,7 @@ class HealthspanEngineComputeTest {
             },
         )
         dao.insertNightMetrics(
-            sleeps.filterIndexed { i, _ -> i % 2 == 0 }.map { s -> NightMetricsRow(s.strapDate!!, 0, null, 0, 52f, null, null, 400, null, null) },
+            sleeps.filterIndexed { i, _ -> i % 2 == 0 }.map { s -> NightMetricsRow(s.strapDate!!.toKotlinLocalDate(), 0, null, 0, 52f, null, null, 400, null, null) },
         )
         fun asleep(t: Long) = sleeps.any { t in it.start until it.end }
         val from = first.atStartOfDay(zone).toEpochSecond()
@@ -86,7 +88,7 @@ class HealthspanEngineComputeTest {
         val before = requireNotNull(engine.compute(sunday, profile(birthYear = 1986), zone).result).restingHr()
         // The same nights logged again, with a higher resting HR: as many rows as before, under the same keys.
         val first = sunday.minusDays(days.toLong())
-        val again = (0 until days step 2).map { k -> NightMetricsRow(first.plusDays(k + 1L), 1, null, 0, 64f, null, null, 400, null, null) }
+        val again = (0 until days step 2).map { k -> NightMetricsRow(first.plusDays(k + 1L).toKotlinLocalDate(), 1, null, 0, 64f, null, null, 400, null, null) }
         dao.insertNightMetrics(again)
         val after = requireNotNull(engine.compute(sunday, profile(birthYear = 1986), zone).result).restingHr()
         assertNotEquals(before, after)

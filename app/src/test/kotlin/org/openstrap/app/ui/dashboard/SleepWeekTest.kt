@@ -5,9 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.SleepRegularity
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import java.time.LocalDate
 import java.time.ZoneOffset
 

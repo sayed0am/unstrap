@@ -1,34 +1,36 @@
 package org.openstrap.app.device
 
 import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.ActivityExtendedMinute
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.BreathRate
-import org.openstrap.app.data.db.DailyMaxHr
-import org.openstrap.app.data.db.DeletedWorkout
-import org.openstrap.app.data.db.DismissedWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.HrvSdnnSample
-import org.openstrap.app.data.db.OsaEventRow
-import org.openstrap.app.data.db.OsaResultRow
-import org.openstrap.app.data.db.PaiSample
-import org.openstrap.app.data.db.RawRecord
-import org.openstrap.app.data.db.RecoveryHeartRateRow
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepSpo2Sample
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.StrapReadinessRow
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
+import org.openstrap.core.db.ActivityExtendedMinute
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.BreathRate
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.DeletedWorkout
+import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.HrvSdnnSample
+import org.openstrap.core.db.OsaEventRow
+import org.openstrap.core.db.OsaResultRow
+import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.RawRecord
+import org.openstrap.core.db.RecoveryHeartRateRow
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepSpo2Sample
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.db.StressSample as DbStress
 import org.openstrap.core.strap.BloodOxygenRecord
 import org.openstrap.core.strap.BreathingRateRecord
 import org.openstrap.core.strap.HeartRateRecord
@@ -59,7 +61,6 @@ import org.openstrap.protocol.history.WorkoutSummary
 import org.openstrap.protocol.services.StrapReadiness
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.app.data.db.StressSample as DbStress
 import org.openstrap.protocol.history.StressSample as StrapStress
 
 /**
@@ -138,7 +139,7 @@ internal class HistoryStore(
             is HeartRateRecord -> collectHeartRate(r, b)
             is BloodOxygenRecord -> b.spo2 += Spo2Sample(r.time, r.percent)
             is HrvRecord -> collectHrv(r, b)
-            is RestingHeartRateRecord -> b.resting += RestingHeartRate(dayOf(r.time), r.bpm)
+            is RestingHeartRateRecord -> b.resting += RestingHeartRate(dayOf(r.time).toKotlinLocalDate(), r.bpm)
             is SleepDayRecord -> storeSleep(r)
             is SkinTemperatureRecord -> b.skin += SkinTemperature(r.time, r.celsius)
             is BreathingRateRecord -> b.breath += BreathRate(r.time, r.perMinute)
@@ -196,13 +197,13 @@ internal class HistoryStore(
 
     // A realtime value (86) must not replace the strap's daily resting HR (58) for the same day.
     private fun collectRestHrRealtime(r: RestHrRealtime, b: Batch) {
-        if (r.realtimeRestHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp), r.realtimeRestHr)
+        if (r.realtimeRestHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp).toKotlinLocalDate(), r.realtimeRestHr)
     }
 
     private fun collectPai(r: PaiRecord, b: Batch) {
         b.pai += PaiSample(r.timestamp, r.dailyPai, r.totalPai, r.restHr, r.maxHr, r.nextActivityScores?.getOrNull(1))
         // The strap's resting-HR profile; used only for days without a real resting value.
-        if (r.restHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp), r.restHr)
+        if (r.restHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp).toKotlinLocalDate(), r.restHr)
     }
 
     // Every record as sent, extras and all, so they can be decoded later ([SleepSpo2Sample]).
@@ -244,7 +245,7 @@ internal class HistoryStore(
     // The strap's day is its local midnight, taken as its date in the phone's zone, as the strap keeps the phone's.
     private fun collectReadiness(r: StrapReadiness, b: Batch) {
         if (r.score != null) b.readiness += StrapReadinessRow(
-            DayKey.fromLegacy(r.day, zone), r.updatedAt, r.score, r.hrvScore, r.restingHrScore,
+            DayKey.fromLegacy(r.day, zone).toKotlinLocalDate(), r.updatedAt, r.score, r.hrvScore, r.restingHrScore,
             r.skinTemperatureScore, r.breathingScore, r.sleepHrv, r.sleepRestingHr, r.algorithmVersion,
         )
     }
@@ -257,7 +258,7 @@ internal class HistoryStore(
     private suspend fun withoutZeppRewrites(rows: List<StrapReadinessRow>): List<StrapReadinessRow> {
         val zepp = rows.filter { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION }
         if (zepp.isEmpty()) return rows
-        val own = dao.strapReadinessOnce(zepp.minOf { it.day }, zepp.maxOf { it.day })
+        val own = dao.strapReadinessOnce(zepp.minOf { it.day }.toJavaLocalDate(), zepp.maxOf { it.day }.toJavaLocalDate())
             .filter { it.score != null && it.algorithmVersion != Recovery.ZEPP_ALGORITHM_VERSION }
             .mapTo(HashSet()) { it.day }
         return rows.filterNot { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION && it.day in own }
@@ -287,7 +288,7 @@ internal class HistoryStore(
         if (b.sleepSpo2.isNotEmpty()) dao.insertSleepSpo2(b.sleepSpo2)
         if (b.osaEvents.isNotEmpty()) dao.insertOsaEvents(b.osaEvents)
         if (b.osaResults.isNotEmpty()) dao.insertOsaResults(b.osaResults)
-        if (b.maxHr.isNotEmpty()) dao.insertDailyMaxHr(b.maxHr.map { (day, bpm) -> DailyMaxHr(day, bpm) })
+        if (b.maxHr.isNotEmpty()) dao.insertDailyMaxHr(b.maxHr.map { (day, bpm) -> DailyMaxHr(day.toKotlinLocalDate(), bpm) })
         if (b.recoveryHr.isNotEmpty()) dao.insertRecoveryHeartRate(b.recoveryHr)
         if (b.extended.isNotEmpty()) dao.insertActivityExtended(b.extended)
         if (b.raw.isNotEmpty()) dao.insertRawRecords(b.raw)

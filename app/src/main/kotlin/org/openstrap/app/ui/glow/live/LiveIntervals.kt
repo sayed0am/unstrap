@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.app.data.Phase
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkoutRound
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.glow.HaloButton
@@ -56,6 +55,7 @@ import org.openstrap.app.ui.dashboard.LocalHeartZones
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
+import org.openstrap.core.db.AppWorkoutRound
 
 /**
  * HIIT (workout-rules.md, HIIT; boards HaloLiveHiitWork and HaloLiveHiitRest): the phase's hero lit red for work and

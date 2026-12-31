@@ -9,9 +9,9 @@ import org.openstrap.app.data.Strength
 import org.openstrap.app.data.Structure
 import org.openstrap.app.data.WorkoutSetup.GoalKind
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.SavedWorkout
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.db.SavedWorkout
 
 /*
  * Ready's goal for each family (board HaloReadyEveryKind): the goal type on the page, the hero, and the settings the

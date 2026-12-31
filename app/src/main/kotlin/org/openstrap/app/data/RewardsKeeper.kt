@@ -50,13 +50,13 @@ class RewardsKeeper(
      * game's periods aren't rounds; a workout with none recorded (the strap's, or from before they were kept) has 0.
      */
     private fun finishedRounds(
-        structure: String?, rows: List<org.openstrap.app.data.db.AppWorkoutRound>, shownStart: Long, end: Long,
+        structure: String?, rows: List<org.openstrap.core.db.AppWorkoutRound>, shownStart: Long, end: Long,
     ): Int {
         if (Structure.parse(structure).let { it == null || it is Structure.Periods }) return 0
         return rows.count { r -> r.workEnd?.let { it in shownStart..end } == true }
     }
 
-    private class DaysRead(val stamp: org.openstrap.app.data.db.TableStamp, val zone: ZoneId, val at: Long, val days: List<Rewards.Day>)
+    private class DaysRead(val stamp: org.openstrap.core.db.TableStamp, val zone: ZoneId, val at: Long, val days: List<Rewards.Day>)
 
     @Volatile private var daysRead: DaysRead? = null
     private val daysLock = kotlinx.coroutines.sync.Mutex()
@@ -93,7 +93,7 @@ class RewardsKeeper(
     }
 
     /** The weeks and badges stored: past weeks' goals, and badges once earned. */
-    suspend fun stored(): Pair<List<org.openstrap.app.data.db.WeekResult>, List<org.openstrap.app.data.db.BadgeRow>> =
+    suspend fun stored(): Pair<List<org.openstrap.core.db.WeekResult>, List<org.openstrap.core.db.BadgeRow>> =
         withContext(Dispatchers.IO) { dao.weekResultsOnce() to dao.badgesOnce() }
 
     /** Works everything out again from [workouts] against [goal] and stores it. */

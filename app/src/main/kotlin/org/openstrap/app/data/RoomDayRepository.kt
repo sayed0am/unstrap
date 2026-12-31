@@ -5,10 +5,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DailyPai
-import org.openstrap.app.data.db.SleepSession
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyPai
+import org.openstrap.core.db.SleepSession
 import org.openstrap.protocol.services.StepTotals
 import java.time.LocalDate
 import java.time.ZoneId
@@ -33,7 +34,7 @@ class RoomDayRepository(
     override fun dailyPai(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyPai>> = health.dailyPai(from, to)
     override fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>> = health.dailyCalories(from, to)
     override fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> = health.dailySteps(from, to)
-    override fun personalBest(kind: String): Flow<org.openstrap.app.data.db.PersonalBest?> = health.personalBest(kind)
+    override fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = health.personalBest(kind)
     override suspend fun mostStepsBefore(date: LocalDate): Int? = health.mostStepsBefore(date)
     override fun deletedSleep(): Flow<List<SleepEdits.Resolved>> = health.deletedSleep()
     override suspend fun setSleepTimes(strap: SleepSession, start: Long, end: Long) = health.setSleepTimes(strap, start, end)
@@ -207,7 +208,7 @@ class RoomDayRepository(
             val days = (6 downTo 0).map { date.minusDays(it.toLong()) }
             val restingTrend = days.map { d ->
                 val w = DayWindow.of(d, zone)
-                val stored = resting.firstOrNull { it.day == d }?.bpm
+                val stored = resting.firstOrNull { it.day.toJavaLocalDate() == d }?.bpm
                 // Our own estimate (lowest 30-min average) only means something with most of a day's data.
                 val inDay = { t: Long -> t in w.from..w.to }
                 val series = Summaries.heartRateSeries(hr.filter { inDay(it.timestamp) }, act.filter { inDay(it.timestamp) })

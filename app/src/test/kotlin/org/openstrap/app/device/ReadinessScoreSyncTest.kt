@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toJavaLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -51,7 +52,7 @@ class ReadinessScoreSyncTest {
     }
 
     private suspend fun saved() =
-        db.healthDao().strapReadinessAll().sortedBy { it.day }.map { Triple(it.day, it.score, it.algorithmVersion) }
+        db.healthDao().strapReadinessAll().sortedBy { it.day.toJavaLocalDate() }.map { Triple(it.day.toJavaLocalDate(), it.score, it.algorithmVersion) }
 
     @Test fun `a score Zepp wrote back doesn't replace the strap's own`() = runTest {
         val keeper = keeper()

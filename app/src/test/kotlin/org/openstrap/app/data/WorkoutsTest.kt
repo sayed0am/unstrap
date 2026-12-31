@@ -3,9 +3,9 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 
 class WorkoutsTest {
     private val start = 1_000_000L
@@ -121,7 +121,7 @@ class WorkoutsTest {
     @Test
     fun aStrapWorkoutInsideAPhoneOneIsTheSameWorkout() {
         // As on 29 Oct: a walk started on the phone 21:36 to 23:31, the strap's auto-detected "Activity" 22:53 to 23:31.
-        val walk = org.openstrap.app.data.db.AppWorkout(start, start + 6892, 3)
+        val walk = org.openstrap.core.db.AppWorkout(start, start + 6892, 3)
         val detected = Workout(start + 4638, start + 6876, 223, 2238, 277, 117, 140, 90, 1f, 0.1f, 16, null, null, subtype = 1)
         assertEquals(walk, Workouts.phoneTwin(detected, listOf(walk), start + 9000))
         val listed = Workouts.listed(listOf(detected), emptyList(), emptyList(), listOf(walk), emptyMap(), 190, now = start + 9000)
@@ -149,7 +149,7 @@ class WorkoutsTest {
     fun aTrimOrEndAtLeavesTheStrapCopyWithItsWorkout() {
         // A 30 min walk, the stop prompt 8 min later, End at tapped at 41 min: the strap stopped at 41 min. Shown as
         // 0 to 30 min, 11 min of the strap's copy lies outside, more than the 10 min allowed, so it listed twice.
-        val walk = org.openstrap.app.data.db.AppWorkout(start, start + 1800, 3, recordedEnd = start + 2460)
+        val walk = org.openstrap.core.db.AppWorkout(start, start + 1800, 3, recordedEnd = start + 2460)
         val strapCopy = Workout(start, start + 2460, 3, 2460, 200, 110, 130, 80, 1f, 0.1f, 10, null, null)
         assertEquals(walk, Workouts.phoneTwin(strapCopy, listOf(walk), start + 9000))
         assertEquals(1, Workouts.listed(listOf(strapCopy), emptyList(), emptyList(), listOf(walk), emptyMap(), 190, now = start + 9000).size)

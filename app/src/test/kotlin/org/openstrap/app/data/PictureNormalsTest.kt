@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.Recovery.Minute
 import org.openstrap.app.data.Recovery.Night
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 
 /** What the picture cards read from the model that it didn't hand out before: Charge at bedtime, disturbances' band. */
 class PictureNormalsTest {

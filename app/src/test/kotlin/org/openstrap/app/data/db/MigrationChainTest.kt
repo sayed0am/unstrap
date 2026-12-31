@@ -2,6 +2,7 @@ package org.openstrap.app.data.db
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -9,6 +10,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.MigrationHarness
 import org.openstrap.app.testing.SourceTree
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.DismissedWorkout
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.StressSample
+import org.openstrap.core.db.WeighIn
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -61,7 +72,7 @@ class MigrationChainTest {
         assertEquals(listOf(StressSample(3060, 33)), dao.stressOnce(0, 5000))
         assertEquals(listOf(HrvSample(3120, 48)), dao.hrvOnce(0, 5000))
         // A day key from then (the local midnight of 2 January 1970 in UTC) becomes that date.
-        assertEquals(listOf(RestingHeartRate(LocalDate.of(1970, 1, 2), 55)), dao.restingHrOnce(LocalDate.EPOCH, LocalDate.of(1970, 1, 3)))
+        assertEquals(listOf(RestingHeartRate(LocalDate.of(1970, 1, 2).toKotlinLocalDate(), 55)), dao.restingHrOnce(LocalDate.EPOCH, LocalDate.of(1970, 1, 3)))
         assertEquals(setOf(0L, 8L), dao.hoursWithData(0, 100_000).first().toSet())
     }
 

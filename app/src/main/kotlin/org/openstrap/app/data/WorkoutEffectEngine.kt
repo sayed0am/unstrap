@@ -2,11 +2,13 @@ package org.openstrap.app.data
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -110,7 +112,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
 
     /** Daytime resting HR at [t]: the strap's daily values over [Recovery.RHR_DAYS], else [DEFAULT_RESTING_HR]. */
     suspend fun restingHr(t: Long, zone: ZoneId = ZoneId.systemDefault()): Float = Recovery.daytimeRestingHr(
-        dao.restingHrIn(t - Recovery.RHR_DAYS * DAY, t, zone).associate { Days.start(it.day, zone) to it.bpm.toFloat() },
+        dao.restingHrIn(t - Recovery.RHR_DAYS * DAY, t, zone).associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
         emptyMap(), dayStart(t, zone),
     ) ?: DEFAULT_RESTING_HR
 
@@ -169,7 +171,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
     /** Recovery still owed at [w]'s start from the latest earlier workouts, phone or strap, in minutes. */
     private suspend fun carriedMinutes(w: AppWorkout): Int {
         val since = w.from - (WorkoutEffect.MAX_RECOVERY_H * 3600).toLong()
-        val phone = dao.appWorkoutsOnce(since, w.from).filter { it.start != w.start && it.end != null && it.end <= w.from }
+        val phone = dao.appWorkoutsOnce(since, w.from).filter { p -> p.start != w.start && p.end.let { it != null && it <= w.from } }
             .mapNotNull { p -> p.recoveryMinutes?.let { p.end!! to it } }
         val strap = dao.sportEffectsOnce(since, w.from).mapNotNull { e -> e.recoveryMinutes?.let { e.end to it } }
         return (phone + strap).maxOfOrNull { (end, minutes) -> minutes - ((w.from - end) / 60).toInt() }?.coerceAtLeast(0) ?: 0

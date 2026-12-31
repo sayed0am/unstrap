@@ -10,7 +10,6 @@ import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TEST_LOCALES
@@ -22,6 +21,7 @@ import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.glow.draw.DotFont
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.db.AppWorkout
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale

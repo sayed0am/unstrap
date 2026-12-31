@@ -1,10 +1,11 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutRound
+
 
 /**
  * A structured workout's rounds (workouts spec 2.5, 4), stored as [code] on the workout
- * ([org.openstrap.app.data.db.AppWorkout.structure]):
+ * ([org.openstrap.core.db.AppWorkout.structure]):
  *
  * - [Timed]: "t:20/10x8", [work] seconds on, [rest] off, [rounds] times (Tabata, 40 / 20).
  * - [EveryMinute]: "e:60x12", a round starts every [period] seconds; you tap Done and rest for what's left of it.
@@ -110,11 +111,13 @@ object Phases {
     /** The phase [rounds] are in under [s], [extra] seconds added to the rest under way (+10 s). */
     fun phase(s: Structure, rounds: List<AppWorkoutRound>, active: (Long) -> Long, extra: Long = 0): Phase {
         val last = rounds.lastOrNull() ?: return if (s.warmUp) Phase.WarmUp else Phase.Work(0, 0, workEnd(s, 0, null))
+        val worked = last.workEnd
+        val rested = last.restEnd
         return when {
-            last.workEnd == null -> Phase.Work(last.index, last.workStart, workEnd(s, last.workStart, active))
-            last.restEnd == null -> Phase.Rest(last.index, last.workEnd, restEnd(s, last, active) + extra)
+            worked == null -> Phase.Work(last.index, last.workStart, workEnd(s, last.workStart, active))
+            rested == null -> Phase.Rest(last.index, worked, restEnd(s, last, active) + extra)
             last.index + 1 >= s.rounds -> Phase.Done
-            else -> Phase.Work(last.index + 1, last.restEnd, null)
+            else -> Phase.Work(last.index + 1, rested, null)
         }
     }
 

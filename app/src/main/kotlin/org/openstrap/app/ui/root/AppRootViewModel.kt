@@ -215,8 +215,8 @@ class AppRootViewModel(
     private class RewardsInputs(
         val workouts: List<WorkoutAnalysis>,
         val goal: Int,
-        val bests: List<org.openstrap.app.data.db.PersonalBest>,
-        val earned: List<org.openstrap.app.data.db.BadgeRow>,
+        val bests: List<org.openstrap.core.db.PersonalBest>,
+        val earned: List<org.openstrap.core.db.BadgeRow>,
     )
 
     private val shownDay = MutableStateFlow<LocalDate?>(null)

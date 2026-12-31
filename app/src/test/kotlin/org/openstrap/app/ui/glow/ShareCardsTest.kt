@@ -6,12 +6,12 @@ import org.junit.Test
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.data.HeartZones
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkoutSet
 
 /** The share card's route hides its ends and fits its box, and each kind of card says what its board does. */
 class ShareCardsTest {
@@ -84,7 +84,7 @@ class ShareCardsTest {
         // Half an hour coming down from 96 to 66.
         val w = AppWorkout(start, start + 1800, 74, averageHeartRate = 80)
         val hr = (0L..1800L step 5).map { AppWorkoutHeartRate(start, start + it, (96 - it * 30 / 1800).toInt(), false) }
-        val recorded = hr.map { org.openstrap.app.data.db.WorkoutHeartRate(start, it.timestamp, it.bpm) }
+        val recorded = hr.map { org.openstrap.core.db.WorkoutHeartRate(start, it.timestamp, it.bpm) }
         val calm = PhoneSummary(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
         val readings = recorded.map { it.timestamp to it.bpm }
         assertEquals(readings, org.openstrap.app.ui.workout.FamilySummary.readings(calm))

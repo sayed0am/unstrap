@@ -2,7 +2,7 @@ package org.openstrap.app.health
 
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.Weights
-import org.openstrap.app.data.db.WeighIn
+import org.openstrap.core.db.WeighIn
 import kotlin.math.abs
 
 /** The start of a weigh-in's clientRecordId; the rest is [WeighIn.id]. */

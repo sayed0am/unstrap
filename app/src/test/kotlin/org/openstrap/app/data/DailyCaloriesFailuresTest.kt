@@ -11,10 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.RestingHeartRate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog

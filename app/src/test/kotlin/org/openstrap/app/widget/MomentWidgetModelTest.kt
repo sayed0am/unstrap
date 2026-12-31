@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -16,8 +18,6 @@ import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.TabCopy

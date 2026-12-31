@@ -14,11 +14,11 @@ import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import androidx.compose.ui.graphics.Color
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.ItemRow
 import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.core.db.SleepSession
 import java.time.ZoneId
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay

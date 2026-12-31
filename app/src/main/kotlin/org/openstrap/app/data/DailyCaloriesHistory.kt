@@ -4,11 +4,13 @@ import android.util.Log
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.db.DailyCaloriesRow
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.DailyCaloriesRow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -63,7 +65,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
     /** VO2max for a run of days, worked out once a week and weight, which is all it moves with ([calories]). */
     private inner class WeeklyVo2max(
-        private val profile: UserProfile, private val zone: ZoneId, private val weighIns: List<org.openstrap.app.data.db.WeighIn>,
+        private val profile: UserProfile, private val zone: ZoneId, private val weighIns: List<org.openstrap.core.db.WeighIn>,
     ) {
         private val firstDay = Weeks.firstDay()
         private val known = HashMap<Pair<LocalDate, Float?>, Float?>()
@@ -160,7 +162,8 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     ): EnergyExpenditure.Day? {
         val from = DayWindow.of(d, zone).from
         val restingHr = Recovery.daytimeRestingHr(
-            dao.restingHrIn(from - Recovery.RHR_DAYS * 86_400L, from, zone).associate { Days.start(it.day, zone) to it.bpm.toFloat() },
+            dao.restingHrIn(from - Recovery.RHR_DAYS * 86_400L, from, zone)
+                .associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
             emptyMap(), from,
         ) ?: DEFAULT_RESTING_HR
         return engine.calories(d, profile, restingHr, maxHr, vo2max, zone, now)
@@ -183,7 +186,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
         /** [e] as the row for [day]. */
         fun row(day: LocalDate, e: EnergyExpenditure.Day, now: Long) = DailyCaloriesRow(
-            day = day,
+            day = day.toKotlinLocalDate(),
             updatedAt = now,
             totalKcal = e.totalKcal,
             activeKcal = e.activeKcal,

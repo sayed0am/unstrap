@@ -11,12 +11,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.db.WeighIn
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate

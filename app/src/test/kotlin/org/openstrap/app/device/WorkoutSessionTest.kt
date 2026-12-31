@@ -31,21 +31,21 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.CallBuzz
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Activity
 import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.db.ActivityMinute
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutRoutePoint
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
@@ -702,7 +702,7 @@ class WorkoutSessionTest {
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1, useGps = true, keepRoute = true))
             db.healthDao().insertRoutePoints(
-                (0..1200 step 5).map { AppWorkoutRoutePoint.of(t0, org.openstrap.app.data.Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f)) },
+                (0..1200 step 5).map { org.openstrap.app.data.Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f).toRow(t0) },
             )
         }
         val s = session(leftWaitMs = SHORT_WAIT_MS)
@@ -784,7 +784,7 @@ class WorkoutSessionTest {
             db.healthDao().upsertAppWorkout(
                 AppWorkout(start = t0, end = t0 + 600, sportType = SportTypes.WALK, useGps = true, keepRoute = true, distanceMeters = full),
             )
-            db.healthDao().insertRoutePoints(route.map { AppWorkoutRoutePoint.of(t0, it) })
+            db.healthDao().insertRoutePoints(route.map { it.toRow(t0) })
         }
         val s = session()
         s.trim(t0, from = t0, to = t0 + 300)
@@ -807,7 +807,7 @@ class WorkoutSessionTest {
                     distanceMeters = Route.distance(route).toFloat(), stretches = first.code,
                 ),
             )
-            db.healthDao().insertRoutePoints(route.map { AppWorkoutRoutePoint.of(t0, it) })
+            db.healthDao().insertRoutePoints(route.map { it.toRow(t0) })
         }
         val s = session()
         s.trim(t0, from = t0 + 300, to = t0 + 1200)
@@ -1211,7 +1211,7 @@ class WorkoutSessionTest {
             real.upsertAppWorkout(workout)
         }
 
-        override suspend fun upsertSets(sets: List<org.openstrap.app.data.db.AppWorkoutSet>) {
+        override suspend fun upsertSets(sets: List<org.openstrap.core.db.AppWorkoutSet>) {
             if (failing || failingSets) throw android.database.sqlite.SQLiteException("disk I/O error")
             real.upsertSets(sets)
         }

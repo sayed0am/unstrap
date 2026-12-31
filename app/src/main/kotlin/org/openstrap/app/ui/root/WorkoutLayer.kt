@@ -31,6 +31,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import org.openstrap.core.db.SavedWorkout
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
@@ -39,7 +40,6 @@ import org.openstrap.app.data.SportSettings
 import org.openstrap.app.data.WorkoutPlan
 import org.openstrap.app.data.WorkoutSetup
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.SavedWorkout
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState

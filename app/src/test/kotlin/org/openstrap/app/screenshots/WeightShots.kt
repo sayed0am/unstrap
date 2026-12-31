@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.i18n.ResourceStrings
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WeightCopy
@@ -26,6 +25,7 @@ import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.weight.WeightActions
 import org.openstrap.app.ui.weight.WeightCard
 import org.openstrap.app.ui.weight.WeightPage
+import org.openstrap.core.db.WeighIn
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneOffset

@@ -91,7 +91,7 @@ fun GlowSleepScreen(
     /** The nightly model, for regularity and breathing disturbances. */
     recovery: org.openstrap.app.data.RecoveryResult? = null,
     /** Brings back a night the user deleted, the strap's own session given: the hero's Restore. */
-    onRestore: (org.openstrap.app.data.db.SleepSession) -> Unit = {},
+    onRestore: (org.openstrap.core.db.SleepSession) -> Unit = {},
 ) {
     val list = rememberLazyListState()
     val rec = recovery
@@ -141,7 +141,7 @@ internal val SleepGlow = org.openstrap.app.ui.glow.draw.heroStyle(MetricColors.s
  * ([onOpen]). A night the user deleted says so, with Restore ([onRestore]).
  */
 @Composable
-private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.openstrap.app.data.db.SleepSession) -> Unit, onOpen: () -> Unit) {
+private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.openstrap.core.db.SleepSession) -> Unit, onOpen: () -> Unit) {
     // One time asleep, time awake and wake count for the night, from its stage rows ([ShownNight]).
     val night = remember(state.sleep, state.sleepStages) { state.shownNight() }
     val session = night?.session

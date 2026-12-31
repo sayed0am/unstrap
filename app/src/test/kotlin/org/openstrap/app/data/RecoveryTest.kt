@@ -10,7 +10,7 @@ import org.openstrap.app.data.Recovery.Factor
 import org.openstrap.app.data.Recovery.Minute
 import org.openstrap.app.data.Recovery.Night
 import org.openstrap.app.data.Recovery.State
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepStage
 import kotlin.random.Random
 
 class RecoveryTest {

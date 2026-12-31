@@ -3,9 +3,9 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.SleepStage
 
 class SummariesTest {
     private fun minute(t: Long, steps: Int, hr: Int? = null) = ActivityMinute(t, steps, 0, 0, hr)

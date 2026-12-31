@@ -51,7 +51,6 @@ import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.HeartReadings
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.dashboard.DailyHistory
@@ -73,6 +72,7 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.core.db.SleepSession
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -647,7 +647,7 @@ internal fun NapsDetail(
                             val detected = state.napsAsDetected[nap.start]
                             val stages = state.napStages[nap.start].orEmpty()
                             // Heart rate as in the hour before and no deep sleep: maybe sitting still, said, never removed.
-                            val deep = state.napBreakdowns[nap.start]?.byStage?.get(org.openstrap.app.data.db.SleepStage.DEEP) ?: 0L
+                            val deep = state.napBreakdowns[nap.start]?.byStage?.get(org.openstrap.core.db.SleepStage.DEEP) ?: 0L
                             SleepEdits.stillHeartRate(state.heartRate.map { it.x to it.y }, nap.start, nap.end, deep)?.let {
                                 HaloNote(SleepCopy.stillNap(it), Modifier.padding(bottom = Space.S12))
                             }
@@ -656,8 +656,8 @@ internal fun NapsDetail(
                                 StageStrip(stages, height = 8.dp)
                                 state.napBreakdowns[nap.start]?.let { b ->
                                     val figures = listOf(
-                                        org.openstrap.app.data.db.SleepStage.DEEP, org.openstrap.app.data.db.SleepStage.REM,
-                                        org.openstrap.app.data.db.SleepStage.LIGHT, org.openstrap.app.data.db.SleepStage.AWAKE,
+                                        org.openstrap.core.db.SleepStage.DEEP, org.openstrap.core.db.SleepStage.REM,
+                                        org.openstrap.core.db.SleepStage.LIGHT, org.openstrap.core.db.SleepStage.AWAKE,
                                     ).mapNotNull { st -> b.byStage[st]?.takeIf { it > 0 }?.let { Units.duration(it) to SLEEP_NAMES[st].orEmpty() } }
                                     if (figures.isNotEmpty()) HaloFigures(figures, Modifier.padding(top = Space.S12))
                                 }

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.db.WeighIn
+import org.openstrap.core.db.WeighIn
 
 /** What a read of Health Connect's weight writes, leaves alone and takes away. */
 class WeightImportTest {

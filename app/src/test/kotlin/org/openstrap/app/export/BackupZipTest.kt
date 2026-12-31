@@ -12,8 +12,8 @@ import org.junit.Test
 import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.openstrap.app.BuildConfig
-import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.core.db.HeartRateSample
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream

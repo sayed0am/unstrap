@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,13 +13,15 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.Spo2Sample
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.Spo2Sample
 import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -102,6 +105,19 @@ class RoomDayRepositoryTest {
         val d = day { n -> n.nights.first().spo2 != null }
         assertEquals(oldest, d.nights.first().date)
         assertEquals(95f, d.nights.first().spo2)
+    }
+
+    @Test fun `the strap's resting heart rate is shown for its own day, ahead of our estimate`() {
+        val yesterday = date.minusDays(1)
+        runBlocking {
+            val dao = db.healthDao()
+            // Enough readings on both days for an estimate of 70, but the strap sent its own for yesterday only.
+            for (d in listOf(yesterday, date)) dao.insertHeartRate((0 until 8 * 60).map { HeartRateSample(at(d, 10) + it * 60L, 70) })
+            dao.insertRestingHr(listOf(RestingHeartRate(yesterday.toKotlinLocalDate(), 52)))
+        }
+        val d = day { it.restingTrend.last().value != null && it.restingTrend[5].value != null }
+        assertEquals(listOf(DayValue(yesterday, 52f), DayValue(date, 70f)), d.restingTrend.takeLast(2))
+        assertEquals(listOf(false, true), d.restingEstimated.takeLast(2))
     }
 
     @Test fun `the week's trends run to the day shown, with nothing where a day has no data`() {

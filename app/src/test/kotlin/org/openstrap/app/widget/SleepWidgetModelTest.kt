@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -11,8 +13,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TabCopy

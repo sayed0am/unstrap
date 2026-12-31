@@ -3,8 +3,8 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkoutRound
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.db.AppWorkoutRound
 
 class GamesTest {
     @Test

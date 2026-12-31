@@ -19,12 +19,12 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.SleepSession
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config

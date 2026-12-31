@@ -18,15 +18,15 @@ import kotlin.math.max
  * A phone workout's active parts: [activeRanges] from its shown start to its end (now while recording), less its
  * pauses, the one under way included.
  */
-fun Recovery.activeRanges(w: org.openstrap.app.data.db.AppWorkout, now: Long): List<LongRange> {
+fun Recovery.activeRanges(w: org.openstrap.core.db.AppWorkout, now: Long): List<LongRange> {
     val end = w.end ?: now
     return activeRanges(w.from, end, w.pauseRanges + listOfNotNull(w.pausedAt?.let { it..end }))
 }
 
 /** Every stored workout's active time, phone ([activeRanges]) and strap (start until end), as [inWorkout] takes it. */
 fun Recovery.workoutRanges(
-    phone: List<org.openstrap.app.data.db.AppWorkout>,
-    strap: List<org.openstrap.app.data.db.Workout>,
+    phone: List<org.openstrap.core.db.AppWorkout>,
+    strap: List<org.openstrap.core.db.Workout>,
     now: Long,
 ): List<LongRange> = (phone.flatMap { activeRanges(it, now) } + strap.map { it.start until it.end }).filter { !it.isEmpty() }
 
@@ -43,8 +43,8 @@ data class LongRun(val start: Long, val seconds: Long, val longestBefore: Long) 
  * A strap run that overlaps a phone run is the same run, so only the phone's counts.
  */
 fun Recovery.runs(
-    phone: List<org.openstrap.app.data.db.AppWorkout>,
-    strap: List<org.openstrap.app.data.db.Workout>,
+    phone: List<org.openstrap.core.db.AppWorkout>,
+    strap: List<org.openstrap.core.db.Workout>,
 ): List<Run> {
     val own = phone.filter { it.sportType in SportTypes.RUNS }.mapNotNull { w ->
         w.end?.let { end -> Run(w.from, end, activeRanges(w, end).sumOf { it.last - it.first + 1 }) }
@@ -71,8 +71,8 @@ fun Recovery.longRun(runs: List<Run>, from: Long, to: Long): LongRun? = runs.fil
  * effect add nothing; [stressExcluded] already covers their 20 minutes.
  */
 fun Recovery.stressTails(
-    phone: List<org.openstrap.app.data.db.AppWorkout>,
-    strap: List<org.openstrap.app.data.db.Workout>,
+    phone: List<org.openstrap.core.db.AppWorkout>,
+    strap: List<org.openstrap.core.db.Workout>,
 ): List<LongRange> {
     fun tail(end: Long, te: Float?): LongRange? = when {
         te == null || te < HARD_WORKOUT_TE -> null
@@ -211,7 +211,7 @@ fun Recovery.withWorkoutMinutes(minutes: List<Pair<Long, Int>>, workouts: List<M
 
 /**
  * The active parts of a workout from [from] until [end] (exclusive), leaving out [pauses] (inclusive second ranges,
- * as [org.openstrap.app.data.db.AppWorkout.pauseRanges] stores them), so paused time isn't workout load.
+ * as [org.openstrap.core.db.AppWorkout.pauseRanges] stores them), so paused time isn't workout load.
  */
 fun Recovery.activeRanges(from: Long, end: Long, pauses: List<LongRange>): List<LongRange> {
     var parts = listOf(from until end)

@@ -15,9 +15,9 @@ import org.openstrap.app.data.settings.StrapSnapshot
 import org.openstrap.app.device.SyncState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.StrapBands
-import org.openstrap.app.data.db.SleepEdit
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.SleepEdit
 import org.openstrap.protocol.services.StepTotals
 
 /**

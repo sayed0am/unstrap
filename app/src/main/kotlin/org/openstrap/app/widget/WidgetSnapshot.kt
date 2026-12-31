@@ -17,11 +17,7 @@ import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.Workout
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.StrapSnapshot
 import org.openstrap.app.data.settings.UserProfile
@@ -30,6 +26,10 @@ import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.Workout
 import org.openstrap.protocol.services.StepTotals
 import java.time.Instant
 import java.time.LocalDate

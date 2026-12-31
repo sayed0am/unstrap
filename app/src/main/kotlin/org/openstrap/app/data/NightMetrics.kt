@@ -1,8 +1,9 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.NightMetricsRow
-import org.openstrap.app.data.db.StrapReadinessRow
+import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.NightMetricsRow
+import org.openstrap.core.db.StrapReadinessRow
 import java.time.ZoneId
 import kotlin.math.ln
 
@@ -30,7 +31,7 @@ object NightMetrics {
 
     /** [n]'s row, under the date its morning ([Recovery.Night.day], a local midnight in [zone]) has there. */
     fun row(n: Recovery.Night, strap: StrapReadinessRow?, now: Long, zone: ZoneId) = NightMetricsRow(
-        day = Days.date(n.day, zone),
+        day = Days.date(n.day, zone).toKotlinLocalDate(),
         updatedAt = now,
         hrvLn = hrvLn(n),
         hrvSamples = n.hrvSamples,

@@ -8,8 +8,8 @@ import org.junit.Test
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.core.db.SleepSession
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.openstrap.app.presentation.DaySource

@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.presentation.WeightTrend
@@ -65,6 +64,7 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.db.WeighIn
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.ceil

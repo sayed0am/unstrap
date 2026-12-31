@@ -3,7 +3,7 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.DailyAggregate
+import org.openstrap.core.db.DailyAggregate
 import java.time.LocalDate
 
 class DayStatTest {

@@ -45,7 +45,6 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.openstrap.app.data.Phase
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.ui.glow.LineDots
@@ -60,6 +59,7 @@ import org.openstrap.app.ui.glow.live.WorkoutHeartCard
 import org.openstrap.app.ui.glow.live.ZoneTimeBar
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.core.db.AppWorkout
 
 /**
  * Debug builds only: every design v2 foundation piece on one scrolling screen, to check them on a phone, then the live

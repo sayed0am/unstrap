@@ -4,9 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import org.openstrap.core.db.SleepStage
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowStage
 import org.openstrap.app.ui.theme.MetricColors
@@ -417,8 +417,8 @@ fun stageStripSegments(spans: List<org.openstrap.app.presentation.StageSpan>, wi
 
 /** A sleep stage's colour, as on the strap's own charts. */
 internal fun stageColor(stage: Int): Color = when (stage) {
-    org.openstrap.app.data.db.SleepStage.DEEP -> MetricColors.sleepDeep
-    org.openstrap.app.data.db.SleepStage.REM -> MetricColors.sleepRem
-    org.openstrap.app.data.db.SleepStage.AWAKE -> MetricColors.sleepAwake
+    org.openstrap.core.db.SleepStage.DEEP -> MetricColors.sleepDeep
+    org.openstrap.core.db.SleepStage.REM -> MetricColors.sleepRem
+    org.openstrap.core.db.SleepStage.AWAKE -> MetricColors.sleepAwake
     else -> MetricColors.sleepLight
 }

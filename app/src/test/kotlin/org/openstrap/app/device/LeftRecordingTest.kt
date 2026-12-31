@@ -2,8 +2,8 @@ package org.openstrap.app.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.device.LeftRecording.Verdict
+import org.openstrap.core.db.AppWorkoutHeartRate
 
 /** Where a workout left recording while the app was killed ends, by what the phone and the strap saw (decisions 2026-11-03). */
 class LeftRecordingTest {

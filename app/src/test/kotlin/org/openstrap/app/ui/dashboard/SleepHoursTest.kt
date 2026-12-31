@@ -3,7 +3,7 @@ package org.openstrap.app.ui.dashboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.SleepSession
+import org.openstrap.core.db.SleepSession
 import java.time.LocalDate
 import java.time.ZoneOffset
 

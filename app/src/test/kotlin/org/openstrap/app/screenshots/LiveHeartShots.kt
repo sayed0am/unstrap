@@ -8,8 +8,6 @@ import org.junit.Before
 import org.junit.Test
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
@@ -17,6 +15,8 @@ import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
 import org.openstrap.app.ui.glow.live.LocalLiveClock
 import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.HeartTrace
 import org.robolectric.annotation.Config
 

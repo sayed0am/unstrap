@@ -2,13 +2,14 @@ package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.DailyMaxHr
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.SleepSession
 import java.lang.reflect.Proxy
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -69,9 +70,9 @@ class RecoveryEngineTest {
         val days = listOf(3L, 10L).map { date.minusDays(it) }
         val minutes = effort(3, 175) + effort(10, 176)
         // The strap's 205 on two days isn't backed by the minutes (175-176), so Tanaka stands.
-        assertEquals(180f, maxHr(dao(minutes, days.map { DailyMaxHr(it, 205) })), 0.01f)
+        assertEquals(180f, maxHr(dao(minutes, days.map { DailyMaxHr(it.toKotlinLocalDate(), 205) })), 0.01f)
         // Within 10 bpm of the minutes it counts: 184 and 185 agree, raising max HR to 184.
-        assertEquals(184f, maxHr(dao(minutes, listOf(DailyMaxHr(days[0], 184), DailyMaxHr(days[1], 185)))), 0.01f)
+        assertEquals(184f, maxHr(dao(minutes, listOf(DailyMaxHr(days[0].toKotlinLocalDate(), 184), DailyMaxHr(days[1].toKotlinLocalDate(), 185)))), 0.01f)
     }
 
     /** A main sleep from [from] to [to] (clock times) on each of the [nights] nights before [date]'s morning. */

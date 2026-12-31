@@ -38,8 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import org.openstrap.core.db.SleepSession
 import kotlin.math.abs
-import org.openstrap.app.data.db.SleepSession
 
 /** The trim frame's sides, the handles. The strip is inset by as much so either side can reach its end. */
 internal val TrimSide = 12.dp

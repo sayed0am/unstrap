@@ -3,8 +3,8 @@ package org.openstrap.app.export
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.export.CsvExporter.Companion.writeCsv
+import org.openstrap.core.db.AppWorkout
 import java.io.StringWriter
 
 class CsvReaderTest {

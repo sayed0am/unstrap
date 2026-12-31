@@ -4,8 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.protocol.services.SportSession.State
 
 class WorkoutRecorderTest {
@@ -322,14 +322,14 @@ class WorkoutRecorderTest {
     /* ------------------------------------- The strap's own record and session ------------------------------------- */
 
     /** The strap's record of a HIIT session: it read 152 bpm on average where the live stream read 96. */
-    private val strapRecord = org.openstrap.app.data.db.Workout(
+    private val strapRecord = org.openstrap.core.db.Workout(
         start, start + 1800, 49, 1800, 300, 152, 181, 88, 3.4f, 1.2f, 40, null, null, subtype = 6,
     )
 
     @Test
     fun theStrapsRecordTakesOverEffectAndHeartRate() {
         val phone = AppWorkout(start = start, end = start + 1800, sportType = 49, averageHeartRate = 96, maxHeartRate = 120, vo2max = 44f)
-        val effect = org.openstrap.app.data.db.SportEffectRow(start + 1800, 600, null, 52f, null, null, null, null, 191)
+        val effect = org.openstrap.core.db.SportEffectRow(start + 1800, 600, null, 52f, null, null, null, null, 191)
         val w = WorkoutRecorder.withStrapRecord(phone, strapRecord, effect)!!
         assertEquals(152, w.averageHeartRate)
         assertEquals(181, w.maxHeartRate)

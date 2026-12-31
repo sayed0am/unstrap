@@ -50,11 +50,11 @@ import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.data.db.AppWorkout
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import androidx.compose.ui.semantics.onClick
+import org.openstrap.core.db.AppWorkout
 import java.time.LocalDate
 import org.openstrap.app.ui.theme.ControlSurface
 import org.openstrap.app.data.HeartZones

@@ -2,6 +2,7 @@ package org.openstrap.app.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,18 +13,18 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SkinTemperature
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -151,7 +152,7 @@ class OffWristTest {
 
     @Test fun `a new rule writes an old row again, on a day without data too`() = runBlocking {
         minutes(first, kind = 3, hr = null)
-        dao.insertDailyCalories(listOf(DailyCaloriesRow(first, 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))
+        dao.insertDailyCalories(listOf(DailyCaloriesRow(first.toKotlinLocalDate(), 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))
         val history = DailyCaloriesHistory(dao)
         val now = midnight(first.plusDays(30))
         history.update(you, profileChanged = false, zone = ZoneOffset.UTC, now = now)

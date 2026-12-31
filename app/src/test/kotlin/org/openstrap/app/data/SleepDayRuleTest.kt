@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,12 +16,12 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.SleepEdit
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.StrapReadinessRow
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.StrapReadinessRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
@@ -73,7 +74,7 @@ class SleepDayRuleTest {
         // The strap saw 21:00 to 23:45 and gave it that day. The user says it ran to 02:30.
         val strap = SleepSession(at(date.minusDays(1), 21), at(date.minusDays(1), 23, 45), DayKey.of(date.minusDays(1)), score = 60)
         dao.insertSleepSessions(listOf(strap))
-        dao.insertStrapReadiness(listOf(StrapReadinessRow(date.minusDays(1), 1, 70, null, null, null, null, sleepHrv = 77, sleepRestingHr = 51, algorithmVersion = "t")))
+        dao.insertStrapReadiness(listOf(StrapReadinessRow(date.minusDays(1).toKotlinLocalDate(), 1, 70, null, null, null, null, sleepHrv = 77, sleepRestingHr = 51, algorithmVersion = "t")))
         assertEquals(strap.end, compute(date.minusDays(1)).tonight?.end)
 
         val moved = at(date, 2, 30)

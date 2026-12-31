@@ -13,6 +13,7 @@ import androidx.compose.runtime.tooling.ObservableComposition
 import androidx.compose.runtime.tooling.observe
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.AndroidUiDispatcher
+import org.openstrap.core.db.AppWorkoutSet
 import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -21,7 +22,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout

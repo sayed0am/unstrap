@@ -1,9 +1,10 @@
 package org.openstrap.app.health
 
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyCaloriesRow
 import java.time.LocalDate
 import java.time.ZoneId
 import org.openstrap.app.data.Days
@@ -16,7 +17,7 @@ class CalorieRecordsTest {
 
     /** The row for the day starting at the local midnight [day] in [zone]. */
     private fun row(day: Long, hourly: List<Float>, total: Float = 2200f, partial: Boolean = false, updated: Long = day + 90_000, zone: ZoneId = utc) =
-        DailyCaloriesRow(Days.date(day, zone), updated, total, hourly.sum(), 1650f, if (partial) 600 else 1440, partial, 100f, 150f, hourly.joinToString(","))
+        DailyCaloriesRow(Days.date(day, zone).toKotlinLocalDate(), updated, total, hourly.sum(), 1650f, if (partial) 600 else 1440, partial, 100f, 150f, hourly.joinToString(","))
 
     private val day = midnight(LocalDate.of(2026, 10, 20), utc)
     private val later = day + 10 * 86_400

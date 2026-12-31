@@ -3,12 +3,12 @@ package org.openstrap.app.ui.dashboard
 import androidx.annotation.StringRes
 import org.openstrap.app.R
 import org.openstrap.app.data.continuityScore
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.durationScore
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.presentation.SleepBands
 import org.openstrap.app.presentation.Units
+import org.openstrap.core.db.SleepSession
 import kotlin.math.abs
 
 /**

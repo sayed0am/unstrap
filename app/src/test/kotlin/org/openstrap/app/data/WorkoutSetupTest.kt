@@ -87,7 +87,7 @@ class WorkoutSetupTest {
 
     @Test
     fun recentChipsAreTheSportsThenTheNewestSavedWorkouts() {
-        fun saved(name: String, structure: String) = org.openstrap.app.data.db.SavedWorkout(name = name, sport = 1, structure = structure, createdAt = 0)
+        fun saved(name: String, structure: String) = org.openstrap.core.db.SavedWorkout(name = name, sport = 1, structure = structure, createdAt = 0)
         val chips = WorkoutSetup.recentChips(
             listOf(52, 60),
             // Newest first; one whose rounds no longer read is left out.

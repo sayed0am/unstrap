@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.data.CheckIn
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.HealthAlertRow
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
@@ -39,6 +38,7 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.core.db.HealthAlertRow
 
 /*
  * The full-width strips on Today: last night, check-in, start a workout and the strap's alerts.

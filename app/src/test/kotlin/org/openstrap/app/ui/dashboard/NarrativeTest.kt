@@ -3,8 +3,8 @@ package org.openstrap.app.ui.dashboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.ui.dashboard.Narrative.Rating
+import org.openstrap.core.db.SleepSession
 
 class NarrativeTest {
     /** A night with [asleep] minutes asleep; wake counts weren't recorded for the real nights, so they default to null. */

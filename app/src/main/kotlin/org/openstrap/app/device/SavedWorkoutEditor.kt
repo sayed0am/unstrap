@@ -8,10 +8,11 @@ import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.app.data.db.point
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 
 /**
  * Changes to phone workouts already saved: discard, trim and its undo, and a stretch saved from history. Each runs
@@ -46,9 +47,10 @@ internal class SavedWorkoutEditor(
                 // One transaction: not deleted, nothing is, its summary stays, and Discard can be tried again.
                 val w = catching { dao.discardAppWorkout(start, clock()) }
                     .onFailure { log("workout not discarded: ${it.message}") }.getOrElse { return@withLock }
-                if (w?.end != null) {
-                    refreshDays(w.start, w.recordedEnd ?: w.end)
-                    onRemoved(w.start, w.start, w.recordedEnd ?: w.end)
+                val end = w?.end
+                if (end != null) {
+                    refreshDays(w.start, w.recordedEnd ?: end)
+                    onRemoved(w.start, w.start, w.recordedEnd ?: end)
                 }
                 onDiscarded(start)
             }
@@ -76,7 +78,7 @@ internal class SavedWorkoutEditor(
 
     /** "Not a workout": remembered for that time range, so the same stretch isn't offered again. */
     fun dismissSuggestion(from: Long, to: Long) {
-        scope.launch { dao.insertDismissedWorkouts(listOf(org.openstrap.app.data.db.DismissedWorkout(from, to))) }
+        scope.launch { dao.insertDismissedWorkouts(listOf(org.openstrap.core.db.DismissedWorkout(from, to))) }
     }
 
     /** Puts back what an early end or a trim left out: the workout as recorded. */

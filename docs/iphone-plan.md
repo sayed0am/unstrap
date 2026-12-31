@@ -26,7 +26,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | `straps/<name>/` | Every other strap | `core` |
 | `ui/`, not there yet | Screens, view models, theme, words and fonts | `core` |
 | `app/` | What only Android has: services, notifications, Bluetooth, Health Connect, widgets | Everything |
-| `iphone/`, on its own branch for now | What only the iPhone has | Everything |
+| `iphone/` | What only the iPhone has. For now it is a test app. | Everything |
 
 `core` and `ui` never name a strap or a phone. Code in `app/` that uses the Helio's own types needs plain `core` types before it can move.
 
@@ -36,28 +36,30 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 |---|---|---|
 | 0 | Strap code shared, with login, live heart rate and history sync working from a Mac | Done ([#134](https://github.com/sayed0am/unstrap/pull/134)) |
 | 1 | Score models to `core` | Under way ([#135](https://github.com/sayed0am/unstrap/issues/135)) |
-| Test | A night with a real iPhone and a real strap | Next |
-| 2 | Database to `core` | Waits for the test |
-| 3 | Settings to `core` | Waits for the test |
-| 4 | Repositories to `core`, view models to `ui` | Waits for the test |
-| 5 | Screens, words and fonts to `ui` | Waits for the test |
-| 6 | The iPhone app itself | Test app on `ios/iphone-app`, please ask before working on it |
+| Test | A night with a real iPhone and a real strap | Done, it passed twice |
+| 2 | Database to `core` | Under way, by the maintainer |
+| 3 | Settings to `core` | After step 2 |
+| 4 | Repositories to `core`, view models to `ui` | After steps 2 and 3 |
+| 5 | Screens, words and fonts to `ui` | After step 4 |
+| 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
 Say in the issue which step you're taking before you start, so two people don't do the same one.
 
-### Why the test comes first
+### What the test showed
 
-iOS puts a waiting app to sleep and wakes it only for a few things, such as a message from the strap. The strap sends one about every six hours. The test shows whether that is enough for the night to arrive by itself.
+iOS puts a waiting app to sleep and wakes it only for a few things, such as a message from the strap. The test had to show whether that is enough for the night to arrive by itself. It is.
 
-If it isn't, the app can still sync when it is opened, because the strap keeps its history. Either way the result can change steps 2 to 5, so they wait for it. Step 1 is useful whatever the result, but only part of it can be done before the test, as the next section says.
+- Two people each ran it for a night, on two iPhones and two strap firmwares (3.18 and 3.27). Both got all 1,440 minutes of the day.
+- The strap asked for a sync during the night, about every six hours, and the app answered in the background.
+- When the strap went out of reach, the app connected again by itself.
 
-The steps for the test are in [`iphone/README.md`](https://github.com/sayed0am/unstrap/blob/ios/iphone-app/iphone/README.md) on `ios/iphone-app`.
+So steps 2 to 5 go ahead as planned. The steps for the test are in [`iphone/README.md`](../iphone/README.md).
 
 ## Step 1: score models
 
 Scores must come out exactly as before.
 
-Most of the main scores can't move yet. They use the database's row types (`Entities.kt`), which wait for the test with the rest of step 2, and many hold words shown on screen. Until then:
+Most of the main scores can't move yet. They use the database's row types (`Entities.kt`), which move first in step 2, and many hold words shown on screen. Until the row types have moved:
 
 - Move the small helpers: `DayKey`, `Days`, `Weeks`, `HeartRate`, `SportTypes`, `UsualSteps` and `ZoneCache`.
 - Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see.
@@ -117,7 +119,7 @@ Some things will differ, because iOS doesn't allow them:
 - The checks in [CONTRIBUTING.md](../CONTRIBUTING.md#checks), and the shared code on the iPhone simulator, which needs a Mac with Xcode:
 
 ```bash
-./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test
+./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test
 ```
 
 - A line on what you didn't check, such as a real phone or a real strap.

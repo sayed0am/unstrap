@@ -1,8 +1,10 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.HabitAgeWeekRow
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.HabitAgeWeekRow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -42,9 +44,12 @@ class HealthspanEngine(private val dao: HealthDao) {
         // This week's result is kept as shown, so next week can compare with it. A past week is never written again:
         // looking back at a day must not replace what that Sunday showed.
         result?.takeIf { sunday == sundayOf(LocalDate.now(zone)) }?.let {
-            dao.insertHabitAgeWeek(HabitAgeWeekRow(sunday, it.estimate, it.low, it.high, System.currentTimeMillis() / 1000))
+            dao.insertHabitAgeWeek(HabitAgeWeekRow(
+                sunday.toKotlinLocalDate(), it.estimate, it.low, it.high, System.currentTimeMillis() / 1000,
+            ))
         }
-        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8), sunday.minusDays(1)).map { Days.start(it.asOf, zone) to it.estimate }
+        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8), sunday.minusDays(1))
+            .map { Days.start(it.asOf.toJavaLocalDate(), zone) to it.estimate }
         val outcome = Healthspan.Outcome(
             result, withheld, age, missing, d.firstDay?.let { firstEstimate(it, zone) }?.takeIf { withheld == Healthspan.Withheld.Learning },
             lastWeek = Healthspan.lastWeek(weeks, asOf),
@@ -65,7 +70,7 @@ class HealthspanEngine(private val dao: HealthDao) {
      * Each of [nights]' heart rate by the minute, by its start: read a week of nights at a time and sliced, rather than
      * two reads a night, while no read holds more than a week of minutes.
      */
-    private suspend fun nightHeartRates(nights: Collection<org.openstrap.app.data.db.SleepSession>): Map<Long, List<Pair<Long, Int>>> {
+    private suspend fun nightHeartRates(nights: Collection<org.openstrap.core.db.SleepSession>): Map<Long, List<Pair<Long, Int>>> {
         val out = HashMap<Long, List<Pair<Long, Int>>>()
         val sorted = nights.sortedBy { it.start }
         var i = 0
@@ -122,7 +127,7 @@ class HealthspanEngine(private val dao: HealthDao) {
 
         // Resting HR: the logged lowest 30-minute mean, else worked out from the night's heart rate the same way.
         val logged = DayKey.datesIn(from, to, zone).let { dao.nightMetricsOnce(it.start, it.endInclusive) }
-            .associateBy { Days.start(it.day, zone) }
+            .associateBy { Days.start(it.day.toJavaLocalDate(), zone) }
         val valid = mains.filterValues { s -> s.end - s.start >= Recovery.MIN_VALID_SLEEP_MINUTES * 60L }
         val nightHr = nightHeartRates(valid.filterKeys { logged[it]?.rhrLowest30 == null }.values)
         val restingHr = valid.mapNotNull { (morning, s) ->

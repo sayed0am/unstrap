@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 
 /**
  * Sleep as shown: the strap's sessions through the user's edits ([SleepEdits]), deleted ones left out, moved ones at
@@ -119,14 +119,14 @@ class SleepSource(private val dao: HealthDao) {
      * [strap]'s edit, resolved among the sessions near it as [resolved] resolves it: alone, a session with no edit of
      * its own would take a neighbour's within [SleepEdits.MATCH_SECONDS], and saving over it would change that one.
      */
-    suspend fun editOf(strap: SleepSession): org.openstrap.app.data.db.SleepEdit? {
+    suspend fun editOf(strap: SleepSession): org.openstrap.core.db.SleepEdit? {
         val near = dao.sleepSessionsStartingOnce(strap.start - 2 * SleepEdits.MATCH_SECONDS, strap.start + 2 * SleepEdits.MATCH_SECONDS)
             .filter { it.start != strap.start } + strap
         return SleepEdits.resolve(near.sortedBy { it.start }, dao.sleepEditsOnce()).first { it.strap.start == strap.start }.edit
     }
 
     /** The strap's session [edit] resolves to among [edits], when it's still there. */
-    private suspend fun strapOf(edit: org.openstrap.app.data.db.SleepEdit, edits: List<org.openstrap.app.data.db.SleepEdit>): SleepEdits.Resolved? {
+    private suspend fun strapOf(edit: org.openstrap.core.db.SleepEdit, edits: List<org.openstrap.core.db.SleepEdit>): SleepEdits.Resolved? {
         val near = dao.sleepSessionsStartingOnce(edit.strapStart - SleepEdits.MATCH_SECONDS, edit.strapStart + SleepEdits.MATCH_SECONDS)
         return SleepEdits.resolve(near, edits).firstOrNull { it.edit == edit }
     }
@@ -152,7 +152,7 @@ class SleepSource(private val dao: HealthDao) {
      * never moves on to a neighbour, and one the user moved or deleted stays: they have said what it was.
      */
     private fun resolvedIn(
-        sessions: List<SleepSession>, edits: List<org.openstrap.app.data.db.SleepEdit>, off: Set<Long>, from: Long, to: Long,
+        sessions: List<SleepSession>, edits: List<org.openstrap.core.db.SleepEdit>, off: Set<Long>, from: Long, to: Long,
     ) = SleepEdits.resolve(sessions, edits).filter { it.end in from..to && (it.strap.start !in off || it.moved || it.deleted) }
 
     /** [t] moved by [SleepEdits.MAX_SHIFT_SECONDS] in [sign]'s direction, without running past Long's ends. */

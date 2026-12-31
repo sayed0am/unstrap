@@ -3,7 +3,7 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.db.HrvSample
+import org.openstrap.core.db.HrvSample
 
 /** The night's HRV: one gate and one rounding for Recovery and for every screen. */
 class NightMetricsTest {

@@ -3,11 +3,11 @@ package org.openstrap.app.testing
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Structure
 import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.WorkoutHeartRate
 import kotlin.math.roundToInt
 import kotlin.math.sin
 

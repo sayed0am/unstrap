@@ -2,9 +2,9 @@ package org.openstrap.app.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.AppWorkoutRound
-import org.openstrap.app.data.db.AppWorkoutSet
 import org.openstrap.app.testing.appWorkout
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
 
 /** Sets and rounds are counted with the one under way, so set 1 and round 1 read 1 from their start. */
 class RecordingCountsTest {

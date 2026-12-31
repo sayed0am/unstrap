@@ -1,14 +1,15 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.db.DailyMaxHr
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.dailyMaxHrIn
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.strapReadinessIn
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.DailyMaxHr
+import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.Stats
 import java.time.Instant
@@ -224,11 +225,11 @@ class RecoveryEngine(private val dao: HealthDao) {
     /** Every row [compute] reads, from [gather]. Sleep stages are read on first use, once per session. */
     @Suppress("LongParameterList") // One named field per read, built in one place by [gather].
     private class Reads(
-        val activity: List<org.openstrap.app.data.db.ActivityMinute>,
-        val heartRate: List<org.openstrap.app.data.db.HeartRateSample>,
-        val stress: List<org.openstrap.app.data.db.StressSample>,
-        val strapWorkouts: List<org.openstrap.app.data.db.Workout>,
-        val phoneWorkouts: List<org.openstrap.app.data.db.AppWorkout>,
+        val activity: List<org.openstrap.core.db.ActivityMinute>,
+        val heartRate: List<org.openstrap.core.db.HeartRateSample>,
+        val stress: List<org.openstrap.core.db.StressSample>,
+        val strapWorkouts: List<org.openstrap.core.db.Workout>,
+        val phoneWorkouts: List<org.openstrap.core.db.AppWorkout>,
         /** Every workout's own heart rate ([workoutHeartRates]). */
         val workoutHr: List<Pair<LongRange, Map<Long, Int>>>,
         /** Hard workouts' longer stress exclusion ([Recovery.stressTails]). */
@@ -242,23 +243,23 @@ class RecoveryEngine(private val dao: HealthDao) {
         val ahead: List<SleepSession>,
         /** The sleeps of [sessions] and [ahead] the user moved, with the strap's own session for each. */
         val moved: List<SleepEdits.Resolved>,
-        val hrv: List<org.openstrap.app.data.db.HrvSample>,
-        val skin: List<org.openstrap.app.data.db.SkinTemperature>,
-        val breath: List<org.openstrap.app.data.db.BreathRate>,
-        val strapResting: List<org.openstrap.app.data.db.RestingHeartRate>,
-        val pai: org.openstrap.app.data.db.PaiSample?,
+        val hrv: List<org.openstrap.core.db.HrvSample>,
+        val skin: List<org.openstrap.core.db.SkinTemperature>,
+        val breath: List<org.openstrap.core.db.BreathRate>,
+        val strapResting: List<org.openstrap.core.db.RestingHeartRate>,
+        val pai: org.openstrap.core.db.PaiSample?,
         /** Blood oxygen over the nights, from the all-day readings: the strap's sleep table reads a flat 100%. */
-        val sleepSpo2: List<org.openstrap.app.data.db.Spo2Sample>,
-        val osa: List<org.openstrap.app.data.db.OsaResultRow>,
-        val strapNights: Map<LocalDate, org.openstrap.app.data.db.StrapReadinessRow>,
-        val wear: List<org.openstrap.app.data.db.WearEventRow>,
+        val sleepSpo2: List<org.openstrap.core.db.Spo2Sample>,
+        val osa: List<org.openstrap.core.db.OsaResultRow>,
+        val strapNights: Map<LocalDate, org.openstrap.core.db.StrapReadinessRow>,
+        val wear: List<org.openstrap.core.db.WearEventRow>,
         val dailyMaxHr: List<DailyMaxHr>,
         private val sleepSource: SleepSource,
     ) {
         // The nights, the charge, the regularity grid and tonight's sleep health all read stages: each session's once.
-        private val stageReads = HashMap<SleepSession, List<org.openstrap.app.data.db.SleepStage>>()
+        private val stageReads = HashMap<SleepSession, List<org.openstrap.core.db.SleepStage>>()
 
-        suspend fun stagesOf(s: SleepSession): List<org.openstrap.app.data.db.SleepStage> =
+        suspend fun stagesOf(s: SleepSession): List<org.openstrap.core.db.SleepStage> =
             stageReads.getOrPut(s) { sleepSource.stagesOnce(s) }
     }
 
@@ -291,7 +292,8 @@ class RecoveryEngine(private val dao: HealthDao) {
             sleepSpo2 = dao.spo2Once(span.from, span.to),
             // The strap's nightly rows are keyed by its own day, which can be a day either side of the night's ([basis]).
             osa = dao.osaResultsOnce(span.osaFrom, span.to + STRAP_DAY_SLACK),
-            strapNights = dao.strapReadinessIn(span.from - STRAP_DAY_SLACK, span.to + STRAP_DAY_SLACK, span.zone).associateBy { it.day },
+            strapNights = dao.strapReadinessIn(span.from - STRAP_DAY_SLACK, span.to + STRAP_DAY_SLACK, span.zone)
+                .associateBy { it.day.toJavaLocalDate() },
             // The strap's live wear pushes, where the app was connected to hear them; elsewhere the heart-rate gap rule stands.
             wear = dao.wearEventsOnce(span.simFrom, span.simTo),
             dailyMaxHr = dao.dailyMaxHrIn(span.loadFrom, span.to, span.zone),
@@ -360,7 +362,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         // Daytime resting HR: the strap's daily values when it has them, else the nightly lowest plus an offset.
         val restingHr = Recovery.daytimeRestingHr(
             // Keyed by the day's local midnight here, as the nights are, so the two match day for day.
-            reads.strapResting.associate { Days.start(it.day, zone) to it.bpm.toFloat() },
+            reads.strapResting.associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
             nights.mapNotNull { n -> n.restingHr?.let { n.day to it } }.toMap(),
             span.day.from,
         ) ?: 60f
@@ -558,7 +560,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val sleepHealth = base.tonight?.let { n ->
             val main = mains[midnight]
             val stagesTonight = main?.let { m ->
-                reads.stagesOf(m).filter { st -> st.stage != org.openstrap.app.data.db.SleepStage.AWAKE }
+                reads.stagesOf(m).filter { st -> st.stage != org.openstrap.core.db.SleepStage.AWAKE }
             }.orEmpty()
             val period = stagesTonight.takeIf { it.isNotEmpty() }?.let { ((it.maxOf { st -> st.end } - it.minOf { st -> st.start }) / 60).toInt() }
             val mid = Instant.ofEpochSecond((n.start + n.end) / 2).atZone(zone).toLocalTime().toSecondOfDay() / 60
@@ -604,10 +606,10 @@ class RecoveryEngine(private val dao: HealthDao) {
 
     /** What [calories] reads of its day, so [compute] can hand over what it read already. */
     private class DayReads(
-        val activity: List<org.openstrap.app.data.db.ActivityMinute>,
-        val heartRate: List<org.openstrap.app.data.db.HeartRateSample>,
+        val activity: List<org.openstrap.core.db.ActivityMinute>,
+        val heartRate: List<org.openstrap.core.db.HeartRateSample>,
         val sessions: List<SleepSession>,
-        val strapWorkouts: List<org.openstrap.app.data.db.Workout>,
+        val strapWorkouts: List<org.openstrap.core.db.Workout>,
     )
 
     private suspend fun calories(
@@ -649,8 +651,8 @@ class RecoveryEngine(private val dao: HealthDao) {
      * from before version 20, as worked out now. Null without a profile.
      */
     suspend fun phoneWorkoutKcal(
-        w: org.openstrap.app.data.db.AppWorkout, profile: UserProfile, age: Int?, restingHr: Float, maxHr: Float, vo2max: Float?,
-        now: Long = System.currentTimeMillis() / 1000, hr: List<org.openstrap.app.data.db.AppWorkoutHeartRate>? = null,
+        w: org.openstrap.core.db.AppWorkout, profile: UserProfile, age: Int?, restingHr: Float, maxHr: Float, vo2max: Float?,
+        now: Long = System.currentTimeMillis() / 1000, hr: List<org.openstrap.core.db.AppWorkoutHeartRate>? = null,
     ): List<EnergyExpenditure.WorkoutMinute>? {
         val b = EnergyExpenditure.bmrPerMinute(profile, age) ?: return null
         val end = w.end ?: now
@@ -689,7 +691,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         minuteHeartRate(dao.heartRateOnce(from, to), dao.activityOnce(from, to))
 
     private fun minuteHeartRate(
-        hr: List<org.openstrap.app.data.db.HeartRateSample>, activity: List<org.openstrap.app.data.db.ActivityMinute>,
+        hr: List<org.openstrap.core.db.HeartRateSample>, activity: List<org.openstrap.core.db.ActivityMinute>,
     ): List<Pair<Long, Int>> =
         Summaries.bucketAverage(Summaries.heartRateSeries(hr, activity), 60)
 
@@ -701,7 +703,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      * as they're read, so 90 days of per-second recordings are never all held at once.
      */
     private suspend fun workoutHeartRates(
-        now: Long, phoneWorkouts: List<org.openstrap.app.data.db.AppWorkout>, strapWorkouts: List<org.openstrap.app.data.db.Workout>,
+        now: Long, phoneWorkouts: List<org.openstrap.core.db.AppWorkout>, strapWorkouts: List<org.openstrap.core.db.Workout>,
     ): List<Pair<LongRange, Map<Long, Int>>> {
         val phone = phoneWorkouts.flatMap { w ->
             val ranges = Recovery.activeRanges(w, now).filter { !it.isEmpty() }
@@ -742,7 +744,7 @@ class RecoveryEngine(private val dao: HealthDao) {
     private fun dailyMaxima(hrAll: List<Pair<Long, Int>>, strapDaily: List<DailyMaxHr>, zone: ZoneId): Map<LocalDate, Int> {
         fun dayOf(t: Long) = Instant.ofEpochSecond(t).atZone(zone).toLocalDate()
         val minuteMax = hrAll.groupBy { dayOf(it.first) }.mapValues { (_, m) -> Recovery.filteredMax(m) }
-        return Recovery.dailyMaximaByDay(minuteMax, strapDaily.map { it.day to it.bpm })
+        return Recovery.dailyMaximaByDay(minuteMax, strapDaily.map { it.day.toJavaLocalDate() to it.bpm })
     }
 
     /**
@@ -764,11 +766,11 @@ class RecoveryEngine(private val dao: HealthDao) {
         morning: Long,
         s: SleepSession,
         hr: List<Pair<Long, Int>>,
-        hrv: List<org.openstrap.app.data.db.HrvSample>,
-        skin: List<org.openstrap.app.data.db.SkinTemperature>,
-        breath: List<org.openstrap.app.data.db.BreathRate>,
-        spo2: List<org.openstrap.app.data.db.Spo2Sample>,
-        osa: org.openstrap.app.data.db.OsaResultRow?,
+        hrv: List<org.openstrap.core.db.HrvSample>,
+        skin: List<org.openstrap.core.db.SkinTemperature>,
+        breath: List<org.openstrap.core.db.BreathRate>,
+        spo2: List<org.openstrap.core.db.Spo2Sample>,
+        osa: org.openstrap.core.db.OsaResultRow?,
     ): Recovery.Night {
         val inSleep = { t: Long -> t in s.start..s.end }
         val sleepHr = hr.filter { inSleep(it.first) && it.second in Recovery.HR_MIN_BPM..Recovery.HR_MAX_BPM }
@@ -802,12 +804,12 @@ class RecoveryEngine(private val dao: HealthDao) {
     }
 
     /** Activity with the minutes in [off] ([SleepSource.offWristOnce]) marked off the wrist, without their made-up heart rate. */
-    private fun List<org.openstrap.app.data.db.ActivityMinute>.activityWorn(off: List<LongRange>) =
+    private fun List<org.openstrap.core.db.ActivityMinute>.activityWorn(off: List<LongRange>) =
         if (off.isEmpty()) this
         else map { m -> if (off.any { m.timestamp in it }) m.copy(heartRate = null, kind = Recovery.OFF_WRIST_KIND) else m }
 
     /** Heart rate without the readings made up in [off]. */
-    private fun List<org.openstrap.app.data.db.HeartRateSample>.heartRateWorn(off: List<LongRange>) =
+    private fun List<org.openstrap.core.db.HeartRateSample>.heartRateWorn(off: List<LongRange>) =
         if (off.isEmpty()) this else filter { s -> off.none { s.timestamp in it } }
 
     companion object {

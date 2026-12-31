@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -10,8 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.db.PersonalBest
-import org.openstrap.app.data.db.WeekResult
 
 class RewardsCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.

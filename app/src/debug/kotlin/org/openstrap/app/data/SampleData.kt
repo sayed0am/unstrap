@@ -1,14 +1,15 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.ActivityMinute
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.RestingHeartRate
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
-import org.openstrap.app.data.db.Spo2Sample
-import org.openstrap.app.data.db.StressSample
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.db.StressSample
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.PI
@@ -87,7 +88,7 @@ object SampleData {
             dao.insertStress(stress)
             dao.insertSpo2(spo2)
             dao.insertHrv((0 until 6).map { HrvSample(sleepStart + it * 3600L + 1800, 48 + rnd.nextInt(-12, 15)) })
-            dao.insertRestingHr(listOf(RestingHeartRate(date, resting)))
+            dao.insertRestingHr(listOf(RestingHeartRate(date.toKotlinLocalDate(), resting)))
         }
     }
 }

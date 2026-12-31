@@ -11,8 +11,8 @@ import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.data.SleepNight
-import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.core.db.SleepSession
 
 /** The All metrics index is a map of what exists: every metric detail once, and the screens without one. */
 class AllMetricsTest {

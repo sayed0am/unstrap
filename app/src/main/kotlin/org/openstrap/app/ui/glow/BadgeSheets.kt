@@ -15,11 +15,11 @@ import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.data.Rewards
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.PersonalBest
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.core.db.PersonalBest
 
 /*
  * A badge or a personal best on its own, in a sheet over Goals and bests or All badges (rules A4, boards HaloBadgeSheet

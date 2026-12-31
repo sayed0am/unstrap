@@ -29,13 +29,14 @@ import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
-import org.openstrap.app.data.db.AppWorkoutRoutePoint
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
+import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 
 sealed interface WorkoutState {
     data object Idle : WorkoutState
@@ -49,7 +50,7 @@ sealed interface WorkoutState {
         val endPrompt: Long? = null,
         val inCar: Boolean = false,
         /** Strength: the sets so far, and when the rest under way ends (null when not resting). */
-        val sets: List<org.openstrap.app.data.db.AppWorkoutSet> = emptyList(),
+        val sets: List<org.openstrap.core.db.AppWorkoutSet> = emptyList(),
         val restUntil: Long? = null,
         /** Strength: the exercise the next sets are of, null for numbered sets; and a log card after each set. */
         val exercise: String? = null,
@@ -60,7 +61,7 @@ sealed interface WorkoutState {
          * A structured workout ([org.openstrap.app.data.Structure]): its rounds so far, which say the phase
          * ([org.openstrap.app.data.Phases]), and the seconds added to the rest under way (+10 s).
          */
-        val rounds: List<org.openstrap.app.data.db.AppWorkoutRound> = emptyList(),
+        val rounds: List<org.openstrap.core.db.AppWorkoutRound> = emptyList(),
         val restExtra: Long = 0,
         /**
          * The parts whose last save to the database failed, each tracked on its own so one success can't hide another
@@ -699,7 +700,7 @@ class WorkoutSession(
         } else {
             dao.deleteAppWorkout(ended.start)
             // Not kept, so a strap session that ran over it isn't one either, should the strap keep it.
-            dao.insertDismissedWorkouts(listOf(org.openstrap.app.data.db.DismissedWorkout(ended.start, recorded)))
+            dao.insertDismissedWorkouts(listOf(org.openstrap.core.db.DismissedWorkout(ended.start, recorded)))
         }
     }
 
@@ -710,7 +711,7 @@ class WorkoutSession(
      */
     private fun lastKnown(
         w: AppWorkout, stored: List<AppWorkoutHeartRate>, route: List<Route.Point>,
-        sets: List<org.openstrap.app.data.db.AppWorkoutSet>, rounds: List<org.openstrap.app.data.db.AppWorkoutRound>,
+        sets: List<org.openstrap.core.db.AppWorkoutSet>, rounds: List<org.openstrap.core.db.AppWorkoutRound>,
     ): Long = (
         stored.map { it.timestamp } + route.map { it.t } + w.lapMarks + w.pauseRanges.map { it.last } +
             listOfNotNull(w.pausedAt) + sets.flatMap { listOfNotNull(it.start, it.end, it.restEnd) } +
@@ -800,7 +801,7 @@ class WorkoutSession(
 
     /** A set or rest under way closes with the workout at [end], and so does a round's work or rest. */
     private suspend fun closeLast(
-        sets: List<org.openstrap.app.data.db.AppWorkoutSet>, rounds: List<org.openstrap.app.data.db.AppWorkoutRound>, end: Long,
+        sets: List<org.openstrap.core.db.AppWorkoutSet>, rounds: List<org.openstrap.core.db.AppWorkoutRound>, end: Long,
     ) {
         sets.lastOrNull()?.let { last ->
             when {
@@ -887,7 +888,7 @@ class WorkoutSession(
         val now = now()
         val sets = r.sets.toMutableList()
         sets.lastOrNull()?.takeIf { it.restEnd == null && it.end != null }?.let { sets[sets.lastIndex] = it.copy(restEnd = now) }
-        sets += org.openstrap.app.data.db.AppWorkoutSet(r.workout.start, sets.size, now, exercise = r.exercise)
+        sets += org.openstrap.core.db.AppWorkoutSet(r.workout.start, sets.size, now, exercise = r.exercise)
         r.copy(sets = sets, restUntil = null)
     }
 
@@ -910,13 +911,13 @@ class WorkoutSession(
             r.copy(sets = r.sets.toMutableList().also { it[i] = it[i].copy(exercise = name, reps = reps, weightKg = kg) })
         }
         if (name != null) scope.launch {
-            catching { dao.upsertExercise(org.openstrap.app.data.db.ExerciseRow(name, reps, kg, now())) }
+            catching { dao.upsertExercise(org.openstrap.core.db.ExerciseRow(name, reps, kg, now())) }
                 .onFailure { log("exercise $name not saved: ${it.message}") }
         }
     }
 
     /** The exercises logged before, last used first, for the exercise list and the log card. */
-    fun exercises(): kotlinx.coroutines.flow.Flow<List<org.openstrap.app.data.db.ExerciseRow>> = dao.exercises()
+    fun exercises(): kotlinx.coroutines.flow.Flow<List<org.openstrap.core.db.ExerciseRow>> = dao.exercises()
 
     /** "Set done": the rest begins, ending at its time or earlier on heart rate. */
     fun setDone() = editSets { r ->
@@ -977,13 +978,15 @@ class WorkoutSession(
     fun skipPhase() = stepRounds(skip = true)
 
     /** Interval workouts saved by name, newest first. */
-    fun savedWorkouts(): kotlinx.coroutines.flow.Flow<List<org.openstrap.app.data.db.SavedWorkout>> = dao.savedWorkouts()
+    fun savedWorkouts(): kotlinx.coroutines.flow.Flow<List<org.openstrap.core.db.SavedWorkout>> = dao.savedWorkouts()
 
     /** Saves [structure] for [sport] as [name] ("Tuesday intervals"); only the newest [MAX_SAVED] are kept. */
     fun saveWorkout(name: String, sport: Int, structure: String) {
         scope.launch {
             catching {
-                dao.upsertSavedWorkout(org.openstrap.app.data.db.SavedWorkout(name = name, sport = sport, structure = structure, createdAt = now()))
+                dao.upsertSavedWorkout(
+                    org.openstrap.core.db.SavedWorkout(name = name, sport = sport, structure = structure, createdAt = now()),
+                )
                 dao.savedWorkoutsOnce().drop(MAX_SAVED).forEach { dao.deleteSavedWorkout(it.id) }
             }.onFailure { (strap as? StrapManager)?.log("workout not saved: ${it.message}") }
         }
@@ -1150,7 +1153,7 @@ class WorkoutSession(
         val points = _route.value
         if (w.keepRoute && points.size > savedPoints) {
             val fresh = points.subList(savedPoints, points.size)
-            catching { dao.insertRoutePoints(fresh.map { AppWorkoutRoutePoint.of(w.start, it) }) }
+            catching { dao.insertRoutePoints(fresh.map { it.toRow(w.start) }) }
                 .onSuccess { savedPoints = points.size }
                 .onFailure { log("${fresh.size} route points not saved, kept for the next flush: ${it.message}") }
         }

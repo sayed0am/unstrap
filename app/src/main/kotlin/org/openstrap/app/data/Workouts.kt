@@ -2,10 +2,10 @@ package org.openstrap.app.data
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.db.SportEffectRow
-import org.openstrap.app.data.db.Workout
-import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.Stats
 
 /** A workout with what the strap recorded around it, worked out for display. */
@@ -35,20 +35,20 @@ data class WorkoutAnalysis(
     val recordedEnd: Long? = null,
     /** Recovery time in minutes: the strap's sport effect, or OpenStrap's own for a phone workout ([WorkoutEffect]). */
     val recoveryMinutes: Int? = effect?.recoveryMinutes,
-    /** A phone workout's own recovery time, before what earlier ones left ([org.openstrap.app.data.db.AppWorkout.ownRecoveryMinutes]). */
+    /** A phone workout's own recovery time, before what earlier ones left ([org.openstrap.core.db.AppWorkout.ownRecoveryMinutes]). */
     val ownRecoveryMinutes: Int? = null,
     /** A phone workout's metres, from GPS or estimated from steps ([distanceFromSteps]); the strap stores none. */
     val distanceMeters: Float? = null,
     val distanceFromSteps: Boolean = false,
     /** A phone strength workout's finished sets; null when none were counted, and always for the strap's. */
     val sets: Int? = null,
-    /** A phone workout's saved active kcal ([org.openstrap.app.data.db.AppWorkout.activeKcal]); null for the strap's. */
+    /** A phone workout's saved active kcal ([org.openstrap.core.db.AppWorkout.activeKcal]); null for the strap's. */
     val activeKcal: Float? = null,
     /** A phone workout's target ([WorkoutTarget.code]); null for none and for the strap's. */
     val target: String? = null,
     /** Active seconds into the shown workout when its kcal target was reached; null when it wasn't, or not inside it. */
     val targetReachedSeconds: Long? = null,
-    /** What you called a free training ([org.openstrap.app.data.db.AppWorkout.name]); null without one and for the strap's. */
+    /** What you called a free training ([org.openstrap.core.db.AppWorkout.name]); null without one and for the strap's. */
     val name: String? = null,
 ) {
     val durationSeconds: Long get() = end - shownStart
@@ -128,7 +128,7 @@ object Workouts {
      * while it records). The strap's session runs over that time, so a trim or an End at, which change only what is
      * shown, don't turn the strap's copy into a second workout.
      */
-    fun phoneRange(p: org.openstrap.app.data.db.AppWorkout, now: Long): LongRange = p.start..(p.recordedEnd ?: p.end ?: now)
+    fun phoneRange(p: org.openstrap.core.db.AppWorkout, now: Long): LongRange = p.start..(p.recordedEnd ?: p.end ?: now)
 
     /**
      * Whether the strap workout over [strap] is the strap's own record of the phone workout over [phone], so the two
@@ -167,7 +167,7 @@ object Workouts {
         rated.maxByOrNull { it.end + 60L * (it.ownRecoveryMinutes ?: it.recoveryMinutes ?: 0) }
 
     /** The phone workout of [phone] that [w] is the strap's record of ([sameWorkout]), if any. */
-    fun phoneTwin(w: Workout, phone: List<org.openstrap.app.data.db.AppWorkout>, now: Long): org.openstrap.app.data.db.AppWorkout? =
+    fun phoneTwin(w: Workout, phone: List<org.openstrap.core.db.AppWorkout>, now: Long): org.openstrap.core.db.AppWorkout? =
         phone.firstOrNull { sameWorkout(w.start..w.end, phoneRange(it, now)) }
 
     /** Every strap record of [strap] that is the strap's own of the phone workout over [phone] ([sameWorkout]), by start. */
@@ -182,7 +182,7 @@ object Workouts {
      * left empty: the lists fill them in apart.
      */
     fun listed(
-        ws: List<Workout>, effects: List<SportEffectRow>, last: List<WorkoutHeartRate>, phone: List<org.openstrap.app.data.db.AppWorkout>,
+        ws: List<Workout>, effects: List<SportEffectRow>, last: List<WorkoutHeartRate>, phone: List<org.openstrap.core.db.AppWorkout>,
         sets: Map<Long, Int>, maxHr: Int, now: Long = System.currentTimeMillis() / 1000,
     ): List<WorkoutAnalysis> {
         val lastByWorkout = last.associateBy { it.workoutStart }

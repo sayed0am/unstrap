@@ -5,10 +5,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.db.AppWorkout
-import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.data.HeartZones
+import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.AppWorkoutHeartRate
 
 /** The summary's hero falls back to the time when its own number is missing, and a missing figure is a dash. */
 class SummaryHeroTest {

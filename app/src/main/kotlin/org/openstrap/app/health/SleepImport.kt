@@ -1,7 +1,7 @@
 package org.openstrap.app.health
 
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.db.SleepEdit
+import org.openstrap.core.db.SleepEdit
 import kotlin.math.abs
 
 /**

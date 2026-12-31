@@ -2,7 +2,7 @@ package org.openstrap.app.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.db.WorkoutHeartRate
+import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.Stats
 import java.time.Instant
 import java.time.LocalTime

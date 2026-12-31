@@ -21,7 +21,7 @@ import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.RoomDayRepository
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.SleepSession
+import org.openstrap.core.db.SleepSession
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate

@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,13 +32,6 @@ import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.db.ActivityMinute
-import org.openstrap.app.data.db.DailyCaloriesRow
-import org.openstrap.app.data.db.DailyPai
-import org.openstrap.app.data.db.HeartRateSample
-import org.openstrap.app.data.db.HrvSample
-import org.openstrap.app.data.db.SleepSession
-import org.openstrap.app.data.db.SleepStage
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.LocaleRule
@@ -45,6 +39,13 @@ import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
+import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.DailyPai
+import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
@@ -182,14 +183,14 @@ class DayViewModelUiStateTest {
         val vm = DayViewModel(repo, clock = { clock.clock }, work = UnconfinedTestDispatcher(testScheduler))
         val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.activityHistory.collect {} }
         // The stored best is today's own, so the best before today is read from the whole history.
-        repo.stored.value = org.openstrap.app.data.db.PersonalBest(
+        repo.stored.value = org.openstrap.core.db.PersonalBest(
             org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 30000.0, date.atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         var h = vm.activityHistory.first { it.date == date && it.stepsBest == 25000 }
         assertEquals(date.minusDays(ActivityHistory.STEPS_DAYS.toLong()) to date.plusDays(6), repo.stepsWindow)
         assertEquals(GoalFacts(9500, 8000, 25000, 12000, 3), h.stepsFacts(date, 9500, 8000))
         // An older stored best stands, raised to the loaded days' when they're higher.
-        repo.stored.value = org.openstrap.app.data.db.PersonalBest(
+        repo.stored.value = org.openstrap.core.db.PersonalBest(
             org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 11000.0, date.minusDays(100).atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         h = vm.activityHistory.first { it.stepsBest == 12000 }
@@ -204,7 +205,7 @@ class DayViewModelUiStateTest {
             val start = d.minusDays(1).atTime(23, 0).toEpochSecond(ZoneOffset.UTC)
             org.openstrap.app.data.SleepNight(d, SleepSession(start, start + 8 * 3600, lightMinutes = 480 - back, deepMinutes = 0, remMinutes = 0))
         }
-        val stress = listOf(org.openstrap.app.data.db.StressSample(at(9), 50), org.openstrap.app.data.db.StressSample(at(9, 30), 70))
+        val stress = listOf(org.openstrap.core.db.StressSample(at(9), 50), org.openstrap.core.db.StressSample(at(9, 30), 70))
         val s = DayViewModel.toUiState(DayData(date, nights = nights, stress = stress))
         assertEquals(14, s.sleepLengthNormal?.days)
         assertEquals(11 * 60f, s.bedtimeNormal!!.mean, 0.01f)
@@ -254,14 +255,14 @@ class DayViewModelUiStateTest {
         var paiWindow: Pair<LocalDate, LocalDate>? = null
         var energyWindow: Pair<LocalDate, LocalDate>? = null
         var stepsWindow: Pair<LocalDate, LocalDate>? = null
-        val stored = kotlinx.coroutines.flow.MutableStateFlow<org.openstrap.app.data.db.PersonalBest?>(null)
+        val stored = kotlinx.coroutines.flow.MutableStateFlow<org.openstrap.core.db.PersonalBest?>(null)
 
         override fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> {
             stepsWindow = from to to
             return flowOf(mapOf(date to 9000, date.minusDays(1) to 8000, date.minusDays(2) to 12000, date.minusDays(3) to 100))
         }
 
-        override fun personalBest(kind: String): Flow<org.openstrap.app.data.db.PersonalBest?> = stored
+        override fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = stored
         override suspend fun mostStepsBefore(date: LocalDate): Int = 25000
 
         var result: ((LocalDate) -> RecoveryResult)? = null
@@ -290,7 +291,7 @@ class DayViewModelUiStateTest {
 
         override fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>> {
             energyWindow = from to to
-            val row = DailyCaloriesRow(date, at(12), 2400f, 400f, 1700f, 600, true, workoutKcal = 150f, walkingKcal = 100f, hourly = "")
+            val row = DailyCaloriesRow(date.toKotlinLocalDate(), at(12), 2400f, 400f, 1700f, 600, true, workoutKcal = 150f, walkingKcal = 100f, hourly = "")
             return flowOf(mapOf(date to row, date.minusDays(10) to row))
         }
     }

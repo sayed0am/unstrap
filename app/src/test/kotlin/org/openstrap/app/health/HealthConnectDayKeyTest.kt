@@ -9,6 +9,7 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,11 +18,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.db.DailyCaloriesRow
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.db.RestingHeartRate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
@@ -63,7 +64,7 @@ class HealthConnectDayKeyTest {
     private fun midnight(date: LocalDate, zone: ZoneId) = date.atStartOfDay(zone).toEpochSecond()
 
     @Test fun `a day's resting heart rate keeps its id, time and offset in every zone`() = runTest {
-        dao.insertRestingHr(dates.map { RestingHeartRate(it, 55) })
+        dao.insertRestingHr(dates.map { RestingHeartRate(it.toKotlinLocalDate(), 55) })
         for (zone in zones) for (date in dates) {
             val m = midnight(date, zone)
             val r = exporter.restingHr(m, m, zone).single()
@@ -75,7 +76,7 @@ class HealthConnectDayKeyTest {
 
     @Test fun `a day's calorie total keeps its id in every zone`() {
         for (zone in zones) for (date in dates) {
-            val row = DailyCaloriesRow(date, 0, 2200f, 500f, 1650f, 1440, false, 100f, 150f, List(24) { "1" }.joinToString(","))
+            val row = DailyCaloriesRow(date.toKotlinLocalDate(), 0, 2200f, 500f, 1650f, 1440, false, 100f, 150f, List(24) { "1" }.joinToString(","))
             val m = midnight(date, zone)
             assertEquals("$date in $zone", "total:$m", CalorieRecords.dayTotals(listOf(row), zone, m + 3 * 86_400).single().id)
         }
@@ -93,14 +94,14 @@ class HealthConnectDayKeyTest {
         TimeZone.setDefault(TimeZone.getTimeZone(newYork))
         val m = midnight(d, dubai)
         import(rhr(m, dubai.rules.getOffset(Instant.ofEpochSecond(m))))
-        assertEquals(listOf(RestingHeartRate(d, 55)), dao.restingHrAll())
+        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 55)), dao.restingHrAll())
     }
 
     @Test fun `a resting heart rate without an offset takes the phone's zone`() = runTest {
         TimeZone.setDefault(TimeZone.getTimeZone(newYork))
         // 20:00 the day before in New York.
         import(rhr(midnight(d, ZoneOffset.UTC) + 3600, null))
-        assertEquals(listOf(RestingHeartRate(d.minusDays(1), 55)), dao.restingHrAll())
+        assertEquals(listOf(RestingHeartRate(d.minusDays(1).toKotlinLocalDate(), 55)), dao.restingHrAll())
     }
 
     @Test fun `a night in Dubai imported in New York is its morning's date there`() = runTest {

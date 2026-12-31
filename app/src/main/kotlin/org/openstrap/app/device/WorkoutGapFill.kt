@@ -7,8 +7,8 @@ import org.openstrap.app.data.WorkoutEffectEngine
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.HealthDao
-import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.HeartRateSample
 
 /**
  * After a history sync, fills the minutes each recent phone workout missed (a disconnect, a killed app) from what the
@@ -39,7 +39,7 @@ class WorkoutGapFill(
      * Fills [w]'s missing minutes from history and returns how many. Also builds a workout saved after the fact. The
      * caller holds [lock] and passes the row as stored now.
      */
-    suspend fun fill(w: org.openstrap.app.data.db.AppWorkout): Int {
+    suspend fun fill(w: org.openstrap.core.db.AppWorkout): Int {
         val hr = dao.appWorkoutHeartRateOnce(w.start)
         // The whole recorded span, so a trim or an early end can be undone with its minutes filled. One still recording
         // only up to its last reading: the hours after the app was killed may be the night, and a workout left that
@@ -66,7 +66,7 @@ class WorkoutGapFill(
      * Rows for the [missing] minutes of the workout [workoutStart] from the strap's history
      * ([WorkoutRecorder.fillFromHistory]), for the minutes it has a heart rate for. Nothing is written.
      */
-    suspend fun fromHistory(workoutStart: Long, missing: List<Long>): List<org.openstrap.app.data.db.AppWorkoutHeartRate> {
+    suspend fun fromHistory(workoutStart: Long, missing: List<Long>): List<org.openstrap.core.db.AppWorkoutHeartRate> {
         if (missing.isEmpty()) return emptyList()
         val from = missing.first()
         val to = missing.last() + 59
