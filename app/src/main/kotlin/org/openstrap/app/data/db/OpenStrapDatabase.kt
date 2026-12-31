@@ -25,6 +25,7 @@ import org.openstrap.core.db.DismissedWorkout
 import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.db.HabitAgeWeekRow
 import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.HrvSdnnSample

@@ -23,7 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Test
-        run: ./gradlew :core:jvmTest :protocol:jvmTest :straps:heartrate:jvmTest :app:testDebugUnitTest
+        run: ./gradlew :core:jvmTest :core:testAndroidHostTest :protocol:jvmTest :straps:heartrate:jvmTest :detekt-rules:test :app:testDebugUnitTest
 
       # The screenshot tests against the pictures stored in app/src/test/screenshots (a UI change must record new ones:
       # ./gradlew :app:recordRoborazziDebug). Only the screenshot classes run, not the whole suite again.

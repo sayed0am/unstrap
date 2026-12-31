@@ -35,7 +35,6 @@ import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.settings.SettingsStore
@@ -57,6 +56,7 @@ import org.openstrap.app.ui.workout.liveGlance
 import org.openstrap.app.update.AppUpdater
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.db.HealthDao
 
 /** What the store and the strap say about the strap, for the header chip, Today and the pairing stage. */
 data class StrapFacts(

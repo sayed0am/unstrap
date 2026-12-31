@@ -5,6 +5,7 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.ZoneId
+import org.openstrap.core.scores.HeartRate
 
 /** Pure aggregation helpers for the dashboard; kept free of Android types so they're unit-testable. */
 @Suppress("TooManyFunctions")

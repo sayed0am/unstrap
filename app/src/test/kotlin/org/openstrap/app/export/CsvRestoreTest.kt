@@ -13,9 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
-import org.openstrap.app.data.Workouts
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
@@ -27,6 +25,7 @@ import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.core.db.DismissedWorkout
 import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.RecoveryHeartRateRow
 import org.openstrap.core.db.SavedWorkout
@@ -38,6 +37,7 @@ import org.openstrap.core.db.WearEventRow
 import org.openstrap.core.db.WeekResult
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.WorkoutMatch
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
@@ -274,7 +274,7 @@ class CsvRestoreTest {
         restore(backup(old))
         assertEquals(listOf(2100f, 2200f, 999f), phone.healthDao().dailyCaloriesAll().map { it.totalKcal })
         assertEquals(old.healthDao().dailyCaloriesAll().dropLast(1), phone.healthDao().dailyCaloriesAll().dropLast(1))
-        assertEquals(24, phone.healthDao().dailyCaloriesOnce(date.minusDays(1), date.minusDays(1)).single().hourlyKcal.size)
+        assertEquals(24, phone.healthDao().dailyCaloriesOnce(date.minusDays(1).toKotlinLocalDate(), date.minusDays(1).toKotlinLocalDate()).single().hourlyKcal.size)
         assertEquals(listOf(w), phone.healthDao().appWorkoutsAll())
     }
     @Test fun `badges, past weeks, saved workouts, exercises and rounds come back, once`() = runTest {
@@ -387,7 +387,7 @@ class CsvRestoreTest {
         // Discard on the phone, as SavedWorkoutEditor does, and a "Not a workout" range that only touches the other.
         val p = phone.healthDao()
         p.deleteAppWorkout(gone.start)
-        p.insertDismissedWorkouts(listOf(Workouts.phoneRange(gone, day).let { DismissedWorkout(it.first, it.last) }))
+        p.insertDismissedWorkouts(listOf(WorkoutMatch.phoneRange(gone, day).let { DismissedWorkout(it.first, it.last) }))
         p.deleteAppWorkout(kept.start)
         p.insertDismissedWorkouts(listOf(DismissedWorkout(kept.start - 1800, kept.start + 600)))
         restore(zip)

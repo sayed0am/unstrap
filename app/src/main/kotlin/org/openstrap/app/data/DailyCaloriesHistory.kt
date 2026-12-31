@@ -6,7 +6,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.settings.UserProfile
@@ -14,6 +13,7 @@ import org.openstrap.core.db.DailyCaloriesRow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.db.HealthDao
 
 /**
  * Keeps [DailyCaloriesRow] for every day with data, so week, month and year views read a row rather than run the model.
@@ -48,7 +48,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         }
 
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-        val have = dao.dailyCaloriesDaysOnce().toHashSet()
+        val have = dao.dailyCaloriesDaysOnce().mapTo(HashSet()) { it.toJavaLocalDate() }
         val all = profileChanged || modelChanged
         val days = dao.hoursWithData().first().mapTo(sortedSetOf()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
             .apply { if (all) addAll(have) }
@@ -118,7 +118,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         val profile = settings.profile.first()
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         val next = if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) null else {
-            val stored = dao.dailyCaloriesDaysOnce().filter { it <= today && it.toEpochDay() in owed }.sorted()
+            val stored = dao.dailyCaloriesDaysOnce().map { it.toJavaLocalDate() }.filter { it <= today && it.toEpochDay() in owed }.sorted()
             val after = stored.getOrNull(CHUNK_DAYS)
             val to = minOf(after?.minusDays(1) ?: today, LocalDate.ofEpochDay(owed.last))
             rewrite(LocalDate.ofEpochDay(owed.first), to, stored.take(CHUNK_DAYS), profile, zone, now)

@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.HealthDao
 
 /**
  * The one max heart rate the zones go by, for the workouts list and Ready, a recording workout and the Heart rate

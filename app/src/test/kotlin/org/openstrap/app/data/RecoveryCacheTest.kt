@@ -16,7 +16,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.SourceTree
@@ -25,6 +24,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
@@ -183,7 +183,7 @@ class RecoveryCacheTest {
     }
 
     @Test fun `the cache watches every table Recovery reads`() {
-        val daos = File(SourceTree.kotlin, "data/db/Daos.kt").readText()
+        val daos = File(SourceTree.core, "db/Daos.kt").readText()
         // A read of the day tables by moments ([org.openstrap.app.data.db.restingHrIn] and the like) is the query it calls.
         val dayReads = Regex("""fun HealthDao\.(\w+)\([^=]*=\s*DayKey\.datesIn\([^)]*\)\.let \{ (\w+)\(""")
             .findAll(File(SourceTree.kotlin, "data/db/DayReads.kt").readText()).associate { it.groupValues[1] to it.groupValues[2] }

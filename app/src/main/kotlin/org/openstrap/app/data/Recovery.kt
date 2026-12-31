@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.Stats
 import java.time.LocalDate
 import kotlin.math.abs

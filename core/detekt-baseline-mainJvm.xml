@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:Daos.kt:HealthDao$"AND (EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` + 60) "</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$"WHERE NOT EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` AND n.start &gt; sleep_stage.start) "</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("DELETE FROM sleep_session WHERE nap = 1 AND EXISTS (SELECT 1 FROM sleep_session m WHERE m.nap = 0 AND sleep_session.start &lt; m.`end` AND sleep_session.`end` &gt; m.start)")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("DELETE FROM sleep_stage WHERE sessionStart IN (SELECT n.start FROM sleep_session n JOIN sleep_session m ON m.nap = 0 AND n.nap = 1 AND n.start &lt; m.`end` AND n.`end` &gt; m.start)")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(s.`end`, 'unixepoch', 'localtime') AS day, AVG(o.percent) AS value, MIN(o.percent) AS min, MAX(o.percent) AS max, COUNT(*) AS count FROM spo2 o JOIN sleep_session s ON s.nap = 0 AND o.timestamp BETWEEN s.start AND s.`end` WHERE o.timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, AVG(celsius) AS value, MIN(celsius) AS min, MAX(celsius) AS max, COUNT(*) AS count FROM skin_temperature WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, AVG(milliseconds) AS value, MIN(milliseconds) AS min, MAX(milliseconds) AS max, COUNT(*) AS count FROM hrv WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, AVG(milliseconds) AS value, MIN(milliseconds) AS min, MAX(milliseconds) AS max, COUNT(*) AS count FROM hrv_sdnn WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, AVG(perMinute) AS value, MIN(perMinute) AS min, MAX(perMinute) AS max, COUNT(*) AS count FROM breath_rate WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, AVG(percent) AS value, MIN(percent) AS min, MAX(percent) AS max, COUNT(*) AS count FROM spo2 WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, CAST(strftime('%H', timestamp, 'unixepoch', 'localtime') AS INTEGER) AS hour, SUM(steps) AS steps FROM activity_minute WHERE timestamp BETWEEN :from AND :to AND steps BETWEEN 0 AND 250 GROUP BY day, hour ORDER BY day, hour")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, SUM(steps) AS value, MIN(steps) AS min, MAX(steps) AS max, COUNT(*) AS count FROM activity_minute WHERE timestamp BETWEEN :from AND :to AND steps BETWEEN 0 AND 250 GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT date(timestamp, 'unixepoch', 'localtime') AS day, daily, total, MAX(timestamp) AS latest FROM pai WHERE timestamp BETWEEN :from AND :to GROUP BY day ORDER BY day")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT workoutStart, MAX(timestamp) AS lastSample, COUNT(*) AS samples, SUM(bpm) AS bpmSum FROM app_workout_hr GROUP BY workoutStart")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT workoutStart, MAX(timestamp) AS lastSample, COUNT(*) AS samples, SUM(bpm) AS bpmSum FROM workout_hr GROUP BY workoutStart")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$@Query("UPDATE app_workout SET epoc = :epoc, aerobicTrainingEffect = :aerobicTe, recoveryMinutes = :recoveryMinutes, vo2max = :vo2max, anaerobicTrainingEffect = :anaerobicTe, effectFromStrap = :fromStrap, ownRecoveryMinutes = :ownRecoveryMinutes WHERE start = :start")</ID>
+    <ID>MaxLineLength:Daos.kt:HealthDao$start: Long</ID>
+  </CurrentIssues>
+</SmellBaseline>

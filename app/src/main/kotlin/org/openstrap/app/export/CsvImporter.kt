@@ -3,7 +3,6 @@ package org.openstrap.app.export
 import androidx.room.withTransaction
 import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.db.DayKeyMerge
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.core.db.AppWorkout
@@ -11,6 +10,7 @@ import org.openstrap.core.db.DismissedWorkout
 import java.io.InputStream
 import java.time.ZoneId
 import java.util.zip.ZipInputStream
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * Restores a zip made by [CsvExporter] into what the phone is missing: every row whose key the phone has no row for
@@ -139,13 +139,13 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
 
         /**
          * Starts of the phone workouts read that lie inside a range the phone had [dismissed]: a Discard deletes the
-         * row and keeps its [Workouts.phoneRange] ([org.openstrap.app.device.SavedWorkoutEditor.discard]), so an older
+         * row and keeps its [WorkoutMatch.phoneRange] ([org.openstrap.app.device.SavedWorkoutEditor.discard]), so an older
          * zip would bring it back. Only inside, so a workout that merely touches a "Not a workout" range comes back.
          */
         private fun discarded(): Set<Long> =
             deletable.filter { it.table.key.table == "app_workout" }.flatMap { it.rows }.mapNotNullTo(HashSet()) { row ->
                 val w = row.value as? AppWorkout ?: return@mapNotNullTo null
-                val range = Workouts.phoneRange(w, Long.MAX_VALUE)
+                val range = WorkoutMatch.phoneRange(w, Long.MAX_VALUE)
                 w.start.takeIf { dismissed.any { d -> d.start <= range.first && range.last <= d.end } }
             }
 

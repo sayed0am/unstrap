@@ -5,8 +5,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.SleepSource
 import org.openstrap.app.data.WorkoutEffectEngine
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout
 import org.openstrap.core.strap.HistoryKind
 import org.openstrap.core.strap.HistoryResult

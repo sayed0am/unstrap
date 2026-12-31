@@ -8,11 +8,12 @@ import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * Changes to phone workouts already saved: discard, trim and its undo, and a stretch saved from history. Each runs
@@ -38,7 +39,7 @@ internal class SavedWorkoutEditor(
 ) {
     /**
      * Deletes a phone workout, and closes its summary if it is the one showing. The strap's own records of it
-     * ([org.openstrap.app.data.Workouts.strapTwins]) go too, as they show as this one: left, they would come back as
+     * ([WorkoutMatch.strapTwins]) go too, as they show as this one: left, they would come back as
      * a workout of their own.
      */
     fun discard(start: Long) {

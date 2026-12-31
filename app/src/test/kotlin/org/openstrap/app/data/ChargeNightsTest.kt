@@ -55,7 +55,7 @@ class ChargeNightsTest {
     /** [nights] with their stages, heart rate and stress over the days around them, awake at about 75 bpm. */
     private suspend fun seed(vararg nights: Night) = seed(dao, *nights)
 
-    private suspend fun seed(dao: org.openstrap.app.data.db.HealthDao, vararg nights: Night) {
+    private suspend fun seed(dao: org.openstrap.core.db.HealthDao, vararg nights: Night) {
         dao.insertSleepSessions(nights.map { it.session })
         dao.insertSleepStages(nights.map { SleepStage(it.session.start, it.session.end, it.session.start, SleepStage.LIGHT) })
         val hr = ArrayList<HeartRateSample>()

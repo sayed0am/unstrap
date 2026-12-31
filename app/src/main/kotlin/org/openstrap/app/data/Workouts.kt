@@ -7,6 +7,7 @@ import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.WorkoutMatch
 
 /** A workout with what the strap recorded around it, worked out for display. */
 data class WorkoutAnalysis(
@@ -76,10 +77,6 @@ data class WorkoutAnalysis(
 }
 
 object Workouts {
-    /** The strap keeps recording HR this long after a workout, for recovery heart rate. */
-    const val RECOVERY_TAIL_S = 180L
-    /** A sport effect belongs to a workout when it ends within this long of the workout's start. */
-    const val EFFECT_WINDOW_S = 12 * 3600L
     const val ZONES = 5
     /** Summary `Type.subtype` for a workout the strap recognised on its own; 6 is a phone workout it mirrored (codemap 05 §8). */
     const val SUBTYPE_AUTO_DETECTED = 1
@@ -98,9 +95,9 @@ object Workouts {
      * has one, then [fallbackMaxHr] (the app's usual max HR, [RecoveryEngine.maxHeartRate]). Zone time is in your [zones].
      */
     fun analyse(w: Workout, hr: List<WorkoutHeartRate>, effects: List<SportEffectRow>, fallbackMaxHr: Int, zones: HeartZones): WorkoutAnalysis {
-        val effect = effectOf(w, effects)
+        val effect = WorkoutMatch.effectOf(w, effects)
         val lastSample = hr.maxOfOrNull { it.timestamp }
-        val end = endOf(w, lastSample, effect)
+        val end = WorkoutMatch.endOf(w, lastSample, effect)
         val maxHr = effect?.maximalHeartRate ?: fallbackMaxHr
         val during = hr.filter { it.timestamp in w.start..end }
         val seconds = IntArray(ZONES)
@@ -119,45 +116,6 @@ object Workouts {
         )
     }
 
-    /** The most of a strap record that may lie outside a phone workout for the two to be one: 10 min, or a quarter. */
-    const val SAME_WORKOUT_OUTSIDE_S = 600L
-    const val SAME_WORKOUT_OUTSIDE_SHARE = 0.25f
-
-    /**
-     * A phone workout's time as [sameWorkout] reads it: as recorded, from its start to where recording stopped ([now]
-     * while it records). The strap's session runs over that time, so a trim or an End at, which change only what is
-     * shown, don't turn the strap's copy into a second workout.
-     */
-    fun phoneRange(p: org.openstrap.core.db.AppWorkout, now: Long): LongRange = p.start..(p.recordedEnd ?: p.end ?: now)
-
-    /**
-     * Whether the strap workout over [strap] is the strap's own record of the phone workout over [phone], so the two
-     * are one workout: the strap auto-detects a walk minutes into it, and mirrors one started on the phone. They
-     * overlap, and little of the strap's lies outside: at most [SAME_WORKOUT_OUTSIDE_S], or [SAME_WORKOUT_OUTSIDE_SHARE]
-     * of it when longer. So a walk the strap noticed a few minutes before you tapped Start merges, and a gym session
-     * that began as your walk ended stays its own, both ways round.
-     */
-    fun sameWorkout(strap: LongRange, phone: LongRange): Boolean {
-        val overlap = minOf(strap.last, phone.last) - maxOf(strap.first, phone.first)
-        if (overlap <= 0) return false
-        val length = strap.last - strap.first
-        return length - overlap <= maxOf(SAME_WORKOUT_OUTSIDE_S, (length * SAME_WORKOUT_OUTSIDE_SHARE).toLong())
-    }
-
-    /** The share of a phone workout a strap record must cover for its figures to stand for the phone workout's. */
-    const val STRAP_EFFECT_COVER = 0.9f
-
-    /**
-     * Whether the strap record over [strap] covers nearly all of the phone workout over [phone] ([STRAP_EFFECT_COVER]),
-     * as a session it ran alongside does, so its own EPOC and training effect describe the whole workout. One the strap
-     * only noticed partway through doesn't: its figures are for part of it.
-     */
-    fun strapCovers(strap: LongRange, phone: LongRange): Boolean {
-        val length = phone.last - phone.first
-        val overlap = minOf(strap.last, phone.last) - maxOf(strap.first, phone.first)
-        return length > 0 && overlap >= length * STRAP_EFFECT_COVER && sameWorkout(strap, phone)
-    }
-
     /**
      * The workout of [rated] the time left to recover counts from: the one whose own recovery runs out last (its end
      * plus [WorkoutAnalysis.ownRecoveryMinutes], else its whole time), so a short walk after a long one points at the
@@ -166,18 +124,10 @@ object Workouts {
     fun recoverySource(rated: List<WorkoutAnalysis>): WorkoutAnalysis? =
         rated.maxByOrNull { it.end + 60L * (it.ownRecoveryMinutes ?: it.recoveryMinutes ?: 0) }
 
-    /** The phone workout of [phone] that [w] is the strap's record of ([sameWorkout]), if any. */
-    fun phoneTwin(w: Workout, phone: List<org.openstrap.core.db.AppWorkout>, now: Long): org.openstrap.core.db.AppWorkout? =
-        phone.firstOrNull { sameWorkout(w.start..w.end, phoneRange(it, now)) }
-
-    /** Every strap record of [strap] that is the strap's own of the phone workout over [phone] ([sameWorkout]), by start. */
-    fun strapTwins(strap: List<Workout>, phone: LongRange): List<Workout> =
-        strap.filter { sameWorkout(it.start..it.end, phone) }.sortedBy { it.start }
-
     /**
      * The strap's workouts [ws] and the phone's [phone] as the workout lists show them, newest first: a strap workout's
      * end placed by its [last] HR sample or its effect, a phone strength workout with its count of finished [sets]
-     * (by start). A strap workout that is the strap's record of a phone one ([sameWorkout]) is left out, so a walk
+     * (by start). A strap workout that is the strap's record of a phone one ([WorkoutMatch.sameWorkout]) is left out, so a walk
      * you started and the strap also noticed is one workout; its page still shows the strap's figures. Zones are
      * left empty: the lists fill them in apart.
      */
@@ -188,28 +138,10 @@ object Workouts {
         val lastByWorkout = last.associateBy { it.workoutStart }
         // A row has at most one HR sample, so no zone time to read zones for: the standard ones stand in.
         val zones = HeartZones.STANDARD
-        val strap = ws.filter { phoneTwin(it, phone, now) == null }
+        val strap = ws.filter { WorkoutMatch.phoneTwin(it, phone, now) == null }
             .map { w -> analyse(w, listOfNotNull(lastByWorkout[w.start]), effects, maxHr, zones) }
         val phoneRows = phone.map { WorkoutRecorder.analyse(it, emptyList(), maxHr, zones).copy(sets = sets[it.start]) }
         return (strap + phoneRows).sortedByDescending { it.workout.start }
-    }
-
-    /** The sport effect shown with [w]: the first that ends after its start, within [EFFECT_WINDOW_S]. */
-    fun effectOf(w: Workout, effects: List<SportEffectRow>): SportEffectRow? =
-        effects.filter { it.end > w.start && it.end <= w.start + EFFECT_WINDOW_S }.minByOrNull { it.end }
-
-    /** [w]'s real end: its sport effect's, else three minutes before its last HR sample ([lastSample]), else its stored end. */
-    fun endOf(w: Workout, lastSample: Long?, effect: SportEffectRow?): Long = effect?.end
-        ?: lastSample?.let { it - RECOVERY_TAIL_S }?.takeIf { it > w.start }?.let { maxOf(it, w.end) }
-        ?: w.end
-
-    /**
-     * The sport effect deleted along with [w]: the one shown with it, unless another workout starts ([otherStarts])
-     * before that effect ends. A strap workout with no effect of its own would otherwise take the next one's.
-     */
-    fun ownEffect(w: Workout, effects: List<SportEffectRow>, otherStarts: List<Long>): SportEffectRow? {
-        val e = effectOf(w, effects) ?: return null
-        return e.takeIf { otherStarts.none { s -> s > w.start && s < e.end } }
     }
 
     /** Zone 0..4 in [zones], by default 50 to 60, 60 to 70, 70 to 80, 80 to 90 and 90+ % of max, null below zone 1. */

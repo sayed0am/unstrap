@@ -6,8 +6,8 @@ import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WorkoutEffectEngine
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 
 /**

@@ -1,7 +1,7 @@
 package org.openstrap.app.data.db
 
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -11,7 +11,6 @@ import org.openstrap.app.testing.MigrationHarness
 import org.openstrap.core.db.DailyCaloriesRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
 
 /**
  * A version 19 database opens at 20 with its phone workouts intact and without kcal, and an empty daily energy table
@@ -36,11 +35,11 @@ class DailyEnergyMigrationTest {
         assertEquals(260f, dao.appWorkoutOnce(1000)!!.totalKcal)
 
         assertEquals(emptyList<LocalDate>(), dao.dailyCaloriesDaysOnce())
-        fun row(day: Long, total: Float) = DailyCaloriesRow(LocalDate.ofEpochDay(day).toKotlinLocalDate(), 1, total, 400f, 1650f, 1440, false, 120f, 200f, List(24) { "1.0" }.joinToString(","))
+        fun row(day: Long, total: Float) = DailyCaloriesRow(LocalDate.fromEpochDays(day), 1, total, 400f, 1650f, 1440, false, 120f, 200f, List(24) { "1.0" }.joinToString(","))
         dao.insertDailyCalories(listOf(row(1, 2100f), row(2, 2300f)))
         // The same day again replaces it.
         dao.insertDailyCalories(listOf(row(2, 2350f)))
-        assertEquals(listOf(2100f, 2350f), dao.dailyCaloriesOnce(LocalDate.EPOCH, LocalDate.ofEpochDay(3)).map { it.totalKcal })
-        assertEquals(24, dao.dailyCaloriesOnce(LocalDate.ofEpochDay(1), LocalDate.ofEpochDay(1)).single().hourlyKcal.size)
+        assertEquals(listOf(2100f, 2350f), dao.dailyCaloriesOnce(LocalDate.fromEpochDays(0), LocalDate.fromEpochDays(3)).map { it.totalKcal })
+        assertEquals(24, dao.dailyCaloriesOnce(LocalDate.fromEpochDays(1), LocalDate.fromEpochDays(1)).single().hourlyKcal.size)
     }
 }

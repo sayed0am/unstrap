@@ -3,7 +3,6 @@ package org.openstrap.app.data
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.UserProfile
@@ -12,6 +11,8 @@ import org.openstrap.core.db.AppWorkoutHeartRate
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * Loads what [WorkoutEffect] needs for one phone workout and runs it, as [RecoveryEngine] does for [Recovery]: resting
@@ -59,14 +60,15 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
 
     /**
      * [w] with the strap's own figures ([WorkoutRecorder.withStrapRecord]), when the strap kept a record of nearly all
-     * of it ([Workouts.strapCovers]), as it does of a session it ran alongside; they come from Zepp's own models on the
+     * of it ([WorkoutMatch.strapCovers]), as it does of a session it ran alongside; they come from Zepp's own models on the
      * strap. Null when it kept no such record, so the model's figures stand. The record only arrives with a sync after
      * the workout, hence [takeStrapEffects].
      */
     suspend fun strapEffect(w: AppWorkout): AppWorkout? {
         val end = w.end ?: return null
-        val s = dao.workoutsOnce(w.from, end).firstOrNull { Workouts.strapCovers(it.start..it.end, w.from..end) } ?: return null
-        return WorkoutRecorder.withStrapRecord(w, s, Workouts.effectOf(s, dao.sportEffectsOnce(s.start, s.start + Workouts.EFFECT_WINDOW_S)))
+        val s = dao.workoutsOnce(w.from, end).firstOrNull { WorkoutMatch.strapCovers(it.start..it.end, w.from..end) } ?: return null
+        val effects = dao.sportEffectsOnce(s.start, s.start + WorkoutMatch.EFFECT_WINDOW_S)
+        return WorkoutRecorder.withStrapRecord(w, s, WorkoutMatch.effectOf(s, effects))
     }
 
     /**
@@ -162,8 +164,8 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
         val since = Days.start(Days.date(w.from, zone).minusDays(TREND_DAYS - 1L), zone)
         val phone = dao.appWorkoutsOnce(since, w.from).filter { it.start != w.start && it.end != null && it.from < w.from }
         val strap = dao.workoutsOnce(since, w.from).filter { s ->
-            s.start < w.from && !Workouts.sameWorkout(s.start..s.end, Workouts.phoneRange(w, w.end!!)) &&
-                phone.none { p -> Workouts.sameWorkout(s.start..s.end, Workouts.phoneRange(p, p.end!!)) }
+            s.start < w.from && !WorkoutMatch.sameWorkout(s.start..s.end, WorkoutMatch.phoneRange(w, w.end!!)) &&
+                phone.none { p -> WorkoutMatch.sameWorkout(s.start..s.end, WorkoutMatch.phoneRange(p, p.end!!)) }
         }
         return phone.mapNotNull { p -> p.epoc?.let { p.from to it } } + strap.mapNotNull { s -> s.trainingLoad?.let { s.start to it.toFloat() } }
     }

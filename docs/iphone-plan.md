@@ -82,7 +82,7 @@ This is people's real history, and it can't be downloaded again.
 - Room stays, at the same version. The files in `app/schemas/` stay the same to the byte.
 - Every older version must still update to the current one, and backups made by older versions must still restore. The migration tests stay and pass.
 - The database goes inside `core`, not into a module of its own, so the scores keep using the same types. `core` gets an Android target for Room.
-- It comes in small pull requests, the row types first.
+- It comes in small pull requests. The row types and the queries are in `core`. The database class, its converters and its migrations are next.
 - It is tried on a real phone, over a copy of real data, before it is merged. The maintainer does that.
 
 ## Step 3: settings

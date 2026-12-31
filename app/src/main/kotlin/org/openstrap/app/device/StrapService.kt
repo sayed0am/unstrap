@@ -32,7 +32,6 @@ import org.openstrap.app.R
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.MomentLead
@@ -42,6 +41,7 @@ import org.openstrap.app.presentation.StrapBands
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutWords
+import org.openstrap.core.db.HealthDao
 
 /**
  * Keeps the process alive while connected so syncing and live HR survive the app being backgrounded, and for the

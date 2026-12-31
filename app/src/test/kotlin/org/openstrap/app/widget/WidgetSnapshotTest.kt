@@ -74,7 +74,7 @@ class WidgetSnapshotTest {
 
     @Test fun `with the day's minutes unread, Moment leaves out yesterday's last reading`() = runBlocking {
         // The steps read fails, so Moment falls back to the strap's reading, which came yesterday and stays as it was.
-        val failing = object : org.openstrap.app.data.db.HealthDao by dao {
+        val failing = object : org.openstrap.core.db.HealthDao by dao {
             override suspend fun activityOnce(from: Long, to: Long): List<ActivityMinute> = error("no minutes")
         }
         val snapshot = WidgetSnapshot(

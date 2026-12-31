@@ -4,7 +4,6 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.strapDate
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
@@ -24,6 +23,7 @@ import org.openstrap.core.db.DismissedWorkout
 import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.db.HabitAgeWeekRow
 import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.HrvSdnnSample

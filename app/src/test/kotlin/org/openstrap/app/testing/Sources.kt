@@ -17,6 +17,9 @@ object SourceTree {
     /** The app's Kotlin package. */
     val kotlin: File get() = File(root, "kotlin/org/openstrap/app")
 
+    /** The :core module's Kotlin package, with the database's rows and queries. */
+    val core: File get() = File(module.parentFile, "core/src/commonMain/kotlin/org/openstrap/core")
+
     /** The app module, the folder that holds `src` and `schemas`. */
     val module: File get() = checkNotNull(root.parentFile?.parentFile)
 

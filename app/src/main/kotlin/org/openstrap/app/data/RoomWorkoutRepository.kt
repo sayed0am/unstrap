@@ -12,13 +12,14 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import java.time.LocalDate
+import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * The [WorkoutRepository] over Room. Nothing here picks a thread: the callers' flowOn and withContext do, as the rows
@@ -66,7 +67,7 @@ class RoomWorkoutRepository(
                 val strapByStart = ws.associateBy { it.start }
                 val phoneByStart = phone.associateBy { it.start }
                 val strapStamps = ws.associate { w ->
-                    (false to w.start) to listOf(w, Workouts.effectOf(w, effects), maxHr, zones, strapMark[w.start])
+                    (false to w.start) to listOf(w, WorkoutMatch.effectOf(w, effects), maxHr, zones, strapMark[w.start])
                 }
                 val stamps = strapStamps + phone.associate { w -> (true to w.start) to listOf(w, maxHr, zones, phoneMark[w.start]) }
                 val analyse: suspend (Pair<Boolean, Long>) -> List<Int> = { (fromPhone, start) ->
@@ -147,10 +148,10 @@ class RoomWorkoutRepository(
                 val (maxHr, zones) = basis
                 w ?: return@mapLatest null
                 val a = WorkoutRecorder.analyse(w, hr, maxHr, zones)
-                // The strap's own records of this workout ([Workouts.sameWorkout]), which the lists leave out.
+                // The strap's own records of this workout ([WorkoutMatch.sameWorkout]), which the lists leave out.
                 val effects = dao.sportEffects().first()
-                val recorded = Workouts.phoneRange(w, a.end)
-                val strap = Workouts.strapTwins(dao.workoutsOnce(recorded.first, recorded.last), recorded)
+                val recorded = WorkoutMatch.phoneRange(w, a.end)
+                val strap = WorkoutMatch.strapTwins(dao.workoutsOnce(recorded.first, recorded.last), recorded)
                     .map { s -> Workouts.analyse(s, dao.workoutHeartRate(s.start).first(), effects, maxHr, zones) }
                 val route = routeRows.map { it.point }.filter { it.t in w.from..(w.end ?: Long.MAX_VALUE) }
                 val below = Strength.Rest.parse(w.rest)?.belowBpm

@@ -1,6 +1,7 @@
 package org.openstrap.app.data
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -51,7 +52,7 @@ class DailyCaloriesOneRuleTest {
     @After fun tearDown() = db.close()
 
     private suspend fun stored(d: LocalDate): Float {
-        return checkNotNull(db.healthDao().dailyCaloriesOnce(d, d).singleOrNull()) { "no row for $d" }.totalKcal
+        return checkNotNull(db.healthDao().dailyCaloriesOnce(d.toKotlinLocalDate(), d.toKotlinLocalDate()).singleOrNull()) { "no row for $d" }.totalKcal
     }
 
     @Test fun `a past day's page shows what the sync wrote for it`() = runBlocking {

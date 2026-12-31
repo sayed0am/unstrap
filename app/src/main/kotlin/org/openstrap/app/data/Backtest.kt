@@ -1,10 +1,11 @@
 package org.openstrap.app.data
 
 import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.data.db.HealthDao
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.settings.UserProfile
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.db.HealthDao
 
 /**
  * Replays the engine one day at a time over a database (a phone's, pulled over adb, or a restored CSV backup) and
@@ -33,9 +34,10 @@ class Backtest(private val dao: HealthDao, private val zone: ZoneId = ZoneId.sys
     /** Every day from [from] to [to] inclusive. */
     suspend fun run(from: LocalDate, to: LocalDate, profile: UserProfile): List<Row> {
         val engine = RecoveryEngine(dao)
-        val strap = dao.strapReadinessOnce(from.minusDays(2), to.plusDays(2)).associateBy { it.day.toJavaLocalDate() }
-        val checkIns = dao.checkInsOnce(from, to).associateBy { it.day.toJavaLocalDate() }
-        val tags = dao.dayTagsOnce(from, to).groupBy({ it.day.toJavaLocalDate() }, { it.tag })
+        val strap = dao.strapReadinessOnce(from.minusDays(2).toKotlinLocalDate(), to.plusDays(2).toKotlinLocalDate())
+            .associateBy { it.day.toJavaLocalDate() }
+        val checkIns = dao.checkInsOnce(from.toKotlinLocalDate(), to.toKotlinLocalDate()).associateBy { it.day.toJavaLocalDate() }
+        val tags = dao.dayTagsOnce(from.toKotlinLocalDate(), to.toKotlinLocalDate()).groupBy({ it.day.toJavaLocalDate() }, { it.tag })
         val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.toList()
         return days.map { date ->
             val day = DayWindow.of(date, zone)
