@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.theme.AppIcons
@@ -35,6 +37,9 @@ internal object StepperSpec {
     /** A row stepper's number box, and between it and its buttons. */
     val RowNumberWidth = 104.dp
     val RowNumberHeight = IconSize.TileM
+
+    /** As small as a row's number gets to fit its box. */
+    val RowNumberMinSize = 16.sp
     val RowGap = Space.S8
 
     /** A unit after the number: on a sheet a space then Body, in a row Secondary 4 after it. */
@@ -102,7 +107,9 @@ internal fun HaloStepper(
 @Composable
 internal fun StepperNumber(text: String, unit: String?, modifier: Modifier = Modifier, size: StepperSize = StepperSize.Sheet) {
     Row(modifier, verticalAlignment = Alignment.Bottom) {
-        Text(text, color = Color.White, style = size.number, maxLines = 1)
+        // A row's number box is a fixed width: a long time ("4 min 45") in large text shrinks to stay whole.
+        val fit = if (size == StepperSize.Row) TextAutoSize.StepBased(StepperSpec.RowNumberMinSize, size.number.fontSize) else null
+        Text(text, color = Color.White, style = size.number, maxLines = 1, softWrap = false, autoSize = fit)
         if (unit != null) {
             if (size == StepperSize.Sheet) {
                 Text(

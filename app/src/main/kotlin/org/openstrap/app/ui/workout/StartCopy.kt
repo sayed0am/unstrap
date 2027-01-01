@@ -201,12 +201,12 @@ object StartCopy {
     }
 
     /** A setting's time under Ready's hero: whole minutes in min ("1 min", "20 min"), else as [restText] ("90 s"). */
-    fun shortTime(seconds: Long, strings: Strings = Strings.app): String =
-        if (seconds >= 60 && seconds % 60 == 0L) {
-            strings.format(R.string.workout_start_minutes, seconds / 60)
-        } else {
-            restText(seconds, strings)
-        }
+    fun shortTime(seconds: Long, strings: Strings = Strings.app): String = when {
+        seconds >= 60 && seconds % 60 == 0L -> strings.format(R.string.workout_start_minutes, seconds / 60)
+        // [restText]'s "2 min 15 s" is wider than a stepper's number and was cut at "2 min".
+        seconds >= 120 -> strings.format(R.string.workout_start_minutes_seconds_short, seconds / 60, seconds % 60)
+        else -> restText(seconds, strings)
+    }
 
     /**
      * A minus or plus ([up]) on a setting: to the next multiple of [step] that way, kept within [range]. A value off

@@ -53,6 +53,9 @@ class StartCopyTest {
         assertEquals("20 min", StartCopy.shortTime(1200))
         assertEquals("90 s", StartCopy.shortTime(90))
         assertEquals("20 s", StartCopy.shortTime(20))
+        // Past two minutes, the last "s" goes so the time fits between the buttons.
+        assertEquals("2 min 15", StartCopy.shortTime(135))
+        assertEquals("4 min 45", StartCopy.shortTime(285))
     }
 
     @Test fun `a run rep steps by 100 m under a km, half a km from it, and 30 s by time`() {

@@ -74,6 +74,8 @@
     <string name="workout_start_minutes"><xliff:g id="minutes" example="2">%1$d</xliff:g> min</string>
     <!-- A time in minutes and seconds: "2 min 30 s". -->
     <string name="workout_start_minutes_seconds"><xliff:g id="minutes" example="2">%1$d</xliff:g> min <xliff:g id="seconds" example="30">%2$d</xliff:g> s</string>
+    <!-- The same time between a stepper's minus and plus, where only one short line fits: "2 min 15". -->
+    <string name="workout_start_minutes_seconds_short"><xliff:g id="minutes" example="2">%1$d</xliff:g> min <xliff:g id="seconds" example="15">%2$d</xliff:g></string>
     <!-- A time preset of whole hours: "1 h". A short chip. -->
     <string name="workout_start_hours"><xliff:g id="hours" example="1">%1$d</xliff:g> h</string>
     <!-- A time preset of hours and minutes, as every duration in the app reads: "1 h 30". A short chip. -->
