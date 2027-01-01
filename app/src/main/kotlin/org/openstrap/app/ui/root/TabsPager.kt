@@ -74,7 +74,7 @@ import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.glow.metricIndex
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.today.Moment

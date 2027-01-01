@@ -217,6 +217,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":ui"))
     implementation(project(":protocol"))
 
     implementation(platform(libs.compose.bom))

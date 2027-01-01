@@ -7,23 +7,18 @@ import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import java.time.Clock
 import java.time.LocalDate
+import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.core.today.PhoneClock
 
-/**
- * Today's date as it moves, for screens left open past midnight (audit C10). A date read once when a view model is
- * made stays on the day it was made, so the day shown and today's live steps never roll over.
- */
+/** Today's date as it moves ([PhoneClock.dates]), for the code that still uses java.time. */
 object Today {
-    private const val MINUTE_MS = 60_000L
-
     /** The date by [clock] now. */
     fun on(clock: Clock): LocalDate = LocalDate.now(clock)
 
@@ -31,15 +26,12 @@ object Today {
      * Today by [clock], at once and again at each new minute and on each of [changes], only when the date moved.
      * [clock] is asked afresh every time, so the default follows a change of time zone too.
      */
-    fun dates(clock: () -> Clock = { Clock.systemDefaultZone() }, changes: Flow<Unit> = emptyFlow()): Flow<LocalDate> {
-        val minutes = flow {
-            while (true) {
-                emit(Unit)
-                delay(MINUTE_MS - Math.floorMod(clock().millis(), MINUTE_MS))
-            }
-        }
-        return merge(minutes, changes).map { on(clock()) }.distinctUntilChanged()
-    }
+    fun dates(clock: () -> Clock = { Clock.systemDefaultZone() }, changes: Flow<Unit> = emptyFlow()): Flow<LocalDate> =
+        phoneClock(clock).dates(changes).map { it.toJavaLocalDate() }
+
+    /** [clock] as :core asks it. */
+    fun phoneClock(clock: () -> Clock): PhoneClock =
+        PhoneClock({ clock().instant().toKotlinInstant() }, { clock().zone.toKotlinTimeZone() })
 
     /** The phone's clock, time zone or date was changed, so today may be another day without waiting for the minute. */
     fun changes(context: Context): Flow<Unit> = callbackFlow {

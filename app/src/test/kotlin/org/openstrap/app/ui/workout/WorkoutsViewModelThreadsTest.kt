@@ -29,6 +29,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.data.Today
 import org.openstrap.app.data.of
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
@@ -46,6 +47,7 @@ import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -94,7 +96,7 @@ class WorkoutsViewModelThreadsTest {
 
     private fun vm(profile: Flow<UserProfile> = flowOf(profile()), onTestTime: Boolean = false): WorkoutsViewModel {
         val work = if (onTestTime) UnconfinedTestDispatcher(scheduler) else Dispatchers.Default
-        return WorkoutsViewModel(RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, flowOf(profile())), flowOf(HeartZones.STANDARD)), clock = { clock.clock }, work = work).also { vms += it }
+        return WorkoutsViewModel(RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, flowOf(profile())), flowOf(HeartZones.STANDARD)), clock = Today.phoneClock { clock.clock }, work = work).also { vms += it }
     }
 
     private fun <T> Flow<T>.watched() {

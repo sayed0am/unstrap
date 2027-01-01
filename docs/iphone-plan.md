@@ -24,7 +24,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | `core/` | Scores, models, the database, settings, repositories, and what the app asks of any strap | Nothing else of ours |
 | `protocol/` | The Helio Strap. It moves to `straps/helio/` later. | `core` |
 | `straps/<name>/` | Every other strap | `core` |
-| `ui/`, not there yet | Screens, view models, theme, words and fonts | `core` |
+| `ui/` | View models, and later the screens, theme, words and fonts | `core` |
 | `app/` | What only Android has: services, notifications, Bluetooth, Health Connect, widgets | Everything |
 | `iphone/` | What only the iPhone has. For now it is a test app. | Everything |
 
@@ -39,7 +39,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
 | 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
-| 4 | Repositories to `core`, view models to `ui` | Repositories done, view models next |
+| 4 | Repositories to `core`, view models to `ui` | Repositories done, view models started |
 | 5 | Screens, words and fonts to `ui` | After step 4 |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
@@ -93,12 +93,13 @@ This is people's real history, and it can't be downloaded again.
 - What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`. Each phone has its own version.
 - Move one area at a time, such as sleep, then activity.
 - The repositories the screens read from are in `org.openstrap.core.repositories`, and what picks the layout of Today is in `org.openstrap.core.today`.
+- The first view model in `ui/` is `WorkoutsViewModel`. A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
 - `BackupRepository` is still in `app/`, as it takes Android's file addresses.
-- A class that moves to `core` and is shown on a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
+- A class that moves to `core` or `ui` and is passed to a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 
 ## Step 5: screens
 
-- The first pull request makes `ui/` with the theme and the fonts. The screens follow one package at a time.
+- The first pull request moves the theme and the fonts to `ui/`. The screens follow one package at a time.
 - The screenshot tests keep running on Android and their pictures don't change. A changed picture means the move changed the look.
 - Spanish and Simplified Chinese move together with English.
 - Words that Android reads outside the screens, such as in notifications and widgets, stay in `app/`.
@@ -119,7 +120,7 @@ Some things will differ, because iOS doesn't allow them:
 - The checks in [CONTRIBUTING.md](../CONTRIBUTING.md#checks), and the shared code on the iPhone simulator, which needs a Mac with Xcode:
 
 ```bash
-./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test
+./gradlew :core:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test
 ```
 
 - A line on what you didn't check, such as a real phone or a real strap.

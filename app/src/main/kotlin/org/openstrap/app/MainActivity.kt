@@ -114,7 +114,7 @@ import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.app.ui.theme.OpenStrapTheme
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 class MainActivity : ComponentActivity() {
     /** Debug: what the screens are shown in place of the real state, from the debug extras. */

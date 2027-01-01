@@ -44,8 +44,8 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.OpenedWorkout
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.OpenedWorkout
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.RecoveryResult

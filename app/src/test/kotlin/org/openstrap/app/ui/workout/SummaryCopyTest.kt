@@ -57,14 +57,6 @@ class SummaryCopyTest {
         assertEquals(SummaryCopy.NO_DROP_DATA, SummaryCopy.dropLine(null, 160, maxHr, 25))
     }
 
-    @Test fun `usual drop is a median once there are three`() {
-        assertNull(SummaryCopy.usualDrop(listOf(20, 30)))
-        assertEquals(25, SummaryCopy.usualDrop(listOf(20, 25, 40)))
-        assertEquals(23, SummaryCopy.usualDrop(listOf(20, 25, 21, 40)))
-        // Only the latest ten count.
-        assertEquals(10, SummaryCopy.usualDrop(List(10) { 10 } + List(10) { 50 }))
-    }
-
     @Test fun `load against your usual`() {
         assertEquals("From this run", SummaryCopy.loadTitle(1))
         assertEquals("From this workout", SummaryCopy.loadTitle(52))

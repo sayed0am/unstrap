@@ -32,7 +32,7 @@ internal fun LocalDateTime.epochSeconds(zone: TimeZone): Long = toInstant(zone, 
 internal fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
 /** The zone the phone is in now. */
-internal fun phoneZone(): TimeZone = TimeZoneContext.System.currentTimeZone()
+fun phoneZone(): TimeZone = TimeZoneContext.System.currentTimeZone()
 
 internal fun today(zone: TimeZone = phoneZone()): LocalDate = Days.date(nowSeconds(), zone)
 

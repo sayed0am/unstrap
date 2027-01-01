@@ -19,7 +19,6 @@ import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
 import org.openstrap.core.repositories.SleepNight
-import org.openstrap.core.repositories.WorkoutRepository
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
@@ -65,8 +64,6 @@ suspend fun HealthRepository.saveCheckIn(date: LocalDate, feeling: Int?) = saveC
 fun HealthRepository.daily(
     metric: DailyMetric, from: LocalDate, to: LocalDate, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
 ): Flow<List<DayStat>> = daily(metric, from.toKotlinLocalDate(), to.toKotlinLocalDate(), zone.toKotlinTimeZone())
-
-suspend fun WorkoutRepository.dayMinuteHeartRate(date: LocalDate): List<Pair<Long, Int>> = dayMinuteHeartRate(date.toKotlinLocalDate())
 
 fun LiveSteps.today(date: LocalDate, history: Int, live: StepTotals?): Int = today(date.toKotlinLocalDate(), history, live)
 

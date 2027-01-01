@@ -42,10 +42,6 @@ object SummaryCopy {
     /** A drop within this many bpm of your usual is usual. */
     const val DROP_BAND = 4
 
-    /** Your usual drop is the median of this many recent ones, once there are [USUAL_DROP_MIN]. */
-    const val USUAL_DROP_OF = 10
-    const val USUAL_DROP_MIN = 3
-
     /** A drop only says something about fitness after a real effort: ending at this share of max or more. */
     private const val MIN_EFFORT_PCT = 65
 
@@ -85,14 +81,6 @@ object SummaryCopy {
             else -> R.string.workout_summary_drop_usual
         }
         return strings.format(id, drop)
-    }
-
-    /** Your usual drop: the median of the latest [USUAL_DROP_OF] of [drops] (newest first); null with fewer than [USUAL_DROP_MIN]. */
-    fun usualDrop(drops: List<Int>): Int? {
-        val recent = drops.take(USUAL_DROP_OF).sorted()
-        if (recent.size < USUAL_DROP_MIN) return null
-        val mid = recent.size / 2
-        return if (recent.size % 2 == 1) recent[mid] else Math.round((recent[mid - 1] + recent[mid]) / 2.0).toInt()
     }
 
     /** The Load card's note, "From this run", or "this workout" where no short noun reads well. */

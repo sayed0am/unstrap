@@ -29,7 +29,7 @@ import org.openstrap.app.data.resolve
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.layoutMoment
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.today.Moment

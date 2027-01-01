@@ -4,7 +4,7 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 import java.time.LocalDate
 
 /** What applying a request asks of the app beyond where it is. */
