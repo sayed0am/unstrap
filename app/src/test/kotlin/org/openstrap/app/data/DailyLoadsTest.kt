@@ -1,10 +1,11 @@
 package org.openstrap.app.data
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.openstrap.core.scores.Recovery
 
 /** The load trend's days are calendar days, so a clock change among them loses none. */
 class DailyLoadsTest {

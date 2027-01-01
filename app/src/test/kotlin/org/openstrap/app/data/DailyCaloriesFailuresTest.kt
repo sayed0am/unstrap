@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
@@ -16,12 +19,10 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.scores.Recovery
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A day [DailyCaloriesHistory] can't work out (n-data2 item 12): the reason goes to the log, and a cancelled rewrite

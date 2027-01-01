@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.max
 
@@ -87,7 +87,7 @@ object BodySignals {
     private const val DAY = 86_400L
 
     /** Whole nights between two local midnights, tolerant of a DST hour. */
-    private fun nightsBetween(a: Long, b: Long): Int = Math.round((b - a).toDouble() / DAY).toInt()
+    private fun nightsBetween(a: Long, b: Long): Int = ((b - a).toDouble() / DAY).rounded()
 
     /** The overnight values the alert rule uses: our own on a valid night, else the strap's fallback. */
     private fun rhrOf(n: Recovery.Night) = n.rhrMeanSleep?.takeIf { n.valid } ?: n.strapRestingHr

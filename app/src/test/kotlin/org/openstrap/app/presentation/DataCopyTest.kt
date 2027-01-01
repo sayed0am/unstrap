@@ -1,20 +1,20 @@
 package org.openstrap.app.presentation
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Vo2max
-import org.openstrap.app.data.readiness
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.readiness
 import org.openstrap.core.settings.Goals
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Locale
 
 /** The text the data package used to write itself (A10), now built here, in each language and clock setting. */
 class DataCopyTest {

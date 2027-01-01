@@ -3,11 +3,11 @@ package org.openstrap.app.ui.dashboard
 import java.time.LocalDate
 import org.openstrap.app.R
 import org.openstrap.app.data.EnergyExpenditure
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
+import org.openstrap.core.scores.Recovery
 
 /*
  * Data states (spec 4.3, patterns E3 and E4): pairing as one stage, first nights, no sleep last night and a partial

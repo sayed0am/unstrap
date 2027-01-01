@@ -1,7 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ChargeDayDrainedTest {
     @Test

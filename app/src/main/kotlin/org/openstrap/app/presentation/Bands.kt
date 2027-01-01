@@ -2,8 +2,8 @@ package org.openstrap.app.presentation
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Recovery
 
 /*
  * Where a score or reading falls, defined once (decisions 8 and 10 in Units). The values and words are the ones the

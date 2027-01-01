@@ -15,10 +15,49 @@ import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.BodySignals
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.LongRun
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.activeRanges
+import org.openstrap.core.scores.acwr
+import org.openstrap.core.scores.breathingDisturbances
+import org.openstrap.core.scores.calmStress
+import org.openstrap.core.scores.charge
+import org.openstrap.core.scores.chargeNightReference
+import org.openstrap.core.scores.dailyLoad
+import org.openstrap.core.scores.dailyMaximaByDay
+import org.openstrap.core.scores.daytimeRestingHr
+import org.openstrap.core.scores.disturbancesUsual
+import org.openstrap.core.scores.filteredMax
+import org.openstrap.core.scores.fitnessFatigue
+import org.openstrap.core.scores.hardDay
+import org.openstrap.core.scores.hrr
+import org.openstrap.core.scores.loadDayCounts
+import org.openstrap.core.scores.loadPercentile
+import org.openstrap.core.scores.loadsBefore
+import org.openstrap.core.scores.longRun
+import org.openstrap.core.scores.maxHeartRate
+import org.openstrap.core.scores.maxHeartRateSource
+import org.openstrap.core.scores.minutes
+import org.openstrap.core.scores.observedPeak
+import org.openstrap.core.scores.observedPeakDay
+import org.openstrap.core.scores.readiness
+import org.openstrap.core.scores.runs
+import org.openstrap.core.scores.sleepLengths
+import org.openstrap.core.scores.sleepNeed
+import org.openstrap.core.scores.strain
+import org.openstrap.core.scores.stressExcluded
+import org.openstrap.core.scores.stressTails
+import org.openstrap.core.scores.stressThreshold
+import org.openstrap.core.scores.usualNightRestingHr
+import org.openstrap.core.scores.wasoMinutes
+import org.openstrap.core.scores.withWorkoutMinutes
+import org.openstrap.core.scores.workoutMinutes
 import org.openstrap.core.settings.UserProfile
 
 /** Everything the Charge screens show for one day. */
@@ -124,7 +163,9 @@ class RecoveryEngine(private val dao: HealthDao) {
         val byMorning = HashMap<Long, Recovery.Readiness>()
         base.tonight?.let { byMorning[it.day] = readiness }
         val readinessOf = { n: Recovery.Night ->
-            byMorning.getOrPut(n.day) { Recovery.readiness(n, base.nights, loadsBefore(base.loadDays, n.day), base.causes, base.sleepNeed) }
+            byMorning.getOrPut(n.day) {
+                Recovery.readiness(n, base.nights, Recovery.loadsBefore(base.loadDays, n.day), base.causes, base.sleepNeed)
+            }
         }
         val trend = (TREND_DAYS - 1 downTo 0).map { back ->
             val d = date.minusDays(back.toLong())
@@ -181,7 +222,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             usualBedtime(mains.filterKeys { it <= midnight }.values, date, zone),
             dailyLoads = base.loadDays.map { span.dayOf(it.first) to it.second }
                 .filter { it.first >= date.minusDays(RECENT_LOAD_DAYS.toLong()) },
-            strapScore = tonight?.strapDay?.let(reads.strapNights::get)?.score,
+            strapScore = tonight?.strapDay?.toJavaLocalDate()?.let(reads.strapNights::get)?.score,
             readinessUsual = readinessUsual,
             disturbancesWeek = (TREND_DAYS - 1 downTo 0).map { back ->
                 val d = date.minusDays(back.toLong())
@@ -354,7 +395,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             val stages = reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) }
             val strapDay = SleepHistory.strapDay(s, zone).takeIf { strapOwners[it] == s }
             night(morning, s, hr, reads.hrv, reads.skin, reads.breath, reads.sleepSpo2, strapDay?.let(osaByStrapDay::get)).copy(
-                strapDay = strapDay,
+                strapDay = strapDay?.toKotlinLocalDate(),
                 strapHrv = strapDay?.let(strapNights::get)?.sleepHrv?.toFloat(),
                 strapRestingHr = strapDay?.let(strapNights::get)?.sleepRestingHr?.toFloat(),
                 wasoMinutes = Recovery.wasoMinutes(stages),
@@ -762,7 +803,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         val peak = Recovery.observedPeak(maxima.values.toList())
         val bpm = Recovery.maxHeartRate(profile.age(date), strapMax, peak).roundToInt()
         val source = Recovery.maxHeartRateSource(profile.age(date), strapMax, peak)
-        return MaxHeartRate(bpm, source, Recovery.observedPeakDay(maxima).takeIf { source == MaxHeartRate.Source.Learned })
+        val learnedOn = Recovery.observedPeakDay(maxima)?.takeIf { source == MaxHeartRate.Source.Learned }
+        return MaxHeartRate(bpm, source, learnedOn?.toKotlinLocalDate())
     }
 
     private fun night(
@@ -887,12 +929,6 @@ class RecoveryEngine(private val dao: HealthDao) {
         /** Asleep minutes: deep + light + REM, else time in bed less awake. */
         fun asleepMinutes(s: SleepSession): Int = listOfNotNull(s.deepMinutes, s.lightMinutes, s.remMinutes).takeIf { it.isNotEmpty() }?.sum()
             ?: (((s.end - s.start) / 60).toInt() - (s.awakeMinutes ?: 0))
-
-        /**
-         * The daily loads a morning's readiness saw: those of [loadDays] (day start to load, oldest first) before
-         * [morning], so a past day in the trend gets the "Previous day's load" it had then.
-         */
-        fun loadsBefore(loadDays: List<Pair<Long, Float>>, morning: Long): List<Float> = loadDays.filter { it.first < morning }.map { it.second }
 
         /** Days of the readiness trend, ending on the day shown. */
         const val TREND_DAYS = 7

@@ -351,7 +351,7 @@ private val HourPillsHeight = 56.dp
  * usual" or "Below usual" after the number. A low Load is only so far until the day is over, so today never says Below
  * ([loadOffStatus]). Opens the Load detail, where Strain, fitness and fatigue live. TODO(step 6): the ghost line of
  * your usual Load by this time needs past days' Load hour by hour. The engine keeps each past day's Load only as a
- * total ([org.openstrap.app.data.Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
+ * total ([org.openstrap.core.scores.Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
  * every recompute, with nothing to cache them in.
  */
 @Composable

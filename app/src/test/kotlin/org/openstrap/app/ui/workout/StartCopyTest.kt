@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.workout
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -7,9 +11,7 @@ import org.openstrap.app.data.Strength
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.core.db.Workout
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Locale
+import org.openstrap.core.scores.MaxHeartRate
 
 class StartCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
@@ -133,7 +135,7 @@ class StartCopyTest {
             StartCopy.noGoalNote(true), StartCopy.distanceNote(7500), StartCopy.ZONE_NOTE, StartCopy.intervalsNote(reps),
             StartCopy.indoorLine(8), StartCopy.indoorLine(2), StartCopy.outdoorNote(6f),
             HeartZonesCopy.NOTE, HeartZonesCopy.SET_NOTE, HeartZonesCopy.edgesNote(0), HeartZonesCopy.edgesNote(4),
-            HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(190, org.openstrap.app.data.MaxHeartRate.Source.Guess)),
+            HeartZonesCopy.source(org.openstrap.core.scores.MaxHeartRate(190, org.openstrap.core.scores.MaxHeartRate.Source.Guess)),
             StartCopy.OPEN_SETS_NOTE, StartCopy.endRestNote(110), StartCopy.LOG_SETS_NOTE, StartCopy.HIIT_FREE_NOTE,
             StartCopy.WARM_UP_NOTE, StartCopy.MIND_OPEN_NOTE, StartCopy.gamesNote(org.openstrap.app.data.Structure.QUARTERS),
         )
@@ -181,8 +183,8 @@ class StartCopyTest {
 
     @Test fun `the zones page says where your max comes from and each zone's heart rates`() {
         val d = LocalDate.of(2026, 10, 3)
-        assertEquals("Hard efforts, 3 Oct", HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(192, org.openstrap.app.data.MaxHeartRate.Source.Learned, d), Locale.UK))
-        assertEquals("Set by you", HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(185, org.openstrap.app.data.MaxHeartRate.Source.Set)))
+        assertEquals("Hard efforts, 3 Oct", HeartZonesCopy.source(MaxHeartRate(192, MaxHeartRate.Source.Learned, d.toKotlinLocalDate()), Locale.UK))
+        assertEquals("Set by you", HeartZonesCopy.source(MaxHeartRate(185, MaxHeartRate.Source.Set)))
         val zones = org.openstrap.app.data.HeartZones.STANDARD
         assertEquals("96 to 115 bpm", HeartZonesCopy.zoneBpm(zones, 0, 192))
         assertEquals("173 bpm and up", HeartZonesCopy.zoneBpm(zones, 4, 192))

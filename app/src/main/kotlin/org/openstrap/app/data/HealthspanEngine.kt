@@ -11,6 +11,7 @@ import org.openstrap.core.db.HabitAgeWeekRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -118,7 +119,8 @@ class HealthspanEngine(private val dao: HealthDao) {
         }
 
         // Steps: the sum of synced minutes, on days worn long enough.
-        val stepsByDate = dao.dailyStepsOnce(from, to).mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
+        val stepsByDate = dao.dailyStepsOnce(from, to)
+            .mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
         val steps = days.indices.mapNotNull { i ->
             stepsByDate[days[i]]?.takeIf { wornPerDay[i] >= Healthspan.STEP_DAY_WORN_MINUTES }?.let { starts[i] to it }
         }.toMap()

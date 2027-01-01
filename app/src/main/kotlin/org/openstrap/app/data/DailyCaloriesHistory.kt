@@ -14,6 +14,9 @@ import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.daytimeRestingHr
+import org.openstrap.core.scores.maxHeartRate
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
 

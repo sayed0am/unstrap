@@ -2,18 +2,17 @@
 // docs/algorithms/recovery.md.
 @file:Suppress("MagicNumber")
 
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.app.data.Recovery.ChargeDay
-import org.openstrap.app.data.Recovery.ChargeParams
-import org.openstrap.app.data.Recovery.ChargePoint
-import org.openstrap.app.data.Recovery.Minute
-import org.openstrap.app.data.Recovery.MinuteRanges
-import org.openstrap.app.data.Recovery.State
-import org.openstrap.app.data.Recovery.StressThreshold
-import org.openstrap.app.data.Recovery.WorkoutPhase
 import org.openstrap.core.db.SleepStage
-import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.Recovery.ChargeDay
+import org.openstrap.core.scores.Recovery.ChargeParams
+import org.openstrap.core.scores.Recovery.ChargePoint
+import org.openstrap.core.scores.Recovery.Minute
+import org.openstrap.core.scores.Recovery.MinuteRanges
+import org.openstrap.core.scores.Recovery.State
+import org.openstrap.core.scores.Recovery.StressThreshold
+import org.openstrap.core.scores.Recovery.WorkoutPhase
 
 // Charge: the minute-by-minute simulation, the minutes it runs on, and the personal stress threshold and the
 // stress exclusion around workouts. The types and constants are in Recovery.kt.
@@ -30,8 +29,8 @@ fun Recovery.stressThreshold(calm: List<Pair<Long, Int>>, dayOf: (Long) -> Long)
     if (days < MIN_STRESS_DAYS || calm.size < MIN_STRESS_READINGS) return StressThreshold(STRESS_FROM, null, days)
     // Never null here: there are at least MIN_STRESS_READINGS.
     val median = Stats.median(calm.map { it.second }) ?: 0f
-    val value = Math.round(median + STRESS_MARGIN).coerceIn(STRESS_FROM_MIN, STRESS_FROM_MAX)
-    return StressThreshold(value, Math.round(median), days)
+    val value = (median + STRESS_MARGIN).rounded().coerceIn(STRESS_FROM_MIN, STRESS_FROM_MAX)
+    return StressThreshold(value, median.rounded(), days)
 }
 
 /**

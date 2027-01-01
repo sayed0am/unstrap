@@ -1,9 +1,12 @@
 package org.openstrap.app.data
 
-import org.openstrap.core.scores.Stats
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.sqrt
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.hrr
+import org.openstrap.core.scores.vo2Reserve
 
 /**
  * What a phone workout did to you, worked out in pure Kotlin like [Recovery]: EPOC, aerobic training effect, recovery

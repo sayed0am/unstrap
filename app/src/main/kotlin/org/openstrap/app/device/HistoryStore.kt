@@ -1,9 +1,10 @@
 package org.openstrap.app.device
 
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Recovery
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
@@ -29,7 +30,7 @@ import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.StrapReadinessRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
-import org.openstrap.core.db.StressSample as DbStress
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.strap.BloodOxygenRecord
 import org.openstrap.core.strap.BreathingRateRecord
@@ -59,8 +60,7 @@ import org.openstrap.protocol.history.TodayActivityExtended
 import org.openstrap.protocol.history.WorkoutDetail
 import org.openstrap.protocol.history.WorkoutSummary
 import org.openstrap.protocol.services.StrapReadiness
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.core.db.StressSample as DbStress
 import org.openstrap.protocol.history.StressSample as StrapStress
 
 /**

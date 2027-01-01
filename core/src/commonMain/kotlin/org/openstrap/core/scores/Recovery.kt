@@ -1,13 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.db.SleepStage
-import org.openstrap.core.scores.HeartRate
-import org.openstrap.core.scores.Stats
-import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.pow
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.db.SleepStage
 
 /**
  * OpenStrap's own recovery model: a morning **Readiness** score and a minute-by-minute **Charge** (body

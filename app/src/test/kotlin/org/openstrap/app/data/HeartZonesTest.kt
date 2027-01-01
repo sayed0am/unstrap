@@ -1,10 +1,15 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.maxHeartRateSource
+import org.openstrap.core.scores.observedPeak
+import org.openstrap.core.scores.observedPeakDay
 
 class HeartZonesTest {
     @Test fun `the standard zones are the tens of percent the app always used`() {

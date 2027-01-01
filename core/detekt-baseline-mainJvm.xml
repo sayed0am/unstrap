@@ -2,11 +2,28 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:BodySignals.kt:BodySignals$k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1</ID>
+    <ID>ComplexCondition:Recovery.kt:Recovery$own != null &amp;&amp; strap != null &amp;&amp; strap &gt; 0 &amp;&amp; abs(own - strap) / strap &gt; HRV_QA_FRACTION</ID>
+    <ID>CyclomaticComplexMethod:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
+    <ID>ForbiddenComment:Recovery.kt:Recovery$* Not-worn drift per minute: the mean of Zepp's default no-wear slopes for its two pools (native 03 §4.7), physical * −0.04596 with mental −0.0505 at or above 50 and −0.02386 below: about −2.9 an hour above 50, −2.1 below. * Zepp learns per-user slopes from rest minutes; OpenStrap keeps the defaults. * * TODO: learn the user's own drift rate from their history, as Zepp does (native 03 §4.7): each day, measure the * mean per-minute change of Charge over quiet, awake, worn minutes; once about 30 days and enough minutes have * built up, replace these defaults with the minute-weighted mean of those days, keeping the defaults until then.</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$1.1f</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10f</ID>
     <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
     <ID>MagicNumber:Pai.kt:Pai$7</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery$0x7E</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery$3</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery$60L</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery$6</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.BloodOxygen$0.03f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Breathing$0.04f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.HrvBalance$0.30f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.PreviousDayLoad$0.04f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.RestingHr$0.22f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Sleep$0.16f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.SleepBalance$0.12f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Temperature$0.06f</ID>
+    <ID>MagicNumber:Recovery.kt:Recovery.MinuteRanges$60</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_LONG$600</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_SHORT$200</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.THREE_SHORT$120</ID>
@@ -21,6 +38,7 @@
     <ID>MagicNumber:UsualSteps.kt:UsualSteps$60f</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$25</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$26</ID>
+    <ID>MaxLineLength:BodySignals.kt:BodySignals$while (k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1) { clearRun++; k-- }</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"AND (EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` + 60) "</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"WHERE NOT EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` AND n.start &gt; sleep_stage.start) "</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("DELETE FROM sleep_session WHERE nap = 1 AND EXISTS (SELECT 1 FROM sleep_session m WHERE m.nap = 0 AND sleep_session.start &lt; m.`end` AND sleep_session.`end` &gt; m.start)")</ID>
@@ -41,6 +59,10 @@
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$"`workStart` INTEGER NOT NULL, `workEnd` INTEGER, `restEnd` INTEGER, `peakBpm` INTEGER, PRIMARY KEY(`workoutStart`, `index`))"</ID>
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$*</ID>
     <ID>MemberNameEqualsClassName:Pai.kt:Pai$fun pai: Double</ID>
+    <ID>NestedBlockDepth:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
+    <ID>ReturnCount:ReadinessModel.kt:fun Recovery.disturbancesUsual: History.Normal?</ID>
     <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
+    <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values, 0.5f)!!</ID>
+    <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values.map { abs(it - centre) }, 0.5f)!!</ID>
   </CurrentIssues>
 </SmellBaseline>

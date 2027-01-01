@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.activeRanges
+import org.openstrap.core.scores.minutes
 import org.openstrap.protocol.services.SportSession.State
 
 class WorkoutRecorderTest {

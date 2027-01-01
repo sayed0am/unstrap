@@ -9,9 +9,9 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 import org.openstrap.app.R
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Recovery
 
 /*
  * The words on Today's hero and its small facts (spec 4.2 and 7). Built only from numbers the app already has: where

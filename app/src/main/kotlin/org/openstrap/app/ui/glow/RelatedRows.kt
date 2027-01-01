@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
@@ -23,6 +22,7 @@ import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
 
 /**
  * Related metrics as list rows, each with the day's value and its word against your normal, opening its detail. With
@@ -130,7 +130,7 @@ internal fun SleepScoreRow(state: DayUiState, divider: Boolean, onOpen: (Detail)
  */
 @Composable
 internal fun RecoveryScoreRow(
-    ready: org.openstrap.app.data.Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
+    ready: org.openstrap.core.scores.Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
 ) {
     val shown = org.openstrap.app.presentation.TodayCopy.recoveryShown(ready, strapScore, NO_VALUE)
     ScoreRow(

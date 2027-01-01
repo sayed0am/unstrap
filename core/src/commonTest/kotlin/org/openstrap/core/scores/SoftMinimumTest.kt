@@ -1,12 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.Recovery.Night
-import org.openstrap.app.ui.dashboard.Narrative
 import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import org.openstrap.core.scores.Recovery.Night
 
 /** The soft-minimum fusion kept beside the shown score for the calibration backtest, and the Alert cap. */
 class SoftMinimumTest {
@@ -56,7 +55,7 @@ class SoftMinimumTest {
         val k = Recovery.SOFT_MIN_K_ZEPP
         val equal = Recovery.softMinimum(listOf(1f to 40, 1f to 85), k)
         val heavy = Recovery.softMinimum(listOf(3f to 40, 1f to 85), k)
-        assertTrue("$heavy < $equal", heavy < equal)
+        assertTrue(heavy < equal, "$heavy < $equal")
         // By hand: w = base·e^(−(s/100)²); 3·0.8521 = 2.5564 at 40, 0.4855 at 85 → (102.26 + 41.27) / 3.0419 = 47.18.
         assertEquals(47.18, heavy, 0.02)
         // Only the ratio of base weights matters.
@@ -71,7 +70,7 @@ class SoftMinimumTest {
         val soft = r.softMinScore
         assertNotNull(soft)
         assertEquals(Recovery.softMinimum(r.contributors.map { it.factor.weight to it.score }).toInt(), soft)
-        assertTrue("SOFT_MIN_FUSION is a comparison switch; the app keeps the weighted mean", !Recovery.SOFT_MIN_FUSION)
+        assertTrue(!Recovery.SOFT_MIN_FUSION, "SOFT_MIN_FUSION is a comparison switch; the app keeps the weighted mean")
         val weighted = (r.contributors.sumOf { it.factor.weight.toDouble() * it.score } / r.contributors.sumOf { it.factor.weight.toDouble() }).toInt()
         assertEquals(weighted, r.score)
     }
@@ -84,8 +83,7 @@ class SoftMinimumTest {
         assertTrue(r.strainAlert)
         assertTrue(r.capped)
         assertEquals(Recovery.ALERT_CAP, r.score)
-        assertEquals(Narrative.Rating.LOW, Narrative.ratingFor(r.score!!))
         // The soft minimum keeps the Alert cap too.
-        assertTrue("soft ${r.softMinScore}", r.softMinScore!! <= Recovery.ALERT_CAP)
+        assertTrue(r.softMinScore!! <= Recovery.ALERT_CAP, "soft ${r.softMinScore}")
     }
 }

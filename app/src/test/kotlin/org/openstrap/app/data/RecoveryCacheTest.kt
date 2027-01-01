@@ -34,6 +34,7 @@ import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

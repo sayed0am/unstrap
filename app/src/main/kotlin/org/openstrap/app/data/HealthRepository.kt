@@ -34,6 +34,11 @@ import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.stressCounts
+import org.openstrap.core.scores.stressExcluded
+import org.openstrap.core.scores.stressTails
+import org.openstrap.core.scores.workoutRanges
 import org.openstrap.core.settings.UserProfile
 
 class HealthRepository(
@@ -139,7 +144,7 @@ class HealthRepository(
 
     private suspend fun logNight(n: Recovery.Night) {
         // The strap's row for the strap's own night, which may be another day's when the night was moved.
-        val strap = n.strapDay?.let { dao.strapReadinessOnce(it.toKotlinLocalDate(), it.toKotlinLocalDate()).firstOrNull() }
+        val strap = n.strapDay?.let { dao.strapReadinessOnce(it, it).firstOrNull() }
         dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, System.currentTimeMillis() / 1000, ZoneId.systemDefault())))
     }
 

@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile
 
 /**

@@ -1,7 +1,5 @@
 package org.openstrap.app.widget
 
-import org.openstrap.core.db.SleepSession
-import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -16,19 +14,21 @@ import org.junit.Test
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.ui.glow.draw.AFTER_RIM
 import org.openstrap.app.ui.glow.draw.EVENING_BODY
 import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.WINDOW_RIM
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Recovery
 
 /**
  * Widgets spec 3.1: what the Moment widget shows at each moment, from Today's own resolver, copy and sums; the

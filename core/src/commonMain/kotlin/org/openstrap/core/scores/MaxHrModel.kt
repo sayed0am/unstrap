@@ -2,7 +2,7 @@
 // docs/algorithms/recovery.md.
 @file:Suppress("MagicNumber")
 
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.abs
 import kotlin.math.min

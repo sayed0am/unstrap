@@ -1,37 +1,37 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import org.openstrap.app.ui.theme.Ink
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.presentation.Units
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LatestReading
+import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
 
 /*
  * All metrics (decision 3): a map of every number and screen the app already has, grouped by what it's about, so
@@ -71,18 +71,18 @@ data class IndexGroup(val title: String, val rows: List<IndexRow>)
  * What the Recovery row says under its name: the learning state while the baselines fill, as on the Recovery card
  * ("Learning, 5 of 7 nights"); otherwise that it's the day's score, or null when there's nothing to say.
  */
-internal fun recoveryStatus(r: org.openstrap.app.data.Recovery.Readiness?, strings: Strings = Strings.app): String? = when {
+internal fun recoveryStatus(r: org.openstrap.core.scores.Recovery.Readiness?, strings: Strings = Strings.app): String? = when {
     r == null -> null
-    r.score != null && r.phase == org.openstrap.app.data.Recovery.Phase.Learning ->
+    r.score != null && r.phase == org.openstrap.core.scores.Recovery.Phase.Learning ->
         strings.plural(
-            R.plurals.glow_metrics_learning_nights, org.openstrap.app.data.Recovery.SETTLED_NIGHTS,
-            r.baselineNights, org.openstrap.app.data.Recovery.SETTLED_NIGHTS,
+            R.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
+            r.baselineNights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
         )
     r.score != null -> strings.get(R.string.glow_metrics_score_for_day)
-    r.withheld && r.phase == org.openstrap.app.data.Recovery.Phase.Withheld ->
+    r.withheld && r.phase == org.openstrap.core.scores.Recovery.Phase.Withheld ->
         strings.plural(
-            R.plurals.glow_metrics_learning_nights, org.openstrap.app.data.Recovery.SCORED_NIGHTS,
-            r.baselineNights, org.openstrap.app.data.Recovery.SCORED_NIGHTS,
+            R.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
+            r.baselineNights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
         )
     else -> null
 }

@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+import kotlin.math.pow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -17,12 +21,9 @@ import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.scores.Recovery
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
-import kotlin.math.pow
 
 /**
  * A night trimmed at its start through [RecoveryEngine], as on the Fold on 3 Nov 2026: 11:05 PM to 8:16 AM cut to

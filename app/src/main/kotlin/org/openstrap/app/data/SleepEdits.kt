@@ -1,9 +1,13 @@
 package org.openstrap.app.data
 
+import kotlin.math.abs
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
-import kotlin.math.abs
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.minutes
+import org.openstrap.core.scores.sleepScore
+import org.openstrap.core.scores.wasoMinutes
 
 /**
  * The user's own times for a sleep or nap the strap detected, or its removal ([SleepEdit]). The strap's rows and

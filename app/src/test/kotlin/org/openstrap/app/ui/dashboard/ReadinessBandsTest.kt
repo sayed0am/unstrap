@@ -2,8 +2,8 @@ package org.openstrap.app.ui.dashboard
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.ui.dashboard.Narrative.Rating
+import org.openstrap.core.scores.Recovery
 
 /** OpenStrap's four readiness bands and the Alert cap's place in them. */
 class ReadinessBandsTest {

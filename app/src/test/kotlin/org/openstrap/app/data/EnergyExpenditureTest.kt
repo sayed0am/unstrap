@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.EnergyExpenditure.Minute
+import org.openstrap.core.scores.workoutMinutes
 import org.openstrap.core.settings.UserProfile
 
 class EnergyExpenditureTest {

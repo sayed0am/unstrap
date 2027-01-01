@@ -5,7 +5,11 @@ import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.activeRanges
+import org.openstrap.core.scores.hrr
+import org.openstrap.core.scores.workoutMinutes
 import org.openstrap.core.settings.UserProfile
 
 /**

@@ -1,18 +1,18 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.Recovery.Factor
-import org.openstrap.app.data.Recovery.Minute
-import org.openstrap.app.data.Recovery.Night
-import org.openstrap.app.data.Recovery.State
-import org.openstrap.app.presentation.BodySignalsCopy
-import org.openstrap.core.db.SleepStage
+import kotlin.math.pow
 import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Recovery.Factor
+import org.openstrap.core.scores.Recovery.Minute
+import org.openstrap.core.scores.Recovery.Night
+import org.openstrap.core.scores.Recovery.State
 
 class RecoveryTest {
     private val day = 86_400L
@@ -41,7 +41,7 @@ class RecoveryTest {
     fun ordinaryNightIsReady() {
         val r = Recovery.readiness(night(31), history())
         assertNotNull(r.score)
-        assertTrue("score ${r.score}", r.score!! in 75..95)
+        assertTrue(r.score in 75..95, "score ${r.score}")
         assertFalse(r.strainAlert)
         assertFalse(r.capped)
         assertFalse(r.calibrating)
@@ -60,7 +60,7 @@ class RecoveryTest {
             listOf(BodySignals.Signal.RestingHr::class, BodySignals.Signal.SkinTemperature::class, BodySignals.Signal.Hrv::class),
             r.alertSignals.map { it::class },
         )
-        assertTrue("score ${r.score}", r.score!! <= Recovery.ALERT_CAP)
+        assertTrue(r.score!! <= Recovery.ALERT_CAP, "score ${r.score}")
     }
 
     @Test
@@ -134,7 +134,7 @@ class RecoveryTest {
         val low = (25..30).map { night(it, hrv = 38f) }
         val r = Recovery.readiness(night(31, hrv = 50f), base + low)
         val hrv = r.contributors.first { it.factor == Factor.HrvBalance }.score
-        assertTrue("hrv $hrv", hrv < 70)
+        assertTrue(hrv < 70, "hrv $hrv")
         assertEquals(Recovery.HrvRange.Below, r.hrvRange)
         assertEquals(7, r.hrvWeekNights)
         assertFalse(r.hrvWeekThin)
@@ -227,11 +227,11 @@ class RecoveryTest {
         assertEquals(0.906f, l, 0.001f)
         fun nights(vararg asleep: Int) = asleep.mapIndexed { i, a -> night(i + 1, asleep = a) }
         // The weights of nights 0..6 days old.
-        val all = (0..6).sumOf { Math.pow(l.toDouble(), it.toDouble()) }.toFloat()
+        val all = (0..6).sumOf { l.toDouble().pow(it.toDouble()) }.toFloat()
         assertEquals(30f, Recovery.sleepShortfall(nights(450, 450, 450, 450, 450, 450, 450), 7 * day)!!, 0.01f)
         // The same short night counts more last night than six nights ago.
         assertEquals(120 / all, Recovery.sleepShortfall(nights(480, 480, 480, 480, 480, 480, 360), 7 * day)!!, 0.01f)
-        assertEquals(120 * Math.pow(l.toDouble(), 6.0).toFloat() / all, Recovery.sleepShortfall(nights(360, 480, 480, 480, 480, 480, 480), 7 * day)!!, 0.01f)
+        assertEquals(120 * l.toDouble().pow(6.0).toFloat() / all, Recovery.sleepShortfall(nights(360, 480, 480, 480, 480, 480, 480), 7 * day)!!, 0.01f)
         // A long night makes up for at most 2 h, and extra sleep never goes past none short.
         assertEquals((120 * l - 120 + 120 * l * l).coerceAtLeast(0f) / all, Recovery.sleepShortfall(nights(480, 480, 480, 480, 360, 360, 660), 7 * day)!!, 0.01f)
         assertEquals(0f, Recovery.sleepShortfall(nights(540, 540, 540, 540, 540, 540, 540), 7 * day)!!, 0.01f)
@@ -295,7 +295,7 @@ class RecoveryTest {
         val stages = listOf(SleepStage.LIGHT, SleepStage.DEEP, SleepStage.LIGHT, SleepStage.REM)
         val night = run(450) { Minute(it * 60L, 54, 0, null, stages[(it / 25) % 4]) }
         val r = Recovery.charge(night, params, 0L..450 * 60L, start = 30f)
-        assertTrue("charge ${r.latest}", r.latest!! in 85f..96f)
+        assertTrue(r.latest!! in 85f..96f, "charge ${r.latest}")
     }
 
     /** The wake value of a light-sleep night of [asleep] minutes from 50, against a 7-hour need. */
@@ -308,11 +308,11 @@ class RecoveryTest {
     @Test
     fun aShortNightEndsClearlyLowerThanAFullOne() {
         val full = wakeAfter(420)
-        assertTrue("full $full", full in 88f..93f)
-        assertTrue("5 h ${wakeAfter(300)}", wakeAfter(300) in 73f..81f)
-        assertTrue("3 h ${wakeAfter(180)}", wakeAfter(180) in 58f..66f)
+        assertTrue(full in 88f..93f, "full $full")
+        assertTrue(wakeAfter(300) in 73f..81f, "5 h ${wakeAfter(300)}")
+        assertTrue(wakeAfter(180) in 58f..66f, "3 h ${wakeAfter(180)}")
         // Past the need, only the extra hour itself counts.
-        assertTrue("8 h ${wakeAfter(480)}", wakeAfter(480) - full in 0f..3f)
+        assertTrue(wakeAfter(480) - full in 0f..3f, "8 h ${wakeAfter(480)}")
     }
 
     @Test
@@ -358,7 +358,7 @@ class RecoveryTest {
         val poor = run(450) { Minute(it * 60L, 68, 0, null, SleepStage.LIGHT) }
         val a = Recovery.charge(good, params, 0L..450 * 60L, start = 30f).latest!!
         val b = Recovery.charge(poor, params.copy(hrvScore = 30), 0L..450 * 60L, start = 30f).latest!!
-        assertTrue("good $a poor $b", a - b > 8)
+        assertTrue(a - b > 8, "good $a poor $b")
     }
 
     @Test
@@ -366,7 +366,7 @@ class RecoveryTest {
         val day = run(600) { Minute(it * 60L, 64, 0, 30, null) }
         val r = Recovery.charge(day, params, 0L..600 * 60L, start = 80f, requireAnchor = false)
         // Rest drains in proportion to charge: 80 → 80·(1 − REST_DRAIN)^600 ≈ 59, slower as it falls.
-        assertEquals(80f * Math.pow(1.0 - Recovery.REST_DRAIN, 600.0).toFloat(), r.latest!!, 0.5f)
+        assertEquals(80f * (1.0 - Recovery.REST_DRAIN).pow(600.0).toFloat(), r.latest!!, 0.5f)
         assertEquals(0f, r.drainedExercise, 0.01f)
     }
 
@@ -376,11 +376,11 @@ class RecoveryTest {
         // BASE_DRAIN (2.4 an hour) an active minute pays.
         val desk = Recovery.charge(run(60) { Minute(it * 60L, 64, 0, 35, null) }, params, 0L..3_600L, start = 60f, requireAnchor = false)
         val drop = 60f - desk.latest!!
-        assertTrue("drop $drop", drop > 0f && drop < 60 * Recovery.BASE_DRAIN * 0.8f)
+        assertTrue(drop > 0f && drop < 60 * Recovery.BASE_DRAIN * 0.8f, "drop $drop")
         assertTrue(desk.points.all { it.state == State.Rest })
         // Calm enough to Relax (stress under 25): no drain at all, only the slow recharge.
         val calm = Recovery.charge(run(60) { Minute(it * 60L, 64, 0, 20, null) }, params, 0L..3_600L, start = 60f, requireAnchor = false)
-        assertTrue("calm ${calm.latest}", calm.latest!! > 60f)
+        assertTrue(calm.latest!! > 60f, "calm ${calm.latest}")
     }
 
     /** 30 % of reserve for [params] (58-188): Exercise intensity by heart rate alone. */
@@ -443,7 +443,7 @@ class RecoveryTest {
         // Cycling or rowing that wasn't recorded: 30 minutes at HRR 0.5, no steps, stress high from the effort.
         val r = Recovery.charge(run(30) { Minute(it * 60L, hardHr, 0, 70, null) }, params, 0L..1_800L, start = 80f, sampleSeconds = 60, requireAnchor = false)
         assertTrue(r.points.all { it.state == State.Exercise })
-        assertTrue("exercise ${r.drainedExercise}", r.drainedExercise > 5f)
+        assertTrue(r.drainedExercise > 5f, "exercise ${r.drainedExercise}")
         assertEquals(0f, r.drainedStress, 1e-4f)
     }
 
@@ -463,7 +463,7 @@ class RecoveryTest {
     fun aCalmAwakeDayHolds() {
         // Eight calm, still hours (stress 20, resting HR) from 85: Zepp's toy replay ends at 86 (native 03 §11).
         val r = Recovery.charge(run(480) { Minute(it * 60L, 60, 0, 20, null) }, params, 0L..28_800L, start = 85f, requireAnchor = false)
-        assertTrue("calm ${r.latest}", r.latest!! in 85f..87f)
+        assertTrue(r.latest!! in 85f..87f, "calm ${r.latest}")
         assertTrue(r.points.all { it.state == State.Relax })
     }
 
@@ -510,7 +510,7 @@ class RecoveryTest {
         val r = Recovery.charge(slept, p.copy(mainSleeps = p.mainSleeps + listOf(night)), 2880 * 60L until 4770 * 60L, start = 50f, sampleSeconds = 60)
         assertEquals(night.first, r.points.first().t)
         assertEquals(Recovery.RESTART_BEFORE_SLEEP, r.points.first().value, 1f)
-        assertTrue("latest ${r.latest}", r.latest!! > 60f)
+        assertTrue(r.latest!! > 60f, "latest ${r.latest}")
     }
 
     @Test
@@ -588,7 +588,7 @@ class RecoveryTest {
         val night = run(450) { Minute(it * 60L, 54, 0, null, SleepStage.LIGHT) }
         val normalNight = Recovery.charge(night, withSignal(BodySignals.State.Normal), 0L..27_000L, start = 30f).latest!!
         val alertNight = Recovery.charge(night, withSignal(BodySignals.State.Alert), 0L..27_000L, start = 30f).latest!!
-        assertTrue("normal $normalNight alert $alertNight", alertNight < normalNight - 8f)
+        assertTrue(alertNight < normalNight - 8f, "normal $normalNight alert $alertNight")
         assertTrue(alertNight > 30f)
         // The day after, still under the alert (it lasts until the next sleep): a 10-hour desk day with a 30-minute
         // walk in it, from the same 80, drains about half as much again.
@@ -596,7 +596,7 @@ class RecoveryTest {
         val normalDrop = 80f - Recovery.charge(day, withSignal(BodySignals.State.Normal), 0L..36_000L, start = 80f, requireAnchor = false).latest!!
         val alert = Recovery.charge(day, withSignal(BodySignals.State.Alert), 0L..36_000L, start = 80f, requireAnchor = false)
         val alertDrop = 80f - alert.latest!!
-        assertTrue("normal $normalDrop alert $alertDrop", alertDrop in normalDrop * 1.3f..normalDrop * 1.5f)
+        assertTrue(alertDrop in normalDrop * 1.3f..normalDrop * 1.5f, "normal $normalDrop alert $alertDrop")
         assertTrue(alert.drainedExercise > 0f)
         // Watch leaves Charge alone.
         assertEquals(normalNight, Recovery.charge(night, withSignal(BodySignals.State.Watch), 0L..27_000L, start = 30f).latest!!, 1e-4f)
@@ -618,7 +618,7 @@ class RecoveryTest {
         val hr = (58 + 0.6f * (188 - 58)).toInt() // 60% of reserve
         val r = Recovery.charge(run(60) { Minute(it * 60L, hr, 150, 70, null) }, params, 0L..3600L, start = 80f, requireAnchor = false)
         val drop = 80f - r.latest!!
-        assertTrue("drop $drop", drop in 20f..32f)
+        assertTrue(drop in 20f..32f, "drop $drop")
         assertTrue(r.drainedExercise > r.drainedLiving)
         assertEquals(0f, r.drainedStress, 0.01f)
     }
@@ -669,8 +669,8 @@ class RecoveryTest {
         val exercise = Recovery.charge(run(60) { Minute(it * 60L, hr, 150, 70, null) }, params, 0L..3_600L, start = 80f, requireAnchor = false)
         val stressDrop = 80f - stress.latest!!
         val exerciseDrop = 80f - exercise.latest!!
-        assertTrue("stress $stressDrop", stressDrop <= 32f / 3)
-        assertTrue("stress part ${stress.drainedStress} vs exercise $exerciseDrop", stress.drainedStress <= exerciseDrop / 3)
+        assertTrue(stressDrop <= 32f / 3, "stress $stressDrop")
+        assertTrue(stress.drainedStress <= exerciseDrop / 3, "stress part ${stress.drainedStress} vs exercise $exerciseDrop")
     }
 
     private val dayOf = { t: Long -> t / 86_400 }
@@ -773,12 +773,12 @@ class RecoveryTest {
     fun pastTrendDayGetsItsOwnLoad() {
         val loadDays = (1..30).map { it * day to if (it == 20) 200f else 40f }
         // The morning of day 21 saw days 1-20, ending with the hard day.
-        val before = RecoveryEngine.loadsBefore(loadDays, 21 * day)
+        val before = Recovery.loadsBefore(loadDays, 21 * day)
         assertEquals(20, before.size)
         assertEquals(200f, before.last(), 0f)
         val past = Recovery.readiness(night(21), history().filter { it.day < 21 * day }, before)
         assertTrue(past.contributors.first { it.factor == Factor.PreviousDayLoad }.score < 100)
-        assertEquals(loadDays.map { it.second }, RecoveryEngine.loadsBefore(loadDays, 31 * day))
+        assertEquals(loadDays.map { it.second }, Recovery.loadsBefore(loadDays, 31 * day))
     }
 
     @Test
@@ -849,20 +849,6 @@ class RecoveryTest {
         assertEquals(4f, b.usual!!, 1e-5f)
         assertNull(Recovery.breathingDisturbances(night(31).copy(odi = 40f), past.take(6))!!.usual)
         assertNull(Recovery.breathingDisturbances(night(31), past))
-    }
-
-    @Test
-    fun bodySignalsPushFollowsTheWellnessCopy() {
-        assertEquals(
-            "Several of your overnight signals (resting heart rate, skin temperature) have been outside your normal range for two nights or more. " +
-                "This can happen with heavy training, alcohol, travel, poor sleep, or when your body is fighting something off. " +
-                "An easier day may help. If you feel unwell, checking in with a healthcare professional may be helpful. " +
-                "This is a wellness estimate, not a medical assessment.",
-            BodySignalsCopy.pushText(listOf(BodySignals.Family.Cardiac, BodySignals.Family.Thermal), nights = 2),
-        )
-        val banned = listOf("illness", "infection", "fever", "covid", "abnormal", "diagnos")
-        val texts = listOf(BodySignalsCopy.TITLE, BodySignalsCopy.SHORT, BodySignalsCopy.pushText(listOf(BodySignals.Family.Thermal), 1))
-        texts.forEach { t -> banned.forEach { assertFalse("$it in $t", it in t.lowercase()) } }
     }
 
     @Test

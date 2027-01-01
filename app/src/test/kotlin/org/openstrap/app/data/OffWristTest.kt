@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toKotlinLocalDate
@@ -25,10 +27,9 @@ import org.openstrap.core.db.SkinTemperature
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.minutes
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * Time with the strap off the body. It can log a sleep on a table, with a made-up heart rate and no HRV, and it writes a

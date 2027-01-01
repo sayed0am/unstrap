@@ -15,6 +15,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Stats
 

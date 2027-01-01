@@ -1,12 +1,12 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.BodySignals.Flag
-import org.openstrap.app.data.BodySignals.State
-import org.openstrap.app.data.Recovery.Night
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.openstrap.core.scores.BodySignals.Flag
+import org.openstrap.core.scores.BodySignals.State
+import org.openstrap.core.scores.Recovery.Night
 
 class BodySignalsTest {
     private val day = 86_400L
@@ -23,7 +23,7 @@ class BodySignalsTest {
     private fun run(vararg tail: Night) = BodySignals.evaluate(base + tail.toList())
     private fun List<BodySignals.Day>.at(i: Int) = first { it.day == i * day }
 
-    @Test fun `no alerts before 14 valid nights`() {
+    @Test fun noAlertsBefore14ValidNights() {
         // Night 18's baseline is nights 1-12 (the 5 most recent are left out): too few.
         val days = BodySignals.evaluate((1..16).map { night(it) } + night(17, rhr = 75f) + night(18, rhr = 75f))
         assertEquals(State.Normal, days.last().state)
@@ -31,7 +31,7 @@ class BodySignalsTest {
         assertEquals(12, days.last().baselineNights)
     }
 
-    @Test fun `one night of high resting HR is only a watch`() {
+    @Test fun oneNightOfHighRestingHRIsOnlyAWatch() {
         val d = run(night(31, rhr = 66f)).last()
         assertEquals(setOf(Flag.RhrFlag, Flag.RhrWatch), d.flags)
         assertEquals(State.Watch, d.state)
@@ -41,7 +41,7 @@ class BodySignalsTest {
         assertFalse(r.strainAlert)
     }
 
-    @Test fun `resting HR up two nights in a row is an alert, and caps readiness`() {
+    @Test fun restingHRUpTwoNightsInARowIsAnAlertAndCapsReadiness() {
         val days = run(night(31, rhr = 66f), night(32, rhr = 66f))
         assertEquals(State.Alert, days.last().state)
         assertEquals(2, days.last().nightsOff)
@@ -51,38 +51,38 @@ class BodySignalsTest {
         assertTrue(r.score!! <= Recovery.ALERT_CAP)
     }
 
-    @Test fun `one missing night is bridged, two reset persistence`() {
+    @Test fun oneMissingNightIsBridgedTwoResetPersistence() {
         assertEquals(State.Alert, run(night(31, rhr = 66f), night(33, rhr = 66f)).last().state)
         assertEquals(State.Watch, run(night(31, rhr = 66f), night(34, rhr = 66f)).last().state)
     }
 
-    @Test fun `two signal families on one night is an alert`() {
+    @Test fun twoSignalFamiliesOnOneNightIsAnAlert() {
         val d = run(night(31, rhr = 66f, temp = 34.2f)).last()
         assertTrue(Flag.TempFlag in d.flags)
         assertEquals(State.Alert, d.state)
         assertEquals(listOf(BodySignals.Family.Cardiac, BodySignals.Family.Thermal), d.families)
     }
 
-    @Test fun `temperature needs half a degree`() {
+    @Test fun temperatureNeedsHalfADegree() {
         // +0.4 °C doesn't flag even on a very steady baseline: it's below the half-degree line.
         assertEquals(State.Normal, run(night(31, temp = 33.9f)).last().state)
         assertEquals(State.Watch, run(night(31, temp = 34.05f)).last().state)
     }
 
-    @Test fun `any core flag on 3 of the last 7 nights is an alert`() {
+    @Test fun anyCoreFlagOn3OfTheLast7NightsIsAnAlert() {
         val days = run(night(31, temp = 34.1f), night(32), night(33, temp = 34.1f), night(34), night(35, temp = 34.1f))
         assertEquals(State.Watch, days.at(31).state)
         assertEquals(State.Watch, days.at(33).state)
         assertEquals(State.Alert, days.at(35).state)
     }
 
-    @Test fun `breathing rate up 3 is an alert on its own, up 2 a watch`() {
+    @Test fun breathingRateUp3IsAnAlertOnItsOwnUp2AWatch() {
         assertEquals(State.Alert, run(night(31, rr = 17.2f)).last().state)
         assertEquals(State.Watch, run(night(31, rr = 16.2f)).last().state)
         assertEquals(State.Normal, run(night(31, rr = 15.5f)).last().state)
     }
 
-    @Test fun `an alert clears after two clean nights`() {
+    @Test fun anAlertClearsAfterTwoCleanNights() {
         val days = run(night(31, rhr = 66f), night(32, rhr = 66f), night(33), night(34), night(35))
         assertEquals(State.Alert, days.at(32).state)
         assertEquals(State.Alert, days.at(33).state)
@@ -90,14 +90,14 @@ class BodySignalsTest {
         assertEquals(State.Normal, days.at(35).state)
     }
 
-    @Test fun `low HRV supports a small resting HR rise but never votes alone`() {
+    @Test fun lowHRVSupportsASmallRestingHRRiseButNeverVotesAlone() {
         assertEquals(State.Normal, run(night(31, hrv = 25f)).last().state)
         val d = run(night(31, rhr = 63.2f, hrv = 25f)).last()
         assertEquals(setOf(Flag.RhrWatch, Flag.HrvSupport), d.flags)
         assertEquals(State.Watch, d.state)
     }
 
-    @Test fun `flagged nights stay out of the baseline`() {
+    @Test fun flaggedNightsStayOutOfTheBaseline() {
         // A run of high nights: each stays flagged instead of becoming the new normal.
         val days = run(*(31..36).map { night(it, temp = 34.1f) }.toTypedArray())
         assertTrue(days.filter { it.day >= 31 * day }.all { Flag.TempFlag in it.flags })
@@ -106,13 +106,13 @@ class BodySignalsTest {
         assertTrue(r.contributors.first { it.factor == Recovery.Factor.Temperature }.score < 60)
     }
 
-    @Test fun `likely causes are annotated, not suppressed`() {
+    @Test fun likelyCausesAreAnnotatedNotSuppressed() {
         val days = BodySignals.evaluate(base + night(31, rhr = 66f) + night(32, rhr = 66f)) { if (it == 32 * day) listOf(BodySignals.Cause.HardDay) else emptyList() }
         assertEquals(State.Alert, days.last().state)
         assertEquals(listOf(BodySignals.Cause.HardDay), days.last().causes)
     }
 
-    @Test fun `spo2 no longer raises an alert`() {
+    @Test fun spo2NoLongerRaisesAnAlert() {
         val d = run(night(31).copy(spo2 = 88f)).last()
         assertEquals(State.Normal, d.state)
     }

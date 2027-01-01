@@ -16,6 +16,9 @@ import org.openstrap.core.scores.History
 fun DayWindow.Companion.of(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): DayWindow =
     of(date.toKotlinLocalDate(), zone.toKotlinTimeZone())
 
+/** A day with the one [value]. */
+fun dayStat(day: LocalDate, value: Float): DayStat = DayStat(day.toKotlinLocalDate(), value, value, value, 1)
+
 /** [DayStat.date]. */
 val DayStat.day: LocalDate get() = date.toJavaLocalDate()
 

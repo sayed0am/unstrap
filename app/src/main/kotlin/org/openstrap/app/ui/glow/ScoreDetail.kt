@@ -21,7 +21,6 @@ import java.time.LocalTime
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.day
 import org.openstrap.app.presentation.DayClock
@@ -47,6 +46,7 @@ import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Recovery
 
 /*
  * Recovery's and Charge's details (spec 6.1) in the same template as a metric's, and the way to the Sleep tab's

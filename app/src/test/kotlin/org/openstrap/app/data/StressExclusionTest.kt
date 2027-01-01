@@ -9,12 +9,20 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Recovery.State
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Recovery.State
+import org.openstrap.core.scores.calmStress
+import org.openstrap.core.scores.charge
+import org.openstrap.core.scores.minutes
+import org.openstrap.core.scores.stressCounts
+import org.openstrap.core.scores.stressExcluded
+import org.openstrap.core.scores.stressTails
+import org.openstrap.core.scores.workoutRanges
 
 /** The strap's stress readings are ignored in and for 20 minutes after workouts ([Recovery.stressExcluded]). */
 class StressExclusionTest {

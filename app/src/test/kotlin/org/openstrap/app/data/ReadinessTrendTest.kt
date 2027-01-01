@@ -93,7 +93,7 @@ class ReadinessTrendTest {
         fun row(day: LocalDate, score: Int) = StrapReadinessRow(day.toKotlinLocalDate(), 0, score, null, null, null, null, null, null, "test")
         dao.insertStrapReadiness(listOf(row(date.minusDays(1), 77), row(date, 12)))
         val r = compute(date)
-        assertEquals(date.minusDays(1), r.tonight?.strapDay)
+        assertEquals(date.minusDays(1).toKotlinLocalDate(), r.tonight?.strapDay)
         assertEquals(77, r.strapScore)
     }
 }

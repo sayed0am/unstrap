@@ -1,8 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.app.data.Recovery.ChargeParams
-import org.openstrap.app.data.Recovery.Night
-import org.openstrap.app.data.Recovery.SleepSpan
+import org.openstrap.core.scores.Recovery.ChargeParams
+import org.openstrap.core.scores.Recovery.Night
+import org.openstrap.core.scores.Recovery.SleepSpan
 
 // What Charge's sleep term knows about each whole night: how much of the sleep need it covered, and the heart rate its
 // minutes are measured against.

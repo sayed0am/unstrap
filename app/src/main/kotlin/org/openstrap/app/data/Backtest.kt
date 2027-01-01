@@ -6,6 +6,9 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.softMinK
+import org.openstrap.core.scores.softScore
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -45,7 +48,7 @@ class Backtest(private val dao: HealthDao, private val zone: ZoneId = ZoneId.sys
             // As of the end of that day, so the charge simulation covers all of it.
             val r = engine.compute(date, profile, zone, now = day.to + 1)
             // The strap's row for the night scored, by the strap's own day, which a moved night keeps.
-            val s = strap[r.tonight?.strapDay ?: date]
+            val s = strap[r.tonight?.strapDay?.toJavaLocalDate() ?: date]
             Row(
                 date, r, s?.score, s?.algorithmVersion, s?.hrvScore, s?.restingHrScore, s?.skinTemperatureScore, s?.breathingScore,
                 s?.sleepHrv, s?.sleepRestingHr, checkIns[date]?.feeling, tags[date].orEmpty(),

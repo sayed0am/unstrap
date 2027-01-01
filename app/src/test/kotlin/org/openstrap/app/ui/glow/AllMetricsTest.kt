@@ -4,13 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.testing.LocaleRule
-import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.data.SleepNight
 import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.data.SleepNight
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.core.db.SleepSession
 
@@ -111,10 +111,10 @@ class AllMetricsTest {
     }
 
     private fun readiness(score: Int?, nights: Int, withheld: Boolean = false) =
-        org.openstrap.app.data.Recovery.Readiness(score, emptyList(), nights, false, emptyList(), false, withheld = withheld)
+        org.openstrap.core.scores.Recovery.Readiness(score, emptyList(), nights, false, emptyList(), false, withheld = withheld)
 
     @Test fun `Recovery while learning says how far along it is`() {
-        val n = org.openstrap.app.data.Recovery.SCORED_NIGHTS
+        val n = org.openstrap.core.scores.Recovery.SCORED_NIGHTS
         assertEquals("Learning, 2 of $n nights", recoveryStatus(readiness(null, 2, withheld = true)))
         assertEquals("Score for the day", recoveryStatus(readiness(80, 60)))
         assertEquals(null, recoveryStatus(null))

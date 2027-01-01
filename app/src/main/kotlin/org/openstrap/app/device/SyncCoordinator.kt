@@ -294,7 +294,7 @@ internal class SyncCoordinator(
 
     /**
      * After a sync, pushes the body-signal alert for this morning once, when the state machine is in Alert
-     * ([org.openstrap.app.data.BodySignals]). Watch stays in the app.
+     * ([org.openstrap.core.scores.BodySignals]). Watch stays in the app.
      */
     // Each return is a reason not to push.
     @Suppress("ReturnCount")
@@ -306,7 +306,7 @@ internal class SyncCoordinator(
         if ((settings.lastSync(BODY_SIGNALS_PUSHED) ?: 0L) >= pushDay) return
         val r = org.openstrap.app.data.RecoveryEngine(dao).compute(today, settings.profile.first())
         val body = r.readiness.bodySignals ?: return
-        if (body.day != day || body.state != org.openstrap.app.data.BodySignals.State.Alert) return
+        if (body.day != day || body.state != org.openstrap.core.scores.BodySignals.State.Alert) return
         notifiers.healthAlerts.showBodySignals(body.families, body.nightsOff)
         settings.setLastSync(BODY_SIGNALS_PUSHED, pushDay)
     }

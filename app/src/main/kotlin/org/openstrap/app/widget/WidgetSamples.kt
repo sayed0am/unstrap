@@ -1,8 +1,13 @@
 package org.openstrap.app.widget
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.Locale
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MomentInputs
-import org.openstrap.app.data.Recovery
+import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
@@ -11,12 +16,7 @@ import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Workout
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.util.Locale
-import org.openstrap.app.data.Weeks
+import org.openstrap.core.scores.Recovery
 
 /**
  * The mockups' sample day as each widget's model, made by the same factories the widgets load through, so the

@@ -3,14 +3,13 @@
 // One part of the model per file: these are the load rules, which callers reach as Recovery.x.
 @file:Suppress("MagicNumber", "TooManyFunctions")
 
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.app.data.Recovery.DailyLoad
-import org.openstrap.app.data.Recovery.LoadTrend
-import org.openstrap.app.data.Recovery.MinuteRanges
 import kotlin.math.exp
 import kotlin.math.max
-import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.Recovery.DailyLoad
+import org.openstrap.core.scores.Recovery.LoadTrend
+import org.openstrap.core.scores.Recovery.MinuteRanges
 
 // Training load: heart-rate reserve, TRIMP, a day's load split into workout and everyday minutes, the workouts'
 // own time and heart rate, and fitness, fatigue and strain over days. The types and constants are in Recovery.kt.
@@ -36,7 +35,7 @@ data class Run(val start: Long, val end: Long, val seconds: Long)
 
 /** A run longer than [Recovery.LONG_RUN_RATIO]× the longest ([longestBefore], seconds) in the 30 days before it. */
 data class LongRun(val start: Long, val seconds: Long, val longestBefore: Long) {
-    val percentLonger: Int get() = Math.round(100f * (seconds - longestBefore) / longestBefore)
+    val percentLonger: Int get() = (100f * (seconds - longestBefore) / longestBefore).rounded()
 }
 
 /**
@@ -194,7 +193,7 @@ fun Recovery.dailyLoad(
 fun Recovery.workoutMinutes(range: LongRange, samples: List<Pair<Long, Int>>): Map<Long, Int> =
     samples.filter { it.first in range && it.second in HR_MIN_BPM..HR_MAX_BPM }
         .groupBy { it.first / 60 * 60 }
-        .mapValues { (_, v) -> Math.round(v.map { it.second }.average()).toInt() }
+        .mapValues { (_, v) -> (v.map { it.second }.average()).rounded() }
 
 /**
  * [minutes] (one HR a minute) with each workout minute taken from the workout's own recording, as Zepp does: the
@@ -320,5 +319,11 @@ fun Recovery.strain(trimp: Float): Float = STRAIN_MAX * (1 - exp(-trimp.coerceAt
 
 /** "vs your usual": the share (0-100) of the last 90 days' loads ([history]) at or below [today]; null under 7 days. */
 fun Recovery.loadPercentile(today: Float, history: List<Float>): Int? =
-    if (history.size < 7) null else Math.round(100f * history.count { it <= today } / history.size)
+    if (history.size < 7) null else (100f * history.count { it <= today } / history.size).rounded()
 
+/**
+ * The daily loads a morning's readiness saw: those of [loadDays] (day start to load, oldest first) before
+ * [morning], so a past day in the trend gets the "Previous day's load" it had then.
+ */
+fun Recovery.loadsBefore(loadDays: List<Pair<Long, Float>>, morning: Long): List<Float> =
+    loadDays.filter { it.first < morning }.map { it.second }

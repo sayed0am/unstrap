@@ -2,6 +2,9 @@ package org.openstrap.app.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -21,12 +24,11 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.softScore
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** The backtest harness against a real database: one row per day, with the strap's score, check-in and tags beside ours. */
 @RunWith(RobolectricTestRunner::class)

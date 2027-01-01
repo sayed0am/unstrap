@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+
 /** What the Moment widget leads with (widgets spec 3.1): its number and word, or what stands in for them. */
 enum class MomentLead {
     /** Recovery's score and status word, the waking lead. */

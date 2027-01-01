@@ -72,7 +72,7 @@ class DetailCopyTest {
     }
 
     @Test fun `with no value the hero says the state, never a lone dash`() {
-        val learning = org.openstrap.app.data.Recovery.Readiness(
+        val learning = org.openstrap.core.scores.Recovery.Readiness(
             score = null, contributors = emptyList(), baselineNights = 6, strainAlert = false, alertSignals = emptyList(), capped = false,
         )
         assertEquals("Learning" to "6 of 7 nights", DetailCopy.recoveryState(learning, today = true))
@@ -173,11 +173,11 @@ class DetailCopyTest {
     }
 
     @Test fun `recovery's resting heart rate and sleep rows read the day's figures, the score keeps the night's`() {
-        val rhr = org.openstrap.app.data.Recovery.Contributor(
-            org.openstrap.app.data.Recovery.Factor.RestingHr, 60, org.openstrap.app.data.Recovery.Detail.RestingHr(47, 0f),
+        val rhr = org.openstrap.core.scores.Recovery.Contributor(
+            org.openstrap.core.scores.Recovery.Factor.RestingHr, 60, org.openstrap.core.scores.Recovery.Detail.RestingHr(47, 0f),
         )
-        val sleep = org.openstrap.app.data.Recovery.Contributor(
-            org.openstrap.app.data.Recovery.Factor.Sleep, 83, org.openstrap.app.data.Recovery.Detail.Asleep(481),
+        val sleep = org.openstrap.core.scores.Recovery.Contributor(
+            org.openstrap.core.scores.Recovery.Factor.Sleep, 83, org.openstrap.core.scores.Recovery.Detail.Asleep(481),
         )
         val figures = DetailCopy.DriverFigures(restingBpm = 59, restingNormal = 59.4f, asleepSeconds = 477 * 60L)
         assertEquals("59 bpm, your normal 59", DetailCopy.driverReading(rhr, figures))

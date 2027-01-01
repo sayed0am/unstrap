@@ -6,10 +6,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.Healthspan
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile
 
 /** One off status per kind of value (picture cards plan, Data audit). */

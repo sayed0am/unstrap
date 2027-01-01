@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import java.lang.reflect.Proxy
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toKotlinLocalDate
@@ -9,11 +13,10 @@ import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.maxHeartRate
 import org.openstrap.core.settings.UserProfile
-import java.lang.reflect.Proxy
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.math.roundToInt
 
 class RecoveryEngineTest {
     private val date = LocalDate.of(2026, 10, 1)

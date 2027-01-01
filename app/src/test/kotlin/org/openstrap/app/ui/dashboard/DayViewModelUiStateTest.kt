@@ -50,7 +50,9 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -226,12 +228,12 @@ class DayViewModelUiStateTest {
         repo.result = { d ->
             val day = org.openstrap.app.data.ActivityDay(
                 0, org.openstrap.core.scores.Activity.Mvpa(0, 0, 0), 0, null, 8000,
-                byDay = mapOf(d to org.openstrap.core.scores.Activity.Mvpa(10, 5, 0), d.minusDays(1) to org.openstrap.core.scores.Activity.Mvpa(30, 0, 0)),
+                byDay = mapOf(d to Activity.Mvpa(10, 5, 0), d.minusDays(1) to Activity.Mvpa(30, 0, 0)),
             )
             org.openstrap.app.data.RecoveryResult(
-                d, org.openstrap.app.data.Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
-                org.openstrap.app.data.Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
-                0f, null, 52f, 190f, true, org.openstrap.app.data.Recovery.StressThreshold(60, null, 0), activity = day,
+                d, Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
+                Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
+                0f, null, 52f, 190f, true, org.openstrap.core.scores.Recovery.StressThreshold(60, null, 0), activity = day,
             )
         }
         repo.nights = { d -> listOf(night(d.minusDays(1)), night(d)) }

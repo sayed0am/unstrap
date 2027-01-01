@@ -4,7 +4,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.Days
@@ -12,6 +11,7 @@ import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.SleepRegularity
+import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.normal
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ChartPoint
@@ -22,7 +22,6 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
-import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
 
 /*
@@ -97,7 +96,8 @@ internal object SleepCopy {
     fun nightNormal(state: DayUiState, metric: Metric): History.Normal? {
         if (metric == Metric.HeartRate) return null
         val p = pick(metric) ?: return null
-        return History.normal(previous(state).mapNotNull { n -> p(n)?.let { DayStat(n.date.toKotlinLocalDate(), it, it, it, 1) } }, state.date.minusDays(1), SLEEP_NIGHTS - 1)
+        val nights = previous(state).mapNotNull { n -> p(n)?.let { dayStat(n.date, it) } }
+        return History.normal(nights, state.date.minusDays(1), SLEEP_NIGHTS - 1)
     }
 
     /** How many of the nights before the one shown have a value of [metric], for "Learning your normal, 4 of 7 nights". */

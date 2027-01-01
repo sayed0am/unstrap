@@ -10,8 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.ui.components.rememberDayHold
 import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.DayScreenState
 import org.openstrap.app.ui.dashboard.DayUiState
@@ -23,7 +23,7 @@ import org.openstrap.app.ui.dashboard.earliestScore
 import org.openstrap.app.ui.dashboard.firstScore
 import org.openstrap.app.ui.dashboard.previewed
 import org.openstrap.app.ui.dashboard.wear
-import org.openstrap.app.ui.components.rememberDayHold
+import org.openstrap.core.scores.Recovery
 
 private const val S_PER_MIN = 60
 

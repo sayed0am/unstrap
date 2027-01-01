@@ -1,11 +1,11 @@
 package org.openstrap.app.presentation
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
-import java.time.LocalDate
+import org.openstrap.core.scores.Recovery
 
 /** The morning notification's Recovery number (data integrity item 23.3): what Today shows, the strap's too. */
 class NotificationRecoveryTest {

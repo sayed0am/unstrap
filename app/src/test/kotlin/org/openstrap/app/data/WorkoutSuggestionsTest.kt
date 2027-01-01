@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.core.scores.minutes
 
 class WorkoutSuggestionsTest {
     private val t0 = 1_800_000_000L / 60 * 60

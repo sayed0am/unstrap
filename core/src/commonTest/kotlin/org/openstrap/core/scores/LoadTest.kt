@@ -1,23 +1,22 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import kotlin.math.exp
-import org.openstrap.core.scores.SportTypes
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Training load, max HR, daytime resting HR, CTL/ATL/Form and Strain (evidence-review.md, "Training load and Strain"). */
 class LoadTest {
     private val rest = 60f
     private val max = 190f
-    private fun bpmAt(x: Float) = Math.round(rest + x * (max - rest))
+    private fun bpmAt(x: Float) = (rest + x * (max - rest)).rounded()
 
     /** A slow shuffle: steps, but under the walking cadence, so only the 35 % line applies. */
     private val walking = { _: Long -> 30 }
     private val still = { _: Long -> 0 }
 
-    @Test fun `isolated spikes don't count, sustained effort does`() {
+    @Test fun isolatedSpikesDontCountSustainedEffortDoes() {
         // A spike every 10 minutes over an hour: never 3 of 5.
         val spikes = (0 until 60).map { it * 60L to if (it % 10 == 0) bpmAt(0.7f) else 70 }
         assertEquals(0f, Recovery.dailyLoad(spikes, rest, max, steps = walking).total, 1e-6f)
@@ -35,7 +34,7 @@ class LoadTest {
         assertEquals(0f, Recovery.dailyLoad(bout, rest, max, asleep = { true }, steps = walking).total, 1e-6f)
     }
 
-    @Test fun `sitting with a raised heart rate and no steps is no everyday load`() {
+    @Test fun sittingWithARaisedHeartRateAndNoStepsIsNoEverydayLoad() {
         val seated = (0 until 9).map { it * 60L to bpmAt(0.5f) }
         assertEquals(0f, Recovery.dailyLoad(seated, rest, max, steps = still).total, 1e-6f)
         // Under 30 % of reserve no length of it counts.
@@ -46,7 +45,7 @@ class LoadTest {
         assertTrue(Recovery.moving(1) && Recovery.moving(120))
     }
 
-    @Test fun `a brisk walk outside a workout counts only at 35 percent of reserve or more`() {
+    @Test fun aBriskWalkOutsideAWorkoutCountsOnlyAt35PercentOfReserveOrMore() {
         // Nine minutes, short of a sustained run, so the 35 % line alone decides.
         val walk = { x: Float -> (0 until 9).map { it * 60L to bpmAt(x) } }
         assertEquals(0f, Recovery.dailyLoad(walk(0.34f), rest, max, steps = walking).total, 1e-6f)
@@ -55,7 +54,7 @@ class LoadTest {
         assertEquals(0f, brisk.workout, 1e-6f)
     }
 
-    @Test fun `movement without steps counts as Charge counts it, a sustained run`() {
+    @Test fun movementWithoutStepsCountsAsChargeCountsItASustainedRun() {
         // Half an hour on an unrecorded bike at 50 % of reserve, no steps: Exercise for Charge, so load for the day.
         val ride = (0 until 30).map { it * 60L to bpmAt(0.5f) }
         val x = Recovery.hrr(bpmAt(0.5f), rest, max)
@@ -71,7 +70,7 @@ class LoadTest {
         assertEquals(0f, after.total, 1e-6f)
     }
 
-    @Test fun `a short day counts in the load history only with a workout in it`() {
+    @Test fun aShortDayCountsInTheLoadHistoryOnlyWithAWorkoutInIt() {
         val worn = Recovery.LOAD_MIN_WORN_MINUTES
         assertTrue(Recovery.loadDayCounts(worn, Recovery.DailyLoad(0f, 0f)))
         assertTrue(!Recovery.loadDayCounts(worn - 1, Recovery.DailyLoad(0f, 12f)))
@@ -79,7 +78,7 @@ class LoadTest {
         assertTrue(Recovery.loadDayCounts(120, Recovery.DailyLoad(80f, 3f)))
     }
 
-    @Test fun `a walk at 100 steps a minute counts from 20 percent of reserve`() {
+    @Test fun aWalkAt100StepsAMinuteCountsFrom20PercentOfReserve() {
         val walk = { x: Float -> (0 until 30).map { it * 60L to bpmAt(x) } }
         val perMinute = Recovery.trimpMinute(Recovery.hrr(bpmAt(0.25f), rest, max))
         // 100 steps a minute at 25 %: counted at full TRIMP, less the run rule's first two minutes.
@@ -92,7 +91,7 @@ class LoadTest {
         assertEquals(0f, Recovery.dailyLoad(walk(0.15f), rest, max) { 100 }.total, 1e-6f)
     }
 
-    @Test fun `an easy warm-up inside a workout counts every minute`() {
+    @Test fun anEasyWarmUpInsideAWorkoutCountsEveryMinute() {
         // 10 minutes at 25 % of reserve, no steps (on a bike), all inside a recorded workout.
         val warmUp = (0 until 10).map { it * 60L to bpmAt(0.25f) }
         val load = Recovery.dailyLoad(warmUp, rest, max, workouts = listOf(0L until 600L), steps = still)
@@ -102,7 +101,7 @@ class LoadTest {
         assertEquals(0f, Recovery.dailyLoad(warmUp, rest, max, steps = still).total, 1e-6f)
     }
 
-    @Test fun `overlapping phone and strap workouts count each minute once`() {
+    @Test fun overlappingPhoneAndStrapWorkoutsCountEachMinuteOnce() {
         val ride = (0 until 30).map { it * 60L to bpmAt(0.6f) }
         val perMinute = Recovery.trimpMinute(Recovery.hrr(bpmAt(0.6f), rest, max))
         val phone = 0L until 1800L
@@ -110,7 +109,7 @@ class LoadTest {
         assertEquals(30 * perMinute, Recovery.dailyLoad(ride, rest, max, workouts = listOf(phone, strap), steps = still).workout, 1e-3f)
     }
 
-    @Test fun `paused time inside a phone workout is not workout load`() {
+    @Test fun pausedTimeInsideAPhoneWorkoutIsNotWorkoutLoad() {
         // 30 minutes, paused from minute 10 to minute 20, sitting still at 30 % of reserve throughout.
         val minutes = (0 until 30).map { it * 60L to bpmAt(0.3f) }
         val active = Recovery.activeRanges(0L, 1800L, listOf(600L..1199L))
@@ -124,7 +123,7 @@ class LoadTest {
         assertEquals(listOf(0L until 1800L), Recovery.activeRanges(0L, 1800L, emptyList()))
     }
 
-    @Test fun `workout and everyday load sum to the total`() {
+    @Test fun workoutAndEverydayLoadSumToTheTotal() {
         // A walk to the gym, a workout, a walk home, and an hour at a desk with a raised heart rate.
         val minutes = (0 until 180).map { m ->
             m * 60L to when (m) {
@@ -143,7 +142,7 @@ class LoadTest {
         assertEquals(28 * Recovery.trimpMinute(Recovery.hrr(bpmAt(0.45f), rest, max)), load.everyday, 1e-2f)
     }
 
-    @Test fun `max HR needs two days that agree`() {
+    @Test fun maxHRNeedsTwoDaysThatAgree() {
         assertEquals(183, Recovery.observedPeak(listOf(200, 185, 183, 150)))
         assertEquals(188, Recovery.observedPeak(listOf(190, 188)))
         assertNull(Recovery.observedPeak(listOf(200, 190, 180)))
@@ -153,13 +152,13 @@ class LoadTest {
         assertEquals(187f, Recovery.maxHeartRate(30, observedPeak = 180), 1e-6f) // never lowered
     }
 
-    @Test fun `a lone 1-minute spike isn't a day's maximum`() {
+    @Test fun aLone1MinuteSpikeIsntADaysMaximum() {
         val minutes = listOf(0L to 120, 60L to 122, 120L to 210, 180L to 121)
         assertEquals(122, Recovery.filteredMax(minutes))
         assertNull(Recovery.filteredMax(listOf(0L to 240)))
     }
 
-    @Test fun `daytime resting HR prefers the strap's daily values, else nightly plus an offset`() {
+    @Test fun daytimeRestingHRPrefersTheStrapsDailyValuesElseNightlyPlusAnOffset() {
         val d = 86_400L
         val daily = (1..20).associate { it * d to 62f }
         val nightly = (1..20).associate { it * d to 56f }
@@ -172,7 +171,7 @@ class LoadTest {
         assertNull(Recovery.daytimeRestingHr(emptyMap(), emptyMap(), 40 * d))
     }
 
-    @Test fun `ctl atl and form`() {
+    @Test fun ctlAtlAndForm() {
         val flat = Recovery.fitnessFatigue(List(60) { 50f })
         assertEquals(50f, flat.last().ctl, 1e-3f)
         assertEquals(0f, flat.last().form, 1e-3f)
@@ -186,7 +185,7 @@ class LoadTest {
         assertTrue(next.form < 0)
     }
 
-    @Test fun `strain curve`() {
+    @Test fun strainCurve() {
         val m = Recovery.trimpMinute(0.6f) * 60 // 1 h at 60 % HRR, male curve
         assertEquals(7f, Recovery.strain(m), 0.2f)
         assertEquals(15.5f, Recovery.strain(Recovery.trimpMinute(0.75f) * 120), 0.3f) // 2 h at 75 %
@@ -197,23 +196,23 @@ class LoadTest {
         assertNull(Recovery.loadPercentile(50f, List(6) { 1f }))
     }
 
-    @Test fun `acwr is uncoupled`() {
+    @Test fun acwrIsUncoupled() {
         assertEquals(1f, Recovery.acwr(List(35) { 60f })!!, 1e-4f)
         assertNull(Recovery.acwr(List(20) { 60f }))
         // Last week doubled: the chronic part ends before it, so the ratio sees the whole jump.
         val r = Recovery.acwr(List(28) { 60f } + List(7) { 120f })!!
-        assertTrue("acwr $r", r > 1.6f)
+        assertTrue(r > 1.6f, "acwr $r")
     }
 
-    @Test fun `the indexed workout lookup matches the plain scan`() {
+    @Test fun theIndexedWorkoutLookupMatchesThePlainScan() {
         // Overlapping, nested, touching and empty ranges, against minutes on and off the minute grid around them.
         val ranges = listOf(600L until 1800L, 900L..1000L, 1799L..1799L, 5000L until 5000L, 7230L..7300L, 0L..30L)
         val index = Recovery.MinuteRanges(ranges)
-        for (t in -120L..9000L step 15) assertEquals("t=$t", Recovery.inWorkout(t, ranges), index(t))
+        for (t in -120L..9000L step 15) assertEquals(Recovery.inWorkout(t, ranges), index(t), "t=$t")
         assertEquals(false, Recovery.MinuteRanges(emptyList())(0L))
     }
 
-    @Test fun `a run over 10 percent longer than the month's longest is named`() {
+    @Test fun aRunOver10PercentLongerThanTheMonthsLongestIsNamed() {
         val day = 86_400L
         val d0 = 100 * day
         fun run(daysBefore: Int, minutes: Int) = Run(d0 - daysBefore * day, d0 - daysBefore * day + minutes * 60, minutes * 60L)
@@ -230,7 +229,7 @@ class LoadTest {
         assertNull(Recovery.longRun(listOf(run(5, 20), run(0, 60)), d0, d0 + day - 1))
     }
 
-    @Test fun `a strap run under a phone run is the same run`() {
+    @Test fun aStrapRunUnderAPhoneRunIsTheSameRun() {
         val phone = org.openstrap.core.db.AppWorkout(start = 0, end = 3600, sportType = SportTypes.OUTDOOR_RUN, pauses = "600-899")
         val strap = org.openstrap.core.db.Workout(10, 3590, SportTypes.OUTDOOR_RUN, 3580, null, null, null, null, null, null, null, null, null)
         val walk = org.openstrap.core.db.Workout(7200, 9000, SportTypes.WALK, 1800, null, null, null, null, null, null, null, null, null)

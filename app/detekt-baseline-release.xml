@@ -3,11 +3,9 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ArrayPrimitive:WidgetStatusLine.kt:Spread.Companion$Float?</ID>
-    <ID>ComplexCondition:BodySignals.kt:BodySignals$k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1</ID>
     <ID>ComplexCondition:GlowTodayScreen.kt:it == HeroKind.Waking &amp;&amp; ctx.state.loaded &amp;&amp; ctx.recoveryFailure == null &amp;&amp; wakingLead(ctx.firstNights, ctx.state.asleepSeconds, ctx.isToday) == WakingLead.Charge</ID>
     <ID>ComplexCondition:HistoryStore.kt:HistoryStore$received.any { it is WorkoutSummary || it is WorkoutDetail || it is SportEffect || it is RecoveryHeartRate }</ID>
     <ID>ComplexCondition:LiveSets.kt:!compact &amp;&amp; target != null &amp;&amp; moment.done &gt;= target &amp;&amp; !r.inSet</ID>
-    <ID>ComplexCondition:Recovery.kt:Recovery$own != null &amp;&amp; strap != null &amp;&amp; strap &gt; 0 &amp;&amp; abs(own - strap) / strap &gt; HRV_QA_FRACTION</ID>
     <ID>ComplexCondition:SyncStates.kt:!isToday || !stopped || newest == null || now - newest &lt; staleAfter</ID>
     <ID>ComplexCondition:Vo2max.kt:Vo2max$w == null || h == null || measured == null || day - measured &gt; BODY_MAX_AGE_DAYS * dayS</ID>
     <ID>ComposableNaming:GlowWorkoutSummary.kt:@Composable internal fun SplitsList: Boolean</ID>
@@ -38,7 +36,6 @@
     <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun HeartPointsDetail</ID>
     <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun LoadDetail</ID>
     <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun RecoverDetail</ID>
-    <ID>CyclomaticComplexMethod:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
     <ID>CyclomaticComplexMethod:CardLooks.kt:fun neighbours: Set&lt;kotlin.Pair&lt;Int, Int&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
     <ID>CyclomaticComplexMethod:EnergyExpenditure.kt:EnergyExpenditure$fun day: Day?</ID>
@@ -85,7 +82,6 @@
     <ID>DoubleMutabilityForCollection:ReleaseNotes.kt:ReleaseNotes$var lines = mutableListOf&lt;String&gt;()</ID>
     <ID>DoubleMutabilityForCollection:WorkoutSuggestions.kt:WorkoutSuggestions$var run = mutableListOf&lt;Pair&lt;Long, Int&gt;&gt;()</ID>
     <ID>ForEachOnRange:HeartZonesScreen.kt:0 until Workouts.ZONES</ID>
-    <ID>ForbiddenComment:Recovery.kt:Recovery$* Not-worn drift per minute: the mean of Zepp's default no-wear slopes for its two pools (native 03 §4.7), physical * −0.04596 with mental −0.0505 at or above 50 and −0.02386 below: about −2.9 an hour above 50, −2.1 below. * Zepp learns per-user slopes from rest minutes; OpenStrap keeps the defaults. * * TODO: learn the user's own drift rate from their history, as Zepp does (native 03 §4.7): each day, measure the * mean per-minute change of Charge over quiet, awake, worn minutes; once about 30 days and enough minutes have * built up, replace these defaults with the minute-weighted mean of those days, keeping the defaults until then.</ID>
     <ID>ForbiddenComment:TabCopy.kt:TabCopy$* A workout row's second line: its fact, then when it started ("3.4 km, 17:35"), or the time alone. * TODO: a personal best ("Fastest 5 km since March") goes after the fact in the mock's warm colour (0xFFFFD08A) * once the app detects them; it doesn't yet.</ID>
     <ID>ForbiddenMethodCall/uiClock:ActivityDetail.kt:ActivityDetailContext$now()</ID>
     <ID>ForbiddenMethodCall/uiClock:ActivityDetail.kt:currentTimeMillis()</ID>
@@ -399,19 +395,6 @@
     <ID>MagicNumber:PhoneAlerts.kt:PhoneAlerts$1000</ID>
     <ID>MagicNumber:PhoneAlerts.kt:PhoneAlerts$60</ID>
     <ID>MagicNumber:PullToSync.kt:180f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery$0x7E</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery$3</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery$6</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery$60L</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.BloodOxygen$0.03f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Breathing$0.04f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.HrvBalance$0.30f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.PreviousDayLoad$0.04f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.RestingHr$0.22f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Sleep$0.16f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.SleepBalance$0.12f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.Factor.Temperature$0.06f</ID>
-    <ID>MagicNumber:Recovery.kt:Recovery.MinuteRanges$60</ID>
     <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$0.10f</ID>
     <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$10</ID>
     <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$1000</ID>
@@ -726,7 +709,6 @@
     <ID>MaxLineLength:Backtest.kt:Backtest.Companion$row.result.load.f1()</ID>
     <ID>MaxLineLength:Backtest.kt:Backtest.Companion$val</ID>
     <ID>MaxLineLength:BackupPage.kt:PickBackup$.</ID>
-    <ID>MaxLineLength:BodySignals.kt:BodySignals$while (k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1) { clearRun++; k-- }</ID>
     <ID>MaxLineLength:CaloriesCopy.kt:CaloriesCopy$fun aDay</ID>
     <ID>MaxLineLength:CanvasDraw.kt:canvas.drawCircle(i * (column + gap) + column / 2, y(v), if (i == last) big else WEEK_DOTS_R * height, fill(ink.copy(alpha = alpha)))</ID>
     <ID>MaxLineLength:CanvasDraw.kt:canvas.drawLine(s.x0, height / 2, s.x1, height / 2, roundStroke(stageColor(s.stage), height).apply { strokeJoin = Paint.Join.ROUND })</ID>
@@ -1110,7 +1092,6 @@
     <ID>MutableStateAutoboxing:GlowHypnogram.kt:mutableStateOf(0f)</ID>
     <ID>MutableStateAutoboxing:GlowLineCharts.kt:mutableStateOf(0f)</ID>
     <ID>MutableStateAutoboxing:GlowWorkoutScreen.kt:mutableStateOf(0f)</ID>
-    <ID>NestedBlockDepth:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
     <ID>NestedBlockDepth:StartWidgetModel.kt:StartLayout$fun tiles: Tiles?</ID>
     <ID>ParameterNaming:ChooseScreen.kt:onSaved: (RecentChip.Saved) -&gt; Unit = {}</ID>
     <ID>ParameterNaming:GlowLayout.kt:onFocused: () -&gt; Unit = {}</ID>
@@ -1168,7 +1149,6 @@
     <ID>ReturnCount:Phases.kt:Structure.Companion$fun parse: Structure?</ID>
     <ID>ReturnCount:PhoneAlerts.kt:PhoneAlerts$fun onNotification</ID>
     <ID>ReturnCount:PhoneAlerts.kt:PhoneAlerts$private fun shouldBuzz: Boolean</ID>
-    <ID>ReturnCount:ReadinessModel.kt:fun Recovery.disturbancesUsual: History.Normal?</ID>
     <ID>ReturnCount:RecoveryEngine.kt:RecoveryEngine$suspend fun phoneWorkoutKcal: List&lt;EnergyExpenditure.WorkoutMinute&gt;?</ID>
     <ID>ReturnCount:RecoveryWidgetModel.kt:RecoveryWidgetModel.Companion$fun from: RecoveryWidgetModel</ID>
     <ID>ReturnCount:Releases.kt:Releases$fun version: List&lt;Int&gt;?</ID>
@@ -1337,8 +1317,6 @@
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$input.recording!!</ID>
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$n.session.score!!</ID>
     <ID>UnsafeCallOnNullableType:Phases.kt:Phases$r.workEnd!!</ID>
-    <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values, 0.5f)!!</ID>
-    <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values.map { abs(it - centre) }, 0.5f)!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$bullet.find(line)!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$heading.find(line)!!</ID>
     <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$badge(id)!!</ID>

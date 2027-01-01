@@ -3,7 +3,7 @@
 // One part of the model per file: these are the readiness rules, which callers reach as Recovery.x.
 @file:Suppress("MagicNumber", "TooManyFunctions")
 
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.abs
 import kotlin.math.exp
@@ -13,17 +13,16 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import org.openstrap.app.data.Recovery.Baseline
-import org.openstrap.app.data.Recovery.BreathingDisturbances
-import org.openstrap.app.data.Recovery.Contributor
-import org.openstrap.app.data.Recovery.Detail
-import org.openstrap.app.data.Recovery.Factor
-import org.openstrap.app.data.Recovery.HrvRange
-import org.openstrap.app.data.Recovery.Night
-import org.openstrap.app.data.Recovery.Phase
-import org.openstrap.app.data.Recovery.Readiness
 import org.openstrap.core.db.SleepStage
-import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery.Baseline
+import org.openstrap.core.scores.Recovery.BreathingDisturbances
+import org.openstrap.core.scores.Recovery.Contributor
+import org.openstrap.core.scores.Recovery.Detail
+import org.openstrap.core.scores.Recovery.Factor
+import org.openstrap.core.scores.Recovery.HrvRange
+import org.openstrap.core.scores.Recovery.Night
+import org.openstrap.core.scores.Recovery.Phase
+import org.openstrap.core.scores.Recovery.Readiness
 
 // Readiness: the morning score, one function per contributor, and the sleep score and debt it uses. The types and
 // constants are in Recovery.kt, which docs/algorithms/recovery.md names them by.
@@ -32,7 +31,7 @@ import org.openstrap.core.scores.History
  * Maps a z-score (deviation from baseline in standard deviations, positive = better) to 0-100.
  * A normal night (z = 0) scores 80, one SD better ~93, one SD worse ~55, two SD worse ~27.
  */
-fun Recovery.scoreFromZ(z: Float): Int = Math.round(100.0 / (1.0 + exp(-(Z_SLOPE * z + Z_OFFSET)))).toInt().coerceIn(0, 100)
+fun Recovery.scoreFromZ(z: Float): Int = (100.0 / (1.0 + exp(-(Z_SLOPE * z + Z_OFFSET)))).rounded().coerceIn(0, 100)
 private const val Z_SLOPE = 1.19
 private val Z_OFFSET = ln(4.0)
 
@@ -139,7 +138,7 @@ private fun Recovery.hrvBalance(tonight: Night, base: Baseline?, hrv7: Float?): 
     val zNight = base.z(ln)
     val z = if (hrv7 != null) HRV_NIGHT_WEIGHT * zNight + HRV_WEEK_WEIGHT * base.z(hrv7) else zNight
     val pct = ((exp(ln - base.centre.toDouble()) - 1) * 100).toInt()
-    return Contributor(Factor.HrvBalance, scoreFromZ(deadZone(z)), Detail.Hrv(Math.round(hrv), pct))
+    return Contributor(Factor.HrvBalance, scoreFromZ(deadZone(z)), Detail.Hrv(hrv.rounded(), pct))
 }
 
 /** Resting heart rate: the night's lowest 30-minute average against baseline; lower is better. */
@@ -154,8 +153,8 @@ private fun Recovery.restingHeartRate(tonight: Night, base: Baseline?): Contribu
 private fun Recovery.sleepBalance(nights: List<Night>, tonight: Night, sleepNeed: Int): Contributor? =
     sleepShortfall(nights, tonight.day, sleepNeed)?.let { short ->
         val scored = (short - SLEEP_BALANCE_FREE_MINUTES) / (SLEEP_BALANCE_ZERO_MINUTES - SLEEP_BALANCE_FREE_MINUTES)
-        val score = Math.round(100 * (1 - scored)).coerceIn(0, 100)
-        Contributor(Factor.SleepBalance, score, Detail.SleepShortfall(if (short < SHORTFALL_NAMED_FROM) 0 else Math.round(short)))
+        val score = (100 * (1 - scored)).rounded().coerceIn(0, 100)
+        Contributor(Factor.SleepBalance, score, Detail.SleepShortfall(if (short < SHORTFALL_NAMED_FROM) 0 else short.rounded()))
     }
 
 /** Recovery index: the night's lowest heart rate should come in its first half (Oura). Shown, but weighs nothing. */
@@ -227,7 +226,7 @@ private fun Recovery.weightedScore(out: List<Contributor>, alert: Boolean): Pair
 }
 
 /** [softMinimum] of [out] (0-100): it replaces the weighted mean and the red-flag cap, and the Alert cap stays. */
-internal fun Recovery.softScore(out: List<Contributor>, alert: Boolean, k: Double = SOFT_MIN_K_STRAP): Int {
+fun Recovery.softScore(out: List<Contributor>, alert: Boolean, k: Double = SOFT_MIN_K_STRAP): Int {
     var softMin = softMinimum(out.map { it.factor.weight to it.score }, k).toInt()
     if (alert) softMin = min(softMin, ALERT_CAP)
     return softMin.coerceIn(0, 100)
@@ -311,8 +310,8 @@ fun Recovery.disturbancesUsual(history: List<Night>, day: Long): History.Normal?
  */
 fun Recovery.sleepScore(n: Night, need: Int = SLEEP_NEED_MINUTES): Int {
     val duration = durationScore(n.asleepMinutes, need)
-    val continuity = n.wasoMinutes?.let { continuityScore(it) } ?: return Math.round(duration)
-    return Math.round(SLEEP_DURATION_WEIGHT * duration + SLEEP_CONTINUITY_WEIGHT * continuity).coerceIn(0, 100)
+    val continuity = n.wasoMinutes?.let { continuityScore(it) } ?: return duration.rounded()
+    return (SLEEP_DURATION_WEIGHT * duration + SLEEP_CONTINUITY_WEIGHT * continuity).rounded().coerceIn(0, 100)
 }
 
 /** 100·min(1, TST/need)²: 7 of 8 h ≈ 77, 6 h ≈ 56. */

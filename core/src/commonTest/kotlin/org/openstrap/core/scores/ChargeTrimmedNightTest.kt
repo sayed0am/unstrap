@@ -1,10 +1,10 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.Recovery.Minute
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Recovery.Minute
 
 /**
  * A night trimmed at its start, as on the Fold on 3 Nov 2026: 11:05 PM to 8:16 AM cut to 3:00 AM to 8:16 AM, with
@@ -49,9 +49,9 @@ class ChargeTrimmedNightTest {
         val trimmedDay = run(trimmed, midnight)
 
         // The day starts lower: the untrimmed night's first 55 minutes recharged before midnight.
-        assertTrue("midnight ${wholeDay.at(midnight)} vs ${trimmedDay.at(midnight)}", wholeDay.at(midnight) - trimmedDay.at(midnight) > 5f)
+        assertTrue(wholeDay.at(midnight) - trimmedDay.at(midnight) > 5f, "midnight ${wholeDay.at(midnight)} vs ${trimmedDay.at(midnight)}")
         // And the day's Recharged is larger, the phone's +30 to +36, while what drained is about the same.
-        assertTrue("recharged ${wholeDay.recharged} vs ${trimmedDay.recharged}", trimmedDay.recharged > wholeDay.recharged + 2f)
+        assertTrue(trimmedDay.recharged > wholeDay.recharged + 2f, "recharged ${wholeDay.recharged} vs ${trimmedDay.recharged}")
         val drained = { c: Recovery.ChargeDay -> c.drainedExercise + c.drainedStress + c.drainedLiving }
         // (Rest drains in proportion to Energy, so the lower day drains a little less.)
         assertEquals(drained(wholeDay), drained(trimmedDay), 3f)
@@ -63,7 +63,7 @@ class ChargeTrimmedNightTest {
         assertTrue(run(trimmed, bedtime, wake).recharged < run(whole, bedtime, wake).recharged - 3f)
         // The cut hours are Relax: a slight recharge ([Recovery.RELAX_K]), about 2 in 4 hours, where sleep added over 15.
         val cut = run(trimmed, bedtime, trimmedStart)
-        assertTrue("cut hours ${cut.recharged}", cut.recharged < 2.5f)
+        assertTrue(cut.recharged < 2.5f, "cut hours ${cut.recharged}")
         assertTrue(run(whole, bedtime, trimmedStart).recharged > 15f)
         assertTrue(cut.points.all { it.state == Recovery.State.Relax })
 
