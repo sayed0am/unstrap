@@ -14,10 +14,10 @@ import org.openstrap.app.data.momentLead
 import org.openstrap.app.data.resolve
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay

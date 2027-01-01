@@ -2,7 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis

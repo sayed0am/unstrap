@@ -11,9 +11,9 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Test
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
 import org.openstrap.core.scores.DayStat
+import org.openstrap.ui.dashboard.DayUiState
 
 /**
  * Pins the detail template ([org.openstrap.app.ui.glow.DetailTemplate]) through the real Resting heart rate detail
@@ -43,22 +43,22 @@ class DetailShots : ScreenshotTest() {
 
     @Test fun withValue() {
         name = "detail_value"
-        screen(DayUiState(date = day, restingHeartRate = 52), history(30))
+        screen(DayUiState(date = day.toKotlinLocalDate(), restingHeartRate = 52), history(30))
     }
 
     @Test fun learning() {
         name = "detail_learning"
-        screen(DayUiState(date = day, restingHeartRate = 52), history(3))
+        screen(DayUiState(date = day.toKotlinLocalDate(), restingHeartRate = 52), history(3))
     }
 
     @Test fun noData() {
         name = "detail_no_data"
-        screen(DayUiState(date = day), history(0))
+        screen(DayUiState(date = day.toKotlinLocalDate()), history(0))
     }
 
     @Test fun loading() {
         name = "detail_loading"
-        screen(DayUiState(date = day), never) {
+        screen(DayUiState(date = day.toKotlinLocalDate()), never) {
             // By the semantics action, not a touch: a touch starts a ripple that runs on real time and is never the same twice.
             compose.onNodeWithText("Week").performSemanticsAction(SemanticsActions.OnClick)
         }

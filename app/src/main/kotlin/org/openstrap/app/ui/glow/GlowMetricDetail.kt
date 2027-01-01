@@ -27,7 +27,6 @@ import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.LatestReading
@@ -37,10 +36,12 @@ import org.openstrap.app.ui.dashboard.RELATED_SCORES
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg
 import org.openstrap.app.ui.dashboard.colorOf
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
+import org.openstrap.ui.dashboard.DayUiState
 
 /**
  * A metric's detail (spec 6.1) in the [DetailTemplate]: the day's value and its readings, or a week, month or year of
@@ -69,7 +70,7 @@ fun GlowMetricDetailScreen(
 ) {
     var rangeIndex by rememberSaveable(metric, night) { mutableIntStateOf(0) }
     val range = Range.entries[rangeIndex]
-    val end = state.date
+    val end = state.javaDate
     val today = LocalDate.now()
     val strip0 = DetailCopy.strip(end, today, emptySet())
     val to = maxOf(end, strip0.last().date)

@@ -61,7 +61,7 @@ Scores come out exactly as before. This was checked on months of real data, in t
 
 - Every score is in `org.openstrap.core.scores`, and so are the engines that read the database and run them, such as `RecoveryEngine`. The tests of the rules are in `commonTest` and run on the JVM and on the iPhone simulator.
 - A score returns what it found. The words for it are in `app/`, in `ScoreWords.kt` and next to the screens, and so are day names and number formats that follow the phone's language.
-- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt`, `EngineDates.kt`, `RepositoryDates.kt` and `MomentDates.kt`, which only turn one kind of date into the other. They go as the screens move.
+- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt`, `EngineDates.kt`, `RepositoryDates.kt`, `MomentDates.kt` and `DayDates.kt`, which only turn one kind of date into the other. They go as the screens move.
 - The compiler lets you compare the two kinds of date, which are never equal. The `MixedDateComparison` check finds that, so run `:app:detektDebug` after each move.
 
 When you change a score:
@@ -93,7 +93,8 @@ This is people's real history, and it can't be downloaded again.
 - What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`. Each phone has its own version.
 - Move one area at a time, such as sleep, then activity.
 - The repositories the screens read from are in `org.openstrap.core.repositories`, and what picks the layout of Today is in `org.openstrap.core.today`.
-- The first view model in `ui/` is `WorkoutsViewModel`. A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
+- `WorkoutsViewModel` and `DayViewModel`, which feeds Today, Sleep, Recovery and Activity, are in `ui/`. The root, device, firmware and alarm view models are still in `app/`.
+- A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
 - `BackupRepository` is still in `app/`, as it takes Android's file addresses.
 - A class that moves to `core` or `ui` and is passed to a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 

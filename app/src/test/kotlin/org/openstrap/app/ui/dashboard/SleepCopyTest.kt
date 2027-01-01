@@ -2,12 +2,12 @@ package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -20,6 +20,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /** The Sleep tab's details (spec 5.2 and 6.1): night-scoped values come from the sleep, and say so. */
 class SleepCopyTest {
@@ -35,7 +37,7 @@ class SleepCopyTest {
             sleepNight(d, SleepSession(start, start + 7 * 3600, score = 80, averageHeartRate = 54), hrv = if (back % 2 == 0L) 50f else 52f, spo2 = 96f)
         }
         return DayUiState(
-            date = date,
+            date = date.toKotlinLocalDate(),
             sleep = sleep,
             nights = before + sleepNight(date, sleep, hrv = tonightHrv, spo2 = 94f),
             // Daytime HRV is far higher than the night's; a night-scoped value must never use it.
@@ -105,7 +107,7 @@ class SleepCopyTest {
             val before = (nights.toLong() downTo 1L).map { back ->
                 sleepNight(date.minusDays(back), session, skinTemperature = if (back % 2 == 0L) 35.9f else 36.1f)
             }
-            return nightVitals(DayUiState(date = date, sleep = session, nights = before + sleepNight(date, session, skinTemperature = 36.5f)))
+            return nightVitals(DayUiState(date = date.toKotlinLocalDate(), sleep = session, nights = before + sleepNight(date, session, skinTemperature = 36.5f)))
                 .first { it.metric == Metric.SkinTemperature }
         }
         val formed = row(8)

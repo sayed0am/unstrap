@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 import org.openstrap.app.R
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.glow.pictures.PictureSize

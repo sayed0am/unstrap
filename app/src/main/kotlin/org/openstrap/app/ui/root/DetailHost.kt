@@ -25,10 +25,12 @@ import org.openstrap.app.data.day
 import org.openstrap.app.data.on
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.dashboard.javaDate
+import org.openstrap.app.ui.dashboard.select
+import org.openstrap.app.ui.dashboard.weekThrough
 import org.openstrap.app.ui.glow.ActivityDetailContext
 import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
@@ -44,14 +46,15 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.ui.workout.OpenedWorkout
-import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.Weights
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.workout.OpenedWorkout
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 /**
  * What a tab's stack shows on top: the same screens on every tab, each pushing onto the stack it's on. A switcher pick
@@ -91,7 +94,7 @@ internal fun DetailHost(
             recoveryFailure = shown.recoveryFailure,
         )
     }
-    CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.date, shown.pending)) { when (detail) {
+    CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.javaDate, shown.pending)) { when (detail) {
         // A night signal's detail is always the night's, as its rows read it (SleepCopy.NIGHT_SIGNALS). Blood oxygen's
         // is the night's only when the Sleep or Recovery tab opened it, so it comes with its own scope.
         is Detail.OfMetric -> GlowMetricDetailScreen(

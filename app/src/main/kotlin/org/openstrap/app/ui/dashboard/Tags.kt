@@ -5,6 +5,7 @@ import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
+import org.openstrap.ui.dashboard.GoalFacts
 
 /*
  * News tags (spec 2.5, Tags): a filled pill next to a number that says what's new about it. A goal tag when a goal is
@@ -33,12 +34,6 @@ enum class GoalRung { PersonalBest, BestThisMonth, DoubleGoal, PastGoal, InARow,
 /** What a goal tag is about: the cap differs (spec 2.5). */
 enum class GoalMetric { Steps, Calories, ActiveHours, Workouts, Sleep }
 
-/**
- * A goal's day: the [value] against the [goal], the [best] day ever before today and the best of the 30 days before
- * today ([monthBest]), null when not known, and the [streak] of days running the goal is met, today included.
- */
-data class GoalFacts(val value: Int, val goal: Int, val best: Int? = null, val monthBest: Int? = null, val streak: Int = 0)
-
 /** At 125% of the goal or more, the tag says how far past it. */
 private const val PAST_GOAL_SHARE = 1.25
 
@@ -52,12 +47,14 @@ const val STREAK_DAYS = 3
  */
 fun goalRung(metric: GoalMetric, facts: GoalFacts, easeOff: Boolean = false): GoalRung? {
     val (value, goal) = facts
+    val best = facts.best
+    val monthBest = facts.monthBest
     if (goal <= 0 || value < goal) return null
     if (metric == GoalMetric.Sleep) return GoalRung.GoalMet
     if (easeOff && (metric == GoalMetric.Calories || metric == GoalMetric.ActiveHours)) return GoalRung.GoalMet
     return when {
-        facts.best != null && facts.best > 0 && value > facts.best -> GoalRung.PersonalBest
-        facts.monthBest != null && facts.monthBest > 0 && value > facts.monthBest -> GoalRung.BestThisMonth
+        best != null && best > 0 && value > best -> GoalRung.PersonalBest
+        monthBest != null && monthBest > 0 && value > monthBest -> GoalRung.BestThisMonth
         value >= goal * 2 -> GoalRung.DoubleGoal
         value >= goal * PAST_GOAL_SHARE -> GoalRung.PastGoal
         facts.streak >= STREAK_DAYS -> GoalRung.InARow

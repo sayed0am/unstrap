@@ -7,7 +7,7 @@ import org.openstrap.app.data.weekOthers
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.SLEEP_NAMES
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.glow.draw.DotSize

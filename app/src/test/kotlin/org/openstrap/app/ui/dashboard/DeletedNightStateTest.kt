@@ -25,6 +25,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
 import org.openstrap.core.repositories.RoomDayRepository
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -77,6 +79,6 @@ class DeletedNightStateTest {
         val handle = androidx.lifecycle.SavedStateHandle()
         DayViewModel(repo, saved = handle).select(today.minusDays(3))
         val restored = DayViewModel(repo, saved = androidx.lifecycle.SavedStateHandle(mapOf("pickedDay" to handle.get<Long>("pickedDay"))))
-        assertEquals(today.minusDays(3), restored.screen.value.date)
+        assertEquals(today.minusDays(3), restored.screen.value.javaDate)
     }
 }

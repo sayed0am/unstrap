@@ -1,8 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
 import java.time.ZoneId
-import org.openstrap.app.data.day
-import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.normal
 import org.openstrap.app.presentation.LoadBand
@@ -11,6 +9,7 @@ import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepHistory
+import org.openstrap.ui.dashboard.DayUiState
 
 /*
  * One off status per kind of value (spec 2.1 and 2.5): where a value sits against your normal or usual, as an
@@ -37,33 +36,6 @@ fun loadOffStatus(load: Float?, usual: Float?, endOfDay: Boolean = true): OffSta
 
 /** The day's Recovery score against its usual ([RecoveryResult.readinessUsual]). */
 fun recoveryOffStatus(r: RecoveryResult?): OffStatus = offStatus(r?.readiness?.score?.toFloat(), r?.readinessUsual)
-
-/**
- * The usual length of a night: mean ± 1 SD of the time asleep ([SleepNight.asleepSeconds]) of the [nights] ending
- * on [date] with a sleep, in seconds ([History.normal]). Null under [History.MIN_NORMAL_DAYS] such nights.
- */
-fun sleepLengthNormal(nights: List<SleepNight>, date: java.time.LocalDate): History.Normal? = History.normal(
-    nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { dayStat(n.day, it) } }, date,
-)
-
-/** A bedtime's usual band is never narrower than this either side: a few minutes later isn't news. */
-const val BEDTIME_MIN_SPREAD_MINUTES = 30f
-
-/**
- * Your usual bedtime as a band, in minutes after noon ([SleepHistory.minutesAfterNoon]): mean ± 1 SD of the main sleeps' starts of
- * the [nights] ending on [date] ([History.normal]), at least [BEDTIME_MIN_SPREAD_MINUTES] either side. Null under
- * [History.MIN_NORMAL_DAYS] nights with a sleep.
- */
-fun bedtimeNormal(nights: List<SleepNight>, date: java.time.LocalDate, zone: ZoneId = ZoneId.systemDefault()): History.Normal? {
-    val n = History.normal(
-        nights.mapNotNull { night ->
-            night.session?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }?.let { dayStat(night.day, it) }
-        },
-        date,
-    ) ?: return null
-    val spread = maxOf(n.high - n.mean, BEDTIME_MIN_SPREAD_MINUTES)
-    return n.copy(low = n.mean - spread, high = n.mean + spread)
-}
 
 /** Last night's bedtime against [DayUiState.bedtimeNormal]: Above is Later, Below is Earlier. */
 fun bedtimeOffStatus(state: DayUiState, zone: ZoneId = ZoneId.systemDefault()): OffStatus =

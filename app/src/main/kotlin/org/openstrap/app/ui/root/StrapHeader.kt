@@ -15,15 +15,16 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.PAIRED_HOLD_MS
 import org.openstrap.app.ui.dashboard.PairStep
 import org.openstrap.app.ui.dashboard.StrapChip
 import org.openstrap.app.ui.dashboard.StrapPreview
 import org.openstrap.app.ui.dashboard.StrapView
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.pairStep
 import org.openstrap.app.ui.dashboard.previewed
 import org.openstrap.app.ui.dashboard.strapChip
+import org.openstrap.ui.dashboard.DayUiState
 
 /** What the screens are shown of the strap, the header chip, and the time the chip counts from. */
 class StrapHeader(val view: StrapView, val chip: StrapChip, val now: Long)
@@ -55,7 +56,7 @@ internal fun rememberStrapHeader(facts: StrapFacts, day: DayUiState, preview: St
         seenConnected,
         // The kept time of the last full sync, the status every screen and widget reads, not this run's last Done.
         facts.syncRecord.lastSuccess,
-        day.heartRate.lastOrNull()?.x?.takeIf { day.date == LocalDate.now() },
+        day.heartRate.lastOrNull()?.x?.takeIf { day.javaDate == LocalDate.now() },
     ).maxOrNull()
     // The chip's "18 min ago" moves on by itself.
     val now by produceState(epochNow()) {

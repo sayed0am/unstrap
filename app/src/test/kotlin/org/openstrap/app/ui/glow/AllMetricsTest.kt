@@ -1,19 +1,21 @@
 package org.openstrap.app.ui.glow
 
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.sleepNight
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.SleepNight
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /** The All metrics index is a map of what exists: every metric detail once, and the screens without one. */
 class AllMetricsTest {
@@ -56,7 +58,7 @@ class AllMetricsTest {
             spo2 = listOf(ChartPoint(0, 90f), ChartPoint(60, 92f)),
             skinTemperature = listOf(ChartPoint(0, 31.4f), ChartPoint(60, 31.6f)),
             sleep = sleep,
-            nights = listOf(sleepNight(empty.date, sleep, spo2 = 97f, skinTemperature = 36.5f)),
+            nights = listOf(sleepNight(empty.javaDate, sleep, spo2 = 97f, skinTemperature = 36.5f)),
         )
         val rows = metricIndex(day, null, null, emptyList(), now = 120).flatMap { it.rows }.associateBy { it.target }
         assertEquals("13,860", rows.getValue(IndexTarget.Open(Detail.OfMetric(Metric.Steps))).value)
@@ -99,9 +101,9 @@ class AllMetricsTest {
     @Test fun `skin temperature leads with its level, its change from your normal under it once there is one`() {
         val sleep = SleepSession(start = 0, end = 8 * 3600)
         // Eight nights at 35.9 and 36.1 by turns: a normal of 36.0.
-        val before = (1L..8L).map { sleepNight(empty.date.minusDays(it), SleepSession(0, 1), skinTemperature = if (it % 2 == 0L) 35.9f else 36.1f) }
+        val before = (1L..8L).map { sleepNight(empty.javaDate.minusDays(it), SleepSession(0, 1), skinTemperature = if (it % 2 == 0L) 35.9f else 36.1f) }
         fun row(nights: List<SleepNight>) = metricIndex(
-            empty.copy(sleep = sleep, nights = nights + sleepNight(empty.date, sleep, skinTemperature = 36.5f)), null, null, emptyList(),
+            empty.copy(sleep = sleep, nights = nights + sleepNight(empty.javaDate, sleep, skinTemperature = 36.5f)), null, null, emptyList(),
         ).flatMap { it.rows }.first { it.target == open(Metric.SkinTemperature) }
         // Before there's a normal, the night's average says so.
         assertEquals("36.5", row(emptyList()).value)
@@ -124,7 +126,7 @@ class AllMetricsTest {
     @Test fun `Charge is the latest today and the end of day before, workouts the last 7 days`() {
         val today = java.time.LocalDate.of(2026, 10, 23)
         fun status(date: java.time.LocalDate, name: String) =
-            metricIndex(empty.copy(date = date), null, null, emptyList(), today).flatMap { it.rows }.first { it.name == name }
+            metricIndex(empty.copy(date = date.toKotlinLocalDate()), null, null, emptyList(), today).flatMap { it.rows }.first { it.name == name }
         // Without a value the row says so; the status words are checked through a day that has none of either.
         assertEquals(NO_VALUE, status(today, "Energy").status)
         assertEquals("Last 7 days", status(today, "Workouts").status)

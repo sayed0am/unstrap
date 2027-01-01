@@ -32,6 +32,8 @@ kotlin {
         commonMain.dependencies {
             api(project(":core"))
             api(libs.lifecycle.viewmodel)
+            // Keeps the day picked while the phone closes the app in the background.
+            api(libs.lifecycle.viewmodel.savedstate)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

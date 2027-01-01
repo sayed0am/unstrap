@@ -8,17 +8,18 @@ import androidx.compose.ui.test.performSemanticsAction
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Test
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.testing.sleepNight
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.SleepNight
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.SleepScoreDetail
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.settings.Goals
+import org.openstrap.ui.dashboard.DayUiState
 import org.robolectric.annotation.Config
 
 /**
@@ -34,7 +35,7 @@ class SleepWeekShots : ScreenshotTest() {
             val start = d.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
             sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = 82) })
         }
-        val state = DayUiState(date = day, nights = nights, sleep = nights.last().session, loaded = true)
+        val state = DayUiState(date = day.toKotlinLocalDate(), nights = nights, sleep = nights.last().session, loaded = true)
         shoot(
             "detail", name,
             prepare = { compose.onNodeWithText(Strings.app.get(R.string.core_metric_range_week)).performSemanticsAction(SemanticsActions.OnClick) },

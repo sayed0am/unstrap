@@ -15,7 +15,7 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.SECONDS_PER_MINUTE
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg

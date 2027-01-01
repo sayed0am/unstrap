@@ -2,6 +2,7 @@ package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,12 +10,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.WakingLead
 import org.openstrap.app.presentation.wakingLead
 import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /** Data states (spec 4.3): the pairing steps, who leads with no sleep, the first score once, and the partial day rule. */
 class DataStatesTest {
@@ -105,7 +107,7 @@ class DataStatesTest {
     }
 
     @Test fun `a day's wear reads its heart rate`() {
-        val state = DayUiState(date = day, dayStart = start, dayEnd = end, heartRate = (0 until 60).map { ChartPoint(start + it * 300L, 60f) })
+        val state = DayUiState(date = day.toKotlinLocalDate(), dayStart = start, dayEnd = end, heartRate = (0 until 60).map { ChartPoint(start + it * 300L, 60f) })
         assertEquals(Wear(300, 300), state.wear(null, isToday = true))
         assertTrue(state.wear(null, isToday = false)!!.partial)
     }
@@ -116,7 +118,7 @@ class DataStatesTest {
     }
 
     @Test fun `data previews change only what is shown`() {
-        val state = DayUiState(date = day, dayStart = start, dayEnd = end)
+        val state = DayUiState(date = day.toKotlinLocalDate(), dayStart = start, dayEnd = end)
         assertEquals(state, state.previewed(null))
         assertEquals(state, state.previewed(DataPreview.Partial))
         assertNull(null.previewed(null, 600))

@@ -14,18 +14,19 @@ import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
 import org.openstrap.app.ui.components.rememberDayHold
 import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.DayScreenState
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.FirstScore
-import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.StrapPreview
 import org.openstrap.app.ui.dashboard.earliestScore
 import org.openstrap.app.ui.dashboard.firstScore
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.previewed
 import org.openstrap.app.ui.dashboard.wear
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.ui.dashboard.DayScreenState
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.dashboard.RecoveryFailure
 
 private const val S_PER_MIN = 60
 
@@ -50,7 +51,7 @@ internal fun rememberPreviewedDay(dayVm: DayViewModel, preview: StrapPreview?, d
     val realDay = screen.day
     val day = remember(realDay, data) { realDay.previewed(data) }
     val previewFailure = if (preview == StrapPreview.RecoveryFail) {
-        realRecovery?.let { r -> RecoveryFailure(r.day, r.trend.firstOrNull { it.first == r.day.minusDays(1) }?.second) }
+        realRecovery?.let { r -> RecoveryFailure(r.date, r.trend.firstOrNull { it.first == r.day.minusDays(1) }?.second) }
     } else {
         null
     }
@@ -73,15 +74,15 @@ internal fun rememberShownDay(
 ): ShownDay {
     // Another day's rows take a moment to arrive: for that moment the last day stays up, dimmed, then the placeholder
     // ([rememberDayHold]), never the old day's numbers for long.
-    val hold = rememberDayHold(live.takeIf { it.screen.loaded }, live.screen.date)
+    val hold = rememberDayHold(live.takeIf { it.screen.loaded }, live.screen.javaDate)
     val shown = hold.value ?: live
     val day = shown.day
     val recovery = shown.recovery
-    LaunchedEffect(day.date) { rootVm.dayShown(day.date) }
+    LaunchedEffect(day.javaDate) { rootVm.dayShown(day.javaDate) }
     val dayExtras by rootVm.dayExtras.collectAsStateWithLifecycle()
     // The check-in follows the day by its own flow, so it only counts once it's this day's.
-    val checkIn = dayExtras.takeIf { it.date == day.date }?.checkIn
-    val dayIsToday = day.date == clockDate
+    val checkIn = dayExtras.takeIf { it.date == day.javaDate }?.checkIn
+    val dayIsToday = day.javaDate == clockDate
     val wear = day.wear(recovery, dayIsToday)
         .previewed(data, (((if (dayIsToday) now else day.dayEnd + 1) - day.dayStart) / S_PER_MIN).toInt())
     val firstScoreDay by rootVm.firstScoreDay.collectAsStateWithLifecycle()
@@ -90,8 +91,8 @@ internal fun rememberShownDay(
         FirstScore(false)
     } else {
         firstScore(
-            dayRecovery?.readiness?.score, day.date, dayIsToday, dayRecovery?.readiness?.phase == Recovery.Phase.Learning,
-            dayRecovery?.let { earliestScore(it.trend, day.date) }, (firstScoreDay as? FirstScoreDay.Day)?.date,
+            dayRecovery?.readiness?.score, day.javaDate, dayIsToday, dayRecovery?.readiness?.phase == Recovery.Phase.Learning,
+            dayRecovery?.let { earliestScore(it.trend, day.javaDate) }, (firstScoreDay as? FirstScoreDay.Day)?.date,
         )
     }
     LaunchedEffect(first.remember, preview, data) {

@@ -23,7 +23,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 import org.openstrap.app.data.minutesAfterNoon
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.glow.drawZoneLine

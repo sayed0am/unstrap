@@ -14,7 +14,7 @@ import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.AppBuzzViewModel
 import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
-import org.openstrap.app.ui.dashboard.DayViewModel
+import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel

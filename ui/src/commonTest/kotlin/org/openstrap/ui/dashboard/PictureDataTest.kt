@@ -1,15 +1,17 @@
-package org.openstrap.app.ui.dashboard
+package org.openstrap.ui.dashboard
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
-import org.openstrap.app.presentation.ChartPoint
-import java.time.DayOfWeek
-import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.ui.presentation.ChartPoint
 
 /** The stress strip, Steps' goal facts and the week of steps (picture cards plan, Data audit). */
 class PictureDataTest {
-    private val date = LocalDate.of(2026, 11, 4) // A Wednesday.
+    private val date = LocalDate(2026, 11, 4) // A Wednesday.
 
     @Test fun `the stress strip is the day hour by hour`() {
         val start = 1_000_000L
@@ -33,9 +35,9 @@ class PictureDataTest {
         assertEquals(emptyList<Float?>(), stressStrip(samples, end, start))
     }
 
-    private fun days(vararg steps: Pair<Int, Int>) = steps.associate { (back, n) -> date.minusDays(back.toLong()) to n }
+    private fun days(vararg steps: Pair<Int, Int>) = steps.associate { (back, n) -> date.minusDays(back) to n }
 
-    @Test fun `Steps' goal facts`() {
+    @Test fun `Steps goal facts`() {
         val history = days(1 to 9000, 2 to 8500, 3 to 7000, 10 to 15000, 40 to 20000, 0 to 1)
         val f = stepsGoalFacts(date, 9500, 8000, history, bestBefore = 18000)
         assertEquals(9500, f.value)
@@ -53,22 +55,21 @@ class PictureDataTest {
         val none = stepsGoalFacts(date, 100, 8000, emptyMap(), null)
         assertNull(none.best)
         assertNull(none.monthBest)
-        assertEquals("3 days in a row", goalTag(GoalMetric.Steps, f, strings = org.openstrap.app.testing.FileStrings())?.text)
     }
 
-    @Test fun `the week runs Monday to Sunday, days to come empty`() {
+    @Test fun `the week runs Monday to Sunday days to come empty`() {
         val w = stepsWeek(date, 4000, 8000, days(1 to 9000, 2 to 7000, 5 to 12000))
         assertEquals(8000, w.goal)
-        assertEquals((0..6).map { LocalDate.of(2026, 11, 2).plusDays(it.toLong()) }, w.days.map { it.first })
+        assertEquals((0..6).map { LocalDate(2026, 11, 2).plusDays(it) }, w.days.map { it.first })
         assertEquals(listOf(7000, 9000, 4000, null, null, null, null), w.days.map { it.second })
         // A past day picked: its later days are there.
         val past = stepsWeek(date, 4000, 8000, days(-1 to 3000), today = date.plusDays(2))
         assertEquals(listOf(0, 0, 4000, 3000, 0, null, null), past.days.map { it.second })
         val sunday = stepsWeek(date, 4000, 8000, emptyMap(), firstDay = DayOfWeek.SUNDAY)
-        assertEquals(LocalDate.of(2026, 11, 1), sunday.days.first().first)
+        assertEquals(LocalDate(2026, 11, 1), sunday.days.first().first)
     }
 
-    @Test fun `the activity history hands its own day's facts only`() {
+    @Test fun `the activity history hands its own days facts only`() {
         val h = ActivityHistory(date = date, steps = days(1 to 9000), stepsBest = 10000)
         assertEquals(GoalFacts(9500, 8000, 10000, 9000, 2), h.stepsFacts(date, 9500, 8000))
         assertNull(h.stepsFacts(date.minusDays(1), 9500, 8000))

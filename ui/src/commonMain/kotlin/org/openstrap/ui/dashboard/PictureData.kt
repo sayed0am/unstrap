@@ -1,8 +1,11 @@
-package org.openstrap.app.ui.dashboard
+package org.openstrap.ui.dashboard
 
-import org.openstrap.app.presentation.ChartPoint
-import java.time.DayOfWeek
-import java.time.LocalDate
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.Weeks
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.ui.presentation.ChartPoint
 
 /*
  * The series the picture cards draw that no screen worked out before (picture cards plan, Data audit): the stress day
@@ -36,22 +39,28 @@ fun stressStrip(
     return List(count) { i -> if (counts[i] == 0) null else (sums[i] / counts[i] / STRESS_MAX).coerceIn(0f, 1f) }
 }
 
+/**
+ * A goal's day: the [value] against the [goal], the [best] day ever before today and the best of the 30 days before
+ * today ([monthBest]), null when not known, and the [streak] of days running the goal is met, today included.
+ */
+data class GoalFacts(val value: Int, val goal: Int, val best: Int? = null, val monthBest: Int? = null, val streak: Int = 0)
+
 /** Days Steps' best of the month looks back over, before the day. */
 const val STEPS_MONTH_DAYS = 30
 
 /**
- * Steps' goal facts for [date] ([goalTag] with [GoalMetric.Steps]): [value] steps against [goal], the best day ever
+ * Steps' goal facts for [date] (`goalTag` with `GoalMetric.Steps`): [value] steps against [goal], the best day ever
  * before [date] ([bestBefore], raised to the month's best when that's higher, since a stored best can lag), the best
  * of the [STEPS_MONTH_DAYS] days before [date] from [steps], and the days running at or above the goal, [date]
  * included (0 when [date] isn't). [steps] is each day's steps by date, and [date]'s own entry gives way to [value].
  */
 fun stepsGoalFacts(date: LocalDate, value: Int, goal: Int, steps: Map<LocalDate, Int>, bestBefore: Int?): GoalFacts {
-    val monthBest = (1..STEPS_MONTH_DAYS).mapNotNull { steps[date.minusDays(it.toLong())] }.filter { it > 0 }.maxOrNull()
+    val monthBest = (1..STEPS_MONTH_DAYS).mapNotNull { steps[date.minusDays(it)] }.filter { it > 0 }.maxOrNull()
     val best = listOfNotNull(bestBefore, monthBest).maxOrNull()
     var streak = 0
     if (goal > 0 && value >= goal) {
         streak = 1
-        while ((steps[date.minusDays(streak.toLong())] ?: 0) >= goal) streak++
+        while ((steps[date.minusDays(streak)] ?: 0) >= goal) streak++
     }
     return GoalFacts(value, goal, best, monthBest, streak)
 }
@@ -67,9 +76,9 @@ fun stepsWeek(
     date: LocalDate, value: Int, goal: Int, steps: Map<LocalDate, Int>, today: LocalDate = date,
     firstDay: DayOfWeek = DayOfWeek.MONDAY,
 ): StepsWeek {
-    val start = org.openstrap.app.data.Weeks.start(date, firstDay)
-    val days = (0 until org.openstrap.app.data.Weeks.DAYS).map { k ->
-        val d = start.plusDays(k.toLong())
+    val start = Weeks.start(date, firstDay)
+    val days = (0 until Weeks.DAYS).map { k ->
+        val d = start.plusDays(k)
         d to when {
             d > today -> null
             d == date -> value

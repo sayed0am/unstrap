@@ -15,6 +15,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.dashboard.DayUiState
 
 /** The header's day labels, the strap chip's words and the tab rules (spec 3.1 to 3.3). */
 class FrameTest {
@@ -35,6 +36,7 @@ class FrameTest {
     @Test fun `the day under the title is short and never has an interpunct`() {
         assertEquals("Fri 23 Oct", dateLine(today, uk))
         assertEquals("Thu", peekDay(today.minusDays(1), uk))
+        assertEquals("Th", trendLabel(today.minusDays(1), uk))
     }
 
     private val now = 1_800_000_000L

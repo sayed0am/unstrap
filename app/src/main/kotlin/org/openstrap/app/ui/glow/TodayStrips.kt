@@ -31,7 +31,7 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.label
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Greys

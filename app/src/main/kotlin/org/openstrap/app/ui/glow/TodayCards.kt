@@ -16,16 +16,20 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
+import kotlinx.datetime.toJavaDayOfWeek
+import kotlinx.datetime.toKotlinDayOfWeek
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekRings
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.dashboard.DayUiState
 
 /*
  * The pieces Today is built from (spec 4.2): the hero's parts, strips, edge cards and lists. Each card has one home
@@ -48,15 +52,16 @@ internal fun WeekCard(
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     // The phone's own week, as everywhere else and on the page it opens ([TodayCopy.thisWeek]).
     val firstDay = remember { org.openstrap.app.data.Weeks.firstDay() }
-    val start = org.openstrap.app.data.Weeks.start(state.date, firstDay)
+    val start = org.openstrap.app.data.Weeks.start(state.javaDate, firstDay)
     val end = start.plusDays(org.openstrap.app.data.Weeks.DAYS - 1L)
     val stored by remember(start, history) {
         history?.invoke(Metric.Steps.daily, start, end) ?: kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
     val today = java.time.LocalDate.now()
-    val week = remember(stored, state.date, state.steps, goal, today) {
-        org.openstrap.app.ui.dashboard.stepsWeek(
-            state.date, state.steps, goal, stored.associate { it.day to it.value.roundToInt() }, today, firstDay,
+    val week = remember(stored, state.javaDate, state.steps, goal, today) {
+        org.openstrap.ui.dashboard.stepsWeek(
+            state.date, state.steps, goal, stored.associate { it.date to it.value.roundToInt() },
+            today.toKotlinLocalDate(), firstDay.toKotlinDayOfWeek(),
         )
     }
     val shares = week.days.map { (_, steps) -> steps?.let { if (goal > 0) it.toFloat() / goal else 0f } }
@@ -74,7 +79,7 @@ internal fun WeekCard(
         Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
             week.days.forEach { (day, _) ->
                 Text(
-                    day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                    day.dayOfWeek.toJavaDayOfWeek().getDisplayName(java.time.format.TextStyle.NARROW, locale),
                     Modifier.weight(1f), color = if (day == state.date) Color.White else GlowType.footnoteColor,
                     style = GlowType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                 )

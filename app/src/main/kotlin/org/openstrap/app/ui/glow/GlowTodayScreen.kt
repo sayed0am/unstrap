@@ -64,14 +64,12 @@ import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.dashboard.CHARGE_FAILED
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.FAILED_SHORT
 import org.openstrap.app.ui.dashboard.FIRST_SCORE
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.PARTIAL_DAY
 import org.openstrap.app.ui.dashboard.PairStep
-import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
@@ -85,9 +83,11 @@ import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.applyEdits
 import org.openstrap.app.ui.dashboard.habitAgeNew
 import org.openstrap.app.ui.dashboard.items
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.lastTried
 import org.openstrap.app.ui.dashboard.lookOr
 import org.openstrap.app.ui.dashboard.pairSentence
+import org.openstrap.app.ui.dashboard.stepsFacts
 import org.openstrap.app.ui.dashboard.stuckCopy
 import org.openstrap.app.ui.dashboard.syncStuck
 import org.openstrap.app.ui.dashboard.todayCards
@@ -111,6 +111,8 @@ import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.today.Moment
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.RecoveryFailure
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with
@@ -198,7 +200,7 @@ fun GlowTodayScreen(
     /** Today's Recovery is the first real score, marked once (E4). */
     firstScore: Boolean = false,
     /** Each day's steps and the best before, for the Steps card's goal tag ([ActivityHistory.stepsFacts]). Null climbs only to what the goal tells. */
-    activity: org.openstrap.app.ui.dashboard.ActivityHistory? = null,
+    activity: org.openstrap.ui.dashboard.ActivityHistory? = null,
     /** The weigh-ins for the Weight card, which Edit Today switches on. */
     weight: WeighIns? = null,
     onOpenWeight: () -> Unit = {},
@@ -215,13 +217,13 @@ fun GlowTodayScreen(
 
     val zone = ZoneId.systemDefault()
     val now = Instant.now()
-    val isToday = state.date == now.atZone(zone).toLocalDate()
+    val isToday = state.javaDate == now.atZone(zone).toLocalDate()
     org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
     val rec = recovery
     val lastWorkout = workouts.maxByOrNull { it.end }
     val ctx = TodayContext(
         state, rec, liveHeartRate, workouts, lastWorkout, isToday, now.epochSecond, zone, moment,
-        restingRange = rememberNormal(Metric.RestingHr, state.date, history),
+        restingRange = rememberNormal(Metric.RestingHr, state.javaDate, history),
         firstNights = rec != null && !rec.charge.anchored,
         stuck = strap.paired && syncStuck(isToday, state.asleepSeconds != null, strap.record.failingSince, now.epochSecond, zone),
         strapScore = strapScore,
@@ -243,13 +245,13 @@ fun GlowTodayScreen(
         weight = weight != null && !edits.hides(TodayCard.Weight),
         healthspan = healthspan?.result?.let { r ->
             val asOf = Instant.ofEpochSecond(r.asOf).atZone(zone).toLocalDate()
-            habitAgeNew(asOf, habitAgeSeenAsOf == asOf, state.date, now.atZone(zone).toLocalDate())
+            habitAgeNew(asOf, habitAgeSeenAsOf == asOf, state.javaDate, now.atZone(zone).toLocalDate())
         } == true,
     )
     // Before the first estimate Habit Age never shows on Today, pinned or not.
     val unavailable = if (healthspan?.result == null) setOf(TodayCard.HabitAge) else emptySet()
     val stepsGoal = LocalGoals.current.steps
-    val stepsFacts = activity?.stepsFacts(state.date, state.steps, stepsGoal)
+    val stepsFacts = activity?.stepsFacts(state.javaDate, state.steps, stepsGoal)
     val morning = LocalTime.now().hour < 12
     val live = liveHeartRate != null
     // The moment the cards are laid out for, with no moment yet resolved as todayCards does.
@@ -328,7 +330,7 @@ fun GlowTodayScreen(
                                                 icon = AppIcons.SlidersHorizontal, size = HaloButtonSize.Card,
                                             )
                                         }
-                                        TodayCard.Weight -> weight?.let { WeightCard(it, state.date, onOpenWeight) }
+                                        TodayCard.Weight -> weight?.let { WeightCard(it, state.javaDate, onOpenWeight) }
                                         else -> TodayRow(slot, ctx, healthspan, history, checkIn, onCheckIn, onOpenMetric,
                                             onOpenWorkout, onOpenHealthspan, onOpenProfile, suggestion,
                                             onSaveSuggestion, onDismissSuggestion, onOpen, usualSteps, onRetryRecovery,
@@ -880,13 +882,13 @@ private fun TodayRow(
     /** Opens Ready with a sport, for Start a workout. */
     onStartSport: (Int) -> Unit = {},
     /** The day's steps against the goal, for the Steps card's goal tag. */
-    stepsFacts: org.openstrap.app.ui.dashboard.GoalFacts? = null,
+    stepsFacts: org.openstrap.ui.dashboard.GoalFacts? = null,
 ) {
     val s = ctx.state
     // Each card draws its picture at the size its slot gives it (spec 4.2): a Small small, the rest wide.
     val size = pictureSize(slot.size)
     // Your normal over 30 days, as the Recovery tab's body signals measure against, so both say the same.
-    @Composable fun normal(m: Metric) = rememberNormal(m, s.date, history)
+    @Composable fun normal(m: Metric) = rememberNormal(m, s.javaDate, history)
     val openScore = { score: org.openstrap.app.ui.dashboard.Score -> onOpen(org.openstrap.app.ui.dashboard.Detail.OfScore(score)) }
     // Last night opens the Sleep score's detail, as the Sleep tab's hero does (spec 3.3).
     val onOpenSleep = { openScore(org.openstrap.app.ui.dashboard.Score.Sleep) }

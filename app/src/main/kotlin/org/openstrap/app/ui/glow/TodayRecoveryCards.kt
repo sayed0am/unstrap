@@ -28,7 +28,7 @@ import org.openstrap.app.R
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.RECOVERY_FAILED
-import org.openstrap.app.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.glow.draw.DotSize

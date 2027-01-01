@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.glow.draw.hypnogramGeometry
 import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.theme.Ink
 
 /*

@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.root
 
 import org.openstrap.app.AppContainer
-import org.openstrap.app.ui.dashboard.DayViewModel
+import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
