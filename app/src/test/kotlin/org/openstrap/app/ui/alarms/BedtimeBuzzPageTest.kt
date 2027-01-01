@@ -23,8 +23,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.device.BedtimePlan
-import org.openstrap.app.device.NextBuzz
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.testing.ComposeRules
@@ -33,12 +31,18 @@ import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.today.BedtimePlan
+import org.openstrap.core.today.NextBuzz
+import org.openstrap.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.ui.alarms.ShownBuzz
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toJavaLocalTime
+import kotlinx.datetime.toKotlinLocalDate
 
 /** The Bedtime buzz page (#87): switching it on, the bedtime it goes by, and what its rows say. */
 @RunWith(RobolectricTestRunner::class)
@@ -130,8 +134,8 @@ class BedtimeBuzzPageTest {
     private val friday = LocalDate.of(2026, 11, 13)
 
     private fun line(now: String, night: LocalDate, at: String) = ShownBuzz.of(
-        NextBuzz(night, LocalDateTime.parse(at).toInstant(ZoneOffset.UTC)), LocalDateTime.parse(now).toInstant(ZoneOffset.UTC), ZoneOffset.UTC,
-    ).let { Strings.app.format(it.line, TimeOfDay.format(it.time)) }
+        NextBuzz(night.toKotlinLocalDate(), Instant.parse("${at}:00Z")), Instant.parse("${now}:00Z"), TimeZone.UTC,
+    ).let { Strings.app.format(it.day.line, TimeOfDay.format(it.time.toJavaLocalTime())) }
 
     @Test fun `the next buzz is tonight's on both sides of midnight`() {
         assertEquals("Tonight at 22:39", line("2026-11-13T09:00", friday, "2026-11-13T22:39"))

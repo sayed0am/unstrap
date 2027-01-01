@@ -52,9 +52,7 @@ import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
-import org.openstrap.app.ui.alarms.AppBuzzScreen
 import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
-import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
@@ -98,6 +96,7 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.sleepNeed
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -238,7 +237,7 @@ private fun StrapPage(
             viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding,
             onApps = { open(Page.AppBuzz) }, onBack = close,
         )
-        Page.AppBuzz -> AppBuzzScreen(viewModel(key = "appBuzz", factory = ViewModelFactories.appBuzz(container)), padding, onBack = close)
+        Page.AppBuzz -> AppBuzzPage(container, padding, close)
         Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
         Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
         else -> Unit

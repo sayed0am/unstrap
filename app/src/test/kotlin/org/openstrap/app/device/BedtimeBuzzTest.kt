@@ -8,12 +8,17 @@ import androidx.test.core.app.ApplicationProvider
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.time.Clock
+import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toLocalDateTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,16 +26,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.bedtimeHandledNight
-import org.openstrap.app.data.settings.setBedtimePlannedAt
 import org.openstrap.app.data.usualBedtime
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.scores.plusDays
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.today.BedtimePlan
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -54,6 +59,8 @@ class BedtimeBuzzTest {
     private val buzz by lazy { BedtimeBuzz(app, scope, settings, strap.controller, HealthRepository(db.healthDao()), { recording }) }
     private val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val today: LocalDate = LocalDate.now(ZoneOffset.UTC)
+    /** [today] as the plan and the settings keep it. */
+    private val tonight = today.toKotlinLocalDate()
 
     @After fun tearDown() {
         scope.cancel()
@@ -65,13 +72,13 @@ class BedtimeBuzzTest {
         buzz.schedule()
     }
 
-    private fun due() = runBlocking { buzz.due(today, Instant.now()) }
+    private fun due() = runBlocking { buzz.due(tonight, Clock.System.now()) }
 
     @Test fun `on sets one alarm, and off clears it`() {
         turnOn(23 * 60)
         val next = buzz.plan.value!!.next!!
         assertEquals(1, alarms.scheduledAlarms.size)
-        assertEquals(next.at.toEpochMilli(), alarms.scheduledAlarms.single().triggerAtMs)
+        assertEquals(next.at.toEpochMilliseconds(), alarms.scheduledAlarms.single().triggerAtMs)
         runBlocking { settings.updateBedtimeBuzz { it.copy(on = false) }; buzz.schedule() }
         assertEquals(0, alarms.scheduledAlarms.size)
         assertNull(buzz.plan.value!!.next)
@@ -84,7 +91,7 @@ class BedtimeBuzzTest {
         val from = today.minusDays(2).atTime(23, 9).toEpochSecond(ZoneOffset.UTC)
         runBlocking { db.healthDao().insertSleepSessions(listOf(SleepSession(from, from + 8 * 3600))); buzz.schedule() }
         assertEquals(23 * 60 + 9, buzz.plan.value!!.usual)
-        assertEquals(22 to 39, buzz.plan.value!!.next!!.at.atZone(ZoneOffset.UTC).let { it.hour to it.minute })
+        assertEquals(22 to 39, buzz.plan.value!!.next!!.at.toLocalDateTime(TimeZone.UTC).let { it.hour to it.minute })
     }
 
     @Test fun `the usual bedtime is the one Today counts down to`() {
@@ -103,14 +110,14 @@ class BedtimeBuzzTest {
         due()
         due()
         assertEquals(listOf(BuzzPattern.ONE_LONG.millis), strap.buzzes.toList())
-        assertEquals(today, runBlocking { settings.bedtimeHandledNight.first() })
-        assertEquals(true, buzz.plan.value!!.next!!.night != today)
+        assertEquals(tonight, runBlocking { settings.bedtimeHandled.first() })
+        assertEquals(true, buzz.plan.value!!.next!!.night != tonight)
         assertEquals(1, alarms.scheduledAlarms.size)
     }
 
     @Test fun `the next night's alarm is set before the strap is waited for`() {
         turnOn(23 * 60)
-        strap.onBuzz = { assertEquals(true, buzz.plan.value!!.next!!.night != today) }
+        strap.onBuzz = { assertEquals(true, buzz.plan.value!!.next!!.night != tonight) }
         due()
         assertEquals(1, strap.buzzes.size)
     }
@@ -121,10 +128,10 @@ class BedtimeBuzzTest {
         val bedtime = at.plusSeconds(30 * 60).atZone(ZoneOffset.UTC).let { it.hour * 60 + it.minute }
         runBlocking {
             settings.updateBedtimeBuzz { it.copy(on = true, time = bedtime, before = 30) }
-            settings.setBedtimePlannedAt(at)
+            settings.setBedtimePlanned(at.toKotlinInstant())
             buzz.schedule()
         }
-        assertEquals(at, buzz.plan.value!!.next!!.at)
+        assertEquals(at.toKotlinInstant(), buzz.plan.value!!.next!!.at)
         assertEquals(at.toEpochMilli(), alarms.scheduledAlarms.single().triggerAtMs)
     }
 
@@ -145,13 +152,13 @@ class BedtimeBuzzTest {
         val notifications = app.getSystemService(NotificationManager::class.java)
         shadowOf(notifications).setNotificationPolicyAccessGranted(true)
         notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        runBlocking { buzz.due(today.plusDays(1), Instant.now()) }
+        runBlocking { buzz.due(tonight.plusDays(1), Clock.System.now()) }
         assertEquals(emptyList<Any>(), strap.buzzes.toList())
     }
 
     @Test fun `an alarm left over after it was turned off does nothing`() {
         due()
         assertEquals(emptyList<Any>(), strap.buzzes.toList())
-        assertNull(runBlocking { settings.bedtimeHandledNight.first() })
+        assertNull(runBlocking { settings.bedtimeHandled.first() })
     }
 }

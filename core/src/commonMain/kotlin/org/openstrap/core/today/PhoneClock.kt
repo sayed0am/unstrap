@@ -15,7 +15,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.openstrap.core.scores.phoneZone
 
 /** The phone's time and zone, each asked afresh, so it follows a change of either. Tests pass ones they move by hand. */
-class PhoneClock(private val now: () -> Instant = Clock.System::now, val zone: () -> TimeZone = ::phoneZone) {
+class PhoneClock(val now: () -> Instant = Clock.System::now, val zone: () -> TimeZone = ::phoneZone) {
     fun seconds(): Long = now().epochSeconds
 
     /** The date now. */

@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.core.catching
+import org.openstrap.core.phone.BuzzAlerts
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
@@ -56,7 +57,7 @@ class PhoneAlerts(
     private val context: Context,
     private val settings: SettingsStore,
     private val strap: StrapController,
-) {
+) : BuzzAlerts {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val telephony = context.getSystemService(TelephonyManager::class.java)
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -71,8 +72,8 @@ class PhoneAlerts(
     @Volatile private var quiet = QuietHours()
 
     /** Re-checked by [refresh]; the screen calls it on resume, after the user may have granted access. */
-    val callPermission = MutableStateFlow(hasCallPermission())
-    val notificationAccess = MutableStateFlow(hasNotificationAccess())
+    override val callPermission = MutableStateFlow(hasCallPermission())
+    override val notificationAccess = MutableStateFlow(hasNotificationAccess())
 
     // A TelephonyCallback from Android 12, a PhoneStateListener before it. The mode listener is Android 12+ only.
     private var callListener: Any? = null
@@ -97,12 +98,12 @@ class PhoneAlerts(
         scope.launch { settings.quietHours.collect { quiet = it } }
     }
 
-    fun refresh() {
+    override fun refresh() {
         callPermission.value = hasCallPermission()
         notificationAccess.value = hasNotificationAccess()
     }
 
-    fun hasCallPermission() =
+    override fun hasCallPermission() =
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
 
     fun hasNotificationAccess(): Boolean {
@@ -111,11 +112,9 @@ class PhoneAlerts(
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
-    /** Whether the strap is there to try a buzz on. */
-    val connected: Flow<Boolean> = strap.connection.map { it is ConnectionState.Connected }
+    override val connected: Flow<Boolean> = strap.connection.map { it is ConnectionState.Connected }
 
-    /** Plays [p] once, so the pattern picker can be felt. */
-    suspend fun preview(p: BuzzPattern) = strap.buzz(p.millis)
+    override suspend fun preview(pattern: BuzzPattern) = strap.buzz(pattern.millis)
 
     private val previews = AtomicInteger()
 
@@ -124,7 +123,7 @@ class PhoneAlerts(
      * a call rings.
      * Picking another one meanwhile takes over: only the latest preview sends the stop.
      */
-    suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) {
+    override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) {
         if (callRinging) return
         val mine = previews.incrementAndGet()
         try {

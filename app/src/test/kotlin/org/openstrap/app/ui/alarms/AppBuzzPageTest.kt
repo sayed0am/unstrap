@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.alarms
 
-import android.graphics.Bitmap
 import android.os.Looper
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,16 +32,18 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.device.InstalledApps
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.phone.BuzzAlerts
+import org.openstrap.core.phone.PhoneApps
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.ui.alarms.AppBuzzViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -73,14 +74,14 @@ class AppBuzzPageTest {
         override val lifecycle = LifecycleRegistry(this)
     }
 
-    private fun open(apps: AppBuzzes = AppBuzzes(), phone: InstalledApps = Phone) {
+    private fun open(apps: AppBuzzes = AppBuzzes(), phone: PhoneApps = Phone) {
         page.lifecycle.currentState = Lifecycle.State.RESUMED
         runBlocking { settings.updateAppBuzzes { apps } }
         vm = AppBuzzViewModel(settings, alerts, phone)
         val host = GlassHost()
         compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host, LocalLifecycleOwner provides page) {
-                AppBuzzScreen(vm, PaddingValues(), {})
+                AppBuzzScreen(vm, { _, _ -> null }, PaddingValues(), {})
                 host.layers.forEach { layer -> key(layer) { layer.content.value() } }
             }
         }
@@ -201,21 +202,18 @@ class AppBuzzPageTest {
         override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = Unit
     }
 
-    private object Phone : InstalledApps {
+    private object Phone : PhoneApps {
         override suspend fun names() = mapOf("signal" to "Signal", "gmail" to "Gmail")
-        override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 
-    private class Growing : InstalledApps {
+    private class Growing : PhoneApps {
         var apps = mapOf("signal" to "Signal")
         var broken = false
         override suspend fun names() = if (broken) error("no package manager") else apps
-        override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 
-    private object Many : InstalledApps {
+    private object Many : PhoneApps {
         override suspend fun names() = (0 until 200).associate { "app$it" to "App %03d".format(java.util.Locale.ROOT, it) }
-        override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 
     private companion object {

@@ -16,13 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
 import kotlin.math.roundToInt
+import kotlinx.datetime.toJavaLocalTime
 import org.openstrap.app.R
-import org.openstrap.app.device.BedtimePlan
-import org.openstrap.app.device.NextBuzz
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.device.SegmentSheet
@@ -41,32 +37,21 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.BuzzPattern
-
-/** An evening's hours: a buzz from 17:00 to 05:00 is tonight's or tomorrow night's, whichever side of midnight it's on. */
-private const val EVENING = 17
-private const val MORNING = 5
+import org.openstrap.core.today.BedtimePlan
+import org.openstrap.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.ui.alarms.ShownBuzz
 
 /** The wheels turn by 5 minutes, and a night without a usual bedtime starts them at 23:00. */
 private const val WHEEL_STEP = 5
 private const val WHEEL_START = 23 * 60
 
-/** The next buzz as the page says it: "Tonight at 22:39", "Today at 08:30" (someone who sleeps by day) or "Tomorrow at 22:39". */
-data class ShownBuzz(@StringRes val line: Int, val time: LocalTime) {
-    companion object {
-        /** [next] as it reads [now]. */
-        fun of(next: NextBuzz, now: Instant, zone: ZoneId): ShownBuzz {
-            val at = next.at.atZone(zone)
-            val today = now.atZone(zone).toLocalDate()
-            val night = at.hour >= EVENING || at.hour < MORNING
-            val line = when {
-                night && next.night <= today -> R.string.you_bedtime_tonight
-                !night && at.toLocalDate() == today -> R.string.you_bedtime_today
-                else -> R.string.you_bedtime_tomorrow
-            }
-            return ShownBuzz(line, at.toLocalTime())
-        }
+/** How the page says a buzz on [this] day, with its time to fill in. */
+internal val ShownBuzz.Day.line: Int
+    @StringRes get() = when (this) {
+        ShownBuzz.Day.Tonight -> R.string.you_bedtime_tonight
+        ShownBuzz.Day.Today -> R.string.you_bedtime_today
+        ShownBuzz.Day.Tomorrow -> R.string.you_bedtime_tomorrow
     }
-}
 
 /** What the Alarms page's Bedtime buzz row says: "22:39, 30 min before bed", "Off", or that it still needs a bedtime. */
 internal fun bedtimeSummary(chosen: BedtimeBuzzSettings, plan: BedtimePlan, strings: Strings = Strings.app): String {
@@ -100,7 +85,7 @@ fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, o
         if (chosen == null || plan == null) return@HaloPageList
         item {
             PageGroup(footnote = stringResource(R.string.you_bedtime_note)) {
-                val line = next?.takeIf { chosen.on }?.let { stringResource(it.line, TimeOfDay.format(it.time)) }
+                val line = next?.takeIf { chosen.on }?.let { stringResource(it.day.line, TimeOfDay.format(it.time.toJavaLocalTime())) }
                 // The next buzz is worked out a moment after the switch, so only a missing bedtime says so.
                 val needsBedtime = chosen.on && chosen.time == null && plan.usual == null
                 SwitchRow(
@@ -122,7 +107,7 @@ fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, o
                 }
             }
         }
-        playError?.let { msg -> item { HaloNote(msg, color = MetricColors.warn) } }
+        playError?.let { failed -> item { HaloNote(failed.text(), color = MetricColors.warn) } }
     }
     if (chosen == null || plan == null) return
     val close = { picking = null }

@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.alarms
+package org.openstrap.ui.alarms
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,10 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.R
-import org.openstrap.app.device.PhoneAlerts
-import org.openstrap.app.i18n.Strings
-import org.openstrap.core.catching
+import org.openstrap.core.phone.BuzzAlerts
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
@@ -23,26 +20,12 @@ import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.QuietHours
 import org.openstrap.core.settings.SettingsStore
 
-/** What the Phone alerts page needs from [PhoneAlerts]: the two accesses and the buzz previews. */
-interface BuzzAlerts {
-    val callPermission: StateFlow<Boolean>
-    val notificationAccess: StateFlow<Boolean>
-    /** Whether the strap is there to try a buzz on. */
-    val connected: Flow<Boolean>
-    fun refresh()
-    fun hasCallPermission(): Boolean
-    suspend fun preview(pattern: BuzzPattern)
-    suspend fun previewCall(style: CallBuzz, length: CallBuzzLength)
-}
-
 /**
  * The Phone alerts page: buzzing on calls and notifications, the patterns and quiet hours. Every write runs here, so
  * leaving the page mid-write doesn't cancel it, and quiet hours change from what is stored, never from the screen's
  * copy, which reads the defaults until the store has answered (audit A2).
  */
 class PhoneAlertsViewModel(private val settings: SettingsStore, private val alerts: BuzzAlerts) : ViewModel() {
-    constructor(alerts: PhoneAlerts, settings: SettingsStore) : this(settings, alerts.asBuzzAlerts())
-
     val calls: StateFlow<Boolean> = settings.buzzOnCalls.state(false)
     val notifications: StateFlow<Boolean> = settings.buzzOnNotifications.state(false)
     val pattern: StateFlow<BuzzPattern> = settings.notificationPattern.state(BuzzPattern.TWO_SHORT)
@@ -54,11 +37,11 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     val callPermission: StateFlow<Boolean> get() = alerts.callPermission
     val notificationAccess: StateFlow<Boolean> get() = alerts.notificationAccess
 
-    private val _previewError = MutableStateFlow<String?>(null)
+    private val _previewError = MutableStateFlow<BuzzFailed?>(null)
     /** Why the last notification pattern didn't play on the strap, or null. */
     val previewError = _previewError.asStateFlow()
 
-    private val _callPreviewError = MutableStateFlow<String?>(null)
+    private val _callPreviewError = MutableStateFlow<BuzzFailed?>(null)
     /** Why the last call buzz didn't play on the strap, or null. */
     val callPreviewError = _callPreviewError.asStateFlow()
 
@@ -75,19 +58,19 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     /** Keeps [style] and plays it for the length a call has, so it can be felt on the wrist. */
     fun pickCallBuzz(style: CallBuzz) = viewModelScope.launch {
         settings.setCallBuzzStyle(style)
-        _callPreviewError.value = catching { alerts.previewStoredCall(settings) }.exceptionOrNull()?.let { it.message ?: noBuzz }
+        _callPreviewError.value = buzzFailure { alerts.previewStoredCall(settings) }
     }
 
     /** Keeps [length] and plays the call buzz for it. */
     fun pickCallLength(length: CallBuzzLength) = viewModelScope.launch {
         settings.setCallBuzzLength(length)
-        _callPreviewError.value = catching { alerts.previewStoredCall(settings) }.exceptionOrNull()?.let { it.message ?: noBuzz }
+        _callPreviewError.value = buzzFailure { alerts.previewStoredCall(settings) }
     }
 
     /** Keeps [pattern] and plays it once, so it can be felt before the next notification. */
     fun pickPattern(pattern: BuzzPattern) = viewModelScope.launch {
         settings.setNotificationPattern(pattern)
-        _previewError.value = catching { alerts.preview(pattern) }.exceptionOrNull()?.let { it.message ?: noBuzz }
+        _previewError.value = buzzFailure { alerts.preview(pattern) }
     }
 
     /** The page closed: a failed preview isn't said again next time, as before the page had a view model. */
@@ -109,21 +92,8 @@ class PhoneAlertsViewModel(private val settings: SettingsStore, private val aler
     }
 
     private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.Eagerly, initial)
-
-    /** What a preview that failed without a reason of its own says. */
-    private val noBuzz: String get() = Strings.app.get(R.string.you_strap_buzz_failed)
 }
 
 /** Plays the call buzz as it is stored: the page's copy may not have caught up with a choice just saved. */
 private suspend fun BuzzAlerts.previewStoredCall(settings: SettingsStore) =
     previewCall(settings.callBuzzStyle.first(), settings.callBuzzLength.first())
-
-internal fun PhoneAlerts.asBuzzAlerts(): BuzzAlerts = object : BuzzAlerts {
-    override val callPermission: StateFlow<Boolean> get() = this@asBuzzAlerts.callPermission
-    override val notificationAccess: StateFlow<Boolean> get() = this@asBuzzAlerts.notificationAccess
-    override val connected: Flow<Boolean> get() = this@asBuzzAlerts.connected
-    override fun refresh() = this@asBuzzAlerts.refresh()
-    override fun hasCallPermission(): Boolean = this@asBuzzAlerts.hasCallPermission()
-    override suspend fun preview(pattern: BuzzPattern) = this@asBuzzAlerts.preview(pattern)
-    override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = this@asBuzzAlerts.previewCall(style, length)
-}

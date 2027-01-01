@@ -1,23 +1,27 @@
-package org.openstrap.app.device
+package org.openstrap.core.today
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.plusDays
 
 /** When the bedtime buzz comes and why it doesn't (#87). */
 class BedtimeRuleTest {
-    private val dubai = ZoneId.of("Asia/Dubai")
-    private val madrid = ZoneId.of("Europe/Madrid")
-    private val friday = LocalDate.of(2026, 11, 13)
+    private val dubai = TimeZoneContext.System.get("Asia/Dubai")
+    private val madrid = TimeZoneContext.System.get("Europe/Madrid")
+    private val friday = LocalDate(2026, 11, 13)
 
-    private fun at(text: String, zone: ZoneId = dubai): Instant = LocalDateTime.parse(text).atZone(zone).toInstant()
+    private fun at(text: String, zone: TimeZone = dubai): Instant = Instant.fromEpochSeconds(LocalDateTime.parse(text).epochSeconds(zone))
 
-    private fun next(now: String, bedtime: Int, before: Int = 30, handled: LocalDate? = null, zone: ZoneId = dubai) =
+    private fun next(now: String, bedtime: Int, before: Int = 30, handled: LocalDate? = null, zone: TimeZone = dubai) =
         BedtimeRule.next(at(now, zone), zone, bedtime, before, handled)
 
     @Test fun `a bedtime later today buzzes today`() {
@@ -45,7 +49,7 @@ class BedtimeRuleTest {
         assertEquals(NextBuzz(friday, at("2026-11-14T01:00")), next("2026-11-14T00:10", 90))
     }
 
-    @Test fun `one buzz a night, even when the usual moves later after it`() {
+    @Test fun `one buzz a night even when the usual moves later after it`() {
         val moved = next("2026-11-13T22:39", 23 * 60 + 20, handled = friday)
         assertEquals(NextBuzz(friday.plusDays(1), at("2026-11-14T22:50")), moved)
         val pastMidnight = next("2026-11-14T00:05", 90, handled = friday)
@@ -57,7 +61,7 @@ class BedtimeRuleTest {
         val spring = next("2026-03-28T20:00", 3 * 60 + 15, zone = madrid)
         assertEquals(at("2026-03-29T01:45", madrid), spring.at)
         // A bedtime inside the hour that is skipped still gets a buzz that night.
-        assertEquals(LocalDate.of(2026, 3, 28), next("2026-03-28T20:00", 2 * 60 + 30, zone = madrid).night)
+        assertEquals(LocalDate(2026, 3, 28), next("2026-03-28T20:00", 2 * 60 + 30, zone = madrid).night)
         // And the evening after, the clock on the wall is what counts.
         assertEquals(at("2026-03-29T22:30", madrid), next("2026-03-29T12:00", 23 * 60, zone = madrid).at)
     }
@@ -68,14 +72,14 @@ class BedtimeRuleTest {
     }
 
     private val fine = BedtimeRule.Moment(
-        late = Duration.ofSeconds(2), workout = false, doNotDisturb = false, connected = true, worn = true, asleep = false,
+        late = 2.seconds, workout = false, doNotDisturb = false, connected = true, worn = true, asleep = false,
     )
 
-    @Test fun `each reason skips it, and a strap that hasn't said doesn't`() {
+    @Test fun `each reason skips it and a strap that hasn't said doesn't`() {
         assertNull(BedtimeRule.skip(fine))
         assertNull(BedtimeRule.skip(fine.copy(worn = null, asleep = null)))
-        assertNull(BedtimeRule.skip(fine.copy(late = Duration.ofMinutes(10))))
-        assertEquals(BedtimeRule.Skip.Late, BedtimeRule.skip(fine.copy(late = Duration.ofMinutes(12))))
+        assertNull(BedtimeRule.skip(fine.copy(late = 10.minutes)))
+        assertEquals(BedtimeRule.Skip.Late, BedtimeRule.skip(fine.copy(late = 12.minutes)))
         assertEquals(BedtimeRule.Skip.Workout, BedtimeRule.skip(fine.copy(workout = true)))
         assertEquals(BedtimeRule.Skip.DoNotDisturb, BedtimeRule.skip(fine.copy(doNotDisturb = true)))
         assertEquals(BedtimeRule.Skip.NotConnected, BedtimeRule.skip(fine.copy(connected = false)))
