@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -14,7 +18,6 @@ import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
 import org.openstrap.core.db.CheckInRow
-import org.openstrap.core.db.DailyAggregate
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.HealthAlertRow
@@ -29,20 +32,9 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.concurrent.atomic.AtomicLong
-
-/** A [from, to] window in epoch seconds covering one local calendar day. */
-data class DayWindow(val from: Long, val to: Long) {
-    companion object {
-        fun of(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): DayWindow {
-            return DayWindow(Days.start(date, zone), Days.end(date, zone) - 1)
-        }
-    }
-}
 
 class HealthRepository(
     private val dao: HealthDao,
@@ -263,14 +255,14 @@ class HealthRepository(
         if (metric == DailyMetric.RestingHr) return dao.restingHr(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows ->
             rows.map { r ->
                 val bpm = r.bpm.toFloat()
-                DayStat(r.day.toJavaLocalDate(), bpm, bpm, bpm, 1)
+                DayStat(r.day, bpm, bpm, bpm, 1)
             }
         }
         // Stress leaves out readings in and just after workouts, so it's aggregated here rather than in SQL.
         if (metric == DailyMetric.Stress) return stress(DayWindow(a, b)).map { s ->
             s.groupBy { Instant.ofEpochSecond(it.timestamp).atZone(zone).toLocalDate() }.toSortedMap().map { (d, v) ->
                 val values = v.map { it.value.toFloat() }
-                DayStat(d, values.average().toFloat(), values.min(), values.max(), values.size)
+                DayStat(d.toKotlinLocalDate(), values.average().toFloat(), values.min(), values.max(), values.size)
             }
         }
         val rows = when (metric) {
@@ -294,7 +286,7 @@ class HealthRepository(
      */
     suspend fun hourlySteps(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Map<LocalDate, List<Float>> =
         dao.hourlyStepsOnce(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).groupBy { it.day }.mapNotNull { (day, hours) ->
-            DayStat.parseDay(day)?.let { d ->
+            DayStat.parseDay(day)?.toJavaLocalDate()?.let { d ->
                 val buckets = FloatArray(24)
                 hours.forEach { if (it.hour in 0..23) buckets[it.hour] += it.steps.toFloat() }
                 d to buckets.toList()
@@ -304,13 +296,13 @@ class HealthRepository(
     /** Each day's PAI (earned that day, and the 7-day total), keyed by local date. */
     fun dailyPai(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<Map<LocalDate, DailyPai>> =
         dao.dailyPai(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).map { rows ->
-            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r } }.toMap()
+            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r } }.toMap()
         }
 
     /** Each local day's steps from [from] to [to], as Steps' daily history counts them, keyed by date. */
     fun dailySteps(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<Map<LocalDate, Int>> =
         dao.dailySteps(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).map { rows ->
-            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r.value.toInt() } }.toMap()
+            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
         }
 
     /** The stored personal best of [kind] ([Rewards.Kind]) as it changes, null without one. */
@@ -364,13 +356,3 @@ class HealthRepository(
 
 /** Sampled metrics that have a per-day series. */
 enum class DailyMetric { HeartRate, RestingHr, Steps, Hrv, SleepHrv, HrvSdnn, Spo2, SleepSpo2, Stress, SkinTemperature, Breathing }
-
-/** One local day of a metric: the average (the total, for steps), lowest and highest sample, and how many samples. */
-data class DayStat(val date: LocalDate, val value: Float, val min: Float, val max: Float, val count: Int) {
-    companion object {
-        fun parseDay(day: String): LocalDate? = runCatching { LocalDate.parse(day) }.getOrNull()
-
-        fun of(row: DailyAggregate): DayStat? =
-            parseDay(row.day)?.let { DayStat(it, row.value.toFloat(), row.min.toFloat(), row.max.toFloat(), row.count) }
-    }
-}

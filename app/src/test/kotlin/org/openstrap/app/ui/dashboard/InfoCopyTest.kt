@@ -1,17 +1,17 @@
 package org.openstrap.app.ui.dashboard
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.History
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.testing.LocaleRule
-import java.util.Locale
+import org.openstrap.core.scores.History
 
 /** The info sheets (spec 6.2): one for every detail, in the copy rules of spec 7. */
 class InfoCopyTest {

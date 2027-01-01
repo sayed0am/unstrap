@@ -1,15 +1,17 @@
 package org.openstrap.app.data
 
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.HabitAgeWeekRow
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
 
 /**
  * Loads six months of daily inputs for [Healthspan] and runs it. The estimate is weekly: as of local midnight of the
@@ -116,7 +118,7 @@ class HealthspanEngine(private val dao: HealthDao) {
         }
 
         // Steps: the sum of synced minutes, on days worn long enough.
-        val stepsByDate = dao.dailyStepsOnce(from, to).mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r.value.toInt() } }.toMap()
+        val stepsByDate = dao.dailyStepsOnce(from, to).mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
         val steps = days.indices.mapNotNull { i ->
             stepsByDate[days[i]]?.takeIf { wornPerDay[i] >= Healthspan.STEP_DAY_WORN_MINUTES }?.let { starts[i] to it }
         }.toMap()

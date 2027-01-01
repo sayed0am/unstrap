@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.lifecycle.viewModelScope
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -27,11 +32,11 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.SleepEdits
+import org.openstrap.app.data.of
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
@@ -45,14 +50,10 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** The day view model only maps a [DayData] to what the screens draw (audit A3), and hands the Activity screens state (A11). */
 @OptIn(ExperimentalCoroutinesApi::class)

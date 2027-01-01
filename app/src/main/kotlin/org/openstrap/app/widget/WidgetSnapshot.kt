@@ -1,10 +1,14 @@
 package org.openstrap.app.widget
 
 import android.util.Log
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.LiveSteps
@@ -18,6 +22,8 @@ import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.day
+import org.openstrap.app.data.of
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.WorkoutState
@@ -30,16 +36,12 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import kotlin.math.roundToInt
 
 /**
  * One read of what the widgets of [kinds] show, at [now] in [zone] ([WidgetSnapshot.gather]). A section for a kind
@@ -227,7 +229,7 @@ class WidgetSnapshot(
         val weekStart = Weeks.start(today)
         val earlier = if (past && weekStart < today) {
             health.daily(DailyMetric.Steps, weekStart, today.minusDays(1), zone).first()
-                .filter { it.date < today }.associate { it.date to it.value.roundToInt() }
+                .filter { it.day < today }.associate { it.day to it.value.roundToInt() }
         } else emptyMap()
         StepsToday(minutes, steps, earlier)
     }.onFailure { logUnread("steps for $today", it) }.getOrNull()

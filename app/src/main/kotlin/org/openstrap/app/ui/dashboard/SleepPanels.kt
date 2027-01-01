@@ -1,23 +1,23 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.R
-import org.openstrap.app.data.History
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.SleepRegularity
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.ui.theme.MetricColors
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import org.openstrap.app.ui.glow.pictures.BedWake
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import org.openstrap.app.R
+import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.SleepRegularity
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.ui.glow.pictures.BedWake
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.scores.History
 
 /**
  * A row of the Sleep tab's night vitals: the [value] in dot-matrix digits (null while there's none), what it says

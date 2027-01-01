@@ -1,11 +1,11 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.History
-import org.openstrap.app.i18n.Strings
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.History
 
 /*
  * The words and the plain decisions of a detail screen (spec 6.1): the status word beside the value, the label under

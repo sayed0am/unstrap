@@ -2,7 +2,6 @@ package org.openstrap.app.ui.dashboard
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.History
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.i18n.Strings
@@ -15,6 +14,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
 import org.openstrap.app.presentation.label
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.History
 
 /*
  * What every detail's info sheet says (spec 6.2): a bold one-line meaning, the scale its value is read on, and three

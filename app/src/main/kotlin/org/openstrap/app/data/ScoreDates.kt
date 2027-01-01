@@ -1,0 +1,28 @@
+package org.openstrap.app.data
+
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinDayOfWeek
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.History
+
+// The scores in :core with java.time dates and zones, for the code that still uses them. Each only converts.
+
+fun DayWindow.Companion.of(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): DayWindow =
+    of(date.toKotlinLocalDate(), zone.toKotlinTimeZone())
+
+/** [DayStat.date]. */
+val DayStat.day: LocalDate get() = date.toJavaLocalDate()
+
+fun History.normal(stats: List<DayStat>, end: LocalDate, days: Int = History.NORMAL_DAYS): History.Normal? =
+    normal(stats, end.toKotlinLocalDate(), days)
+
+fun History.summary(stats: List<DayStat>, from: LocalDate, to: LocalDate): History.Summary? =
+    summary(stats, from.toKotlinLocalDate(), to.toKotlinLocalDate())
+
+fun History.weekly(stats: List<DayStat>, firstDay: DayOfWeek): List<DayStat> = weekly(stats, firstDay.toKotlinDayOfWeek())

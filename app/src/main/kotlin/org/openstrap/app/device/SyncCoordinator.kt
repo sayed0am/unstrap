@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.of
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.settings.SettingsStore
@@ -299,7 +300,7 @@ internal class SyncCoordinator(
     @Suppress("ReturnCount")
     private suspend fun notifyBodySignals() {
         val today = java.time.LocalDate.now()
-        val day = org.openstrap.app.data.DayWindow.of(today).from
+        val day = org.openstrap.core.scores.DayWindow.of(today).from
         // By date, so after a flight west the same morning doesn't push again.
         val pushDay = org.openstrap.app.data.DayKey.of(today)
         if ((settings.lastSync(BODY_SIGNALS_PUSHED) ?: 0L) >= pushDay) return

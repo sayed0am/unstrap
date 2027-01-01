@@ -1,22 +1,22 @@
 package org.openstrap.app.ui.dashboard
 
+import java.time.LocalDate
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.History
-import org.openstrap.app.presentation.DetailCopy.Latest
-import org.openstrap.app.presentation.DetailCopy.Level
-import java.time.LocalDate
-import java.util.Locale
-import org.openstrap.app.presentation.localNumber
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.DetailCopy
+import org.openstrap.app.presentation.DetailCopy.Latest
+import org.openstrap.app.presentation.DetailCopy.Level
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.StressLevel
-import org.openstrap.app.presentation.daySource
 import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.presentation.daySource
+import org.openstrap.app.presentation.localNumber
+import org.openstrap.core.scores.History
 
 /** A detail screen's words and plain decisions (spec 6.1). */
 class DetailCopyTest {

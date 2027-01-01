@@ -1,5 +1,10 @@
 package org.openstrap.app.data
 
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,13 +33,9 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DayWindow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Recovery is worked out once per day, profile and data version (wave 4 Decisions 4): a hit writes nothing, new data

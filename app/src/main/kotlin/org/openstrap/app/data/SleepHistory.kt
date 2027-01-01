@@ -1,12 +1,13 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.db.strapDate
-import org.openstrap.core.db.SleepSession
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import org.openstrap.app.data.db.strapDate
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.DayWindow
 
 /**
  * Night-by-night sleep: which sleep belongs to which night, and the week's usual sleep times. How regular the week was

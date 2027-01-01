@@ -1,21 +1,21 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.presentation.StressLevel
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import kotlin.math.roundToInt
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.R
+import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.app.ui.theme.MetricColors
 
 /*
  * Today's heart cards: the heart day and stress.
@@ -29,7 +29,7 @@ import org.openstrap.app.ui.glow.pictures.PictureSize
 @Composable
 internal fun HeartDayCard(
     state: DayUiState, live: Int?, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
-    restingRange: org.openstrap.app.data.History.Normal? = null, upTo: String? = null,
+    restingRange: org.openstrap.core.scores.History.Normal? = null, upTo: String? = null,
 ) {
     val values = remember(state.heartRate, state.dayStart, state.dayEnd) { bucket(state.heartRate, state.dayStart..state.dayEnd, HEART_STEP) }
     val now = live ?: state.latestHeartRate

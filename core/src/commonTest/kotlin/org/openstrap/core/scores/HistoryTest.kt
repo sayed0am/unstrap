@@ -1,13 +1,14 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Test
-import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 
 class HistoryTest {
-    private val end = LocalDate.of(2026, 10, 17)
+    private val end = LocalDate(2026, 10, 17)
     private fun day(daysAgo: Long, v: Float) = DayStat(end.minusDays(daysAgo), v, v, v, 1)
 
     @Test
@@ -47,8 +48,8 @@ class HistoryTest {
     fun weeklyGroupsFromMonday() {
         // 17 Oct 2026 is a Saturday: 12–17 Oct are one week, 11 Oct belongs to the week before.
         val stats = listOf(day(6, 10f), day(5, 20f), day(0, 30f))
-        val weeks = History.weekly(stats, java.time.DayOfWeek.MONDAY)
-        assertEquals(listOf(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 12)), weeks.map { it.date })
+        val weeks = History.weekly(stats, DayOfWeek.MONDAY)
+        assertEquals(listOf(LocalDate(2026, 10, 5), LocalDate(2026, 10, 12)), weeks.map { it.date })
         assertEquals(25f, weeks[1].value, 0.001f)
         assertEquals(20f, weeks[1].min, 0.001f)
         assertEquals(30f, weeks[1].max, 0.001f)

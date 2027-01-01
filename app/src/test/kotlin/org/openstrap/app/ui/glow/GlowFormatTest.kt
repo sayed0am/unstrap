@@ -1,31 +1,32 @@
 package org.openstrap.app.ui.glow
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.data.Healthspan
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TEST_LOCALES
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.testing.workout
-import org.openstrap.app.presentation.ChartPoint
-import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.glow.draw.DotFont
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Locale
-import org.openstrap.app.data.HeartZones
 
 /** The glow screens write numbers, times and days through presentation/, and the dot font only gets what it can draw. */
 class GlowFormatTest {
@@ -165,7 +166,7 @@ class GlowFormatTest {
         val end = LocalDate.of(2026, 10, 21)
         val start = end.minusDays(364)
         val days = generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }
-            .map { org.openstrap.app.data.DayStat(it, 50f, 50f, 50f, 1) }.toList()
+            .map { org.openstrap.core.scores.DayStat(it.toKotlinLocalDate(), 50f, 50f, 50f, 1) }.toList()
         for ((locale, first) in listOf(Locale.US to java.time.DayOfWeek.SUNDAY, Locale.GERMANY to java.time.DayOfWeek.MONDAY)) inLocale(locale) {
             val (values, _, dates) = series(org.openstrap.app.presentation.Range.Year, days, start, end)
             assertTrue(dates.all { it.dayOfWeek == first })

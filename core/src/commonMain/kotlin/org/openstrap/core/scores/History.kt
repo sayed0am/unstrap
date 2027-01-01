@@ -1,7 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.DayOfWeek
-import java.time.LocalDate
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlin.math.sqrt
 
 /** Pure helpers for week, month and year views of a daily series; free of Android types so they're unit-testable. */
@@ -20,7 +20,7 @@ object History {
      * have data.
      */
     fun normal(stats: List<DayStat>, end: LocalDate, days: Int = NORMAL_DAYS): Normal? {
-        val from = end.minusDays(days - 1L)
+        val from = end.minusDays(days - 1)
         val values = stats.filter { it.date in from..end }.map { it.value.toDouble() }
         if (values.size < MIN_NORMAL_DAYS) return null
         val mean = values.average()
@@ -42,7 +42,7 @@ object History {
      */
     fun weekly(stats: List<DayStat>, firstDay: DayOfWeek = Weeks.firstDay()): List<DayStat> =
         stats.groupBy { Weeks.start(it.date, firstDay) }
-            .toSortedMap()
+            .entries.sortedBy { it.key }
             .map { (first, days) ->
                 val mean = days.map { it.value }.average().toFloat()
                 DayStat(first, mean, days.minOf { it.value }, days.maxOf { it.value }, days.sumOf { it.count })

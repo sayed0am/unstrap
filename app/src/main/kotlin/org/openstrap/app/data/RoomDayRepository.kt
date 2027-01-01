@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -9,10 +11,9 @@ import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * The [DayRepository] over Room, through [health]. [strapSteps] is the strap's own running step total, which today's

@@ -23,17 +23,18 @@ import androidx.glance.layout.height
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import org.openstrap.app.R
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.of
 import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawStepsHourDots
 import org.openstrap.app.ui.glow.draw.drawWeekRingsDotted
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.scores.DayWindow
 
 /**
  * The Steps widget (widgets spec 3.3): today's steps against the goal, glanceable all day. The Wide adds what's to go

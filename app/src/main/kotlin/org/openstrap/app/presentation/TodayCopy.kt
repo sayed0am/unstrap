@@ -4,8 +4,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 import org.openstrap.app.R
@@ -19,7 +19,7 @@ import org.openstrap.app.i18n.Strings
  * res/values/strings_core_today.xml.
  */
 object TodayCopy {
-    /** A value against your normal, from [org.openstrap.app.data.History.status]: null is no normal yet. */
+    /** A value against your normal, from [org.openstrap.core.scores.History.status]: null is no normal yet. */
     fun normalWord(direction: Int?, strings: Strings = Strings.app): String = strings.get(
         when {
             direction == null -> R.string.core_today_normal_learning

@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.size
 import java.time.LocalDate
 import kotlin.math.abs
 import org.openstrap.app.R
-import org.openstrap.app.data.DayStat
-import org.openstrap.app.data.History
 import org.openstrap.app.data.Weeks
+import org.openstrap.app.data.day
+import org.openstrap.app.data.weekly
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
@@ -19,6 +19,8 @@ import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.History
 
 /** [date] as a heading: "Today", "Yesterday", the weekday within the week, then the date ([DayWords.relative]). */
 internal fun dayName(date: LocalDate): String = DayWords.relative(date, LocalDate.now())
@@ -109,13 +111,13 @@ internal fun spreadOf(
 
 /** The ranges' stats aligned with [series]'s dates: each day's low, average and high, or a week's over a year; null for a gap. */
 internal fun rangeStats(range: Range, stats: List<DayStat>, start: LocalDate, end: LocalDate): List<DayStat?> {
-    val inRange = stats.filter { it.date in start..end }
+    val inRange = stats.filter { it.day in start..end }
     return if (range == Range.Year) {
         val firstDay = Weeks.firstDay()
-        val weeks = History.weekly(inRange, firstDay).associateBy { it.date }
+        val weeks = History.weekly(inRange, firstDay).associateBy { it.day }
         generateSequence(Weeks.start(start, firstDay)) { it.plusWeeks(1) }.takeWhile { !it.isAfter(end) }.map { weeks[it] }.toList()
     } else {
-        val byDate = inRange.associateBy { it.date }
+        val byDate = inRange.associateBy { it.day }
         generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.map { byDate[it] }.toList()
     }
 }
@@ -124,17 +126,17 @@ internal fun rangeStats(range: Range, stats: List<DayStat>, start: LocalDate, en
 internal fun series(
     range: Range, stats: List<DayStat>, start: LocalDate, end: LocalDate,
 ): Triple<List<Float?>, List<String>, List<LocalDate>> {
-    val inRange = stats.filter { it.date in start..end }
+    val inRange = stats.filter { it.day in start..end }
     val dates: List<LocalDate>
     val byDate: Map<LocalDate, Float>
     if (range == Range.Year) {
         // The chart's weeks and History's must start on the same day, or no week finds its average.
         val firstDay = Weeks.firstDay()
         dates = generateSequence(Weeks.start(start, firstDay)) { it.plusWeeks(1) }.takeWhile { !it.isAfter(end) }.toList()
-        byDate = History.weekly(inRange, firstDay).associate { it.date to it.value }
+        byDate = History.weekly(inRange, firstDay).associate { it.day to it.value }
     } else {
         dates = generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.toList()
-        byDate = inRange.associate { it.date to it.value }
+        byDate = inRange.associate { it.day to it.value }
     }
     val labels = when (range) {
         Range.Week -> dates.map { DayWords.weekdayShort(it) }

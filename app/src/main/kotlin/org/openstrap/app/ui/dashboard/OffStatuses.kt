@@ -1,13 +1,15 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.data.DayStat
+import java.time.ZoneId
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.Healthspan
-import org.openstrap.app.data.History
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.normal
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.LoadBands
-import java.time.ZoneId
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.History
 
 /*
  * One off status per kind of value (spec 2.1 and 2.5): where a value sits against your normal or usual, as an
@@ -40,7 +42,7 @@ fun recoveryOffStatus(r: RecoveryResult?): OffStatus = offStatus(r?.readiness?.s
  * on [date] with a sleep, in seconds ([History.normal]). Null under [History.MIN_NORMAL_DAYS] such nights.
  */
 fun sleepLengthNormal(nights: List<SleepNight>, date: java.time.LocalDate): History.Normal? = History.normal(
-    nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { DayStat(n.date, it, it, it, 1) } }, date,
+    nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { DayStat(n.date.toKotlinLocalDate(), it, it, it, 1) } }, date,
 )
 
 /** A bedtime's usual band is never narrower than this either side: a few minutes later isn't news. */
@@ -54,7 +56,7 @@ const val BEDTIME_MIN_SPREAD_MINUTES = 30f
 fun bedtimeNormal(nights: List<SleepNight>, date: java.time.LocalDate, zone: ZoneId = ZoneId.systemDefault()): History.Normal? {
     val n = History.normal(
         nights.mapNotNull { night ->
-            night.session?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }?.let { DayStat(night.date, it, it, it, 1) }
+            night.session?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }?.let { DayStat(night.date.toKotlinLocalDate(), it, it, it, 1) }
         },
         date,
     ) ?: return null

@@ -1,16 +1,16 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.presentation.DayWords
+import java.time.LocalDate
+import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
-import java.time.LocalDate
-import java.util.Locale
 
 /**
  * One day's Recovery as the widget reads it, taken from the app's own result and copy, so the widget says what the
@@ -55,7 +55,7 @@ data class RecoveryDay(
                 sleep = ready.contributors.firstOrNull { it.factor == Recovery.Factor.Sleep }?.score ?: night?.strapScore,
                 week = r.readinessTrend,
                 // Above or Below your usual, the rule Today's Recovery card lights its rim by (recoveryOffStatus).
-                off = score != null && org.openstrap.app.data.History.status(score.toFloat(), r.readinessUsual).let { it != null && it != 0 },
+                off = score != null && org.openstrap.core.scores.History.status(score.toFloat(), r.readinessUsual).let { it != null && it != 0 },
                 usual = r.readinessUsual?.let { it.low..it.high },
             )
         }

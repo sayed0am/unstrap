@@ -1,11 +1,12 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Replays the engine one day at a time over a database (a phone's, pulled over adb, or a restored CSV backup) and

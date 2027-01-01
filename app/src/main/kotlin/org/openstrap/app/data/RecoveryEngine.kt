@@ -1,6 +1,12 @@
 package org.openstrap.app.data
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.dailyMaxHrIn
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.strapReadinessIn
@@ -9,13 +15,11 @@ import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Stats
 import org.openstrap.core.settings.UserProfile
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import kotlin.math.roundToInt
 
 /** Everything the Charge screens show for one day. */
 data class RecoveryResult(
@@ -134,7 +138,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 val m = DayWindow.of(d, zone).from
                 val score = if (back == 0) readiness.score?.takeIf { base.tonight != null }
                 else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
-                score?.toFloat()?.let { DayStat(d, it, it, it, 1) }
+                score?.toFloat()?.let { DayStat(d.toKotlinLocalDate(), it, it, it, 1) }
             },
             date,
         )

@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -16,11 +19,9 @@ import org.openstrap.app.testing.profile
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DayWindow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * Data integrity item 18: a day's calories are worked out by one rule, whether its page works it out or a sync writes its

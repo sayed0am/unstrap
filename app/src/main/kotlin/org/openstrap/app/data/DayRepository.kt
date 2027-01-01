@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
@@ -14,8 +15,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
 
 /**
  * Everything one day shows, read and resolved: which sleep is the main one, the naps, the week's trends

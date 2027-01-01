@@ -1,12 +1,13 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.health.CalorieRecords
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.SleepSession
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.core.scores.DayWindow
 
 /** Day bounds and the hours in them on the days the clocks change (D8, E11), and one way of counting a night. */
 class DayBoundariesTest {

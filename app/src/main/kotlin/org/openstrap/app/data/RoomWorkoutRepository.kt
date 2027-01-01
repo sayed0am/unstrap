@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -17,11 +18,11 @@ import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.ZoneCache
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
 
 /**
  * The [WorkoutRepository] over Room. Nothing here picks a thread: the callers' flowOn and withContext do, as the rows

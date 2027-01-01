@@ -2,15 +2,11 @@
 
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -44,6 +40,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -65,7 +62,10 @@ import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
+import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.app.ui.theme.Space
 
 /*
  * A card's own picture on the page it opens (spec 2.7, "Each metric draws its own picture"): the page draws the same
@@ -566,7 +566,7 @@ internal fun DetailColumns(
  */
 @Composable
 internal fun DetailRanges(
-    days: List<org.openstrap.app.data.DayStat?>,
+    days: List<org.openstrap.core.scores.DayStat?>,
     color: Color,
     xLabels: List<String>,
     modifier: Modifier = Modifier,

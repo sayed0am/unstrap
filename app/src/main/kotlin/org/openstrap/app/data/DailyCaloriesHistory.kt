@@ -1,6 +1,9 @@
 package org.openstrap.app.data
 
 import android.util.Log
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -10,11 +13,9 @@ import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Keeps [DailyCaloriesRow] for every day with data, so week, month and year views read a row rather than run the model.

@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import java.lang.reflect.Proxy
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -11,9 +14,7 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.db.Workout
-import java.lang.reflect.Proxy
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.DayWindow
 
 /** The strap's stress readings are ignored in and for 20 minutes after workouts ([Recovery.stressExcluded]). */
 class StressExclusionTest {

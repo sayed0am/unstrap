@@ -5,6 +5,14 @@
 
 package org.openstrap.app.data
 
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sign
 import org.openstrap.app.data.Recovery.Baseline
 import org.openstrap.app.data.Recovery.BreathingDisturbances
 import org.openstrap.app.data.Recovery.Contributor
@@ -15,14 +23,7 @@ import org.openstrap.app.data.Recovery.Night
 import org.openstrap.app.data.Recovery.Phase
 import org.openstrap.app.data.Recovery.Readiness
 import org.openstrap.core.db.SleepStage
-import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.sign
+import org.openstrap.core.scores.History
 
 // Readiness: the morning score, one function per contributor, and the sleep score and debt it uses. The types and
 // constants are in Recovery.kt, which docs/algorithms/recovery.md names them by.

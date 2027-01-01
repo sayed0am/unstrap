@@ -4,6 +4,10 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.Clock
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,10 +51,6 @@ import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.settings.UserProfile
-import java.time.Clock
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** Nights of sleep loaded for the week view and the in-sleep vitals' usual values. */
 const val SLEEP_NIGHTS = SleepHistory.NIGHTS
@@ -123,9 +123,9 @@ data class DayUiState(
     /** False for the empty state before the day's rows arrive, so "no sleep" isn't read into data still loading. */
     val loaded: Boolean = false,
     /** The usual time asleep in seconds over [nights] ([sleepLengthNormal]), for last night's Short or Long. */
-    val sleepLengthNormal: org.openstrap.app.data.History.Normal? = null,
+    val sleepLengthNormal: org.openstrap.core.scores.History.Normal? = null,
     /** The usual bedtime in minutes after noon over [nights] ([bedtimeNormal]), for Regularity's Later or Earlier. */
-    val bedtimeNormal: org.openstrap.app.data.History.Normal? = null,
+    val bedtimeNormal: org.openstrap.core.scores.History.Normal? = null,
     /** The day's stress hour by hour, 0..1, null for hours without a reading or to come ([stressStrip]). */
     val stressStrip: List<Float?> = emptyList(),
 ) {

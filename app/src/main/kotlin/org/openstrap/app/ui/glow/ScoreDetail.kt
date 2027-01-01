@@ -1,21 +1,11 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.dashboard.CaloriesCopy
-import org.openstrap.app.presentation.DayClock
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.presentation.RecoveryBands
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalResources
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,29 +13,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.flow.flowOf
-import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.day
+import org.openstrap.app.presentation.DayClock
+import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.DetailCopy
+import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.Range
+import org.openstrap.app.presentation.RecoveryBands
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.ui.components.detailNumber
 import org.openstrap.app.ui.components.rememberDayHold
 import org.openstrap.app.ui.dashboard.ActivityHistory
+import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.dashboard.Narrative
-import org.openstrap.app.presentation.Range
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.theme.MetricColors
-import java.time.LocalDate
-import java.time.LocalTime
+import org.openstrap.app.ui.theme.Space
 
 /*
  * Recovery's and Charge's details (spec 6.1) in the same template as a metric's, and the way to the Sleep tab's
@@ -124,7 +125,7 @@ internal fun daysWithData(metric: DailyMetric, from: LocalDate, to: LocalDate, h
     val stats by remember(metric, from, to) { if (from < to) history(metric, from.plusDays(1), to) else flowOf(emptyList()) }
         .collectAsStateWithLifecycle(null)
     // The last strip's days stay marked while the next day's strip loads (P2).
-    return rememberHeld(metric, fresh = stats?.map { it.date }?.toSet()).orEmpty()
+    return rememberHeld(metric, fresh = stats?.map { it.day }?.toSet()).orEmpty()
 }
 
 /**
