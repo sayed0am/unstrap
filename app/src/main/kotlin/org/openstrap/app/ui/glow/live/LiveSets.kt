@@ -82,6 +82,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import org.openstrap.app.R
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 
 
 /**
@@ -424,6 +426,7 @@ private fun LogCard(
     val hadLast = sets.any { it.reps != null && it.exercise.equals(set.exercise, ignoreCase = true) } || row?.lastReps != null
     var reps by rememberSaveable(set.index) { mutableStateOf(fillReps) }
     var kg by rememberSaveable(set.index) { mutableStateOf(fillKg) }
+    var weighing by rememberSaveable(set.index) { mutableStateOf(false) }
     val peak = Strength.peak(history, set.start, set.end ?: set.start)
     val time = workoutClock((set.end ?: set.start) - set.start)
     val left = restLeft()?.let { workoutClock(it.coerceAtLeast(0)) }
@@ -445,6 +448,7 @@ private fun LogCard(
                 stringResource(R.string.workout_live_log_kg), Strength.kgText(kg), stringResource(R.string.workout_live_log_less_weight),
                 stringResource(R.string.workout_live_log_more_weight), Modifier.weight(1f),
                 { kg = Strength.stepKg(kg, -1) }, { kg = Strength.stepKg(kg, 1) },
+                onValue = { weighing = true },
             )
         }
         Text(
@@ -461,7 +465,11 @@ private fun LogCard(
         )
         HaloButton(stringResource(R.string.workout_live_log_next_exercise), onNextExercise, Modifier.fillMaxWidth(), icon = AppIcons.Plus)
     }
+    if (weighing) SetWeightSheet(kg, onDone = { kg = it; weighing = false }, onDismiss = { weighing = false })
 }
+
+/** As small as a log card's number gets to fit between its buttons. */
+private val SmallestLogNumber = 12.sp
 
 /** A log card: its label over a [HaloStepper] with the value in a row's size, two abreast on the sheet. */
 @Composable
@@ -473,13 +481,24 @@ private fun LogCard(
     modifier: Modifier,
     onLess: () -> Unit,
     onMore: () -> Unit,
+    onValue: (() -> Unit)? = null,
 ) {
     // Half a sheet wide, two steppers abreast: the card rule's inset would leave the 44 buttons no room, so it keeps 12.
     org.openstrap.app.ui.glow.HaloCard(modifier, fill = org.openstrap.app.ui.glow.CardFill.None) {
         Column(Modifier.padding(Space.S12), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
             Text(label, color = Ink.Secondary, style = GlowType.secondary)
             org.openstrap.app.ui.glow.HaloStepper(less, more, onLess, onMore, Modifier.fillMaxWidth()) {
-                org.openstrap.app.ui.glow.StepperNumber(value, null, size = org.openstrap.app.ui.glow.StepperSize.Row)
+                // The number opens a finer pick, where there is one.
+                val tap = if (onValue == null) Modifier else Modifier.minimumInteractiveComponentSize().clip(CircleShape)
+                    .pressClickable(onValue, CircleShape, onClickLabel = label)
+                Box(tap, contentAlignment = Alignment.Center) {
+                    // Half a sheet leaves little room: a long weight ("122.75") in large text shrinks to stay whole.
+                    val style = org.openstrap.app.ui.glow.StepperSize.Row.number
+                    Text(
+                        value, color = Color.White, style = style, maxLines = 1, softWrap = false,
+                        autoSize = TextAutoSize.StepBased(SmallestLogNumber, style.fontSize),
+                    )
+                }
             }
         }
     }

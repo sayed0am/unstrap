@@ -209,4 +209,7 @@
     <string name="workout_live_target_zones_buzz">Zonas objetivo %1$d a %2$d. La banda vibra si te desvías</string>
     <string name="workout_live_target_zone_no_buzz">Zona objetivo %1$d. Sin vibraciones hasta que vuelva a leer</string>
     <string name="workout_live_target_zones_no_buzz">Zonas objetivo %1$d a %2$d. Sin vibraciones hasta que vuelva a leer</string>
+    <!-- The sheet of wheels for a set's weight, and its second wheel (quarters of a kilo) for a screen reader. -->
+    <string name="workout_live_log_weight_title">Peso</string>
+    <string name="workout_live_log_weight_fraction">Fracción</string>
 </resources>

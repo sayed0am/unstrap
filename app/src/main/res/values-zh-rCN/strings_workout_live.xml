@@ -194,4 +194,7 @@
     <string name="workout_live_target_zones_buzz">目标 %1$d 至 %2$d 区。偏离时手环振动</string>
     <string name="workout_live_target_zone_no_buzz">目标 %1$d 区。恢复读数前不会振动</string>
     <string name="workout_live_target_zones_no_buzz">目标 %1$d 至 %2$d 区。恢复读数前不会振动</string>
+    <!-- The sheet of wheels for a set's weight, and its second wheel (quarters of a kilo) for a screen reader. -->
+    <string name="workout_live_log_weight_title">重量</string>
+    <string name="workout_live_log_weight_fraction">小数部分</string>
 </resources>

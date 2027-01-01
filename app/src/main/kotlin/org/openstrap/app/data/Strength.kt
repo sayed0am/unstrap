@@ -94,8 +94,8 @@ object Strength {
         return best
     }
 
-    /** "60", or "62.5" kg. */
-    fun kgText(kg: Float): String = if (kg % 1f == 0f) kg.toInt().toString() else String.format(java.util.Locale.ROOT, "%.1f", kg)
+    /** "60", "62.5" or "61.25" kg. */
+    fun kgText(kg: Float): String = String.format(java.util.Locale.ROOT, "%.2f", kg).trimEnd('0').trimEnd('.')
 
     /**
      * Whether a rest that began at [restStart] (and may have been extended to [restUntil]) is over at [now]: its time

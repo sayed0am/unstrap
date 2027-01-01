@@ -82,6 +82,9 @@ class StrengthTest {
         assertEquals(1, Strength.stepReps(1, -1))
         assertEquals("60", Strength.kgText(60f))
         assertEquals("62.5", Strength.kgText(62.5f))
+        // Quarters from the weight wheels keep both decimals.
+        assertEquals("61.25", Strength.kgText(61.25f))
+        assertEquals("100.75", Strength.kgText(100.75f))
         assertEquals(148, Strength.peak(listOf(10L to 120, 20L to 148, 50L to 160), 0, 40))
         // Both ends count; nothing in the span, or nothing at all, is no peak.
         assertEquals(160, Strength.peak(listOf(10L to 120, 20L to 148, 50L to 160), 20, 50))

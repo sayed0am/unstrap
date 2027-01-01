@@ -406,4 +406,7 @@
     <string name="workout_live_target_zones_buzz">Target zones <xliff:g id="low" example="2">%1$d</xliff:g> to <xliff:g id="high" example="3">%2$d</xliff:g>. The strap buzzes if you drift</string>
     <string name="workout_live_target_zone_no_buzz">Target zone <xliff:g id="zone" example="2">%1$d</xliff:g>. No buzzes until it reads again</string>
     <string name="workout_live_target_zones_no_buzz">Target zones <xliff:g id="low" example="2">%1$d</xliff:g> to <xliff:g id="high" example="3">%2$d</xliff:g>. No buzzes until it reads again</string>
+    <!-- The sheet of wheels for a set's weight, and its second wheel (quarters of a kilo) for a screen reader. -->
+    <string name="workout_live_log_weight_title">Weight</string>
+    <string name="workout_live_log_weight_fraction">Fraction</string>
 </resources>
