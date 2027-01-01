@@ -1,11 +1,10 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.presentation.commonLifts
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StrengthTest {
     private fun hr(from: Long, to: Long, bpm: Int) = (from until to).map { it to bpm }
@@ -71,7 +70,7 @@ class StrengthTest {
 
     @Test
     fun yourExercisesComeBeforeTheCommonLifts() {
-        val list = Strength.exerciseList(listOf("Cable fly", "squat"), Strength.commonLifts)
+        val list = Strength.exerciseList(listOf("Cable fly", "squat"), listOf("Bench press", "Squat", "Deadlift"))
         assertEquals(listOf("Cable fly", "squat", "Bench press"), list.take(3))
         assertEquals(1, list.count { it.equals("Squat", ignoreCase = true) })
     }

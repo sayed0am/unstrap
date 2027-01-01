@@ -1,7 +1,5 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.Units
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -32,32 +30,34 @@ import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.padding
 import androidx.glance.layout.height
+import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.unit.ColorProvider
+import java.time.Instant
+import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.theme.ControlSurface
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.presentation.StartSport
+import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutColors
-import org.openstrap.app.ui.theme.SportColors
+import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.drawIcon
+import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.ControlSurface
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.SportColors
 import org.openstrap.app.ui.theme.SportIcons
-import java.time.Instant
-import java.time.ZoneId
 
 /**
  * The Start a workout widget (widgets spec 3.5), the one action widget: home screen to Ready in one tap. The usual
@@ -124,7 +124,7 @@ internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: Liv
     val all = when {
         r.strength -> listOf(
             r.setsCounted.toString() to s.get(R.string.workout_live_figure_sets),
-            org.openstrap.app.data.Strength.kgLifted(r.sets)?.let { org.openstrap.app.data.Strength.kgText(it) } to
+            org.openstrap.core.scores.Strength.kgLifted(r.sets)?.let { org.openstrap.core.scores.Strength.kgText(it) } to
                 s.get(R.string.workout_live_figure_kg_lifted),
             kcal,
         )

@@ -364,7 +364,7 @@ class WorkoutSession(
     fun start(
         sportType: Int, askToEnd: Boolean = true, target: org.openstrap.app.data.WorkoutTarget? = null,
         useGps: Boolean = false, keepRoute: Boolean = false,
-        rest: org.openstrap.app.data.Strength.Rest? = null, setsTarget: Int? = null,
+        rest: org.openstrap.core.scores.Strength.Rest? = null, setsTarget: Int? = null,
         /** Started late: the workout began here, earlier, and [seed] holds its live readings so far. */
         from: Long? = null, seed: List<Pair<Long, Int>> = emptyList(), seedSteps: Int? = null,
         /** Strength: a log card after each set. Rounds or periods ([AppWorkout.structure]). */
@@ -885,7 +885,7 @@ class WorkoutSession(
 
     /* ------------------------------------------- Strength -------------------------------------------- */
 
-    private fun restRule(w: AppWorkout) = org.openstrap.app.data.Strength.Rest.parse(w.rest) ?: org.openstrap.app.data.Strength.Rest.DEFAULT
+    private fun restRule(w: AppWorkout) = org.openstrap.core.scores.Strength.Rest.parse(w.rest) ?: org.openstrap.core.scores.Strength.Rest.DEFAULT
 
     /** "Start set N": ends any rest under way and begins the next set. */
     fun startSet() = editSets { r ->
@@ -932,7 +932,7 @@ class WorkoutSession(
     }
 
     /** "+30 s". */
-    fun extendRest() = editSets { r -> r.restUntil?.let { r.copy(restUntil = it + org.openstrap.app.data.Strength.EXTEND_S) } ?: r }
+    fun extendRest() = editSets { r -> r.restUntil?.let { r.copy(restUntil = it + org.openstrap.core.scores.Strength.EXTEND_S) } ?: r }
 
     /** [change] to the sets under the lock, saved; [then] runs once it is applied, not when it changed nothing. */
     private fun editSets(then: (() -> Unit)? = null, change: (WorkoutState.Recording) -> WorkoutState.Recording) {
@@ -972,7 +972,7 @@ class WorkoutSession(
         val last = r.sets.lastOrNull()?.takeIf { it.restEnd == null }
         val setEnd = last?.end
         val over = until != null && setEnd != null &&
-            org.openstrap.app.data.Strength.restOver(restRule(r.workout), setEnd, until, window, now())
+            org.openstrap.core.scores.Strength.restOver(restRule(r.workout), setEnd, until, window, now())
         if (!over || last == null) return null
         return r.copy(sets = r.sets.dropLast(1) + last.copy(restEnd = now()), restUntil = null)
     }
@@ -1037,7 +1037,7 @@ class WorkoutSession(
                 val w = r.workout
                 val active = { at: Long -> WorkoutRecorder.activeSeconds(w, minOf(at, t)) }
                 // Copied only when a round ends and needs its peak, not every second.
-                val peak = { a: Long, b: Long -> org.openstrap.app.data.Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
+                val peak = { a: Long, b: Long -> org.openstrap.core.scores.Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
                 val meters = { from: Long -> repMeters(from, w.pauseRanges) }
                 val step = if (skip) org.openstrap.app.data.Phases.skip(s, r.rounds, w.start, t, active, peak)
                     else org.openstrap.app.data.Phases.tick(s, r.rounds, w.start, t, active, meters, peak, r.restExtra)

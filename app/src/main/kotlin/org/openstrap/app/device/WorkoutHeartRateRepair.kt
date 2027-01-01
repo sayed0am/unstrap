@@ -4,7 +4,6 @@ import android.util.Log
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.Strength
 import org.openstrap.app.data.WorkoutEffectEngine
 import org.openstrap.app.data.WorkoutHeartRateCheck
 import org.openstrap.app.data.WorkoutRecorder
@@ -15,6 +14,7 @@ import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile

@@ -7,6 +7,7 @@ import org.openstrap.app.presentation.chooseSections
 import org.openstrap.app.presentation.offered
 import org.openstrap.app.presentation.shortName
 import org.openstrap.core.scores.Run
+import org.openstrap.core.scores.Strength
 
 class SportGroupsTest {
     private fun names(s: SportSection) = s.types.map { Workouts.shortName(it) }

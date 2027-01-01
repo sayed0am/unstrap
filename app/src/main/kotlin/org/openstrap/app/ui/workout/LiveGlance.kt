@@ -1,33 +1,33 @@
 package org.openstrap.app.ui.workout
 
+import java.util.Locale
+import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import org.openstrap.app.R
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.data.WorkoutTarget
+import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.Pace
-import org.openstrap.app.presentation.label
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.WorkoutWords
-import java.util.Locale
-import kotlin.math.ceil
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.data.HeartZones
+import org.openstrap.app.presentation.WorkoutWords
+import org.openstrap.app.presentation.label
 import org.openstrap.app.presentation.sportName
 
 /**
@@ -226,18 +226,18 @@ internal fun strengthMoment(
     val last = r.sets.lastOrNull()
     val done = r.sets.count { it.end != null }
     val ended = last?.end
-    val atEnd = ended?.let { Workouts.heartRateAt(history, it) ?: org.openstrap.app.data.Strength.peak(history, it - 5, it) }
+    val atEnd = ended?.let { Workouts.heartRateAt(history, it) ?: org.openstrap.core.scores.Strength.peak(history, it - 5, it) }
     val load = r.exercise?.let { e ->
         r.sets.lastOrNull { it.reps != null && it.exercise.equals(e, ignoreCase = true) }
             ?.let { s ->
-                strings.format(R.string.workout_glance_load, s.reps ?: 0, org.openstrap.app.data.Strength.kgText(s.weightKg ?: 0f))
+                strings.format(R.string.workout_glance_load, s.reps ?: 0, org.openstrap.core.scores.Strength.kgText(s.weightKg ?: 0f))
             }
     }
     return StrengthMoment(
         inSet = r.inSet, setNumber = if (r.inSet) r.sets.size else r.sets.size + 1, setsTarget = r.workout.setsTarget, done = done,
         setSeconds = if (r.inSet && last != null) (now - last.start).coerceAtLeast(0) else 0,
         restLeft = r.restUntil?.let { it - now }, restTotal = r.restUntil?.let { u -> ended?.let { u - it } },
-        restBelow = org.openstrap.app.data.Strength.Rest.parse(r.workout.rest)?.belowBpm,
+        restBelow = org.openstrap.core.scores.Strength.Rest.parse(r.workout.rest)?.belowBpm,
         drop = if (atEnd != null && bpm != null && r.resting) atEnd - bpm else null,
         exercise = r.exercise, nextLoad = load,
     )

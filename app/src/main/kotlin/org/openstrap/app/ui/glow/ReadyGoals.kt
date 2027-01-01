@@ -1,17 +1,17 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.Units
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Strength
 import org.openstrap.app.data.Structure
 import org.openstrap.app.data.WorkoutSetup.GoalKind
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.scores.Strength
 
 /*
  * Ready's goal for each family (board HaloReadyEveryKind): the goal type on the page, the hero, and the settings the

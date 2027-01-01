@@ -1,8 +1,5 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.PersonalBest
-import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -11,6 +8,9 @@ import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Rewards
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
 
 /*
  * What the weekly goal, bests and badges say (workouts spec 3): the Earned rows on a summary, the best card, the goal
@@ -73,7 +73,7 @@ object RewardsCopy {
     fun bestValue(kind: String, value: Double, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {
         Rewards.Kind.fastestMeters(kind) != null -> Units.workoutClock(Math.round(value), locale)
         Rewards.Kind.liftName(kind) != null ->
-            strings.format(R.string.core_rewards_kg, org.openstrap.app.data.Strength.kgText(value.toFloat()))
+            strings.format(R.string.core_rewards_kg, org.openstrap.core.scores.Strength.kgText(value.toFloat()))
         kind == Rewards.Kind.LONGEST_RUN -> workoutDistance(value, locale, strings)
         kind == Rewards.Kind.LONGEST_WORKOUT -> Units.duration(Math.round(value), locale)
         kind == Rewards.Kind.MOST_ROUNDS ->
@@ -117,7 +117,7 @@ object RewardsCopy {
         val diff = kotlin.math.abs(b.value - before.value)
         return when {
             Rewards.Kind.fastestMeters(b.kind) != null -> Beat.Faster to Units.secondsOrClock(Math.round(diff), locale)
-            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to org.openstrap.app.data.Strength.kgText(diff.toFloat())
+            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to org.openstrap.core.scores.Strength.kgText(diff.toFloat())
             b.kind == Rewards.Kind.LONGEST_RUN -> Beat.Farther to workoutDistance(diff, locale, strings)
             b.kind == Rewards.Kind.LONGEST_WORKOUT -> Beat.Longer to Math.round(diff / 60).coerceAtLeast(1)
             b.kind == Rewards.Kind.MOST_ROUNDS -> Beat.MoreRounds to Units.count(Math.round(diff), locale)

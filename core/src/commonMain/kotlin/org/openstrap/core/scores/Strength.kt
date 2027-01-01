@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 
 /**
@@ -82,7 +82,7 @@ object Strength {
     }
 
     /** "60", or "62.5" kg. */
-    fun kgText(kg: Float): String = if (kg % 1f == 0f) kg.toInt().toString() else String.format(java.util.Locale.ROOT, "%.1f", kg)
+    fun kgText(kg: Float): String = if (kg % 1f == 0f) kg.toInt().toString() else oneDecimal(kg.toDouble())
 
     /**
      * Whether a rest that began at [restStart] (and may have been extended to [restUntil]) is over at [now]: its time

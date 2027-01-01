@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.workout
 
-import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.db.AppWorkoutSet
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -10,7 +8,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Games
-import org.openstrap.app.data.Strength
+import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutSummaryData
 import org.openstrap.app.data.Workouts
@@ -19,7 +17,9 @@ import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.scores.Strength
 
 /*
  * What each kind of workout's summary says under its hero (workouts spec 2.8): the fastest split, sets per exercise

@@ -5,6 +5,7 @@ import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutMatch
 
 /** A workout with what the strap recorded around it, worked out for display. */

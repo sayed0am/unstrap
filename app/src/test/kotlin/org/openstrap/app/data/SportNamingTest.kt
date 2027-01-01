@@ -11,6 +11,7 @@ import org.openstrap.app.ui.workout.colorFamily
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.Run
+import org.openstrap.core.scores.Strength
 
 /**
  * One name for a sport with two sides (board HaloRunNaming): "Run" and "Cycling" everywhere people read them, the
