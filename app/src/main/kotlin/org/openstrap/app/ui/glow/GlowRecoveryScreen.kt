@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
@@ -72,6 +71,7 @@ import org.openstrap.app.ui.glow.pictures.TempDial
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 

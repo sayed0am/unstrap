@@ -34,6 +34,7 @@ import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.stressCounts
 import org.openstrap.core.scores.stressExcluded

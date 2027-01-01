@@ -16,6 +16,7 @@ import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.settings.UserProfile
 
 /**

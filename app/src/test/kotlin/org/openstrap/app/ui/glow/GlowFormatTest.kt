@@ -9,7 +9,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRecorder
@@ -26,6 +25,7 @@ import org.openstrap.app.testing.workout
 import org.openstrap.app.ui.glow.draw.DotFont
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Recovery
 
 /** The glow screens write numbers, times and days through presentation/, and the dot font only gets what it can draw. */

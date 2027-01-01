@@ -12,6 +12,7 @@ import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
 

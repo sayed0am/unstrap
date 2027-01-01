@@ -32,7 +32,6 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.SleepEdits
@@ -52,6 +51,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner

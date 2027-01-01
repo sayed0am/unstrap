@@ -1,11 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.Healthspan.Habit
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.openstrap.core.scores.Healthspan.Habit
 import org.openstrap.core.settings.UserProfile
 
 /** The worked examples in docs/algorithms/healthspan.md §7, and the rules around them. */
@@ -20,7 +20,7 @@ class HealthspanTest {
         assertEquals(high, v.high, 0.015f)
     }
 
-    @Test fun `example A, close to average`() {
+    @Test fun exampleACloseToAverage() {
         val t = Healthspan.terms(Healthspan.Habits(58f, 7000f, 75f, 400f, 0f, 44f), 35f, man)
         assertTerm(-0.13f, -0.14f, -0.11f, t.each.getValue(Habit.RestingHr))
         assertTerm(1.22f, 0.61f, 1.50f, t.each.getValue(Habit.Steps))
@@ -37,7 +37,7 @@ class HealthspanTest {
         assertEquals(38, high)
     }
 
-    @Test fun `example B, healthy`() {
+    @Test fun exampleBHealthy() {
         val t = Healthspan.terms(Healthspan.Habits(55f, 10_000f, 87f, 450f, 40f, 46.4f), 35f, man)
         assertTerm(-0.64f, -0.71f, -0.54f, t.each.getValue(Habit.RestingHr))
         assertTerm(-0.86f, -1.29f, -0.43f, t.each.getValue(Habit.Steps))
@@ -52,7 +52,7 @@ class HealthspanTest {
         assertEquals(34, high)
     }
 
-    @Test fun `example C, the fitness limit binds`() {
+    @Test fun exampleCTheFitnessLimitBinds() {
         val t = Healthspan.terms(Healthspan.Habits(80f, 4000f, 75f, 400f, 0f, 30f), 35f, man)
         assertTerm(3.64f, 3.04f, 4.00f, t.each.getValue(Habit.RestingHr))
         // The steps band is ±50 % after the limit (§3.2), so a capped term keeps a range.
@@ -66,13 +66,13 @@ class HealthspanTest {
         assertEquals(40, high)
     }
 
-    @Test fun `someone at every median reads their own age`() {
+    @Test fun someoneAtEveryMedianReadsTheirOwnAge() {
         val ref = Healthspan.rhrReference(35f, man) - Healthspan.SEATED_OFFSET_BPM
         val t = Healthspan.terms(Healthspan.Habits(ref, 7803f, 80.9f, 420f, 0f, Healthspan.vo2Reference(35f, man)), 35f, man)
         assertEquals(0f, t.offset, 0.01f)
     }
 
-    @Test fun `steps blend from 55 to 65`() {
+    @Test fun stepsBlendFrom55To65() {
         // §3.2's table.
         assertEquals(1.22f, Healthspan.stepsTerm(7000f, 55f).years, 0.02f)
         assertEquals(-0.14f, Healthspan.stepsTerm(7000f, 60f).years, 0.02f)
@@ -81,7 +81,7 @@ class HealthspanTest {
         assertEquals(1.29f, Healthspan.stepsTerm(5000f, 60f).years, 0.02f)
     }
 
-    @Test fun `short sleep only adds years, up to 4`() {
+    @Test fun shortSleepOnlyAddsYearsUpTo4() {
         assertEquals(0f, Healthspan.sleepTerm(480f).years, 0f)
         assertEquals(0f, Healthspan.sleepTerm(420f).years, 0f)
         assertEquals(1.62f, Healthspan.sleepTerm(330f).years, 0.01f)
@@ -90,7 +90,7 @@ class HealthspanTest {
         assertEquals(3.98f, Healthspan.sleepTerm(240f).years, 0.01f)
     }
 
-    @Test fun `strength gives credit only, with no penalty at high doses`() {
+    @Test fun strengthGivesCreditOnlyWithNoPenaltyAtHighDoses() {
         assertEquals(-0.79f, Healthspan.strengthTerm(30f).years, 0.01f)
         assertEquals(-1.52f, Healthspan.strengthTerm(105f).years, 0.01f)
         assertEquals(0f, Healthspan.strengthTerm(0f).years, 0f)
@@ -98,7 +98,7 @@ class HealthspanTest {
         assertEquals(-0.91f, Healthspan.strengthTerm(200f).years, 0.01f)
     }
 
-    @Test fun `pace is 1x inside the noise gate`() {
+    @Test fun paceIs1xInsideTheNoiseGate() {
         assertEquals(1f, Healthspan.pace(0.2f, 0.1f, listOf(0f, 0.1f, 0.2f))!!, 0f)
         // 0.42 y worse than the 6 months moves pace by about 1x: rounded to the nearest 0.5x.
         assertEquals(2f, Healthspan.pace(0.52f, 0.1f, listOf(0.1f, 0.1f, 0.1f))!!, 0f)
@@ -117,7 +117,7 @@ class HealthspanTest {
         firstDay = asOf - days * day,
     )
 
-    @Test fun `weekly estimate from daily data`() {
+    @Test fun weeklyEstimateFromDailyData() {
         val (r, why) = Healthspan.estimate(UserProfile(sex = man), 35, dailyA())
         assertNull(why)
         r!!
@@ -132,7 +132,7 @@ class HealthspanTest {
         assertEquals(Habit.Vo2max, r.lever!!.habit)
     }
 
-    @Test fun `early estimate after 30 days, withheld before`() {
+    @Test fun earlyEstimateAfter30DaysWithheldBefore() {
         val profile = UserProfile(sex = man)
         assertEquals(Healthspan.Withheld.Learning, Healthspan.estimate(profile, 35, dailyA(20)).second)
         val (r, _) = Healthspan.estimate(profile, 35, dailyA(42))
@@ -141,7 +141,7 @@ class HealthspanTest {
         assertNull(r.pace)
     }
 
-    @Test fun `withholding order`() {
+    @Test fun withholdingOrder() {
         assertEquals(Healthspan.Withheld.NoAge, Healthspan.estimate(UserProfile(sex = man), null, dailyA()).second)
         assertEquals(Healthspan.Withheld.Age, Healthspan.estimate(UserProfile(sex = man), 19, dailyA()).second)
         assertEquals(Healthspan.Withheld.Sex, Healthspan.estimate(UserProfile(), 35, dailyA()).second)
@@ -150,7 +150,7 @@ class HealthspanTest {
         assertEquals(Healthspan.Withheld.RestingHr, Healthspan.estimate(UserProfile(sex = man), 35, sparse).second)
     }
 
-    @Test fun `last week's estimate is the stored Sunday before, over a clock change too`() {
+    @Test fun lastWeeksEstimateIsTheStoredSundayBeforeOverAClockChangeToo() {
         val day = 86_400L
         val sunday = 1_760_745_600L
         // A week before, an hour off for the clock change: still last week.

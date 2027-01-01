@@ -149,7 +149,7 @@ fun GlowTodayScreen(
     /** Opens the profile, for the Habit Age card's reminder to add a birth year or sex. */
     onOpenProfile: () -> Unit = {},
     /** The weekly Habit Age estimate, or why it's withheld; null hides the card. */
-    healthspan: org.openstrap.app.data.Healthspan.Outcome? = null,
+    healthspan: org.openstrap.core.scores.Healthspan.Outcome? = null,
     /** The Sunday of the last Habit Age estimate opened, so Today stops offering it ([habitAgeNew]). */
     habitAgeSeenAsOf: LocalDate? = null,
     /** Per-day history for Your week; null leaves its steps out. */
@@ -869,7 +869,7 @@ private fun StuckHero(ctx: TodayContext, strap: TodayStrap, onSyncNow: () -> Uni
 
 @Composable
 private fun TodayRow(
-    slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.app.data.Healthspan.Outcome?, history: DailyHistory?,
+    slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.core.scores.Healthspan.Outcome?, history: DailyHistory?,
     checkIn: Int?, onCheckIn: (Int?) -> Unit, onOpenMetric: (Metric) -> Unit,
     onOpenWorkout: (Long) -> Unit, onOpenHealthspan: () -> Unit, onOpenProfile: () -> Unit,
     suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,

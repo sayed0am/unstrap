@@ -5,9 +5,9 @@ import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.settings.UserProfile

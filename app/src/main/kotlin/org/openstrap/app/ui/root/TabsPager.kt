@@ -6,11 +6,10 @@ package org.openstrap.app.ui.root
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.pager.HorizontalPager
-import org.openstrap.app.ui.components.dayHeld
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -31,11 +30,12 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import org.openstrap.app.AppContainer
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.presentation.dayTitle
+import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.components.GrowProgress
 import org.openstrap.app.ui.components.ListDetail
 import org.openstrap.app.ui.components.Motion
@@ -43,11 +43,12 @@ import org.openstrap.app.ui.components.NavItem
 import org.openstrap.app.ui.components.NavRailWidth
 import org.openstrap.app.ui.components.PullToSync
 import org.openstrap.app.ui.components.SideBySideWidth
+import org.openstrap.app.ui.components.dayHeld
 import org.openstrap.app.ui.components.sinkBehind
+import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayPicker
 import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LocalScrollToTop
@@ -56,10 +57,7 @@ import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.StrapChip
 import org.openstrap.app.ui.dashboard.Wear
-import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.ui.dashboard.heroLightAngle
-import org.openstrap.app.ui.glow.draw.momentMood
-import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.glow.AllMetricsSheet
 import org.openstrap.app.ui.glow.GlowActivityScreen
 import org.openstrap.app.ui.glow.GlowRecoveryScreen
@@ -69,15 +67,17 @@ import org.openstrap.app.ui.glow.HomeTab
 import org.openstrap.app.ui.glow.IndexTarget
 import org.openstrap.app.ui.glow.LiveHeroHooks
 import org.openstrap.app.ui.glow.LocalGlowMood
-import org.openstrap.app.ui.glow.LocalHeroLightAngle
-import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.LocalGlowPagePaused
+import org.openstrap.app.ui.glow.LocalHeroLightAngle
 import org.openstrap.app.ui.glow.TodayStrap
 import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.glow.metricIndex
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.scores.Healthspan
 
 /** Each tab's place in the bar: its label, icons and the capsule's colour while it shows (spec 3.2). */
 fun tabItems(): List<NavItem> = Tab.entries.map { tab ->

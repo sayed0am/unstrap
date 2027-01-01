@@ -20,6 +20,7 @@ import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Vo2max
 import org.robolectric.RobolectricTestRunner

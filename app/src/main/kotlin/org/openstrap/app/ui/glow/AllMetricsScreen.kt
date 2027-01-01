@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.i18n.Strings
@@ -32,6 +31,7 @@ import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Healthspan
 
 /*
  * All metrics (decision 3): a map of every number and screen the app already has, grouped by what it's about, so

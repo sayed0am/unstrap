@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -7,8 +7,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.settings.UserProfile
 

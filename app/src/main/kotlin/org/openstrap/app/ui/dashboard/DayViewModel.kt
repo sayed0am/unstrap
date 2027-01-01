@@ -168,7 +168,7 @@ data class DayScreenState(
     val day: DayUiState = DayUiState(date = date),
     val recoveryState: RecoveryState = RecoveryState.Loading,
     /** The weekly Healthspan estimate for [date], or why it's withheld; null while loading or on failure. */
-    val healthspan: org.openstrap.app.data.Healthspan.Outcome? = null,
+    val healthspan: org.openstrap.core.scores.Healthspan.Outcome? = null,
     /** Your usual steps by the end of each hour, null until there are enough worn days. */
     val usualSteps: List<Float>? = null,
     val activity: ActivityHistory = ActivityHistory(),
@@ -430,14 +430,14 @@ class DayViewModel(
 
     /** The weekly Healthspan estimate for [d], or why it's withheld; null while loading or on failure. */
     @OptIn(FlowPreview::class)
-    private fun healthspanOf(d: LocalDate): Flow<org.openstrap.app.data.Healthspan.Outcome?> =
+    private fun healthspanOf(d: LocalDate): Flow<org.openstrap.core.scores.Healthspan.Outcome?> =
         combine(profile, repo.changes().debounce(CHANGES_SETTLE_MS)) { p, _ -> p }
             .mapLatest { p ->
                 withContext(work) {
                     catching { repo.healthspan(d, p) }.onFailure { Log.w("unstrap", "healthspan failed", it) }.getOrNull()
                 }
             }
-            .onStart<org.openstrap.app.data.Healthspan.Outcome?> { emit(null) }
+            .onStart<org.openstrap.core.scores.Healthspan.Outcome?> { emit(null) }
 
     /** Each day's Heart points and stored calories up to [d], for the Activity tab and its details. */
     private fun activityOf(d: LocalDate): Flow<ActivityHistory> = combine(

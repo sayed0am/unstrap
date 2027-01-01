@@ -150,8 +150,8 @@ class AllMetricsTest {
     }
 
     @Test fun `Habit Age shows what its page shows`() {
-        val learning = org.openstrap.app.data.Healthspan.Outcome(
-            null, org.openstrap.app.data.Healthspan.Withheld.Learning, age = 30,
+        val learning = org.openstrap.core.scores.Healthspan.Outcome(
+            null, org.openstrap.core.scores.Healthspan.Withheld.Learning, age = 30,
         )
         assertEquals("30" to "Starting point", habitAgeRow(learning))
         assertEquals(null to "No estimate yet", habitAgeRow(null))
