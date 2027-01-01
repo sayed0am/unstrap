@@ -35,9 +35,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
 import org.openstrap.app.AppContainer
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.WorkoutPlan
-import org.openstrap.app.data.WorkoutSetup
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
@@ -65,6 +62,9 @@ import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.scores.SportSettings
+import org.openstrap.core.scores.WorkoutPlan
+import org.openstrap.core.scores.WorkoutSetup
 import org.openstrap.core.scores.Workouts
 
 /** The highest heart rate the add workout chart allows for when yours isn't known. */

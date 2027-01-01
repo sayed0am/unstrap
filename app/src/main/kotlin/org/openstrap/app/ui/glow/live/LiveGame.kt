@@ -9,8 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Phase
-import org.openstrap.app.data.Structure
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.components.FixedList
@@ -25,6 +23,8 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.Phase
+import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutRecorder
 
 /**

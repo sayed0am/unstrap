@@ -1,12 +1,9 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
-import org.openstrap.app.ui.workout.StartCopy
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.scores.Games
-import org.openstrap.core.scores.HeartZones
 
 class GamesTest {
     @Test
@@ -50,16 +47,5 @@ class GamesTest {
         // A game's period ending buzzes long, a break ending as work starts.
         assertEquals(WorkoutBuzz.LONG, WorkoutBuzz.of(Switch.RestStarts, game = true))
         assertEquals(WorkoutBuzz.WORK_STARTS, WorkoutBuzz.of(Switch.WorkStarts, game = true))
-    }
-
-    @Test
-    fun periodsAreNamedByTheirPlace() {
-        assertEquals("1st half", StartCopy.periodName(0, 2))
-        assertEquals("2nd half", StartCopy.periodName(1, 2))
-        assertEquals("3rd quarter", StartCopy.periodName(2, 4))
-        assertEquals("Period 2", StartCopy.periodName(1, 3))
-        assertEquals("Half time", StartCopy.breakName(2))
-        assertEquals("Break", StartCopy.breakName(4))
-        assertEquals("Halves", StartCopy.structureName(Structure.HALVES))
     }
 }

@@ -302,7 +302,7 @@ object FamilySummary {
 
     /** Whether a kcal [target] was reached: at [reachedSeconds], or by the [activeKcal] at the end. */
     fun targetReached(target: String?, reachedSeconds: Long?, activeKcal: Int?): Boolean {
-        val k = org.openstrap.app.data.WorkoutTarget.parse(target) as? org.openstrap.app.data.WorkoutTarget.Kcal ?: return false
+        val k = org.openstrap.core.scores.WorkoutTarget.parse(target) as? org.openstrap.core.scores.WorkoutTarget.Kcal ?: return false
         return reachedSeconds != null || (activeKcal != null && activeKcal >= k.kcal)
     }
 
@@ -349,8 +349,8 @@ object FamilySummary {
     fun gpsDistance(meters: Float?, fromSteps: Boolean): Float? = meters?.takeIf { !fromSteps && it > 0f }
 
     /** The family a summary takes for [sportType] with its [structure]: rounds make any sport's summary an intervals one. */
-    fun familyOf(sportType: Int, structure: org.openstrap.app.data.Structure?): Workouts.Family = when (structure) {
-        is org.openstrap.app.data.Structure.Periods -> Workouts.Family.Games
+    fun familyOf(sportType: Int, structure: org.openstrap.core.scores.Structure?): Workouts.Family = when (structure) {
+        is org.openstrap.core.scores.Structure.Periods -> Workouts.Family.Games
         null -> Workouts.family(sportType)
         else -> Workouts.Family.Intervals
     }

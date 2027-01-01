@@ -1,10 +1,9 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.presentation.label
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CoachingTest {
     /** Feeds [zone] once a second for [seconds] from [from]; the cues that came, with when. */
@@ -62,9 +61,8 @@ class CoachingTest {
     }
 
     @Test
-    fun kcalTargetCodeAndLabel() {
+    fun kcalTargetCode() {
         assertEquals("k:300", WorkoutTarget.Kcal(300).code)
-        assertEquals("300 kcal", WorkoutTarget.Kcal(300).label)
         assertEquals(WorkoutTarget.Kcal(500), WorkoutTarget.parse("k:500"))
         assertNull(WorkoutTarget.parse("k:0"))
         assertNull(WorkoutTarget.parse("k:abc"))

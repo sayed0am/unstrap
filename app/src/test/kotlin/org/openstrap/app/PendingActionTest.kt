@@ -8,10 +8,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.WorkoutPlan
-import org.openstrap.app.data.WorkoutTarget
+import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutPlan
+import org.openstrap.core.scores.WorkoutTarget
 import org.robolectric.RobolectricTestRunner
 
 /**

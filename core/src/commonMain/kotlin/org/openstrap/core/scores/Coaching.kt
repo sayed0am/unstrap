@@ -1,4 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
+
 
 
 /**

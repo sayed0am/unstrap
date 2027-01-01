@@ -1,15 +1,15 @@
 package org.openstrap.app.ui.glow.live
 
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Phase
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.scores.Phase
 
 /* The words of HIIT's phase hero (boards HaloLiveHiitWork and HaloLiveHiitRest), apart from the screen that lays them out. */
 

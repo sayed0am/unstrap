@@ -41,7 +41,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.Structure
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.EarnedLine
@@ -69,6 +68,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 
@@ -188,7 +188,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     }
 
     fun intervals(): SummaryHero {
-        val done = org.openstrap.app.data.Phases.roundsDone(summary.rounds)
+        val done = org.openstrap.core.scores.Phases.roundsDone(summary.rounds)
         val reps = summary.structure is Structure.Reps
         if (done == 0) return byTime(listOf(avg to w.avgBpm, peak to w.peak))
         return SummaryHero(

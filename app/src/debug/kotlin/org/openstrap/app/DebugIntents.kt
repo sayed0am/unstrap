@@ -12,7 +12,6 @@ import org.openstrap.app.MainActivity.Companion.EXTRA_SHOW_SUMMARY
 import org.openstrap.app.MainActivity.Companion.EXTRA_STRAP_STATE
 import org.openstrap.app.MainActivity.Companion.EXTRA_WORKOUT_NOTIFICATION
 import org.openstrap.app.MainActivity.Companion.MOMENT_NOW
-import org.openstrap.app.data.Cue
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.catching
 import org.openstrap.app.device.StrapManager
@@ -22,6 +21,7 @@ import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.StrapPreview
 import org.openstrap.app.ui.glow.debugRecoveryScoreState
 import org.openstrap.app.ui.root.DebugPreviews
+import org.openstrap.core.scores.Cue
 import org.openstrap.core.settings.PairedDevice
 
 private const val TAG = "unstrap"

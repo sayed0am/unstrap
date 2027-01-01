@@ -1,9 +1,6 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import org.openstrap.core.db.SavedWorkout
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.core.scores.Strength
-import org.openstrap.core.scores.Workouts
 
 
 /**

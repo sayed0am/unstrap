@@ -8,11 +8,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.ui.glow.live.heroTint
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 
 /*

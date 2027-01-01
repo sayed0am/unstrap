@@ -41,9 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutSetup
-import org.openstrap.app.data.WorkoutSetup.GoalKind
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.components.rememberHaptics
@@ -54,6 +51,9 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.scores.WorkoutSetup
+import org.openstrap.core.scores.WorkoutSetup.GoalKind
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 
 /*

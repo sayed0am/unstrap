@@ -101,7 +101,7 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
                 StartRecordingInput(
                     w.sportType, w.start, WorkoutRecorder.activeSeconds(w, now), r.paused,
                     bpm = bpm, zone = WorkoutRecorder.liveZone(bpm, r.maxHeartRate, read.zones),
-                    resting = r.resting || r.phase(now) is org.openstrap.app.data.Phase.Rest,
+                    resting = r.resting || r.phase(now) is org.openstrap.core.scores.Phase.Rest,
                     asking = r.endPrompt != null,
                     figures = recordingFigures(r, WorkoutRecorder.activeSeconds(w, now), read.live),
                 )

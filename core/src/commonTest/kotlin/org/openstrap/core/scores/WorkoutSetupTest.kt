@@ -1,14 +1,10 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.presentation.label
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.core.scores.Strength
-import org.openstrap.core.scores.Workouts
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.openstrap.core.scores.Workouts.Family
 
 class WorkoutSetupTest {
@@ -43,7 +39,7 @@ class WorkoutSetupTest {
 
     @Test
     fun everyOutdoorSportIsADistanceOne() {
-        Workouts.OUTDOOR.forEach { assertEquals("sport $it", Family.Distance, Workouts.family(it)) }
+        Workouts.OUTDOOR.forEach { assertEquals(Family.Distance, Workouts.family(it), "sport $it") }
     }
 
     @Test
@@ -158,10 +154,6 @@ class WorkoutSetupTest {
     fun distanceGoals() {
         assertEquals(WorkoutTarget.Distance(5000), WorkoutTarget.parse("d:5000"))
         assertNull(WorkoutTarget.parse("d:0"))
-        assertEquals("5 km", WorkoutTarget.Distance(5000).label)
-        assertEquals("21.1 km", WorkoutTarget.Distance(21_100).label)
-        assertEquals("800 m", WorkoutTarget.Distance(800).label)
-        assertEquals("Zone 2 to 3", WorkoutTarget.Zones(1, 2).label)
     }
 
     @Test
@@ -180,7 +172,7 @@ class WorkoutSetupTest {
         assertNull(Coach(WorkoutTarget.Distance(5000), reachedAt = 5).distance(10, 6000f))
     }
 
-    @Test fun `Ready's goal kinds, a distance where there is one, intervals for a run`() {
+    @Test fun readysGoalKindsADistanceWhereThereIsOneIntervalsForARun() {
         val k = WorkoutSetup.GoalKind.entries
         assertEquals(k, WorkoutSetup.goalKinds(1, hasDistance = true))
         assertEquals(k, WorkoutSetup.goalKinds(2, hasDistance = true))
@@ -191,7 +183,7 @@ class WorkoutSetupTest {
         assertEquals(WorkoutSetup.GoalKind.None, WorkoutSetup.goalKind(WorkoutTarget.Kcal(300), null))
     }
 
-    @Test fun `a second zone tapped makes a range, a third starts over`() {
+    @Test fun aSecondZoneTappedMakesARangeAThirdStartsOver() {
         val z2 = WorkoutSetup.pickZone(null, 1)
         assertEquals(WorkoutTarget.Zones(1, 1), z2)
         assertEquals(WorkoutTarget.Zones(1, 2), WorkoutSetup.pickZone(z2, 2))

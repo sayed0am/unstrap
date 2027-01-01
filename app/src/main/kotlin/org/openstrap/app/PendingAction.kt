@@ -2,10 +2,10 @@ package org.openstrap.app
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.lifecycle.ViewModel
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.WorkoutPlan
-import org.openstrap.app.data.WorkoutTarget
+import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutPlan
+import org.openstrap.core.scores.WorkoutTarget
 
 /**
  * What to do once a permission screen or a system setting answers. It is kept as data, not a closure, so it

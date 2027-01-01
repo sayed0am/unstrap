@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.SportSettings
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup

@@ -71,7 +71,7 @@ internal fun LiveIndoorScreen(
     val figures = if (distance != null) listOf(distance, average, activeKcal)
     else listOf(average, stats?.max?.toString() to stringResource(R.string.workout_live_figure_peak_bpm), activeKcal)
     // Time reps on the treadmill side: the rep is the hero, and the heart rate is in the card.
-    val reps = r.structure is org.openstrap.app.data.Structure.Reps
+    val reps = r.structure is org.openstrap.core.scores.Structure.Reps
     // A short phone on its side: the card alone, bpm in it, in place of the hero.
     val short = !split && shortLandscape(compact)
     val card = !split && (!compact || short)

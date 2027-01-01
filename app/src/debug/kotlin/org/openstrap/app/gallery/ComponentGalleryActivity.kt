@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.data.Phase
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.ui.glow.CardSize
@@ -60,6 +59,7 @@ import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.scores.Phase
 
 /**
  * Debug builds only: every design v2 foundation piece on one scrolling screen, to check them on a phone, then the live

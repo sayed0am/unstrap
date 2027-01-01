@@ -6,8 +6,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutTarget
 
 /** The ongoing workout notification's card: what it says collapsed and expanded, its colour and its zone strip (spec 6.3). */
 class NotificationCopyTest {

@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 /**
  * Every workout buzz on the strap by name (workouts spec 5), so each kind of workout says the same thing the same

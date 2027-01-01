@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
@@ -28,6 +27,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 
 /**
@@ -46,7 +46,7 @@ enum class GlanceAction { Pause, Resume, KeepGoing, End, Open, SetDone, StartSet
  * heart rate's [drop] since the work ended. [everyMinute] work ends on Done.
  */
 data class IntervalMoment(
-    val phase: org.openstrap.app.data.Phase,
+    val phase: org.openstrap.core.scores.Phase,
     val round: Int,
     val rounds: Int,
     val left: Long? = null,
@@ -252,36 +252,36 @@ internal fun intervalMoment(r: WorkoutState.Recording, now: Long, bpm: Int?, rea
     val p = r.phase(now) ?: return null
     val active = WorkoutRecorder.activeSeconds(r.workout, now)
     val rest = when (s) {
-        is org.openstrap.app.data.Structure.Timed -> s.rest
-        is org.openstrap.app.data.Structure.Reps -> s.rest
-        is org.openstrap.app.data.Structure.EveryMinute -> null
-        is org.openstrap.app.data.Structure.Periods -> s.rest
+        is org.openstrap.core.scores.Structure.Timed -> s.rest
+        is org.openstrap.core.scores.Structure.Reps -> s.rest
+        is org.openstrap.core.scores.Structure.EveryMinute -> null
+        is org.openstrap.core.scores.Structure.Periods -> s.rest
     }
     return when (p) {
-        is org.openstrap.app.data.Phase.Work -> {
-            val meters = (s as? org.openstrap.app.data.Structure.Reps)?.meters?.let { goal ->
+        is org.openstrap.core.scores.Phase.Work -> {
+            val meters = (s as? org.openstrap.core.scores.Structure.Reps)?.meters?.let { goal ->
                 val ran = route.filter { it.t >= p.start }.takeIf { it.size > 1 }?.let { Route.distance(it, r.workout.pauseRanges).toFloat() } ?: 0f
                 (goal - ran).coerceAtLeast(0f)
             }
-            val minuteLeft = (s as? org.openstrap.app.data.Structure.EveryMinute)?.let {
+            val minuteLeft = (s as? org.openstrap.core.scores.Structure.EveryMinute)?.let {
                 WorkoutRecorder.activeSeconds(r.workout, p.start) + it.period - active
             }
             IntervalMoment(
                 p, p.round + 1, s.rounds, left = (p.endsAt?.let { it - active } ?: minuteLeft)?.coerceAtLeast(0), metersLeft = meters,
-                nextRest = rest.takeIf { p.round + 1 < s.rounds }, everyMinute = s is org.openstrap.app.data.Structure.EveryMinute,
-                periodLength = (s as? org.openstrap.app.data.Structure.Periods)?.length,
-                reps = s is org.openstrap.app.data.Structure.Reps,
+                nextRest = rest.takeIf { p.round + 1 < s.rounds }, everyMinute = s is org.openstrap.core.scores.Structure.EveryMinute,
+                periodLength = (s as? org.openstrap.core.scores.Structure.Periods)?.length,
+                reps = s is org.openstrap.core.scores.Structure.Reps,
             )
         }
-        is org.openstrap.app.data.Phase.Rest -> {
+        is org.openstrap.core.scores.Phase.Rest -> {
             val atEnd = Workouts.heartRateAt(readings, p.start)
             IntervalMoment(
                 p, p.round + 2, s.rounds, left = (p.endsAt - active).coerceAtLeast(0),
-                drop = if (atEnd != null && bpm != null) atEnd - bpm else null, reps = s is org.openstrap.app.data.Structure.Reps,
+                drop = if (atEnd != null && bpm != null) atEnd - bpm else null, reps = s is org.openstrap.core.scores.Structure.Reps,
             )
         }
-        org.openstrap.app.data.Phase.WarmUp -> IntervalMoment(p, 1, s.rounds)
-        org.openstrap.app.data.Phase.Done -> IntervalMoment(p, s.rounds, s.rounds)
+        org.openstrap.core.scores.Phase.WarmUp -> IntervalMoment(p, 1, s.rounds)
+        org.openstrap.core.scores.Phase.Done -> IntervalMoment(p, s.rounds, s.rounds)
     }
 }
 
@@ -483,7 +483,7 @@ object Glance {
         if (m == null || m.periodLength == null) return game.copy(line1 = "${Workouts.sportName(i.sportType)}, ${base.clock}")
         val period = StartCopy.periodName(m.round - 1, m.rounds, strings)
         return when (m.phase) {
-            is org.openstrap.app.data.Phase.Work -> {
+            is org.openstrap.core.scores.Phase.Work -> {
                 val inPeriodS = (m.periodLength - (m.left ?: 0)).coerceAtLeast(0)
                 val inPeriod = Units.workoutClock(inPeriodS)
                 game.copy(
@@ -493,7 +493,7 @@ object Glance {
                     action = GlanceAction.Skip, actionLabel = StartCopy.breakName(m.rounds, strings),
                 )
             }
-            is org.openstrap.app.data.Phase.Rest -> {
+            is org.openstrap.core.scores.Phase.Rest -> {
                 val left = Units.workoutClock(m.left ?: 0)
                 game.copy(
                     figure = Units.workoutClock(m.left ?: 0, Units.DOT_LOCALE), unit = strings.get(R.string.workout_glance_unit_left),
@@ -516,7 +516,7 @@ object Glance {
         val start = base.copy(goal = null, toGo = null, progress = null)
         val bpmText = bpm?.let { strings.format(R.string.workout_glance_bpm, it) }
         return when (m.phase) {
-            is org.openstrap.app.data.Phase.Work -> {
+            is org.openstrap.core.scores.Phase.Work -> {
                 val figure = m.metersLeft?.let { "${it.toInt()}" } ?: m.left?.toString()
                 start.copy(
                     figure = figure,
@@ -541,7 +541,7 @@ object Glance {
                     actionLabel = strings.get(if (m.everyMinute) R.string.workout_glance_done else R.string.workout_glance_pause),
                 )
             }
-            is org.openstrap.app.data.Phase.Rest -> start.copy(
+            is org.openstrap.core.scores.Phase.Rest -> start.copy(
                 figure = m.left?.toString(), unit = strings.get(R.string.workout_glance_unit_s_rest), tint = GlanceTint.Rest,
                 line1 = strings.format(
                     if (m.reps) R.string.workout_glance_rest_rep_next else R.string.workout_glance_rest_round_next, m.round,
@@ -550,11 +550,11 @@ object Glance {
                 action = GlanceAction.Skip, actionLabel = strings.get(R.string.workout_glance_skip_rest),
                 second = GlanceAction.AddRest, secondLabel = strings.get(R.string.workout_glance_add_rest_10),
             )
-            org.openstrap.app.data.Phase.WarmUp -> start.copy(
+            org.openstrap.core.scores.Phase.WarmUp -> start.copy(
                 line1 = strings.format(R.string.workout_glance_warming_up, base.clock), line2 = bpmText, action = GlanceAction.Skip,
                 actionLabel = strings.get(R.string.workout_glance_start_rounds), bpm = null,
             )
-            org.openstrap.app.data.Phase.Done -> start.copy(
+            org.openstrap.core.scores.Phase.Done -> start.copy(
                 line1 = strings.plural(
                     if (m.reps) R.plurals.workout_glance_all_reps_done else R.plurals.workout_glance_all_rounds_done, m.rounds, m.rounds,
                 ),

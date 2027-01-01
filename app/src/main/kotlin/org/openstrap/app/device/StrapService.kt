@@ -29,7 +29,6 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.catching
 import org.openstrap.app.presentation.NotificationCopy
 import org.openstrap.app.presentation.StrapBands
@@ -41,6 +40,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 

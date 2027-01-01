@@ -2,9 +2,9 @@ package org.openstrap.app.presentation
 
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 
 /*

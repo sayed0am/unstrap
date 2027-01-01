@@ -6,7 +6,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WorkoutEffectEngine
 import org.openstrap.app.data.WorkoutHeartRateCheck
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
@@ -16,6 +15,7 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
 

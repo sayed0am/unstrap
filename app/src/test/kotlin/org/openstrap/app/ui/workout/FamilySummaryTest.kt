@@ -7,10 +7,10 @@ import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Structure
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.Workouts
 
 class FamilySummaryTest {

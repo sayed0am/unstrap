@@ -131,7 +131,7 @@ internal fun LiveDistanceScreen(
     // Read where it shows, so the screen holds still between seconds.
     val averagePace = { Pace.of(distance, active.value) }
     val accuracy = route.lastOrNull()?.accuracy
-    val reps = r.structure is org.openstrap.app.data.Structure.Reps
+    val reps = r.structure is org.openstrap.core.scores.Structure.Reps
     val gps = WorkoutCopy.gpsPill(accuracy) to if (accuracy != null && accuracy <= Route.MAX_ACCURACY_M) TrendGood else TrendBad
     // Kept across recompositions, so the frames and pages that take them can skip while nothing they show changed.
     val status = remember(gps) { listOf(gps) }
@@ -275,10 +275,10 @@ private fun RepPage(
 ) {
     val now = nowTicking()
     val m = org.openstrap.app.ui.workout.intervalMoment(r, now, bpm, readings, route) ?: return
-    val structure = r.structure as? org.openstrap.app.data.Structure.Reps ?: return
+    val structure = r.structure as? org.openstrap.core.scores.Structure.Reps ?: return
     val (repLength, repUnit) = org.openstrap.app.ui.workout.StartCopy.repParts(structure)
     val repName = stringResource(R.string.workout_live_rep_length, repLength, repUnit)
-    val rest = m.phase is org.openstrap.app.data.Phase.Rest
+    val rest = m.phase is org.openstrap.core.scores.Phase.Rest
     val sport = if (rest) RestColor else color
     val tint = heroTint(sport)
     // Board HaloLiveRunReps: the rep as the lit hero with its bar, the plan and each rep's time in a solid card with the
@@ -286,25 +286,25 @@ private fun RepPage(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         LiveHero(sport, liveAngle(r)) {
             val next = when (m.phase) {
-                is org.openstrap.app.data.Phase.Work ->
+                is org.openstrap.core.scores.Phase.Work ->
                     m.nextRest?.let { stringResource(R.string.workout_live_then_rest, org.openstrap.app.ui.workout.StartCopy.restText(it)) }
                         ?: stringResource(R.string.workout_live_last_rep)
-                is org.openstrap.app.data.Phase.Rest -> stringResource(R.string.workout_live_rep_next, m.round)
-                org.openstrap.app.data.Phase.WarmUp -> pluralStringResource(R.plurals.workout_live_reps_after, m.rounds, m.rounds)
-                org.openstrap.app.data.Phase.Done -> ""
+                is org.openstrap.core.scores.Phase.Rest -> stringResource(R.string.workout_live_rep_next, m.round)
+                org.openstrap.core.scores.Phase.WarmUp -> pluralStringResource(R.plurals.workout_live_reps_after, m.rounds, m.rounds)
+                org.openstrap.core.scores.Phase.Done -> ""
             }
             HeroTitle(
                 when (m.phase) {
-                    is org.openstrap.app.data.Phase.Work -> stringResource(R.string.workout_live_rep_of, m.round, m.rounds)
-                    is org.openstrap.app.data.Phase.Rest -> stringResource(R.string.workout_live_done_of, m.round - 1, m.rounds)
-                    org.openstrap.app.data.Phase.WarmUp -> stringResource(R.string.workout_live_warm_up)
-                    org.openstrap.app.data.Phase.Done -> pluralStringResource(R.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
+                    is org.openstrap.core.scores.Phase.Work -> stringResource(R.string.workout_live_rep_of, m.round, m.rounds)
+                    is org.openstrap.core.scores.Phase.Rest -> stringResource(R.string.workout_live_done_of, m.round - 1, m.rounds)
+                    org.openstrap.core.scores.Phase.WarmUp -> stringResource(R.string.workout_live_warm_up)
+                    org.openstrap.core.scores.Phase.Done -> pluralStringResource(R.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
                 },
                 next, tint,
             )
             RoundBar(m)
             val (value, unit) = when {
-                m.phase is org.openstrap.app.data.Phase.Work &&
+                m.phase is org.openstrap.core.scores.Phase.Work &&
                     m.metersLeft != null -> "${m.metersLeft.toInt()}" to stringResource(R.string.workout_live_unit_m_to_go)
                 m.left != null -> dotClock(m.left) to stringResource(
                     if (rest) R.string.workout_live_unit_rest_left else R.string.workout_live_unit_left,
@@ -313,15 +313,15 @@ private fun RepPage(
             }
             if (value != null) HaloBigNumber(value, BigNumber.Live, unit = unit, unitColor = tint)
             val line = when {
-                m.phase is org.openstrap.app.data.Phase.Work -> Route.currentPace(route)?.let { pace ->
+                m.phase is org.openstrap.core.scores.Phase.Work -> Route.currentPace(route)?.let { pace ->
                     structure.meters?.let { meters -> workoutClock((pace * meters / 1000).toLong()) }
                         ?.let { stringResource(R.string.workout_live_rep_pace, it, repName) }
                         ?: Pace.clock(pace)?.let {
                             stringResource(Units.res(R.string.workout_live_rep_pace_km, R.string.workout_live_rep_pace_mi), it)
                         }
                 }
-                m.phase == org.openstrap.app.data.Phase.WarmUp -> stringResource(R.string.workout_live_reps_skip_hint)
-                m.phase == org.openstrap.app.data.Phase.Done -> stringResource(R.string.workout_live_end_or_keep)
+                m.phase == org.openstrap.core.scores.Phase.WarmUp -> stringResource(R.string.workout_live_reps_skip_hint)
+                m.phase == org.openstrap.core.scores.Phase.Done -> stringResource(R.string.workout_live_end_or_keep)
                 else -> null
             }
             if (line != null) HeroLine(line, tint)

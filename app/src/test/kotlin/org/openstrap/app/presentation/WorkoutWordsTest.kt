@@ -4,11 +4,11 @@ import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.ui.workout.Glance
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutTarget
 
 /** The workout's shared words, and the notification and live lines that read them, on a German phone. */
 class WorkoutWordsTest {
@@ -53,5 +53,14 @@ class WorkoutWordsTest {
         assertEquals("4,32 km", Glance.kmWithUnit(4320f))
         assertEquals("0 m", Glance.kmWithUnit(0f))
         assertEquals("4.32", Glance.kmFigure(4320f))
+    }
+
+    @Test
+    fun goalsInWords() {
+        assertEquals("300 kcal", WorkoutTarget.Kcal(300).label)
+        assertEquals("5 km", WorkoutTarget.Distance(5000).label)
+        assertEquals("21.1 km", WorkoutTarget.Distance(21_100).label)
+        assertEquals("800 m", WorkoutTarget.Distance(800).label)
+        assertEquals("Zone 2 to 3", WorkoutTarget.Zones(1, 2).label)
     }
 }

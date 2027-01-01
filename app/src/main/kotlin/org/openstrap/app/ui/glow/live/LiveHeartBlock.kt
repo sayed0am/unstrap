@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.components.FixedList
@@ -44,6 +43,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutTarget
 
 /*
  * The heart rate on the live screens (boards HaloLiveRunA and its family): bpm with the zone's large chip, and the

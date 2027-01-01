@@ -59,7 +59,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.RecentChip
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.presentation.chooseSections
 import org.openstrap.app.presentation.exactName
@@ -77,6 +76,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.core.scores.RecentChip
 import org.openstrap.core.scores.SportGroup
 import org.openstrap.core.scores.SportGroups
 import org.openstrap.core.scores.SportSection

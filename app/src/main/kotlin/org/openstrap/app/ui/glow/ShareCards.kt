@@ -50,8 +50,6 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.cos
 import org.openstrap.app.R
-import org.openstrap.app.data.Phases
-import org.openstrap.app.data.Structure
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.EarnedLine
@@ -66,8 +64,10 @@ import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.familyColor
+import org.openstrap.core.scores.Phases
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 

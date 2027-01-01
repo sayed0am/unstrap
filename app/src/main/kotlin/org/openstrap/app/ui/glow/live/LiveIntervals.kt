@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.Phase
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
@@ -55,6 +54,7 @@ import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.intervalMoment
 import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.scores.Phase
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 
@@ -146,7 +146,7 @@ internal fun LiveIntervalsScreen(
 @Composable
 private fun phaseLap(r: WorkoutState.Recording, phase: Phase, onSkip: () -> Unit, onAddRest: () -> Unit): (@Composable () -> Unit)? {
     if (r.paused) return null
-    val done = phase is Phase.Work && r.structure is org.openstrap.app.data.Structure.EveryMinute
+    val done = phase is Phase.Work && r.structure is org.openstrap.core.scores.Structure.EveryMinute
     return when (phase) {
         is Phase.Work -> {
             val label = stringResource(if (done) R.string.workout_live_done_button else R.string.workout_live_skip)

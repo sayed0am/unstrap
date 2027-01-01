@@ -4,13 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutSetup.GoalKind
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutSetup.GoalKind
 import org.openstrap.core.scores.Workouts
 
 /*

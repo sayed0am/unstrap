@@ -100,7 +100,7 @@ internal fun distanceFigure(meters: Int): String = Units.major(meters.toFloat(),
 /** "6 reps of 400 m" after the count. */
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
-internal fun repsUnit(reps: org.openstrap.app.data.Structure.Reps): String =
+internal fun repsUnit(reps: org.openstrap.core.scores.Structure.Reps): String =
     pluralStringResource(R.plurals.ready_hero_reps_of, reps.rounds, StartCopy.repText(reps))
 
 private const val MINUTES_PER_HOUR = 60L

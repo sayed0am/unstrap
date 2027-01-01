@@ -419,14 +419,14 @@ class WorkoutSessionTest {
         val settings = openSettings(context)
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 52))
-            settings.setSportSettings(52, org.openstrap.app.data.SportSettings(trackSets = false))
+            settings.setSportSettings(52, org.openstrap.core.scores.SportSettings(trackSets = false))
         }
         try {
             val s = session(settings = settings)
             s.restore()
             assertFalse(s.recording().strength)
         } finally {
-            runBlocking { settings.setSportSettings(52, org.openstrap.app.data.SportSettings()) }
+            runBlocking { settings.setSportSettings(52, org.openstrap.core.scores.SportSettings()) }
         }
     }
 
