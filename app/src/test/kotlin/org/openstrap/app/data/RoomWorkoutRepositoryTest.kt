@@ -21,6 +21,8 @@ import org.openstrap.app.testing.workout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.repositories.RoomWorkoutRepository
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.scores.WorkoutAnalysis

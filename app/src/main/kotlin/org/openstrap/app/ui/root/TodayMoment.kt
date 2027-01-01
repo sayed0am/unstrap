@@ -23,16 +23,17 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.delay
-import org.openstrap.app.data.Moment
-import org.openstrap.app.data.MomentResolver
 import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.day
+import org.openstrap.app.data.resolve
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.layoutMoment
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.today.Moment
+import org.openstrap.core.today.MomentResolver
 
 /** What the clock says about Today (spec 4.1). */
 class TodayMoment(

@@ -1,15 +1,15 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
+import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
@@ -18,8 +18,10 @@ import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.settings.UserProfile
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
 
 /**
  * The [DayRepository] over Room, through [health]. [strapSteps] is the strap's own running step total, which today's
@@ -41,7 +43,7 @@ class RoomDayRepository(
     override fun dailyPai(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyPai>> = health.dailyPai(from, to)
     override fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>> = health.dailyCalories(from, to)
     override fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> = health.dailySteps(from, to)
-    override fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = health.personalBest(kind)
+    override fun personalBest(kind: String): Flow<PersonalBest?> = health.personalBest(kind)
     override suspend fun mostStepsBefore(date: LocalDate): Int? = health.mostStepsBefore(date)
     override fun deletedSleep(): Flow<List<SleepEdits.Resolved>> = health.deletedSleep()
     override suspend fun setSleepTimes(strap: SleepSession, start: Long, end: Long) = health.setSleepTimes(strap, start, end)
@@ -49,18 +51,18 @@ class RoomDayRepository(
     override suspend fun restoreSleep(strap: SleepSession) = health.restoreSleep(strap)
 
     override fun day(date: LocalDate, isToday: Boolean): Flow<DayData> {
-        val zone = ZoneId.systemDefault()
-        val day = DayWindow.of(date)
+        val zone = phoneZone()
+        val day = DayWindow.of(date, zone)
         // The day's sleep is what ended in it ([SleepHistory.nightOf]). Its readings reach back to the evening before.
         val night = SleepHistory.readingsOf(date, zone)
 
         val activityAndHr = combine(health.activity(day), health.heartRate(day)) { act, hr -> act to hr }
         val vitals = combine(health.spo2(day), health.stress(day), health.hrv(day)) { spo2, stress, hrv -> Triple(spo2, stress, hrv) }
         val span = DayWindow(
-            SleepHistory.endingOn(date.minusDays(SleepHistory.NIGHTS - 1L), zone).from, SleepHistory.endingOn(date, zone).to,
+            SleepHistory.endingOn(date.minusDays(SleepHistory.NIGHTS - 1), zone).from, SleepHistory.endingOn(date, zone).to,
         )
         // The oldest night began the evening before its day, so its readings start there, not at that midnight.
-        val readings = DayWindow(SleepHistory.readingsOf(date.minusDays(SleepHistory.NIGHTS - 1L), zone).from, span.to)
+        val readings = DayWindow(SleepHistory.readingsOf(date.minusDays(SleepHistory.NIGHTS - 1), zone).from, span.to)
         val extras = combine(health.skinTemperature(day), health.breathRate(night), health.latestPai(day.to)) { skin, breath, pai ->
             Triple(skin, breath, pai?.takeIf { it.timestamp >= day.from })
         }
@@ -120,7 +122,7 @@ class RoomDayRepository(
      * The day's sleep ([sleep]), the [SleepHistory.NIGHTS] nights over [span] with the vitals averaged over each (read over
      * [readings], from the oldest night's evening), and the night's own readings for the charts of the night-scoped details.
      */
-    private fun nights(date: LocalDate, night: DayWindow, span: DayWindow, readings: DayWindow, zone: ZoneId): Flow<DayData> = combine(
+    private fun nights(date: LocalDate, night: DayWindow, span: DayWindow, readings: DayWindow, zone: TimeZone): Flow<DayData> = combine(
         sleep(date, span, zone),
         combine(health.hrv(readings), health.skinTemperature(readings)) { h, s -> h to s },
         combine(health.spo2(readings), health.breathRate(readings)) { o, b -> o to b },
@@ -129,7 +131,7 @@ class RoomDayRepository(
         val (parts, sessions) = sleepParts
         val main = SleepHistory.mainSleeps(sessions, zone)
         val list = (SleepHistory.NIGHTS - 1 downTo 0).map { ago ->
-            val d = date.minusDays(ago.toLong())
+            val d = date.minusDays(ago)
             val s = main[d]
             // Averages over the sleep itself, not the whole night window.
             fun <T> during(samples: List<T>, time: (T) -> Long, value: (T) -> Float): Float? = s?.let { w ->
@@ -163,7 +165,7 @@ class RoomDayRepository(
      * nights. One read for both, so a delete or a move changes both in the same state. Every sleep belongs to the day
      * it ended, by the times shown ([SleepHistory.nightOf]).
      */
-    private fun sleep(date: LocalDate, span: DayWindow, zone: ZoneId): Flow<SleepParts> {
+    private fun sleep(date: LocalDate, span: DayWindow, zone: TimeZone): Flow<SleepParts> {
         val ending = SleepHistory.endingOn(date, zone)
         val endingBefore = SleepHistory.endingOn(date.minusDays(1), zone)
         // Sessions ending from the day before into early tomorrow, so the sleeps either side are there to trim against.
@@ -206,16 +208,16 @@ class RoomDayRepository(
     }
 
     /** The 7 days ending on [date]: resting heart rate (the strap's, else our own estimate). */
-    private fun weekly(date: LocalDate, zone: ZoneId): Flow<WeeklyTrends> {
+    private fun weekly(date: LocalDate, zone: TimeZone): Flow<WeeklyTrends> {
         val first = date.minusDays(6)
-        val week = DayWindow(DayWindow.of(first).from, DayWindow.of(date).to)
+        val week = DayWindow(DayWindow.of(first, zone).from, DayWindow.of(date, zone).to)
         return combine(
             health.restingHr(first, date), health.heartRate(week), health.activity(week),
         ) { resting, hr, act ->
             val days = (6 downTo 0).map { date.minusDays(it.toLong()) }
             val restingTrend = days.map { d ->
                 val w = DayWindow.of(d, zone)
-                val stored = resting.firstOrNull { it.day.toJavaLocalDate() == d }?.bpm
+                val stored = resting.firstOrNull { it.day == d }?.bpm
                 // Our own estimate (lowest 30-min average) only means something with most of a day's data.
                 val inDay = { t: Long -> t in w.from..w.to }
                 val series = Summaries.heartRateSeries(hr.filter { inDay(it.timestamp) }, act.filter { inDay(it.timestamp) })

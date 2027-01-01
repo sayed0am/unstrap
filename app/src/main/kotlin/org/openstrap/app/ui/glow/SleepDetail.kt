@@ -43,7 +43,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import org.openstrap.app.R
-import org.openstrap.app.data.DailyMetric
+import org.openstrap.app.data.day
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -79,6 +79,7 @@ import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.HeartReadings
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
@@ -97,8 +98,8 @@ private fun sleepDays(state: DayUiState, history: DailyHistory): Set<LocalDate> 
     val today = LocalDate.now()
     // The loaded nights are sleep as shown (a deleted night has none); breathing only fills in days past them. The day
     // shown goes by its own night, as the page says it, so a dot never stands beside "No sleep recorded".
-    val loaded = state.nights.map { it.date }.toSet()
-    val days = state.nights.filter { it.session != null }.map { it.date }.toSet() +
+    val loaded = state.nights.map { it.day }.toSet()
+    val days = state.nights.filter { it.session != null }.map { it.day }.toSet() +
         stripDaysWithData(DailyMetric.Breathing, state.date, today, history).filter { it !in loaded }
     return if (state.loaded && state.sleep == null) days - state.date else days
 }
@@ -239,7 +240,8 @@ internal fun SleepScoreDetail(
                     if (state.loaded) item { DetailEmpty(TabCopy.noNight(state.naps.isNotEmpty(), isToday)) }
                 } else {
                     item {
-                        val others = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).filter { it.date != state.date }.mapNotNull { it.asleepSeconds }
+                        val others = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).filter { it.day != state.date }
+                            .mapNotNull { it.asleepSeconds }
                         Column {
                             DetailSentence(SleepCopy.night(Narrative.sleepHeadline(session, asleep), asleep, others))
                             TabCopy.woke(session.wakeCount)?.let { HaloNote(it, Modifier.padding(top = Space.S8)) }

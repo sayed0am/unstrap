@@ -33,6 +33,7 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryEngine

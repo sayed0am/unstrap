@@ -1,6 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
-import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -13,7 +12,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import kotlinx.datetime.toKotlinTimeZone
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
@@ -32,6 +31,7 @@ import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.scores.ZoneCache
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.point
 import org.openstrap.core.scores.restingHrIn
 import org.openstrap.core.settings.UserProfile
@@ -112,7 +112,7 @@ class RoomWorkoutRepository(
     ) { list, zones -> list.map { a -> zones[a.fromPhone to a.workout.start]?.let { a.copy(zoneSeconds = it) } ?: a } }
 
     override suspend fun dayMinuteHeartRate(date: LocalDate): List<Pair<Long, Int>> {
-        val w = DayWindow.of(date)
+        val w = DayWindow.of(date, phoneZone())
         return Summaries.bucketAverage(Summaries.heartRateSeries(dao.heartRateOnce(w.from, w.to), dao.activityOnce(w.from, w.to)), MINUTE_S)
     }
 
@@ -132,8 +132,7 @@ class RoomWorkoutRepository(
         .mapLatest { (series, busy, basis) ->
             val (maxHr, zones) = basis
             val at = now()
-            val zone = java.time.ZoneId.systemDefault().toKotlinTimeZone()
-            val resting = dao.restingHrIn(at - 14 * 86_400L, at, zone).lastOrNull()?.bpm ?: 60
+            val resting = dao.restingHrIn(at - 14 * 86_400L, at, phoneZone()).lastOrNull()?.bpm ?: 60
             WorkoutSuggestions.find(series, resting, maxHr, busy, zones)
         }
 

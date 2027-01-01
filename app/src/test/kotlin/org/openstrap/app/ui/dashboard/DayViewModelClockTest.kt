@@ -1,6 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.lifecycle.viewModelScope
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,21 +25,17 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.LiveSteps
-import org.openstrap.app.data.RoomDayRepository
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.repositories.RoomDayRepository
+import org.openstrap.core.strap.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.util.Collections
 
 /** The day's state is worked out off the main thread (audit C7), and moves on to the new day at midnight (C10). */
 @OptIn(ExperimentalCoroutinesApi::class)

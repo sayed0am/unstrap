@@ -8,21 +8,23 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.LiveSteps
-import org.openstrap.app.data.MomentInputs
-import org.openstrap.app.data.MomentResolver
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.bedtime
+import org.openstrap.app.data.current
+import org.openstrap.app.data.daily
 import org.openstrap.app.data.day
 import org.openstrap.app.data.endingOn
 import org.openstrap.app.data.mainSleeps
+import org.openstrap.app.data.momentInputs
 import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.of
+import org.openstrap.app.data.recovery
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.workoutSides
+import org.openstrap.app.data.today
+import org.openstrap.app.data.usualBedtime
+import org.openstrap.app.data.withBedtime
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
@@ -34,6 +36,9 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
+import org.openstrap.core.repositories.DailyMetric
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.RecoveryResult
@@ -45,7 +50,9 @@ import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.settings.UserProfile
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
+import org.openstrap.core.today.MomentInputs
+import org.openstrap.core.today.MomentResolver
 
 /**
  * One read of what the widgets of [kinds] show, at [now] in [zone] ([WidgetSnapshot.gather]). A section for a kind
@@ -73,7 +80,7 @@ class WidgetData(
     val bluetoothOff: Boolean = false,
 ) {
     /** The moment's inputs with [bedtime], null when they couldn't be read. */
-    fun momentInputs(bedtime: LocalTime?): MomentInputs? = moment?.getOrNull()?.copy(usualBedtime = bedtime)
+    fun momentInputs(bedtime: LocalTime?): MomentInputs? = moment?.getOrNull()?.withBedtime(bedtime)
 }
 
 /** The Steps widget's reads: the [goal], and the [day]'s steps, null when they failed. */
@@ -215,7 +222,7 @@ class WidgetSnapshot(
         // Today's main sleep, as Today picks it.
         val night = SleepHistory.endingOn(today, zone)
         val sessions = span ?: health.sleep.sessionsOnce(night.from, night.to)
-        return MomentInputs(
+        return momentInputs(
             day = today,
             recording = workoutState() is WorkoutState.Recording,
             lastWorkoutEnd = lastEnd,
@@ -298,7 +305,7 @@ class WidgetSnapshot(
         val stepsDay = r.day
         suspend fun <T> read(what: String, default: T, block: suspend () -> T): T =
             catching { block() }.onFailure { logUnread("$what for Moment", it) }.getOrDefault(default)
-        val inputs = base.copy(usualBedtime = rec?.bedtime ?: r.bedtime)
+        val inputs = base.withBedtime(rec?.bedtime ?: r.bedtime)
         val night = read("last night", null) {
             val sessions = checkNotNull(r.span).getOrThrow()
             SleepHistory.mainSleep(sessions, SleepHistory.endingOn(today, zone))?.let { main ->

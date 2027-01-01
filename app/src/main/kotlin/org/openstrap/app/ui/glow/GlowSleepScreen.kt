@@ -30,6 +30,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
+import org.openstrap.app.data.day
 import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
@@ -167,7 +168,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                 return@Column
             }
             val asleep = night.asleep
-            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.date to it } }.toMap(), state.date)
+            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.date)
             HeroSentence(TabCopy.night(asleep, others))
             Spacer(Modifier.height(Space.S16))
             val score = session.score
@@ -302,7 +303,7 @@ private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firs
             Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
                 w.nights.forEach { n ->
                     Text(
-                        DayWords.weekdayShort(n.date), Modifier.weight(1f), color = Ink.Tertiary, style = GlowType.caption,
+                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = GlowType.caption,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Clip,
                     )
                 }

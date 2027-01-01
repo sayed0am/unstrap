@@ -39,7 +39,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
 | 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
-| 4 | Repositories to `core`, view models to `ui` | Next |
+| 4 | Repositories to `core`, view models to `ui` | Repositories done, view models next |
 | 5 | Screens, words and fonts to `ui` | After step 4 |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
@@ -61,9 +61,8 @@ Scores come out exactly as before. This was checked on months of real data, in t
 
 - Every score is in `org.openstrap.core.scores`, and so are the engines that read the database and run them, such as `RecoveryEngine`. The tests of the rules are in `commonTest` and run on the JVM and on the iPhone simulator.
 - A score returns what it found. The words for it are in `app/`, in `ScoreWords.kt` and next to the screens, and so are day names and number formats that follow the phone's language.
-- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt` and `EngineDates.kt`, which only turn one kind of date into the other. They go as the screens move.
+- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt`, `EngineDates.kt`, `RepositoryDates.kt` and `MomentDates.kt`, which only turn one kind of date into the other. They go as the screens move.
 - The compiler lets you compare the two kinds of date, which are never equal. The `MixedDateComparison` check finds that, so run `:app:detektDebug` after each move.
-- What picks the layout of Today (`MomentResolver`) and the repositories that the screens read from wait for step 4.
 
 When you change a score:
 
@@ -93,6 +92,9 @@ This is people's real history, and it can't be downloaded again.
 
 - What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`. Each phone has its own version.
 - Move one area at a time, such as sleep, then activity.
+- The repositories the screens read from are in `org.openstrap.core.repositories`, and what picks the layout of Today is in `org.openstrap.core.today`.
+- `BackupRepository` is still in `app/`, as it takes Android's file addresses.
+- A class that moves to `core` and is shown on a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 
 ## Step 5: screens
 

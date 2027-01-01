@@ -19,8 +19,8 @@ import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.AppContainer
 import org.openstrap.app.R
-import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.Days
+import org.openstrap.app.data.dailyCalories
 import org.openstrap.app.data.day
 import org.openstrap.app.data.on
 import org.openstrap.app.data.settings.age
@@ -46,6 +46,7 @@ import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.OpenedWorkout
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.Weights

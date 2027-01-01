@@ -17,7 +17,7 @@ import org.openstrap.app.device.SyncState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.core.catching
 import org.openstrap.core.settings.StrapSnapshot
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
 
 /**
  * Which widgets a workout's state moving from [previous] to [next] refreshes (widgets spec 7). Starting or ending a

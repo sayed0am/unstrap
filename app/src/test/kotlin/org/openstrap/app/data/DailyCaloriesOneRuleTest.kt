@@ -20,6 +20,7 @@ import org.openstrap.app.testing.profile
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.scores.DayWindow
 import org.robolectric.RobolectricTestRunner

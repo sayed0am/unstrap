@@ -6,6 +6,7 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
@@ -74,7 +75,7 @@ class OffStatusesTest {
         val bedDay = if (bedHour >= 12) d.minusDays(1) else d
         val start = bedDay.atTime(bedHour, bedMinute).toEpochSecond(zone)
         val end = start + hours * 3600
-        return SleepNight(d, SleepSession(start, end, nap = false, deepMinutes = (hours * 60).toInt(), lightMinutes = 0, remMinutes = 0))
+        return sleepNight(d, SleepSession(start, end, nap = false, deepMinutes = (hours * 60).toInt(), lightMinutes = 0, remMinutes = 0))
     }
 
     @Test fun `last night's length against the nights before`() {

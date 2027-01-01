@@ -18,7 +18,7 @@ import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.settings.StrapSnapshot
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
 
 /**
  * What refreshes which widgets now they watch the data (wave 4, Decisions 5): the workout's state changes as

@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Moment
 import org.openstrap.app.ui.dashboard.TodayCard.Activity
 import org.openstrap.app.ui.dashboard.TodayCard.Alerts
 import org.openstrap.app.ui.dashboard.TodayCard.EditToday
@@ -18,6 +17,7 @@ import org.openstrap.app.ui.glow.CardSize
 import org.openstrap.app.ui.glow.GridRow
 import org.openstrap.app.ui.glow.Pane
 import org.openstrap.app.ui.glow.packGrid
+import org.openstrap.core.today.Moment
 
 /**
  * No two Today cards next to each other look the same (spec 2.5), whatever the moment, the pins and the hides, on a

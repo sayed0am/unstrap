@@ -58,12 +58,12 @@ import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.StepTotals
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsGroup
 import org.openstrap.protocol.services.SportSession
-import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config

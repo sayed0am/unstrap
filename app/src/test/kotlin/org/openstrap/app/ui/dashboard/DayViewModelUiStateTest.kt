@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,10 +30,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayData
-import org.openstrap.app.data.DayRepository
-import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.of
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
@@ -40,6 +37,7 @@ import org.openstrap.app.presentation.TrendPoint
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
@@ -47,6 +45,10 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.repositories.DayData
+import org.openstrap.core.repositories.DayRepository
+import org.openstrap.core.repositories.DayValue
+import org.openstrap.core.repositories.SleepDay
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
@@ -56,6 +58,7 @@ import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlinx.datetime.LocalDate as Day
 
 /** The day view model only maps a [DayData] to what the screens draw (audit A3), and hands the Activity screens state (A11). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -72,7 +75,7 @@ class DayViewModelUiStateTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test fun `an empty day maps to an empty loaded state`() {
-        val s = DayViewModel.toUiState(DayData(date))
+        val s = DayViewModel.toUiState(DayData(date.toKotlinLocalDate()))
         assertTrue(s.loaded)
         assertEquals(date, s.date)
         assertEquals(DayWindow.of(date).from, s.dayStart)
@@ -86,7 +89,7 @@ class DayViewModelUiStateTest {
 
     @Test fun `steps come by the hour, and the shown total stays the repository's`() {
         val minutes = (0 until 5).map { ActivityMinute(at(9) + it * 60L, 100, 40, 1, null) } + ActivityMinute(at(13), 50, 40, 1, null)
-        val s = DayViewModel.toUiState(DayData(date, minutes = minutes, steps = 900))
+        val s = DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), minutes = minutes, steps = 900))
         assertEquals(900, s.steps)
         assertEquals(550, s.minuteSteps)
         assertEquals(500f, s.hourlySteps[9])
@@ -96,8 +99,8 @@ class DayViewModelUiStateTest {
     @Test fun `the trends carry their weekday labels, and today's resting value and flag come from the last day`() {
         val days = (6L downTo 0L).map { date.minusDays(it) }
         val data = DayData(
-            date,
-            restingTrend = days.map { DayValue(it, if (it == date) 52f else null) },
+            date.toKotlinLocalDate(),
+            restingTrend = days.map { DayValue(it.toKotlinLocalDate(), if (it == date) 52f else null) },
             restingEstimated = days.map { it == date },
         )
         val s = DayViewModel.toUiState(data)
@@ -116,7 +119,7 @@ class DayViewModelUiStateTest {
         val napStages = listOf(SleepStage(at(14), at(14, 30), nap.start, SleepStage.LIGHT))
         val deleted = SleepEdits.Resolved(main, null)
         val data = DayData(
-            date,
+            date.toKotlinLocalDate(),
             sleep = SleepDay(
                 main = main, mainStages = stages, naps = listOf(nap, bare), napStages = mapOf(nap.start to napStages, bare.start to emptyList()),
                 previousScore = 70, mainAsDetected = main, strapStages = stages, deletedMain = deleted, neighbours = listOf(main, nap),
@@ -135,7 +138,7 @@ class DayViewModelUiStateTest {
 
     @Test fun `heart rate and the night's readings become charts`() {
         val hr = (0 until 10).map { HeartRateSample(at(10) + it * 60L, 60 + it) }
-        val data = DayData(date, heartRate = hr, nightHeartRate = hr, sleepHrv = listOf(HrvSample(at(2), 55)), hrv = listOf(HrvSample(at(12), 45)))
+        val data = DayData(date.toKotlinLocalDate(), heartRate = hr, nightHeartRate = hr, sleepHrv = listOf(HrvSample(at(2), 55)), hrv = listOf(HrvSample(at(12), 45)))
         val s = DayViewModel.toUiState(data)
         assertEquals(69, s.latestHeartRate)
         assertTrue(s.heartRate.isNotEmpty())
@@ -147,18 +150,18 @@ class DayViewModelUiStateTest {
     @Test fun `the day's lowest and highest come from the minutes, the strap's maximum when higher`() {
         // A one-minute dip and spike inside two 5-minute buckets that average them away.
         val hr = (0 until 10).map { HeartRateSample(at(10) + it * 60L, if (it == 3) 44 else if (it == 6) 151 else 70) }
-        val s = DayViewModel.toUiState(DayData(date, heartRate = hr))
+        val s = DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), heartRate = hr))
         assertEquals(hr.map { it.timestamp to it.bpm }, s.heartMinutes)
         assertEquals(listOf(65f, 86f), s.heartRate.map { it.y })
         assertEquals(44 to 151, s.heartRateRange)
-        assertEquals(44 to 163, DayViewModel.toUiState(DayData(date, heartRate = hr, dailyMaxHeartRate = 163)).heartRateRange)
-        assertEquals(44 to 151, DayViewModel.toUiState(DayData(date, heartRate = hr, dailyMaxHeartRate = 120)).heartRateRange)
-        assertNull(DayViewModel.toUiState(DayData(date)).heartRateRange)
+        assertEquals(44 to 163, DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), heartRate = hr, dailyMaxHeartRate = 163)).heartRateRange)
+        assertEquals(44 to 151, DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), heartRate = hr, dailyMaxHeartRate = 120)).heartRateRange)
+        assertNull(DayViewModel.toUiState(DayData(date.toKotlinLocalDate())).heartRateRange)
     }
 
     @Test fun `the night's stored readings are kept for its lowest`() {
         val night = listOf(HeartRateSample(at(2), 52), HeartRateSample(at(2, 1), 46), HeartRateSample(at(2, 2), 55))
-        val s = DayViewModel.toUiState(DayData(date, nightHeartRate = night))
+        val s = DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), nightHeartRate = night))
         assertEquals(night.map { it.timestamp to it.bpm }, s.sleepHeartMinutes)
     }
 
@@ -206,10 +209,10 @@ class DayViewModelUiStateTest {
         val nights = (13 downTo 0).map { back ->
             val d = date.minusDays(back.toLong())
             val start = d.minusDays(1).atTime(23, 0).toEpochSecond(ZoneOffset.UTC)
-            org.openstrap.app.data.SleepNight(d, SleepSession(start, start + 8 * 3600, lightMinutes = 480 - back, deepMinutes = 0, remMinutes = 0))
+            sleepNight(d, SleepSession(start, start + 8 * 3600, lightMinutes = 480 - back, deepMinutes = 0, remMinutes = 0))
         }
         val stress = listOf(org.openstrap.core.db.StressSample(at(9), 50), org.openstrap.core.db.StressSample(at(9, 30), 70))
-        val s = DayViewModel.toUiState(DayData(date, nights = nights, stress = stress))
+        val s = DayViewModel.toUiState(DayData(date.toKotlinLocalDate(), nights = nights, stress = stress))
         assertEquals(14, s.sleepLengthNormal?.days)
         assertEquals(11 * 60f, s.bedtimeNormal!!.mean, 0.01f)
         assertEquals(24, s.stressStrip.size)
@@ -223,7 +226,7 @@ class DayViewModelUiStateTest {
         val vm = DayViewModel(repo, clock = { clock.clock }, work = UnconfinedTestDispatcher(testScheduler))
         // Thursday the 15th is shown, and its week ends on Sunday the 18th.
         val sunday = date.plusDays(3)
-        fun night(morning: LocalDate) = org.openstrap.app.data.SleepNight(morning, SleepSession(0, 8 * 3600, lightMinutes = 420))
+        fun night(morning: LocalDate) = sleepNight(morning, SleepSession(0, 8 * 3600, lightMinutes = 420))
         repo.changed = flowOf(Unit)
         repo.result = { d ->
             val day = org.openstrap.core.scores.ActivityDay(
@@ -260,42 +263,44 @@ class DayViewModelUiStateTest {
         var stepsWindow: Pair<LocalDate, LocalDate>? = null
         val stored = kotlinx.coroutines.flow.MutableStateFlow<org.openstrap.core.db.PersonalBest?>(null)
 
-        override fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> {
-            stepsWindow = from to to
-            return flowOf(mapOf(date to 9000, date.minusDays(1) to 8000, date.minusDays(2) to 12000, date.minusDays(3) to 100))
+        private fun day(ago: Int): Day = date.minusDays(ago.toLong()).toKotlinLocalDate()
+
+        override fun dailySteps(from: Day, to: Day): Flow<Map<Day, Int>> {
+            stepsWindow = from.toJavaLocalDate() to to.toJavaLocalDate()
+            return flowOf(listOf(9000, 8000, 12000, 100).withIndex().associate { (ago, steps) -> day(ago) to steps })
         }
 
         override fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = stored
-        override suspend fun mostStepsBefore(date: LocalDate): Int = 25000
+        override suspend fun mostStepsBefore(date: Day): Int = 25000
 
         var result: ((LocalDate) -> RecoveryResult)? = null
         var changed: Flow<Unit> = emptyFlow()
-        var nights: (LocalDate) -> List<org.openstrap.app.data.SleepNight> = { emptyList() }
+        var nights: (LocalDate) -> List<org.openstrap.core.repositories.SleepNight> = { emptyList() }
         var dayAsked: Pair<LocalDate, Boolean>? = null
 
-        override fun day(date: LocalDate, isToday: Boolean): Flow<DayData> {
-            dayAsked = date to isToday
-            return flowOf(DayData(date, isToday, nights = nights(date)))
+        override fun day(date: Day, isToday: Boolean): Flow<DayData> {
+            dayAsked = date.toJavaLocalDate() to isToday
+            return flowOf(DayData(date, isToday, nights = nights(date.toJavaLocalDate())))
         }
-        override fun daysWithData(): Flow<Set<LocalDate>> = flowOf(emptySet())
-        override suspend fun hourlySteps(from: LocalDate, to: LocalDate): Map<LocalDate, List<Float>> = emptyMap()
-        override suspend fun recovery(date: LocalDate, profile: UserProfile): RecoveryResult = result?.invoke(date) ?: error("not read here")
-        override suspend fun healthspan(date: LocalDate, profile: UserProfile): Healthspan.Outcome = error("not read here")
+        override fun daysWithData(): Flow<Set<Day>> = flowOf(emptySet())
+        override suspend fun hourlySteps(from: Day, to: Day): Map<Day, List<Float>> = emptyMap()
+        override suspend fun recovery(date: Day, profile: UserProfile): RecoveryResult = result?.invoke(date.toJavaLocalDate()) ?: error("not read here")
+        override suspend fun healthspan(date: Day, profile: UserProfile): Healthspan.Outcome = error("not read here")
         override fun changes(): Flow<Unit> = changed
         override fun deletedSleep(): Flow<List<SleepEdits.Resolved>> = flowOf(emptyList())
         override suspend fun setSleepTimes(strap: SleepSession, start: Long, end: Long) = Unit
         override suspend fun deleteSleep(strap: SleepSession) = Unit
         override suspend fun restoreSleep(strap: SleepSession) = Unit
 
-        override fun dailyPai(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyPai>> {
-            paiWindow = from to to
-            return flowOf(mapOf(date to DailyPai(date.toString(), 12f, 80f, at(9))))
+        override fun dailyPai(from: Day, to: Day): Flow<Map<Day, DailyPai>> {
+            paiWindow = from.toJavaLocalDate() to to.toJavaLocalDate()
+            return flowOf(mapOf(day(0) to DailyPai(date.toString(), 12f, 80f, at(9))))
         }
 
-        override fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>> {
-            energyWindow = from to to
+        override fun dailyCalories(from: Day, to: Day): Flow<Map<Day, DailyCaloriesRow>> {
+            energyWindow = from.toJavaLocalDate() to to.toJavaLocalDate()
             val row = DailyCaloriesRow(date.toKotlinLocalDate(), at(12), 2400f, 400f, 1700f, 600, true, workoutKcal = 150f, walkingKcal = 100f, hourly = "")
-            return flowOf(mapOf(date to row, date.minusDays(10) to row))
+            return flowOf(mapOf(day(0) to row, day(10) to row))
         }
     }
 }

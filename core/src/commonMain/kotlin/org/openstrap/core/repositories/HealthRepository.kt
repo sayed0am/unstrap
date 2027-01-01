@@ -1,34 +1,37 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.concurrent.atomic.AtomicLong
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import kotlinx.datetime.toKotlinTimeZone
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
 import org.openstrap.core.db.CheckInRow
+import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
+import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.RestingHeartRate
 import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
@@ -37,24 +40,31 @@ import org.openstrap.core.scores.CheckIn
 import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.HealthspanEngine
 import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryEngine
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepSource
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.stressCounts
 import org.openstrap.core.scores.stressExcluded
 import org.openstrap.core.scores.stressTails
+import org.openstrap.core.scores.today
 import org.openstrap.core.scores.workoutRanges
+import org.openstrap.core.settings.CalorieGoal
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.scores.nowSeconds as phoneSeconds
 
 class HealthRepository(
     private val dao: HealthDao,
     /** The clock Recovery is worked out at, in epoch seconds. Tests pass one they move by hand. */
-    private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
+    private val nowSeconds: () -> Long = ::phoneSeconds,
 ) {
     private val recoveryEngine = RecoveryEngine(dao)
     private val caloriesHistory = DailyCaloriesHistory(dao)
@@ -73,15 +83,14 @@ class HealthRepository(
      * profile is part of the key because age, weight and the sleep need change the result. The oldest goes past
      * [RECOVERY_CACHE_SIZE]. Only read and written under [recoveryLock].
      */
-    private val recoveries = LinkedHashMap<Triple<LocalDate, UserProfile, ZoneId>, CachedRecovery>()
+    private val recoveries = LinkedHashMap<Triple<LocalDate, UserProfile, TimeZone>, CachedRecovery>()
     private val recoveryLock = Mutex()
 
     /** Moves whenever a table Recovery reads changes, so a cached Recovery is never older than the data under it. */
-    private val dataVersion = AtomicLong()
+    private val dataVersion = MutableStateFlow(0L)
 
-    /** How many times the inputs given to [start] have emitted, the first emission included. */
-    @get:androidx.annotation.VisibleForTesting
-    internal val recoveryVersion: Long get() = dataVersion.get()
+    /** How many times the inputs given to [start] have emitted, the first emission included. For tests. */
+    val recoveryVersion: Long get() = dataVersion.value
 
     /** False until [start]: with nothing following the data, every Recovery is worked out afresh. */
     @Volatile private var caching = false
@@ -93,7 +102,7 @@ class HealthRepository(
      */
     fun start(scope: CoroutineScope, inputs: Flow<*>) {
         caching = true
-        scope.launch { inputs.collect { dataVersion.incrementAndGet() } }
+        scope.launch { inputs.collect { dataVersion.update { v -> v + 1 } } }
     }
 
     /**
@@ -107,8 +116,8 @@ class HealthRepository(
         val now = nowSeconds()
         if (!caching) return computeRecovery(date, profile, now)
         // The zone too: a day's moments move with it, so a result worked out before a flight is another day's after it.
-        val key = Triple(date, profile, ZoneId.systemDefault())
-        val version = dataVersion.get()
+        val key = Triple(date, profile, phoneZone())
+        val version = dataVersion.value
         val minute = liveMinute(date, now)
         return recoveryLock.withLock { recoveries[key]?.takeIf { it.version == version && it.minute == minute }?.result }
             ?: computeRecovery(date, profile, now).also { r ->
@@ -125,8 +134,10 @@ class HealthRepository(
      * ([RecoveryEngine.LOOKAHEAD_SECONDS]): today, and yesterday until the lookahead has passed. Null for older days,
      * whose result changes only with the data.
      */
-    private fun liveMinute(date: LocalDate, now: Long): Long? =
-        (now / MINUTE_S).takeIf { now / MINUTE_S * MINUTE_S + MINUTE_S < DayWindow.of(date).to + 1 + RecoveryEngine.LOOKAHEAD_SECONDS }
+    private fun liveMinute(date: LocalDate, now: Long): Long? {
+        val last = DayWindow.of(date, phoneZone()).to + 1 + RecoveryEngine.LOOKAHEAD_SECONDS
+        return (now / MINUTE_S).takeIf { now / MINUTE_S * MINUTE_S + MINUTE_S < last }
+    }
 
     /**
      * Works [date] out. Its calories are [DailyCaloriesHistory.calories]'s, the rule its stored row follows after a sync too,
@@ -134,39 +145,39 @@ class HealthRepository(
      * Recovery just worked out, which takes them by the same rules: max HR as of [date] is today's when [date] is today.
      */
     private suspend fun computeRecovery(date: LocalDate, profile: UserProfile, now: Long): RecoveryResult {
-        val r = recoveryEngine.compute(date, profile, now = now)
+        val r = recoveryEngine.compute(date, profile, phoneZone(), now)
         r.tonight?.let { logNight(it) }
-        val today = Instant.ofEpochSecond(now).atZone(ZoneId.systemDefault()).toLocalDate()
-        val maxHr = if (date == today) r.maxHr else recoveryEngine.maxHeartRate(profile, today)
-        val calories = caloriesHistory.calories(date, profile, maxHr, r.vo2max?.value?.toFloat(), now = now)
+        val today = Days.date(now, phoneZone())
+        val maxHr = if (date == today) r.maxHr else recoveryEngine.maxHeartRate(profile, today, phoneZone())
+        val calories = caloriesHistory.calories(date, profile, maxHr, r.vo2max?.value?.toFloat(), phoneZone(), now)
         if (calories != null) {
-            dao.insertDailyCalories(listOf(DailyCaloriesHistory.row(date.toKotlinLocalDate(), calories, System.currentTimeMillis() / 1000)))
+            dao.insertDailyCalories(listOf(DailyCaloriesHistory.row(date, calories, phoneSeconds())))
         }
         return r.copy(calories = calories)
     }
 
     /** When you usually go to sleep as of [date] ([RecoveryResult.usualBedtime]), without working out Recovery. */
-    suspend fun usualBedtime(date: LocalDate): java.time.LocalTime? = recoveryEngine.usualBedtime(date)
+    suspend fun usualBedtime(date: LocalDate): LocalTime? = recoveryEngine.usualBedtime(date, phoneZone())
 
     /** The weekly Healthspan estimate shown on [date] (made the Sunday on or before it), or why it's withheld; heavy. */
     suspend fun healthspan(date: LocalDate, profile: UserProfile): Healthspan.Outcome =
-        healthspanEngine.compute(date, profile)
+        healthspanEngine.compute(date, profile, phoneZone())
 
     private suspend fun logNight(n: Recovery.Night) {
         // The strap's row for the strap's own night, which may be another day's when the night was moved.
         val strap = n.strapDay?.let { dao.strapReadinessOnce(it, it).firstOrNull() }
-        val zone = ZoneId.systemDefault().toKotlinTimeZone()
-        dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, System.currentTimeMillis() / 1000, zone)))
+        val zone = phoneZone()
+        dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, phoneSeconds(), zone)))
     }
 
     /** The morning check-in for [date], 1-5, or null before the user answered. */
-    fun checkIn(date: LocalDate): Flow<CheckInRow?> = dao.checkIn(date.toKotlinLocalDate())
+    fun checkIn(date: LocalDate): Flow<CheckInRow?> = dao.checkIn(date)
 
     /** Saves the check-in for [date]; null clears it. */
     suspend fun saveCheckIn(date: LocalDate, feeling: Int?) {
-        if (feeling == null) dao.deleteCheckIn(date.toKotlinLocalDate())
+        if (feeling == null) dao.deleteCheckIn(date)
         else dao.insertCheckIns(listOf(CheckInRow(
-            date.toKotlinLocalDate(), feeling.coerceIn(CheckIn.MIN, CheckIn.MAX), System.currentTimeMillis() / 1000,
+            date, feeling.coerceIn(CheckIn.MIN, CheckIn.MAX), phoneSeconds(),
         )))
     }
 
@@ -178,7 +189,7 @@ class HealthRepository(
      * too, as it can change the weight of the day shown without changing yours now. The temperatures sync last, and with
      * the HRV they say whether a sleep was on the body at all ([SleepSource.offWristOnce]).
      */
-    fun changes(): Flow<Unit> = kotlinx.coroutines.flow.combine(
+    fun changes(): Flow<Unit> = combine(
         dao.latestHeartRateTime(), dao.latestStressTime(), dao.latestSleepEnd(), dao.workoutCountFlow().distinctUntilChanged(),
         dao.sleepEdits().distinctUntilChanged(),
         dao.latestHrvTime().distinctUntilChanged(), dao.latestSkinTemperatureTime().distinctUntilChanged(),
@@ -190,11 +201,11 @@ class HealthRepository(
      * watched, where syncs write: a query over all of every table ran again on each sync batch. The older days are read
      * once, and again only when older data comes in ([HealthDao.earliestDataMark]), as a restore brings.
      */
-    fun daysWithData(zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000): Flow<Set<LocalDate>> {
+    fun daysWithData(zone: TimeZone = phoneZone(), now: Long = phoneSeconds()): Flow<Set<LocalDate>> {
         val split = (now / 3600 - RECENT_DATA_DAYS * 24L) * 3600
         val older = dao.earliestDataMark().distinctUntilChanged().map { dao.hoursWithDataOnce(Long.MIN_VALUE, split - 1) }
         return combine(older, dao.hoursWithData(split, Long.MAX_VALUE)) { old, recent ->
-            (old + recent).mapTo(HashSet()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
+            (old + recent).mapTo(HashSet()) { Days.date(it * 3600, zone) }
         }.distinctUntilChanged()
     }
 
@@ -210,30 +221,30 @@ class HealthRepository(
     fun sleepStages(r: SleepEdits.Resolved): Flow<List<SleepStage>> = sleep.stages(r)
     /** The strap's own stages for its session [strap], unclipped. */
     fun strapStages(strap: SleepSession): Flow<List<SleepStage>> = sleep.strapStages(strap)
-    fun sleepEdits(): Flow<List<org.openstrap.core.db.SleepEdit>> = dao.sleepEdits()
+    fun sleepEdits(): Flow<List<SleepEdit>> = dao.sleepEdits()
 
     /** Keeps [start] to [end] as the strap's session [strap]'s times; its own times again drop the edit. */
     suspend fun setSleepTimes(strap: SleepSession, start: Long, end: Long) {
         val current = sleep.editOf(strap)
-        val e = SleepEdits.edit(strap, start, end, current, System.currentTimeMillis() / 1000)
+        val e = SleepEdits.edit(strap, start, end, current, phoneSeconds())
         if (e == null) dao.deleteSleepEdit(current?.strapStart ?: strap.start) else dao.upsertSleepEdit(e)
     }
 
     /** Deletes the strap's session [strap], keeping any times the user gave it, so [restoreSleep] brings back exactly that. */
     suspend fun deleteSleep(strap: SleepSession) {
         val current = sleep.editOf(strap)
-        dao.upsertSleepEdit(SleepEdits.delete(strap, current, System.currentTimeMillis() / 1000))
+        dao.upsertSleepEdit(SleepEdits.delete(strap, current, phoneSeconds()))
     }
 
     /** Brings back the strap's deleted session [strap], with the times it had: Undo and Restore. */
     suspend fun restoreSleep(strap: SleepSession) {
         val current = sleep.editOf(strap) ?: return
-        val restored = SleepEdits.restore(current, System.currentTimeMillis() / 1000)
+        val restored = SleepEdits.restore(current, phoneSeconds())
         if (restored == null) dao.deleteSleepEdit(current.strapStart) else dao.upsertSleepEdit(restored)
     }
 
     /** Sleep and naps deleted in the last [SleepEdits.KEEP_DAYS], newest first, for You, Your data, Deleted sleep. */
-    fun deletedSleep(): Flow<List<SleepEdits.Resolved>> = sleep.deleted { System.currentTimeMillis() / 1000 }
+    fun deletedSleep(): Flow<List<SleepEdits.Resolved>> = sleep.deleted { phoneSeconds() }
     fun spo2(w: DayWindow): Flow<List<Spo2Sample>> = dao.spo2(w.from, w.to)
     /**
      * The day's stress readings that count as daily stress: those outside the exclusion around workouts
@@ -247,13 +258,13 @@ class HealthRepository(
     private fun stressExcluded(from: Long, to: Long): Flow<List<LongRange>> {
         val since = from - Recovery.STRESS_AFTER_VERY_HARD_WORKOUT_SECONDS
         return combine(dao.appWorkoutsIn(since, to), dao.workoutsIn(since, to)) { phone, strap ->
-            val ranges = Recovery.workoutRanges(phone, strap, System.currentTimeMillis() / 1000)
+            val ranges = Recovery.workoutRanges(phone, strap, phoneSeconds())
             Recovery.stressExcluded(ranges, Recovery.stressTails(phone, strap))
         }
     }
     fun hrv(w: DayWindow): Flow<List<HrvSample>> = dao.hrv(w.from, w.to)
     fun restingHr(from: LocalDate, to: LocalDate): Flow<List<RestingHeartRate>> =
-        dao.restingHr(from.toKotlinLocalDate(), to.toKotlinLocalDate())
+        dao.restingHr(from, to)
     fun skinTemperature(w: DayWindow): Flow<List<SkinTemperature>> = dao.skinTemperature(w.from, w.to)
     fun breathRate(w: DayWindow): Flow<List<BreathRate>> = dao.breathRate(w.from, w.to)
     fun latestPai(before: Long): Flow<PaiSample?> = dao.latestPai(before)
@@ -261,14 +272,14 @@ class HealthRepository(
     fun activityExtended(w: DayWindow): Flow<List<ActivityExtendedMinute>> = dao.activityExtended(w.from, w.to)
     fun healthAlerts(w: DayWindow): Flow<List<HealthAlertRow>> = dao.healthAlerts(w.from, w.to)
     fun dailyMaxHr(date: LocalDate): Flow<DailyMaxHr?> =
-        date.toKotlinLocalDate().let { dao.dailyMaxHr(it, it) }.map { it.lastOrNull() }
+        dao.dailyMaxHr(date, date).map { it.lastOrNull() }
 
     /** One value per local day from [from] to [to], for week, month and year views. Days without data are absent. */
-    fun daily(metric: DailyMetric, from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<List<DayStat>> {
+    fun daily(metric: DailyMetric, from: LocalDate, to: LocalDate, zone: TimeZone = phoneZone()): Flow<List<DayStat>> {
         val a = DayWindow.of(from, zone).from
         val b = DayWindow.of(to, zone).to
         // The strap stores one resting HR per day already, keyed by its date.
-        if (metric == DailyMetric.RestingHr) return dao.restingHr(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows ->
+        if (metric == DailyMetric.RestingHr) return dao.restingHr(from, to).map { rows ->
             rows.map { r ->
                 val bpm = r.bpm.toFloat()
                 DayStat(r.day, bpm, bpm, bpm, 1)
@@ -276,9 +287,9 @@ class HealthRepository(
         }
         // Stress leaves out readings in and just after workouts, so it's aggregated here rather than in SQL.
         if (metric == DailyMetric.Stress) return stress(DayWindow(a, b)).map { s ->
-            s.groupBy { Instant.ofEpochSecond(it.timestamp).atZone(zone).toLocalDate() }.toSortedMap().map { (d, v) ->
+            s.groupBy { Days.date(it.timestamp, zone) }.entries.sortedBy { it.key }.map { (d, v) ->
                 val values = v.map { it.value.toFloat() }
-                DayStat(d.toKotlinLocalDate(), values.average().toFloat(), values.min(), values.max(), values.size)
+                DayStat(d, values.average().toFloat(), values.min(), values.max(), values.size)
             }
         }
         val rows = when (metric) {
@@ -300,9 +311,9 @@ class HealthRepository(
      * Each local day's steps hour by hour, from [from] to [to], keyed by date; days without a step record are absent.
      * Read once, off the main thread, for your usual steps by this time of day.
      */
-    suspend fun hourlySteps(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Map<LocalDate, List<Float>> =
+    suspend fun hourlySteps(from: LocalDate, to: LocalDate, zone: TimeZone = phoneZone()): Map<LocalDate, List<Float>> =
         dao.hourlyStepsOnce(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).groupBy { it.day }.mapNotNull { (day, hours) ->
-            DayStat.parseDay(day)?.toJavaLocalDate()?.let { d ->
+            DayStat.parseDay(day)?.let { d ->
                 val buckets = FloatArray(24)
                 hours.forEach { if (it.hour in 0..23) buckets[it.hour] += it.steps.toFloat() }
                 d to buckets.toList()
@@ -310,37 +321,37 @@ class HealthRepository(
         }.toMap()
 
     /** Each day's PAI (earned that day, and the 7-day total), keyed by local date. */
-    fun dailyPai(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<Map<LocalDate, DailyPai>> =
+    fun dailyPai(from: LocalDate, to: LocalDate, zone: TimeZone = phoneZone()): Flow<Map<LocalDate, DailyPai>> =
         dao.dailyPai(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).map { rows ->
-            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r } }.toMap()
+            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r } }.toMap()
         }
 
     /** Each local day's steps from [from] to [to], as Steps' daily history counts them, keyed by date. */
-    fun dailySteps(from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Flow<Map<LocalDate, Int>> =
+    fun dailySteps(from: LocalDate, to: LocalDate, zone: TimeZone = phoneZone()): Flow<Map<LocalDate, Int>> =
         dao.dailySteps(DayWindow.of(from, zone).from, DayWindow.of(to, zone).to).map { rows ->
-            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
+            rows.mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r.value.toInt() } }.toMap()
         }
 
     /** The stored personal best of [kind] ([Rewards.Kind]) as it changes, null without one. */
-    fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> =
+    fun personalBest(kind: String): Flow<PersonalBest?> =
         dao.personalBests().map { bests -> bests.firstOrNull { it.kind == kind } }
 
     /** The most steps of any day before [date], over all the history, read once, null without a day with steps. */
-    suspend fun mostStepsBefore(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Int? =
+    suspend fun mostStepsBefore(date: LocalDate, zone: TimeZone = phoneZone()): Int? =
         dao.dailyStepsOnce(0, DayWindow.of(date, zone).from - 1).maxOfOrNull { it.value.toInt() }?.takeIf { it > 0 }
 
     /** Each day's stored calories from [from] to [to] ([DailyCaloriesHistory]), by local day, for Calories' ranges. */
-    fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, org.openstrap.core.db.DailyCaloriesRow>> =
-        dao.dailyCalories(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows -> rows.associateBy { it.day.toJavaLocalDate() } }
+    fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>> =
+        dao.dailyCalories(from, to).map { rows -> rows.associateBy { it.day } }
 
     /**
-     * The calorie goal the last [org.openstrap.core.settings.CalorieGoal.DAYS] suggest: from the active kcal of
-     * their full days, today left out ([org.openstrap.core.settings.CalorieGoal.suggested]). Null under a week of them.
+     * The calorie goal the last [CalorieGoal.DAYS] suggest: from the active kcal of
+     * their full days, today left out ([CalorieGoal.suggested]). Null under a week of them.
      */
-    suspend fun suggestedCalorieGoal(today: LocalDate = LocalDate.now()): Int? {
-        val days = org.openstrap.core.settings.CalorieGoal.DAYS.toLong()
-        val rows = dao.dailyCaloriesOnce(today.minusDays(days).toKotlinLocalDate(), today.minusDays(1).toKotlinLocalDate())
-        return org.openstrap.core.settings.CalorieGoal.suggested(rows.filter { !it.partial }.map { it.activeKcal })
+    suspend fun suggestedCalorieGoal(today: LocalDate = today()): Int? {
+        val days = CalorieGoal.DAYS.toLong()
+        val rows = dao.dailyCaloriesOnce(today.minusDays(days), today.minusDays(1))
+        return CalorieGoal.suggested(rows.filter { !it.partial }.map { it.activeKcal })
     }
 
     companion object {

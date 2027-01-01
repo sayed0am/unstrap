@@ -9,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.ble.BleScanner
-import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.db.openDatabase
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
@@ -23,6 +22,12 @@ import org.openstrap.app.export.CsvExporter
 import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.ResourceStrings
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.repositories.DayRepository
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.repositories.RoomDayRepository
+import org.openstrap.core.repositories.RoomWorkoutRepository
+import org.openstrap.core.repositories.WorkoutRepository
 
 /** Hand-wired dependencies; small enough not to need a DI framework. */
 class AppContainer(val app: Application) {
@@ -103,12 +108,12 @@ class AppContainer(val app: Application) {
      * Today's steps with the strap's live counter on top: one anchor, so Today and the widgets count alike (audit A5).
      * It follows the strap's readings to know the day each came on.
      */
-    val liveSteps = org.openstrap.app.data.LiveSteps().also { it.follow(strap.todaySteps, appScope) }
+    val liveSteps = LiveSteps().also { it.follow(strap.todaySteps, appScope) }
     /** Each day as Today and the tabs show it, read and resolved. */
-    val days: org.openstrap.app.data.DayRepository = org.openstrap.app.data.RoomDayRepository(health, liveSteps, strap.todaySteps)
+    val days: DayRepository = RoomDayRepository(health, liveSteps, strap.todaySteps)
     /** The workouts, analysed, for the lists, pages and summaries. */
-    val workouts: org.openstrap.app.data.WorkoutRepository =
-        org.openstrap.app.data.RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
+    val workouts: WorkoutRepository =
+        RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
 
     init {
         // The weight kept before there was a log becomes its first entry.

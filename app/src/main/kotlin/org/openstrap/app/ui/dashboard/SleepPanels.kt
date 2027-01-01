@@ -7,6 +7,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
+import org.openstrap.app.data.day
 import org.openstrap.app.data.usualTimes
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
@@ -112,7 +113,7 @@ internal fun sleepWeek(
     return SleepWeek(
         nights = week,
         slept = slept.size,
-        usual = SleepHistory.usualTimes(state.nights.mapNotNull { n -> n.session?.let { n.date to it } }.toMap(), state.date, zone),
+        usual = SleepHistory.usualTimes(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.date, zone),
         regularity = regularity,
     )
 }
@@ -154,13 +155,13 @@ internal class SleepHours(val nights: List<Pair<LocalDate, Long?>>, val goalSeco
 internal fun sleepHours(state: DayUiState, goalSeconds: Long): SleepHours? {
     // The night shown goes by the day's own figures, so Day and Week say the same length and score for it.
     fun asleep(n: SleepNight) =
-        (if (n.date == state.date) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
-    fun score(n: SleepNight) = if (n.date == state.date) state.sleep?.score else n.session?.score
+        (if (n.day == state.date) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
+    fun score(n: SleepNight) = if (n.day == state.date) state.sleep?.score else n.session?.score
     val week = state.nights.takeLast(SleepHistory.WEEK_NIGHTS)
     if (week.all { asleep(it) == null }) return null
     val before = state.nights.dropLast(SleepHistory.WEEK_NIGHTS).takeLast(SleepHistory.WEEK_NIGHTS).mapNotNull(::asleep)
     return SleepHours(
-        week.map { it.date to asleep(it) }, goalSeconds,
+        week.map { it.day to asleep(it) }, goalSeconds,
         weekBefore = SleepHistory.averageAsleep(before),
         averageScore = week.mapNotNull(::score).takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
     )

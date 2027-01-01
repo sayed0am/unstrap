@@ -178,7 +178,7 @@ enum class DataPreview(val extra: String, val pair: PairStep? = null) {
 /** This day as the [preview] shows it: no night for first nights and no sleep, the real day otherwise. */
 fun DayUiState.previewed(preview: DataPreview?): DayUiState = when (preview) {
     DataPreview.FirstNights -> withoutNight().copy(nights = nights.map { it.copy(session = null) })
-    DataPreview.NoSleep -> withoutNight().copy(nights = nights.map { if (it.date == date) it.copy(session = null) else it })
+    DataPreview.NoSleep -> withoutNight().copy(nights = nights.map { if (it.day == date) it.copy(session = null) else it })
     else -> this
 }
 

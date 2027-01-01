@@ -2,6 +2,8 @@ package org.openstrap.app.ui.dashboard
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -17,15 +19,14 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.LiveSteps
-import org.openstrap.app.data.RoomDayRepository
+import org.openstrap.app.data.day
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.repositories.RoomDayRepository
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** The day's state after a delete: the night leaves the nights (the strip's dots) and comes back on restore. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,16 +57,16 @@ class DeletedNightStateTest {
         val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.screen.collect {} }
         suspend fun settled(check: (DayUiState) -> Boolean) = vm.screen.first { it.loaded && check(it.day) }.day
 
-        settled { it.sleep != null }.let { s -> assertEquals(setOf(today.minusDays(1), today), s.nights.filter { it.session != null }.map { it.date }.toSet()) }
+        settled { it.sleep != null }.let { s -> assertEquals(setOf(today.minusDays(1), today), s.nights.filter { it.session != null }.map { it.day }.toSet()) }
         repo.deleteSleep(night)
         settled { it.sleep == null }.let { s ->
             assertNotNull(s.deletedSleep)
-            assertEquals(setOf(today.minusDays(1)), s.nights.filter { it.session != null }.map { it.date }.toSet())
+            assertEquals(setOf(today.minusDays(1)), s.nights.filter { it.session != null }.map { it.day }.toSet())
         }
         repo.restoreSleep(night)
         settled { it.sleep != null }.let { s ->
             assertNull(s.deletedSleep)
-            assertEquals(setOf(today.minusDays(1), today), s.nights.filter { it.session != null }.map { it.date }.toSet())
+            assertEquals(setOf(today.minusDays(1), today), s.nights.filter { it.session != null }.map { it.day }.toSet())
         }
         collector.cancel()
     }

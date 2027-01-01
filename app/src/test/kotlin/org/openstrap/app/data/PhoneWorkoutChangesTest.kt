@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,9 +18,9 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SkinTemperature
+import org.openstrap.core.repositories.HealthRepository
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Data integrity item 19: Today's Recovery, Load and Energy follow [HealthRepository.changes], so a phone workout

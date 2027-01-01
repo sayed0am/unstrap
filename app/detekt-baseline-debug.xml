@@ -343,9 +343,6 @@
     <ID>MagicNumber:HealthConnectExporter.kt:HealthConnectExporter$8</ID>
     <ID>MagicNumber:HealthConnectExporter.kt:HealthConnectExporter$86_400</ID>
     <ID>MagicNumber:HealthConnectExporter.kt:HealthConnectExporter$9</ID>
-    <ID>MagicNumber:HealthRepository.kt:HealthRepository$1000</ID>
-    <ID>MagicNumber:HealthRepository.kt:HealthRepository$23</ID>
-    <ID>MagicNumber:HealthRepository.kt:HealthRepository$3600</ID>
     <ID>MagicNumber:HeartZonesScreen.kt:3</ID>
     <ID>MagicNumber:HistoryStore.kt:HistoryStore$120</ID>
     <ID>MagicNumber:HistoryStore.kt:HistoryStore$20</ID>
@@ -430,8 +427,6 @@
     <ID>MagicNumber:LiveSets.kt:4</ID>
     <ID>MagicNumber:MomentHeader.kt:0.4f</ID>
     <ID>MagicNumber:MomentHeader.kt:3</ID>
-    <ID>MagicNumber:MomentResolver.kt:MomentResolver$60</ID>
-    <ID>MagicNumber:MomentResolver.kt:MomentResolver$60L</ID>
     <ID>MagicNumber:MomentWidgetModel.kt:MomentLayout.Fit$0.01f</ID>
     <ID>MagicNumber:MomentWidgetModel.kt:MomentWidgetModel.Companion$60</ID>
     <ID>MagicNumber:Motion.kt:4</ID>
@@ -834,7 +829,6 @@
     <ID>MaxLineLength:HealthConnectExporter.kt:HealthConnectExporter$SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -&gt; SleepStage.AWAKE</ID>
     <ID>MaxLineLength:HealthConnectExporter.kt:HealthConnectExporter$fun minutes</ID>
     <ID>MaxLineLength:HealthConnectExporter.kt:HealthConnectExporter$private fun meta</ID>
-    <ID>MaxLineLength:HealthRepository.kt:HealthRepository$combine(dao.stress(w.from, w.to), stressExcluded(w.from, w.to)) { s, excluded -&gt; s.filter { Recovery.stressCounts(it.timestamp, excluded) } }</ID>
     <ID>MaxLineLength:HistorySync.kt:HistorySync$else</ID>
     <ID>MaxLineLength:HistorySync.kt:HistorySync$if</ID>
     <ID>MaxLineLength:HistorySync.kt:HistorySync$launch { gatt.notifications.filter { it.characteristic == HISTORY_CONTROL }.collect { control.send(FetchCodec.parse(it.value)) } }</ID>
@@ -872,7 +866,6 @@
     <ID>MaxLineLength:MomentWidgetModel.kt:MomentWidgetModel.Content$e.points.forEach { p -&gt; if (p.t in wake..t) { val i = ((p.t - wake) / step).toInt().coerceAtMost(n); sums[i] += p.value; counts[i]++ } }</ID>
     <ID>MaxLineLength:MomentWidgetModel.kt:MomentWidgetModel.Content$return MomentChart(MomentChartKind.Line, values = values, low = low, high = high, from = clock(start), to = clock(points.last().x), description = description)</ID>
     <ID>MaxLineLength:MomentWidgetModel.kt:MomentWidgetModel.Content$sentences = shorter(TodayCopy.waking(input.night?.asleepSeconds, input.score, input.alert, input.noScore, input.firstNights, isToday = true, deleted = input.nightDeleted))</ID>
-    <ID>MaxLineLength:MomentWidgetModel.kt:MomentWidgetModel.Content$val wake = input.inputs.sleepEnd ?: today.atTime(org.openstrap.app.data.MomentResolver.WAKE_FALLBACK).atZone(zone).toEpochSecond()</ID>
     <ID>MaxLineLength:Narrative.kt:Narrative$/** Under 6 h asleep: the bottom of Zepp's duration bands (codemap 06 §4.2), and 56 on [org.openstrap.app.data.Recovery.durationScore]. */</ID>
     <ID>MaxLineLength:OpenStrapApp.kt:AppContainer$app</ID>
     <ID>MaxLineLength:PhoneAlerts.kt:PhoneAlerts$log("call notification ${sbn.packageName}: type $callType, ongoing ${sbn.isOngoing}, full screen ${n.fullScreenIntent != null}, update $update, filter ${ranking?.matchesInterruptionFilter()} -&gt; ${if (incoming) "ringing" else "not ringing"}")</ID>
@@ -1103,11 +1096,9 @@
     <ID>ReturnCount:GlowWorkoutSummary.kt:@Composable fun GlowWorkoutSummaryScreen</ID>
     <ID>ReturnCount:Haptics.kt:ScrubTicks$fun next: HapticEvent?</ID>
     <ID>ReturnCount:HealthConnectExporter.kt:HealthConnectExporter$suspend fun exportWorkout: Int</ID>
-    <ID>ReturnCount:HealthRepository.kt:HealthRepository$fun daily: Flow&lt;List&lt;DayStat&gt;&gt;</ID>
     <ID>ReturnCount:LiveGlance.kt:Glance$fun goalLine: Pair&lt;String?, String?&gt;</ID>
     <ID>ReturnCount:LiveGlance.kt:Glance$fun of: LiveGlance</ID>
     <ID>ReturnCount:LiveGlance.kt:internal fun intervalMoment: IntervalMoment?</ID>
-    <ID>ReturnCount:MomentResolver.kt:MomentResolver$fun resolve: Moment</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun ladder: List&lt;Fit&gt;</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun numberRow: NumberRow?</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun small: Fit</ID>
@@ -1187,7 +1178,6 @@
     <ID>TooManyFunctions:GlowTodayScreen.kt:org.openstrap.app.ui.glow.GlowTodayScreen.kt</ID>
     <ID>TooManyFunctions:GlowWorkoutMode.kt:org.openstrap.app.ui.glow.GlowWorkoutMode.kt</ID>
     <ID>TooManyFunctions:HealthConnectExporter.kt:HealthConnectExporter</ID>
-    <ID>TooManyFunctions:HealthRepository.kt:HealthRepository</ID>
     <ID>TooManyFunctions:HistoryStore.kt:HistoryStore</ID>
     <ID>TooManyFunctions:HistorySync.kt:HistorySync</ID>
     <ID>TooManyFunctions:InfoCopy.kt:InfoCopy</ID>

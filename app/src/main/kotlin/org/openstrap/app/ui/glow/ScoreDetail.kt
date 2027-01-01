@@ -20,7 +20,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
-import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
 import org.openstrap.app.presentation.DayClock
@@ -46,6 +45,7 @@ import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
 

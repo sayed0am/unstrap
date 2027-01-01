@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.Moment
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -14,6 +13,7 @@ import kotlin.math.sin
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.theme.GlowTints
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.today.Moment
 
 /** Shape of the dark core: a rounded rectangle that follows the card, or a soft oval. */
 enum class CoreShape { Rounded, Radial }

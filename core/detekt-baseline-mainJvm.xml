@@ -42,6 +42,8 @@
     <ID>MagicNumber:Goals.kt:CalorieGoal$1.1f</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10f</ID>
+    <ID>MagicNumber:HealthRepository.kt:HealthRepository$23</ID>
+    <ID>MagicNumber:HealthRepository.kt:HealthRepository$3600</ID>
     <ID>MagicNumber:Healthspan.kt:Healthspan$0.5f</ID>
     <ID>MagicNumber:Healthspan.kt:Healthspan$4</ID>
     <ID>MagicNumber:Healthspan.kt:Healthspan$8</ID>
@@ -51,6 +53,7 @@
     <ID>MagicNumber:HealthspanEngine.kt:HealthspanEngine$60</ID>
     <ID>MagicNumber:HeartZones.kt:HeartZones$100f</ID>
     <ID>MagicNumber:HeartZones.kt:HeartZones.Companion$100f</ID>
+    <ID>MagicNumber:MomentResolver.kt:MomentResolver$60</ID>
     <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
     <ID>MagicNumber:Pai.kt:Pai$7</ID>
     <ID>MagicNumber:Recovery.kt:Recovery$0x7E</ID>
@@ -152,6 +155,7 @@
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT workoutStart, MAX(timestamp) AS lastSample, COUNT(*) AS samples, SUM(bpm) AS bpmSum FROM workout_hr GROUP BY workoutStart")</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("UPDATE app_workout SET epoc = :epoc, aerobicTrainingEffect = :aerobicTe, recoveryMinutes = :recoveryMinutes, vo2max = :vo2max, anaerobicTrainingEffect = :anaerobicTe, effectFromStrap = :fromStrap, ownRecoveryMinutes = :ownRecoveryMinutes WHERE start = :start")</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$start: Long</ID>
+    <ID>MaxLineLength:HealthRepository.kt:HealthRepository$combine(dao.stress(w.from, w.to), stressExcluded(w.from, w.to)) { s, excluded -&gt; s.filter { Recovery.stressCounts(it.timestamp, excluded) } }</ID>
     <ID>MaxLineLength:Healthspan.kt:Healthspan$private</ID>
     <ID>MaxLineLength:Healthspan.kt:Healthspan$return Value.of(VO2_WEIGHT * VO2_PER_MET * mets, VO2_WEIGHT * VO2_PER_MET_LOW * mets, VO2_WEIGHT * VO2_PER_MET_HIGH * mets, -VO2_LIMIT, VO2_LIMIT)</ID>
     <ID>MaxLineLength:Healthspan.kt:Healthspan$val young = (interp(STEPS_UNDER_60, steps) - interp(STEPS_UNDER_60, STEPS_REF_UNDER_60)).coerceIn(-STEPS_LIMIT_YOUNG, STEPS_LIMIT_YOUNG)</ID>
@@ -222,11 +226,13 @@
     <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun bmrPerMinute: Float?</ID>
     <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun day: Day?</ID>
     <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun workoutMinutes: List&lt;WorkoutMinute&gt;?</ID>
+    <ID>ReturnCount:HealthRepository.kt:HealthRepository$fun daily: Flow&lt;List&lt;DayStat&gt;&gt;</ID>
     <ID>ReturnCount:Healthspan.kt:Healthspan$fun blockOffset: Float?</ID>
     <ID>ReturnCount:Healthspan.kt:Healthspan$fun estimate: Pair&lt;Result?, Withheld?&gt;</ID>
     <ID>ReturnCount:Healthspan.kt:Healthspan$fun pace: Float?</ID>
     <ID>ReturnCount:Healthspan.kt:Healthspan$internal fun interp: Float</ID>
     <ID>ReturnCount:HeartZones.kt:HeartZones.Companion$fun parse: HeartZones?</ID>
+    <ID>ReturnCount:MomentResolver.kt:MomentResolver$fun resolve: Moment</ID>
     <ID>ReturnCount:Phases.kt:Phases$fun tick: Step</ID>
     <ID>ReturnCount:Phases.kt:Structure.Companion$fun parse: Structure?</ID>
     <ID>ReturnCount:ReadinessModel.kt:fun Recovery.disturbancesUsual: History.Normal?</ID>
@@ -249,6 +255,7 @@
     <ID>ReturnCount:Workouts.kt:Workouts$fun activeKcal: Int?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$fun indoorSide: Boolean?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$private fun recovery: Int?</ID>
+    <ID>TooManyFunctions:HealthRepository.kt:HealthRepository</ID>
     <ID>TooManyFunctions:Healthspan.kt:Healthspan</ID>
     <ID>TooManyFunctions:RecoveryEngine.kt:RecoveryEngine</ID>
     <ID>TooManyFunctions:Rewards.kt:Rewards</ID>

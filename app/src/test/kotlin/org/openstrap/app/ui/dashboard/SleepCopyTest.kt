@@ -7,7 +7,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.DetailCopy
@@ -16,7 +15,9 @@ import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepRegularity
 
@@ -31,12 +32,12 @@ class SleepCopyTest {
         val before = (9L downTo 1L).map { back ->
             val d = date.minusDays(back)
             val start = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond() - 3600
-            SleepNight(d, SleepSession(start, start + 7 * 3600, score = 80, averageHeartRate = 54), hrv = if (back % 2 == 0L) 50f else 52f, spo2 = 96f)
+            sleepNight(d, SleepSession(start, start + 7 * 3600, score = 80, averageHeartRate = 54), hrv = if (back % 2 == 0L) 50f else 52f, spo2 = 96f)
         }
         return DayUiState(
             date = date,
             sleep = sleep,
-            nights = before + SleepNight(date, sleep, hrv = tonightHrv, spo2 = 94f),
+            nights = before + sleepNight(date, sleep, hrv = tonightHrv, spo2 = 94f),
             // Daytime HRV is far higher than the night's; a night-scoped value must never use it.
             hrv = listOf(ChartPoint(midnight + 14 * 3600, 90f)),
             sleepHrv = listOf(ChartPoint(midnight + 3600, 40f), ChartPoint(midnight - 7200, 41f)),
@@ -102,9 +103,9 @@ class SleepCopyTest {
         fun row(nights: Int): NightVital {
             // Nights at 35.9 and 36.1 by turns (a normal of 36.0), then tonight at 36.5.
             val before = (nights.toLong() downTo 1L).map { back ->
-                SleepNight(date.minusDays(back), session, skinTemperature = if (back % 2 == 0L) 35.9f else 36.1f)
+                sleepNight(date.minusDays(back), session, skinTemperature = if (back % 2 == 0L) 35.9f else 36.1f)
             }
-            return nightVitals(DayUiState(date = date, sleep = session, nights = before + SleepNight(date, session, skinTemperature = 36.5f)))
+            return nightVitals(DayUiState(date = date, sleep = session, nights = before + sleepNight(date, session, skinTemperature = 36.5f)))
                 .first { it.metric == Metric.SkinTemperature }
         }
         val formed = row(8)

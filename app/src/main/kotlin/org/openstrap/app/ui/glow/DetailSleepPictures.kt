@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.app.data.SleepNight
+import org.openstrap.app.data.day
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.SLEEP_NAMES
@@ -44,6 +44,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.repositories.SleepNight
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.Summaries
 
@@ -171,7 +172,7 @@ internal fun DetailSleepWindows(
     val top = (listOfNotNull(known.minOfOrNull { it.first }, usualBed).minOrNull() ?: (10 * 60)) - 30
     val bottom = (listOfNotNull(known.maxOfOrNull { it.second }, usualWake).maxOrNull() ?: (20 * 60)) + 30
     val tap = if (onNight == null || week.isEmpty()) Modifier else Modifier.pointerInput(week, onNight) {
-        detectTapGestures { o -> onNight(week[(o.x / (size.width.toFloat() / week.size)).toInt().coerceIn(0, week.lastIndex)].date) }
+        detectTapGestures { o -> onNight(week[(o.x / (size.width.toFloat() / week.size)).toInt().coerceIn(0, week.lastIndex)].day) }
     }
     Canvas(modifier.fillMaxWidth().height(height).then(tap)) {
         val gutter = 30.dp.toPx()
@@ -190,8 +191,8 @@ internal fun DetailSleepWindows(
         val width = (slot * 0.55f).coerceAtMost(30.dp.toPx())
         week.forEachIndexed { i, n ->
             val cx = slot * i + slot / 2
-            val on = if (selected != null) n.date == selected else i == week.lastIndex
-            val name = DayWords.weekdayNarrow(n.date)
+            val on = if (selected != null) n.day == selected else i == week.lastIndex
+            val name = DayWords.weekdayNarrow(n.day)
             val label = m.measure(name, GlowType.caption.copy(color = if (on) Color.White else DetailAxisInk))
             drawText(label, topLeft = Offset(cx - label.size.width / 2, chartBottom + 6.dp.toPx()))
             val span = spans[i] ?: return@forEachIndexed

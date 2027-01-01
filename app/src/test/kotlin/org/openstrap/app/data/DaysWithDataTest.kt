@@ -1,8 +1,13 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinTimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -12,10 +17,9 @@ import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.HealthRepository
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * The calendar's days with data ([HealthRepository.daysWithData]) watch only the recent days as they change, and
@@ -42,9 +46,9 @@ class DaysWithDataTest {
         val old = today.minusDays(60)
         val recent = today.minusDays(2)
         dao.insertHeartRate(listOf(HeartRateSample(noon(old), 60), HeartRateSample(noon(recent), 60)))
-        val days = HealthRepository(dao).daysWithData(zone, now)
-        suspend fun until(expected: Set<LocalDate>) = withTimeout(5_000) { days.first { it == expected } }
-        assertEquals(setOf(old, recent), days.first())
+        val days = HealthRepository(dao).daysWithData(zone.toKotlinTimeZone(), now)
+        suspend fun until(expected: Set<LocalDate>) = withTimeout(5_000) { days.first { d -> d == expected.map { it.toKotlinLocalDate() }.toSet() } }
+        assertEquals(setOf(old, recent), days.first().map { it.toJavaLocalDate() }.toSet())
 
         // A sync: today's heart rate and last night's sleep.
         dao.insertHeartRate(listOf(HeartRateSample(noon(today), 62)))

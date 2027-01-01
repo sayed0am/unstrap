@@ -4,13 +4,14 @@ import androidx.compose.ui.graphics.Color
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlinx.datetime.toJavaLocalTime
 import org.openstrap.app.R
-import org.openstrap.app.data.Moment
-import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.momentLead
+import org.openstrap.app.data.resolve
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ChartPoint
@@ -38,6 +39,9 @@ import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.today.Moment
+import org.openstrap.core.today.MomentInputs
+import org.openstrap.core.today.MomentResolver
 
 /*
  * The Moment widget's content (widgets spec 3.1): which moment it is, what it leads with once the duplicate rule has
@@ -83,7 +87,7 @@ data class MomentRecordingInput(val sportType: Int, val start: Long)
  * model is a plain function of it.
  */
 data class MomentWidgetInput(
-    /** What [org.openstrap.app.data.MomentResolver] reads, as Today gathers it ([widgetMomentInputs]). */
+    /** What [org.openstrap.core.today.MomentResolver] reads, as Today gathers it ([widgetMomentInputs]). */
     val inputs: MomentInputs,
     /** The widgets on the home screen, for the duplicate rule. */
     val placed: Set<WidgetKind>,
@@ -203,7 +207,7 @@ data class MomentWidgetModel(
         val ENERGY_LEFT: String get() = Strings.app.get(R.string.system_widget_moment_energy_left)
 
         /**
-         * The widget at [now]: the moment [org.openstrap.app.data.MomentResolver] gives for the [input] (or a
+         * The widget at [now]: the moment [org.openstrap.core.today.MomentResolver] gives for the [input] (or a
          * [forced] one, the debug gallery's), what it leads with ([momentLead], then the moment's next lead where the
          * lead has nothing to show), and everything in it.
          */
@@ -433,7 +437,7 @@ data class MomentWidgetModel(
 
         /** The evening: Energy left, the day in a sentence, how long to bedtime, the day's heart rate. */
         fun evening(lead: MomentLead, name: String, mood: GlowMood): MomentWidgetModel {
-            val bed = input.inputs.usualBedtime
+            val bed = input.inputs.bedtime
             val bedIn = TodayCopy.bedtimeIn(now.atZone(zone).toLocalTime(), bed)
             return energyModel(
                 lead, name, mood,
@@ -451,7 +455,7 @@ data class MomentWidgetModel(
          * bedtime, the day's heart rate. Sleep blue from below.
          */
         fun night(lead: MomentLead, name: String, mood: GlowMood): MomentWidgetModel {
-            val bed = input.inputs.usualBedtime
+            val bed = input.inputs.bedtime
             val light = MomentLight(MetricColors.sleepDeep, LightAngle.Below)
             val bedtime = bed?.let { strings.format(R.string.system_widget_moment_bedtime, TimeOfDay.format(it)) }
             val clock = now.atZone(zone).toLocalTime()
@@ -539,10 +543,10 @@ data class MomentWidgetModel(
         fun energyChart(): MomentChart? {
             val e = energy?.takeIf { it.anchored } ?: return null
             val today = now.atZone(zone).toLocalDate()
-            val wake = input.inputs.sleepEnd ?: today.atTime(org.openstrap.app.data.MomentResolver.WAKE_FALLBACK).atZone(zone).toEpochSecond()
+            val wake = input.inputs.sleepEnd ?: today.atTime(MomentResolver.WAKE_FALLBACK.toJavaLocalTime()).atZone(zone).toEpochSecond()
             if (t <= wake) return null
             // A bedtime after midnight is tomorrow's.
-            val bed = (input.inputs.usualBedtime ?: org.openstrap.app.data.MomentResolver.BEDTIME_FALLBACK).let { b ->
+            val bed = (input.inputs.bedtime ?: MomentResolver.BEDTIME_FALLBACK.toJavaLocalTime()).let { b ->
                 today.atTime(b).atZone(zone).toEpochSecond() + if (b.hour < 12) 86_400 else 0
             }
             val end = maxOf(bed, t)

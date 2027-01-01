@@ -4,14 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.components.GrowMotion
-import org.openstrap.app.ui.components.TabBarFade
-import org.openstrap.app.ui.dashboard.openBeside
-import org.openstrap.app.data.Moment
 import org.openstrap.app.ui.components.PinnedFade
+import org.openstrap.app.ui.components.TabBarFade
 import org.openstrap.app.ui.dashboard.ActivityCard
 import org.openstrap.app.ui.dashboard.ActivityFacts
 import org.openstrap.app.ui.dashboard.RecoveryFacts
@@ -21,6 +20,7 @@ import org.openstrap.app.ui.dashboard.TodayCard
 import org.openstrap.app.ui.dashboard.TodayFacts
 import org.openstrap.app.ui.dashboard.activityCards
 import org.openstrap.app.ui.dashboard.lookClashes
+import org.openstrap.app.ui.dashboard.openBeside
 import org.openstrap.app.ui.dashboard.recoveryCards
 import org.openstrap.app.ui.dashboard.sleepCards
 import org.openstrap.app.ui.dashboard.tabClashes
@@ -33,7 +33,7 @@ import org.openstrap.app.ui.glow.GlowGrid
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.Pane
 import org.openstrap.app.ui.glow.valueBeside
-import java.io.File
+import org.openstrap.core.today.Moment
 
 /**
  * The frame's rules that Halo keeps (plan section 1, workout rules section 1 for the 120 dp fade under pinned buttons):
