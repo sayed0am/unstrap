@@ -164,7 +164,7 @@ fun GlowTodayScreen(
     checkIn: Int? = null,
     onCheckIn: (Int?) -> Unit = {},
     /** A stretch nobody started, offered for saving; null hides the strip. */
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion? = null,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     /** Opens the ready screen for a sport, as Activity's start card does. */
@@ -872,7 +872,7 @@ private fun TodayRow(
     slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.core.scores.Healthspan.Outcome?, history: DailyHistory?,
     checkIn: Int?, onCheckIn: (Int?) -> Unit, onOpenMetric: (Metric) -> Unit,
     onOpenWorkout: (Long) -> Unit, onOpenHealthspan: () -> Unit, onOpenProfile: () -> Unit,
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
     onOpen: (org.openstrap.app.ui.dashboard.Detail) -> Unit, usualSteps: List<Float>?, onRetryRecovery: () -> Unit,
     /** The size a Small takes in its row. */
     modifier: Modifier = Modifier,

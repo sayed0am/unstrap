@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutLoadBand
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.loadOffStatus
@@ -35,6 +34,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutLoadBand
 
 /*
  * The Load panel of a summary and a past workout (boards HaloSummaryRun, HaloPastWorkout): Load against your usual, time to

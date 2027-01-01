@@ -1,11 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.LoadBands
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class WorkoutLoadBandTest {
     @Test fun edgesAreAQuarterEitherSideOfTheMedian() {
@@ -27,17 +24,8 @@ class WorkoutLoadBandTest {
         assertEquals(75 to 125, WorkoutLoadBand.of(listOf(null, 100, 0, 100, 100)))
     }
 
-    @Test fun theShareIsTheDayBands() = assertEquals(LoadBands.BAND, WorkoutLoadBand.BAND)
-
     @Test fun noUsualHasNoEdges() {
         assertNull(WorkoutLoadBand.edges(null))
         assertNull(WorkoutLoadBand.edges(0f))
-    }
-
-    @Test fun aLoadOnAnEdgeIsUsualToTheTag() {
-        val (low, high) = WorkoutLoadBand.edges(100f)!!
-        assertEquals(LoadBand.Usual, LoadBands.of(low.toFloat(), 100f))
-        assertEquals(LoadBand.Usual, LoadBands.of(high.toFloat(), 100f))
-        assertTrue(LoadBands.of(high + 1f, 100f) == LoadBand.Above)
     }
 }

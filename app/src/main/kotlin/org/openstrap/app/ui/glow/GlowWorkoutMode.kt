@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
@@ -60,6 +59,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
 
 /* ---------------------------------------------- Shared ----------------------------------------------- */

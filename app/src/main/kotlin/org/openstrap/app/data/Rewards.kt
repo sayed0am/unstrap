@@ -11,6 +11,7 @@ import org.openstrap.core.db.WeekResult
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.Goals
 

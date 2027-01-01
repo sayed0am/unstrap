@@ -1,6 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.Workouts
 
 /**
  * The usual range of a workout's Load as two edges, "Load, usual 80 to 120" (boards HaloSummaryRun and HaloPastWorkout).
@@ -13,7 +12,7 @@ object WorkoutLoadBand {
 
     /** The edges around [usual], each rounded to a whole number, or null without a usual. */
     fun edges(usual: Float?): Pair<Int, Int>? =
-        usual?.takeIf { it > 0f }?.let { Math.round(it * (1 - BAND)) to Math.round(it * (1 + BAND)) }
+        usual?.takeIf { it > 0f }?.let { (it * (1 - BAND)).rounded() to (it * (1 + BAND)).rounded() }
 
     /** The edges of the usual of [loads] (newest first), or null with fewer than [Workouts.USUAL_LOAD_MIN] workouts with a Load. */
     fun of(loads: List<Int?>): Pair<Int, Int>? = edges(Workouts.usualLoad(loads))

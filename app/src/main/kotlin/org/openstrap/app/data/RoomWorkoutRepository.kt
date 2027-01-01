@@ -26,6 +26,7 @@ import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.scores.ZoneCache
 import org.openstrap.core.settings.UserProfile

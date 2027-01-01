@@ -1,8 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.Activity
-import org.openstrap.core.scores.HeartZones
-import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Workouts nobody started, found in the strap's heart rate after a sync: any awake stretch of at least
@@ -41,7 +38,7 @@ object WorkoutSuggestions {
         fun close() {
             if (run.size >= MIN_MINUTES) {
                 val byZone = run.groupingBy { WorkoutRecorder.liveZoneOf(it.second, maxHr, zones) }.eachCount()
-                val average = Math.round(run.map { it.second }.average()).toInt()
+                val average = (run.map { it.second }.average()).rounded()
                 val start = run.first().first
                 val end = run.last().first + 60
                 val heart = minuteHr.filter { it.first in start until end }

@@ -1,12 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.sqrt
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.Route
-import org.openstrap.core.scores.Stats
-import org.openstrap.core.scores.hrr
 import org.openstrap.core.scores.vo2Reserve
 
 /**
@@ -157,7 +153,7 @@ object WorkoutEffect {
         val (a, b) = RECOVERY_HOURS.zipWithNext().first { (_, hi) -> te <= hi.first }
         var hours = a.second + (b.second - a.second) * (te - a.first) / (b.first - a.first)
         if (trend != null) hours *= 1 + FATIGUE_EXTRA * ((trend.atl - trend.ctl) / maxOf(trend.ctl, MIN_CTL)).coerceIn(0f, 1f)
-        return maxOf(Math.round(minOf(hours, MAX_RECOVERY_H) * 60), carriedMinutes.coerceAtMost((MAX_RECOVERY_H * 60).toInt()))
+        return maxOf((minOf(hours, MAX_RECOVERY_H) * 60).rounded(), carriedMinutes.coerceAtMost((MAX_RECOVERY_H * 60).toInt()))
     }
 
     /* ----------------------------------------------- VO2max ----------------------------------------------- */
@@ -254,7 +250,7 @@ object WorkoutEffect {
         if (sd(quarters) > MAX_SPEED_SD) return Double.NaN
         val late = eps.drop(eps.size / 2).map { it.bpm.toDouble() }
         if (sd(late) > MAX_HR_SD) return Double.NaN
-        val i = Recovery.hrr(Math.round(late.average()).toInt(), restingHr, maxHr)
+        val i = Recovery.hrr(late.average().rounded(), restingHr, maxHr)
         if (i < MIN_HRR || i > MAX_HRR) return Double.NaN
         // Level ground only: the mean height of the first and last 10 s, over the distance between.
         val start = heights.filter { it.t in s until s + 10 }.mapNotNull { it.altitude }

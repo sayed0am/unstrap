@@ -1,10 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.core.scores.HeartZones
-import org.openstrap.core.scores.minutes
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class WorkoutSuggestionsTest {
     private val t0 = 1_800_000_000L / 60 * 60

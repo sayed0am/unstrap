@@ -1,14 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.WorkoutHeartRateCheck.Strap
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
-import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutHeartRateCheck.Strap
 
 class WorkoutHeartRateCheckTest {
     private val t0 = 1_800_000_000L / 60 * 60
@@ -61,7 +60,7 @@ class WorkoutHeartRateCheckTest {
         assertEquals((10L..14L).map { AppWorkoutHeartRate(t0, t0 + it * 60, 151, fromHistory = true) }, c.readings.filter { it.fromHistory })
         assertEquals(25 * 60, c.readings.count { !it.fromHistory && it.bpm == 150 })
         assertFalse(c.readings.any { it.bpm == 80 })
-        assertNull("again changes nothing", WorkoutHeartRateCheck.corrected(w, c.readings, Strap(none, perMinute(30) { 151 }, none)))
+        assertNull(WorkoutHeartRateCheck.corrected(w, c.readings, Strap(none, perMinute(30) { 151 }, none)), "again changes nothing")
     }
 
     /** Issue 150: 87 minutes of the low byte of the elapsed seconds, at every heart rate a workout can have. */
@@ -70,7 +69,7 @@ class WorkoutHeartRateCheckTest {
         for (heart in 70..190 step 10) {
             val w = workout(87)
             val c = WorkoutHeartRateCheck.corrected(w, live(w) { (it % 256).toInt() }, Strap(none, perMinute(87) { heart }, none))!!
-            assertEquals("at $heart", listOf(heart), c.readings.map { it.bpm }.distinct())
+            assertEquals(listOf(heart), c.readings.map { it.bpm }.distinct(), "at $heart")
             assertEquals(87, c.readings.size)
         }
     }

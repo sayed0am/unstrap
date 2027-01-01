@@ -312,12 +312,12 @@ internal class SyncCoordinator(
     }
 
     /**
-     * Once per change of [org.openstrap.app.data.WorkoutEffect.MODEL], works out every phone workout's effect again,
+     * Once per change of [org.openstrap.core.scores.WorkoutEffect.MODEL], works out every phone workout's effect again,
      * so a workout saved under the old model shows the new one's Load. The strap's own figures, where it kept a
      * record, still win ([org.openstrap.app.data.WorkoutEffectEngine.strapEffect]).
      */
     private suspend fun updateEffectModel() {
-        val model = org.openstrap.app.data.WorkoutEffect.MODEL.toLong()
+        val model = org.openstrap.core.scores.WorkoutEffect.MODEL.toLong()
         if (settings.lastSync(EFFECT_MODEL) == model) return
         val n = org.openstrap.app.data.WorkoutEffectEngine(dao).recomputeAll(settings.profile.first(), WorkoutSession.LOCK)
         settings.setLastSync(EFFECT_MODEL, model)
@@ -381,7 +381,7 @@ internal class SyncCoordinator(
          * kept its local midnight under another key, so the upgrade morning can push once more at most.
          */
         const val BODY_SIGNALS_PUSHED = "body_signals_push_day"
-        /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
+        /** The [org.openstrap.core.scores.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
     }
 }

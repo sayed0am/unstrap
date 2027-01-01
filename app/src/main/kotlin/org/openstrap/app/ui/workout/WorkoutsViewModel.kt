@@ -23,13 +23,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutRepository
-import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.of
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutSuggestions
 
 /** The data layer's summary, kept under its old name for the screens. */
 typealias PhoneSummary = org.openstrap.app.data.WorkoutSummaryData

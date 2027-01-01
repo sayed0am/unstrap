@@ -13,6 +13,16 @@ internal class JavaRandom(seed: Long) {
         return (state ushr (48 - bits)).toInt()
     }
 
+    /** As java.util.Random.nextInt([bound]). */
+    fun nextInt(bound: Int): Int {
+        if (bound and -bound == bound) return ((bound * next(31).toLong()) shr 31).toInt()
+        while (true) {
+            val bits = next(31)
+            val value = bits % bound
+            if (bits - value + (bound - 1) >= 0) return value
+        }
+    }
+
     fun nextDouble(): Double = ((next(26).toLong() shl 27) + next(27)) / (1L shl 53).toDouble()
 
     fun nextGaussian(): Double {

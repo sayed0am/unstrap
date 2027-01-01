@@ -14,6 +14,7 @@ import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutEffect
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.daytimeRestingHr

@@ -1,13 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.cos
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.Route
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WorkoutEffectTest {
     private val start = 1_800_000_000L
@@ -15,7 +13,7 @@ class WorkoutEffectTest {
     private val max = 190f
 
     /** The HR at reserve fraction [hrr] for [rest] and [max]. */
-    private fun bpm(hrr: Double) = Math.round(rest + hrr * (max - rest)).toInt()
+    private fun bpm(hrr: Double) = (rest + hrr * (max - rest)).rounded()
 
     /** One reading a second through (minutes, reserve fraction) stretches, with ±1 bpm of jitter. */
     private fun trace(vararg parts: Pair<Int, Double>): List<Pair<Long, Int>> {
@@ -34,8 +32,8 @@ class WorkoutEffectTest {
     @Test
     fun easyHalfHourIsALowTrainingEffect() {
         val r = effect(easy)
-        assertTrue("TE ${r.aerobicTe}", r.aerobicTe!! in 2.0f..2.8f)
-        assertTrue("EPOC ${r.epoc}", r.epoc!! in 20f..40f)
+        assertTrue(r.aerobicTe!! in 2.0f..2.8f, "TE ${r.aerobicTe}")
+        assertTrue(r.epoc!! in 20f..40f, "EPOC ${r.epoc}")
     }
 
     @Test
@@ -43,7 +41,7 @@ class WorkoutEffectTest {
         // The strap's own record of a walk: 37 min at 117 bpm, resting 70 and max 187 (HRR 0.4), EPOC 16.3.
         fun walk(minutes: Int) = List(minutes * 60) { (start + it) to 117 }
         fun epoc(minutes: Int) = WorkoutEffect.compute(3, walk(minutes), start, start + minutes * 60L, emptyList(), emptyList(), 70f, 187f, 0f, null).epoc!!
-        assertTrue("EPOC ${epoc(37)}", epoc(37) in 12f..20f)
+        assertTrue(epoc(37) in 12f..20f, "EPOC ${epoc(37)}")
         // Nothing clears during it: the same pace for 106 minutes gives near three times as much.
         assertEquals(106f / 37f, epoc(106) / epoc(37), 0.05f)
     }
@@ -52,8 +50,8 @@ class WorkoutEffectTest {
     fun hardIntervalsBuildFarMoreEpocAndEffect() {
         val e = effect(easy)
         val i = effect(intervals)
-        assertTrue("EPOC ${i.epoc} vs ${e.epoc}", i.epoc!! > 3 * e.epoc!!)
-        assertTrue("TE ${i.aerobicTe}", i.aerobicTe!! >= 3.3f && i.aerobicTe < 5f)
+        assertTrue(i.epoc!! > 3 * e.epoc!!, "EPOC ${i.epoc} vs ${e.epoc}")
+        assertTrue(i.aerobicTe!! >= 3.3f && i.aerobicTe < 5f, "TE ${i.aerobicTe}")
         assertTrue(i.recoveryMinutes!! > e.recoveryMinutes!!)
     }
 
@@ -79,7 +77,7 @@ class WorkoutEffectTest {
     @Test
     fun recoveryTimeRisesWithEpoc() {
         val minutes = listOf(5f, 15f, 40f, 80f, 120f, 180f).map { e -> WorkoutEffect.recoveryMinutes(WorkoutEffect.aerobicTe(e, 100, 50), null) }
-        minutes.zipWithNext().forEach { (a, b) -> assertTrue("$minutes", b > a) }
+        minutes.zipWithNext().forEach { (a, b) -> assertTrue(b > a, "$minutes") }
         assertEquals(72 * 60, WorkoutEffect.recoveryMinutes(5f, null))
         // Near the strap's own 11 h for a walk at aerobic TE 2.1.
         assertEquals(11f * 60, WorkoutEffect.recoveryMinutes(2.1f, null).toFloat(), 30f)
@@ -108,7 +106,7 @@ class WorkoutEffectTest {
     /** A straight run east at [speed] (m/s, or one per second) with a fix and its Doppler speed every second. */
     private fun run(seconds: Int, speed: (Int) -> Double): List<Route.Point> {
         val lat = 51.5
-        val mPerDegLon = 111_320.0 * cos(Math.toRadians(lat))
+        val mPerDegLon = 111_320.0 * cos(radians(lat))
         var x = 0.0
         return (0 until seconds).map { s ->
             val v = speed(s)
@@ -125,7 +123,7 @@ class WorkoutEffectTest {
         val hr = trace(2 to 0.6, 28 to steadyHrr)
         val r = effect(hr, route = run(30 * 60) { 3.0 })
         assertNotNull(r.vo2max)
-        assertEquals(expectedVo2, r.vo2max!!.toDouble(), 1.5)
+        assertEquals(expectedVo2, r.vo2max.toDouble(), 1.5)
     }
 
     @Test
@@ -142,7 +140,7 @@ class WorkoutEffectTest {
     fun noVo2maxForANoisyRun() {
         // Heart rate jumping by up to 25 bpm every 15 s, as a loose strap's cadence lock does: the epoch medians
         // can't smooth it, so no window is steady. (Second-to-second jitter alone is what the medians are for.)
-        val rnd = java.util.Random(7)
+        val rnd = JavaRandom(7)
         val jumps = LongArray(200) { rnd.nextInt(26).toLong() }
         val noisy = trace(2 to 0.6, 28 to steadyHrr).map { (t, b) -> t to b - 25 + jumps[((t - start) / 15).toInt()].toInt() }
         assertNull(effect(noisy, route = run(30 * 60) { 3.0 }).vo2max)

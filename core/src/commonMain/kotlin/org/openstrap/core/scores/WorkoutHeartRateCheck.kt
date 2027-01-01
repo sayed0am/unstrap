@@ -1,9 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.abs
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
-import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Whether the heart rate the phone recorded live in a workout is the one the strap measured, once the strap's own history
@@ -87,7 +86,7 @@ object WorkoutHeartRateCheck {
         }
     }
 
-    private fun minuteOf(t: Long) = Math.floorDiv(t, MINUTE_S) * MINUTE_S
+    private fun minuteOf(t: Long) = t.floorDiv(MINUTE_S) * MINUTE_S
 
     private const val MINUTE_S = 60L
 }

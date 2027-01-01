@@ -36,7 +36,6 @@ import java.time.ZoneId
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.FixedList
@@ -48,6 +47,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
 
 /*

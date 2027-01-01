@@ -11,6 +11,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutSuggestions
 
 /** The strap's workouts and the phone's, analysed, and what their pages and summaries read. */
 interface WorkoutRepository {

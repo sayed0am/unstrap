@@ -118,7 +118,7 @@ fun GlowActivityScreen(
     modifier: Modifier = Modifier,
     onStartWorkout: (Int) -> Unit = {},
     onAllSports: () -> Unit = {},
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion? = null,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     onAddWorkout: () -> Unit = {},
@@ -553,7 +553,7 @@ private fun DayFactsList(
  */
 @Composable
 private fun WorkoutsList(
-    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?,
+    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?,
     onOpen: (Long) -> Unit, onAll: () -> Unit, onAdd: () -> Unit, onSave: () -> Unit, onDismiss: () -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
