@@ -5,10 +5,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.SleepNight
@@ -17,8 +20,6 @@ import org.openstrap.app.ui.glow.SleepScoreDetail
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.settings.Goals
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Pins the Sleep detail's Week (board HaloDetailSleepWeek): a full week with the week before, a week with nights
@@ -31,7 +32,7 @@ class SleepWeekShots : ScreenshotTest() {
         val nights = minutes.mapIndexed { i, m ->
             val d = day.minusDays((minutes.size - 1 - i).toLong())
             val start = d.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
-            SleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = 82) })
+            sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = 82) })
         }
         val state = DayUiState(date = day, nights = nights, sleep = nights.last().session, loaded = true)
         shoot(

@@ -5,11 +5,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.strap.StepTotals
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsGroup
-import org.openstrap.protocol.services.StepTotals
 
 sealed interface ConnectionState {
     data object NotPaired : ConnectionState

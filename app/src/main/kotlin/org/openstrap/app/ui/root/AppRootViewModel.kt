@@ -29,9 +29,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.Today
+import org.openstrap.app.data.checkIn
 import org.openstrap.app.data.goalAt
+import org.openstrap.app.data.saveCheckIn
 import org.openstrap.app.data.settings.habitAgeSeenSunday
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.setHabitAgeSeen
@@ -59,6 +60,7 @@ import org.openstrap.app.ui.workout.liveGlance
 import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsKeeper

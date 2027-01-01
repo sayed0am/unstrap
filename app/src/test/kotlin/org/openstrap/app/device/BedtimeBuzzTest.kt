@@ -5,6 +5,9 @@ import android.app.Application
 import android.app.NotificationManager
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,21 +21,19 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.settings.bedtimeHandledNight
 import org.openstrap.app.data.settings.setBedtimePlannedAt
+import org.openstrap.app.data.usualBedtime
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** The bedtime buzz from its settings to the alarm it sets, and from the alarm to the strap (#87). */
 @RunWith(RobolectricTestRunner::class)

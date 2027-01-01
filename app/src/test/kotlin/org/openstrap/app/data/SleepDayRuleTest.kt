@@ -24,6 +24,10 @@ import org.openstrap.app.testing.profile
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.repositories.DayData
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.repositories.RoomDayRepository
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryEngine

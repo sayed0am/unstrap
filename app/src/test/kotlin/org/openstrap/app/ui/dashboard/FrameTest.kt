@@ -279,32 +279,32 @@ class FrameTest {
     }
 
     @Test fun `today's title is the moment, a past day keeps its name`() {
-        val titles = org.openstrap.app.data.Moment.entries.associateWith { todayTitle(it, today, today = today, locale = uk) }
+        val titles = org.openstrap.core.today.Moment.entries.associateWith { todayTitle(it, today, today = today, locale = uk) }
         assertEquals(
             mapOf(
-                org.openstrap.app.data.Moment.During to "Workout", org.openstrap.app.data.Moment.After to "After your workout",
-                org.openstrap.app.data.Moment.WorkoutWindow to "Workout time", org.openstrap.app.data.Moment.Waking to "Waking up",
-                org.openstrap.app.data.Moment.Night to "Night", org.openstrap.app.data.Moment.Evening to "Evening",
-                org.openstrap.app.data.Moment.Midday to "Midday",
+                org.openstrap.core.today.Moment.During to "Workout", org.openstrap.core.today.Moment.After to "After your workout",
+                org.openstrap.core.today.Moment.WorkoutWindow to "Workout time", org.openstrap.core.today.Moment.Waking to "Waking up",
+                org.openstrap.core.today.Moment.Night to "Night", org.openstrap.core.today.Moment.Evening to "Evening",
+                org.openstrap.core.today.Moment.Midday to "Midday",
             ),
             titles,
         )
-        assertEquals("After your run", todayTitle(org.openstrap.app.data.Moment.After, today, 1, today, uk))
+        assertEquals("After your run", todayTitle(org.openstrap.core.today.Moment.After, today, 1, today, uk))
         // During a workout the header is the sport under way (spec 4.2).
-        assertEquals("Running", todayTitle(org.openstrap.app.data.Moment.During, today, 1, today, uk))
-        assertEquals("Cycling", todayTitle(org.openstrap.app.data.Moment.During, today, 4, today, uk))
-        assertEquals(Workouts.sportName(52), todayTitle(org.openstrap.app.data.Moment.During, today, 52, today, uk))
-        assertEquals("After your ride", todayTitle(org.openstrap.app.data.Moment.After, today, 4, today, uk))
-        assertEquals("After your workout", todayTitle(org.openstrap.app.data.Moment.After, today, 52, today, uk))
-        assertEquals("Yesterday", todayTitle(org.openstrap.app.data.Moment.Waking, today.minusDays(1), today = today, locale = uk))
-        assertEquals("Wednesday", todayTitle(org.openstrap.app.data.Moment.Waking, today.minusDays(2), today = today, locale = uk))
+        assertEquals("Running", todayTitle(org.openstrap.core.today.Moment.During, today, 1, today, uk))
+        assertEquals("Cycling", todayTitle(org.openstrap.core.today.Moment.During, today, 4, today, uk))
+        assertEquals(Workouts.sportName(52), todayTitle(org.openstrap.core.today.Moment.During, today, 52, today, uk))
+        assertEquals("After your ride", todayTitle(org.openstrap.core.today.Moment.After, today, 4, today, uk))
+        assertEquals("After your workout", todayTitle(org.openstrap.core.today.Moment.After, today, 52, today, uk))
+        assertEquals("Yesterday", todayTitle(org.openstrap.core.today.Moment.Waking, today.minusDays(1), today = today, locale = uk))
+        assertEquals("Wednesday", todayTitle(org.openstrap.core.today.Moment.Waking, today.minusDays(2), today = today, locale = uk))
     }
 
     @Test fun `evening dims, night is almost unlit, the rest is day`() {
-        for (m in org.openstrap.app.data.Moment.entries) {
+        for (m in org.openstrap.core.today.Moment.entries) {
             val want = when (m) {
-                org.openstrap.app.data.Moment.Evening -> org.openstrap.app.ui.glow.draw.GlowMood.Evening
-                org.openstrap.app.data.Moment.Night -> org.openstrap.app.ui.glow.draw.GlowMood.Night
+                org.openstrap.core.today.Moment.Evening -> org.openstrap.app.ui.glow.draw.GlowMood.Evening
+                org.openstrap.core.today.Moment.Night -> org.openstrap.app.ui.glow.draw.GlowMood.Night
                 else -> org.openstrap.app.ui.glow.draw.GlowMood.Day
             }
             assertEquals(m.name, want, momentMood(m))
@@ -312,13 +312,13 @@ class FrameTest {
     }
 
     @Test fun `the hero's light follows the moment`() {
-        assertEquals(225f, heroLightAngle(org.openstrap.app.data.Moment.Waking))
+        assertEquals(225f, heroLightAngle(org.openstrap.core.today.Moment.Waking))
         // HaloSystem board, the sun table.
-        assertEquals(90f, heroLightAngle(org.openstrap.app.data.Moment.Midday))
-        assertEquals(45f, heroLightAngle(org.openstrap.app.data.Moment.WorkoutWindow))
-        assertEquals(0f, heroLightAngle(org.openstrap.app.data.Moment.After))
-        assertEquals(315f, heroLightAngle(org.openstrap.app.data.Moment.Evening))
-        assertEquals(270f, heroLightAngle(org.openstrap.app.data.Moment.Night))
-        assertEquals(45f, heroLightAngle(org.openstrap.app.data.Moment.During))
+        assertEquals(90f, heroLightAngle(org.openstrap.core.today.Moment.Midday))
+        assertEquals(45f, heroLightAngle(org.openstrap.core.today.Moment.WorkoutWindow))
+        assertEquals(0f, heroLightAngle(org.openstrap.core.today.Moment.After))
+        assertEquals(315f, heroLightAngle(org.openstrap.core.today.Moment.Evening))
+        assertEquals(270f, heroLightAngle(org.openstrap.core.today.Moment.Night))
+        assertEquals(45f, heroLightAngle(org.openstrap.core.today.Moment.During))
     }
 }

@@ -46,7 +46,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import org.openstrap.app.R
-import org.openstrap.app.data.Moment
+import org.openstrap.app.data.usualWorkoutTime
 import org.openstrap.app.device.SyncRecord
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
@@ -110,6 +110,7 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.today.Moment
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with
@@ -445,16 +446,16 @@ private data class TodayContext(
      */
     val loadStatus get() = rec?.let { TodayCopy.loadStatus(it.load, it.chronicLoad, endOfDay = !isToday) }
 
-    /** Your usual workout time, as the workout window finds it ([org.openstrap.app.data.MomentResolver.usualWorkoutTime]). */
+    /** Your usual workout time, as the workout window finds it ([org.openstrap.core.today.MomentResolver.usualWorkoutTime]). */
     val usualTime: LocalTime?
-        get() = org.openstrap.app.data.MomentResolver.usualWorkoutTime(
+        get() = org.openstrap.core.today.MomentResolver.usualWorkoutTime(
             workouts.filter { it.startedByYou }.map { it.workout.start }, Instant.ofEpochSecond(now), zone,
         )
 
     /** Your usual sport: the one you start most, over the same 28 days as your usual workout time. */
     val usualSport: Int
         get() {
-            val from = now - org.openstrap.app.data.MomentResolver.USUAL_WORKOUT_DAYS * 86_400L
+            val from = now - org.openstrap.core.today.MomentResolver.USUAL_WORKOUT_DAYS * 86_400L
             val yours = workouts.filter { it.startedByYou && it.workout.start >= from }.map { it.workout.sportType to it.workout.start }
             return org.openstrap.app.presentation.usualSport(yours) ?: topSports(workouts).first().sportType
         }

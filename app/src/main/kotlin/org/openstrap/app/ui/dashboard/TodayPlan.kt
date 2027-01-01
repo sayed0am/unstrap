@@ -1,11 +1,11 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.data.Moment
-import org.openstrap.app.i18n.Strings
 import java.time.LocalDate
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.core.today.Moment
 
 /*
  * Which cards Today shows for a moment, in what order and at what size (spec 4.2), and how Edit Today changes that.

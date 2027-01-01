@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.today.Moment
+
 
 /** What the Moment widget leads with (widgets spec 3.1): its number and word, or what stands in for them. */
 enum class MomentLead {

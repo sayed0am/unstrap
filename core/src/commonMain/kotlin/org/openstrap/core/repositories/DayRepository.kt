@@ -1,7 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
 import org.openstrap.core.db.DailyCaloriesRow
@@ -10,6 +11,7 @@ import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.PaiSample
+import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.SkinTemperature
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
@@ -18,8 +20,10 @@ import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -54,10 +58,10 @@ interface DayRepository {
     fun dailyCalories(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DailyCaloriesRow>>
 
     /** Each local day's steps from [from] to [to] ([DailyMetric.Steps]), keyed by date, days without steps absent. */
-    fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> = kotlinx.coroutines.flow.flowOf(emptyMap())
+    fun dailySteps(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> = flowOf(emptyMap())
 
     /** The stored personal best of [kind] ([Rewards.Kind]) as it changes, null without one. */
-    fun personalBest(kind: String): Flow<org.openstrap.core.db.PersonalBest?> = kotlinx.coroutines.flow.flowOf(null)
+    fun personalBest(kind: String): Flow<PersonalBest?> = flowOf(null)
 
     /** The most steps of any day before [date], over all the history, read once, null without any. */
     suspend fun mostStepsBefore(date: LocalDate): Int? = null
@@ -127,9 +131,9 @@ data class SleepDay(
 data class DayData(
     val date: LocalDate,
     val isToday: Boolean = false,
-    val day: DayWindow = DayWindow.of(date),
+    val day: DayWindow = DayWindow.of(date, phoneZone()),
     /** What the night's readings are read over ([SleepHistory.readingsOf]). Its sleep is what ended on [date]. */
-    val night: DayWindow = SleepHistory.readingsOf(date),
+    val night: DayWindow = SleepHistory.readingsOf(date, phoneZone()),
     /** The day's activity minutes, for the steps by hour and the heart rate series. */
     val minutes: List<ActivityMinute> = emptyList(),
     val heartRate: List<HeartRateSample> = emptyList(),

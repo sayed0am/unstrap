@@ -28,9 +28,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.nextChange
 import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -39,6 +39,7 @@ import org.openstrap.app.device.launchForBroadcast
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.today.MomentInputs
 
 /** A widget's receiver, which the launcher knows it by, and its Glance widget. */
 class Registration(val receiver: Class<out GlanceAppWidgetReceiver>, val widget: () -> GlanceAppWidget)
@@ -76,7 +77,7 @@ class WidgetUpdater(
     private val settings: SettingsStore,
     private val strap: StrapController,
     private val workout: WorkoutSession,
-    /** The user's sleep edits as they change ([org.openstrap.app.data.HealthRepository.sleepEdits]). */
+    /** The user's sleep edits as they change ([org.openstrap.core.repositories.HealthRepository.sleepEdits]). */
     private val sleepEdits: Flow<Any?>,
     private val snapshot: WidgetSnapshot,
 ) {

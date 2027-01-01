@@ -29,6 +29,7 @@ import org.openstrap.core.db.WearEventRow
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.strap.StepTotals
 import org.openstrap.core.strap.Strap
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.crypto.crc32
@@ -54,7 +55,6 @@ import org.openstrap.protocol.services.SettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
 import org.openstrap.protocol.services.SleepState
 import org.openstrap.protocol.services.SportSession
-import org.openstrap.protocol.services.StepTotals
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
 import org.openstrap.protocol.services.UserProfile as StrapUserProfile

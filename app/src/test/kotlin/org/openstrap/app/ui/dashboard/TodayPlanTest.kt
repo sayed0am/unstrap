@@ -4,14 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Moment
+import org.openstrap.app.presentation.usualSport
 import org.openstrap.app.ui.dashboard.TodayCard.Activity
 import org.openstrap.app.ui.dashboard.TodayCard.Alerts
 import org.openstrap.app.ui.dashboard.TodayCard.BodyMorning
 import org.openstrap.app.ui.dashboard.TodayCard.Charge
 import org.openstrap.app.ui.dashboard.TodayCard.CheckIn
 import org.openstrap.app.ui.dashboard.TodayCard.EditToday
-import org.openstrap.app.ui.dashboard.TodayCard.StartWorkout
 import org.openstrap.app.ui.dashboard.TodayCard.HabitAge
 import org.openstrap.app.ui.dashboard.TodayCard.HeartRate
 import org.openstrap.app.ui.dashboard.TodayCard.Hero
@@ -19,6 +18,7 @@ import org.openstrap.app.ui.dashboard.TodayCard.LastNight
 import org.openstrap.app.ui.dashboard.TodayCard.LoadToday
 import org.openstrap.app.ui.dashboard.TodayCard.Recover
 import org.openstrap.app.ui.dashboard.TodayCard.Recovery
+import org.openstrap.app.ui.dashboard.TodayCard.StartWorkout
 import org.openstrap.app.ui.dashboard.TodayCard.Stress
 import org.openstrap.app.ui.dashboard.TodayCard.Suggestion
 import org.openstrap.app.ui.dashboard.TodayCard.Week
@@ -27,7 +27,7 @@ import org.openstrap.app.ui.dashboard.TodayCard.Workout
 import org.openstrap.app.ui.glow.CardSize
 import org.openstrap.app.ui.glow.GridRow
 import org.openstrap.app.ui.glow.packGrid
-import org.openstrap.app.presentation.usualSport
+import org.openstrap.core.today.Moment
 
 /** Which cards Today shows per moment (spec 4.2) and the Edit Today rules. */
 class TodayPlanTest {

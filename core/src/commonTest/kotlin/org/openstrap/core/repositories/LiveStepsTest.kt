@@ -1,14 +1,16 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.openstrap.protocol.services.StepTotals
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.strap.StepTotals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveStepsTest {
@@ -92,6 +94,6 @@ class LiveStepsTest {
     }
 
     private companion object {
-        val DAY: LocalDate = LocalDate.of(2026, 1, 15)
+        val DAY: LocalDate = LocalDate(2026, 1, 15)
     }
 }

@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.root
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.openstrap.app.data.Moment
 import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.StrapPreview
+import org.openstrap.core.today.Moment
 
 /**
  * Debug: what the screens are shown in place of the real state, set by the activity's debug extras. Release builds

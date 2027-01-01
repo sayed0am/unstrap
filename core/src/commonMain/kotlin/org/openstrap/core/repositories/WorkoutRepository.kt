@@ -1,13 +1,15 @@
-package org.openstrap.app.data
+package org.openstrap.core.repositories
 
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutRecorder

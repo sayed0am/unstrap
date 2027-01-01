@@ -1,12 +1,21 @@
-package org.openstrap.app.data
+package org.openstrap.core.today
 
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDateTimeOffsetInfo
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
 
 /** The part of the day Today is shaped for (spec 4.1), highest priority first. */
 enum class Moment { During, After, WorkoutWindow, Waking, Night, Evening, Midday }
@@ -33,16 +42,16 @@ object MomentResolver {
      */
     const val NIGHT_LEAD_MINUTES = 45
     const val EVENING_MINUTES = 180
-    val EVENING_LATEST: LocalTime = LocalTime.of(18, 0)
+    val EVENING_LATEST: LocalTime = LocalTime(18, 0)
 
     /** Night ends here, the morning after. */
-    val NIGHT_ENDS: LocalTime = LocalTime.of(4, 0)
+    val NIGHT_ENDS: LocalTime = LocalTime(4, 0)
 
     /** The morning starts here when no main sleep ended today. */
-    val WAKE_FALLBACK: LocalTime = LocalTime.of(5, 0)
+    val WAKE_FALLBACK: LocalTime = LocalTime(5, 0)
 
     /** Bedtime when none is known yet. Evening then starts at [EVENING_LATEST], before the three hours ahead of it. */
-    val BEDTIME_FALLBACK: LocalTime = LocalTime.of(22, 0)
+    val BEDTIME_FALLBACK: LocalTime = LocalTime(22, 0)
 
     /** Usual workout time looks back this many days and needs at least [USUAL_WORKOUT_MIN] workouts. */
     const val USUAL_WORKOUT_DAYS = 28
@@ -58,7 +67,7 @@ object MomentResolver {
      */
     fun resolve(
         now: Instant,
-        zone: ZoneId,
+        zone: TimeZone,
         day: LocalDate,
         recording: Boolean,
         lastWorkoutEnd: Long?,
@@ -66,15 +75,15 @@ object MomentResolver {
         usualBedtime: LocalTime?,
         workoutStarts: List<Long>,
     ): Moment {
-        val local = now.atZone(zone)
-        if (day < local.toLocalDate()) return Moment.Waking
-        val t = now.epochSecond
-        val clock = local.toLocalTime()
+        val local = now.toLocalDateTime(zone)
+        if (day < local.date) return Moment.Waking
+        val t = now.epochSeconds
+        val clock = local.time
         if (recording) return Moment.During
         if (lastWorkoutEnd != null && t >= lastWorkoutEnd && t - lastWorkoutEnd < AFTER_SECONDS) return Moment.After
         val usualWorkout = usualWorkoutTime(workoutStarts, now, zone)
         if (usualWorkout != null && inWindow(clock, usualWorkout)) return Moment.WorkoutWindow
-        val wake = sleepEnd ?: local.toLocalDate().atTime(WAKE_FALLBACK).atZone(zone).toEpochSecond()
+        val wake = sleepEnd ?: local.date.atTime(WAKE_FALLBACK).epochSeconds(zone)
         if (t >= wake && !wakingOver(t, wake)) return Moment.Waking
         // Evening and night are read on a clock that starts at noon, so night runs on past midnight to 04:00.
         val bed = SleepHistory.minutesAfterNoon(usualBedtime ?: BEDTIME_FALLBACK)
@@ -104,7 +113,7 @@ object MomentResolver {
      */
     fun nextChange(
         now: Instant,
-        zone: ZoneId,
+        zone: TimeZone,
         day: LocalDate,
         recording: Boolean,
         lastWorkoutEnd: Long?,
@@ -112,26 +121,26 @@ object MomentResolver {
         usualBedtime: LocalTime?,
         workoutStarts: List<Long>,
     ): Instant? {
-        val today = now.atZone(zone).toLocalDate()
+        val today = now.toLocalDateTime(zone).date
         if (recording || day < today) return null
-        val t = now.epochSecond
+        val t = now.epochSeconds
         val until = t + NEXT_CHANGE_HORIZON_SECONDS
         fun at(s: Long): Moment {
-            val date = Instant.ofEpochSecond(s).atZone(zone).toLocalDate()
+            val date = Days.date(s, zone)
             val later = date > day
             return resolve(
-                Instant.ofEpochSecond(s), zone, if (later) date else day, false, lastWorkoutEnd,
+                Instant.fromEpochSeconds(s), zone, if (later) date else day, false, lastWorkoutEnd,
                 if (later) null else sleepEnd, usualBedtime, workoutStarts,
             )
         }
         val current = at(t)
         return changeCandidates(t, until, zone, lastWorkoutEnd, sleepEnd, usualBedtime, workoutStarts)
-            .firstOrNull { at(it) != current }?.let(Instant::ofEpochSecond)
+            .firstOrNull { at(it) != current }?.let { Instant.fromEpochSeconds(it) }
     }
 
     /** Every instant in (from, until] where a rule in [resolve] can start or stop holding, in order. */
     private fun changeCandidates(
-        from: Long, until: Long, zone: ZoneId, lastWorkoutEnd: Long?, sleepEnd: Long?, usualBedtime: LocalTime?,
+        from: Long, until: Long, zone: TimeZone, lastWorkoutEnd: Long?, sleepEnd: Long?, usualBedtime: LocalTime?,
         workoutStarts: List<Long>,
     ): List<Long> {
         val out = mutableListOf<Long>()
@@ -141,60 +150,63 @@ object MomentResolver {
         // A workout start leaving the usual time's look-back changes the usual time, and so the window.
         val dropouts = workoutStarts.map { it + USUAL_WORKOUT_DAYS * 86_400L + 1 }.filter { it in from + 1..until }
         out += dropouts
-        val first = Instant.ofEpochSecond(from).atZone(zone).toLocalDate().minusDays(1)
-        val last = Instant.ofEpochSecond(until).atZone(zone).toLocalDate()
+        val first = Days.date(from, zone).minusDays(1)
+        val last = Days.date(until, zone)
         val days = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.toList()
-        val midnights = days.map { it.atStartOfDay(zone).toEpochSecond() }
+        val midnights = days.map { Days.start(it, zone) }
         // The usual workout time follows the weekday, so it can move at each midnight and at each dropout.
         val usuals = (listOf(from) + midnights + dropouts)
-            .mapNotNull { usualWorkoutTime(workoutStarts, Instant.ofEpochSecond(it), zone) }.toSet()
+            .mapNotNull { usualWorkoutTime(workoutStarts, Instant.fromEpochSeconds(it), zone) }.toSet()
         // Clock minutes where evening, night, the window and the fallback morning start or end.
         val bed = SleepHistory.minutesAfterNoon(usualBedtime ?: BEDTIME_FALLBACK)
         val minutes = buildSet {
             listOf(0, eveningStarts(bed), bed - NIGHT_LEAD_MINUTES, SleepHistory.minutesAfterNoon(NIGHT_ENDS))
-                .forEach { add(Math.floorMod(it.coerceAtLeast(0) + 720, 1440)) }
+                .forEach { add((it.coerceAtLeast(0) + 720).mod(1440)) }
             usuals.forEach { u ->
                 val m = u.toSecondOfDay() / 60
-                add(Math.floorMod(m - WINDOW_MINUTES, 1440)); add(Math.floorMod(m + WINDOW_MINUTES, 1440))
+                add((m - WINDOW_MINUTES).mod(1440)); add((m + WINDOW_MINUTES).mod(1440))
             }
         }
         out += midnights
         days.forEach { d ->
-            val fallback = d.atTime(WAKE_FALLBACK).atZone(zone).toEpochSecond()
+            val fallback = d.atTime(WAKE_FALLBACK).epochSeconds(zone)
             out += fallback; out += fallback + WAKING_SECONDS
             minutes.forEach { m ->
                 // A clock time the clocks going back pass twice is a boundary both times.
-                val local = d.atTime(LocalTime.ofSecondOfDay(m * 60L)).atZone(zone)
-                out += local.withEarlierOffsetAtOverlap().toEpochSecond(); out += local.withLaterOffsetAtOverlap().toEpochSecond()
+                val local = d.atTime(LocalTime.fromSecondOfDay(m * 60))
+                out += local.epochSeconds(zone); secondTime(local, zone)?.let { out += it }
             }
         }
         // The clocks going forward skip clock times: a boundary inside the gap passes at the jump.
-        generateSequence(zone.rules.nextTransition(Instant.ofEpochSecond(from))) { zone.rules.nextTransition(it.instant) }
-            .takeWhile { it.instant.epochSecond <= until }.forEach { out += it.instant.epochSecond }
+        out += zone.transitionsAfter(Instant.fromEpochSeconds(from)).map { it.transitionInstant.epochSeconds }.takeWhile { it <= until }
         return out.filter { it in from + 1..until }.distinct().sorted()
     }
+
+    /** When [local] comes the second time, as the clocks going back pass it twice. Null for any other time. */
+    private fun secondTime(local: LocalDateTime, zone: TimeZone): Long? =
+        (zone.offsetInfoFor(local) as? LocalDateTimeOffsetInfo.Overlap)?.let { local.toInstant(it.offsetAfter).epochSeconds }
 
     /**
      * Your usual workout time at [now]: the median start, as a clock time, of the workouts in the last
      * [USUAL_WORKOUT_DAYS] days on [now]'s weekday when there are [USUAL_WORKOUT_MIN] or more, else of all of them when
      * there are that many, else null (no workout window yet).
      */
-    fun usualWorkoutTime(starts: List<Long>, now: Instant, zone: ZoneId): LocalTime? {
-        val from = now.epochSecond - USUAL_WORKOUT_DAYS * 86_400L
-        val recent = starts.filter { it in from until now.epochSecond }.map { Instant.ofEpochSecond(it).atZone(zone) }
-        val weekday: DayOfWeek = now.atZone(zone).dayOfWeek
+    fun usualWorkoutTime(starts: List<Long>, now: Instant, zone: TimeZone): LocalTime? {
+        val from = now.epochSeconds - USUAL_WORKOUT_DAYS * 86_400L
+        val recent = starts.filter { it in from until now.epochSeconds }.map { Instant.fromEpochSeconds(it).toLocalDateTime(zone) }
+        val weekday: DayOfWeek = now.toLocalDateTime(zone).dayOfWeek
         val sameDay = recent.filter { it.dayOfWeek == weekday }
         val pick = when {
             sameDay.size >= USUAL_WORKOUT_MIN -> sameDay
             recent.size >= USUAL_WORKOUT_MIN -> recent
             else -> return null
         }
-        return Stats.median(pick.map { it.toLocalTime().toSecondOfDay() / 60 })?.let { LocalTime.ofSecondOfDay(it.toInt() * 60L) }
+        return Stats.median(pick.map { it.time.toSecondOfDay() / 60 })?.let { LocalTime.fromSecondOfDay(it.toInt() * 60) }
     }
 
     /** Within [WINDOW_MINUTES] either side of [usual], the end minute left out, across midnight too. */
     private fun inWindow(clock: LocalTime, usual: LocalTime): Boolean {
-        val d = Math.floorMod(clock.toSecondOfDay() / 60 - usual.toSecondOfDay() / 60 + 720, 1440) - 720
+        val d = (clock.toSecondOfDay() / 60 - usual.toSecondOfDay() / 60 + 720).mod(1440) - 720
         return d in -WINDOW_MINUTES until WINDOW_MINUTES
     }
 
@@ -204,7 +216,7 @@ object MomentResolver {
 
 /**
  * What [MomentResolver] reads, kept together for the Moment widget: it renders from these and schedules its next
- * update from the same ones ([org.openstrap.app.widget.WidgetUpdater.scheduleMoment]).
+ * update from the same ones.
  */
 data class MomentInputs(
     val day: LocalDate,
@@ -214,9 +226,9 @@ data class MomentInputs(
     val usualBedtime: LocalTime?,
     val workoutStarts: List<Long>,
 ) {
-    fun resolve(now: Instant, zone: ZoneId): Moment =
+    fun resolve(now: Instant, zone: TimeZone): Moment =
         MomentResolver.resolve(now, zone, day, recording, lastWorkoutEnd, sleepEnd, usualBedtime, workoutStarts)
 
-    fun nextChange(now: Instant, zone: ZoneId): Instant? =
+    fun nextChange(now: Instant, zone: TimeZone): Instant? =
         MomentResolver.nextChange(now, zone, day, recording, lastWorkoutEnd, sleepEnd, usualBedtime, workoutStarts)
 }

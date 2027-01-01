@@ -1,10 +1,10 @@
 package org.openstrap.app.presentation
 
 import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.i18n.Strings
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.repositories.DailyMetric
 
 /**
  * A metric with its own detail screen: its title, unit, decimals shown, and the per-day series behind it. Stress has no

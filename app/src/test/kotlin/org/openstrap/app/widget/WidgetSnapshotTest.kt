@@ -2,27 +2,29 @@ package org.openstrap.app.widget
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import java.time.Instant
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
 import org.openstrap.core.settings.SettingsStore
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
 
 /**
  * The widgets' one read per refresh (audit A4, A5): only the kinds asked for are read, the live steps come from the
@@ -83,7 +85,7 @@ class WidgetSnapshotTest {
             syncing = { false }, todaySteps = { live }, workoutState = { WorkoutState.Idle }, location = { false }, placed = { emptySet() },
         )
         val evening = StepTotals(9000, 6300, 350)
-        liveSteps.read(evening, clock.today.minusDays(1))
+        liveSteps.read(evening, clock.today.minusDays(1).toKotlinLocalDate())
         live = evening
         assertEquals(0, snapshot.gather(setOf(WidgetKind.Moment), now, zone).momentWidget?.getOrThrow()?.steps)
         // A reading from today still counts there.
@@ -118,7 +120,7 @@ class WidgetSnapshotTest {
     @Test fun `each widget adds its own bedtime to the moment`() = runBlocking {
         val data = snapshot.gather(setOf(WidgetKind.Steps), Instant.parse("2026-01-15T21:00:00Z"), zone)
         val bed = java.time.LocalTime.of(22, 30)
-        assertEquals(bed, data.momentInputs(bed)?.usualBedtime)
-        assertNull(data.moment?.getOrThrow()?.usualBedtime)
+        assertEquals(bed, data.momentInputs(bed)?.bedtime)
+        assertNull(data.moment?.getOrThrow()?.bedtime)
     }
 }

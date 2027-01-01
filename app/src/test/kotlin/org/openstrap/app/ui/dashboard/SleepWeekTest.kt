@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.SleepRegularity
@@ -20,7 +21,7 @@ class SleepWeekTest {
         date = date,
         nights = (6L downTo 0L).map { back ->
             val midnight = date.minusDays(back).atStartOfDay(zone).toEpochSecond()
-            SleepNight(date.minusDays(back), SleepSession(start = midnight - 30 * 60, end = midnight + 7 * 3600))
+            sleepNight(date.minusDays(back), SleepSession(start = midnight - 30 * 60, end = midnight + 7 * 3600))
         },
     )
 

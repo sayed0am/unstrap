@@ -11,10 +11,11 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Moment
-import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.momentInputs
+import org.openstrap.app.data.nextChange
+import org.openstrap.app.data.resolve
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
@@ -29,6 +30,8 @@ import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.today.Moment
+import org.openstrap.core.today.MomentInputs
 
 /**
  * Widgets spec 3.1: what the Moment widget shows at each moment, from Today's own resolver, copy and sums; the
@@ -102,7 +105,7 @@ class MomentWidgetModelTest {
         firstNights: Boolean = false,
         day: LocalDate = today,
     ) = MomentWidgetInput(
-        inputs = MomentInputs(day, recording != null, last?.end, night?.session?.end, bed, starts),
+        inputs = momentInputs(day, recording != null, last?.end, night?.session?.end, bed, starts),
         placed = placed,
         recovery = recovery,
         score = recovery?.value,

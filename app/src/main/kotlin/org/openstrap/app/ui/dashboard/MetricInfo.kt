@@ -5,11 +5,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.daySource
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.DayStat
 
 /** Loads one value per day of a metric between two dates; the app root passes the repository's. */

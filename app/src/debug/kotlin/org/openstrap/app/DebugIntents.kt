@@ -12,7 +12,6 @@ import org.openstrap.app.MainActivity.Companion.EXTRA_SHOW_SUMMARY
 import org.openstrap.app.MainActivity.Companion.EXTRA_STRAP_STATE
 import org.openstrap.app.MainActivity.Companion.EXTRA_WORKOUT_NOTIFICATION
 import org.openstrap.app.MainActivity.Companion.MOMENT_NOW
-import org.openstrap.app.data.Moment
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.device.StrapService
 import org.openstrap.app.device.WorkoutSession
@@ -23,6 +22,7 @@ import org.openstrap.app.ui.root.DebugPreviews
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Cue
 import org.openstrap.core.settings.PairedDevice
+import org.openstrap.core.today.Moment
 
 private const val TAG = "unstrap"
 private const val HEX = 16

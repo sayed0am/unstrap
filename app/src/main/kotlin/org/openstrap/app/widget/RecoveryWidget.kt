@@ -49,7 +49,7 @@ class RecoveryWidget : LoadingWidget<RecoveryWidget.Shown>(WidgetKind.Recovery) 
 
     companion object {
         /**
-         * Today's Recovery, worked out as the app does ([org.openstrap.app.data.HealthRepository.recovery]), and
+         * Today's Recovery, worked out as the app does ([org.openstrap.core.repositories.HealthRepository.recovery]), and
          * yesterday's while this morning's isn't in. The mood from the moment then ([widgetMood]).
          */
         internal fun load(data: WidgetData): Shown {

@@ -13,6 +13,8 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.db.Workout
+import org.openstrap.core.repositories.DailyMetric
+import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Recovery.State

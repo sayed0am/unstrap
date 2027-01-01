@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.data.Moment
 import org.openstrap.app.ui.glow.CardSize
 import org.openstrap.app.ui.glow.Pane
+import org.openstrap.core.today.Moment
 
 /*
  * How each Today card looks, and the rules that no two cards next to each other look the same and no two lit cards

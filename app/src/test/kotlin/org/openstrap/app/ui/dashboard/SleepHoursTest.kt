@@ -1,11 +1,12 @@
 package org.openstrap.app.ui.dashboard
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** The Sleep detail's Week: hours asleep against your goal, and what it says of them. */
 class SleepHoursTest {
@@ -17,7 +18,7 @@ class SleepHoursTest {
         val nights = minutes.mapIndexed { i, m ->
             val d = date.minusDays((minutes.size - 1 - i).toLong())
             val start = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
-            SleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = score) })
+            sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = score) })
         }
         return DayUiState(date = date, nights = nights, sleep = nights.last().session, loaded = true)
     }

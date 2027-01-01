@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
 import java.time.ZoneId
+import org.openstrap.app.data.day
 import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.normal
@@ -42,7 +43,7 @@ fun recoveryOffStatus(r: RecoveryResult?): OffStatus = offStatus(r?.readiness?.s
  * on [date] with a sleep, in seconds ([History.normal]). Null under [History.MIN_NORMAL_DAYS] such nights.
  */
 fun sleepLengthNormal(nights: List<SleepNight>, date: java.time.LocalDate): History.Normal? = History.normal(
-    nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { dayStat(n.date, it) } }, date,
+    nights.mapNotNull { n -> n.asleepSeconds?.toFloat()?.let { dayStat(n.day, it) } }, date,
 )
 
 /** A bedtime's usual band is never narrower than this either side: a few minutes later isn't news. */
@@ -56,7 +57,7 @@ const val BEDTIME_MIN_SPREAD_MINUTES = 30f
 fun bedtimeNormal(nights: List<SleepNight>, date: java.time.LocalDate, zone: ZoneId = ZoneId.systemDefault()): History.Normal? {
     val n = History.normal(
         nights.mapNotNull { night ->
-            night.session?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }?.let { dayStat(night.date, it) }
+            night.session?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }?.let { dayStat(night.day, it) }
         },
         date,
     ) ?: return null

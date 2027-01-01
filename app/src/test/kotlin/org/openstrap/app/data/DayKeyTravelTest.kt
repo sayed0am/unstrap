@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
@@ -15,10 +17,10 @@ import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DayTagRow
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.repositories.DailyMetric
+import org.openstrap.core.repositories.HealthRepository
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.util.TimeZone
 
 /**
  * What the user saved on a day stays on that day after a flight (item 17): a day's rows are keyed by its date, so the
@@ -60,7 +62,7 @@ class DayKeyTravelTest {
         inZone("Europe/London")
         val stats = repo.daily(DailyMetric.RestingHr, d, d.plusDays(1)).first()
         assertEquals(listOf(d to 52f, d.plusDays(1) to 54f), stats.map { it.day to it.value })
-        assertEquals(setOf(d), repo.dailyCalories(d.minusDays(1), d.plusDays(1)).first().keys)
-        assertEquals(listOf(52), repo.restingHr(d, d).first().map { it.bpm })
+        assertEquals(setOf(d.toKotlinLocalDate()), repo.dailyCalories(d.minusDays(1).toKotlinLocalDate(), d.plusDays(1).toKotlinLocalDate()).first().keys)
+        assertEquals(listOf(52), repo.restingHr(d.toKotlinLocalDate(), d.toKotlinLocalDate()).first().map { it.bpm })
     }
 }

@@ -5,8 +5,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.Weeks
+import org.openstrap.app.data.momentInputs
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TabCopy
@@ -102,7 +102,7 @@ object WidgetSamples {
         }
         val recovery = TodayCopy.recoveryShown(78, false, null, null, TabCopy.RECOVERY_WAITING)
         val input = MomentWidgetInput(
-            inputs = MomentInputs(today, false, null, wake, LocalTime.of(22, 40), emptyList()),
+            inputs = momentInputs(today, false, null, wake, LocalTime.of(22, 40), emptyList()),
             placed = emptySet(),
             recovery = recovery,
             score = recovery.value,

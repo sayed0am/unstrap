@@ -43,11 +43,12 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import org.openstrap.app.data.daily
 import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.shortcuts.AppShortcutPublisher
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.shortcuts.AppShortcutPublisher
 import org.openstrap.app.ui.components.FloatingNavBar
 import org.openstrap.app.ui.components.FloatingNavRail
 import org.openstrap.app.ui.components.GlassHost
@@ -71,6 +72,7 @@ import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.app.ui.glow.LiveHeroHooks
 import org.openstrap.app.ui.glow.LocalHideTabBar
 import org.openstrap.app.ui.glow.TodayStrap
+import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
 import org.openstrap.app.ui.root.AddWorkoutHost
 import org.openstrap.app.ui.root.AllMetricsHost
 import org.openstrap.app.ui.root.AppNavState
@@ -92,6 +94,7 @@ import org.openstrap.app.ui.root.PageHooks
 import org.openstrap.app.ui.root.PagesOverTab
 import org.openstrap.app.ui.root.SaveStretchHost
 import org.openstrap.app.ui.root.ScrollRequests
+import org.openstrap.app.ui.root.SyncSkippedToast
 import org.openstrap.app.ui.root.Tab
 import org.openstrap.app.ui.root.TabletopTop
 import org.openstrap.app.ui.root.TabsPager
@@ -107,11 +110,9 @@ import org.openstrap.app.ui.root.rememberPairingStage
 import org.openstrap.app.ui.root.rememberPermissionGates
 import org.openstrap.app.ui.root.rememberPreviewedDay
 import org.openstrap.app.ui.root.rememberShownDay
-import org.openstrap.app.ui.root.SyncSkippedToast
 import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
-import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
 import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 
@@ -284,7 +285,7 @@ class MainActivity : ComponentActivity() {
 
         /**
          * [MOMENT_NOW] opens Today at its root, as it is now: the Moment widget's tap (widgets spec 4). Debug: a
-         * [org.openstrap.app.data.Moment] name to force on Today, or "auto" to follow the clock again.
+         * [org.openstrap.core.today.Moment] name to force on Today, or "auto" to follow the clock again.
          */
         const val EXTRA_MOMENT = "moment"
         const val MOMENT_NOW = "now"

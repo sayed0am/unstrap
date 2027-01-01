@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import java.time.LocalDate
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.Moment
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.today.Moment
 
 /**
  * The header's title for [date] on Today, by [DayWords]: "Today", "Yesterday", the weekday within the week ("Tuesday"),

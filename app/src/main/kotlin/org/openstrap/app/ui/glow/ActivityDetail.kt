@@ -34,7 +34,6 @@ import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
-import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.day
 import org.openstrap.app.data.loadsByDay
@@ -68,6 +67,7 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
@@ -1000,7 +1000,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
         later.active + ctx.r?.activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent },
         ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
-        later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap(),
+        later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.day to it } }.toMap(),
     )
     // Steps a day leave out today while it's still going, so a morning's few steps don't pull the week down; today
     // alone still counts, rather than nothing.

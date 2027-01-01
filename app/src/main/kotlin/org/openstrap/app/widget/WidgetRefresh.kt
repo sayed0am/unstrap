@@ -42,7 +42,7 @@ object WidgetRefresh {
 
     /** Debug builds: the moment the Moment widget shows instead of the clock's, for the gallery; null follows it. */
     @Volatile
-    var debugMoment: org.openstrap.app.data.Moment? = null
+    var debugMoment: org.openstrap.core.today.Moment? = null
 
     /**
      * Debug builds: the widgets the Moment widget takes as placed for the duplicate rule (spec 3.1), for the gallery;
@@ -92,7 +92,7 @@ object WidgetRefresh {
     }
 
     /** [debugMoment] and [debugPlaced] where they apply. */
-    val momentOverride: org.openstrap.app.data.Moment? get() = if (BuildConfig.DEBUG) debugMoment else null
+    val momentOverride: org.openstrap.core.today.Moment? get() = if (BuildConfig.DEBUG) debugMoment else null
     val placedOverride: Set<WidgetKind>? get() = if (BuildConfig.DEBUG) debugPlaced else null
 
     /** How long ago the gallery's "synced" line last synced, seconds. */

@@ -5,6 +5,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
+import org.openstrap.core.strap.StepTotals
 import org.openstrap.protocol.ByteWriter
 import org.openstrap.protocol.hexToBytes
 import org.openstrap.protocol.toHex

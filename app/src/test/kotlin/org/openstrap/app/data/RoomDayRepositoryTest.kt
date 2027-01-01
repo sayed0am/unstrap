@@ -24,8 +24,13 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.repositories.DayData
+import org.openstrap.core.repositories.DayValue
+import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.repositories.LiveSteps
+import org.openstrap.core.repositories.RoomDayRepository
 import org.openstrap.core.scores.SleepHistory
-import org.openstrap.protocol.services.StepTotals
+import org.openstrap.core.strap.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -90,7 +95,7 @@ class RoomDayRepositoryTest {
     @Test fun `the nights run the fortnight to the day shown`() {
         val d = day()
         assertEquals(SleepHistory.NIGHTS, d.nights.size)
-        assertEquals(date, d.nights.last().date)
+        assertEquals(date, d.nights.last().day)
         assertEquals(main, d.nights.last().session)
         assertEquals(60f, d.nights.last().hrv)
         assertEquals(listOf(60), d.sleepHrv.map { it.milliseconds })
@@ -104,7 +109,7 @@ class RoomDayRepositoryTest {
             db.healthDao().insertSpo2(listOf(Spo2Sample(at(oldest.minusDays(1), 23, 30), 95)))
         }
         val d = day { n -> n.nights.first().spo2 != null }
-        assertEquals(oldest, d.nights.first().date)
+        assertEquals(oldest, d.nights.first().day)
         assertEquals(95f, d.nights.first().spo2)
     }
 
@@ -117,7 +122,7 @@ class RoomDayRepositoryTest {
             dao.insertRestingHr(listOf(RestingHeartRate(yesterday.toKotlinLocalDate(), 52)))
         }
         val d = day { it.restingTrend.last().value != null && it.restingTrend[5].value != null }
-        assertEquals(listOf(DayValue(yesterday, 52f), DayValue(date, 70f)), d.restingTrend.takeLast(2))
+        assertEquals(listOf(DayValue(yesterday.toKotlinLocalDate(), 52f), DayValue(date.toKotlinLocalDate(), 70f)), d.restingTrend.takeLast(2))
         assertEquals(listOf(false, true), d.restingEstimated.takeLast(2))
     }
 

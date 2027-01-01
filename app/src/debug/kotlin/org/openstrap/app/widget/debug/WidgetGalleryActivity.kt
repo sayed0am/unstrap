@@ -202,7 +202,7 @@ class WidgetGalleryActivity : ComponentActivity() {
         val moment = intent.getStringExtra(EXTRA_MOMENT)
         val placed = intent.getStringExtra(EXTRA_PLACED)
         if (moment != null) {
-            WidgetRefresh.debugMoment = org.openstrap.app.data.Moment.entries.firstOrNull { it.name.equals(moment, ignoreCase = true) }
+            WidgetRefresh.debugMoment = org.openstrap.core.today.Moment.entries.firstOrNull { it.name.equals(moment, ignoreCase = true) }
         }
         if (placed != null) {
             WidgetRefresh.debugPlaced = when (placed.lowercase()) {

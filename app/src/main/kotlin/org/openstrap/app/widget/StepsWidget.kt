@@ -56,7 +56,7 @@ class StepsWidget : LoadingWidget<StepsWidget.Shown>(WidgetKind.Steps) {
     companion object {
         /**
          * Today's steps as Today's Steps card counts them: the synced minutes with the strap's live total on top
-         * ([org.openstrap.app.data.LiveSteps]), the day's line from the minutes hour by hour, the goal from settings,
+         * ([org.openstrap.core.repositories.LiveSteps]), the day's line from the minutes hour by hour, the goal from settings,
          * and this week's earlier days from the daily totals the app's week shows. The mood from the moment now
          * ([widgetMood]).
          */

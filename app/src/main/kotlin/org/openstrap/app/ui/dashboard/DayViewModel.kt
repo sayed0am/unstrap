@@ -30,14 +30,19 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.DayData
-import org.openstrap.app.data.DayRepository
-import org.openstrap.app.data.DayValue
 import org.openstrap.app.data.Today
+import org.openstrap.app.data.dailyCalories
+import org.openstrap.app.data.dailyPai
+import org.openstrap.app.data.dailySteps
+import org.openstrap.app.data.datesWithData
 import org.openstrap.app.data.day
+import org.openstrap.app.data.healthspan
 import org.openstrap.app.data.hourlySteps
+import org.openstrap.app.data.mostStepsBefore
 import org.openstrap.app.data.mvpaByDay
+import org.openstrap.app.data.recovery
 import org.openstrap.app.data.trend
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Range
@@ -49,6 +54,9 @@ import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.repositories.DayData
+import org.openstrap.core.repositories.DayRepository
+import org.openstrap.core.repositories.DayValue
 import org.openstrap.core.scores.HeartReadings
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
@@ -60,7 +68,7 @@ import org.openstrap.core.settings.UserProfile
 const val SLEEP_NIGHTS = SleepHistory.NIGHTS
 
 /** The data layer's, kept under its old name for the screens. */
-typealias SleepNight = org.openstrap.app.data.SleepNight
+typealias SleepNight = org.openstrap.core.repositories.SleepNight
 
 data class DayUiState(
     val date: LocalDate = LocalDate.now(),
@@ -308,7 +316,7 @@ class DayViewModel(
     fun select(date: LocalDate) { pick(date.takeIf { it < Today.on(clock()) }) }
 
     /** Days the calendar lets you pick. */
-    val daysWithData: StateFlow<Set<LocalDate>> = repo.daysWithData()
+    val daysWithData: StateFlow<Set<LocalDate>> = repo.datesWithData()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** The day shown with all it needs, from one flow on the day shown, so it moves to a new day in one step. */
@@ -394,7 +402,7 @@ class DayViewModel(
                 }
             }
         val asleep = repo.day(morning, morning == now)
-            .map { d -> d.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap() }
+            .map { d -> d.nights.mapNotNull { n -> n.asleepSeconds?.let { n.day to it } }.toMap() }
         return combine(active.onStart { emit(emptyMap()) }, asleep.onStart { emit(emptyMap()) }, ::WeekLater)
             .distinctUntilChanged().flowOn(work)
     }
@@ -425,7 +433,7 @@ class DayViewModel(
             withContext(work) {
                 catching {
                     val from = d.minusDays(org.openstrap.core.scores.UsualSteps.DAYS.toLong())
-                    val past = repo.hourlySteps(from, d.minusDays(1)).mapKeys { it.key.toKotlinLocalDate() }
+                    val past = repo.hourlySteps(from.toKotlinLocalDate(), d.minusDays(1).toKotlinLocalDate())
                     org.openstrap.core.scores.UsualSteps.byHour(past, d.toKotlinLocalDate())
                 }.onFailure { Log.w("unstrap", "usual steps failed", it) }.getOrNull()
             },
@@ -497,15 +505,16 @@ class DayViewModel(
          */
         internal fun toUiState(data: DayData): DayUiState {
             val label = { d: LocalDate -> d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2) }
-            fun List<DayValue>.trend() = map { TrendPoint(label(it.date), it.value) }
+            fun List<DayValue>.trend() = map { TrendPoint(label(it.date.toJavaLocalDate()), it.value) }
             fun List<SleepStage>.spans() = map { StageSpan(it.start, it.end, it.stage) }
+            val date = data.date.toJavaLocalDate()
             val sleep = data.sleep
             val series = Summaries.heartRateSeries(data.heartRate, data.minutes)
             val hourly = Summaries.hourlySteps(data.minutes, data.day.from)
             val nightSeries = Summaries.heartRateSeries(data.nightHeartRate, emptyList())
             return DayUiState(
                 loaded = true,
-                date = data.date,
+                date = date,
                 steps = data.steps,
                 minuteSteps = Summaries.totalSteps(data.minutes),
                 hourlySteps = hourly,
@@ -546,8 +555,8 @@ class DayViewModel(
                 sleepSkinTemperature = data.sleepSkin.map { ChartPoint(it.timestamp, it.celsius) },
                 dayStart = data.day.from,
                 dayEnd = data.day.to,
-                sleepLengthNormal = sleepLengthNormal(data.nights, data.date),
-                bedtimeNormal = bedtimeNormal(data.nights, data.date),
+                sleepLengthNormal = sleepLengthNormal(data.nights, date),
+                bedtimeNormal = bedtimeNormal(data.nights, date),
                 stressStrip = stressStrip(data.stress.map { ChartPoint(it.timestamp, it.value.toFloat()) }, data.day.from, data.day.to),
             )
         }
