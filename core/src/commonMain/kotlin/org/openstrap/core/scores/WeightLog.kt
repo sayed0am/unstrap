@@ -1,6 +1,6 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import android.util.Log
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
@@ -13,54 +13,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.settings.SettingsStore
-import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.UUID
-
-/**
- * The rules of the weight log, apart from where it is kept. Your weight is the newest weigh-in, by the time it was
- * taken, and a day's weight is the newest one up to the end of that day. Every list is newest first, the removed ones
- * left out ([HealthDao.weighIns]).
- */
-object Weights {
-    /** The weights the log takes, typed or read: what the wheels offer. */
-    val RANGE_KG = 25f..300f
-
-    /** The weigh-in in force on [day]: the newest up to its end, or for a day before them all the first one. */
-    fun on(entries: List<WeighIn>, day: LocalDate, zone: ZoneId): WeighIn? {
-        val end = Days.end(day, zone)
-        return entries.firstOrNull { it.time < end } ?: entries.lastOrNull()
-    }
-
-    /**
-     * The epoch days from the first to the last whose weight differs between [before] and [after], null when none does.
-     * Also null once the log is empty: with no weight there are no calories to work out, and the stored days stay.
-     */
-    @Suppress("ReturnCount") // each way out is a rule of its own
-    fun changedDays(before: List<WeighIn>, after: List<WeighIn>, zone: ZoneId): LongRange? {
-        if (after.isEmpty()) return null
-        if (before.isEmpty()) return FIRST_DAY..LAST_DAY
-        val starts = listOf(FIRST_DAY) + (before + after).map { Days.date(it.time, zone).toEpochDay() }.distinct().sorted()
-        val changed = starts.indices.filter { i ->
-            val day = LocalDate.ofEpochDay(starts[i])
-            on(before, day, zone)?.kg != on(after, day, zone)?.kg
-        }
-        if (changed.isEmpty()) return null
-        return starts[changed.first()]..(starts.getOrNull(changed.last() + 1)?.minus(1) ?: LAST_DAY)
-    }
-
-    /** Before any weigh-in and after any day there will be. */
-    const val FIRST_DAY = 0L
-    val LAST_DAY = LocalDate.of(9999, 12, 31).toEpochDay()
-}
-
-/** This profile with the weight it had on [day] ([Weights.on]), as it is while there are no weigh-ins. */
-suspend fun UserProfile.on(day: LocalDate, dao: HealthDao, zone: ZoneId = ZoneId.systemDefault()): UserProfile =
-    Weights.on(dao.weighInsOnce(), day, zone)?.let { copy(weightKg = it.kg) } ?: this
 
 /**
  * The weight log: the only place a weigh-in is added, changed or removed. After each change it sets the profile's
@@ -72,7 +28,7 @@ class WeightLog(
     private val settings: SettingsStore,
     /** The app's scope: the calories outlive the page that changed the weight. */
     private val scope: CoroutineScope,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = ::nowMillis,
 ) {
     /** The weigh-ins, newest first. */
     val entries: Flow<List<WeighIn>> = dao.weighIns()
@@ -84,7 +40,7 @@ class WeightLog(
 
     /** Adds a weigh-in of [kg] taken at [time]. */
     suspend fun add(time: Long, kg: Float) {
-        change { now -> upsertWeighIns(listOf(WeighIn(UUID.randomUUID().toString(), time, kg, updatedAt = now))) }
+        change { now -> upsertWeighIns(listOf(WeighIn(Uuid.random().toString(), time, kg, updatedAt = now))) }
         _changed.tryEmit(Unit)
     }
 
@@ -148,7 +104,7 @@ class WeightLog(
     /** Brings what follows the log in line with it after a change from [before]. Whether any day's calories moved. */
     private suspend fun settle(before: List<WeighIn>, rewrite: Boolean = true): Boolean {
         val after = dao.weighInsOnce()
-        val days = if (rewrite) Weights.changedDays(before, after, ZoneId.systemDefault()) else null
+        val days = if (rewrite) Weights.changedDays(before, after, phoneZone()) else null
         days?.let { settings.oweWeight(it) }
         val newest = after.firstOrNull()
         settings.setWeight(newest?.kg, newest?.time)
@@ -157,7 +113,7 @@ class WeightLog(
 
     private suspend fun rewriteOwed() {
         catching { DailyCaloriesHistory(dao).rewriteOwed(settings) }
-            .onFailure { Log.w("unstrap", "daily energy: the days since a weigh-in not worked out again: $it") }
+            .onFailure { logWarning("daily energy: the days since a weigh-in not worked out again: $it") }
     }
 
     /** Always past the change before, so Health Connect takes the newer of two made in one millisecond. */
@@ -176,7 +132,7 @@ class WeightLog(
          * stored days were written with moves to the one without a weight ([DailyCaloriesHistory.profileKey]). Safe to
          * call any number of times; a log whose entries were all removed isn't empty.
          */
-        suspend fun begin(dao: HealthDao, settings: SettingsStore, nowMs: Long = System.currentTimeMillis()) = lock.withLock {
+        suspend fun begin(dao: HealthDao, settings: SettingsStore, nowMs: Long = nowMillis()) = lock.withLock {
             val profile = settings.profile.first()
             if (settings.lastSync(DailyCaloriesHistory.PROFILE_KEY) == null &&
                 settings.lastSync(DailyCaloriesHistory.PROFILE_KEY_WITH_WEIGHT) == DailyCaloriesHistory.profileKeyWithWeight(profile)
@@ -184,7 +140,7 @@ class WeightLog(
             val kg = profile.weightKg ?: return@withLock
             if (dao.weighInsAll().isNotEmpty()) return@withLock
             val time = profile.bodyMeasuredAt ?: (nowMs / MILLIS_PER_SECOND)
-            dao.upsertWeighIns(listOf(WeighIn(UUID.randomUUID().toString(), time, kg, updatedAt = nowMs)))
+            dao.upsertWeighIns(listOf(WeighIn(Uuid.random().toString(), time, kg, updatedAt = nowMs)))
             settings.setWeight(kg, time)
         }
 

@@ -12,6 +12,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.point
+import org.openstrap.core.scores.toRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

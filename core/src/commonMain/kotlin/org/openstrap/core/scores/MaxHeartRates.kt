@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.MaxHeartRate
 import org.openstrap.core.settings.UserProfile
 
 /**

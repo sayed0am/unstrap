@@ -47,7 +47,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.Moment
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.device.SyncRecord
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
@@ -108,6 +107,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.weight.WeightCard
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 
@@ -158,7 +158,7 @@ fun GlowTodayScreen(
     edits: TodayEdits = TodayEdits(),
     onEditsChange: (TodayEdits) -> Unit = {},
     /** The strap's own Readiness for the day, shown as "Strap's estimate" while OpenStrap's score is withheld. */
-    /** The strap's own score for the day's night ([org.openstrap.app.data.RecoveryResult.strapScore]). */
+    /** The strap's own score for the day's night ([org.openstrap.core.scores.RecoveryResult.strapScore]). */
     strapScore: Int? = null,
     /** The morning check-in (1-5), asked on the waking moment. */
     checkIn: Int? = null,

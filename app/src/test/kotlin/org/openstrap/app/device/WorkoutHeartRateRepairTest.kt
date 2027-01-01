@@ -58,7 +58,7 @@ class WorkoutHeartRateRepairTest {
     private fun saved(w: AppWorkout = AppWorkout(t0, end, ROWING), bpm: (Long) -> Int) = runBlocking {
         val hr = (0L until end - t0).map { AppWorkoutHeartRate(t0, t0 + it, bpm(it)) }.filter { WorkoutRecorder.isValid(it.bpm) }
         dao.insertAppWorkoutHeartRate(hr)
-        dao.upsertAppWorkout(org.openstrap.app.data.WorkoutEffectEngine(dao).withEffect(WorkoutRecorder.withStats(w, hr), hr, profile()))
+        dao.upsertAppWorkout(org.openstrap.core.scores.WorkoutEffectEngine(dao).withEffect(WorkoutRecorder.withStats(w, hr), hr, profile()))
     }
 
     /** What a sync brings: the strap's minutes to an hour after, and its own session with [session]. */

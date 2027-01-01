@@ -29,7 +29,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RoomWorkoutRepository
 import org.openstrap.app.data.of
 import org.openstrap.app.testing.FixedClock
@@ -45,6 +44,7 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

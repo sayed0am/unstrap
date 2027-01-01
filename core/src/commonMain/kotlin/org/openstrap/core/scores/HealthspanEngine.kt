@@ -1,24 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.settings.age
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import org.openstrap.core.db.HabitAgeWeekRow
 import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.DayStat
-import org.openstrap.core.scores.DayWindow
-import org.openstrap.core.scores.Healthspan
-import org.openstrap.core.scores.HeartZones
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.SleepHistory
-import org.openstrap.core.scores.SleepRegularity
-import org.openstrap.core.scores.SleepSource
-import org.openstrap.core.scores.Summaries
-import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -36,17 +23,17 @@ class HealthspanEngine(private val dao: HealthDao) {
      * The Sunday on or before [date]: the day the estimate it shows was made. Sunday whatever the locale, not
      * [Weeks], because the weekly schedule follows WHOOP's.
      */
-    fun sundayOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+    fun sundayOf(date: LocalDate): LocalDate = Weeks.start(date, DayOfWeek.SUNDAY)
 
-    suspend fun compute(date: LocalDate, profile: UserProfile, zone: ZoneId = ZoneId.systemDefault()): Healthspan.Outcome {
+    suspend fun compute(date: LocalDate, profile: UserProfile, zone: TimeZone = phoneZone()): Healthspan.Outcome {
         val sunday = sundayOf(date)
         val asOf = DayWindow.of(sunday, zone).from
         val from = DayWindow.of(sunday.minusDays(Healthspan.WINDOW_DAYS.toLong()), zone).from
         val days = DayKey.datesIn(from, asOf - 1, zone)
-        val fingerprint = dao.dataFingerprint(from, asOf - 1, days.start.toKotlinLocalDate(), days.endInclusive.toKotlinLocalDate())
+        val fingerprint = dao.dataFingerprint(from, asOf - 1, days.start, days.endInclusive)
         val key = Key(asOf, profile, fingerprint)
         cached?.let { (k, v) -> if (k == key) return v }
-        val age = profile.age(sunday)
+        val age = profile.ageIn(sunday.year)
         val d = daily(sunday, from, asOf, zone)
         val (result, withheld) = Healthspan.estimate(profile, age, d)
         val missing = listOfNotNull(
@@ -55,13 +42,13 @@ class HealthspanEngine(private val dao: HealthDao) {
         )
         // This week's result is kept as shown, so next week can compare with it. A past week is never written again:
         // looking back at a day must not replace what that Sunday showed.
-        result?.takeIf { sunday == sundayOf(LocalDate.now(zone)) }?.let {
+        result?.takeIf { sunday == sundayOf(today(zone)) }?.let {
             dao.insertHabitAgeWeek(HabitAgeWeekRow(
-                sunday.toKotlinLocalDate(), it.estimate, it.low, it.high, System.currentTimeMillis() / 1000,
+                sunday, it.estimate, it.low, it.high, nowSeconds(),
             ))
         }
-        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8).toKotlinLocalDate(), sunday.minusDays(1).toKotlinLocalDate())
-            .map { Days.start(it.asOf.toJavaLocalDate(), zone) to it.estimate }
+        val weeks = dao.habitAgeWeeksOnce(sunday.minusDays(8), sunday.minusDays(1))
+            .map { Days.start(it.asOf, zone) to it.estimate }
         val outcome = Healthspan.Outcome(
             result, withheld, age, missing, d.firstDay?.let { firstEstimate(it, zone) }?.takeIf { withheld == Healthspan.Withheld.Learning },
             lastWeek = Healthspan.lastWeek(weeks, asOf),
@@ -71,11 +58,11 @@ class HealthspanEngine(private val dao: HealthDao) {
     }
 
     /** Local midnight of the first Sunday with [Healthspan.EARLY_DAYS] of data after [firstDay], as [Healthspan.estimate] counts them. */
-    private fun firstEstimate(firstDay: Long, zone: ZoneId): Long {
+    private fun firstEstimate(firstDay: Long, zone: TimeZone): Long {
         val t = firstDay + (Healthspan.EARLY_DAYS * 86_400L - 43_200L)
-        var d = java.time.Instant.ofEpochSecond(t).atZone(zone).toLocalDate()
+        var d = Days.date(t, zone)
         if (DayWindow.of(d, zone).from < t) d = d.plusDays(1)
-        return DayWindow.of(d.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)), zone).from
+        return DayWindow.of(Weeks.end(d, DayOfWeek.MONDAY), zone).from
     }
 
     /**
@@ -105,12 +92,12 @@ class HealthspanEngine(private val dao: HealthDao) {
     }
 
     /** Every input over [from, asOf), keyed as [Healthspan.Daily] wants. */
-    private suspend fun daily(sunday: LocalDate, from: Long, asOf: Long, zone: ZoneId): Healthspan.Daily {
+    private suspend fun daily(sunday: LocalDate, from: Long, asOf: Long, zone: TimeZone): Healthspan.Daily {
         val to = asOf - 1
         // Heart rate made up while the strap logged sleep off the body isn't wear.
         val off = sleepSource.offWristOnce(from, to)
         val worn = dao.wornMinutesOnce(from, to).filter { m -> off.none { m * 60 in it } }.toLongArray().also { it.sort() }
-        fun wornAt(t: Long) = worn.binarySearch(t / 60) >= 0
+        fun wornAt(t: Long) = worn.holds(t / 60)
 
         // Local midnights of the window's days, oldest first, and the worn minutes in each.
         val days = (Healthspan.WINDOW_DAYS downTo 1).map { sunday.minusDays(it.toLong()) }
@@ -127,7 +114,7 @@ class HealthspanEngine(private val dao: HealthDao) {
 
         // Steps: the sum of synced minutes, on days worn long enough.
         val stepsByDate = dao.dailyStepsOnce(from, to)
-            .mapNotNull { r -> DayStat.parseDay(r.day)?.toJavaLocalDate()?.let { it to r.value.toInt() } }.toMap()
+            .mapNotNull { r -> DayStat.parseDay(r.day)?.let { it to r.value.toInt() } }.toMap()
         val steps = days.indices.mapNotNull { i ->
             stepsByDate[days[i]]?.takeIf { wornPerDay[i] >= Healthspan.STEP_DAY_WORN_MINUTES }?.let { starts[i] to it }
         }.toMap()
@@ -140,8 +127,8 @@ class HealthspanEngine(private val dao: HealthDao) {
 
         // Resting HR: the logged lowest 30-minute mean, else worked out from the night's heart rate the same way.
         val logged = DayKey.datesIn(from, to, zone)
-            .let { dao.nightMetricsOnce(it.start.toKotlinLocalDate(), it.endInclusive.toKotlinLocalDate()) }
-            .associateBy { Days.start(it.day.toJavaLocalDate(), zone) }
+            .let { dao.nightMetricsOnce(it.start, it.endInclusive) }
+            .associateBy { Days.start(it.day, zone) }
         val valid = mains.filterValues { s -> s.end - s.start >= Recovery.MIN_VALID_SLEEP_MINUTES * 60L }
         val nightHr = nightHeartRates(valid.filterKeys { logged[it]?.rhrLowest30 == null }.values)
         val restingHr = valid.mapNotNull { (morning, s) ->
@@ -161,7 +148,7 @@ class HealthspanEngine(private val dao: HealthDao) {
         val weeklySri = (0 until weeks).mapNotNull { k ->
             val end = sunday.minusDays(7L * k + 1)
             val grids = (SleepRegularity.SRI_DAYS + 1 downTo 1).map { back ->
-                val noon = end.minusDays(back.toLong()).atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()
+                val noon = end.minusDays(back.toLong()).atTime(SleepRegularity.DAY_START_HOUR, 0).epochSeconds(zone)
                 SleepRegularity.grid(noon, stages.filter { it.second > noon && it.first < noon + 86_400 }, ::wornAt)
             }
             SleepRegularity.sri(grids).first?.let { DayWindow.of(end, zone).from to it }
@@ -187,4 +174,19 @@ class HealthspanEngine(private val dao: HealthDao) {
         /** The most a heart rate read for the nights spans: a week. */
         const val HR_READ_SPAN_S = 7 * 86_400L
     }
+}
+
+/** Whether [value] is in these numbers, sorted from low to high. */
+private fun LongArray.holds(value: Long): Boolean {
+    var low = 0
+    var high = size - 1
+    while (low <= high) {
+        val middle = (low + high) ushr 1
+        when {
+            this[middle] < value -> low = middle + 1
+            this[middle] > value -> high = middle - 1
+            else -> return true
+        }
+    }
+    return false
 }

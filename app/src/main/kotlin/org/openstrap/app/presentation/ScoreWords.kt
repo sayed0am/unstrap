@@ -1,9 +1,9 @@
 package org.openstrap.app.presentation
 
 import org.openstrap.app.R
-import org.openstrap.app.data.CheckIn
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.BodySignals
+import org.openstrap.core.scores.CheckIn
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.core.scores.Strength

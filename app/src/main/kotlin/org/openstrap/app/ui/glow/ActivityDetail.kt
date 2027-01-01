@@ -35,9 +35,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.day
+import org.openstrap.app.data.loadsByDay
+import org.openstrap.app.data.mvpaByDay
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.DayClock
@@ -68,6 +69,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
@@ -264,7 +266,7 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
     var scrub by remember(range, date) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     val week = weekOf(date)
-    val byDay = a?.byDay.orEmpty()
+    val byDay = a?.mvpaByDay.orEmpty()
     val day = byDay[date] ?: a?.mvpa
     val headline = when {
         a == null -> DetailHeadline.none(
@@ -338,7 +340,7 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
     var info by rememberSaveable { mutableStateOf(false) }
     val usual = r?.chronicLoad?.takeIf { it > 0f }
     val band = ActivityCopy.usualBand(usual)
-    val byDay = r?.let { it.dailyLoads.toMap() + (date to it.load) }.orEmpty()
+    val byDay = r?.let { it.loadsByDay + (date to it.load) }.orEmpty()
     val days = (range.days - 1 downTo 0).map { date.minusDays(it.toLong()) }
     val values = days.map { byDay[it] }
     val status = r?.let { TodayCopy.loadStatus(it.load, usual, endOfDay = !ctx.isToday) }
@@ -995,7 +997,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val later = weekLater(ctx, end)
     val days = WeekStory.days(
         week, stepsByDay,
-        later.active + ctx.r?.activity?.byDay.orEmpty().mapValues { it.value.equivalent },
+        later.active + ctx.r?.activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent },
         ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
         later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap(),

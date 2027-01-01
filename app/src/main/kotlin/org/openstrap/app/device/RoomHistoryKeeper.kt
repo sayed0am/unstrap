@@ -2,7 +2,7 @@ package org.openstrap.app.device
 
 import java.time.Instant
 import kotlinx.coroutines.flow.first
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.db.DeletedWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout

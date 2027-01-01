@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.alarms
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CompletableDeferred
@@ -12,11 +10,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openstrap.app.data.catching
+import org.openstrap.app.R
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.device.ErrorCopy
+import org.openstrap.core.catching
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.MoveReminder

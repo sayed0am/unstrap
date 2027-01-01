@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 /** The morning check-in scale: 1 (poor) to 5 (great). */
 object CheckIn {

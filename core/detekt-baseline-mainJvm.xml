@@ -8,12 +8,16 @@
     <ID>CyclomaticComplexMethod:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
     <ID>CyclomaticComplexMethod:EnergyExpenditure.kt:EnergyExpenditure$fun day: Day?</ID>
     <ID>CyclomaticComplexMethod:Healthspan.kt:Healthspan$fun estimate: Pair&lt;Result?, Withheld?&gt;</ID>
+    <ID>CyclomaticComplexMethod:HealthspanEngine.kt:HealthspanEngine$private suspend fun daily: Healthspan.Daily</ID>
     <ID>CyclomaticComplexMethod:Rewards.kt:Rewards$fun badges: List&lt;BadgeRow&gt;</ID>
     <ID>CyclomaticComplexMethod:WorkoutEffect.kt:WorkoutEffect$fun vo2max: Float?</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:Phases.kt:Structure.Companion$(v, unit, r, n)</ID>
     <ID>DoubleMutabilityForCollection:WorkoutSuggestions.kt:WorkoutSuggestions$var run = mutableListOf&lt;Pair&lt;Long, Int&gt;&gt;()</ID>
     <ID>ForbiddenComment:Recovery.kt:Recovery$* Not-worn drift per minute: the mean of Zepp's default no-wear slopes for its two pools (native 03 §4.7), physical * −0.04596 with mental −0.0505 at or above 50 and −0.02386 below: about −2.9 an hour above 50, −2.1 below. * Zepp learns per-user slopes from rest minutes; OpenStrap keeps the defaults. * * TODO: learn the user's own drift rate from their history, as Zepp does (native 03 §4.7): each day, measure the * mean per-minute change of Charge over quiet, awake, worn minutes; once about 30 days and enough minutes have * built up, replace these defaults with the minute-weighted mean of those days, keeping the defaults until then.</ID>
     <ID>ImplicitDefaultLocale:SleepRegularity.kt:SleepRegularity$"%02d:%02d".format(minutes / 60, abs(minutes % 60))</ID>
+    <ID>InjectDispatcher:MaxHeartRates.kt:MaxHeartRates$Default</ID>
+    <ID>InjectDispatcher:RewardsKeeper.kt:RewardsKeeper$Default</ID>
+    <ID>InjectDispatcher:RewardsKeeper.kt:RewardsKeeper$IO</ID>
     <ID>LongParameterList:Route.kt:Route$private fun smoothPiece</ID>
     <ID>LongParameterList:WorkoutEffect.kt:WorkoutEffect$fun compute: Result</ID>
     <ID>LongParameterList:WorkoutRecorder.kt:WorkoutRecorder$fun kcalMinutes: List&lt;EnergyExpenditure.WorkoutMinute&gt;?</ID>
@@ -43,6 +47,8 @@
     <ID>MagicNumber:Healthspan.kt:Healthspan$8</ID>
     <ID>MagicNumber:Healthspan.kt:Healthspan.Value.Companion$0.5f</ID>
     <ID>MagicNumber:Healthspan.kt:Healthspan.Value.Companion$1.5f</ID>
+    <ID>MagicNumber:HealthspanEngine.kt:HealthspanEngine$1000</ID>
+    <ID>MagicNumber:HealthspanEngine.kt:HealthspanEngine$60</ID>
     <ID>MagicNumber:HeartZones.kt:HeartZones$100f</ID>
     <ID>MagicNumber:HeartZones.kt:HeartZones.Companion$100f</ID>
     <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
@@ -60,6 +66,13 @@
     <ID>MagicNumber:Recovery.kt:Recovery.Factor.SleepBalance$0.12f</ID>
     <ID>MagicNumber:Recovery.kt:Recovery.Factor.Temperature$0.06f</ID>
     <ID>MagicNumber:Recovery.kt:Recovery.MinuteRanges$60</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$0.10f</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$1000</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$10</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$30</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$60</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$60f</ID>
+    <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine.Companion$60</ID>
     <ID>MagicNumber:Rewards.kt:Rewards$1000.0</ID>
     <ID>MagicNumber:Rewards.kt:Rewards$7L</ID>
     <ID>MagicNumber:Rewards.kt:Rewards.Stretch.Companion$3</ID>
@@ -99,6 +112,7 @@
     <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$50</ID>
     <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$5f</ID>
     <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$60</ID>
+    <ID>MagicNumber:WorkoutEffectEngine.kt:WorkoutEffectEngine$60</ID>
     <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$1000</ID>
     <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$120</ID>
     <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$250</ID>
@@ -143,6 +157,8 @@
     <ID>MaxLineLength:Healthspan.kt:Healthspan$val young = (interp(STEPS_UNDER_60, steps) - interp(STEPS_UNDER_60, STEPS_REF_UNDER_60)).coerceIn(-STEPS_LIMIT_YOUNG, STEPS_LIMIT_YOUNG)</ID>
     <ID>MaxLineLength:Healthspan.kt:Healthspan.Result$val</ID>
     <ID>MaxLineLength:Healthspan.kt:Healthspan.Terms$return Value(fitness.years + rest.sumOf { it.years.toDouble() }.toFloat(), fitness.low + rest.sumOf { it.low.toDouble() }.toFloat(), fitness.high + rest.sumOf { it.high.toDouble() }.toFloat())</ID>
+    <ID>MaxLineLength:HealthspanEngine.kt:HealthspanEngine$result</ID>
+    <ID>MaxLineLength:MaxHeartRates.kt:MaxHeartRates$private suspend fun work: MaxHeartRate</ID>
     <ID>MaxLineLength:Phases.kt:Phases$fun</ID>
     <ID>MaxLineLength:Phases.kt:Phases$if (p.start == 0L || rounds.last().workEnd != null) return Step(rounds + AppWorkoutRound(workoutStart, p.round, now), Switch.WorkStarts)</ID>
     <ID>MaxLineLength:Phases.kt:Phases$private</ID>
@@ -150,12 +166,25 @@
     <ID>MaxLineLength:Phases.kt:Structure.Companion$EVERY.matchEntire(body)?.destructured?.let { (p, n) -&gt; return EveryMinute(p.toLong(), n.toInt(), warm).takeIf { it.period &gt; 0 &amp;&amp; it.rounds &gt; 0 } }</ID>
     <ID>MaxLineLength:Phases.kt:Structure.Companion$val reps = if (unit == "m") Reps(v.toInt(), null, r.toLong(), n.toInt(), warm) else Reps(null, v.toLong(), r.toLong(), n.toInt(), warm)</ID>
     <ID>MaxLineLength:Phases.kt:Structure.Reps$data</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$if (range.isEmpty()) null else range to Recovery.workoutMinutes(range, dao.workoutHeartRateOnce(w.start).map { it.timestamp to it.bpm })</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$loadTrend</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$phoneWorkoutKcal(w, profile, age, restingHr, maxHr, vo2max, now)?.forEach { if (it.t in day.from..day.to) phone[it.t] = it.kcal }</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$return Recovery.charge(minutes, params, day.from..day.to, start = 50f, mainSleepEnd = base.tonight?.end, bedtime = base.tonight?.start)</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$suspend</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val dailyLoad = { series: List&lt;Pair&lt;Long, Int&gt;&gt; -&gt; Recovery.dailyLoad(series, restingHr, maxHr, female, workoutRanges, asleep) { stepsByMinute[it] } }</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val gridStart = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1).atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val noon = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1 - k).atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val period = stagesTonight.takeIf { it.isNotEmpty() }?.let { ((it.maxOf { st -&gt; st.end } - it.minOf { st -&gt; st.start }) / 60).toInt() }</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val times = (minuteSteps.keys.filter { it in day.from..day.to } + minuteHr.keys.filter { it in day.from..day.to } + sleep + phone.keys).toSortedSet()</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine$val</ID>
+    <ID>MaxLineLength:RecoveryEngine.kt:RecoveryEngine.Companion$fun</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards$fun</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards$if (structure is Structure.Timed &amp;&amp; structure.work == Structure.TABATA.work &amp;&amp; structure.rest == Structure.TABATA.rest) earn("first_tabata", e)</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards$ordered.flatMap { w -&gt; w.sets.filter { it.end != null &amp;&amp; it.weightKg != null &amp;&amp; (it.reps ?: 0) &gt; 0 &amp;&amp; !it.exercise.isNullOrBlank() }.map { w to it } }</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards$private</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards$runs.maxByOrNull { it.gpsMeters!! }?.let { out += PersonalBest(Kind.LONGEST_RUN, it.gpsMeters!!.toDouble(), it.shownStart, it.start) }</ID>
     <ID>MaxLineLength:Rewards.kt:Rewards.Stretch.Companion$Stretch(m.toIntOrNull() ?: return@mapNotNull null, s.toLongOrNull() ?: return@mapNotNull null, t.toLongOrNull() ?: return@mapNotNull null)</ID>
+    <ID>MaxLineLength:RewardsKeeper.kt:RewardsKeeper$stretches = Rewards.Stretch.parse(p?.stretches)</ID>
     <ID>MaxLineLength:SleepEdits.kt:SleepEdits$return s.copy(score = score(strap, s, Part(((end - start) / 60).toInt(), null), Part(((strap.end - strap.start) / 60).toInt(), null)))</ID>
     <ID>MaxLineLength:SleepEdits.kt:SleepEdits$val s = strap.copy(start = start, end = end, deepMinutes = null, lightMinutes = null, remMinutes = null, awakeMinutes = null, wakeCount = null)</ID>
     <ID>MaxLineLength:SleepRegularity.kt:SleepRegularity$fun</ID>
@@ -169,6 +198,11 @@
     <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect$if (start.isNotEmpty() &amp;&amp; end.isNotEmpty() &amp;&amp; kotlin.math.abs(end.average() - start.average()) &gt; MAX_GRADE * v * WINDOW_S) return Double.NaN</ID>
     <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect$private</ID>
     <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect.Result$data</ID>
+    <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$dao.updateAppWorkoutEffect(w.start, e.epoc, e.aerobicTrainingEffect, e.recoveryMinutes, e.vo2max, e.anaerobicTrainingEffect, e.effectFromStrap, e.ownRecoveryMinutes)</ID>
+    <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$return WorkoutRecorder.withStrapRecord(w, s, Workouts.effectOf(s, dao.sportEffectsOnce(s.start, s.start + Workouts.EFFECT_WINDOW_S)))</ID>
+    <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$return phone.mapNotNull { p -&gt; p.epoc?.let { p.from to it } } + strap.mapNotNull { s -&gt; s.trainingLoad?.let { s.start to it.toFloat() } }</ID>
+    <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$val</ID>
+    <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$w.copy(activeKcal = null, totalKcal = null)</ID>
     <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$/** The state that closes the strap's session: STOP for a workout that is kept, ABANDON for one that isn't, so the strap drops its record. */</ID>
     <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$fun</ID>
     <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$return</ID>
@@ -196,6 +230,7 @@
     <ID>ReturnCount:Phases.kt:Phases$fun tick: Step</ID>
     <ID>ReturnCount:Phases.kt:Structure.Companion$fun parse: Structure?</ID>
     <ID>ReturnCount:ReadinessModel.kt:fun Recovery.disturbancesUsual: History.Normal?</ID>
+    <ID>ReturnCount:RecoveryEngine.kt:RecoveryEngine$suspend fun phoneWorkoutKcal: List&lt;EnergyExpenditure.WorkoutMinute&gt;?</ID>
     <ID>ReturnCount:Rewards.kt:Rewards$fun progress: Pair&lt;Long, Long&gt;?</ID>
     <ID>ReturnCount:Route.kt:Route$fun zoneAt: Int</ID>
     <ID>ReturnCount:Route.kt:Route$private fun velocity: Velocity?</ID>
@@ -208,10 +243,14 @@
     <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun speed: Double?</ID>
     <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun vo2max: Float?</ID>
     <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$private fun window: Double?</ID>
+    <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun backfill</ID>
+    <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun backfillKcal</ID>
+    <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun strapEffect: AppWorkout?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$fun activeKcal: Int?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$fun indoorSide: Boolean?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$private fun recovery: Int?</ID>
     <ID>TooManyFunctions:Healthspan.kt:Healthspan</ID>
+    <ID>TooManyFunctions:RecoveryEngine.kt:RecoveryEngine</ID>
     <ID>TooManyFunctions:Rewards.kt:Rewards</ID>
     <ID>TooManyFunctions:Route.kt:Route</ID>
     <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
@@ -238,6 +277,8 @@
     <ID>UnsafeCallOnNullableType:Strength.kt:Strength$it.reps!!</ID>
     <ID>UnsafeCallOnNullableType:Strength.kt:Strength$it.weightKg!!</ID>
     <ID>UnsafeCallOnNullableType:Vo2max.kt:Vo2max$Recovery.percentile(recent.takeLast(RHR_NIGHTS_USED), 0.5f)!!</ID>
+    <ID>UnsafeCallOnNullableType:WorkoutEffectEngine.kt:WorkoutEffectEngine$p.end!!</ID>
+    <ID>UnsafeCallOnNullableType:WorkoutEffectEngine.kt:WorkoutEffectEngine$w.end!!</ID>
     <ID>UnusedParameter:Rewards.kt:Rewards$days: List&lt;Day&gt;</ID>
     <ID>VarCouldBeVal:Route.kt:Route$var i = times.binarySearch(t).let { if (it &lt; 0) -it - 1 else it }</ID>
   </CurrentIssues>

@@ -1,7 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.Activity
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+
 
 /** A day's activity as [RecoveryEngine] works it out from [Activity]'s rules. */
 data class ActivityDay(

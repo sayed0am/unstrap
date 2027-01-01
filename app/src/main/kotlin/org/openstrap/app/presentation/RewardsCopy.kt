@@ -19,6 +19,7 @@ import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
 import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsKeeper
 import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
@@ -276,7 +277,7 @@ object RewardsCopy {
 }
 
 /** What the workout from [start] earned ([RewardsCopy.summary]), from [workouts] and what's stored; null before it's listed. */
-suspend fun org.openstrap.app.data.RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
+suspend fun org.openstrap.core.scores.RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
     val f = facts(workouts)
     val w = f.workouts.firstOrNull { it.start == start } ?: return null
     val (kept, badges) = stored()
@@ -311,7 +312,7 @@ data class RewardsView(
 }
 
 /** The Goals and bests page's view, against the weekly [goal]. */
-suspend fun org.openstrap.app.data.RewardsKeeper.view(workouts: List<WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
+suspend fun RewardsKeeper.view(workouts: List<WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
     val f = facts(workouts)
     val (kept, _) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {

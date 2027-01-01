@@ -31,7 +31,6 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import org.openstrap.app.AppContainer
 import org.openstrap.app.data.Moment
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.dayTitle
@@ -78,6 +77,7 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.RecoveryResult
 
 /** Each tab's place in the bar: its label, icons and the capsule's colour while it shows (spec 3.2). */
 fun tabItems(): List<NavItem> = Tab.entries.map { tab ->

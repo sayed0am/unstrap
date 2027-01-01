@@ -32,7 +32,6 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.of
 import org.openstrap.app.presentation.ChartPoint
@@ -52,6 +51,7 @@ import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
@@ -226,12 +226,12 @@ class DayViewModelUiStateTest {
         fun night(morning: LocalDate) = org.openstrap.app.data.SleepNight(morning, SleepSession(0, 8 * 3600, lightMinutes = 420))
         repo.changed = flowOf(Unit)
         repo.result = { d ->
-            val day = org.openstrap.app.data.ActivityDay(
+            val day = org.openstrap.core.scores.ActivityDay(
                 0, org.openstrap.core.scores.Activity.Mvpa(0, 0, 0), 0, null, 8000,
-                byDay = mapOf(d to Activity.Mvpa(10, 5, 0), d.minusDays(1) to Activity.Mvpa(30, 0, 0)),
+                byDay = mapOf(d to Activity.Mvpa(10, 5, 0), d.minusDays(1) to Activity.Mvpa(30, 0, 0)).mapKeys { it.key.toKotlinLocalDate() },
             )
-            org.openstrap.app.data.RecoveryResult(
-                d, Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
+            org.openstrap.core.scores.RecoveryResult(
+                d.toKotlinLocalDate(), Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
                 Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
                 0f, null, 52f, 190f, true, org.openstrap.core.scores.Recovery.StressThreshold(60, null, 0), activity = day,
             )

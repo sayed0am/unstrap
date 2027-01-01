@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -22,6 +23,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.RecoveryResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -123,7 +126,7 @@ class RecoveryEngineComputeTest {
         // Recovery's usual: the 13 scored mornings of the last 30 days, each at 83 (today's is withheld).
         assertEquals(History.Normal(83f, 83f, 83f, 13), r.readinessUsual)
         // No sleep-apnea summaries are stored, so a week without disturbances and no band.
-        assertEquals((6 downTo 0).map { date.minusDays(it.toLong()) to null }, r.disturbancesWeek)
+        assertEquals((6 downTo 0).map { date.minusDays(it.toLong()).toKotlinLocalDate() to null }, r.disturbancesWeek)
         assertNull(r.disturbancesUsual)
         // Charge as last night began, at 23:00.
         assertEquals(46.11f, requireNotNull(r.charge.atBedtime), 0.01f)

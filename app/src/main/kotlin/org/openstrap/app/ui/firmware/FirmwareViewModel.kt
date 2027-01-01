@@ -3,6 +3,9 @@ package org.openstrap.app.ui.firmware
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,7 +16,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
-import org.openstrap.app.data.catching
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapInfo
@@ -29,14 +31,12 @@ import org.openstrap.app.ui.device.ErrorCopy
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
 import org.openstrap.app.zepp.ZeppCloud
+import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.ZeppAccount
 import org.openstrap.protocol.firmware.DfuProgress
 import org.openstrap.protocol.firmware.FirmwareType
 import org.openstrap.protocol.firmware.HmfwTrailer
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.InputStream
 
 /** A firmware image that has been fetched and checked, waiting for the user to confirm the install. */
 data class ReadyImage(

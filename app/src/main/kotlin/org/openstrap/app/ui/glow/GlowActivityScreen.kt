@@ -39,7 +39,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.day
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.presentation.Metric
@@ -87,6 +87,7 @@ import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 
@@ -359,7 +360,7 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
     val usual = r?.chronicLoad?.takeIf { it > 0f }
     val band = LoadBands.usualRange(usual)
     val load = r?.load
-    val past = r != null && r.date != LocalDate.now()
+    val past = r != null && r.day != LocalDate.now()
     val tag = offTag(OffWords.Usual, loadOffStatus(load, usual, endOfDay = past))
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(stringResource(R.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))

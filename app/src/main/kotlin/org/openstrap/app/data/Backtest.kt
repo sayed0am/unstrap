@@ -8,6 +8,8 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.softMinK
 import org.openstrap.core.scores.softScore
 import org.openstrap.core.settings.UserProfile

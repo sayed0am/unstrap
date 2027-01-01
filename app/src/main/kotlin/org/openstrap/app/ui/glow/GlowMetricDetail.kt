@@ -65,7 +65,7 @@ fun GlowMetricDetailScreen(
     onSelectDay: (LocalDate) -> Unit,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
-    recovery: org.openstrap.app.data.RecoveryResult? = null,
+    recovery: org.openstrap.core.scores.RecoveryResult? = null,
 ) {
     var rangeIndex by rememberSaveable(metric, night) { mutableIntStateOf(0) }
     val range = Range.entries[rangeIndex]

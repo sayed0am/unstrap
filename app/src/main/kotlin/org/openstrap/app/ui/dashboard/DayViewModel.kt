@@ -34,20 +34,23 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Today
-import org.openstrap.app.data.catching
+import org.openstrap.app.data.day
 import org.openstrap.app.data.hourlySteps
+import org.openstrap.app.data.mvpaByDay
+import org.openstrap.app.data.trend
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
+import org.openstrap.core.catching
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.HeartReadings
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.Summaries
@@ -192,7 +195,7 @@ data class DayScreenState(
 /** One day's Heart points: those earned that day and the 7-day total. */
 data class HeartPointsDay(val daily: Float, val total: Float)
 
-/** One day's stored calories ([org.openstrap.app.data.DailyCaloriesHistory]), in kcal. */
+/** One day's stored calories ([org.openstrap.core.scores.DailyCaloriesHistory]), in kcal. */
 data class CaloriesDay(val active: Float, val total: Float, val workout: Float, val partial: Boolean)
 
 /**
@@ -385,7 +388,7 @@ class DayViewModel(
         val active = combine(profile, repo.changes().debounce(CHANGES_SETTLE_MS)) { p, _ -> p }
             .mapLatest { p ->
                 withContext(work) {
-                    catching { repo.recovery(end, p).activity?.byDay.orEmpty().mapValues { it.value.equivalent } }
+                    catching { repo.recovery(end, p).activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent } }
                         .onFailure { Log.w("unstrap", "the week's active minutes failed", it) }
                         .getOrDefault(emptyMap())
                 }
@@ -403,8 +406,8 @@ class DayViewModel(
     private suspend fun yesterdayScore(date: LocalDate, profile: UserProfile): Int? {
         val yesterday = date.minusDays(1)
         lastRecovery?.let { last ->
-            if (last.date == yesterday) return last.readiness.score
-            last.readinessTrend.firstOrNull { it.first == yesterday }?.let { return it.second }
+            if (last.day == yesterday) return last.readiness.score
+            last.trend.firstOrNull { it.first == yesterday }?.let { return it.second }
         }
         return catching { repo.recovery(yesterday, profile).readiness.score }
             .onFailure { Log.w("unstrap", "yesterday's recovery failed", it) }

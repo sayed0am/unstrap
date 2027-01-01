@@ -1,7 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
 import java.time.ZoneId
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.normal
@@ -9,6 +8,7 @@ import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepHistory
 
 /*

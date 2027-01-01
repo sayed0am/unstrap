@@ -37,6 +37,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.ZoneId
+import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
@@ -265,7 +266,7 @@ private fun DataPage(
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
         }
         Page.GoalsAndBests, Page.AllBadges, Page.WeeklyRecap ->
-            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
+            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay.toJavaDayOfWeek(), padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },

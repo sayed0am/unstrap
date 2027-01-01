@@ -3,17 +3,17 @@ package org.openstrap.app.device
 import android.util.Log
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.WorkoutEffectEngine
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.scores.WorkoutEffectEngine
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.settings.UserProfile
 
 /**
  * After a history sync, fills the minutes each recent phone workout missed (a disconnect, a killed app) from what the
  * strap recorded meanwhile ([WorkoutRecorder.missingMinutes], [WorkoutRecorder.fillFromHistory]), then refreshes the
- * workout's averages and effect ([org.openstrap.app.data.WorkoutEffectEngine]). Running it again changes nothing once a
+ * workout's averages and effect ([org.openstrap.core.scores.WorkoutEffectEngine]). Running it again changes nothing once a
  * minute is filled. [profile] gives the max HR the effect is worked out with.
  *
  * Each workout is filled under [lock], the one [WorkoutSession] and its [SavedWorkoutEditor] change workouts under,

@@ -26,6 +26,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.StrapReadinessRow
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
 import org.openstrap.core.scores.SleepHistory
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

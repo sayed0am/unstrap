@@ -61,13 +61,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
-import org.openstrap.app.data.catching
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.catching
 import org.openstrap.core.scores.Route
 
 /*

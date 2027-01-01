@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive

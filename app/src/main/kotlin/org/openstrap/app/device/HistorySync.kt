@@ -3,12 +3,12 @@ package org.openstrap.app.device
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutEffectEngine
-import org.openstrap.app.data.catching
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.SleepSource
+import org.openstrap.core.scores.WorkoutEffectEngine
 import org.openstrap.core.strap.HistoryKind
 import org.openstrap.core.strap.HistoryResult
 import org.openstrap.core.strap.HistoryStep

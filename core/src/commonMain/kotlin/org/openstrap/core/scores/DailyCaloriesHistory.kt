@@ -1,23 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import android.util.Log
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.settings.age
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.catching
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.DayWindow
-import org.openstrap.core.scores.EnergyExpenditure
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.daytimeRestingHr
-import org.openstrap.core.scores.maxHeartRate
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
 
@@ -42,10 +32,10 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     /** The days written. */
     @Suppress("ReturnCount") // Two early outs, no BMR and nothing to write, before the day loop.
     suspend fun update(
-        profile: UserProfile, profileChanged: Boolean, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond,
+        profile: UserProfile, profileChanged: Boolean, zone: TimeZone = phoneZone(), now: Long = nowSeconds(),
         modelChanged: Boolean = false,
     ): Int {
-        if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return 0
+        if (EnergyExpenditure.bmrPerMinute(profile, profile.ageIn(today().year)) == null) return 0
         val effects = WorkoutEffectEngine(dao)
         // A new profile moves every phone workout's kcal, and the days fit their minutes to it, so those go first.
         for (w in dao.appWorkoutsAll()) if (w.end != null && (w.totalKcal == null || profileChanged)) {
@@ -53,11 +43,10 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
                 .onFailure { log("phone workout ${w.start} kcal", it) }
         }
 
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-        val have = dao.dailyCaloriesDaysOnce().mapTo(HashSet()) { it.toJavaLocalDate() }
+        val today = Days.date(now, zone)
+        val have = dao.dailyCaloriesDaysOnce().toHashSet()
         val all = profileChanged || modelChanged
-        val days = dao.hoursWithData().first().mapTo(sortedSetOf()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
-            .apply { if (all) addAll(have) }
+        val days = (dao.hoursWithData().first().map { Days.date(it * 3600, zone) } + (if (all) have else emptySet())).toSet().sorted()
             .filter { d -> d <= today && (all || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
         if (days.isEmpty()) return 0
 
@@ -71,7 +60,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
     /** VO2max for a run of days, worked out once a week and weight, which is all it moves with ([calories]). */
     private inner class WeeklyVo2max(
-        private val profile: UserProfile, private val zone: ZoneId, private val weighIns: List<org.openstrap.core.db.WeighIn>,
+        private val profile: UserProfile, private val zone: TimeZone, private val weighIns: List<org.openstrap.core.db.WeighIn>,
     ) {
         private val firstDay = Weeks.firstDay()
         private val known = HashMap<Pair<LocalDate, Float?>, Float?>()
@@ -92,13 +81,13 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
      * own anyway. With [only], just those of the days.
      */
     suspend fun updateDays(
-        from: Long, to: Long, profile: UserProfile, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond,
+        from: Long, to: Long, profile: UserProfile, zone: TimeZone = phoneZone(), now: Long = nowSeconds(),
         only: Set<LocalDate>? = null,
     ) {
-        if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
-        val first = Instant.ofEpochSecond(from).atZone(zone).toLocalDate()
-        val last = Instant.ofEpochSecond(maxOf(from, to)).atZone(zone).toLocalDate()
-        val maxHr = engine.maxHeartRate(profile, Instant.ofEpochSecond(now).atZone(zone).toLocalDate(), zone)
+        if (EnergyExpenditure.bmrPerMinute(profile, profile.ageIn(today().year)) == null) return
+        val first = Days.date(from, zone)
+        val last = Days.date(maxOf(from, to), zone)
+        val maxHr = engine.maxHeartRate(profile, Days.date(now, zone), zone)
         val vo2max = WeeklyVo2max(profile, zone, dao.weighInsOnce())
         var d = first
         while (d <= last) {
@@ -113,29 +102,29 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
      * short carries on where it stopped the next time this runs, which is after a sync at the latest. One at a time: a
      * second call waits, then does what the first left.
      */
-    suspend fun rewriteOwed(settings: SettingsStore, zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond) =
+    suspend fun rewriteOwed(settings: SettingsStore, zone: TimeZone = phoneZone(), now: Long = nowSeconds()) =
         rewriteLock.withLock {
-            while (rewritePart(settings, zone, now)) Unit
+            do { val more = rewritePart(settings, zone, now) } while (more)
         }
 
     /** The next part of [rewriteOwed]. Whether there was one. */
-    private suspend fun rewritePart(settings: SettingsStore, zone: ZoneId, now: Long): Boolean {
+    private suspend fun rewritePart(settings: SettingsStore, zone: TimeZone, now: Long): Boolean {
         val owed = settings.weightOwed() ?: return false
         val profile = settings.profile.first()
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-        val next = if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) null else {
-            val stored = dao.dailyCaloriesDaysOnce().map { it.toJavaLocalDate() }.filter { it <= today && it.toEpochDay() in owed }.sorted()
+        val today = Days.date(now, zone)
+        val next = if (EnergyExpenditure.bmrPerMinute(profile, profile.ageIn(today().year)) == null) null else {
+            val stored = dao.dailyCaloriesDaysOnce().filter { it <= today && it.toEpochDays() in owed }.sorted()
             val after = stored.getOrNull(CHUNK_DAYS)
-            val to = minOf(after?.minusDays(1) ?: today, LocalDate.ofEpochDay(owed.last))
-            rewrite(LocalDate.ofEpochDay(owed.first), to, stored.take(CHUNK_DAYS), profile, zone, now)
+            val to = minOf(after?.minusDays(1) ?: today, LocalDate.fromEpochDays(owed.last))
+            rewrite(LocalDate.fromEpochDays(owed.first), to, stored.take(CHUNK_DAYS), profile, zone, now)
             after
         }
-        settings.weightOwedDone(owed, next?.toEpochDay())
+        settings.weightOwedDone(owed, next?.toEpochDays())
         return true
     }
 
     /** One part of [rewriteOwed]: the kcal of the phone workouts started from [from] to [to], then the rows of [days]. */
-    private suspend fun rewrite(from: LocalDate, to: LocalDate, days: List<LocalDate>, profile: UserProfile, zone: ZoneId, now: Long) {
+    private suspend fun rewrite(from: LocalDate, to: LocalDate, days: List<LocalDate>, profile: UserProfile, zone: TimeZone, now: Long) {
         val effects = WorkoutEffectEngine(dao)
         val rows = days.toMutableSet()
         for (w in dao.appWorkoutsOnce(Days.start(from, zone), Days.end(to, zone) - 1)) {
@@ -149,7 +138,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     }
 
     /** Works out [d] ([calories]) and writes its row. False when the model can't. */
-    private suspend fun write(d: LocalDate, profile: UserProfile, maxHr: Float, vo2max: Float?, zone: ZoneId, now: Long): Boolean {
+    private suspend fun write(d: LocalDate, profile: UserProfile, maxHr: Float, vo2max: Float?, zone: TimeZone, now: Long): Boolean {
         val e = catching { calories(d, profile, maxHr, vo2max, zone, now) }
             .onFailure { log("energy for $d", it) }.getOrNull() ?: return false
         dao.insertDailyCalories(listOf(row(d, e, now)))
@@ -164,19 +153,19 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
      */
     suspend fun calories(
         d: LocalDate, profile: UserProfile, maxHr: Float, vo2max: Float?,
-        zone: ZoneId = ZoneId.systemDefault(), now: Long = Instant.now().epochSecond,
+        zone: TimeZone = phoneZone(), now: Long = nowSeconds(),
     ): EnergyExpenditure.Day? {
         val from = DayWindow.of(d, zone).from
         val restingHr = Recovery.daytimeRestingHr(
             dao.restingHrIn(from - Recovery.RHR_DAYS * 86_400L, from, zone)
-                .associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
+                .associate { Days.start(it.day, zone) to it.bpm.toFloat() },
             emptyMap(), from,
         ) ?: DEFAULT_RESTING_HR
         return engine.calories(d, profile, restingHr, maxHr, vo2max, zone, now)
     }
 
     /** A day or workout the model couldn't work out: it is left as it was, and the reason goes to the log. */
-    private fun log(what: String, e: Throwable) = Log.w("unstrap", "daily energy: $what not worked out: $e")
+    private fun log(what: String, e: Throwable) = logWarning("daily energy: $what not worked out: $e")
 
     companion object {
         /** Days back from today rewritten after every sync: the strap's history reaches about a week. */
@@ -196,7 +185,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
          * of its own each time, so a sync already running, which saves [MODEL] only over the value it started with
          * ([saveModel]), can't write over it.
          */
-        suspend fun rewriteAll(settings: SettingsStore, nowMs: Long = System.currentTimeMillis()) =
+        suspend fun rewriteAll(settings: SettingsStore, nowMs: Long = nowMillis()) =
             settings.setLastSync(MODEL_KEY, -nowMs)
 
         /** After the rows were written with [MODEL], from [seen] (what [MODEL_KEY] held as they started). */
@@ -207,7 +196,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
         /** [e] as the row for [day]. */
         fun row(day: LocalDate, e: EnergyExpenditure.Day, now: Long) = DailyCaloriesRow(
-            day = day.toKotlinLocalDate(),
+            day = day,
             updatedAt = now,
             totalKcal = e.totalKcal,
             activeKcal = e.activeKcal,
@@ -216,7 +205,7 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
             partial = e.partial,
             workoutKcal = e.workoutKcal,
             walkingKcal = e.walkingKcal,
-            hourly = e.hourly.total.joinToString(",") { "%.1f".format(java.util.Locale.ROOT, it) },
+            hourly = e.hourly.total.joinToString(",") { oneDecimal(it.toDouble()) },
         )
 
         /**
@@ -225,11 +214,11 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
          * the one the rows were written with, every row is written again. Built from a string, whose hash is the same
          * in every process, as it is stored and compared after the app restarts. An enum's own hash is not.
          */
-        fun profileKey(p: UserProfile): Long = "${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
+        fun profileKey(p: UserProfile): Long = "${p.heightCm}|${p.ageIn(today().year)}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
 
         /** [profileKey] as it was before the weight log, with the weight in it, for [WeightLog.begin] to know the rows by. */
         fun profileKeyWithWeight(p: UserProfile): Long =
-            "${p.weightKg}|${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
+            "${p.weightKg}|${p.heightCm}|${p.ageIn(today().year)}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
 
         /** Settings keys: the [profileKey] the rows were last written with, and the [profileKeyWithWeight] before it. */
         const val PROFILE_KEY = "daily_calories_profile"

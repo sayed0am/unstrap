@@ -31,7 +31,7 @@ import org.openstrap.core.scores.Recovery
 // The scores come from the metric's fixed definition and never change in place, so a stable list type wouldn't skip more often.
 @Composable
 internal fun RelatedList(
-    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,
+    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?,
     history: DailyHistory, onOpen: (Detail) -> Unit, night: Boolean = false,
 ) {
     // A night's Sleep score leads, unless the metric lists it among its own related scores, where it takes its place.
@@ -64,7 +64,7 @@ internal fun ScoreRow(score: Score, color: Color, value: String?, word: String, 
 /** One of Steps' Activity neighbours as a related row, with the value and line the Activity tab gives it. */
 @Composable
 private fun ActivityScoreRow(
-    score: Score, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
+    score: Score, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
 ) {
     val a = recovery?.activity
     when (score) {

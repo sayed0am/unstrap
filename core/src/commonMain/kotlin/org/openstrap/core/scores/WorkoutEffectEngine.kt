@@ -1,24 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.data.db.point
-import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.settings.age
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.Route
-import org.openstrap.core.scores.WorkoutEffect
-import org.openstrap.core.scores.WorkoutMatch
-import org.openstrap.core.scores.WorkoutRecorder
-import org.openstrap.core.scores.daytimeRestingHr
-import org.openstrap.core.scores.fitnessFatigue
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -34,12 +23,12 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
      */
     suspend fun withEffect(
         w: AppWorkout, hr: List<AppWorkoutHeartRate>, profile: UserProfile, route: List<Route.Point>? = null,
-        zone: ZoneId = ZoneId.systemDefault(),
+        zone: TimeZone = phoneZone(),
     ): AppWorkout {
         val end = w.end ?: return w
         val from = w.from
         val engine = RecoveryEngine(dao)
-        val date = Instant.ofEpochSecond(from).atZone(zone).toLocalDate()
+        val date = Days.date(from, zone)
         val maxHr = engine.maxHeartRate(profile, date, zone)
         val restingHr = restingHr(from, zone)
 
@@ -54,8 +43,8 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
             restingHr, maxHr, load28, trend, carriedMinutes(w),
         )
         // kcal from scratch over the range as it now stands, so the saved total isn't fitted to the old one.
-        val kcal = catching { engine.phoneWorkoutKcal(w.copy(totalKcal = null), profile.on(date, dao, zone), profile.age(date), restingHr, maxHr, engine.vo2max(profile, date, zone), end, hr) }
-            .onFailure { android.util.Log.w(TAG, "workout effect: kcal for ${w.start} not worked out: $it") }
+        val kcal = catching { engine.phoneWorkoutKcal(w.copy(totalKcal = null), profile.on(date, dao, zone), profile.ageIn(date.year), restingHr, maxHr, engine.vo2max(profile, date, zone), end, hr) }
+            .onFailure { logWarning("workout effect: kcal for ${w.start} not worked out: $it") }
             .getOrNull()
         val modelled = WorkoutRecorder.withKcal(w, kcal).copy(
             epoc = r.epoc, aerobicTrainingEffect = r.aerobicTe, recoveryMinutes = r.recoveryMinutes,
@@ -106,22 +95,22 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
      * one that has, after the profile or its day's weight changed, without touching its effect. On the weight of the day
      * it started ([Weights.on]). Nothing is written without a profile.
      */
-    suspend fun backfillKcal(w: AppWorkout, profile: UserProfile, zone: ZoneId = ZoneId.systemDefault(), again: Boolean = false) {
+    suspend fun backfillKcal(w: AppWorkout, profile: UserProfile, zone: TimeZone = phoneZone(), again: Boolean = false) {
         val end = w.end ?: return
         if (w.totalKcal != null && !again) return
         val engine = RecoveryEngine(dao)
-        val date = Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate()
+        val date = Days.date(w.from, zone)
         // Worked out afresh, not fitted to the total saved with the profile before.
         val minutes = engine.phoneWorkoutKcal(
-            w.copy(activeKcal = null, totalKcal = null), profile.on(date, dao, zone), profile.age(date), restingHr(w.from, zone), engine.maxHeartRate(profile, date, zone), engine.vo2max(profile, date, zone), end,
+            w.copy(activeKcal = null, totalKcal = null), profile.on(date, dao, zone), profile.ageIn(date.year), restingHr(w.from, zone), engine.maxHeartRate(profile, date, zone), engine.vo2max(profile, date, zone), end,
         ) ?: return
         val kcal = WorkoutRecorder.kcal(minutes)
         dao.updateAppWorkoutKcal(w.start, kcal.active, kcal.total)
     }
 
     /** Daytime resting HR at [t]: the strap's daily values over [Recovery.RHR_DAYS], else [DEFAULT_RESTING_HR]. */
-    suspend fun restingHr(t: Long, zone: ZoneId = ZoneId.systemDefault()): Float = Recovery.daytimeRestingHr(
-        dao.restingHrIn(t - Recovery.RHR_DAYS * DAY, t, zone).associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
+    suspend fun restingHr(t: Long, zone: TimeZone = phoneZone()): Float = Recovery.daytimeRestingHr(
+        dao.restingHrIn(t - Recovery.RHR_DAYS * DAY, t, zone).associate { Days.start(it.day, zone) to it.bpm.toFloat() },
         emptyMap(), dayStart(t, zone),
     ) ?: DEFAULT_RESTING_HR
 
@@ -139,7 +128,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
                 val w = dao.appWorkoutOnce(listed.start)?.takeIf { it.end != null } ?: return@withLock false
                 val hr = dao.appWorkoutHeartRateOnce(w.start).takeIf { it.isNotEmpty() } ?: return@withLock false
                 val e = catching { withEffect(w, hr, profile) }
-                    .onFailure { android.util.Log.w(TAG, "workout effect: ${w.start} not worked out again: $it") }
+                    .onFailure { logWarning("workout effect: ${w.start} not worked out again: $it") }
                     .getOrNull()?.takeIf { it.epoc != null } ?: return@withLock false
                 dao.updateAppWorkoutEffect(
                     w.start, e.epoc, e.aerobicTrainingEffect, e.recoveryMinutes, e.vo2max, e.anaerobicTrainingEffect, e.effectFromStrap,
@@ -167,7 +156,7 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
      * (start, EPOC) of every workout in the [TREND_DAYS] before [w]: the phone's own, and the strap's load (Zepp saves
      * int EPOC as it, native 04 §2.1) unless a phone workout covers the same time, so nothing counts twice.
      */
-    private suspend fun earlierLoads(w: AppWorkout, zone: ZoneId): List<Pair<Long, Float>> {
+    private suspend fun earlierLoads(w: AppWorkout, zone: TimeZone): List<Pair<Long, Float>> {
         val since = Days.start(Days.date(w.from, zone).minusDays(TREND_DAYS - 1L), zone)
         val phone = dao.appWorkoutsOnce(since, w.from).filter { it.start != w.start && it.end != null && it.from < w.from }
         val strap = dao.workoutsOnce(since, w.from).filter { s ->
@@ -186,14 +175,14 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
         return (phone + strap).maxOfOrNull { (end, minutes) -> minutes - ((w.from - end) / 60).toInt() }?.coerceAtLeast(0) ?: 0
     }
 
-    private fun dayStart(t: Long, zone: ZoneId) = Days.start(t, zone)
+    private fun dayStart(t: Long, zone: TimeZone) = Days.start(t, zone)
 
     internal companion object {
         /**
          * The load of each of the [TREND_DAYS] days to [today], oldest first, from (start, load) pairs. By date: a day is 23
          * or 25 hours when the clocks change, so stepping back by 24 missed every day before it.
          */
-        fun dailyLoads(loads: List<Pair<Long, Float>>, today: LocalDate, zone: ZoneId): List<Float> {
+        fun dailyLoads(loads: List<Pair<Long, Float>>, today: LocalDate, zone: TimeZone): List<Float> {
             val byDay = loads.groupBy({ Days.date(it.first, zone) }, { it.second.toDouble() })
             return (TREND_DAYS - 1 downTo 0).map { back -> byDay[today.minusDays(back.toLong())].orEmpty().sum().toFloat() }
         }
@@ -202,6 +191,5 @@ class WorkoutEffectEngine(private val dao: HealthDao) {
         /** Fitness takes 42 days to build (Recovery.CTL_DAYS); the activity class uses the last 28 of them. */
         private const val TREND_DAYS = Recovery.CTL_DAYS
         private const val DEFAULT_RESTING_HR = 60f
-        private const val TAG = "unstrap"
     }
 }

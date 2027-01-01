@@ -1,6 +1,6 @@
 package org.openstrap.app.device
 
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 
 /**
  * One setup step after auth. A failed step, a timeout included, is logged and setup goes on without it. A cancelled

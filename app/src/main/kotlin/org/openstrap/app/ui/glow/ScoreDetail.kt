@@ -21,8 +21,8 @@ import java.time.LocalTime
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.day
+import org.openstrap.app.data.trend
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -47,6 +47,7 @@ import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 
 /*
  * Recovery's and Charge's details (spec 6.1) in the same template as a metric's, and the way to the Sleep tab's
@@ -80,7 +81,7 @@ fun GlowScoreDetailScreen(
     /** The day's Recovery couldn't be worked out; null when it didn't fail, or failed for another day. */
     recoveryFailure: RecoveryFailure? = null,
 ) {
-    val r = recovery?.takeIf { it.date == state.date }
+    val r = recovery?.takeIf { it.day == state.date }
     // The day shown failed, so its result is never coming: nothing is held for it.
     val failed = recoveryFailure?.date == state.date
     // Recovery, Energy, Load and Active minutes are read from the day's result, which takes a moment to work out on
@@ -166,7 +167,7 @@ private fun RecoveryDetail(
     var info by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
     val isToday = state.date == today
-    val week = r?.readinessTrend.orEmpty()
+    val week = r?.trend.orEmpty()
     // Resting heart rate and sleep read the day's figures, as Today and their own details do.
     val resting = rememberDriverFigures(state, history)
     // A night's resting heart rate marks every day of the strip, so a day keeps its dot whichever day is shown and while

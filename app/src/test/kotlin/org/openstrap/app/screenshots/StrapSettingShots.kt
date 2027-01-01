@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,7 +27,6 @@ import org.junit.After
 import org.junit.Test
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
@@ -41,11 +42,10 @@ import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.DeviceScreen
 import org.openstrap.app.ui.device.DeviceViewModel
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.PairedDevice
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.annotation.Config
-import java.io.File
-import java.io.OutputStream
 
 /** Pins the Strap page with Move reminder and Share heart rate, and the Move reminder page (#91, #83). */
 class StrapSettingShots : ScreenshotTest() {

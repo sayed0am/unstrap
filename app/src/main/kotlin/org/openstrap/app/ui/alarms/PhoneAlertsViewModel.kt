@@ -13,9 +13,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.R
-import org.openstrap.app.data.catching
 import org.openstrap.app.device.PhoneAlerts
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.catching
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz

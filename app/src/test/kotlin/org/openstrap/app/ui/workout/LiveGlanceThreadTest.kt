@@ -22,7 +22,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -33,6 +32,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

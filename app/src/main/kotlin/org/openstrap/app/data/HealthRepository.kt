@@ -33,11 +33,16 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.scores.CheckIn
+import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.HealthspanEngine
 import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.stressCounts
@@ -135,7 +140,7 @@ class HealthRepository(
         val maxHr = if (date == today) r.maxHr else recoveryEngine.maxHeartRate(profile, today)
         val calories = caloriesHistory.calories(date, profile, maxHr, r.vo2max?.value?.toFloat(), now = now)
         if (calories != null) {
-            dao.insertDailyCalories(listOf(DailyCaloriesHistory.row(date, calories, System.currentTimeMillis() / 1000)))
+            dao.insertDailyCalories(listOf(DailyCaloriesHistory.row(date.toKotlinLocalDate(), calories, System.currentTimeMillis() / 1000)))
         }
         return r.copy(calories = calories)
     }

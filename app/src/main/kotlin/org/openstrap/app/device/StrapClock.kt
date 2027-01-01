@@ -1,20 +1,20 @@
 package org.openstrap.app.device
 
 import android.content.Context
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toKotlinTimeZone
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.TimeSync
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
-import java.time.Instant
-import java.time.ZoneId
-import kotlin.time.toKotlinInstant
 
 /**
  * The strap's clock, written when Zepp 10.10.5 writes it (codemap zepp-connected-traffic-10.10.5 §1.4): on connect

@@ -1,23 +1,14 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.DayOfWeek
-import java.time.ZoneId
-import kotlin.time.Clock
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toKotlinDayOfWeek
-import kotlinx.datetime.toKotlinTimeZone
-import kotlinx.datetime.todayIn
 import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.Days
-import org.openstrap.core.scores.Rewards
-import org.openstrap.core.scores.Structure
-import org.openstrap.core.scores.WorkoutAnalysis
-import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 
 /**
@@ -32,14 +23,14 @@ class RewardsKeeper(
 ) {
     /** Everything the rewards read: the workouts as [Rewards.Done], the days' steps, the weeks stored. */
     data class Facts(
-        val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: kotlinx.datetime.DayOfWeek, val zone: TimeZone,
+        val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: DayOfWeek, val zone: TimeZone,
     )
 
     /** The locale's first day of the week (workouts spec 3.1, [Weeks]). */
     val firstDay: DayOfWeek get() = Weeks.firstDay()
 
     /** [workouts] (the merged list, `WorkoutsViewModel.workouts`) with what the phone kept of each. */
-    suspend fun facts(workouts: List<WorkoutAnalysis>): Facts = withContext(Dispatchers.IO) {
+    suspend fun facts(workouts: List<WorkoutAnalysis>): Facts = withContext(phoneIo) {
         val phone = dao.appWorkoutsAll().associateBy { it.start }
         val sets = dao.setsAll().groupBy { it.workoutStart }
         val rounds = dao.roundsAll().groupBy { it.workoutStart }
@@ -53,8 +44,8 @@ class RewardsKeeper(
                 rounds = finishedRounds(p?.structure, rounds[a.workout.start].orEmpty(), a.shownStart, a.end),
             )
         }
-        val zone = ZoneId.systemDefault().toKotlinTimeZone()
-        Facts(done, days(zone), firstDay.toKotlinDayOfWeek(), zone)
+        val zone = phoneZone()
+        Facts(done, days(zone), firstDay, zone)
     }
 
     /**
@@ -87,7 +78,7 @@ class RewardsKeeper(
      */
     private suspend fun days(zone: TimeZone): List<Rewards.Day> = daysLock.withLock {
         val stamp = dao.activityStampOnce()
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val kept = daysRead
         val last = kept?.stamp?.latest
         val onlyNewer = kept != null && last != null && kept.zone == zone && now - kept.at < FULL_READ_S &&
@@ -106,7 +97,7 @@ class RewardsKeeper(
 
     /** The weeks and badges stored: past weeks' goals, and badges once earned. */
     suspend fun stored(): Pair<List<org.openstrap.core.db.WeekResult>, List<org.openstrap.core.db.BadgeRow>> =
-        withContext(Dispatchers.IO) { dao.weekResultsOnce() to dao.badgesOnce() }
+        withContext(phoneIo) { dao.weekResultsOnce() to dao.badgesOnce() }
 
     /** Works everything out again from [workouts] against [goal] and stores it. */
     suspend fun refresh(workouts: List<WorkoutAnalysis>, goal: Int) = refreshLock.withLock {
@@ -116,7 +107,7 @@ class RewardsKeeper(
         if (workouts.isEmpty() && dao.anyWorkoutOnce()) return@withLock
         val f = facts(workouts)
         withContext(Dispatchers.Default) {
-            val today = Clock.System.todayIn(f.zone)
+            val today = today(f.zone)
             val kept = dao.weekResultsOnce()
             val weeks = Rewards.weeks(f.workouts, kept, goal, today, f.firstDay, f.zone)
             val bests = Rewards.bests(f.workouts, f.days, f.zone)
@@ -139,7 +130,7 @@ class RewardsKeeper(
      * workouts and the phone's ([Workouts.listed]) against the shared max heart rate ([MaxHeartRates]). Without the
      * list's zone seconds, which no reward reads.
      */
-    suspend fun listedOnce(): List<WorkoutAnalysis> = withContext(Dispatchers.IO) {
+    suspend fun listedOnce(): List<WorkoutAnalysis> = withContext(phoneIo) {
         val maxHr = maxHeartRates.now().bpm
         Workouts.listed(
             dao.workouts().first(), dao.sportEffects().first(), dao.lastWorkoutHeartRates().first(), dao.appWorkouts().first(),

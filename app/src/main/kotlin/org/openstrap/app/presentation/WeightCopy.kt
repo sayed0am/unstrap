@@ -1,23 +1,25 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.data.Weights
-import org.openstrap.app.i18n.Strings
-import org.openstrap.core.db.WeighIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
+import org.openstrap.app.R
+import org.openstrap.app.data.Days
+import org.openstrap.app.data.Weeks
+import org.openstrap.app.data.changedDays
+import org.openstrap.app.data.on
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.Weights
 import org.openstrap.app.data.settings.Units as BodyUnits
 
 /**
  * A weigh-in log's words and figures for the Weight page and Today's card, in kilos or pounds ([imperial]) and seen
  * from [today]. Weights are compared in the tenths they are shown in, so a change always agrees with the two numbers
- * beside it. Every list of weigh-ins is newest first ([org.openstrap.app.data.WeightLog.entries]).
+ * beside it. Every list of weigh-ins is newest first ([org.openstrap.core.scores.WeightLog.entries]).
  */
 @Suppress("TooManyFunctions") // one function per thing the page, the card and the sheets say
 internal class WeightCopy(

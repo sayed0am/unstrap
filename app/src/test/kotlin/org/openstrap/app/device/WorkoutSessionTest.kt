@@ -34,8 +34,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.data.settings.setHeartZones
@@ -53,9 +51,11 @@ import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.services.Alarm

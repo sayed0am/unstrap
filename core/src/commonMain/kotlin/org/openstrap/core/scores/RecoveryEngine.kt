@@ -1,72 +1,15 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.math.PI
 import kotlin.math.roundToInt
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.db.dailyMaxHrIn
-import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.db.strapReadinessIn
-import org.openstrap.app.data.settings.age
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
-import org.openstrap.core.scores.Activity
-import org.openstrap.core.scores.BodySignals
-import org.openstrap.core.scores.DayStat
-import org.openstrap.core.scores.DayWindow
-import org.openstrap.core.scores.EnergyExpenditure
-import org.openstrap.core.scores.History
-import org.openstrap.core.scores.LongRun
-import org.openstrap.core.scores.MaxHeartRate
-import org.openstrap.core.scores.NightMetrics
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.SleepEdits
-import org.openstrap.core.scores.SleepHistory
-import org.openstrap.core.scores.SleepRegularity
-import org.openstrap.core.scores.SleepSource
-import org.openstrap.core.scores.Stats
-import org.openstrap.core.scores.Summaries
-import org.openstrap.core.scores.Vo2max
-import org.openstrap.core.scores.WorkoutRecorder
-import org.openstrap.core.scores.activeRanges
-import org.openstrap.core.scores.acwr
-import org.openstrap.core.scores.breathingDisturbances
-import org.openstrap.core.scores.calmStress
-import org.openstrap.core.scores.charge
-import org.openstrap.core.scores.chargeNightReference
-import org.openstrap.core.scores.dailyLoad
-import org.openstrap.core.scores.dailyMaximaByDay
-import org.openstrap.core.scores.daytimeRestingHr
-import org.openstrap.core.scores.disturbancesUsual
-import org.openstrap.core.scores.filteredMax
-import org.openstrap.core.scores.fitnessFatigue
-import org.openstrap.core.scores.hardDay
-import org.openstrap.core.scores.hrr
-import org.openstrap.core.scores.loadDayCounts
-import org.openstrap.core.scores.loadPercentile
-import org.openstrap.core.scores.loadsBefore
-import org.openstrap.core.scores.longRun
-import org.openstrap.core.scores.maxHeartRate
-import org.openstrap.core.scores.maxHeartRateSource
-import org.openstrap.core.scores.minutes
-import org.openstrap.core.scores.observedPeak
-import org.openstrap.core.scores.observedPeakDay
-import org.openstrap.core.scores.readiness
-import org.openstrap.core.scores.runs
-import org.openstrap.core.scores.sleepLengths
-import org.openstrap.core.scores.sleepNeed
-import org.openstrap.core.scores.strain
-import org.openstrap.core.scores.stressExcluded
-import org.openstrap.core.scores.stressTails
-import org.openstrap.core.scores.stressThreshold
-import org.openstrap.core.scores.usualNightRestingHr
-import org.openstrap.core.scores.wasoMinutes
-import org.openstrap.core.scores.withWorkoutMinutes
-import org.openstrap.core.scores.workoutMinutes
 import org.openstrap.core.settings.UserProfile
 
 /** Everything the Charge screens show for one day. */
@@ -114,7 +57,7 @@ data class RecoveryResult(
     val workoutLoad: Float = 0f,
     val everydayLoad: Float = 0f,
     /** When you usually go to sleep ([RecoveryEngine.usualBedtime]); null before any main sleep. */
-    val usualBedtime: java.time.LocalTime? = null,
+    val usualBedtime: LocalTime? = null,
     /**
      * The daily Load of each worn day in the [RecoveryEngine.RECENT_LOAD_DAYS] before [date], oldest first: the same
      * loads [chronicLoad] is worked out from. Days the strap was mostly off are absent.
@@ -147,7 +90,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      * [RecoveryResult.usualBedtime] for [date] without the whole model: the same main sleeps over the same nights
      * [compute] reads. For the widgets' moment (widgets spec 2.2), which the widgets that don't show Recovery need too.
      */
-    suspend fun usualBedtime(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): java.time.LocalTime? {
+    suspend fun usualBedtime(date: LocalDate, zone: TimeZone = phoneZone()): LocalTime? {
         val day = DayWindow.of(date, zone)
         val from = DayWindow.of(date.minusDays(Recovery.BASELINE_NIGHTS.toLong() + 1), zone).from
         val mains = mainsByMorning(sleepSource.sessionsOnce(from, day.to), zone)
@@ -160,7 +103,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      * worked out from those and put together here. Only [calories] reads on its own, as it also runs without the rest.
      * [current] is the profile as it is now; the scores use the weight of [date] ([Weights.on]).
      */
-    suspend fun compute(date: LocalDate, current: UserProfile, zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000): RecoveryResult {
+    suspend fun compute(date: LocalDate, current: UserProfile, zone: TimeZone = phoneZone(), now: Long = nowSeconds()): RecoveryResult {
         val profile = current.on(date, dao, zone)
         val span = Span(date, zone, now)
         val reads = gather(span)
@@ -188,7 +131,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 val m = DayWindow.of(d, zone).from
                 val score = if (back == 0) readiness.score?.takeIf { base.tonight != null }
                 else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
-                score?.toFloat()?.let { DayStat(d.toKotlinLocalDate(), it, it, it, 1) }
+                score?.toFloat()?.let { DayStat(d, it, it, it, 1) }
             },
             date,
         )
@@ -199,7 +142,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         // VO2max: recomputed weekly, as of the first day of the week ([Weeks]), from the nightly resting HR.
         val weekStart = Weeks.start(date)
         val (vo2, vo2Withheld) = Vo2max.estimate(
-            profile, profile.age(weekStart), base.nights.mapNotNull { n -> n.validRestingHr?.let { n.day to it } }.toMap(),
+            profile, profile.ageIn(weekStart.year), base.nights.mapNotNull { n -> n.validRestingHr?.let { n.day to it } }.toMap(),
             DayWindow.of(weekStart, zone).from,
         )
 
@@ -231,7 +174,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             usualBedtime(mains.filterKeys { it <= midnight }.values, date, zone),
             dailyLoads = base.loadDays.map { span.dayOf(it.first) to it.second }
                 .filter { it.first >= date.minusDays(RECENT_LOAD_DAYS.toLong()) },
-            strapScore = tonight?.strapDay?.toJavaLocalDate()?.let(reads.strapNights::get)?.score,
+            strapScore = tonight?.strapDay?.let(reads.strapNights::get)?.score,
             readinessUsual = readinessUsual,
             disturbancesWeek = (TREND_DAYS - 1 downTo 0).map { back ->
                 val d = date.minusDays(back.toLong())
@@ -244,7 +187,7 @@ class RecoveryEngine(private val dao: HealthDao) {
     }
 
     /** The spans [compute] reads and scores for [date]. */
-    private class Span(val date: LocalDate, val zone: ZoneId, val now: Long) {
+    private class Span(val date: LocalDate, val zone: TimeZone, val now: Long) {
         val day = DayWindow.of(date, zone)
 
         // The nightly baselines, from far enough back that the readiness trend's first day has its whole baseline too.
@@ -272,7 +215,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         // the Charge run with its lookahead, the calm readings and the activity weeks all overlap.
         val readTo = maxOf(to, simTo)
 
-        fun dayOf(t: Long): LocalDate = Instant.ofEpochSecond(t).atZone(zone).toLocalDate()
+        fun dayOf(t: Long): LocalDate = Days.date(t, zone)
     }
 
     /** Every row [compute] reads, from [gather]. Sleep stages are read on first use, once per session. */
@@ -346,7 +289,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             // The strap's nightly rows are keyed by its own day, which can be a day either side of the night's ([basis]).
             osa = dao.osaResultsOnce(span.osaFrom, span.to + STRAP_DAY_SLACK),
             strapNights = dao.strapReadinessIn(span.from - STRAP_DAY_SLACK, span.to + STRAP_DAY_SLACK, span.zone)
-                .associateBy { it.day.toJavaLocalDate() },
+                .associateBy { it.day },
             // The strap's live wear pushes, where the app was connected to hear them; elsewhere the heart-rate gap rule stands.
             wear = dao.wearEventsOnce(span.simFrom, span.simTo),
             dailyMaxHr = dao.dailyMaxHrIn(span.loadFrom, span.to, span.zone),
@@ -404,7 +347,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             val stages = reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) }
             val strapDay = SleepHistory.strapDay(s, zone).takeIf { strapOwners[it] == s }
             night(morning, s, hr, reads.hrv, reads.skin, reads.breath, reads.sleepSpo2, strapDay?.let(osaByStrapDay::get)).copy(
-                strapDay = strapDay?.toKotlinLocalDate(),
+                strapDay = strapDay,
                 strapHrv = strapDay?.let(strapNights::get)?.sleepHrv?.toFloat(),
                 strapRestingHr = strapDay?.let(strapNights::get)?.sleepRestingHr?.toFloat(),
                 wasoMinutes = Recovery.wasoMinutes(stages),
@@ -415,12 +358,12 @@ class RecoveryEngine(private val dao: HealthDao) {
         // Daytime resting HR: the strap's daily values when it has them, else the nightly lowest plus an offset.
         val restingHr = Recovery.daytimeRestingHr(
             // Keyed by the day's local midnight here, as the nights are, so the two match day for day.
-            reads.strapResting.associate { Days.start(it.day.toJavaLocalDate(), zone) to it.bpm.toFloat() },
+            reads.strapResting.associate { Days.start(it.day, zone) to it.bpm.toFloat() },
             nights.mapNotNull { n -> n.restingHr?.let { n.day to it } }.toMap(),
             span.day.from,
         ) ?: 60f
         // The age the scored day had, so a past day keeps the max HR and sleep need it had then.
-        val age = profile.age(date)
+        val age = profile.ageIn(date.year)
         val maxHr = maxHeartRate(profile, age, hrAll, reads.pai?.maxHeartRate, reads.dailyMaxHr, zone)
         val female = profile.sex == UserProfile.Sex.Female
 
@@ -469,7 +412,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val stressExcluded = Recovery.stressExcluded(base.workoutRanges, reads.stressTails)
         val calmReadings = reads.stress.within(calmFrom, to) { it.timestamp }.map { it.timestamp to it.value }
         val calm = Recovery.calmStress(calmReadings, base.hr.toMap(), calmSteps, base.restingHr, base.maxHr, stressExcluded, base.asleep)
-        return Recovery.stressThreshold(calm) { Instant.ofEpochSecond(it).atZone(span.zone).toLocalDate().toEpochDay() }
+        return Recovery.stressThreshold(calm) { Days.date(it, span.zone).toEpochDays() }
     }
 
     /**
@@ -571,7 +514,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val activityDays = (ACTIVITY_DAYS - 1 downTo 0).map { back ->
             val w = DayWindow.of(date.minusDays(back.toLong()), zone)
             // Minutes with any data; no row is missing, never zero.
-            val times = (minuteSteps.keys.filter { it in w.from..w.to } + weekHr.keys.filter { it in w.from..w.to }).toSortedSet()
+            val times = (minuteSteps.keys.filter { it in w.from..w.to } + weekHr.keys.filter { it in w.from..w.to }).toSet().sorted()
             times.map { t ->
                 Activity.Minute(
                     t, minuteSteps[t] ?: 0, weekHr[t]?.let { Recovery.hrr(it, base.restingHr, base.maxHr) }, base.asleep(t),
@@ -599,13 +542,14 @@ class RecoveryEngine(private val dao: HealthDao) {
         val midnight = span.midnight
         val mains = base.mains
         // Sleep regularity: 8 noon-to-noon grid days ending at noon today, so 7 day-pairs.
-        val gridStart = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1).atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()
-        val gridEnd = date.atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()
+        val gridStart = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1).atTime(SleepRegularity.DAY_START_HOUR, 0).epochSeconds(zone)
+        val gridEnd = date.atTime(SleepRegularity.DAY_START_HOUR, 0).epochSeconds(zone)
         val gridStages = reads.sessions.filter { it.end > gridStart && it.start < gridEnd }
             .flatMap { s -> reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) } }
         val wornMinutes = base.hr.mapTo(HashSet()) { it.first / 60 * 60 }
         val grids = (0..SleepRegularity.SRI_DAYS).map { k ->
-            val noon = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1 - k).atTime(SleepRegularity.DAY_START_HOUR, 0).atZone(zone).toEpochSecond()
+            val noon = date.minusDays(SleepRegularity.SRI_DAYS.toLong() + 1 - k).atTime(SleepRegularity.DAY_START_HOUR, 0)
+                .epochSeconds(zone)
             SleepRegularity.grid(noon, gridStages.filter { it.second > noon && it.first < noon + 86_400 }) { it in wornMinutes }
         }
         // Midpoints as minutes after local noon, so a night never wraps round midnight.
@@ -618,7 +562,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 reads.stagesOf(m).filter { st -> st.stage != org.openstrap.core.db.SleepStage.AWAKE }
             }.orEmpty()
             val period = stagesTonight.takeIf { it.isNotEmpty() }?.let { ((it.maxOf { st -> st.end } - it.minOf { st -> st.start }) / 60).toInt() }
-            val mid = Instant.ofEpochSecond((n.start + n.end) / 2).atZone(zone).toLocalTime().toSecondOfDay() / 60
+            val mid = clockTime((n.start + n.end) / 2, zone).toSecondOfDay() / 60
             SleepRegularity.health(n.asleepMinutes, n.wasoMinutes, period, regularity, base.age, mid)
         }
         return regularity to sleepHealth
@@ -628,14 +572,15 @@ class RecoveryEngine(private val dao: HealthDao) {
      * Max HR as of [date] by the same rule [compute] uses, for screens that don't run the whole model (workout zones):
      * the tested value, else Tanaka or the strap's PAI value, raised by observed peaks over [LOAD_DAYS].
      */
-    suspend fun maxHeartRate(profile: UserProfile, date: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): Float {
+    suspend fun maxHeartRate(profile: UserProfile, date: LocalDate = today(), zone: TimeZone = phoneZone()): Float {
         val (loadFrom, to, strapMax) = maxHeartRateWindow(date, zone)
         // A tested value wins outright, so it doesn't need 90 days of heart rate read back.
         val tested = profile.maxHeartRate
         if (tested != null) {
-            Recovery.maxHeartRate(profile.age(date), strapMax, tested = tested).let { if (it == tested.toFloat()) return it }
+            Recovery.maxHeartRate(profile.ageIn(date.year), strapMax, tested = tested).let { if (it == tested.toFloat()) return it }
         }
-        return maxHeartRate(profile, profile.age(date), minuteHeartRate(loadFrom, to), strapMax, dao.dailyMaxHrIn(loadFrom, to, zone), zone)
+        val daily = dao.dailyMaxHrIn(loadFrom, to, zone)
+        return maxHeartRate(profile, profile.ageIn(date.year), minuteHeartRate(loadFrom, to), strapMax, daily, zone)
     }
 
     /**
@@ -647,7 +592,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      */
     suspend fun calories(
         date: LocalDate, profile: UserProfile, restingHr: Float, maxHr: Float, vo2max: Float?,
-        zone: ZoneId = ZoneId.systemDefault(), now: Long = System.currentTimeMillis() / 1000,
+        zone: TimeZone = phoneZone(), now: Long = nowSeconds(),
     ): EnergyExpenditure.Day? {
         val day = DayWindow.of(date, zone)
         val off = sleepSource.offWristOnce(day.from, day.to)
@@ -668,10 +613,10 @@ class RecoveryEngine(private val dao: HealthDao) {
     )
 
     private suspend fun calories(
-        date: LocalDate, profile: UserProfile, restingHr: Float, maxHr: Float, vo2max: Float?, zone: ZoneId, now: Long, reads: DayReads,
+        date: LocalDate, profile: UserProfile, restingHr: Float, maxHr: Float, vo2max: Float?, zone: TimeZone, now: Long, reads: DayReads,
     ): EnergyExpenditure.Day? {
         val day = DayWindow.of(date, zone)
-        val age = profile.age(date)
+        val age = profile.ageIn(date.year)
         val minuteSteps = reads.activity.filter { it.steps in 0..Recovery.MAX_MINUTE_STEPS }
             .associate { it.timestamp / 60 * 60 to it.steps }
         val minuteHr = minuteHeartRate(reads.heartRate, reads.activity).toMap()
@@ -686,7 +631,8 @@ class RecoveryEngine(private val dao: HealthDao) {
         }
         val sleep = sessions.flatMap { s -> (maxOf(s.start, day.from) / 60 * 60 until minOf(s.end, day.to + 1) step 60).toList() }.toSet()
         val asleep = { t: Long -> t in sleep || sessions.any { t in it.start..it.end } }
-        val times = (minuteSteps.keys.filter { it in day.from..day.to } + minuteHr.keys.filter { it in day.from..day.to } + sleep + phone.keys).toSortedSet()
+        val measured = minuteSteps.keys.filter { it in day.from..day.to } + minuteHr.keys.filter { it in day.from..day.to }
+        val times = (measured + sleep + phone.keys).toSet().sorted()
         return EnergyExpenditure.day(
             times.map { t ->
                 val w = strap.firstOrNull { t in it.start until it.end }
@@ -697,7 +643,7 @@ class RecoveryEngine(private val dao: HealthDao) {
                 )
             },
             profile, age, vo2max,
-        ) { Instant.ofEpochSecond(it).atZone(zone).hour }
+        ) { clockTime(it, zone).hour }
     }
 
     /**
@@ -707,7 +653,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      */
     suspend fun phoneWorkoutKcal(
         w: org.openstrap.core.db.AppWorkout, profile: UserProfile, age: Int?, restingHr: Float, maxHr: Float, vo2max: Float?,
-        now: Long = System.currentTimeMillis() / 1000, hr: List<org.openstrap.core.db.AppWorkoutHeartRate>? = null,
+        now: Long = nowSeconds(), hr: List<org.openstrap.core.db.AppWorkoutHeartRate>? = null,
     ): List<EnergyExpenditure.WorkoutMinute>? {
         val b = EnergyExpenditure.bmrPerMinute(profile, age) ?: return null
         val end = w.end ?: now
@@ -726,8 +672,8 @@ class RecoveryEngine(private val dao: HealthDao) {
     suspend fun vo2max(
         profile: UserProfile,
         date: LocalDate,
-        zone: ZoneId = ZoneId.systemDefault(),
-        firstDay: java.time.DayOfWeek = Weeks.firstDay(),
+        zone: TimeZone = phoneZone(),
+        firstDay: DayOfWeek = Weeks.firstDay(),
     ): Float? {
         val weekStart = Weeks.start(date, firstDay)
         val from = DayWindow.of(weekStart.minusDays(Vo2max.RHR_LOOKBACK_DAYS + 1L), zone).from
@@ -738,7 +684,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             night(morning, s, hr, hrv, emptyList(), emptyList(), emptyList(), null).validRestingHr?.let { morning to it }
         }.toMap()
         val then = profile.on(date, dao, zone)
-        return Vo2max.estimate(then, profile.age(weekStart), nights, DayWindow.of(weekStart, zone).from).first?.value?.toFloat()
+        return Vo2max.estimate(then, profile.ageIn(weekStart.year), nights, DayWindow.of(weekStart, zone).from).first?.value?.toFloat()
     }
 
     /** Live heart rate is stored several times a minute; the model works in minutes. */
@@ -777,7 +723,7 @@ class RecoveryEngine(private val dao: HealthDao) {
      * What both max heart rates read: the load history's start and the day's end, and the strap's own max from the
      * latest PAI record within the nightly baseline span (the same window [compute] reads it from).
      */
-    private suspend fun maxHeartRateWindow(date: LocalDate, zone: ZoneId): Triple<Long, Long, Int?> {
+    private suspend fun maxHeartRateWindow(date: LocalDate, zone: TimeZone): Triple<Long, Long, Int?> {
         val to = DayWindow.of(date, zone).to
         val loadFrom = DayWindow.of(date.minusDays(LOAD_DAYS.toLong()), zone).from
         val paiFrom = DayWindow.of(date.minusDays(Recovery.BASELINE_NIGHTS.toLong() + 1), zone).from
@@ -785,7 +731,7 @@ class RecoveryEngine(private val dao: HealthDao) {
     }
 
     private fun maxHeartRate(
-        profile: UserProfile, age: Int?, hrAll: List<Pair<Long, Int>>, strapMax: Int?, strapDaily: List<DailyMaxHr>, zone: ZoneId,
+        profile: UserProfile, age: Int?, hrAll: List<Pair<Long, Int>>, strapMax: Int?, strapDaily: List<DailyMaxHr>, zone: TimeZone,
     ): Float {
         val peak = Recovery.observedPeak(dailyMaxima(hrAll, strapDaily, zone).values.toList())
         return Recovery.maxHeartRate(age, strapMax, peak, profile.maxHeartRate)
@@ -796,26 +742,26 @@ class RecoveryEngine(private val dao: HealthDao) {
      * minutes back it up, from [strapDaily]). Two separate days have to agree before it raises max HR, so one artefact
      * can't.
      */
-    private fun dailyMaxima(hrAll: List<Pair<Long, Int>>, strapDaily: List<DailyMaxHr>, zone: ZoneId): Map<LocalDate, Int> {
-        fun dayOf(t: Long) = Instant.ofEpochSecond(t).atZone(zone).toLocalDate()
+    private fun dailyMaxima(hrAll: List<Pair<Long, Int>>, strapDaily: List<DailyMaxHr>, zone: TimeZone): Map<LocalDate, Int> {
+        fun dayOf(t: Long) = Days.date(t, zone)
         val minuteMax = hrAll.groupBy { dayOf(it.first) }.mapValues { (_, m) -> Recovery.filteredMax(m) }
-        return Recovery.dailyMaximaByDay(minuteMax, strapDaily.map { it.day.toJavaLocalDate() to it.bpm })
+        return Recovery.dailyMaximaByDay(minuteMax, strapDaily.map { it.day to it.bpm })
     }
 
     /**
      * Max HR as [maxHeartRate] works it out, with where it comes from and, when your workouts raised it, the day
      * they did: for the Heart rate zones page.
      */
-    suspend fun maxHeartRateExplained(profile: UserProfile, date: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): MaxHeartRate {
+    suspend fun maxHeartRateExplained(profile: UserProfile, date: LocalDate = today(), zone: TimeZone = phoneZone()): MaxHeartRate {
         val (loadFrom, to, strapMax) = maxHeartRateWindow(date, zone)
         val tested = profile.maxHeartRate?.takeIf { it in Recovery.TESTED_MAX_RANGE }
         if (tested != null) return MaxHeartRate(tested, MaxHeartRate.Source.Set)
         val maxima = dailyMaxima(minuteHeartRate(loadFrom, to), dao.dailyMaxHrIn(loadFrom, to, zone), zone)
         val peak = Recovery.observedPeak(maxima.values.toList())
-        val bpm = Recovery.maxHeartRate(profile.age(date), strapMax, peak).roundToInt()
-        val source = Recovery.maxHeartRateSource(profile.age(date), strapMax, peak)
+        val bpm = Recovery.maxHeartRate(profile.ageIn(date.year), strapMax, peak).roundToInt()
+        val source = Recovery.maxHeartRateSource(profile.ageIn(date.year), strapMax, peak)
         val learnedOn = Recovery.observedPeakDay(maxima)?.takeIf { source == MaxHeartRate.Source.Learned }
-        return MaxHeartRate(bpm, source, learnedOn?.toKotlinLocalDate())
+        return MaxHeartRate(bpm, source, learnedOn)
     }
 
     private fun night(
@@ -880,25 +826,25 @@ class RecoveryEngine(private val dao: HealthDao) {
          * on its day, the day a sleep belongs to ([SleepHistory.nightOf]), so a sleep that starts after noon is placed
          * on the day it ends too.
          */
-        internal fun usualSleep(mains: Collection<SleepSession>, date: LocalDate, zone: ZoneId): List<LongRange> {
+        internal fun usualSleep(mains: Collection<SleepSession>, date: LocalDate, zone: TimeZone): List<LongRange> {
             val recent = mains.sortedBy { it.end }.takeLast(USUAL_SLEEP_NIGHTS)
-            fun clock(t: Long) = Instant.ofEpochSecond(t).atZone(zone).toLocalTime().toSecondOfDay()
+            fun clock(t: Long) = clockTime(t, zone).toSecondOfDay()
             // Bedtimes spread evenly round the clock have no mean: they count from noon, as all of them used to.
-            val origin = circularMean(recent.map { clock(it.start) })?.let { Math.floorMod(it + HALF_DAY, DAY_SECONDS) }
+            val origin = circularMean(recent.map { clock(it.start) })?.let { (it + HALF_DAY).mod(DAY_SECONDS) }
                 ?: HALF_DAY.takeIf { recent.isNotEmpty() }
-            fun fromOrigin(t: Long) = Math.floorMod(clock(t) - (origin ?: 0), DAY_SECONDS).toLong()
+            fun fromOrigin(t: Long) = (clock(t) - (origin ?: 0)).mod(DAY_SECONDS).toLong()
             val firstStart = recent.map { fromOrigin(it.start).toFloat() }.median()?.toLong()
             val firstEnd = recent.map { (fromOrigin(it.start) + (it.end - it.start).coerceIn(0L, DAY_SECONDS - 1L)).toFloat() }
                 .median()?.toLong()
             // The usual wake time by the clock and how long before it the usual sleep starts: 06:00 and 6 hours without any.
             val (wake, length) = if (origin != null && firstStart != null && firstEnd != null) {
-                Math.floorMod(origin + firstEnd, DAY_SECONDS.toLong()) to firstEnd - firstStart
+                (origin + firstEnd).mod(DAY_SECONDS.toLong()) to firstEnd - firstStart
             } else {
                 NO_SLEEP_WAKE to NO_SLEEP_WAKE
             }
             if (length <= 0) return emptyList()
             return (0..Recovery.CHARGE_RUN_DAYS).map { back ->
-                val end = date.minusDays(back.toLong()).atTime(LocalTime.ofSecondOfDay(wake)).atZone(zone).toEpochSecond()
+                val end = date.minusDays(back.toLong()).atTime(LocalTime.fromSecondOfDay(wake.toInt())).epochSeconds(zone)
                 end - length..end
             }
         }
@@ -908,12 +854,12 @@ class RecoveryEngine(private val dao: HealthDao) {
          * midnight rather than noon. Null without any, or when they spread evenly round the clock and have no mean.
          */
         internal fun circularMean(secondsOfDay: List<Int>): Int? {
-            val angles = secondsOfDay.map { it * 2 * Math.PI / DAY_SECONDS }
+            val angles = secondsOfDay.map { it * 2 * PI / DAY_SECONDS }
             val sin = angles.sumOf { kotlin.math.sin(it) }
             val cos = angles.sumOf { kotlin.math.cos(it) }
             // None, or spread so evenly that the sum has no length: no mean.
             if (kotlin.math.hypot(sin, cos) <= NO_MEAN * secondsOfDay.size) return null
-            return Math.floorMod(Math.round(kotlin.math.atan2(sin, cos) / (2 * Math.PI) * DAY_SECONDS).toInt(), DAY_SECONDS)
+            return (kotlin.math.atan2(sin, cos) / (2 * PI) * DAY_SECONDS).rounded().mod(DAY_SECONDS)
         }
 
         private const val DAY_SECONDS = 86_400
@@ -929,12 +875,12 @@ class RecoveryEngine(private val dao: HealthDao) {
          * The usual bedtime as a clock time: the start of [usualSleep]'s most recent range. Null without any [mains],
          * where [usualSleep] would only give its midnight stand-in.
          */
-        internal fun usualBedtime(mains: Collection<SleepSession>, date: LocalDate, zone: ZoneId): java.time.LocalTime? =
+        internal fun usualBedtime(mains: Collection<SleepSession>, date: LocalDate, zone: TimeZone): LocalTime? =
             if (mains.isEmpty()) null
-            else usualSleep(mains, date, zone).firstOrNull()?.let { Instant.ofEpochSecond(it.first).atZone(zone).toLocalTime() }
+            else usualSleep(mains, date, zone).firstOrNull()?.let { clockTime(it.first, zone) }
 
         /** [SleepHistory.mainSleeps] keyed by each day's local midnight: one main sleep per day, the day it ended. */
-        internal fun mainsByMorning(sessions: List<SleepSession>, zone: ZoneId): Map<Long, SleepSession> =
+        internal fun mainsByMorning(sessions: List<SleepSession>, zone: TimeZone): Map<Long, SleepSession> =
             SleepHistory.mainSleeps(sessions, zone).mapKeys { (day, _) -> Days.start(day, zone) }
 
         /** Days of the readiness trend, ending on the day shown. */

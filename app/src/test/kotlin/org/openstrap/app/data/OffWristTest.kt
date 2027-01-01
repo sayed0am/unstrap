@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +28,9 @@ import org.openstrap.core.db.SkinTemperature
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.core.scores.RecoveryEngine
 import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.minutes
 import org.robolectric.RobolectricTestRunner
@@ -158,9 +161,9 @@ class OffWristTest {
         dao.insertDailyCalories(listOf(DailyCaloriesRow(first.toKotlinLocalDate(), 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))
         val history = DailyCaloriesHistory(dao)
         val now = midnight(first.plusDays(30))
-        history.update(you, profileChanged = false, zone = ZoneOffset.UTC, now = now)
+        history.update(you, profileChanged = false, zone = TimeZone.UTC, now = now)
         assertEquals(263f, dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single().activeKcal, 1e-3f)
-        history.update(you, profileChanged = false, zone = ZoneOffset.UTC, now = now, modelChanged = true)
+        history.update(you, profileChanged = false, zone = TimeZone.UTC, now = now, modelChanged = true)
         val row = dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single()
         assertEquals(0f, row.activeKcal, 1e-3f)
         assertTrue(row.partial)

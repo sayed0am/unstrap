@@ -1,33 +1,34 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.R
-import org.openstrap.app.data.DetailRoutes
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
-import androidx.glance.ImageProvider
 import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
-import androidx.glance.layout.ContentScale
 import androidx.glance.layout.ColumnScope
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
+import java.time.LocalDate
+import org.openstrap.app.R
+import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.bedtime
 import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawWeekDots
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.app.ui.theme.MetricColors
-import java.time.LocalDate
 
 /**
  * The Recovery widget (widgets spec 3.4): this morning's score and word in the same spot every day, with what's
@@ -54,7 +55,7 @@ class RecoveryWidget : LoadingWidget<RecoveryWidget.Shown>(WidgetKind.Recovery) 
         internal fun load(data: WidgetData): Shown {
             val read = checkNotNull(data.recovery) { "not read for Recovery" }
             val model = RecoveryWidgetModel.from(read.today, read.yesterday)
-            return Shown(model, widgetMood(data, read.today?.let { read.todayResult?.usualBedtime }))
+            return Shown(model, widgetMood(data, read.today?.let { read.todayResult?.bedtime }))
         }
     }
 }

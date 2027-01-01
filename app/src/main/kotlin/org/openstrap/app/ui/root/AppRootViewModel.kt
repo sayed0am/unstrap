@@ -27,12 +27,10 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.RewardsKeeper
 import org.openstrap.app.data.Today
-import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.catching
 import org.openstrap.app.data.goalAt
 import org.openstrap.app.data.settings.habitAgeSeenSunday
 import org.openstrap.app.data.settings.heartZones
@@ -59,10 +57,13 @@ import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.liveGlance
 import org.openstrap.app.update.AppUpdater
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsKeeper
 import org.openstrap.core.scores.SportSettings
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
@@ -184,7 +185,8 @@ class AppRootViewModel(
         if (!waiting) flowOf(null)
         else combine(dao.badges(), dao.weekResults()) { earned, weeks ->
             earned.mapNotNull { row ->
-                Rewards.badge(row.id)?.let { EarnedBadge(it, Rewards.goalAt(row, weeks, rewards.firstDay, ZoneId.systemDefault())) }
+                val firstDay = rewards.firstDay.toJavaDayOfWeek()
+                Rewards.badge(row.id)?.let { EarnedBadge(it, Rewards.goalAt(row, weeks, firstDay, ZoneId.systemDefault())) }
             }
         }
     }.state(null)

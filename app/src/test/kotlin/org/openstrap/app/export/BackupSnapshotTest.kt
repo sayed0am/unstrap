@@ -3,6 +3,9 @@ package org.openstrap.app.export
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
+import java.io.ByteArrayOutputStream
+import java.io.FilterOutputStream
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,16 +21,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.io.FilterOutputStream
-import java.util.zip.ZipInputStream
 
 /**
  * A backup is one snapshot (data integrity item 23.5): rows a sync writes while the zip is being written are in none of

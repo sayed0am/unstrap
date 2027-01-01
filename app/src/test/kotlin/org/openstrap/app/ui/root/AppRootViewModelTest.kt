@@ -27,9 +27,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.RewardsKeeper
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.ConnectionState
@@ -42,6 +39,9 @@ import org.openstrap.app.testing.profile
 import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
+import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore

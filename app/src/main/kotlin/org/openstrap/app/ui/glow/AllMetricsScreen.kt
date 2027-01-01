@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -31,6 +30,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 
 /*

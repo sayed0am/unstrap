@@ -3,8 +3,8 @@ package org.openstrap.app.health
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.WeightLog
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.WeightLog
 
 /** What a read of Health Connect's weight writes, leaves alone and takes away. */
 class WeightImportTest {

@@ -22,6 +22,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -104,7 +105,7 @@ class ChargeEditedNightTest {
 
         // The trim is what the rest of the app shows: tonight's own lowest half hour is the kept sleep's.
         assertEquals(cut, trimmed.tonight!!.start)
-        assertEquals(68f, trimmed.tonight.restingHr!!, 0.5f)
+        assertEquals(68f, trimmed.tonight!!.restingHr!!, 0.5f)
         assertEquals(54f, whole.tonight!!.restingHr!!, 0.5f)
 
         val before = rates(whole.charge)

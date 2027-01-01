@@ -1,17 +1,16 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.openstrap.core.scores.Recovery
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atTime
 
 /** The load trend's days are calendar days, so a clock change among them loses none. */
 class DailyLoadsTest {
-    private val zone = ZoneId.of("America/New_York")
+    private val zone = TimeZoneContext.System.get("America/New_York")
 
-    private fun at(day: LocalDate, hour: Int) = LocalDateTime.of(day, java.time.LocalTime.of(hour, 0)).atZone(zone).toEpochSecond()
+    private fun at(day: LocalDate, hour: Int) = day.atTime(hour, 0).epochSeconds(zone)
 
     private fun check(today: LocalDate) {
         // One workout a day for a week, each with its own load.
@@ -22,12 +21,12 @@ class DailyLoadsTest {
         assertEquals(0f, daily.dropLast(7).sum(), 0f)
     }
 
-    @Test fun `autumn, a 25 hour day`() = check(LocalDate.of(2026, 11, 3))
+    @Test fun autumnA25HourDay() = check(LocalDate(2026, 11, 3))
 
-    @Test fun `spring, a 23 hour day`() = check(LocalDate.of(2026, 3, 10))
+    @Test fun springA23HourDay() = check(LocalDate(2026, 3, 10))
 
-    @Test fun `two workouts on a day add up`() {
-        val today = LocalDate.of(2026, 6, 10)
+    @Test fun twoWorkoutsOnADayAddUp() {
+        val today = LocalDate(2026, 6, 10)
         assertEquals(30f, WorkoutEffectEngine.dailyLoads(listOf(at(today, 7) to 10f, at(today, 19) to 20f), today, zone).last(), 0f)
     }
 }

@@ -91,7 +91,7 @@ fun GlowSleepScreen(
     /** Opens a detail over the tab: the Sleep score's, a night vital's scoped to the night, regularity's or the naps'. */
     onOpen: (Detail) -> Unit,
     /** The nightly model, for regularity and breathing disturbances. */
-    recovery: org.openstrap.app.data.RecoveryResult? = null,
+    recovery: org.openstrap.core.scores.RecoveryResult? = null,
     /** Brings back a night the user deleted, the strap's own session given: the hero's Restore. */
     onRestore: (org.openstrap.core.db.SleepSession) -> Unit = {},
 ) {
@@ -325,7 +325,7 @@ private val BreathingDotsHeight = 48.dp
  * usual, no detail, so tapping opens its info sheet ([onInfo]). Before the first night it waits with the dim dash.
  */
 @Composable
-private fun BreathingCard(rec: org.openstrap.app.data.RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
+private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
     val b = rec?.breathingDisturbances
     val values = rec?.disturbancesWeek?.map { it.second }.orEmpty()
     val usual = rec?.disturbancesUsual?.let { it.low..it.high }

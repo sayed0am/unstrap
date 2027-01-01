@@ -25,6 +25,7 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
@@ -72,7 +73,7 @@ class WorkoutListZonesTest {
         dao.insertAppWorkoutHeartRate(phoneHr)
 
         val profile = flowOf(UserProfile(maxHeartRate = maxHr))
-        val vm = WorkoutsViewModel(org.openstrap.app.data.RoomWorkoutRepository(dao, profile, org.openstrap.app.data.MaxHeartRates(dao, profile), flowOf(HeartZones.STANDARD)))
+        val vm = WorkoutsViewModel(org.openstrap.app.data.RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, profile), flowOf(HeartZones.STANDARD)))
         val list = withTimeout(10_000) { vm.workouts.first { l -> l.size == 3 && l.count { it.zoneSeconds.sum() > 0 } == 2 } }
 
         val strapRow = list.single { !it.fromPhone && it.workout.start == hard.start }

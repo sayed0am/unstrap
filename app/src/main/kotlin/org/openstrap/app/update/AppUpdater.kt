@@ -18,6 +18,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import java.io.File
+import java.io.IOException
+import java.net.URI
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -34,15 +39,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.catching
 import org.openstrap.app.net.Http
+import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.toHex
-import java.io.File
-import java.io.IOException
-import java.net.URI
-import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
 
 /** Why an install stopped. */
 enum class InstallFailure { Network, Checksum, NoChecksum, NotOpenStrap, Signature, Recording, Storage, Android }

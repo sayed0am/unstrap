@@ -44,7 +44,6 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -82,6 +81,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.HeartReadings
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 

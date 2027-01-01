@@ -1,11 +1,12 @@
 package org.openstrap.app.device
 
 import androidx.annotation.StringRes
+import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.R
-import org.openstrap.app.data.catching
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.catching
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
@@ -18,7 +19,6 @@ import org.openstrap.protocol.services.SettingsProtocol
 import org.openstrap.protocol.services.SportSession
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
-import java.util.Locale
 
 /**
  * Request and reply commands on the connected session: alarms, settings, restart and the sport module. Each throws

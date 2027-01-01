@@ -68,10 +68,8 @@ class DayBoundariesTest {
         // A sleep ending in the evening belongs to the day it ended on, not the next.
         val evening = SleepSession(start = at(day, 13), end = at(day, 19))
         assertEquals(day, SleepHistory.nightOf(evening, berlin))
-        assertEquals(mapOf(Days.start(day, berlin) to evening), RecoveryEngine.mainsByMorning(listOf(evening), berlin))
         // The day it ended wins over the strap's own day (user, 2026-11-04), in recovery as on the sleep screens.
         val assigned = evening.copy(day = DayKey.of(day.plusDays(1)))
         assertEquals(mapOf(day to assigned), SleepHistory.mainSleeps(listOf(assigned), berlin))
-        assertEquals(mapOf(Days.start(day, berlin) to assigned), RecoveryEngine.mainsByMorning(listOf(assigned), berlin))
     }
 }

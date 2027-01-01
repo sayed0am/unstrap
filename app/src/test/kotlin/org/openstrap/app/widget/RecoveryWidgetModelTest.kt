@@ -2,17 +2,18 @@ package org.openstrap.app.widget
 
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.weekBars
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 
 /** Widgets spec 3.4: what the Recovery widget shows in each state, from the app's own result and copy. */
 class RecoveryWidgetModelTest {
@@ -107,7 +108,7 @@ class RecoveryWidgetModelTest {
             78, listOf(Recovery.Contributor(Recovery.Factor.Sleep, 82, Recovery.Detail.Asleep(450))), 30, false, emptyList(), false,
         )
         val r = RecoveryResult(
-            today, ready, Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), week,
+            today.toKotlinLocalDate(), ready, Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), week.map { it.first.toKotlinLocalDate() to it.second },
             0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0), tonight = night,
         )
         val d = RecoveryDay.of(r, strapScore = 91)
@@ -124,7 +125,7 @@ class RecoveryWidgetModelTest {
         val night = Recovery.Night(day = 0, start = 0, end = 3600, asleepMinutes = 50, hrv = 30f, restingHr = 70f, strapScore = 40)
         val ready = Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false, fallbackHrv = 45f, fallbackRestingHr = 55f)
         val r = RecoveryResult(
-            today, ready, Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = false), week,
+            today.toKotlinLocalDate(), ready, Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = false), week.map { it.first.toKotlinLocalDate() to it.second },
             0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0), tonight = night,
         )
         val d = RecoveryDay.of(r, null)

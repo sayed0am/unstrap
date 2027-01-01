@@ -23,6 +23,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.RecoveryResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

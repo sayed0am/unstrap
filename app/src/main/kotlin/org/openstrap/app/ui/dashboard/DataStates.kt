@@ -2,12 +2,13 @@ package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.day
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 
 /*
  * Data states (spec 4.3, patterns E3 and E4): pairing as one stage, first nights, no sleep last night and a partial
@@ -117,7 +118,7 @@ fun wear(caloriesMinutes: Int?, hrBuckets: List<Long>, dayStart: Long, dayEnd: L
 
 /** The day's [Wear] from its state and Recovery (for the calories estimate's minutes). */
 fun DayUiState.wear(recovery: RecoveryResult?, isToday: Boolean): Wear? {
-    val calories = recovery?.takeIf { it.date == date }?.calories?.minutesWithData
+    val calories = recovery?.takeIf { it.day == date }?.calories?.minutesWithData
     val buckets = heartRate.map { it.x }
     return wear(calories, buckets, dayStart, dayEnd, isToday, buckets.maxOrNull()?.plus(WEAR_BUCKET_MINUTES * 60L))
 }

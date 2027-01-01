@@ -49,7 +49,7 @@ import org.openstrap.core.scores.WorkoutAnalysis
 
 /**
  * This morning's Recovery, later in the day (spec 4.2): a week of dots through the band of your usual
- * ([org.openstrap.app.data.RecoveryResult.readinessTrend], [org.openstrap.app.data.RecoveryResult.readinessUsual]),
+ * ([org.openstrap.core.scores.RecoveryResult.readinessTrend], [org.openstrap.core.scores.RecoveryResult.readinessUsual]),
  * the score in dots, and Above or Below usual when it's off. The same score the waking
  * hero shows: OpenStrap's, the strap's estimate labelled as such, or why there's none yet.
  */
@@ -60,7 +60,7 @@ internal fun RecoveryEarlierCard(
     failure: RecoveryFailure? = null, onRetry: () -> Unit = {},
     size: PictureSize = PictureSize.Wide,
     /** The day's Recovery, for its week of dots and its usual. Null draws the score alone. */
-    recovery: org.openstrap.app.data.RecoveryResult? = null,
+    recovery: org.openstrap.core.scores.RecoveryResult? = null,
     /** Why there is no score ([TodayCopy.noScore]); a Small says it as a word and a count, a Wide as a phrase. */
     noScore: TodayCopy.NoScore? = null,
     /** What a Small without a score or a reason says in a number's place: the card is waiting ([waitingWord]). */
@@ -132,7 +132,7 @@ private fun noScoreSmallLine(noScore: TodayCopy.NoScore?): String? = when (noSco
 @Composable
 @ReadOnlyComposable
 private fun recoveryPhrase(
-    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.app.data.RecoveryResult?,
+    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.core.scores.RecoveryResult?,
 ): String = when {
     shown.estimate -> noScorePhrase(noScore) ?: stringResource(R.string.core_today_own_score_not_ready_phrase)
     shown.value != null -> stringResource(meaningPhrase(shown.value, recovery?.readiness?.strainAlert == true))

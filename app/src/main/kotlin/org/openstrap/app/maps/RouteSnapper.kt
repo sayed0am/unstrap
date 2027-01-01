@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.scores.Route
 
 /**

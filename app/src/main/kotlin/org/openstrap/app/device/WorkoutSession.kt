@@ -25,22 +25,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import org.openstrap.app.data.RecoveryEngine
+import kotlinx.datetime.toKotlinTimeZone
 import org.openstrap.app.data.StrapAction
 import org.openstrap.app.data.StrapSession
-import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.point
-import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.db.toRow
+import org.openstrap.app.data.restingHr
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.sportSettings
 import org.openstrap.app.data.settings.stillSecondsFor
+import org.openstrap.app.data.vo2max
+import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.Cue
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.RecoveryEngine
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
@@ -48,6 +48,9 @@ import org.openstrap.core.scores.WorkoutBuzz
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.scores.point
+import org.openstrap.core.scores.restingHrIn
+import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.SettingsStore
 
 sealed interface WorkoutState {
@@ -152,7 +155,7 @@ class WorkoutSession(
     private val settings: SettingsStore,
     private val strap: StrapController,
     /** Max heart rate as every zone reads it, read afresh as each workout starts. */
-    private val maxHeartRates: org.openstrap.app.data.MaxHeartRates,
+    private val maxHeartRates: org.openstrap.core.scores.MaxHeartRates,
     /** A coaching buzz never plays while a call rings: a motor pattern cuts off the call's buzz (hardware test). */
     private val callRinging: () -> Boolean = { false },
     /** A finished workout was saved or changed, by its start: auto sync writes it to Health Connect. Returns at once. */
@@ -1244,7 +1247,8 @@ class WorkoutSession(
         wake = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
         watchForCar()
-        restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
+        val zone = java.time.ZoneId.systemDefault().toKotlinTimeZone()
+        restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), zone).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
         recordJob?.cancelAndJoin()
         for ((t, bpm) in seed) record(t, bpm)
@@ -1303,7 +1307,7 @@ class WorkoutSession(
 
     /**
      * The live kcal, every [KCAL_TICK_MS] while [w] records. Resting HR and VO2max are read once, by the rules the saved
-     * workout's kcal uses ([org.openstrap.app.data.WorkoutEffectEngine]), so the figure at the end is about the one
+     * workout's kcal uses ([org.openstrap.core.scores.WorkoutEffectEngine]), so the figure at the end is about the one
      * saved. Minutes a history fill wrote and the strap's own step minutes are read again every [KCAL_READ_TICKS].
      */
     private suspend fun countKcal(w: AppWorkout, maxHr: Int) {
@@ -1311,7 +1315,7 @@ class WorkoutSession(
         if (org.openstrap.core.scores.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
         val zone = java.time.ZoneId.systemDefault()
         val date = java.time.Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate()
-        val resting = catching { org.openstrap.app.data.WorkoutEffectEngine(dao).restingHr(w.from, zone) }
+        val resting = catching { org.openstrap.core.scores.WorkoutEffectEngine(dao).restingHr(w.from, zone) }
             .onFailure { log("kcal: resting heart rate not read: $it") }.getOrDefault(DEFAULT_RESTING_HR.toFloat())
         val vo2 = catching { RecoveryEngine(dao).vo2max(profile, date, zone) }.onFailure { log("kcal: VO2 max not read: $it") }.getOrNull()
         var history = emptyList<AppWorkoutHeartRate>()

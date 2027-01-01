@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,18 +21,17 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.DailyCaloriesHistory
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.device.WorkoutHeartRateRepair
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** Save a copy and Restore through the repository: records and settings round trip, and a bad file is a failure, not a crash. */
 @RunWith(RobolectricTestRunner::class)
