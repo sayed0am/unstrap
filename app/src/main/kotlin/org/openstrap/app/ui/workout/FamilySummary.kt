@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.workout
 
-import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.db.AppWorkoutSet
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -9,17 +7,20 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.Games
-import org.openstrap.app.data.Strength
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutSummaryData
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * What each kind of workout's summary says under its hero (workouts spec 2.8): the fastest split, sets per exercise
@@ -280,7 +281,8 @@ object FamilySummary {
         if (readings.isEmpty() || points < 2) return List(points.coerceAtLeast(0)) { null }
         val first = readings.first().first
         val span = (readings.last().first - first).coerceAtLeast(1)
-        val raw = org.openstrap.app.data.Summaries.bucketMeans(readings, points, { ((it.first - first) * (points - 1) / span).toInt().coerceIn(0, points - 1) }, { it.second.toFloat() })
+        val bucket = { r: Pair<Long, Int> -> ((r.first - first) * (points - 1) / span).toInt().coerceIn(0, points - 1) }
+        val raw = Summaries.bucketMeans(readings, points, bucket) { it.second.toFloat() }
         val half = window / 2
         return raw.indices.map { i ->
             if (raw[i] == null) null
@@ -302,7 +304,7 @@ object FamilySummary {
 
     /** Whether a kcal [target] was reached: at [reachedSeconds], or by the [activeKcal] at the end. */
     fun targetReached(target: String?, reachedSeconds: Long?, activeKcal: Int?): Boolean {
-        val k = org.openstrap.app.data.WorkoutTarget.parse(target) as? org.openstrap.app.data.WorkoutTarget.Kcal ?: return false
+        val k = org.openstrap.core.scores.WorkoutTarget.parse(target) as? org.openstrap.core.scores.WorkoutTarget.Kcal ?: return false
         return reachedSeconds != null || (activeKcal != null && activeKcal >= k.kcal)
     }
 
@@ -349,8 +351,8 @@ object FamilySummary {
     fun gpsDistance(meters: Float?, fromSteps: Boolean): Float? = meters?.takeIf { !fromSteps && it > 0f }
 
     /** The family a summary takes for [sportType] with its [structure]: rounds make any sport's summary an intervals one. */
-    fun familyOf(sportType: Int, structure: org.openstrap.app.data.Structure?): Workouts.Family = when (structure) {
-        is org.openstrap.app.data.Structure.Periods -> Workouts.Family.Games
+    fun familyOf(sportType: Int, structure: org.openstrap.core.scores.Structure?): Workouts.Family = when (structure) {
+        is org.openstrap.core.scores.Structure.Periods -> Workouts.Family.Games
         null -> Workouts.family(sportType)
         else -> Workouts.Family.Intervals
     }

@@ -1,16 +1,6 @@
 package org.openstrap.app.maps
 
 import android.util.Log
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import org.openstrap.app.data.catching
-import org.openstrap.app.net.Http
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -23,6 +13,16 @@ import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.sinh
 import kotlin.math.tan
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.openstrap.app.net.Http
+import org.openstrap.core.catching
 
 /** Web Mercator tiles at [ZOOM], the most detailed OpenFreeMap serves: every footpath is in them. */
 internal object Tiles {

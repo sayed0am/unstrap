@@ -1,18 +1,19 @@
 package org.openstrap.app.screenshots
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import java.time.LocalDate
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Test
-import org.openstrap.app.data.DayStat
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
-import java.time.LocalDate
+import org.openstrap.core.scores.DayStat
 
 /**
  * Pins the detail template ([org.openstrap.app.ui.glow.DetailTemplate]) through the real Resting heart rate detail
@@ -26,7 +27,7 @@ class DetailShots : ScreenshotTest() {
     private val day = LocalDate.of(2026, 11, 13)
 
     private fun history(days: Int): DailyHistory = { _, _, _ ->
-        flowOf((0 until days).map { DayStat(day.minusDays(it.toLong()), 50f + it % 5, 48f, 60f, 1) })
+        flowOf((0 until days).map { DayStat(day.minusDays(it.toLong()).toKotlinLocalDate(), 50f + it % 5, 48f, 60f, 1) })
     }
 
     private val never: DailyHistory = { _, _, _ -> emptyFlow() }

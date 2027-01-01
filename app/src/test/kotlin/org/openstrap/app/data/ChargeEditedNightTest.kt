@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+import kotlin.math.pow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -17,12 +21,10 @@ import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
-import kotlin.math.pow
 
 /**
  * A night trimmed at its start through [RecoveryEngine], as on the Fold on 3 Nov 2026: 11:05 PM to 8:16 AM cut to
@@ -103,7 +105,7 @@ class ChargeEditedNightTest {
 
         // The trim is what the rest of the app shows: tonight's own lowest half hour is the kept sleep's.
         assertEquals(cut, trimmed.tonight!!.start)
-        assertEquals(68f, trimmed.tonight.restingHr!!, 0.5f)
+        assertEquals(68f, trimmed.tonight!!.restingHr!!, 0.5f)
         assertEquals(54f, whole.tonight!!.restingHr!!, 0.5f)
 
         val before = rates(whole.charge)

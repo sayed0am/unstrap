@@ -1,16 +1,26 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.PersonalBest
-import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.time.Clock
+import kotlinx.datetime.toJavaDayOfWeek
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaZoneId
+import kotlinx.datetime.toKotlinDayOfWeek
+import kotlinx.datetime.toKotlinTimeZone
+import kotlinx.datetime.todayIn
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * What the weekly goal, bests and badges say (workouts spec 3): the Earned rows on a summary, the best card, the goal
@@ -73,7 +83,7 @@ object RewardsCopy {
     fun bestValue(kind: String, value: Double, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {
         Rewards.Kind.fastestMeters(kind) != null -> Units.workoutClock(Math.round(value), locale)
         Rewards.Kind.liftName(kind) != null ->
-            strings.format(R.string.core_rewards_kg, org.openstrap.app.data.Strength.kgText(value.toFloat()))
+            strings.format(R.string.core_rewards_kg, org.openstrap.core.scores.Strength.kgText(value.toFloat()))
         kind == Rewards.Kind.LONGEST_RUN -> workoutDistance(value, locale, strings)
         kind == Rewards.Kind.LONGEST_WORKOUT -> Units.duration(Math.round(value), locale)
         kind == Rewards.Kind.MOST_ROUNDS ->
@@ -117,7 +127,7 @@ object RewardsCopy {
         val diff = kotlin.math.abs(b.value - before.value)
         return when {
             Rewards.Kind.fastestMeters(b.kind) != null -> Beat.Faster to Units.secondsOrClock(Math.round(diff), locale)
-            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to org.openstrap.app.data.Strength.kgText(diff.toFloat())
+            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to org.openstrap.core.scores.Strength.kgText(diff.toFloat())
             b.kind == Rewards.Kind.LONGEST_RUN -> Beat.Farther to workoutDistance(diff, locale, strings)
             b.kind == Rewards.Kind.LONGEST_WORKOUT -> Beat.Longer to Math.round(diff / 60).coerceAtLeast(1)
             b.kind == Rewards.Kind.MOST_ROUNDS -> Beat.MoreRounds to Units.count(Math.round(diff), locale)
@@ -174,12 +184,12 @@ object RewardsCopy {
         goal: Int, firstDay: DayOfWeek, zone: ZoneId, now: Long, strings: Strings = Strings.app,
     ): SummaryRewards {
         val all = workouts.filter { it.start != w.start } + w
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-        val weeks = Rewards.weeks(all, kept, goal, today, firstDay, zone)
-        val bests = Rewards.newBests(w, all, days, zone)
-        val badges = Rewards.newBadges(w, all, days, weeks, stored, firstDay, zone)
-        val week = Rewards.weekLine(w, all, goal, firstDay, zone)
-        val weekStart = Rewards.weekStart(Instant.ofEpochSecond(w.shownStart).atZone(zone).toLocalDate(), firstDay)
+        val (day, at) = firstDay.toKotlinDayOfWeek() to zone.toKotlinTimeZone()
+        val weeks = Rewards.weeks(all, kept, goal, Days.date(now, at), day, at)
+        val bests = Rewards.newBests(w, all, days, at)
+        val badges = Rewards.newBadges(w, all, days, weeks, stored, day, at)
+        val week = Rewards.weekLine(w, all, goal, day, at)
+        val weekStart = Rewards.weekStart(Days.date(w.shownStart, at), day)
         val inARow = Rewards.inARow(weeks, weekStart)
         val earned = bests.map { n ->
             EarnedLine(
@@ -191,7 +201,7 @@ object RewardsCopy {
         } + badges.map { EarnedLine(EarnedLine.Kind.Badge, it.title, null, strings.get(R.string.core_rewards_new_badge)) } +
             // The goal line only for a workout that counts toward it.
             listOfNotNull(goalLine(week, inARow, strings).takeIf { w.counts })
-        return SummaryRewards(earned, leading(bests), week.metByThis, week, inARow, weekStart.toEpochDay())
+        return SummaryRewards(earned, leading(bests), week.metByThis, week, inARow, weekStart.toEpochDays())
     }
 
     /** The goal moment's line: "6 weeks in a row. Rest days never count against you." */
@@ -267,12 +277,13 @@ object RewardsCopy {
 }
 
 /** What the workout from [start] earned ([RewardsCopy.summary]), from [workouts] and what's stored; null before it's listed. */
-suspend fun org.openstrap.app.data.RewardsKeeper.summary(start: Long, workouts: List<org.openstrap.app.data.WorkoutAnalysis>, goal: Int): SummaryRewards? {
+suspend fun org.openstrap.core.scores.RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
     val f = facts(workouts)
     val w = f.workouts.firstOrNull { it.start == start } ?: return null
     val (kept, badges) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, f.firstDay, f.zone, System.currentTimeMillis() / 1000)
+        val (firstDay, zone) = f.firstDay.toJavaDayOfWeek() to f.zone.toJavaZoneId()
+        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, System.currentTimeMillis() / 1000)
     }
 }
 
@@ -301,16 +312,17 @@ data class RewardsView(
 }
 
 /** The Goals and bests page's view, against the weekly [goal]. */
-suspend fun org.openstrap.app.data.RewardsKeeper.view(workouts: List<org.openstrap.app.data.WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
+suspend fun RewardsKeeper.view(workouts: List<WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
     val f = facts(workouts)
     val (kept, _) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        val today = LocalDate.now(f.zone)
+        val today = Clock.System.todayIn(f.zone)
         val thisWeek = Rewards.weekStart(today, f.firstDay)
         val weeks = Rewards.weeks(f.workouts, kept, goal, today, f.firstDay, f.zone)
         val progress = Rewards.BADGES.mapNotNull { b -> Rewards.progress(b, f.workouts, f.days, weeks, thisWeek)?.let { b.id to it } }.toMap()
         RewardsView(
-            goal, weeks, thisWeek, f.firstDay, Rewards.inARow(weeks, thisWeek), Rewards.bestRun(weeks), bests, earned, progress,
+            goal, weeks, thisWeek.toJavaLocalDate(), f.firstDay.toJavaDayOfWeek(), Rewards.inARow(weeks, thisWeek),
+            Rewards.bestRun(weeks), bests, earned, progress,
             Rewards.counted(f.workouts, f.firstDay, f.zone).map { it.second }, f.workouts,
         )
     }

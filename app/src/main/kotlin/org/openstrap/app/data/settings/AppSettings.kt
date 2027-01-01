@@ -2,16 +2,20 @@ package org.openstrap.app.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.Instant
+import java.time.LocalDate
+import kotlin.time.toJavaInstant
+import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.SportSettings
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
 import org.openstrap.core.settings.BuzzPattern
@@ -19,10 +23,6 @@ import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
-import java.time.Instant
-import java.time.LocalDate
-import kotlin.time.toJavaInstant
-import kotlin.time.toKotlinInstant
 
 // The app's side of the settings in :core: the file they are in, and what still needs java.time, the app's words or
 // workout types that haven't moved.

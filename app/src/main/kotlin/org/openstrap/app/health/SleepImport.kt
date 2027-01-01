@@ -1,8 +1,8 @@
 package org.openstrap.app.health
 
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.core.db.SleepEdit
 import kotlin.math.abs
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.scores.SleepEdits
 
 /**
  * Which sleep read back from Health Connect the import leaves out. The import fills gaps by start, but a sleep the
@@ -10,7 +10,7 @@ import kotlin.math.abs
  * night. A sleep that overlaps one the phone has, at the strap's times or the user's, or one the user deleted, stays
  * out.
  *
- * [phone] is the phone's sleep near what is read ([org.openstrap.app.data.SleepSource.resolvedOnce], deleted ones
+ * [phone] is the phone's sleep near what is read ([org.openstrap.core.scores.SleepSource.resolvedOnce], deleted ones
  * too), [edits] every edit, a deleted sleep's marker whose session has gone for good included.
  */
 internal class SleepImport(phone: List<SleepEdits.Resolved>, edits: List<SleepEdit>) {

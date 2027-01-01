@@ -22,8 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.DayStat
-import org.openstrap.app.data.History
+import org.openstrap.app.data.day
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DayClock
@@ -40,6 +39,8 @@ import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.History
 
 /**
  * The night's readings of [metric] while asleep as a line to scrub, from falling asleep to waking ([SleepCopy.nightSeries]);
@@ -259,7 +260,7 @@ internal fun HistoryChart(
             onScrub = { i -> onScrub(held(i)) },
         )
         if (normal == null && !count && !signal) Text(
-            DetailCopy.learningNormal(stats.count { it.date in end.minusDays(History.NORMAL_DAYS - 1L)..end }, nightly),
+            DetailCopy.learningNormal(stats.count { it.day in end.minusDays(History.NORMAL_DAYS - 1L)..end }, nightly),
             color = Ink.Secondary, style = GlowType.secondary,
         )
     }

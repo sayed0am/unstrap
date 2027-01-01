@@ -1,21 +1,12 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.foundation.layout.Box
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.weight.WeighIns
-import org.openstrap.app.ui.weight.WeightCard
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.TimeOfDay
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import org.openstrap.app.ui.components.Motion
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,92 +15,101 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.R
 import org.openstrap.app.data.Moment
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.SyncRecord
+import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.WakingLead
+import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.presentation.topSports
+import org.openstrap.app.presentation.wakingLead
 import org.openstrap.app.ui.components.HapticEvent
+import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.app.ui.dashboard.CHARGE_FAILED
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.FAILED_SHORT
+import org.openstrap.app.ui.dashboard.FIRST_SCORE
 import org.openstrap.app.ui.dashboard.LatestReading
-import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.app.ui.dashboard.Tier
-import org.openstrap.app.ui.dashboard.lookOr
-import org.openstrap.app.ui.dashboard.todayPanes
-import org.openstrap.app.ui.dashboard.varyLooks
-import org.openstrap.app.ui.dashboard.habitAgeNew
-import org.openstrap.app.ui.dashboard.items
 import org.openstrap.app.ui.dashboard.LocalGoals
-import org.openstrap.app.presentation.Metric
+import org.openstrap.app.ui.dashboard.PARTIAL_DAY
+import org.openstrap.app.ui.dashboard.PairStep
+import org.openstrap.app.ui.dashboard.RecoveryFailure
+import org.openstrap.app.ui.dashboard.STALE_AFTER_S
+import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.dashboard.TRY_AGAIN
+import org.openstrap.app.ui.dashboard.Tier
 import org.openstrap.app.ui.dashboard.TodayCard
-import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.TodayEdits
 import org.openstrap.app.ui.dashboard.TodayFacts
 import org.openstrap.app.ui.dashboard.TodaySlot
-import org.openstrap.app.ui.dashboard.applyEdits
-import org.openstrap.app.ui.dashboard.CHARGE_FAILED
-import org.openstrap.app.ui.dashboard.FAILED_SHORT
-import org.openstrap.app.ui.dashboard.RecoveryFailure
-import org.openstrap.app.ui.dashboard.STALE_AFTER_S
-import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
+import org.openstrap.app.ui.dashboard.Wear
+import org.openstrap.app.ui.dashboard.applyEdits
+import org.openstrap.app.ui.dashboard.habitAgeNew
+import org.openstrap.app.ui.dashboard.items
 import org.openstrap.app.ui.dashboard.lastTried
+import org.openstrap.app.ui.dashboard.lookOr
+import org.openstrap.app.ui.dashboard.pairSentence
 import org.openstrap.app.ui.dashboard.stuckCopy
 import org.openstrap.app.ui.dashboard.syncStuck
-import org.openstrap.app.ui.dashboard.upToMarker
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.ui.dashboard.FIRST_SCORE
-import org.openstrap.app.ui.dashboard.PARTIAL_DAY
-import org.openstrap.app.ui.dashboard.PairStep
-import org.openstrap.app.ui.dashboard.Wear
-import org.openstrap.app.presentation.WakingLead
-import org.openstrap.app.ui.dashboard.pairSentence
-import org.openstrap.app.presentation.wakingLead
 import org.openstrap.app.ui.dashboard.todayCards
+import org.openstrap.app.ui.dashboard.todayPanes
+import org.openstrap.app.ui.dashboard.upToMarker
+import org.openstrap.app.ui.dashboard.varyLooks
+import org.openstrap.app.ui.glow.draw.AFTER_RIM
+import org.openstrap.app.ui.glow.draw.EVENING_BODY
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.WINDOW_RIM
+import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.ui.glow.pictures.EnergyRuler
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.pictures.EnergyRuler
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.glow.draw.WINDOW_RIM
-import org.openstrap.app.ui.glow.draw.AFTER_RIM
-import org.openstrap.app.ui.glow.draw.EVENING_BODY
-import org.openstrap.app.presentation.topSports
-import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.weight.WeighIns
+import org.openstrap.app.ui.weight.WeightCard
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with
@@ -149,7 +149,7 @@ fun GlowTodayScreen(
     /** Opens the profile, for the Habit Age card's reminder to add a birth year or sex. */
     onOpenProfile: () -> Unit = {},
     /** The weekly Habit Age estimate, or why it's withheld; null hides the card. */
-    healthspan: org.openstrap.app.data.Healthspan.Outcome? = null,
+    healthspan: org.openstrap.core.scores.Healthspan.Outcome? = null,
     /** The Sunday of the last Habit Age estimate opened, so Today stops offering it ([habitAgeNew]). */
     habitAgeSeenAsOf: LocalDate? = null,
     /** Per-day history for Your week; null leaves its steps out. */
@@ -158,13 +158,13 @@ fun GlowTodayScreen(
     edits: TodayEdits = TodayEdits(),
     onEditsChange: (TodayEdits) -> Unit = {},
     /** The strap's own Readiness for the day, shown as "Strap's estimate" while OpenStrap's score is withheld. */
-    /** The strap's own score for the day's night ([org.openstrap.app.data.RecoveryResult.strapScore]). */
+    /** The strap's own score for the day's night ([org.openstrap.core.scores.RecoveryResult.strapScore]). */
     strapScore: Int? = null,
     /** The morning check-in (1-5), asked on the waking moment. */
     checkIn: Int? = null,
     onCheckIn: (Int?) -> Unit = {},
     /** A stretch nobody started, offered for saving; null hides the strip. */
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion? = null,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     /** Opens the ready screen for a sport, as Activity's start card does. */
@@ -362,7 +362,7 @@ private data class TodayContext(
     val zone: ZoneId,
     val moment: Moment?,
     /** Your normal resting heart rate, drawn as the resting range behind heart rate lines; null until known. */
-    val restingRange: org.openstrap.app.data.History.Normal?,
+    val restingRange: org.openstrap.core.scores.History.Normal?,
     /** Before the strap has seen a night: cards keep their shape with a dash (spec 4.3). */
     val firstNights: Boolean,
     /** Last night is still on the strap (spec 4.3). */
@@ -869,10 +869,10 @@ private fun StuckHero(ctx: TodayContext, strap: TodayStrap, onSyncNow: () -> Uni
 
 @Composable
 private fun TodayRow(
-    slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.app.data.Healthspan.Outcome?, history: DailyHistory?,
+    slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.core.scores.Healthspan.Outcome?, history: DailyHistory?,
     checkIn: Int?, onCheckIn: (Int?) -> Unit, onOpenMetric: (Metric) -> Unit,
     onOpenWorkout: (Long) -> Unit, onOpenHealthspan: () -> Unit, onOpenProfile: () -> Unit,
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
     onOpen: (org.openstrap.app.ui.dashboard.Detail) -> Unit, usualSteps: List<Float>?, onRetryRecovery: () -> Unit,
     /** The size a Small takes in its row. */
     modifier: Modifier = Modifier,
@@ -998,7 +998,7 @@ private fun TodayRow(
 /** The day's Charge in quarter hours across [day], up to [now]; the quarters still to come are null. */
 internal fun chargeSoFar(points: List<Recovery.ChargePoint>, day: LongRange, now: Long): List<Float?> {
     val step = 15 * 60L
-    return org.openstrap.app.data.Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
+    return org.openstrap.core.scores.Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
 }
 
 /** How far the other cards fade while one is held, and how much the held one grows (board HaloTodayHold). */

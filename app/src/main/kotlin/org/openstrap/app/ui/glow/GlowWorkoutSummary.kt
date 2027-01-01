@@ -1,24 +1,10 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.size
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.WorkoutDetailCopy
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.R
-import org.openstrap.app.presentation.Units
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,17 +13,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import org.openstrap.app.ui.dashboard.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.ui.components.FixedList
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,34 +33,47 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Arrangement
-import org.openstrap.app.ui.workout.SplitRow
-import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.workout.sportFamilyColor
-import kotlinx.coroutines.delay
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.device.CalmDown
-import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.workout.CalmDownLine
-import org.openstrap.app.presentation.EarnedLine
-import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.SummaryRewards
-import org.openstrap.app.data.Rewards
-import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.PhoneSummary
-import org.openstrap.app.ui.workout.SummaryCopy
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import org.openstrap.app.R
+import org.openstrap.app.device.CalmDown
+import org.openstrap.app.device.WorkoutSession
+import org.openstrap.app.presentation.EarnedLine
+import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.RewardsCopy
+import org.openstrap.app.presentation.SummaryRewards
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.ui.components.FixedList
+import org.openstrap.app.ui.components.HapticEvent
+import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.app.ui.dashboard.Info
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.CalmDownLine
+import org.openstrap.app.ui.workout.FamilySummary
+import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.app.ui.workout.SplitRow
+import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.app.ui.workout.WorkoutDetailCopy
+import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * The summary right after a workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): back, the sport and
@@ -411,7 +411,7 @@ internal fun splitRowsOf(summary: PhoneSummary, liveRoute: List<Route.Point>): L
  * [summary]'s laps worth listing beside its [rows] (splits): none when there is only one lap, and none when the laps cut
  * the route where the splits do, which would list the same distances twice. Only manual laps show beside splits.
  */
-internal fun manualLaps(summary: PhoneSummary, rows: List<SplitRow>): List<org.openstrap.app.data.WorkoutRecorder.Lap> {
+internal fun manualLaps(summary: PhoneSummary, rows: List<SplitRow>): List<org.openstrap.core.scores.WorkoutRecorder.Lap> {
     val laps = summary.laps.takeIf { it.size > 1 }.orEmpty()
     val same = rows.isNotEmpty() && laps.size == rows.size &&
         laps.indices.all { kotlin.math.abs((laps[it].end - laps[it].start) - rows[it].seconds) <= 1 }

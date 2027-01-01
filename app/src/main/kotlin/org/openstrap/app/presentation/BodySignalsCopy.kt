@@ -1,8 +1,8 @@
 package org.openstrap.app.presentation
 
 import org.openstrap.app.R
-import org.openstrap.app.data.BodySignals
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.BodySignals
 
 /**
  * Words for the body-signal alert, written to the FDA's General Wellness guidance as revised on 6 January 2026

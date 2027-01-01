@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaFlexibleType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtArrayAccessExpression
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExpression
@@ -21,7 +22,8 @@ import org.jetbrains.kotlin.psi.KtWhenExpression
 /**
  * A date of java.time compared with one of kotlinx-datetime. It compiles and is never equal, whatever the dates: the
  * database's rows use kotlinx-datetime's and the app java.time's, and one such line hid the strap's resting heart rate.
- * Lists, pairs and other types that hold dates count too.
+ * Lists, pairs and other types that hold dates count too, and so do looking one up in a map or list of the other, and
+ * `a ?: b` with one of each, which is neither and finds nothing.
  *
  * <noncompliant>
  * rows.firstOrNull { it.day == today }
@@ -37,14 +39,19 @@ class MixedDateComparison(config: Config) :
 
     override fun visitBinaryExpression(expression: KtBinaryExpression) {
         super.visitBinaryExpression(expression)
-        if (expression.operationToken in EQUALITY) check(expression, expression.left, expression.right)
+        if (expression.operationToken in MIXING) check(expression, expression.left, expression.right)
     }
 
     override fun visitQualifiedExpression(expression: KtQualifiedExpression) {
         super.visitQualifiedExpression(expression)
         val call = expression.selectorExpression as? KtCallExpression ?: return
         val other = call.valueArguments.singleOrNull()?.getArgumentExpression()
-        if (call.calleeExpression?.text == "equals") check(expression, expression.receiverExpression, other)
+        if (call.calleeExpression?.text in LOOKUPS) check(expression, expression.receiverExpression, other)
+    }
+
+    override fun visitArrayAccessExpression(expression: KtArrayAccessExpression) {
+        super.visitArrayAccessExpression(expression)
+        check(expression, expression.arrayExpression, expression.indexExpressions.singleOrNull())
     }
 
     override fun visitWhenExpression(expression: KtWhenExpression) {
@@ -76,6 +83,7 @@ class MixedDateComparison(config: Config) :
     }
 
     private companion object {
-        val EQUALITY = setOf(KtTokens.EQEQ, KtTokens.EXCLEQ)
+        val MIXING = setOf(KtTokens.EQEQ, KtTokens.EXCLEQ, KtTokens.ELVIS, KtTokens.IN_KEYWORD, KtTokens.NOT_IN)
+        val LOOKUPS = setOf("equals", "get", "getValue", "getOrDefault", "contains", "containsKey", "indexOf", "remove")
     }
 }

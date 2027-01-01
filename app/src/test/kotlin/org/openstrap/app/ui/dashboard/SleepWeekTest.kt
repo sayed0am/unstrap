@@ -1,15 +1,15 @@
 package org.openstrap.app.ui.dashboard
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.SleepRegularity
 
 class SleepWeekTest {
     private val zone = ZoneOffset.UTC

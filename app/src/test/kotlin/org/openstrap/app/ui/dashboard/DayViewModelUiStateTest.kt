@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.lifecycle.viewModelScope
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -27,11 +32,8 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.DayWindow
-import org.openstrap.app.data.Healthspan
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
-import org.openstrap.app.data.SleepEdits
+import org.openstrap.app.data.of
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
@@ -45,14 +47,15 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** The day view model only maps a [DayData] to what the screens draw (audit A3), and hands the Activity screens state (A11). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -184,14 +187,14 @@ class DayViewModelUiStateTest {
         val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.activityHistory.collect {} }
         // The stored best is today's own, so the best before today is read from the whole history.
         repo.stored.value = org.openstrap.core.db.PersonalBest(
-            org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 30000.0, date.atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
+            org.openstrap.core.scores.Rewards.Kind.MOST_STEPS, 30000.0, date.atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         var h = vm.activityHistory.first { it.date == date && it.stepsBest == 25000 }
         assertEquals(date.minusDays(ActivityHistory.STEPS_DAYS.toLong()) to date.plusDays(6), repo.stepsWindow)
         assertEquals(GoalFacts(9500, 8000, 25000, 12000, 3), h.stepsFacts(date, 9500, 8000))
         // An older stored best stands, raised to the loaded days' when they're higher.
         repo.stored.value = org.openstrap.core.db.PersonalBest(
-            org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 11000.0, date.minusDays(100).atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
+            org.openstrap.core.scores.Rewards.Kind.MOST_STEPS, 11000.0, date.minusDays(100).atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         h = vm.activityHistory.first { it.stepsBest == 12000 }
         assertEquals(12000, h.stepsFacts(date, 9500, 8000)!!.best)
@@ -223,14 +226,14 @@ class DayViewModelUiStateTest {
         fun night(morning: LocalDate) = org.openstrap.app.data.SleepNight(morning, SleepSession(0, 8 * 3600, lightMinutes = 420))
         repo.changed = flowOf(Unit)
         repo.result = { d ->
-            val day = org.openstrap.app.data.ActivityDay(
+            val day = org.openstrap.core.scores.ActivityDay(
                 0, org.openstrap.core.scores.Activity.Mvpa(0, 0, 0), 0, null, 8000,
-                byDay = mapOf(d to org.openstrap.core.scores.Activity.Mvpa(10, 5, 0), d.minusDays(1) to org.openstrap.core.scores.Activity.Mvpa(30, 0, 0)),
+                byDay = mapOf(d to Activity.Mvpa(10, 5, 0), d.minusDays(1) to Activity.Mvpa(30, 0, 0)).mapKeys { it.key.toKotlinLocalDate() },
             )
-            org.openstrap.app.data.RecoveryResult(
-                d, org.openstrap.app.data.Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
-                org.openstrap.app.data.Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
-                0f, null, 52f, 190f, true, org.openstrap.app.data.Recovery.StressThreshold(60, null, 0), activity = day,
+            org.openstrap.core.scores.RecoveryResult(
+                d.toKotlinLocalDate(), Recovery.Readiness(null, emptyList(), 30, false, emptyList(), false),
+                Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
+                0f, null, 52f, 190f, true, org.openstrap.core.scores.Recovery.StressThreshold(60, null, 0), activity = day,
             )
         }
         repo.nights = { d -> listOf(night(d.minusDays(1)), night(d)) }

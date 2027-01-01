@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -17,11 +20,9 @@ import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.StrapReadinessRow
+import org.openstrap.core.scores.RecoveryEngine
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 
 /**
  * Readiness's past days and the strap's score, over ten weeks of nights from 23:00 to 07:00 (data integrity item 23.2,
@@ -76,7 +77,7 @@ class ReadinessTrendTest {
 
     @Test fun `each past day in the trend is scored against the baseline it had then`() = runTest {
         seed()
-        val trend = compute(date).readinessTrend
+        val trend = compute(date).trend
         assertEquals((6 downTo 0).map { date.minusDays(it.toLong()) }, trend.map { it.first })
         for ((d, score) in trend) {
             val then = compute(d).readiness
@@ -93,7 +94,7 @@ class ReadinessTrendTest {
         fun row(day: LocalDate, score: Int) = StrapReadinessRow(day.toKotlinLocalDate(), 0, score, null, null, null, null, null, null, "test")
         dao.insertStrapReadiness(listOf(row(date.minusDays(1), 77), row(date, 12)))
         val r = compute(date)
-        assertEquals(date.minusDays(1), r.tonight?.strapDay)
+        assertEquals(date.minusDays(1).toKotlinLocalDate(), r.tonight?.strapDay)
         assertEquals(77, r.strapScore)
     }
 }

@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,18 +7,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Structure
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.scores.Structure
 
 /*
  * Run intervals saved by name (boards HaloReadyEveryKind and HaloSaveIntervals): Save intervals and Saved under the

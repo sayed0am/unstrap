@@ -1,12 +1,12 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.core.scores.UsualSteps
-import org.openstrap.app.i18n.Strings
-import org.openstrap.core.scores.Activity
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.UsualSteps
 
 /*
  * The words of the Activity tab's details (spec 5.3 and 6.1): steps against your usual by now, Heart points, active
@@ -177,8 +177,8 @@ internal object ActivityCopy {
         )
     }
 
-    /** A run much longer than the month's longest ([org.openstrap.app.data.Recovery.longRun]), in a sentence. */
-    fun longRun(run: org.openstrap.app.data.LongRun, today: Boolean, strings: Strings = Strings.app): String = strings.format(
+    /** A run much longer than the month's longest ([org.openstrap.core.scores.Recovery.longRun]), in a sentence. */
+    fun longRun(run: org.openstrap.core.scores.LongRun, today: Boolean, strings: Strings = Strings.app): String = strings.format(
         if (today) R.string.core_activity_load_long_run_today else R.string.core_activity_load_long_run_day, run.percentLonger,
     )
 

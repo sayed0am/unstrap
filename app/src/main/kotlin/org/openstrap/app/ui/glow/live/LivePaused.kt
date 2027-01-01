@@ -1,29 +1,29 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.workout.PausedGrey
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.dotClock
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
+import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloBigNumber
+import org.openstrap.app.ui.glow.dotClock
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.IconSize
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.PausedGrey
+import org.openstrap.core.scores.Workouts
 
 /**
  * A paused workout (workout-rules.md, Colour; board HaloLivePaused): a grey hero, "Paused for" and the pause counting up

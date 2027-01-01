@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.Units
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -12,10 +11,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.Route
 import org.openstrap.app.maps.RouteSnapper
+import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.scores.Route
 
 /**
  * The line a finished workout's route map draws, the same on the card and on the route map page: along the roads when

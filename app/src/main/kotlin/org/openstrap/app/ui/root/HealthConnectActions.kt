@@ -3,8 +3,6 @@
 
 package org.openstrap.app.ui.root
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,12 +22,14 @@ import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import org.openstrap.app.data.catching
+import org.openstrap.app.R
 import org.openstrap.app.health.HcAvailability
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.device.BackupCopy
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.device.PickBackup
 import org.openstrap.app.ui.device.SaveBackup
+import org.openstrap.core.catching
 
 /** The device view model's messages, each shown once as a toast. */
 @Composable

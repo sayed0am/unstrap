@@ -1,12 +1,13 @@
 package org.openstrap.app.ui.workout
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.exactName
 import org.openstrap.app.presentation.indoorName
 import org.openstrap.app.presentation.moreSports
@@ -16,8 +17,7 @@ import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.sports
 import org.openstrap.app.ui.glow.pickedType
-import java.io.File
-import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.core.scores.Workouts
 
 /**
  * The workout pages' rules (spec 6.3, design step 9): twelve everyday sports and More sports, outdoor or indoor as a

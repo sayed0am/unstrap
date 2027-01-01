@@ -3,21 +3,21 @@ package org.openstrap.app.export
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import java.io.FileNotFoundException
+import java.io.InputStream
+import java.io.OutputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.DailyCaloriesHistory
-import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.catching
 import org.openstrap.app.device.WorkoutHeartRateRepair
+import org.openstrap.core.catching
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
-import java.io.FileNotFoundException
-import java.io.InputStream
-import java.io.OutputStream
 
 /**
  * [BackupRepository] as zips of CSV files ([CsvExporter], [CsvImporter]) with the settings beside them

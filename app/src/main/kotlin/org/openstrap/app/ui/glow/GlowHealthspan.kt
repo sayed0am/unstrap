@@ -1,26 +1,12 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.foundation.layout.Arrangement
-import org.openstrap.app.presentation.reason
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.Ranges
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.layout.Layout
-import org.openstrap.app.ui.dashboard.OffWords
-import org.openstrap.app.ui.dashboard.habitAgeOffStatus
-import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.glow.pictures.AgeScalePicture
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.ageScaleX
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,13 +14,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.openstrap.app.data.Healthspan
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.reason
+import org.openstrap.app.ui.dashboard.OffWords
+import org.openstrap.app.ui.dashboard.habitAgeOffStatus
+import org.openstrap.app.ui.dashboard.offTag
+import org.openstrap.app.ui.glow.pictures.AgeScalePicture
+import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.app.ui.glow.pictures.ageScaleX
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Healthspan
 
 /** Habit Age's ink, orchid: warm enough to stay clear of Sleep's blue. */
 private val Orchid = MetricColors.habitAge
@@ -161,10 +161,11 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
             )
         }
         val line = r?.let { TabCopy.habitAgeLine(it.estimate, state.lastWeek, it.low, it.high) }
+        val first = state.firstEstimate
         val waiting = when {
             r != null -> null
             needsProfile -> profileReminder(state.missing)
-            state.firstEstimate != null -> TabCopy.firstEstimate(dateOf(state.firstEstimate))
+            first != null -> TabCopy.firstEstimate(dateOf(first))
             else -> withheld?.reason
         }
         // The estimate once there is one, and until then your own age stands in. Without a birth year, no number.

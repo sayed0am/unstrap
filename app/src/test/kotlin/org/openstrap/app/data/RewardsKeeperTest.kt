@@ -17,6 +17,10 @@ import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

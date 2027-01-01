@@ -24,6 +24,7 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.WorkoutEffectEngine
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

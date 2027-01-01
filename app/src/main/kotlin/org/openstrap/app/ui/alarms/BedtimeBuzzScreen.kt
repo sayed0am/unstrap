@@ -16,8 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.device.BedtimePlan
 import org.openstrap.app.device.NextBuzz
 import org.openstrap.app.i18n.Strings
@@ -35,12 +38,9 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.BuzzPattern
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
-import kotlin.math.roundToInt
 
 /** An evening's hours: a buzz from 17:00 to 05:00 is tonight's or tomorrow night's, whichever side of midnight it's on. */
 private const val EVENING = 17

@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -22,11 +24,10 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Spo2Sample
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** A day as the repository reads and resolves it: the main sleep, naps, nights, trends and steps. */
 @RunWith(RobolectricTestRunner::class)

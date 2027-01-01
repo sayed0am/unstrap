@@ -3,10 +3,10 @@ package org.openstrap.app.device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Route
-import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.SportTypes
 
 /** Item 11 of the 2026-11-03 data integrity review: a workout's distance follows the range it shows. */
 class WorkoutDistanceTest {

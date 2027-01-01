@@ -3,8 +3,8 @@ package org.openstrap.app.ui.workout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /** A workout's detail tells "no such workout" from "still loading", and each answer names its workout. */
 class OpenedWorkoutTest {

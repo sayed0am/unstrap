@@ -43,6 +43,15 @@ class MixedDateComparisonTest {
         assertEquals(1, findings("(row.day to 1) == (d to 1)"))
     }
 
+    /** The replay of past days looked its strap rows up with the last of these, and found none. */
+    @Test fun `looking a date up among dates of the other kind is found`() {
+        assertEquals(1, findings("rows.associateBy { it.day as Any? }[row.day] ?: row.day.let { maybe ?: row.day }"))
+        assertEquals(1, findings("rows.associateBy { it.day.toJavaLocalDate() }[maybe?.let { row.day } ?: d]"))
+        assertEquals(0, findings("rows.associateBy { it.day.toJavaLocalDate() }[maybe ?: d]"))
+        assertEquals(0, findings("rows.associateBy { it.day }[row.day]?.bpm ?: 0"))
+        assertEquals(0, findings("d in rows.map { it.day.toJavaLocalDate() }"))
+    }
+
     @Test fun `dates of one kind, null and other types are left alone`() {
         assertEquals(0, findings("row.day == rows.first().day"))
         assertEquals(0, findings("d == maybe"))

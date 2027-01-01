@@ -1,31 +1,31 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.Segment
-import org.openstrap.app.ui.glow.SegmentBar
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.R
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.ui.components.FixedList
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.glow.Segment
+import org.openstrap.app.ui.glow.SegmentBar
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutColor
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Indoor cardio, and a distance sport without GPS (workouts spec 2.3, boards HaloLiveTreadmillA and
@@ -71,7 +71,7 @@ internal fun LiveIndoorScreen(
     val figures = if (distance != null) listOf(distance, average, activeKcal)
     else listOf(average, stats?.max?.toString() to stringResource(R.string.workout_live_figure_peak_bpm), activeKcal)
     // Time reps on the treadmill side: the rep is the hero, and the heart rate is in the card.
-    val reps = r.structure is org.openstrap.app.data.Structure.Reps
+    val reps = r.structure is org.openstrap.core.scores.Structure.Reps
     // A short phone on its side: the card alone, bpm in it, in place of the hero.
     val short = !split && shortLandscape(compact)
     val card = !split && (!compact || short)

@@ -1,5 +1,10 @@
 package org.openstrap.app.data
 
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.datetime.toJavaDayOfWeek
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -10,11 +15,7 @@ import org.junit.runners.Parameterized
 import org.openstrap.app.presentation.localeParameters
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.WeekFields
-import java.util.Locale
+import org.openstrap.core.scores.Rewards
 
 /** A week starts on the phone's locale's first day, in each test language, over the clock change Sundays. */
 @RunWith(Parameterized::class)

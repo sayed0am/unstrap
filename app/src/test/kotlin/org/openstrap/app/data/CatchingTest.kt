@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
@@ -12,7 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
+import org.openstrap.core.catching
 
 /** [catching] is runCatching that lets a real cancellation through and keeps a timeout as a failure. */
 class CatchingTest {

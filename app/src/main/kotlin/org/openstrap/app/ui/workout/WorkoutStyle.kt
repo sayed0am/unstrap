@@ -23,13 +23,13 @@ private val FamilyGames = SportColors.games
  * Each kind of workout's colour (workout-rules.md, Tokens; board HaloWorkoutRules): distance lime, indoor cardio blue,
  * strength orange, HIIT red, mind and body violet, games slate blue.
  */
-internal fun familyColor(family: org.openstrap.app.data.Workouts.Family): Color = when (family) {
-    org.openstrap.app.data.Workouts.Family.Distance -> FamilyDistance
-    org.openstrap.app.data.Workouts.Family.IndoorCardio -> FamilyIndoorCardio
-    org.openstrap.app.data.Workouts.Family.Strength -> FamilyStrength
-    org.openstrap.app.data.Workouts.Family.Intervals -> FamilyIntervals
-    org.openstrap.app.data.Workouts.Family.MindBody -> FamilyMindBody
-    org.openstrap.app.data.Workouts.Family.Games -> FamilyGames
+internal fun familyColor(family: org.openstrap.core.scores.Workouts.Family): Color = when (family) {
+    org.openstrap.core.scores.Workouts.Family.Distance -> FamilyDistance
+    org.openstrap.core.scores.Workouts.Family.IndoorCardio -> FamilyIndoorCardio
+    org.openstrap.core.scores.Workouts.Family.Strength -> FamilyStrength
+    org.openstrap.core.scores.Workouts.Family.Intervals -> FamilyIntervals
+    org.openstrap.core.scores.Workouts.Family.MindBody -> FamilyMindBody
+    org.openstrap.core.scores.Workouts.Family.Games -> FamilyGames
 }
 
 /**
@@ -39,16 +39,16 @@ internal fun familyColor(family: org.openstrap.app.data.Workouts.Family): Color 
  */
 internal fun sportFamilyColor(
     type: Int,
-    family: org.openstrap.app.data.Workouts.Family = org.openstrap.app.data.Workouts.family(type),
+    family: org.openstrap.core.scores.Workouts.Family = org.openstrap.core.scores.Workouts.family(type),
 ): Color = familyColor(colorFamily(type, family))
 
 /** The family whose colour and light [type] takes as [family] ([sportFamilyColor]). */
 internal fun colorFamily(
     type: Int,
-    family: org.openstrap.app.data.Workouts.Family = org.openstrap.app.data.Workouts.family(type),
-): org.openstrap.app.data.Workouts.Family =
-    if (family == org.openstrap.app.data.Workouts.family(type)) {
-        org.openstrap.app.data.Workouts.family(org.openstrap.app.data.Workouts.tileType(type))
+    family: org.openstrap.core.scores.Workouts.Family = org.openstrap.core.scores.Workouts.family(type),
+): org.openstrap.core.scores.Workouts.Family =
+    if (family == org.openstrap.core.scores.Workouts.family(type)) {
+        org.openstrap.core.scores.Workouts.family(org.openstrap.core.scores.Workouts.tileType(type))
     } else {
         family
     }
@@ -64,8 +64,8 @@ private const val LIGHT_STRENGTH = 225f
 private const val LIGHT_MIND = 160f
 private const val LIGHT_DEFAULT = 45f
 
-internal fun familyLightAngle(family: org.openstrap.app.data.Workouts.Family): Float = when (family) {
-    org.openstrap.app.data.Workouts.Family.Strength -> LIGHT_STRENGTH
-    org.openstrap.app.data.Workouts.Family.MindBody -> LIGHT_MIND
+internal fun familyLightAngle(family: org.openstrap.core.scores.Workouts.Family): Float = when (family) {
+    org.openstrap.core.scores.Workouts.Family.Strength -> LIGHT_STRENGTH
+    org.openstrap.core.scores.Workouts.Family.MindBody -> LIGHT_MIND
     else -> LIGHT_DEFAULT
 }

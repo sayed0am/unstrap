@@ -16,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.settings.SettingsStore
 
 /** A restore's "write every day again" holds when a sync's calories step is already running. */

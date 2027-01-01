@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import org.openstrap.app.ble.GattBluetoothLink
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.GattException
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.Strap
 import org.openstrap.core.strap.StrapKind

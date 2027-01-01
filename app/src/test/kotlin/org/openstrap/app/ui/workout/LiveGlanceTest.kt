@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutTarget
 
 class LiveGlanceTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
@@ -143,22 +143,22 @@ class LiveGlanceTest {
     private fun hiit(m: IntervalMoment) = run(target = null).copy(sportType = 49, gps = false, distanceMeters = null, interval = m)
 
     @Test fun `intervals work in red with the seconds left, rest in green with Skip rest`() {
-        val work = Glance.of(hiit(IntervalMoment(org.openstrap.app.data.Phase.Work(2, now - 6, 26), 3, 8, left = 14, nextRest = 10)))
+        val work = Glance.of(hiit(IntervalMoment(org.openstrap.core.scores.Phase.Work(2, now - 6, 26), 3, 8, left = 14, nextRest = 10)))
         assertEquals("14", work.figure)
         assertEquals("Work, round 3 of 8", work.line1)
         assertEquals("Then 10 s rest, 142 bpm", work.line2)
         assertEquals(GlanceTint.Work, work.tint)
         assertEquals(GlanceAction.Pause, work.action)
-        val rest = Glance.of(hiit(IntervalMoment(org.openstrap.app.data.Phase.Rest(2, now - 3, 36), 4, 8, left = 7, drop = 19)))
+        val rest = Glance.of(hiit(IntervalMoment(org.openstrap.core.scores.Phase.Rest(2, now - 3, 36), 4, 8, left = 7, drop = 19)))
         assertEquals("Rest, round 4 next", rest.line1)
         assertEquals("142 bpm, down 19", rest.line2)
         assertEquals(GlanceTint.Rest, rest.tint)
         assertEquals(GlanceAction.Skip, rest.action)
         assertEquals("Skip rest", rest.actionLabel)
         assertEquals("+10 s", rest.secondLabel)
-        val emom = Glance.of(hiit(IntervalMoment(org.openstrap.app.data.Phase.Work(0, now, null), 1, 12, left = 40, everyMinute = true)))
+        val emom = Glance.of(hiit(IntervalMoment(org.openstrap.core.scores.Phase.Work(0, now, null), 1, 12, left = 40, everyMinute = true)))
         assertEquals("Done", emom.actionLabel)
-        val warm = Glance.of(hiit(IntervalMoment(org.openstrap.app.data.Phase.WarmUp, 1, 8)))
+        val warm = Glance.of(hiit(IntervalMoment(org.openstrap.core.scores.Phase.WarmUp, 1, 8)))
         assertEquals("Start rounds", warm.actionLabel)
     }
 
@@ -172,14 +172,14 @@ class LiveGlanceTest {
     }
 
     @Test fun `a game shows its period, zone and effort, and Half time`() {
-        val m = IntervalMoment(org.openstrap.app.data.Phase.Work(0, now - 1930, 2700), 1, 2, left = 770, periodLength = 2700)
+        val m = IntervalMoment(org.openstrap.core.scores.Phase.Work(0, now - 1930, 2700), 1, 2, left = 770, periodLength = 2700)
         val g = Glance.of(run(target = null).copy(sportType = 18, gps = false, distanceMeters = null, interval = m, effort = 3))
         assertEquals("1st half, 32:10", g.line1)
         assertEquals("Zone 3, effort 3", g.line2)
         assertEquals(GlanceAction.Skip, g.action)
         assertEquals("Half time", g.actionLabel)
         val ht = Glance.of(run(target = null).copy(sportType = 18, gps = false, distanceMeters = null, effort = 3,
-            interval = IntervalMoment(org.openstrap.app.data.Phase.Rest(0, now - 100, 3300), 2, 2, left = 492, periodLength = 2700)))
+            interval = IntervalMoment(org.openstrap.core.scores.Phase.Rest(0, now - 100, 3300), 2, 2, left = 492, periodLength = 2700)))
         assertEquals("Half time, 8:12 left", ht.line1)
         assertEquals("Start 2nd half", ht.actionLabel)
         val free = Glance.of(run(target = null).copy(sportType = 17, gps = false, distanceMeters = null))

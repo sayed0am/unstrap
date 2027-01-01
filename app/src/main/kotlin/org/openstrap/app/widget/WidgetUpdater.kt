@@ -15,6 +15,9 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.updateAll
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -28,17 +31,14 @@ import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.catching
 import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.launchForBroadcast
 import org.openstrap.app.presentation.StrapBands
+import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** A widget's receiver, which the launcher knows it by, and its Glance widget. */
 class Registration(val receiver: Class<out GlanceAppWidgetReceiver>, val widget: () -> GlanceAppWidget)

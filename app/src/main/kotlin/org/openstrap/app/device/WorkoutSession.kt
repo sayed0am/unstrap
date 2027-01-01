@@ -25,22 +25,32 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.RecoveryEngine
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.point
-import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.db.toRow
+import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.app.data.StrapAction
+import org.openstrap.app.data.StrapSession
+import org.openstrap.app.data.restingHr
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.sportSettings
 import org.openstrap.app.data.settings.stillSecondsFor
+import org.openstrap.app.data.vo2max
+import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.Cue
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutBuzz
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
+import org.openstrap.core.scores.point
+import org.openstrap.core.scores.restingHrIn
+import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.SettingsStore
 
 sealed interface WorkoutState {
@@ -63,8 +73,8 @@ sealed interface WorkoutState {
         /** Strength: false when this workout was started with sets not tracked. */
         val trackSets: Boolean = true,
         /**
-         * A structured workout ([org.openstrap.app.data.Structure]): its rounds so far, which say the phase
-         * ([org.openstrap.app.data.Phases]), and the seconds added to the rest under way (+10 s).
+         * A structured workout ([org.openstrap.core.scores.Structure]): its rounds so far, which say the phase
+         * ([org.openstrap.core.scores.Phases]), and the seconds added to the rest under way (+10 s).
          */
         val rounds: List<org.openstrap.core.db.AppWorkoutRound> = emptyList(),
         val restExtra: Long = 0,
@@ -88,11 +98,11 @@ sealed interface WorkoutState {
             if ((part in failing) == failed) this else copy(failing = if (failed) failing + part else failing - part)
 
         /** Parsed once per state, not on every read: the rounds' clock reads it each second. */
-        val structure: org.openstrap.app.data.Structure? by lazy { org.openstrap.app.data.Structure.parse(workout.structure) }
+        val structure: org.openstrap.core.scores.Structure? by lazy { org.openstrap.core.scores.Structure.parse(workout.structure) }
 
         /** The phase now, by the workout's active time. */
-        fun phase(now: Long): org.openstrap.app.data.Phase? = structure?.let { s ->
-            org.openstrap.app.data.Phases.phase(s, rounds, { t -> WorkoutRecorder.activeSeconds(workout, minOf(t, now)) }, restExtra)
+        fun phase(now: Long): org.openstrap.core.scores.Phase? = structure?.let { s ->
+            org.openstrap.core.scores.Phases.phase(s, rounds, { t -> WorkoutRecorder.activeSeconds(workout, minOf(t, now)) }, restExtra)
         }
         val paused: Boolean get() = workout.pausedAt != null
         val strength: Boolean get() = trackSets && workout.sportType in org.openstrap.core.scores.SportTypes.STRENGTH
@@ -145,7 +155,7 @@ class WorkoutSession(
     private val settings: SettingsStore,
     private val strap: StrapController,
     /** Max heart rate as every zone reads it, read afresh as each workout starts. */
-    private val maxHeartRates: org.openstrap.app.data.MaxHeartRates,
+    private val maxHeartRates: org.openstrap.core.scores.MaxHeartRates,
     /** A coaching buzz never plays while a call rings: a motor pattern cuts off the call's buzz (hardware test). */
     private val callRinging: () -> Boolean = { false },
     /** A finished workout was saved or changed, by its start: auto sync writes it to Health Connect. Returns at once. */
@@ -214,7 +224,7 @@ class WorkoutSession(
      * Seconds in each live zone so far ([WorkoutRecorder.liveZone]), for "6:40 in zone". A read-only list, not an
      * IntArray, so the live screens that take it stay stable for Compose and skip when it hasn't changed.
      */
-    private val _zoneSeconds = MutableStateFlow(List(org.openstrap.app.data.Workouts.ZONES) { 0 })
+    private val _zoneSeconds = MutableStateFlow(List(org.openstrap.core.scores.Workouts.ZONES) { 0 })
     val zoneSeconds: StateFlow<List<Int>> = _zoneSeconds
     private var lastReading: Pair<Long, Int>? = null
 
@@ -345,7 +355,7 @@ class WorkoutSession(
             askSince = now
             val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let { it.end!! + restRule(w).seconds }
             // Tracking and logging sets are the sport's settings at its start, which Ready saved then.
-            val saved = catching { settings.sportSettings.first()[org.openstrap.app.data.Workouts.tileType(w.sportType)] }
+            val saved = catching { settings.sportSettings.first()[org.openstrap.core.scores.Workouts.tileType(w.sportType)] }
                 .onFailure { log("workout: sport settings not read: $it") }.getOrNull()
             begin(w, maxHr) {
                 it.copy(
@@ -362,9 +372,9 @@ class WorkoutSession(
      * [StartResult.Failed] when its row or its recording couldn't be set up (nothing is left half started).
      */
     fun start(
-        sportType: Int, askToEnd: Boolean = true, target: org.openstrap.app.data.WorkoutTarget? = null,
+        sportType: Int, askToEnd: Boolean = true, target: org.openstrap.core.scores.WorkoutTarget? = null,
         useGps: Boolean = false, keepRoute: Boolean = false,
-        rest: org.openstrap.app.data.Strength.Rest? = null, setsTarget: Int? = null,
+        rest: org.openstrap.core.scores.Strength.Rest? = null, setsTarget: Int? = null,
         /** Started late: the workout began here, earlier, and [seed] holds its live readings so far. */
         from: Long? = null, seed: List<Pair<Long, Int>> = emptyList(), seedSteps: Int? = null,
         /** Strength: a log card after each set. Rounds or periods ([AppWorkout.structure]). */
@@ -395,7 +405,7 @@ class WorkoutSession(
                 _stats.value = null
                 sum = 0
                 count = 0
-                _zoneSeconds.value = List(org.openstrap.app.data.Workouts.ZONES) { 0 }
+                _zoneSeconds.value = List(org.openstrap.core.scores.Workouts.ZONES) { 0 }
                 lastReading = null
                 trace.clear()
                 _heartLine.value = emptyList()
@@ -433,7 +443,7 @@ class WorkoutSession(
         if (w.pausedAt != null) w else w.copy(laps = (w.lapMarks + now()).joinToString(",")).also {
             if (!callRinging()) {
                 scope.launch {
-                    catching { strap.buzz(org.openstrap.app.data.Cue.BackInTarget.pattern) }.onFailure { log("buzz lap not played: $it") }
+                    catching { strap.buzz(Cue.BackInTarget.pattern) }.onFailure { log("buzz lap not played: $it") }
                 }
             }
         }
@@ -487,7 +497,7 @@ class WorkoutSession(
         if (_state.value is WorkoutState.Recording) return
         log("strap session: the ${e.state} that didn't go out goes now")
         catching {
-            val sport = org.openstrap.app.data.Workouts.strapType(e.w.sportType)
+            val sport = org.openstrap.core.scores.Workouts.strapType(e.w.sportType)
             strap.sportSession(e.state, sport, e.w.start, e.elapsed, reconnect = false)
         }
             .onSuccess { if (unsentEnd === e) unsentEnd = null }
@@ -510,7 +520,7 @@ class WorkoutSession(
             state == org.openstrap.protocol.services.SportSession.State.ABANDON
         if (state == org.openstrap.protocol.services.SportSession.State.START) unsentEnd = null
         if (send) scope.launch {
-            catching { strap.sportSession(state, org.openstrap.app.data.Workouts.strapType(w.sportType), w.start, elapsed, reconnect) }
+            catching { strap.sportSession(state, org.openstrap.core.scores.Workouts.strapType(w.sportType), w.start, elapsed, reconnect) }
                 .onSuccess { if (end) unsentEnd = null }
                 .onFailure {
                     (strap as? StrapManager)?.log("strap session $state not sent: ${it.message}")
@@ -528,18 +538,18 @@ class WorkoutSession(
     }
 
     /**
-     * The strap's pushes: a pause, resume or stop it made itself is followed ([WorkoutRecorder.strapAction]), and "heart
+     * The strap's pushes: a pause, resume or stop it made itself is followed ([StrapSession.strapAction]), and "heart
      * rate back to normal" asks the same question as [checkStopped].
      */
     private fun onStrapPush(p: org.openstrap.protocol.services.SportSession.Push) {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (p is org.openstrap.protocol.services.SportSession.Push.StateChanged) {
-            val action = WorkoutRecorder.strapAction(p.state, r.paused) ?: return
+            val action = StrapSession.strapAction(p.state, r.paused) ?: return
             (strap as? StrapManager)?.log("strap session: the strap sent ${p.state}, workout follows")
             when (action) {
-                WorkoutRecorder.StrapAction.PAUSE -> pauseFrom(toStrap = false)
-                WorkoutRecorder.StrapAction.RESUME -> resumeFrom(toStrap = false)
-                WorkoutRecorder.StrapAction.END -> endNow(toStrap = false)
+                StrapAction.PAUSE -> pauseFrom(toStrap = false)
+                StrapAction.RESUME -> resumeFrom(toStrap = false)
+                StrapAction.END -> endNow(toStrap = false)
             }
             return
         }
@@ -667,7 +677,7 @@ class WorkoutSession(
                     return@withLock
                 }
                 left = null
-                strapState(WorkoutRecorder.closingState(kept), w, send = toStrap)
+                strapState(StrapSession.closingState(kept), w, send = toStrap)
                 keepAlive?.cancel()
                 stop(keepLive = true)
                 // Under a minute is a mis-tap or a test, not a workout: nothing is kept, and the app says so.
@@ -698,8 +708,8 @@ class WorkoutSession(
     private suspend fun store(ended: AppWorkout, recorded: Long, kept: Boolean, route: List<Route.Point>): Result<Unit> = catching<Unit> {
         if (kept) {
             val end = ended.end ?: recorded
-            val stretches = org.openstrap.app.data.Rewards.stretches(route.filter { it.t in ended.from..end }, ended.pauseRanges)
-                .let(org.openstrap.app.data.Rewards.Stretch::format)
+            val stretches = org.openstrap.core.scores.Rewards.stretches(route.filter { it.t in ended.from..end }, ended.pauseRanges)
+                .let(org.openstrap.core.scores.Rewards.Stretch::format)
             val hr = dao.appWorkoutHeartRateOnce(ended.start)
             dao.upsertAppWorkout(editor.withEffect(ended.copy(stretches = stretches), hr, route))
         } else {
@@ -750,7 +760,7 @@ class WorkoutSession(
         // A strap session it ran stops too.
         strapSessions = catching { settings.strapSessions.first() }
             .onFailure { log("workout: strap sessions setting not read: $it") }.getOrDefault(true)
-        strapState(WorkoutRecorder.closingState(kept), ended)
+        strapState(StrapSession.closingState(kept), ended)
         if (!kept) return
         _state.update { WorkoutState.Ended(w.start) }
         editor.refreshDays(ended.from, last)
@@ -885,7 +895,7 @@ class WorkoutSession(
 
     /* ------------------------------------------- Strength -------------------------------------------- */
 
-    private fun restRule(w: AppWorkout) = org.openstrap.app.data.Strength.Rest.parse(w.rest) ?: org.openstrap.app.data.Strength.Rest.DEFAULT
+    private fun restRule(w: AppWorkout) = Strength.Rest.parse(w.rest) ?: Strength.Rest.DEFAULT
 
     /** "Start set N": ends any rest under way and begins the next set. */
     fun startSet() = editSets { r ->
@@ -932,7 +942,7 @@ class WorkoutSession(
     }
 
     /** "+30 s". */
-    fun extendRest() = editSets { r -> r.restUntil?.let { r.copy(restUntil = it + org.openstrap.app.data.Strength.EXTEND_S) } ?: r }
+    fun extendRest() = editSets { r -> r.restUntil?.let { r.copy(restUntil = it + org.openstrap.core.scores.Strength.EXTEND_S) } ?: r }
 
     /** [change] to the sets under the lock, saved; [then] runs once it is applied, not when it changed nothing. */
     private fun editSets(then: (() -> Unit)? = null, change: (WorkoutState.Recording) -> WorkoutState.Recording) {
@@ -963,7 +973,7 @@ class WorkoutSession(
     private fun checkRest() {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (restEnded(r) == null) return
-        editSets(then = { cue(org.openstrap.app.data.Cue.RestOver) }) { restEnded(it) ?: it }
+        editSets(then = { cue(org.openstrap.core.scores.Cue.RestOver) }) { restEnded(it) ?: it }
     }
 
     /** [r] with its rest ended now, when a finished set's rest is under way, not paused, and over; else null. */
@@ -972,7 +982,7 @@ class WorkoutSession(
         val last = r.sets.lastOrNull()?.takeIf { it.restEnd == null }
         val setEnd = last?.end
         val over = until != null && setEnd != null &&
-            org.openstrap.app.data.Strength.restOver(restRule(r.workout), setEnd, until, window, now())
+            org.openstrap.core.scores.Strength.restOver(restRule(r.workout), setEnd, until, window, now())
         if (!over || last == null) return null
         return r.copy(sets = r.sets.dropLast(1) + last.copy(restEnd = now()), restUntil = null)
     }
@@ -1001,7 +1011,7 @@ class WorkoutSession(
     fun addRest() {
         val t = now()
         _state.update { s ->
-            (s as? WorkoutState.Recording)?.takeIf { it.phase(t) is org.openstrap.app.data.Phase.Rest }
+            (s as? WorkoutState.Recording)?.takeIf { it.phase(t) is org.openstrap.core.scores.Phase.Rest }
                 ?.let { it.copy(restExtra = it.restExtra + REST_ADD_S) } ?: s
         }
         scope.launch { lock.withLock { keepLive() } }
@@ -1023,8 +1033,8 @@ class WorkoutSession(
     }
 
     /**
-     * Moves a structured workout's rounds on ([org.openstrap.app.data.Phases]): once a second by the clock (and by the
-     * distance, for run reps), or now on a tap ([skip]). A switch buzzes the strap ([org.openstrap.app.data.WorkoutBuzz]),
+     * Moves a structured workout's rounds on ([org.openstrap.core.scores.Phases]): once a second by the clock (and by the
+     * distance, for run reps), or now on a tap ([skip]). A switch buzzes the strap ([org.openstrap.core.scores.WorkoutBuzz]),
      * and the phone beeps the last three seconds of a timed phase when its sound is on. Paused, the clock doesn't move.
      */
     private fun stepRounds(skip: Boolean) {
@@ -1037,10 +1047,10 @@ class WorkoutSession(
                 val w = r.workout
                 val active = { at: Long -> WorkoutRecorder.activeSeconds(w, minOf(at, t)) }
                 // Copied only when a round ends and needs its peak, not every second.
-                val peak = { a: Long, b: Long -> org.openstrap.app.data.Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
+                val peak = { a: Long, b: Long -> Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
                 val meters = { from: Long -> repMeters(from, w.pauseRanges) }
-                val step = if (skip) org.openstrap.app.data.Phases.skip(s, r.rounds, w.start, t, active, peak)
-                    else org.openstrap.app.data.Phases.tick(s, r.rounds, w.start, t, active, meters, peak, r.restExtra)
+                val step = if (skip) org.openstrap.core.scores.Phases.skip(s, r.rounds, w.start, t, active, peak)
+                    else org.openstrap.core.scores.Phases.tick(s, r.rounds, w.start, t, active, meters, peak, r.restExtra)
                 if (step.rounds != r.rounds) {
                     // Every round is written each time, as the sets are, so the next step saves what a failed one didn't.
                     val failed = catching { dao.upsertRounds(step.rounds) }.onFailure { log("rounds not saved: ${it.message}") }.isFailure
@@ -1051,11 +1061,11 @@ class WorkoutSession(
                     }
                     keepLive()
                 }
-                step.switch?.let { buzz(org.openstrap.app.data.WorkoutBuzz.of(it, game = s is org.openstrap.app.data.Structure.Periods), it.name) }
+                step.switch?.let { buzz(WorkoutBuzz.of(it, game = s is Structure.Periods), it.name) }
                 if (step.switch == null && !skip) {
                     val ends = when (val p = (_state.value as? WorkoutState.Recording)?.phase(t)) {
-                        is org.openstrap.app.data.Phase.Work -> p.endsAt
-                        is org.openstrap.app.data.Phase.Rest -> p.endsAt
+                        is org.openstrap.core.scores.Phase.Work -> p.endsAt
+                        is org.openstrap.core.scores.Phase.Rest -> p.endsAt
                         else -> null
                     }
                     val left = ends?.let { it - active(t) }
@@ -1080,7 +1090,7 @@ class WorkoutSession(
         return m
     }
 
-    /** A named buzz ([org.openstrap.app.data.WorkoutBuzz]), as quiet as a coaching cue: never during a call or Do Not Disturb. */
+    /** A named buzz ([org.openstrap.core.scores.WorkoutBuzz]), as quiet as a coaching cue: never during a call or Do Not Disturb. */
     private fun buzz(pattern: List<Int>, what: String) {
         if (callRinging()) return
         val filter = context.getSystemService(android.app.NotificationManager::class.java).currentInterruptionFilter
@@ -1131,7 +1141,7 @@ class WorkoutSession(
     private suspend fun maxHeartRate() =
         catching { maxHeartRates.now().bpm }.onFailure { log("workout: max heart rate not read: $it") }.getOrDefault(DEFAULT_MAX_HR)
 
-    private var coach = org.openstrap.app.data.Coach(null)
+    private var coach = org.openstrap.core.scores.Coach(null)
 
     /** This workout's GPS fixes, oldest first: for distance, pace and the map; saved only when the route is kept. */
     private val _route = MutableStateFlow<List<Route.Point>>(emptyList())
@@ -1166,7 +1176,7 @@ class WorkoutSession(
         // A distance goal buzzes at halfway and once reached; when is kept for the summary.
         if (!r.paused) coach.distance(now(), meters)?.let { c ->
             cue(c)
-            if (c == org.openstrap.app.data.Cue.GoalReached) { val t = now(); update { it.copy(targetReachedAt = t) } }
+            if (c == org.openstrap.core.scores.Cue.GoalReached) { val t = now(); update { it.copy(targetReachedAt = t) } }
         }
         if (kotlin.math.abs((w.distanceMeters ?: 0f) - meters) < 5f) return
         update { it.copy(distanceMeters = meters, distanceFromSteps = fromSteps) }
@@ -1203,7 +1213,7 @@ class WorkoutSession(
         // Waited for, so the calm down's own switch-off can't land after this workout turns the stream on.
         calmJob?.cancelAndJoin()
         calmJob = null
-        coach = org.openstrap.app.data.Coach(org.openstrap.app.data.WorkoutTarget.parse(w0.target), w0.targetReachedAt)
+        coach = org.openstrap.core.scores.Coach(org.openstrap.core.scores.WorkoutTarget.parse(w0.target), w0.targetReachedAt)
         strapSessions = catching { settings.strapSessions.first() }
             .onFailure { log("workout: strap sessions setting not read: $it") }.getOrDefault(true)
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
@@ -1237,7 +1247,8 @@ class WorkoutSession(
         wake = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
         watchForCar()
-        restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
+        val zone = java.time.ZoneId.systemDefault().toKotlinTimeZone()
+        restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), zone).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
         recordJob?.cancelAndJoin()
         for ((t, bpm) in seed) record(t, bpm)
@@ -1274,7 +1285,7 @@ class WorkoutSession(
                 }
             }
             // So are a structured workout's rounds, screen on or off.
-            if (org.openstrap.app.data.Structure.parse(w.structure) != null) launch {
+            if (org.openstrap.core.scores.Structure.parse(w.structure) != null) launch {
                 while (isActive) {
                     stepRounds(skip = false)
                     delay(1_000 - System.currentTimeMillis() % 1_000)
@@ -1296,15 +1307,15 @@ class WorkoutSession(
 
     /**
      * The live kcal, every [KCAL_TICK_MS] while [w] records. Resting HR and VO2max are read once, by the rules the saved
-     * workout's kcal uses ([org.openstrap.app.data.WorkoutEffectEngine]), so the figure at the end is about the one
+     * workout's kcal uses ([org.openstrap.core.scores.WorkoutEffectEngine]), so the figure at the end is about the one
      * saved. Minutes a history fill wrote and the strap's own step minutes are read again every [KCAL_READ_TICKS].
      */
     private suspend fun countKcal(w: AppWorkout, maxHr: Int) {
         val profile = catching { settings.profile.first() }.onFailure { log("kcal: profile not read: $it") }.getOrNull() ?: return
-        if (org.openstrap.app.data.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
+        if (org.openstrap.core.scores.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
         val zone = java.time.ZoneId.systemDefault()
         val date = java.time.Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate()
-        val resting = catching { org.openstrap.app.data.WorkoutEffectEngine(dao).restingHr(w.from, zone) }
+        val resting = catching { org.openstrap.core.scores.WorkoutEffectEngine(dao).restingHr(w.from, zone) }
             .onFailure { log("kcal: resting heart rate not read: $it") }.getOrDefault(DEFAULT_RESTING_HR.toFloat())
         val vo2 = catching { RecoveryEngine(dao).vo2max(profile, date, zone) }.onFailure { log("kcal: VO2 max not read: $it") }.getOrNull()
         var history = emptyList<AppWorkoutHeartRate>()
@@ -1381,12 +1392,12 @@ class WorkoutSession(
      * Plays a coaching cue on the strap, never while a call rings or Do Not Disturb silences everything. A cue that
      * arrives late (out of range, ~5 s) is never retried: the notification still shows where you are.
      */
-    private fun cue(c: org.openstrap.app.data.Cue) {
+    private fun cue(c: org.openstrap.core.scores.Cue) {
         if (callRinging()) return
         // Mind and body is a quiet strap: no halfway and no zone cues, and one soft buzz when its length is over.
         val r = _state.value as? WorkoutState.Recording
-        if (r != null && org.openstrap.app.data.Workouts.family(r.workout.sportType) == org.openstrap.app.data.Workouts.Family.MindBody) {
-            if (c == org.openstrap.app.data.Cue.GoalReached) buzz(org.openstrap.app.data.WorkoutBuzz.SOFT, "length over")
+        if (r != null && Workouts.family(r.workout.sportType) == Workouts.Family.MindBody) {
+            if (c == org.openstrap.core.scores.Cue.GoalReached) buzz(org.openstrap.core.scores.WorkoutBuzz.SOFT, "length over")
             return
         }
         val filter = context.getSystemService(android.app.NotificationManager::class.java).currentInterruptionFilter
@@ -1397,8 +1408,8 @@ class WorkoutSession(
     }
 
     /** The last coaching cue, for the live screen to show what the buzz meant. */
-    private val _lastCue = MutableStateFlow<org.openstrap.app.data.Cue?>(null)
-    val lastCue: StateFlow<org.openstrap.app.data.Cue?> = _lastCue
+    private val _lastCue = MutableStateFlow<org.openstrap.core.scores.Cue?>(null)
+    val lastCue: StateFlow<org.openstrap.core.scores.Cue?> = _lastCue
 
     /**
      * Starts the foreground service for a workout recording [sportType]. From the background (a restore after a

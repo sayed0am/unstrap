@@ -1,13 +1,13 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.Vo2max
-import org.openstrap.app.i18n.Strings
-import org.openstrap.core.settings.Goals
 import java.time.ZoneId
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.Vo2max
+import org.openstrap.core.settings.Goals
 
 /*
  * Text the data package used to write itself (audit finding A10). Data now hands over values only, and the screens

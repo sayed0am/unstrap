@@ -1,24 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import org.openstrap.app.ui.theme.Ink
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.material3.Text
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableLongStateOf
-import org.openstrap.app.ui.workout.ZONE_COLORS
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.ui.workout.PhoneSummary
-import org.openstrap.app.ui.workout.SummaryCopy
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -27,19 +8,39 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.openstrap.core.db.SleepSession
 import kotlin.math.abs
+import org.openstrap.app.R
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.WorkoutRecorder
 
 /** The trim frame's sides, the handles. The strip is inset by as much so either side can reach its end. */
 internal val TrimSide = 12.dp
@@ -302,7 +303,7 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
     val step = 10L
     val points = remember(summary) {
         val n = ((last - first) / step + 1).toInt().coerceAtLeast(2)
-        org.openstrap.app.data.Summaries.bucketMeans(summary.recorded, n, { ((it.timestamp - first) / step).toInt() }, { it.bpm.toFloat() })
+        Summaries.bucketMeans(summary.recorded, n, { ((it.timestamp - first) / step).toInt() }, { it.bpm.toFloat() })
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         Text(

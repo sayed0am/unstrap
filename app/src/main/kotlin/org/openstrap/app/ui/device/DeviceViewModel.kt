@@ -21,7 +21,6 @@ import org.openstrap.app.R
 import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.catching
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -36,6 +35,7 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
+import org.openstrap.core.catching
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.PairedDevice

@@ -1,10 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
-import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,31 +11,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import org.openstrap.app.R
+import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.RECOVERY_FAILED
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.pictures.EnergyRuler
-import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.offTag
-import androidx.compose.ui.geometry.Offset
+import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.pictures.EnergyRuler
 import org.openstrap.app.ui.glow.pictures.LevelFill
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * Today's recovery cards: Recovery, Load, To recover and Charge.
@@ -48,7 +49,7 @@ import org.openstrap.app.ui.glow.pictures.WeekOfDots
 
 /**
  * This morning's Recovery, later in the day (spec 4.2): a week of dots through the band of your usual
- * ([org.openstrap.app.data.RecoveryResult.readinessTrend], [org.openstrap.app.data.RecoveryResult.readinessUsual]),
+ * ([org.openstrap.core.scores.RecoveryResult.readinessTrend], [org.openstrap.core.scores.RecoveryResult.readinessUsual]),
  * the score in dots, and Above or Below usual when it's off. The same score the waking
  * hero shows: OpenStrap's, the strap's estimate labelled as such, or why there's none yet.
  */
@@ -59,7 +60,7 @@ internal fun RecoveryEarlierCard(
     failure: RecoveryFailure? = null, onRetry: () -> Unit = {},
     size: PictureSize = PictureSize.Wide,
     /** The day's Recovery, for its week of dots and its usual. Null draws the score alone. */
-    recovery: org.openstrap.app.data.RecoveryResult? = null,
+    recovery: org.openstrap.core.scores.RecoveryResult? = null,
     /** Why there is no score ([TodayCopy.noScore]); a Small says it as a word and a count, a Wide as a phrase. */
     noScore: TodayCopy.NoScore? = null,
     /** What a Small without a score or a reason says in a number's place: the card is waiting ([waitingWord]). */
@@ -131,7 +132,7 @@ private fun noScoreSmallLine(noScore: TodayCopy.NoScore?): String? = when (noSco
 @Composable
 @ReadOnlyComposable
 private fun recoveryPhrase(
-    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.app.data.RecoveryResult?,
+    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.core.scores.RecoveryResult?,
 ): String = when {
     shown.estimate -> noScorePhrase(noScore) ?: stringResource(R.string.core_today_own_score_not_ready_phrase)
     shown.value != null -> stringResource(meaningPhrase(shown.value, recovery?.readiness?.strainAlert == true))
@@ -221,7 +222,7 @@ internal fun LoadCard(
  */
 @Composable
 internal fun RecoverCard(
-    workout: org.openstrap.app.data.WorkoutAnalysis?, now: Long, zone: ZoneId, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
+    workout: WorkoutAnalysis?, now: Long, zone: ZoneId, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val left = workout?.let { TodayCopy.recoverLeft(it.end, it.recoveryMinutes ?: 0, now) }
     val text = left?.let { TodayCopy.recoverShort(it, now, zone) }

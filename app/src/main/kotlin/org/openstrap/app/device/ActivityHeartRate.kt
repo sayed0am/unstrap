@@ -1,6 +1,6 @@
 package org.openstrap.app.device
 
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.services.Endpoints

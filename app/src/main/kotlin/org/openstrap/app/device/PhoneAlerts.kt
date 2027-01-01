@@ -17,6 +17,8 @@ import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
+import java.time.LocalTime
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,15 +33,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.QuietHours
 import org.openstrap.core.settings.SettingsStore
-import java.time.LocalTime
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Buzzes the strap for phone calls and notifications. The strap has no notification module (Zepp leaves the

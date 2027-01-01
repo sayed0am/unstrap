@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,12 +20,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

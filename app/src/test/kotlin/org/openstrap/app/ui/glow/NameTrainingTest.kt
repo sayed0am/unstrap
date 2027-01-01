@@ -4,12 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /** A free training's name stands for its sport's, and the names used before are offered again. */
 class NameTrainingTest {

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import org.openstrap.core.db.SleepSession
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,11 +14,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.SleepEditCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.SleepEdits
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

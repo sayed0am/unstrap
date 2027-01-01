@@ -59,7 +59,7 @@ class DayKeyTravelTest {
         dao.insertDailyCalories(listOf(DailyCaloriesRow(d.toKotlinLocalDate(), 1000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, "")))
         inZone("Europe/London")
         val stats = repo.daily(DailyMetric.RestingHr, d, d.plusDays(1)).first()
-        assertEquals(listOf(d to 52f, d.plusDays(1) to 54f), stats.map { it.date to it.value })
+        assertEquals(listOf(d to 52f, d.plusDays(1) to 54f), stats.map { it.day to it.value })
         assertEquals(setOf(d), repo.dailyCalories(d.minusDays(1), d.plusDays(1)).first().keys)
         assertEquals(listOf(52), repo.restingHr(d, d).first().map { it.bpm })
     }

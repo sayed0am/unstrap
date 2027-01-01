@@ -3,17 +3,19 @@ package org.openstrap.app.data.db
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.Route
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.point
+import org.openstrap.core.scores.toRow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /** A version 12 database, as phones have it, opens at 13 with its kept routes intact and the new fields empty. */
 @RunWith(RobolectricTestRunner::class)

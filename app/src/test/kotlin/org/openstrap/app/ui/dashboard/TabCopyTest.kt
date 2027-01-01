@@ -1,27 +1,27 @@
 package org.openstrap.app.ui.dashboard
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.Recovery.Contributor
-import org.openstrap.app.data.Recovery.Factor
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.ClockSetting
+import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
-import java.util.Locale
-import org.openstrap.app.presentation.TabCopy
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Recovery.Contributor
+import org.openstrap.core.scores.Recovery.Factor
+import org.openstrap.core.scores.SleepRegularity
 
 /** The words on the Recovery, Sleep and Activity tabs (spec 5 and 7). */
 class TabCopyTest {
     // The expected numbers are written the English way, and the German test below sets its own.
     @get:Rule val locale = LocaleRule(Locale.US)
 
-    private fun c(f: Factor, score: Int) = Contributor(f, score, org.openstrap.app.data.Recovery.Detail.Asleep(0))
+    private fun c(f: Factor, score: Int) = Contributor(f, score, org.openstrap.core.scores.Recovery.Detail.Asleep(0))
 
     @Test fun `recovery against yesterday`() {
         assertEquals("+3 vs yesterday", TabCopy.vsYesterday(78, 75))

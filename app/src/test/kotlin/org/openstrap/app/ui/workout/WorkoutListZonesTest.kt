@@ -18,16 +18,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HrStreamMark
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -72,7 +73,7 @@ class WorkoutListZonesTest {
         dao.insertAppWorkoutHeartRate(phoneHr)
 
         val profile = flowOf(UserProfile(maxHeartRate = maxHr))
-        val vm = WorkoutsViewModel(org.openstrap.app.data.RoomWorkoutRepository(dao, profile, org.openstrap.app.data.MaxHeartRates(dao, profile), flowOf(HeartZones.STANDARD)))
+        val vm = WorkoutsViewModel(org.openstrap.app.data.RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, profile), flowOf(HeartZones.STANDARD)))
         val list = withTimeout(10_000) { vm.workouts.first { l -> l.size == 3 && l.count { it.zoneSeconds.sum() > 0 } == 2 } }
 
         val strapRow = list.single { !it.fromPhone && it.workout.start == hard.start }

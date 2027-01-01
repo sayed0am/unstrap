@@ -1,8 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,13 +12,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.Workouts
 
 /*
  * A badge or a personal best on its own, in a sheet over Goals and bests or All badges (rules A4, boards HaloBadgeSheet

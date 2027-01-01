@@ -5,6 +5,10 @@ import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import java.io.OutputStream
+import java.lang.reflect.Proxy
+import java.util.Collections
+import java.util.zip.ZipException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +33,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -41,13 +44,10 @@ import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.OutputStream
-import java.lang.reflect.Proxy
-import java.util.Collections
-import java.util.zip.ZipException
 
 /** The Strap page drives the strap and the settings through its view model only, and backup through the repository (audit A2, A3). */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -105,4 +105,4 @@ internal fun sportOne(sportType: Int, strings: Strings = Strings.app): String =
 
 /** A sport as what you're doing ("Running"), for the header during it; its name where no verb reads well. */
 internal fun sportDoing(sportType: Int, strings: Strings = Strings.app): String =
-    shortSport(sportType)?.let { strings.get(it.doing) } ?: org.openstrap.app.data.Workouts.sportName(sportType)
+    shortSport(sportType)?.let { strings.get(it.doing) } ?: org.openstrap.core.scores.Workouts.sportName(sportType)

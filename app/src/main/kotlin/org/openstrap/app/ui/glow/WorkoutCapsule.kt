@@ -1,12 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.presentation.WorkoutColors
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -30,27 +23,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.R
+import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.app.ui.glow.draw.GlowMotion
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.ControlSurface
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.LiveGlance
-import org.openstrap.app.ui.workout.GlanceTint
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.GlanceAction
+import org.openstrap.app.ui.workout.GlanceTint
+import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.sportFamilyColor
-import org.openstrap.app.ui.theme.MetricColors
-import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.ControlSurface
+import org.openstrap.core.scores.Workouts
 
 /* ------------------------------------- Rest of the app meanwhile ------------------------------------- */
 

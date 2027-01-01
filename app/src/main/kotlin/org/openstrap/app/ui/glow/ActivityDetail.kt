@@ -1,16 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.DayClock
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Space
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.Vo2maxCopy
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.DayWords
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,35 +27,50 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.R
-import org.openstrap.core.scores.Activity
-import org.openstrap.app.ui.glow.pictures.CountdownRing
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.ui.components.scrub
+import org.openstrap.app.data.Weeks
+import org.openstrap.app.data.day
+import org.openstrap.app.data.loadsByDay
+import org.openstrap.app.data.mvpaByDay
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ActivityCopy
+import org.openstrap.app.presentation.DayClock
+import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.DetailCopy
+import org.openstrap.app.presentation.LoadBand
+import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.Range
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.Vo2maxCopy
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.Range
 import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.WeekLater
 import org.openstrap.app.ui.dashboard.WeekStory
+import org.openstrap.app.ui.glow.pictures.CountdownRing
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * The Activity tab's details (spec 5.3 and 6.1) in the metric template: Heart points, active minutes, Load, VO2 max,
@@ -263,7 +266,7 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
     var scrub by remember(range, date) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     val week = weekOf(date)
-    val byDay = a?.byDay.orEmpty()
+    val byDay = a?.mvpaByDay.orEmpty()
     val day = byDay[date] ?: a?.mvpa
     val headline = when {
         a == null -> DetailHeadline.none(
@@ -337,7 +340,7 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
     var info by rememberSaveable { mutableStateOf(false) }
     val usual = r?.chronicLoad?.takeIf { it > 0f }
     val band = ActivityCopy.usualBand(usual)
-    val byDay = r?.let { it.dailyLoads.toMap() + (date to it.load) }.orEmpty()
+    val byDay = r?.let { it.loadsByDay + (date to it.load) }.orEmpty()
     val days = (range.days - 1 downTo 0).map { date.minusDays(it.toLong()) }
     val values = days.map { byDay[it] }
     val status = r?.let { TodayCopy.loadStatus(it.load, usual, endOfDay = !ctx.isToday) }
@@ -553,7 +556,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
     val last = latestRecoveryEstimate(ctx.workouts)
     val left = last?.let { TodayCopy.recoverLeft(it.end, it.recoveryMinutes ?: 0, now) }
     val shown = left?.let { TodayCopy.recoverShort(it, now, zone) }
-    val source = org.openstrap.app.data.Workouts.recoverySource(rated)
+    val source = org.openstrap.core.scores.Workouts.recoverySource(rated)
     val ended = source?.let { w ->
         Instant.ofEpochSecond(w.end).atZone(zone).let { ActivityCopy.ended(it.toLocalDate(), clockOf(it), ctx.today) }
     }
@@ -776,7 +779,7 @@ private val EverydayKcal = Ink.Tertiary
  * Tapping or holding an hour puts its kcal in the headline ([onPick]).
  */
 @Composable
-private fun HourlyKcal(e: org.openstrap.app.data.EnergyExpenditure.Day, color: Color, onPick: (Int?) -> Unit) {
+private fun HourlyKcal(e: org.openstrap.core.scores.EnergyExpenditure.Day, color: Color, onPick: (Int?) -> Unit) {
     val h = e.hourly
     val stacks = remember(h) { List(24) { listOf(h.workout[it], h.walking[it], h.everyday[it].coerceAtLeast(0f)) } }
     Column(Modifier.fillMaxWidth().padding(top = Space.S8)) {
@@ -990,12 +993,12 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val steps by remember(start, ctx.history) { ctx.history(DailyMetric.Steps, start.minusDays(7), end) }.collectAsStateWithLifecycle(null)
     val zone = ZoneId.systemDefault()
     fun dayOf(w: WorkoutAnalysis) = Instant.ofEpochSecond(w.workout.start).atZone(zone).toLocalDate()
-    val stepsByDay = steps.orEmpty().associate { it.date to Math.round(it.value) }
+    val stepsByDay = steps.orEmpty().associate { it.day to Math.round(it.value) }
     val later = weekLater(ctx, end)
     val days = WeekStory.days(
         week, stepsByDay,
-        later.active + ctx.r?.activity?.byDay.orEmpty().mapValues { it.value.equivalent },
-        ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY }
+        later.active + ctx.r?.activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent },
+        ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
         later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap(),
     )
@@ -1004,12 +1007,12 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val today = LocalDate.now()
     val counted = if (days.any { it.date < today && it.steps != null }) minOf(end, today.minusDays(1)) else end
     val totals = WeekStory.totals(days).copy(stepsADay = WeekStory.totals(days.filter { it.date <= counted }).stepsADay)
-    fun avg(from: LocalDate, to: LocalDate) = steps.orEmpty().filter { it.date in from..to && it.value > 0f }.map { it.value.toDouble() }.takeIf { it.isNotEmpty() }?.average()
+    fun avg(from: LocalDate, to: LocalDate) = steps.orEmpty().filter { it.day in from..to && it.value > 0f }.map { it.value.toDouble() }.takeIf { it.isNotEmpty() }?.average()
     val change = TodayCopy.stepsChange(avg(start, counted), avg(start.minusDays(7), start.minusDays(1)))
     // Workouts go back as far as the app keeps them; the week before counts only once the app has a workout before it.
     val before = start.minusDays(7)
     val workoutsBefore = if (ctx.workouts.any { dayOf(it) < start }) ctx.workouts.count {
-        dayOf(it) in before..start.minusDays(1) && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY
+        dayOf(it) in before..start.minusDays(1) && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY
     } else null
     val headline = when {
         totals.stepsADay != null -> DetailHeadline(Units.count(totals.stepsADay, Units.DOT_LOCALE), WeekStory.label(whole), change)

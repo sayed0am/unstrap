@@ -1,6 +1,10 @@
 package org.openstrap.app.data
 
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -16,11 +20,10 @@ import org.openstrap.app.testing.profile
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.DayWindow
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * Data integrity item 18: a day's calories are worked out by one rule, whether its page works it out or a sync writes its
@@ -56,7 +59,7 @@ class DailyCaloriesOneRuleTest {
     }
 
     @Test fun `a past day's page shows what the sync wrote for it`() = runBlocking {
-        DailyCaloriesHistory(db.healthDao()).update(you, profileChanged = true, zone = ZoneOffset.UTC, now = clock.now)
+        DailyCaloriesHistory(db.healthDao()).update(you, profileChanged = true, zone = TimeZone.UTC, now = clock.now)
         val synced = stored(day)
 
         val page = HealthRepository(db.healthDao()) { clock.now }.recovery(day, you).calories
@@ -72,7 +75,7 @@ class DailyCaloriesOneRuleTest {
         db.healthDao().insertHeartRate((0 until 60).map { HeartRateSample(from + it * 60L, 120) })
 
         val page = checkNotNull(HealthRepository(db.healthDao()) { clock.now }.recovery(today, you).calories)
-        DailyCaloriesHistory(db.healthDao()).update(you, profileChanged = true, zone = ZoneOffset.UTC, now = clock.now)
+        DailyCaloriesHistory(db.healthDao()).update(you, profileChanged = true, zone = TimeZone.UTC, now = clock.now)
         assertEquals(page.totalKcal, stored(today), 0.01f)
     }
 }

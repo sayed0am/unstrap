@@ -52,10 +52,10 @@ class AppContainer(val app: Application) {
     }
     val health = HealthRepository(database.healthDao())
     /** The max heart rate every zone goes by: `maxHeartRates.current` to follow it, `maxHeartRates.now()` to read it once. */
-    val maxHeartRates = org.openstrap.app.data.MaxHeartRates(database.healthDao(), settings.profile)
-    val rewards = org.openstrap.app.data.RewardsKeeper(database.healthDao(), settings, maxHeartRates)
+    val maxHeartRates = org.openstrap.core.scores.MaxHeartRates(database.healthDao(), settings.profile)
+    val rewards = org.openstrap.core.scores.RewardsKeeper(database.healthDao(), settings, maxHeartRates)
     /** Every weigh-in, and the only way to change one: your weight in the profile follows it. */
-    val weightLog = org.openstrap.app.data.WeightLog(database.healthDao(), settings, appScope)
+    val weightLog = org.openstrap.core.scores.WeightLog(database.healthDao(), settings, appScope)
     val scanner = BleScanner(app, Straps.kinds)
     val csv = CsvExporter(database.healthDao())
     val healthConnect = HealthConnectExporter(app, database.healthDao())
@@ -112,7 +112,7 @@ class AppContainer(val app: Application) {
 
     init {
         // The weight kept before there was a log becomes its first entry.
-        appScope.launch { org.openstrap.app.data.WeightLog.begin(database.healthDao(), settings) }
+        appScope.launch { org.openstrap.core.scores.WeightLog.begin(database.healthDao(), settings) }
         // The Recovery cache follows the data from here on.
         health.start(appScope, HealthRepository.recoveryInputs(database))
     }

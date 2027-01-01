@@ -18,17 +18,20 @@ import androidx.work.WorkerParameters
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
+import org.openstrap.app.data.inARow
+import org.openstrap.app.data.weekStart
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.catching
 import org.openstrap.app.presentation.RewardsCopy
+import org.openstrap.core.catching
+import org.openstrap.core.scores.Rewards
 
 /**
  * The weekly recap (workouts spec 3.4): one notification on the first morning of the week about the week before, from
- * the weeks stored ([org.openstrap.app.data.RewardsKeeper]), opening the recap page. Off with its switch, and nothing
+ * the weeks stored ([org.openstrap.core.scores.RewardsKeeper]), opening the recap page. Off with its switch, and nothing
  * for a week without a workout: no nudges.
  */
 object WeeklyRecap {
@@ -50,7 +53,7 @@ object WeeklyRecap {
         val container = (context.applicationContext as OpenStrapApp).container
         val settings = container.settings
         val now = java.time.LocalDateTime.now()
-        val firstDay = container.rewards.firstDay
+        val firstDay = container.rewards.firstDay.toJavaDayOfWeek()
         val thisWeek = Rewards.weekStart(now.toLocalDate(), firstDay)
         if (now.toLocalDate() != thisWeek || now.toLocalTime() !in MORNING) return
         val lastWeek = thisWeek.minusWeeks(1)

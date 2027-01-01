@@ -5,14 +5,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.catching
-import org.openstrap.app.data.db.point
+import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.point
 import org.openstrap.core.settings.SettingsStore
 
 /**
@@ -154,24 +154,24 @@ internal class SavedWorkoutEditor(
         // Only a route from the start: one picked up after a restart would lose the stretches before it.
         val whole = track?.takeIf { it.routeSince <= w.start && it.route.isNotEmpty() }
         if (end == null || whole == null) return w
-        val stretches = org.openstrap.app.data.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
-            .let(org.openstrap.app.data.Rewards.Stretch::format)
+        val stretches = org.openstrap.core.scores.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
+            .let(org.openstrap.core.scores.Rewards.Stretch::format)
         return w.copy(stretches = stretches)
     }
 
-    /** Writes the daily calories rows from [from] to [to] again ([org.openstrap.app.data.DailyCaloriesHistory.updateDays]). */
+    /** Writes the daily calories rows from [from] to [to] again ([org.openstrap.core.scores.DailyCaloriesHistory.updateDays]). */
     suspend fun refreshDays(from: Long, to: Long) {
-        catching { org.openstrap.app.data.DailyCaloriesHistory(dao).updateDays(from, to, settings.profile.first()) }
+        catching { org.openstrap.core.scores.DailyCaloriesHistory(dao).updateDays(from, to, settings.profile.first()) }
             .onFailure { log("daily energy not refreshed: ${it.message}") }
     }
 
     /**
-     * [w] with its average and peak, then its effect ([org.openstrap.app.data.WorkoutEffectEngine]); [route] is the one in
+     * [w] with its average and peak, then its effect ([org.openstrap.core.scores.WorkoutEffectEngine]); [route] is the one in
      * memory at the end. A failure there never costs the workout: it is saved with its stats alone.
      */
     suspend fun withEffect(w: AppWorkout, hr: List<AppWorkoutHeartRate>, route: List<Route.Point>? = null): AppWorkout {
         val stats = WorkoutRecorder.withStats(w, hr)
-        return catching { org.openstrap.app.data.WorkoutEffectEngine(dao).withEffect(stats, hr, settings.profile.first(), route) }
+        return catching { org.openstrap.core.scores.WorkoutEffectEngine(dao).withEffect(stats, hr, settings.profile.first(), route) }
             .getOrDefault(stats)
     }
 

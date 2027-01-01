@@ -1,19 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.OnSurface
-import androidx.compose.runtime.getValue
-import org.openstrap.app.R
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.i18n.Strings
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.Pace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,49 +14,63 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.SplitRow
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.R
+import org.openstrap.app.data.Weeks
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.EarnedLine
+import org.openstrap.app.presentation.Pace
+import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.IconSize
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ExerciseSets
 import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.PeriodLine
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.RoundLine
+import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.familyColor
-import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * The summary's parts that differ by kind of workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): the
@@ -169,7 +169,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     }
 
     fun strength(): SummaryHero {
-        val lifted = org.openstrap.app.data.Strength.kgLifted(summary.sets)
+        val lifted = org.openstrap.core.scores.Strength.kgLifted(summary.sets)
         val sets = FamilySummary.setsDone(summary.sets)
         // Without a log the hero is the sets, and kg lifted isn't shown (spec 2.8); without sets, the minutes.
         return when {
@@ -188,7 +188,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     }
 
     fun intervals(): SummaryHero {
-        val done = org.openstrap.app.data.Phases.roundsDone(summary.rounds)
+        val done = org.openstrap.core.scores.Phases.roundsDone(summary.rounds)
         val reps = summary.structure is Structure.Reps
         if (done == 0) return byTime(listOf(avg to w.avgBpm, peak to w.peak))
         return SummaryHero(
@@ -602,7 +602,7 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
             if (g.name != null) {
                 val kg = remember(summary, g.name) {
                     val mine = summary.sets.filter { it.exercise?.trim()?.lowercase() == g.name.trim().lowercase() }
-                    org.openstrap.app.data.Strength.kgLifted(mine)
+                    org.openstrap.core.scores.Strength.kgLifted(mine)
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(

@@ -1,5 +1,10 @@
 package org.openstrap.app.data
 
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,13 +33,12 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.SleepSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Recovery is worked out once per day, profile and data version (wave 4 Decisions 4): a hit writes nothing, new data
@@ -184,12 +188,12 @@ class RecoveryCacheTest {
 
     @Test fun `the cache watches every table Recovery reads`() {
         val daos = File(SourceTree.core, "db/Daos.kt").readText()
-        // A read of the day tables by moments ([org.openstrap.app.data.db.restingHrIn] and the like) is the query it calls.
+        // A read of the day tables by moments ([org.openstrap.core.scores.restingHrIn] and the like) is the query it calls.
         val dayReads = Regex("""fun HealthDao\.(\w+)\([^=]*=\s*DayKey\.datesIn\([^)]*\)\.let \{ (\w+)\(""")
-            .findAll(File(SourceTree.kotlin, "data/db/DayReads.kt").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+            .findAll(File(SourceTree.core, "scores/DayReads.kt").readText()).associate { it.groupValues[1] to it.groupValues[2] }
         assertTrue("found no day reads", dayReads.isNotEmpty())
-        val read = listOf("data/RecoveryEngine.kt", "data/SleepSource.kt").flatMap { f ->
-            Regex("""dao\.(\w+)\(""").findAll(File(SourceTree.kotlin, f).readText()).map { dayReads[it.groupValues[1]] ?: it.groupValues[1] }.toList()
+        val read = listOf(File(SourceTree.core, "scores/RecoveryEngine.kt"), File(SourceTree.core, "scores/SleepSource.kt")).flatMap { f ->
+            Regex("""dao\.(\w+)\(""").findAll(f.readText()).map { dayReads[it.groupValues[1]] ?: it.groupValues[1] }.toList()
         }.toSet()
         val tables = read.flatMap { m ->
             val query = Regex("""@Query\("((?:[^"\\]|\\.)*)"\)\s*(?:@\w+\s*)*(?:suspend\s+)?fun $m\(""").find(daos)?.groupValues?.get(1).orEmpty()

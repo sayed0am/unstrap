@@ -3,6 +3,10 @@ package org.openstrap.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,13 +22,12 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.Weights
+import org.openstrap.core.scores.on
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
 
 /** The weight log: one rule for your weight now and on any day, and what each change does to the profile and the calories. */
 @RunWith(RobolectricTestRunner::class)

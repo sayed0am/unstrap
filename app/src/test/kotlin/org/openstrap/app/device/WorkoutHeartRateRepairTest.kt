@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -14,8 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.testing.workout
@@ -26,9 +25,10 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.math.abs
 
 /** Issue 150's rowing workout, saved with a counter for its heart rate, against the strap's own record of it. */
 @RunWith(RobolectricTestRunner::class)
@@ -58,7 +58,7 @@ class WorkoutHeartRateRepairTest {
     private fun saved(w: AppWorkout = AppWorkout(t0, end, ROWING), bpm: (Long) -> Int) = runBlocking {
         val hr = (0L until end - t0).map { AppWorkoutHeartRate(t0, t0 + it, bpm(it)) }.filter { WorkoutRecorder.isValid(it.bpm) }
         dao.insertAppWorkoutHeartRate(hr)
-        dao.upsertAppWorkout(org.openstrap.app.data.WorkoutEffectEngine(dao).withEffect(WorkoutRecorder.withStats(w, hr), hr, profile()))
+        dao.upsertAppWorkout(org.openstrap.core.scores.WorkoutEffectEngine(dao).withEffect(WorkoutRecorder.withStats(w, hr), hr, profile()))
     }
 
     /** What a sync brings: the strap's minutes to an hour after, and its own session with [session]. */

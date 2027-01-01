@@ -1,8 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.core.db.SleepEdit
-import org.openstrap.core.db.SleepSession
-import org.openstrap.core.db.SleepStage
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -13,6 +10,11 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.presentation.SleepEditCopy
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.Summaries
 
 class SleepEditsTest {
     private val zone = ZoneId.of("Europe/Berlin")

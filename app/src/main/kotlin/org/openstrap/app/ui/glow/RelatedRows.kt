@@ -7,8 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.History
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
@@ -23,6 +21,8 @@ import org.openstrap.app.ui.dashboard.colorOf
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
 
 /**
  * Related metrics as list rows, each with the day's value and its word against your normal, opening its detail. With
@@ -31,7 +31,7 @@ import org.openstrap.core.scores.Activity
 // The scores come from the metric's fixed definition and never change in place, so a stable list type wouldn't skip more often.
 @Composable
 internal fun RelatedList(
-    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?,
+    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?,
     history: DailyHistory, onOpen: (Detail) -> Unit, night: Boolean = false,
 ) {
     // A night's Sleep score leads, unless the metric lists it among its own related scores, where it takes its place.
@@ -64,7 +64,7 @@ internal fun ScoreRow(score: Score, color: Color, value: String?, word: String, 
 /** One of Steps' Activity neighbours as a related row, with the value and line the Activity tab gives it. */
 @Composable
 private fun ActivityScoreRow(
-    score: Score, state: DayUiState, recovery: org.openstrap.app.data.RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
+    score: Score, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
 ) {
     val a = recovery?.activity
     when (score) {
@@ -130,7 +130,7 @@ internal fun SleepScoreRow(state: DayUiState, divider: Boolean, onOpen: (Detail)
  */
 @Composable
 internal fun RecoveryScoreRow(
-    ready: org.openstrap.app.data.Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
+    ready: org.openstrap.core.scores.Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
 ) {
     val shown = org.openstrap.app.presentation.TodayCopy.recoveryShown(ready, strapScore, NO_VALUE)
     ScoreRow(

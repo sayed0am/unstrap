@@ -6,15 +6,15 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import java.time.Instant
+import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.BodySignals
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.BodySignalsCopy
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.core.scores.BodySignals
 import org.openstrap.protocol.services.HealthAlert
-import java.time.Instant
-import java.time.ZoneId
 
 /**
  * Shows the strap's own health alerts (0x001D `0D`) as notifications, like Zepp's "Health Reminders" channel

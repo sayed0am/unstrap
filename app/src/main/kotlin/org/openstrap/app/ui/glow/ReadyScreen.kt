@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.shortName
-import org.openstrap.app.ui.theme.Space
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -30,27 +28,29 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.Strength
-import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutPlan
-import org.openstrap.app.data.WorkoutSetup
-import org.openstrap.app.data.WorkoutSetup.GoalKind
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.presentation.shortName
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.PushContent
 import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.familyLightAngle
+import org.openstrap.core.scores.SportSettings
+import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutPlan
+import org.openstrap.core.scores.WorkoutSetup
+import org.openstrap.core.scores.WorkoutSetup.GoalKind
+import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.scores.Workouts
 
 /* -------------------------------------------- Ready screen ------------------------------------------- */
 

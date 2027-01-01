@@ -36,14 +36,14 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import java.time.ZoneId
+import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
-import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.age
-import org.openstrap.app.data.sleepNeed
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.appLabel
@@ -94,9 +94,10 @@ import org.openstrap.app.ui.weight.WeightActions
 import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.app.update.Releases
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.sleepNeed
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.UserProfile
-import java.time.ZoneId
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -265,7 +266,7 @@ private fun DataPage(
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
         }
         Page.GoalsAndBests, Page.AllBadges, Page.WeeklyRecap ->
-            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
+            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay.toJavaDayOfWeek(), padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },

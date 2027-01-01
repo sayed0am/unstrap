@@ -3,15 +3,15 @@ package org.openstrap.app.ui.glow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.ui.workout.PhoneSummary
-import org.openstrap.app.data.HeartZones
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /** The share card's route hides its ends and fits its box, and each kind of card says what its board does. */
 class ShareCardsTest {

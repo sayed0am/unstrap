@@ -1,15 +1,18 @@
 package org.openstrap.app.ui.workout
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Test
-import org.openstrap.app.data.Strength
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.core.db.Workout
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlinx.datetime.toKotlinLocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.openstrap.app.device.ConnectionState
+import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutAnalysis
 
 class StartCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
@@ -56,14 +59,14 @@ class StartCopyTest {
     }
 
     @Test fun `a run rep steps by 100 m under a km, half a km from it, and 30 s by time`() {
-        val reps = org.openstrap.app.data.Structure.Reps(400, null, 90, 6)
+        val reps = org.openstrap.core.scores.Structure.Reps(400, null, 90, 6)
         assertEquals(500, StartCopy.stepRep(reps, up = true).meters)
         assertEquals(300, StartCopy.stepRep(reps, up = false).meters)
         assertEquals(1500, StartCopy.stepRep(reps.copy(meters = 1000), up = true).meters)
         assertEquals(900, StartCopy.stepRep(reps.copy(meters = 1000), up = false).meters)
         assertEquals(1000, StartCopy.stepRep(reps.copy(meters = 1500), up = false).meters)
         assertEquals(100, StartCopy.stepRep(reps.copy(meters = 100), up = false).meters)
-        val timed = org.openstrap.app.data.Structure.Reps(null, 240, 180, 4)
+        val timed = org.openstrap.core.scores.Structure.Reps(null, 240, 180, 4)
         assertEquals(270L, StartCopy.stepRep(timed, up = true).seconds)
         assertEquals("400 m", StartCopy.repText(reps))
         assertEquals("4 min", StartCopy.repText(timed))
@@ -71,10 +74,10 @@ class StartCopyTest {
 
     @Test fun `a game's note says what the strap does`() {
         assertEquals("Phone can stay in your bag", StartCopy.gamesNote(null))
-        assertEquals("The strap buzzes each half and break", StartCopy.gamesNote(org.openstrap.app.data.Structure.HALVES))
+        assertEquals("The strap buzzes each half and break", StartCopy.gamesNote(org.openstrap.core.scores.Structure.HALVES))
         assertEquals(
             "The strap buzzes each quarter",
-            StartCopy.gamesNote(org.openstrap.app.data.Structure.QUARTERS.copy(rest = 0)),
+            StartCopy.gamesNote(org.openstrap.core.scores.Structure.QUARTERS.copy(rest = 0)),
         )
     }
 
@@ -104,18 +107,18 @@ class StartCopyTest {
     }
 
     @Test fun `rounds are named by their preset, else by what they are`() {
-        assertEquals("Tabata", StartCopy.structureName(org.openstrap.app.data.Structure.TABATA))
-        assertEquals("Tabata", StartCopy.structureName(org.openstrap.app.data.Structure.TABATA.warm(true)))
-        assertEquals("40 / 20", StartCopy.structureName(org.openstrap.app.data.Structure.FORTY_TWENTY))
-        assertEquals("6 × 400 m", StartCopy.structureName(org.openstrap.app.data.Structure.Reps(400, null, 90, 6)))
-        assertEquals("8 × 2 min", StartCopy.structureName(org.openstrap.app.data.Structure.Reps(null, 120, 60, 8)))
+        assertEquals("Tabata", StartCopy.structureName(org.openstrap.core.scores.Structure.TABATA))
+        assertEquals("Tabata", StartCopy.structureName(org.openstrap.core.scores.Structure.TABATA.warm(true)))
+        assertEquals("40 / 20", StartCopy.structureName(org.openstrap.core.scores.Structure.FORTY_TWENTY))
+        assertEquals("6 × 400 m", StartCopy.structureName(org.openstrap.core.scores.Structure.Reps(400, null, 90, 6)))
+        assertEquals("8 × 2 min", StartCopy.structureName(org.openstrap.core.scores.Structure.Reps(null, 120, 60, 8)))
         // As the rep field under it says it, not "1500 m".
-        assertEquals("6 × 1.5 km", StartCopy.structureName(org.openstrap.app.data.Structure.Reps(1500, null, 90, 6)))
-        assertEquals(230L, StartCopy.totalTime(org.openstrap.app.data.Structure.TABATA))
+        assertEquals("6 × 1.5 km", StartCopy.structureName(org.openstrap.core.scores.Structure.Reps(1500, null, 90, 6)))
+        assertEquals(230L, StartCopy.totalTime(org.openstrap.core.scores.Structure.TABATA))
         // Reps fit a run, rounds fit HIIT, never the other way round.
-        assertEquals(true, org.openstrap.app.data.Structure.fits(org.openstrap.app.data.Structure.Reps(400, null, 90, 6), 2))
-        assertEquals(false, org.openstrap.app.data.Structure.fits(org.openstrap.app.data.Structure.TABATA, 1))
-        assertEquals(true, org.openstrap.app.data.Structure.fits(org.openstrap.app.data.Structure.TABATA, 49))
+        assertEquals(true, org.openstrap.core.scores.Structure.fits(org.openstrap.core.scores.Structure.Reps(400, null, 90, 6), 2))
+        assertEquals(false, org.openstrap.core.scores.Structure.fits(org.openstrap.core.scores.Structure.TABATA, 1))
+        assertEquals(true, org.openstrap.core.scores.Structure.fits(org.openstrap.core.scores.Structure.TABATA, 49))
     }
 
     @Test fun `the Outdoor switch says how close the GPS fix is, and what indoors gives`() {
@@ -128,14 +131,14 @@ class StartCopyTest {
     }
 
     @Test fun `what the strap will do, without banned punctuation`() {
-        val reps = org.openstrap.app.data.Structure.Reps(400, null, 90, 6)
+        val reps = org.openstrap.core.scores.Structure.Reps(400, null, 90, 6)
         val all = listOf(
             StartCopy.noGoalNote(true), StartCopy.distanceNote(7500), StartCopy.ZONE_NOTE, StartCopy.intervalsNote(reps),
             StartCopy.indoorLine(8), StartCopy.indoorLine(2), StartCopy.outdoorNote(6f),
             HeartZonesCopy.NOTE, HeartZonesCopy.SET_NOTE, HeartZonesCopy.edgesNote(0), HeartZonesCopy.edgesNote(4),
-            HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(190, org.openstrap.app.data.MaxHeartRate.Source.Guess)),
+            HeartZonesCopy.source(org.openstrap.core.scores.MaxHeartRate(190, org.openstrap.core.scores.MaxHeartRate.Source.Guess)),
             StartCopy.OPEN_SETS_NOTE, StartCopy.endRestNote(110), StartCopy.LOG_SETS_NOTE, StartCopy.HIIT_FREE_NOTE,
-            StartCopy.WARM_UP_NOTE, StartCopy.MIND_OPEN_NOTE, StartCopy.gamesNote(org.openstrap.app.data.Structure.QUARTERS),
+            StartCopy.WARM_UP_NOTE, StartCopy.MIND_OPEN_NOTE, StartCopy.gamesNote(org.openstrap.core.scores.Structure.QUARTERS),
         )
         all.forEach { s -> assertFalse(s, s.any { it in "·;—–" }) }
     }
@@ -161,7 +164,7 @@ class StartCopyTest {
 
     @Test fun `run intervals' default, parts and note`() {
         assertEquals("6 × 400 m", StartCopy.structureName(StartCopy.DEFAULT_INTERVALS))
-        val reps = org.openstrap.app.data.Structure.Reps(400, null, 90, 6)
+        val reps = org.openstrap.core.scores.Structure.Reps(400, null, 90, 6)
         assertEquals("400" to "m", StartCopy.repParts(reps))
         assertEquals("1.5" to "km", StartCopy.repParts(reps.copy(meters = 1500)))
         assertEquals("4" to "min", StartCopy.repParts(reps.copy(meters = null, seconds = 240)))
@@ -170,7 +173,7 @@ class StartCopyTest {
         assertEquals("A buzz each 200 m rep, 800 m in all", StartCopy.intervalsNote(reps.copy(meters = 200, rounds = 4)))
         assertEquals(
             "A buzz each 4 min rep, 16 min in all",
-            StartCopy.intervalsNote(org.openstrap.app.data.Structure.Reps(null, 240, 180, 4)),
+            StartCopy.intervalsNote(org.openstrap.core.scores.Structure.Reps(null, 240, 180, 4)),
         )
     }
 
@@ -181,13 +184,24 @@ class StartCopyTest {
 
     @Test fun `the zones page says where your max comes from and each zone's heart rates`() {
         val d = LocalDate.of(2026, 10, 3)
-        assertEquals("Hard efforts, 3 Oct", HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(192, org.openstrap.app.data.MaxHeartRate.Source.Learned, d), Locale.UK))
-        assertEquals("Set by you", HeartZonesCopy.source(org.openstrap.app.data.MaxHeartRate(185, org.openstrap.app.data.MaxHeartRate.Source.Set)))
-        val zones = org.openstrap.app.data.HeartZones.STANDARD
+        assertEquals("Hard efforts, 3 Oct", HeartZonesCopy.source(MaxHeartRate(192, MaxHeartRate.Source.Learned, d.toKotlinLocalDate()), Locale.UK))
+        assertEquals("Set by you", HeartZonesCopy.source(MaxHeartRate(185, MaxHeartRate.Source.Set)))
+        val zones = org.openstrap.core.scores.HeartZones.STANDARD
         assertEquals("96 to 115 bpm", HeartZonesCopy.zoneBpm(zones, 0, 192))
         assertEquals("173 bpm and up", HeartZonesCopy.zoneBpm(zones, 4, 192))
         assertEquals("Zone 2", HeartZonesCopy.zoneName(1))
         assertEquals(185, HeartZonesCopy.parseMax("185"))
         assertEquals(null, HeartZonesCopy.parseMax("100"))
+    }
+
+    @Test
+    fun periodsAreNamedByTheirPlace() {
+        assertEquals("1st half", StartCopy.periodName(0, 2))
+        assertEquals("2nd half", StartCopy.periodName(1, 2))
+        assertEquals("3rd quarter", StartCopy.periodName(2, 4))
+        assertEquals("Period 2", StartCopy.periodName(1, 3))
+        assertEquals("Half time", StartCopy.breakName(2))
+        assertEquals("Break", StartCopy.breakName(4))
+        assertEquals("Halves", StartCopy.structureName(Structure.HALVES))
     }
 }

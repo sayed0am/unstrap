@@ -5,7 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 
 /** The most a receiver's work after `goAsync()` may take. Android calls a broadcast stuck after about 10 s. */
 internal const val BROADCAST_TIMEOUT_MS = 9_000L

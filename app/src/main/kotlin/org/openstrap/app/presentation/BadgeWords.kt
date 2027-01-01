@@ -1,8 +1,8 @@
 package org.openstrap.app.presentation
 
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Rewards
 
 /** Each of [Rewards.BADGES]' title, by its id. */
 private val TITLES = mapOf(

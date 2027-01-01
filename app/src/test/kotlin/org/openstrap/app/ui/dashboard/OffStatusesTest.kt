@@ -1,16 +1,17 @@
 package org.openstrap.app.ui.dashboard
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Healthspan
-import org.openstrap.app.data.History
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.RecoveryResult
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** One off status per kind of value (picture cards plan, Data audit). */
 class OffStatusesTest {
@@ -42,7 +43,7 @@ class OffStatusesTest {
     private fun result(
         score: Int?, usual: History.Normal? = null, odi: Float? = null, odiUsual: History.Normal? = null,
     ) = RecoveryResult(
-        date, Recovery.Readiness(score, emptyList(), 30, false, emptyList(), false),
+        date.toKotlinLocalDate(), Recovery.Readiness(score, emptyList(), 30, false, emptyList(), false),
         Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
         0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0),
         breathingDisturbances = odi?.let { Recovery.BreathingDisturbances(it, odiUsual?.mean, 10) },

@@ -1,11 +1,12 @@
 package org.openstrap.app.ui.workout
 
-import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.MaxHeartRate
-import org.openstrap.app.i18n.Strings
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.datetime.toJavaLocalDate
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRate
 
 /**
  * What the Heart rate zones page says (board SettingsHeartZones). Pure, so it's tested without the page. The text is in
@@ -33,7 +34,8 @@ object HeartZonesCopy {
     fun source(m: MaxHeartRate, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when (m.source) {
         MaxHeartRate.Source.Set -> strings.get(R.string.workout_zones_source_set)
         MaxHeartRate.Source.Learned -> m.learnedOn?.let {
-            strings.format(R.string.workout_zones_source_learned_on, it.format(DateTimeFormatter.ofPattern("d MMM", locale)))
+            val day = it.toJavaLocalDate().format(DateTimeFormatter.ofPattern("d MMM", locale))
+            strings.format(R.string.workout_zones_source_learned_on, day)
         } ?: strings.get(R.string.workout_zones_source_learned)
         MaxHeartRate.Source.Age -> strings.get(R.string.workout_zones_source_age)
         MaxHeartRate.Source.Strap -> strings.get(R.string.workout_zones_source_strap)
@@ -69,5 +71,5 @@ object HeartZonesCopy {
     val SAVE: String get() = Strings.app.get(R.string.workout_zones_save)
 
     /** A typed max: 120 to 230 bpm, as the profile has always taken it. */
-    fun parseMax(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in org.openstrap.app.data.Recovery.TESTED_MAX_RANGE }
+    fun parseMax(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in org.openstrap.core.scores.Recovery.TESTED_MAX_RANGE }
 }

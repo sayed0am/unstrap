@@ -1,15 +1,20 @@
 package org.openstrap.app.data
 
-import org.junit.Assert.assertEquals
-import org.junit.Rule
-import org.junit.Test
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.testing.LocaleRule
-import org.openstrap.core.db.BadgeRow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toKotlinDayOfWeek
+import kotlinx.datetime.toKotlinLocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.openstrap.app.testing.LocaleRule
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.SportTypes
 
 /**
@@ -32,20 +37,20 @@ class WeekStartTest {
     @Test fun `every week starts on the locale's first day`() {
         assertEquals(DayOfWeek.SUNDAY, Weeks.firstDay())
         assertEquals(sunday, Rewards.weekStart(wednesday, Weeks.firstDay()))
-        val stats = listOf(DayStat(sunday, 10f, 10f, 10f, 1), DayStat(wednesday, 30f, 30f, 30f, 1))
-        assertEquals(listOf(sunday), History.weekly(stats).map { it.date })
+        val stats = listOf(DayStat(sunday.toKotlinLocalDate(), 10f, 10f, 10f, 1), DayStat(wednesday.toKotlinLocalDate(), 30f, 30f, 30f, 1))
+        assertEquals(listOf(sunday), History.weekly(stats).map { it.day })
     }
 
     @Test fun `stored weeks and a badge's week line up in a Sunday-first locale`() {
         val firstDay = Weeks.firstDay()
         // Sunday and Wednesday are one US week, so two workouts count in it.
         val workouts = listOf(done(sunday), done(wednesday))
-        val weeks = Rewards.weeks(workouts, emptyList(), goal = 2, today = wednesday, firstDay = firstDay, zone = zone)
+        val weeks = Rewards.weeks(workouts, emptyList(), goal = 2, today = wednesday.toKotlinLocalDate(), firstDay = firstDay.toKotlinDayOfWeek(), zone = TimeZone.UTC)
         assertEquals(listOf(sunday.toEpochDay()), weeks.map { it.weekStart })
         assertEquals(2, weeks.single().count)
         // Read back as kept rows, the same weeks come out, and the week keeps its stored goal.
         val kept = weeks.map { it.copy(goal = 3) }
-        val again = Rewards.weeks(workouts, kept, goal = 2, today = wednesday.plusDays(7), firstDay = firstDay, zone = zone)
+        val again = Rewards.weeks(workouts, kept, goal = 2, today = wednesday.plusDays(7).toKotlinLocalDate(), firstDay = firstDay.toKotlinDayOfWeek(), zone = TimeZone.UTC)
         assertEquals(3, again.first { it.weekStart == sunday.toEpochDay() }.goal)
         // A badge earned on the Wednesday finds that week's goal.
         val badge = BadgeRow("first_workout", earnedAt = at(wednesday, 9), workoutStart = at(wednesday, 8))
@@ -55,7 +60,7 @@ class WeekStartTest {
     @Test fun `a Monday-first locale keeps Monday weeks`() {
         Locale.setDefault(Locale.GERMANY)
         assertEquals(LocalDate.of(2026, 10, 12), Rewards.weekStart(wednesday, Weeks.firstDay()))
-        val stats = listOf(DayStat(sunday, 10f, 10f, 10f, 1), DayStat(wednesday, 30f, 30f, 30f, 1))
-        assertEquals(listOf(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 12)), History.weekly(stats).map { it.date })
+        val stats = listOf(DayStat(sunday.toKotlinLocalDate(), 10f, 10f, 10f, 1), DayStat(wednesday.toKotlinLocalDate(), 30f, 30f, 30f, 1))
+        assertEquals(listOf(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 12)), History.weekly(stats).map { it.day })
     }
 }

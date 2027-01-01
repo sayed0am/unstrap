@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.root
 
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -15,12 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import org.openstrap.app.PendingAction
 import org.openstrap.app.PendingStrapAction
-import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.WorkoutPlan
+import org.openstrap.app.R
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.ui.glow.HaloConfirmSheet
+import org.openstrap.core.scores.SportSettings
+import org.openstrap.core.scores.WorkoutPlan
 
 /** The Bluetooth, location and notification gates in front of a workout and the Strap page's actions. */
 internal class PermissionGates(

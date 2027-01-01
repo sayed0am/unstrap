@@ -1,7 +1,5 @@
 package org.openstrap.app.gallery
 
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloCard
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -28,38 +26,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.draw.CoreShape
-import org.openstrap.app.ui.glow.DotMatrixText
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.ListPanel
-import org.openstrap.app.ui.glow.MetricRow
-import org.openstrap.app.ui.glow.LocalGlowMood
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OpenStrapTheme
-import org.openstrap.app.data.Phase
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutWords
+import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.app.ui.glow.CardTone
+import org.openstrap.app.ui.glow.DotMatrixText
+import org.openstrap.app.ui.glow.GlowGrid
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.LineDots
+import org.openstrap.app.ui.glow.ListPanel
+import org.openstrap.app.ui.glow.LocalGlowMood
+import org.openstrap.app.ui.glow.MetricRow
 import org.openstrap.app.ui.glow.PeakBars
 import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.StatusDot
 import org.openstrap.app.ui.glow.TrendBad
 import org.openstrap.app.ui.glow.TrendGood
+import org.openstrap.app.ui.glow.draw.CoreShape
+import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.app.ui.glow.draw.GlowMotion
+import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.live.LiveBpmRow
 import org.openstrap.app.ui.glow.live.RoundBar
 import org.openstrap.app.ui.glow.live.WorkoutHeartCard
 import org.openstrap.app.ui.glow.live.ZoneTimeBar
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkout
+import org.openstrap.core.scores.Phase
 
 /**
  * Debug builds only: every design v2 foundation piece on one scrolling screen, to check them on a phone, then the live
@@ -240,7 +240,7 @@ private fun LiveParts(modifier: Modifier = Modifier) {
         val walk = org.openstrap.app.ui.workout.Glance.of(
             org.openstrap.app.ui.workout.GlanceInput(
                 org.openstrap.core.scores.SportTypes.WALK, LIVE_START + 1452, 1452, null, 112, true, 190,
-                org.openstrap.app.data.HeartZones.STANDARD, true, 2310f, pace = 624.0, averagePace = 624.0, activeKcal = 96f,
+                org.openstrap.core.scores.HeartZones.STANDARD, true, 2310f, pace = 624.0, averagePace = 624.0, activeKcal = 96f,
             ),
         )
         Label("Today, during a walk")

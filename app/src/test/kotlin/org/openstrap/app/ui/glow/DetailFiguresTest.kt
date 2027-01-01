@@ -1,11 +1,12 @@
 package org.openstrap.app.ui.glow
 
 import java.time.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.DayStat
 import org.openstrap.app.presentation.Range
+import org.openstrap.core.scores.DayStat
 
 /** The figures under a detail's chart agree with its headline: "vs normal" is the shown day's value against the normal. */
 class DetailFiguresTest {
@@ -33,7 +34,7 @@ class DetailFiguresTest {
     @Test fun rangeStatsAlignsDaysWithGaps() {
         val start = LocalDate.of(2026, 11, 7)
         val end = LocalDate.of(2026, 11, 13)
-        val stats = listOf(DayStat(LocalDate.of(2026, 11, 9), 70f, 50f, 120f, 100))
+        val stats = listOf(DayStat(LocalDate.of(2026, 11, 9).toKotlinLocalDate(), 70f, 50f, 120f, 100))
         val days = rangeStats(Range.Week, stats, start, end)
         assertEquals(7, days.size)
         assertEquals(50f, days[2]!!.min, 0f)

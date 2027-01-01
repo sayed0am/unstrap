@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import java.time.LocalDate
+import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.data.settings.age
@@ -35,8 +37,6 @@ import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** One line for the settings row: "34 years, male, 72 kg, 178 cm", or a prompt when empty. */
 fun UserProfile.summary(strings: Strings = Strings.app): String =
@@ -81,7 +81,7 @@ fun ProfileScreen(
     val heightValue = heightCm?.takeIf { it in 100..250 }
     // Hours, so "7.5" is 450 min; only 7-9 h is accepted (Recovery.SLEEP_NEED_MIN..MAX).
     val sleepNeedValue = sleepNeed.trim().replace(',', '.').toFloatOrNull()?.let { Math.round(it * 60) }
-        ?.takeIf { it in org.openstrap.app.data.Recovery.SLEEP_NEED_MIN..org.openstrap.app.data.Recovery.SLEEP_NEED_MAX }
+        ?.takeIf { it in org.openstrap.core.scores.Recovery.SLEEP_NEED_MIN..org.openstrap.core.scores.Recovery.SLEEP_NEED_MAX }
     val valid = (age.isBlank() || ageValue != null) &&
         (heightCm == null || heightValue != null) && (sleepNeed.isBlank() || sleepNeedValue != null)
 
@@ -123,7 +123,7 @@ fun ProfileScreen(
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, ZoneId.systemDefault()) } }
     val notSet = stringResource(R.string.you_profile_not_set)
-    val levels = remember { org.openstrap.app.data.Vo2max.activityLevels }
+    val levels = remember { org.openstrap.core.scores.Vo2max.activityLevels }
     // The row says a word for the level, the picker the whole description.
     val shortLevels = listOf(
         R.string.you_profile_activity_short_inactive, R.string.you_profile_activity_short_light,

@@ -2,14 +2,14 @@ package org.openstrap.app.ui.workout
 
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.sportNoun
+import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.presentation.sportNoun
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.scores.Workouts
 
 /*
  * What the summary right after a workout says (spec 6.3, "Right after"): the heart rate drop as it happens and how it

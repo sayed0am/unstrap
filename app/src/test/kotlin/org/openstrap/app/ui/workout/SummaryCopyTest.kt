@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Route
+import org.openstrap.core.scores.Route
 
 /** The summary right after a workout: the heart rate drop, Load, splits and a personal best (spec 6.3). */
 class SummaryCopyTest {

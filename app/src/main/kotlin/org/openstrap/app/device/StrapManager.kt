@@ -21,8 +21,8 @@ import org.openstrap.app.R
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.GattDfuLink
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.data.catching
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.WearEventRow

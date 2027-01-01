@@ -1,17 +1,17 @@
 package org.openstrap.app.ui.dashboard
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.History
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.testing.LocaleRule
-import java.util.Locale
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepRegularity
 
 /** The info sheets (spec 6.2): one for every detail, in the copy rules of spec 7. */
 class InfoCopyTest {
@@ -37,10 +37,10 @@ class InfoCopyTest {
             InfoCopy.sleepNotes(480) +
             InfoCopy.activeNotes(12, true) + InfoCopy.loadNotes(52f, 186f, true, 1.21f) +
             InfoCopy.vo2Notes(
-                org.openstrap.app.data.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male),
-                org.openstrap.app.data.Vo2max.Withheld.Age,
+                org.openstrap.core.scores.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male),
+                org.openstrap.core.scores.Vo2max.Withheld.Age,
             ) +
-            InfoCopy.caloriesNotes(org.openstrap.app.data.EnergyExpenditure.Day(1940f, 1650f, 600, partial = true, pal = null, palImplausible = true, hrAssistedMinutes = 12))
+            InfoCopy.caloriesNotes(org.openstrap.core.scores.EnergyExpenditure.Day(1940f, 1650f, 600, partial = true, pal = null, palImplausible = true, hrAssistedMinutes = 12))
 
     @Test fun `no info sheet uses an interpunct, semicolon or em dash`() {
         val strings = every.flatMap { listOf(it.name, it.meaning, it.how, it.moves, it.off) + it.scale } + dynamic
@@ -68,7 +68,7 @@ class InfoCopyTest {
         assertTrue(InfoCopy.of(Score.Distance).how.contains("height"))
         assertTrue(InfoCopy.loadNotes(52f, 186f, false, 1.21f).any { "1.21" in it && "disputed" in it })
         assertEquals(listOf("That's typical of a man aged about 28 to 38."), InfoCopy.vo2Notes(
-            org.openstrap.app.data.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male), null,
+            org.openstrap.core.scores.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male), null,
         ).drop(1))
     }
 

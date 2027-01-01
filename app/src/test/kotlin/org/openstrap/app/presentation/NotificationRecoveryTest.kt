@@ -1,16 +1,16 @@
 package org.openstrap.app.presentation
 
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.RecoveryResult
-import java.time.LocalDate
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 
 /** The morning notification's Recovery number (data integrity item 23.3): what Today shows, the strap's too. */
 class NotificationRecoveryTest {
     private fun result(score: Int?, strapScore: Int?, baselineNights: Int = 30) = RecoveryResult(
-        LocalDate.of(2026, 1, 15), Recovery.Readiness(score, emptyList(), baselineNights, false, emptyList(), false),
+        LocalDate(2026, 1, 15), Recovery.Readiness(score, emptyList(), baselineNights, false, emptyList(), false),
         Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
         0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0), strapScore = strapScore,
     )

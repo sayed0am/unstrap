@@ -1,9 +1,9 @@
 package org.openstrap.app.health
 
-import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.Weights
-import org.openstrap.core.db.WeighIn
 import kotlin.math.abs
+import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.Weights
 
 /** The start of a weigh-in's clientRecordId; the rest is [WeighIn.id]. */
 internal const val WEIGHT_PREFIX = "openstrap:weight:"

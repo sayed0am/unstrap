@@ -17,8 +17,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.ui.components.GlassHost
@@ -27,6 +25,8 @@ import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

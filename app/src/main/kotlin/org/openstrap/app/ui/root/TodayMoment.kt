@@ -25,12 +25,14 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentResolver
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.bedtime
+import org.openstrap.app.data.day
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.layoutMoment
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /** What the clock says about Today (spec 4.1). */
 class TodayMoment(
@@ -95,8 +97,8 @@ internal fun rememberTodayMoment(
     // bedtime isn't known and the fallback would show Evening for a second before the real moment, so there's no
     // moment until then: Today's plain title, the day's mood.
     // A Recovery that failed counts as loaded: the moment shouldn't wait on it.
-    val todayLoaded = day.date == clockDate && (recovery?.date == clockDate || recoveryFailure?.date == clockDate)
-    val freshClockFacts = if (todayLoaded) day.sleep?.end to recovery?.usualBedtime else null
+    val todayLoaded = day.date == clockDate && (recovery?.day == clockDate || recoveryFailure?.date == clockDate)
+    val freshClockFacts = if (todayLoaded) day.sleep?.end to recovery?.bedtime else null
     var keptClockFacts by remember(clockDate) { mutableStateOf<Pair<Long?, LocalTime?>?>(null) }
     SideEffect { if (freshClockFacts != null && freshClockFacts != keptClockFacts) keptClockFacts = freshClockFacts }
     val clockFacts = freshClockFacts ?: keptClockFacts

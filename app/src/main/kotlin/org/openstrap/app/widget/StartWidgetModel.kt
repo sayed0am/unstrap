@@ -1,20 +1,20 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.shortName
-import org.openstrap.app.presentation.sportNoun
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.presentation.topSports
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.data.Weeks
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.StartSport
+import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.shortName
+import org.openstrap.app.presentation.sportNoun
+import org.openstrap.app.presentation.topSports
 import org.openstrap.app.ui.theme.TypeScale
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /**
  * The workout recording, as the widget reads it from the session: its sport type, its start (epoch seconds), its

@@ -2,6 +2,7 @@ package org.openstrap.app.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.openstrap.core.scores.Recovery
 
 /** Every row of widgets spec 3.1's duplicate table, and the moments around it. */
 class MomentLeadTest {

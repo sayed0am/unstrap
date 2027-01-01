@@ -7,7 +7,7 @@ import org.openstrap.app.i18n.Strings
 
 /**
  * How stressed a stress reading is, in Zepp's bands: relaxed 0 to 39, normal 40 to 59, medium 60 to 79, high 80 to 100
- * (the same bands [org.openstrap.app.data.Recovery.STRESS_FROM] documents). A reading is judged by the level of the
+ * (the same bands [org.openstrap.core.scores.Recovery.STRESS_FROM] documents). A reading is judged by the level of the
  * number shown, not against your usual.
  */
 enum class StressLevel(@StringRes private val id: Int) {

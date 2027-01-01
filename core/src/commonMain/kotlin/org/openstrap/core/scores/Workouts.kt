@@ -1,0 +1,364 @@
+package org.openstrap.core.scores
+
+import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.db.Workout
+import org.openstrap.core.db.WorkoutHeartRate
+
+/** A workout with what the strap recorded around it, worked out for display. */
+data class WorkoutAnalysis(
+    val workout: Workout,
+    /** Real end: the strap's sport effect, else three minutes before the last HR sample, else start + exercise time. */
+    val end: Long,
+    val heartRate: List<WorkoutHeartRate>,
+    val effect: SportEffectRow?,
+    /** HR at the end minus HR one and two minutes later (bpm); null without the recovery recording. */
+    val recovery60: Int?,
+    val recovery120: Int?,
+    /** HR when the workout ended, the starting point of the recovery figures. */
+    val endHeartRate: Int?,
+    /** Seconds in each of the five zones (50 to 60 … 90 to 100 % of [maxHeartRate]) during the workout. */
+    val zoneSeconds: List<Int>,
+    val maxHeartRate: Int,
+    /** Recorded by OpenStrap from live heart rate rather than by the strap ([WorkoutRecorder]). */
+    val fromPhone: Boolean = false,
+    /** Minutes the phone missed that the strap's history filled in. */
+    val historyMinutes: Int = 0,
+    /** Those minutes as runs of epoch seconds, each from its first minute's start to its last minute's end − 1. */
+    val historyRanges: List<LongRange> = emptyList(),
+    /** Where the workout is shown from: a phone workout's trimmed start, else its start. */
+    val shownStart: Long = workout.start,
+    /** A phone workout's end before the app or a trim moved it earlier; null when it ends where it was recorded. */
+    val recordedEnd: Long? = null,
+    /** Recovery time in minutes: the strap's sport effect, or OpenStrap's own for a phone workout ([WorkoutEffect]). */
+    val recoveryMinutes: Int? = effect?.recoveryMinutes,
+    /** A phone workout's own recovery time, before what earlier ones left ([org.openstrap.core.db.AppWorkout.ownRecoveryMinutes]). */
+    val ownRecoveryMinutes: Int? = null,
+    /** A phone workout's metres, from GPS or estimated from steps ([distanceFromSteps]); the strap stores none. */
+    val distanceMeters: Float? = null,
+    val distanceFromSteps: Boolean = false,
+    /** A phone strength workout's finished sets; null when none were counted, and always for the strap's. */
+    val sets: Int? = null,
+    /** A phone workout's saved active kcal ([org.openstrap.core.db.AppWorkout.activeKcal]); null for the strap's. */
+    val activeKcal: Float? = null,
+    /** A phone workout's target ([WorkoutTarget.code]); null for none and for the strap's. */
+    val target: String? = null,
+    /** Active seconds into the shown workout when its kcal target was reached; null when it wasn't, or not inside it. */
+    val targetReachedSeconds: Long? = null,
+    /** What you called a free training ([org.openstrap.core.db.AppWorkout.name]); null without one and for the strap's. */
+    val name: String? = null,
+) {
+    val durationSeconds: Long get() = end - shownStart
+
+    /**
+     * How long the workout was, as every screen shows it: a phone workout's moving time (its shown range less its
+     * pauses), a strap workout's start to end, since the strap records no pauses.
+     */
+    val activeSeconds: Long get() = if (fromPhone) workout.exerciseSeconds?.toLong() ?: durationSeconds else durationSeconds
+
+    /** Recovery HR only says something about fitness when you stopped from a real effort. */
+    val recoveryIsMeaningful: Boolean get() = endHeartRate != null && endHeartRate * 100 >= maxHeartRate * MIN_EFFORT_PCT
+
+    private companion object {
+        const val MIN_EFFORT_PCT = 65
+    }
+    /** Whether it can be named: a free training kept on the phone. */
+    val canName: Boolean get() = fromPhone && SportGroups.canName(workout.sportType)
+    /** The strap recognised this workout by itself rather than being started on it (codemap 05 §8). */
+    val autoDetected: Boolean get() = !fromPhone && workout.subtype == Workouts.SUBTYPE_AUTO_DETECTED
+    /** You started it, on the phone or the strap: not one the strap noticed or filed as "Activity" by itself. */
+    val startedByYou: Boolean get() = !autoDetected && workout.sportType != Workouts.GENERIC_ACTIVITY
+}
+
+object Workouts {
+    const val ZONES = 5
+    /** Summary `Type.subtype` for a workout the strap recognised on its own; 6 is a phone workout it mirrored (codemap 05 §8). */
+    const val SUBTYPE_AUTO_DETECTED = 1
+    /** Older auto-detected workouts arrive on a first sync of the strap's backlog and get no notification. */
+    const val AUTO_DETECT_NOTIFY_WINDOW_S = 24 * 3600L
+
+    /**
+     * Whether a strap workout just stored gets Zepp's "detected" notification (codemap 05 §8): only one the strap
+     * auto-detected, not stored before (the strap re-sends a workout whose detail failed), and ended within a day.
+     */
+    fun notifyAutoDetected(w: Workout, storedBefore: Boolean, now: Long): Boolean =
+        w.subtype == SUBTYPE_AUTO_DETECTED && !storedBefore && now - w.end <= AUTO_DETECT_NOTIFY_WINDOW_S
+
+    /**
+     * Ties a workout to its HR stream and sport effect. [maxHeartRate] comes from the strap's effect when it
+     * has one, then [fallbackMaxHr] (the app's usual max HR, [RecoveryEngine.maxHeartRate]). Zone time is in your [zones].
+     */
+    fun analyse(w: Workout, hr: List<WorkoutHeartRate>, effects: List<SportEffectRow>, fallbackMaxHr: Int, zones: HeartZones): WorkoutAnalysis {
+        val effect = WorkoutMatch.effectOf(w, effects)
+        val lastSample = hr.maxOfOrNull { it.timestamp }
+        val end = WorkoutMatch.endOf(w, lastSample, effect)
+        val maxHr = effect?.maximalHeartRate ?: fallbackMaxHr
+        val during = hr.filter { it.timestamp in w.start..end }
+        val seconds = IntArray(ZONES)
+        during.zipWithNext().forEach { (a, b) ->
+            val z = zoneOf(a.bpm, maxHr, zones) ?: return@forEach
+            seconds[z] += (b.timestamp - a.timestamp).coerceAtMost(5).toInt()
+        }
+        val hasTail = lastSample != null && lastSample >= end + 60
+        return WorkoutAnalysis(
+            w, end, hr, effect,
+            recovery60 = if (hasTail) recovery(hr, end, 60) else null,
+            recovery120 = if (lastSample != null && lastSample >= end + 120) recovery(hr, end, 120) else null,
+            endHeartRate = medianAt(hr, end),
+            zoneSeconds = seconds.toList(),
+            maxHeartRate = maxHr,
+        )
+    }
+
+    /**
+     * The workout of [rated] the time left to recover counts from: the one whose own recovery runs out last (its end
+     * plus [WorkoutAnalysis.ownRecoveryMinutes], else its whole time), so a short walk after a long one points at the
+     * long one, whose hours it carries.
+     */
+    fun recoverySource(rated: List<WorkoutAnalysis>): WorkoutAnalysis? =
+        rated.maxByOrNull { it.end + 60L * (it.ownRecoveryMinutes ?: it.recoveryMinutes ?: 0) }
+
+    /**
+     * The strap's workouts [ws] and the phone's [phone] as the workout lists show them, newest first: a strap workout's
+     * end placed by its [last] HR sample or its effect, a phone strength workout with its count of finished [sets]
+     * (by start). A strap workout that is the strap's record of a phone one ([WorkoutMatch.sameWorkout]) is left out, so a walk
+     * you started and the strap also noticed is one workout; its page still shows the strap's figures. Zones are
+     * left empty: the lists fill them in apart.
+     */
+    fun listed(
+        ws: List<Workout>, effects: List<SportEffectRow>, last: List<WorkoutHeartRate>, phone: List<org.openstrap.core.db.AppWorkout>,
+        sets: Map<Long, Int>, maxHr: Int, now: Long = nowSeconds(),
+    ): List<WorkoutAnalysis> {
+        val lastByWorkout = last.associateBy { it.workoutStart }
+        // A row has at most one HR sample, so no zone time to read zones for: the standard ones stand in.
+        val zones = HeartZones.STANDARD
+        val strap = ws.filter { WorkoutMatch.phoneTwin(it, phone, now) == null }
+            .map { w -> analyse(w, listOfNotNull(lastByWorkout[w.start]), effects, maxHr, zones) }
+        val phoneRows = phone.map { WorkoutRecorder.analyse(it, emptyList(), maxHr, zones).copy(sets = sets[it.start]) }
+        return (strap + phoneRows).sortedByDescending { it.workout.start }
+    }
+
+    /** Zone 0..4 in [zones], by default 50 to 60, 60 to 70, 70 to 80, 80 to 90 and 90+ % of max, null below zone 1. */
+    fun zoneOf(bpm: Int, maxHr: Int, zones: HeartZones): Int? = zones.zoneOf(bpm, maxHr)
+
+    /** HR drop from the end to [after] seconds later, each taken as a 5-second median to ride out noise. */
+    private fun recovery(hr: List<WorkoutHeartRate>, end: Long, after: Long): Int? {
+        val a = medianAt(hr, end) ?: return null
+        val b = medianAt(hr, end + after) ?: return null
+        return a - b
+    }
+
+    /**
+     * The same drop from (time, bpm) [readings], as the summary right after a phone workout reads them: what it
+     * recorded, then what the strap sent after the end.
+     */
+    fun heartRateDrop(readings: List<Pair<Long, Int>>, end: Long, after: Long = 60): Int? = recovery(asSamples(readings), end, after)
+
+    /** Heart rate at [t] from (time, bpm) [readings], as a 5-second median; the starting point of [heartRateDrop]. */
+    fun heartRateAt(readings: List<Pair<Long, Int>>, t: Long): Int? = medianAt(asSamples(readings), t)
+
+    private fun asSamples(readings: List<Pair<Long, Int>>) = readings.map { (t, bpm) -> WorkoutHeartRate(0, t, bpm) }
+
+    private fun medianAt(hr: List<WorkoutHeartRate>, t: Long): Int? =
+        Stats.upperMiddle(hr.filter { it.timestamp in t - 2..t + 2 }.map { it.bpm })
+
+    /** Whether [type] is the indoor side of a sport with two (a treadmill, indoor cycling): it shows the Indoor tag. */
+    fun isIndoorSide(type: Int): Boolean = sidesOf(type)?.let { it.indoor == type && it.indoor != it.outdoor } == true
+
+    /**
+     * [a]'s active kcal, rounded: a phone workout's saved figure; a strap workout's kcal less [bmrPerMinute] for each
+     * minute from its start to its stored end, as the day counts its minutes ([RecoveryEngine.calories]), never below
+     * zero. Without a profile ([bmrPerMinute] null) the strap's own figure stands. Null when there's no kcal at all.
+     */
+    fun activeKcal(a: WorkoutAnalysis, bmrPerMinute: Float?): Int? {
+        if (a.fromPhone) return (a.activeKcal ?: a.workout.calories?.toFloat())?.let(Float::rounded)
+        val kcal = a.workout.calories ?: return null
+        if (bmrPerMinute == null) return kcal
+        val minutes = (a.workout.end - a.workout.start) / 60f
+        return (kcal - bmrPerMinute * minutes).coerceAtLeast(0f).rounded()
+    }
+
+    /**
+     * Sports not in Zepp's Helio Strap list (the strap's own list, 0x004D, read 2026-11-06): the strap runs no session
+     * for them. Not offered for now; kept for naming workouts already recorded as them.
+     */
+    val NOT_ON_STRAP = setOf(7, 11, 12, 15, 40, 70, 83, 108, 225)
+
+    /**
+     * Sports OpenStrap first offered under an id the strap doesn't list, to the id Zepp starts them as on the strap:
+     * Soccer (soccer without GPS), Padel (Padel Pro) and Pickleball (with swing). The old ids still name old workouts.
+     */
+    private val STRAP_IDS = mapOf(18 to 191, 205 to 216, 204 to 227)
+
+    /**
+     * The sport a workout of [type] is started again as, from Recent or your usual sports: [type] itself, or the
+     * strap's id for it ([STRAP_IDS]). Null for one not offered ([NOT_ON_STRAP]) or the strap's own "Activity".
+     */
+    fun startable(type: Int): Int? {
+        if (type == GENERIC_ACTIVITY || type !in SPORT_IDS) return null
+        return (STRAP_IDS[type] ?: type).takeIf { it !in NOT_ON_STRAP || it in INDOOR_SIDES_OFF_STRAP }
+    }
+
+    /** Indoor sides started as their outdoor sport on the strap, which has no id of its own for them. */
+    private val INDOOR_SIDES_OFF_STRAP = setOf(SportTypes.INDOOR_WALK)
+
+    /**
+     * The sport id a session of [type] is sent to the strap as: the outdoor sport for an indoor side the strap doesn't
+     * list (Indoor walk is told Walk, which the strap acks and keeps no session for, the same as an indoor walk would
+     * get), else [type] itself. The workout is still saved as [type].
+     */
+    fun strapType(type: Int): Int = if (type in INDOOR_SIDES_OFF_STRAP) sidesOf(type)?.outdoor ?: type else type
+
+    /**
+     * Sports kept for naming workouts already recorded (by the strap, Zepp or an import) but not offered for new ones:
+     * each is another one under a second name, the strap's own generic "Activity", or an id replaced by the strap's
+     * ([STRAP_IDS]).
+     */
+    val HIDDEN = setOf(143, 40, 224, 55, 10, 57, 58, 51, 109, 24, 226, 16, 223, 215, 18, 204, 205)
+
+    /**
+     * A sport offered once with an outdoor and an indoor kind (spec 6.3): Ready's switch picks one, and the workout is
+     * saved as that kind's own sport type, and the app names both kinds alike ("Run"), with the Indoor tag beside the
+     * indoor one ([isIndoorSide]). [outdoor] is the sport's key, the type its tile starts. [indoorByDefault] is the side
+     * shown before you've picked one.
+     */
+    data class Sides(
+        val outdoor: Int,
+        val indoor: Int,
+        val indoorByDefault: Boolean = false,
+    ) {
+        /** The sport type for the [indoor] side. */
+        fun type(indoor: Boolean): Int = if (indoor) this.indoor else outdoor
+    }
+
+    val SIDES = listOf(
+        Sides(1, 2),
+        Sides(4, 8),
+        // Indoor walk isn't on the strap's list, but the strap keeps no session for a walk either way: the phone records
+        // both from live heart rate, and the strap is told Walk ([strapType]).
+        Sides(3, 40),
+        // Open water isn't on the strap ([NOT_ON_STRAP]): Swim is the pool for now. Most swims are in a pool.
+        // Sides(7, 6, indoorByDefault = true),
+    )
+
+    /** The [Sides] [type] is one of, or null for a sport with one kind. */
+    fun sidesOf(type: Int): Sides? = SIDES.firstOrNull { type == it.outdoor || type == it.indoor }
+
+    /**
+     * Which side Ready opens on for [type]: the indoor kind when [type] is one (Treadmill picked by name), else the
+     * side you last chose for the sport ([remembered], by its key), else its default. Null for a sport with one kind.
+     */
+    fun indoorSide(type: Int, remembered: Map<Int, Boolean>): Boolean? {
+        val s = sidesOf(type) ?: return null
+        if (type == s.indoor && s.indoor != s.outdoor) return true
+        return remembered[s.outdoor] ?: s.indoorByDefault
+    }
+
+    /** Whether a workout of [type] on the [indoor] side gets GPS: the outdoor side, or a sport done outdoors. */
+    fun gpsOffered(type: Int, indoor: Boolean?): Boolean = if (sidesOf(type) != null) indoor == false else type in OUTDOOR
+
+    /** The sides you chose, stored as "1=0,7=1" (key, 1 for indoor), and back; anything unreadable is left out. */
+    fun formatSides(sides: Map<Int, Boolean>): String = sides.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${if (it.value) 1 else 0}" }
+
+    fun parseSides(text: String?): Map<Int, Boolean> = text.orEmpty().split(',').mapNotNull { part ->
+        val (k, v) = part.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
+        val key = k.trim().toIntOrNull()?.takeIf { sidesOf(it)?.outdoor == it } ?: return@mapNotNull null
+        when (v.trim()) { "1" -> key to true; "0" -> key to false; else -> null }
+    }.toMap()
+
+    /**
+     * The picker's twelve everyday sports (spec 6.3), by the type each tile starts: Run, Walk, Cross training, Cycling,
+     * Swim, Strength, HIIT, Yoga, Pilates, Rowing, Elliptical, Other. Every other sport is behind More sports. Hike (15)
+     * isn't on the strap ([NOT_ON_STRAP]), so Cross training has its place for now, and Swim is the pool (6).
+     */
+    val EVERYDAY = listOf(1, 3, /* 15, */ 130, 4, 6, 52, 49, 60, 61, 23, 9, 5)
+
+    /** The type a sport's tile stands for: a sport with two kinds by its key, any other as itself. */
+    fun tileType(type: Int): Int = sidesOf(type)?.outdoor ?: type
+
+    /**
+     * The picker's Recent row: your last [n] sports, [types] newest first, each by its tile ([tileType]) as it starts
+     * again ([startable]), without the strap's own "Activity" or a sport not offered.
+     */
+    fun recentSports(types: List<Int>, n: Int = 4): List<Int> = types.mapNotNull(::startable).map(::tileType).distinct().take(n)
+
+    /** Sports done outdoors, where the ready screen offers GPS. */
+    val OUTDOOR = setOf(1, 3, 4, 11, 12, 15, 215, 224, 225)
+
+    /** Sports done only outdoors, whose tile carries the location mark: no indoor side to choose. */
+    val OUTDOOR_ONLY: Set<Int> get() = OUTDOOR - SIDES.map { it.outdoor }.toSet()
+
+    /** A workout's effort glow never goes below this, so a light one, or one with no Load, still shows a trace. */
+    const val EFFORT_MIN = 0.12f
+    /** Workouts with a Load before your usual counts: fewer and the fixed [EFFORT_FULL_LOAD] scale is used. */
+    const val USUAL_LOAD_MIN = 3
+    /** How many recent workouts your usual is taken from. */
+    const val USUAL_LOAD_OF = 20
+    /** Without a usual, the Load (EPOC) that lights a workout fully: a hard session's. */
+    const val EFFORT_FULL_LOAD = 150f
+
+    /**
+     * Your usual workout Load: the median [Workout.trainingLoad] (EPOC, the strap's or OpenStrap's on the same scale)
+     * of the latest [USUAL_LOAD_OF] workouts with one, [loads] newest first. Null with fewer than [USUAL_LOAD_MIN].
+     * Not the day's Load: that is TRIMP over every minute, on another scale.
+     */
+    fun usualLoad(loads: List<Int?>): Float? {
+        val recent = loads.filterNotNull().filter { it > 0 }.take(USUAL_LOAD_OF)
+        if (recent.size < USUAL_LOAD_MIN) return null
+        return Stats.median(recent)
+    }
+
+    /**
+     * How strongly a workout's effort light glows, 0..1, from its [load]: a usual workout at half, twice your
+     * [usual] or more at full. Without a usual, [EFFORT_FULL_LOAD] is full. No Load glows at [EFFORT_MIN].
+     */
+    fun effort(load: Int?, usual: Float?): Float {
+        if (load == null || load <= 0) return EFFORT_MIN
+        val full = usual?.takeIf { it > 0f }?.let { it * 2f } ?: EFFORT_FULL_LOAD
+        return (load / full).coerceIn(EFFORT_MIN, 1f)
+    }
+
+    /**
+     * How a sport is recorded and shown (workouts spec 1): which live screen, which choice on Ready and which summary.
+     * Internal only: the app says the sport, never its family.
+     */
+    enum class Family { Distance, IndoorCardio, Strength, Intervals, MindBody, Games }
+
+    /** The outdoor sides and sports done outdoors, with GPS: runs, walks, hikes, rides, skiing. */
+    private val DISTANCE = setOf(1, 3, 4, 11, 12, 15, 215, 224, 225)
+
+    /** Machines and indoor sides, and the open sports whose live screen is the heart rate. */
+    private val INDOOR_CARDIO = setOf(2, 5, 8, 9, 16, 21, 23, 40, 51, 57, 58, 76, 97, 108, 109, 130, 143, GENERIC_ACTIVITY)
+
+    private val MIND_BODY = setOf(53, 55, 60, 61)
+
+    /** HIIT. Run intervals keep the run's family, with rounds as their structure. */
+    private val INTERVALS = setOf(49)
+
+    /**
+     * [type]'s family. A sport not listed is Indoor cardio when it has an indoor side ([sidesOf], the swims), else
+     * Games and sports: tennis, padel, climbing and the rest are played with the phone in a bag.
+     */
+    fun family(type: Int): Family = when (type) {
+        in SportTypes.STRENGTH -> Family.Strength
+        // The swims, while open water is off the picker and Swim has no sides ([NOT_ON_STRAP]).
+        in SportTypes.SWIMS -> Family.IndoorCardio
+        in INTERVALS -> Family.Intervals
+        in MIND_BODY -> Family.MindBody
+        in DISTANCE -> Family.Distance
+        in INDOOR_CARDIO -> Family.IndoorCardio
+        else -> if (sidesOf(type) != null) Family.IndoorCardio else Family.Games
+    }
+
+    /** Every sport id the app knows, offered or only kept for workouts already recorded. Each has a name. */
+    val SPORT_IDS = setOf(
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 21, 23, 24, 40, 49, 50, 51, 52, 53, 55, 57,
+        58, 60, 61, 70, 76, 83, 85, 88, 89, 92, 97, 108, 109, 130, 143, 204, 205, 191, 216, 227, 215, 222,
+        223, 224, 225, 226,
+    )
+
+    /** Offered before any workout has been recorded: outdoor run, walk, strength training. */
+    val DEFAULT_SPORTS = listOf(1, 3, 52)
+
+    /** "Activity": what the strap files movement it logged by itself under; a record, not a sport anyone starts. */
+    const val GENERIC_ACTIVITY = 223
+}

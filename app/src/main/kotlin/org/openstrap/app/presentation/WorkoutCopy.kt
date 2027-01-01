@@ -1,11 +1,11 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.i18n.Strings
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.scores.Workouts
 
 /*
  * What the Ready and live workout screens say (spec 6.3), and the small rules behind what they show: the split line's
@@ -79,7 +79,7 @@ object WorkoutCopy {
 
     /** What a set lifted: "10 × 60 kg", "10 reps", or nothing without the log. */
     fun setLoad(s: org.openstrap.core.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
-        s.weightKg?.let { strings.format(R.string.core_workout_set_weight, r, org.openstrap.app.data.Strength.kgText(it)) }
+        s.weightKg?.let { strings.format(R.string.core_workout_set_weight, r, org.openstrap.core.scores.Strength.kgText(it)) }
             ?: strings.plural(R.plurals.core_workout_set_reps, r, r)
     }.orEmpty()
 

@@ -1,20 +1,22 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -24,28 +26,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.components.FixedList
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.windowInsetsPadding
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
+import org.openstrap.app.R
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.glow.*
-import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.openstrap.app.ui.glow.*
+import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.app.ui.glow.HaloBigNumber
+import org.openstrap.app.ui.glow.HaloNote
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /* -------------------------------------------- Live screen -------------------------------------------- */
 
@@ -258,6 +258,6 @@ private const val WINDOW_S = 600L
 /** The last [windowS] seconds (ten minutes by default) in five-second averages, oldest first; gaps stay null and break the line. */
 internal fun bucketRecent(recent: List<Pair<Long, Int>>, now: Long, windowS: Long = WINDOW_S): List<Float?> {
     val from = now - windowS + 1
-    return org.openstrap.app.data.Summaries.bucketMeans(recent, (windowS / BUCKET_S).toInt(),
+    return org.openstrap.core.scores.Summaries.bucketMeans(recent, (windowS / BUCKET_S).toInt(),
         { ((it.first - from) / BUCKET_S).toInt() }, { it.second.toFloat() })
 }

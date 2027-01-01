@@ -1,15 +1,10 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.Vo2maxCopy
-import org.openstrap.app.presentation.TimeOfDay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,70 +20,76 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.core.scores.Activity
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.ui.dashboard.ActivityCard
+import org.openstrap.app.R
+import org.openstrap.app.data.day
 import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.ui.dashboard.ActivityHistory
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.dashboard.ActivityFacts
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.LocalGoals
-import org.openstrap.app.ui.dashboard.CaloriesCopy
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.ui.dashboard.PARTIAL_DAY
-import org.openstrap.app.ui.dashboard.Wear
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.dashboard.activityCards
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.SportIcons
-import org.openstrap.app.ui.workout.ZONE_COLORS
-import androidx.compose.foundation.layout.BoxWithConstraints
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.limeHero
-import org.openstrap.app.presentation.topSports
 import org.openstrap.app.presentation.LoadBands
-import org.openstrap.app.data.History
+import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.Vo2maxCopy
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.presentation.topSports
 import org.openstrap.app.ui.components.scrub
+import org.openstrap.app.ui.dashboard.ActivityCard
+import org.openstrap.app.ui.dashboard.ActivityFacts
+import org.openstrap.app.ui.dashboard.ActivityHistory
+import org.openstrap.app.ui.dashboard.CaloriesCopy
+import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.GoalFacts
 import org.openstrap.app.ui.dashboard.GoalMetric
+import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.OffStatus
 import org.openstrap.app.ui.dashboard.OffWords
+import org.openstrap.app.ui.dashboard.PARTIAL_DAY
+import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.app.ui.dashboard.Wear
+import org.openstrap.app.ui.dashboard.activityCards
 import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.recoveryOffStatus
+import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.limeHero
 import org.openstrap.app.ui.glow.pictures.Blocks
 import org.openstrap.app.ui.glow.pictures.DayBars
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.LevelFill
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.drawHourDots
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.mutableIntStateOf
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /** Heart points' weekly aim: 100 or more over the last seven days. */
 private const val HEART_POINTS_TARGET = ActivityCopy.HEART_POINTS_TARGET
@@ -118,7 +119,7 @@ fun GlowActivityScreen(
     modifier: Modifier = Modifier,
     onStartWorkout: (Int) -> Unit = {},
     onAllSports: () -> Unit = {},
-    suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion? = null,
+    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     onAddWorkout: () -> Unit = {},
@@ -351,7 +352,7 @@ private val HourPillsHeight = 56.dp
  * usual" or "Below usual" after the number. A low Load is only so far until the day is over, so today never says Below
  * ([loadOffStatus]). Opens the Load detail, where Strain, fitness and fatigue live. TODO(step 6): the ghost line of
  * your usual Load by this time needs past days' Load hour by hour. The engine keeps each past day's Load only as a
- * total ([org.openstrap.app.data.Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
+ * total ([org.openstrap.core.scores.Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
  * every recompute, with nothing to cache them in.
  */
 @Composable
@@ -359,7 +360,7 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
     val usual = r?.chronicLoad?.takeIf { it > 0f }
     val band = LoadBands.usualRange(usual)
     val load = r?.load
-    val past = r != null && r.date != LocalDate.now()
+    val past = r != null && r.day != LocalDate.now()
     val tag = offTag(OffWords.Usual, loadOffStatus(load, usual, endOfDay = past))
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(stringResource(R.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))
@@ -553,7 +554,7 @@ private fun DayFactsList(
  */
 @Composable
 private fun WorkoutsList(
-    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.app.data.WorkoutSuggestions.Suggestion?,
+    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?,
     onOpen: (Long) -> Unit, onAll: () -> Unit, onAdd: () -> Unit, onSave: () -> Unit, onDismiss: () -> Unit,
 ) {
     val zone = ZoneId.systemDefault()

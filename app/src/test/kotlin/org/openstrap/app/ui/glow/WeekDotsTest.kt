@@ -2,10 +2,10 @@ package org.openstrap.app.ui.glow
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.testing.workout
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /** The summary's week dots fill a day by the weekly goal's rule, as "N workouts this week" counts. */
 class WeekDotsTest {

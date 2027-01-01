@@ -10,8 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.day
+import org.openstrap.app.data.trend
+import org.openstrap.app.ui.components.rememberDayHold
 import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.DayScreenState
 import org.openstrap.app.ui.dashboard.DayUiState
@@ -23,7 +24,8 @@ import org.openstrap.app.ui.dashboard.earliestScore
 import org.openstrap.app.ui.dashboard.firstScore
 import org.openstrap.app.ui.dashboard.previewed
 import org.openstrap.app.ui.dashboard.wear
-import org.openstrap.app.ui.components.rememberDayHold
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.RecoveryResult
 
 private const val S_PER_MIN = 60
 
@@ -48,7 +50,7 @@ internal fun rememberPreviewedDay(dayVm: DayViewModel, preview: StrapPreview?, d
     val realDay = screen.day
     val day = remember(realDay, data) { realDay.previewed(data) }
     val previewFailure = if (preview == StrapPreview.RecoveryFail) {
-        realRecovery?.let { r -> RecoveryFailure(r.date, r.readinessTrend.firstOrNull { it.first == r.date.minusDays(1) }?.second) }
+        realRecovery?.let { r -> RecoveryFailure(r.day, r.trend.firstOrNull { it.first == r.day.minusDays(1) }?.second) }
     } else {
         null
     }
@@ -89,7 +91,7 @@ internal fun rememberShownDay(
     } else {
         firstScore(
             dayRecovery?.readiness?.score, day.date, dayIsToday, dayRecovery?.readiness?.phase == Recovery.Phase.Learning,
-            dayRecovery?.let { earliestScore(it.readinessTrend, day.date) }, (firstScoreDay as? FirstScoreDay.Day)?.date,
+            dayRecovery?.let { earliestScore(it.trend, day.date) }, (firstScoreDay as? FirstScoreDay.Day)?.date,
         )
     }
     LaunchedEffect(first.remember, preview, data) {

@@ -6,14 +6,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.Workout
-import java.time.ZoneId
+import org.openstrap.core.scores.Workouts
 
 /**
  * Tells the user about a workout the strap recognised on its own, like Zepp's "Auto Detected Activity" channel

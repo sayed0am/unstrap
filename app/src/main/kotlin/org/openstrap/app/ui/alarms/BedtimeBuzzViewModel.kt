@@ -2,6 +2,7 @@ package org.openstrap.app.ui.alarms
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,13 +12,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.data.Today
-import org.openstrap.app.data.catching
 import org.openstrap.app.device.BedtimePlan
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.catching
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.SettingsStore
-import java.time.Clock
 
 /** The Bedtime buzz page (issue #87): its settings, and the plan [org.openstrap.app.device.BedtimeBuzz] makes of them. */
 class BedtimeBuzzViewModel(

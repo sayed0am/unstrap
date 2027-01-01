@@ -4,17 +4,17 @@ import android.util.Log
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Mass
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Reads weigh-ins from Health Connect while the user's "Use weight from Health Connect" is on: as the app comes to the

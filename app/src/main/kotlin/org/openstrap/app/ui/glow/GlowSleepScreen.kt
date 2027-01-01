@@ -1,13 +1,6 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.foundation.layout.Arrangement
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalResources
-import org.openstrap.app.presentation.dotFormat
-import org.openstrap.app.presentation.Ranges
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,53 +18,62 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.app.R
+import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
+import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.SLEEP_NAMES
-import org.openstrap.app.ui.dashboard.SleepCard
-import org.openstrap.app.ui.dashboard.SleepFacts
+import org.openstrap.app.presentation.StageSpan
+import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.dotFormat
+import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.DayViewModel
+import org.openstrap.app.ui.dashboard.Detail
+import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.dashboard.OffWords
+import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.app.ui.dashboard.SleepCard
+import org.openstrap.app.ui.dashboard.SleepFacts
 import org.openstrap.app.ui.dashboard.bedWakeWeek
 import org.openstrap.app.ui.dashboard.bedtimeOffStatus
 import org.openstrap.app.ui.dashboard.breathingOffStatus
 import org.openstrap.app.ui.dashboard.napDaySpan
+import org.openstrap.app.ui.dashboard.nightVitals
 import org.openstrap.app.ui.dashboard.offTag
+import org.openstrap.app.ui.dashboard.sleepCards
+import org.openstrap.app.ui.dashboard.sleepWeek
+import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.app.ui.glow.draw.StageBarLook
+import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.app.ui.glow.draw.stageTotals
 import org.openstrap.app.ui.glow.pictures.BedWakeBars
 import org.openstrap.app.ui.glow.pictures.Nap
 import org.openstrap.app.ui.glow.pictures.NapDay
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.ui.dashboard.nightVitals
-import org.openstrap.app.ui.dashboard.sleepCards
-import org.openstrap.app.ui.dashboard.sleepWeek
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.draw.StageBarLook
-import org.openstrap.app.ui.glow.draw.stageTotals
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.SleepRegularity
 
 /*
  * The Sleep tab (spec 5.2): "how did I sleep, and is it trending right". The night glows with its stages, the
@@ -89,7 +91,7 @@ fun GlowSleepScreen(
     /** Opens a detail over the tab: the Sleep score's, a night vital's scoped to the night, regularity's or the naps'. */
     onOpen: (Detail) -> Unit,
     /** The nightly model, for regularity and breathing disturbances. */
-    recovery: org.openstrap.app.data.RecoveryResult? = null,
+    recovery: org.openstrap.core.scores.RecoveryResult? = null,
     /** Brings back a night the user deleted, the strap's own session given: the hero's Restore. */
     onRestore: (org.openstrap.core.db.SleepSession) -> Unit = {},
 ) {
@@ -274,7 +276,7 @@ private fun VitalsList(state: DayUiState, firstNights: Boolean, onOpen: (Metric)
  * night can be picked and the method is in the info sheet.
  */
 @Composable
-private fun RegularityCard(state: DayUiState, reg: org.openstrap.app.data.SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
+private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
     val zone = ZoneId.systemDefault()
     val w = sleepWeek(state, reg, zone)
     val week = w?.let { bedWakeWeek(it, zone) }
@@ -323,7 +325,7 @@ private val BreathingDotsHeight = 48.dp
  * usual, no detail, so tapping opens its info sheet ([onInfo]). Before the first night it waits with the dim dash.
  */
 @Composable
-private fun BreathingCard(rec: org.openstrap.app.data.RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
+private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
     val b = rec?.breathingDisturbances
     val values = rec?.disturbancesWeek?.map { it.second }.orEmpty()
     val usual = rec?.disturbancesUsual?.let { it.low..it.high }

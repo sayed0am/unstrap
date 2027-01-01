@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.openstrap.app.testing.profile
+import org.openstrap.core.scores.DailyCaloriesHistory
 import org.openstrap.core.settings.UserProfile
 
 /** The daily energy profile key is stored and compared after a restart, so it has to be the same in every process (P2). */

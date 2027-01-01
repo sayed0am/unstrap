@@ -1,9 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.OnSurface
-
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +17,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
-import org.openstrap.app.data.Rewards
+import org.openstrap.app.data.goalAt
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.RewardsView
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.Rewards
 
 /*
  * The small parts the rewards pages share (rules A3, boards HaloGoalsBests, HaloGoalMoment, HaloWeeklyRecap): a section's

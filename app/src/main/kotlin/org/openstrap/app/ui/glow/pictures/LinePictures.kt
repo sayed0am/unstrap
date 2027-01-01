@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow.pictures
 
-import org.openstrap.app.ui.theme.Greys
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.runtime.Composable
@@ -18,17 +17,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.ui.glow.draw.ChartInk
-import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.ui.glow.drawZoneLine
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import org.openstrap.app.data.minutesAfterNoon
+import org.openstrap.app.presentation.StageSpan
+import org.openstrap.app.ui.glow.draw.ChartInk
+import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.app.ui.glow.drawZoneLine
+import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.core.scores.SleepHistory
 
 /*
  * The line-like pictures (spec 2.7): Heart rate's day line through your resting band, Stress's day strip, Skin

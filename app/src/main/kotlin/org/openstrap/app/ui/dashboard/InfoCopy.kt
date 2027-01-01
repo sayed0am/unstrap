@@ -2,9 +2,6 @@ package org.openstrap.app.ui.dashboard
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.History
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.Metric
@@ -15,6 +12,9 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
 import org.openstrap.app.presentation.label
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepRegularity
 
 /*
  * What every detail's info sheet says (spec 6.2): a bold one-line meaning, the scale its value is read on, and three
@@ -230,8 +230,8 @@ object InfoCopy {
 
     /** What's particular about the VO2 max estimate: the resting heart rate used, fitness age, or why it's withheld. */
     fun vo2Notes(
-        estimate: org.openstrap.app.data.Vo2max.Estimate?,
-        withheld: org.openstrap.app.data.Vo2max.Withheld?,
+        estimate: org.openstrap.core.scores.Vo2max.Estimate?,
+        withheld: org.openstrap.core.scores.Vo2max.Withheld?,
         strings: Strings = Strings.app,
     ): List<String> = buildList {
         estimate?.let { e ->
@@ -248,7 +248,7 @@ object InfoCopy {
     }
 
     /** What's particular about the day's calories: part of the day worn, an unusual total, minutes from heart rate. */
-    fun caloriesNotes(e: org.openstrap.app.data.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
+    fun caloriesNotes(e: org.openstrap.core.scores.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
         e ?: return@buildList
         if (e.partial) add(strings.format(R.string.day_info_calories_note_partial, Units.duration(e.minutesWithData * 60L)))
         if (e.palImplausible) add(strings.get(R.string.day_info_calories_note_unusual))

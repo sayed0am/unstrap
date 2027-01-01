@@ -5,7 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
-import org.openstrap.app.data.Route
+import org.openstrap.core.scores.Route
 
 /** The marker number's size, and a smaller one so three digits still sit inside the ring. */
 private const val KM_TEXT_DP = 11f

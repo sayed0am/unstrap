@@ -1,11 +1,12 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.History
-import org.openstrap.app.i18n.Strings
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Recovery
 
 /*
  * The words and the plain decisions of a detail screen (spec 6.1): the status word beside the value, the label under
@@ -357,14 +358,14 @@ internal object DetailCopy {
      * "6 of 7 nights"), a night without the heart data a score needs, or waiting for the night.
      */
     fun recoveryState(
-        ready: org.openstrap.app.data.Recovery.Readiness?, today: Boolean, strings: Strings = Strings.app,
+        ready: org.openstrap.core.scores.Recovery.Readiness?, today: Boolean, strings: Strings = Strings.app,
     ): Pair<String, String> = when {
         ready == null -> strings.get(R.string.core_detail_recovery_waiting) to
             strings.get(if (today) R.string.core_detail_recovery_for_last_night else R.string.core_detail_recovery_no_sleep)
-        ready.phase == org.openstrap.app.data.Recovery.Phase.Withheld -> strings.get(R.string.core_detail_recovery_learning) to
+        ready.phase == org.openstrap.core.scores.Recovery.Phase.Withheld -> strings.get(R.string.core_detail_recovery_learning) to
             strings.plural(
-                R.plurals.core_detail_recovery_nights, org.openstrap.app.data.Recovery.SCORED_NIGHTS,
-                ready.baselineNights, org.openstrap.app.data.Recovery.SCORED_NIGHTS,
+                R.plurals.core_detail_recovery_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
+                ready.baselineNights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
             )
         ready.withheld -> strings.get(R.string.core_detail_recovery_no_score) to strings.get(R.string.core_detail_recovery_no_heart_data)
         else -> strings.get(R.string.core_detail_recovery_no_score) to strings.get(R.string.core_detail_recovery_scored_mornings)
@@ -379,11 +380,11 @@ internal object DetailCopy {
     data class DriverFigures(val restingBpm: Int?, val restingNormal: Float?, val asleepSeconds: Long?)
 
     /** [c]'s detail with the time asleep of [figures] in place of the model's, when there is one. */
-    private fun detailOf(c: org.openstrap.app.data.Recovery.Contributor, figures: DriverFigures?): org.openstrap.app.data.Recovery.Detail {
+    private fun detailOf(c: Recovery.Contributor, figures: DriverFigures?): Recovery.Detail {
         val d = c.detail
         val asleep = figures?.asleepSeconds
-        return if (d is org.openstrap.app.data.Recovery.Detail.Asleep && asleep != null) {
-            org.openstrap.app.data.Recovery.Detail.Asleep((asleep / SECONDS_PER_MINUTE).toInt())
+        return if (d is org.openstrap.core.scores.Recovery.Detail.Asleep && asleep != null) {
+            org.openstrap.core.scores.Recovery.Detail.Asleep((asleep / SECONDS_PER_MINUTE).toInt())
         } else d
     }
 
@@ -393,17 +394,17 @@ internal object DetailCopy {
      * there are some. Null when there is nothing to say.
      */
     fun driverReading(
-        c: org.openstrap.app.data.Recovery.Contributor, figures: DriverFigures? = null, strings: Strings = Strings.app,
+        c: org.openstrap.core.scores.Recovery.Contributor, figures: DriverFigures? = null, strings: Strings = Strings.app,
     ): String? {
         val d = detailOf(c, figures)
         val bpm = figures?.restingBpm
         val line = when {
-            d is org.openstrap.app.data.Recovery.Detail.Hrv && d.percentVsUsual > -100 ->
+            d is org.openstrap.core.scores.Recovery.Detail.Hrv && d.percentVsUsual > -100 ->
                 strings.format(R.string.glow_recovery_driver_hrv, d.ms, Math.round(d.ms / (1f + d.percentVsUsual / 100f)))
-            d is org.openstrap.app.data.Recovery.Detail.RestingHr && bpm != null -> figures.restingNormal?.let {
+            d is org.openstrap.core.scores.Recovery.Detail.RestingHr && bpm != null -> figures.restingNormal?.let {
                 strings.format(R.string.glow_recovery_driver_resting, bpm, Math.round(it))
             } ?: strings.format(R.string.glow_recovery_driver_resting_alone, bpm)
-            d is org.openstrap.app.data.Recovery.Detail.RestingHr ->
+            d is org.openstrap.core.scores.Recovery.Detail.RestingHr ->
                 strings.format(R.string.glow_recovery_driver_resting, d.bpm, Math.round(d.bpm - d.vsUsual))
             else -> RecoveryCopy.detail(d, strings = strings)
         }
@@ -416,16 +417,16 @@ internal object DetailCopy {
      * length against 8 hours. Resting heart rate and sleep read the day's [figures] when there are some. A driver with no
      * such reading falls back to its score.
      */
-    fun driverPlace(c: org.openstrap.app.data.Recovery.Contributor, figures: DriverFigures? = null): Float {
+    fun driverPlace(c: org.openstrap.core.scores.Recovery.Contributor, figures: DriverFigures? = null): Float {
         val d = detailOf(c, figures)
         val bpm = figures?.restingBpm
         val normal = figures?.restingNormal
         val place = when (d) {
-            is org.openstrap.app.data.Recovery.Detail.Hrv -> 0.5f + d.percentVsUsual / (2f * HRV_SPAN_PERCENT)
-            is org.openstrap.app.data.Recovery.Detail.RestingHr if bpm != null && normal != null ->
+            is org.openstrap.core.scores.Recovery.Detail.Hrv -> 0.5f + d.percentVsUsual / (2f * HRV_SPAN_PERCENT)
+            is org.openstrap.core.scores.Recovery.Detail.RestingHr if bpm != null && normal != null ->
                 0.5f - (bpm - normal) / (2f * RESTING_SPAN_BPM)
-            is org.openstrap.app.data.Recovery.Detail.RestingHr -> 0.5f - d.vsUsual / (2f * RESTING_SPAN_BPM)
-            is org.openstrap.app.data.Recovery.Detail.Asleep -> d.minutes / (2f * SLEEP_NEED_MINUTES)
+            is org.openstrap.core.scores.Recovery.Detail.RestingHr -> 0.5f - d.vsUsual / (2f * RESTING_SPAN_BPM)
+            is org.openstrap.core.scores.Recovery.Detail.Asleep -> d.minutes / (2f * SLEEP_NEED_MINUTES)
             else -> c.score / 100f
         }
         return place.coerceIn(0f, 1f)

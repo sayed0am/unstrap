@@ -4,10 +4,10 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.Units
+import org.openstrap.core.scores.SleepHistory
 
 /*
  * The week story (spec 4.2), opened from Your week on Today: last week day by day, from what the app keeps.

@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import java.lang.reflect.Proxy
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.toKotlinLocalDate
@@ -8,12 +12,11 @@ import org.junit.Test
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
-import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.MaxHeartRates
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.maxHeartRate
 import org.openstrap.core.settings.UserProfile
-import java.lang.reflect.Proxy
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.math.roundToInt
 
 class RecoveryEngineTest {
     private val date = LocalDate.of(2026, 10, 1)
@@ -73,70 +76,5 @@ class RecoveryEngineTest {
         assertEquals(180f, maxHr(dao(minutes, days.map { DailyMaxHr(it.toKotlinLocalDate(), 205) })), 0.01f)
         // Within 10 bpm of the minutes it counts: 184 and 185 agree, raising max HR to 184.
         assertEquals(184f, maxHr(dao(minutes, listOf(DailyMaxHr(days[0].toKotlinLocalDate(), 184), DailyMaxHr(days[1].toKotlinLocalDate(), 185)))), 0.01f)
-    }
-
-    /** A main sleep from [from] to [to] (clock times) on each of the [nights] nights before [date]'s morning. */
-    private fun sleeps(nights: Int, from: java.time.LocalTime, to: java.time.LocalTime) = (1..nights).map { back ->
-        val d = date.minusDays(back.toLong() - 1)
-        val start = (if (from > to) d.minusDays(1) else d).atTime(from).toEpochSecond(zone)
-        SleepSession(start = start, end = d.atTime(to).toEpochSecond(zone))
-    }
-
-    @Test
-    fun usualSleepIsTheMedianNight() {
-        val nights = RecoveryEngine.usualSleep(sleeps(5, java.time.LocalTime.of(23, 0), java.time.LocalTime.of(7, 0)), date, zone)
-        assertEquals(Recovery.CHARGE_RUN_DAYS + 1, nights.size)
-        // The last one is the night into [date]'s morning.
-        val last = date.minusDays(1).atTime(23, 0).toEpochSecond(zone)..date.atTime(7, 0).toEpochSecond(zone)
-        assertEquals(last, nights.first())
-        // Without any sleep: midnight to 06:00.
-        assertEquals(date.atStartOfDay(zone).toEpochSecond()..date.atTime(6, 0).toEpochSecond(zone), RecoveryEngine.usualSleep(emptyList(), date, zone).first())
-    }
-
-    @Test
-    fun usualSleepAfterANightShiftCrossesNoon() {
-        // Asleep 08:00 to 16:00 after night shifts: the range runs through noon instead of coming out empty.
-        val days = RecoveryEngine.usualSleep(sleeps(5, java.time.LocalTime.of(8, 0), java.time.LocalTime.of(16, 0)), date, zone)
-        assertEquals(date.atTime(8, 0).toEpochSecond(zone)..date.atTime(16, 0).toEpochSecond(zone), days.first())
-    }
-
-    @Test
-    fun usualSleepWithBedtimesEitherSideOfNoon() {
-        // Asleep at 11:50 one day and 12:10 the next, 8 hours each: the usual sleep is 12:00 to 20:00 on each day. Counted
-        // from noon, the two bedtimes sat at its two ends and their median came out at midnight.
-        val sleeps = (0 until 6).map { back ->
-            val d = date.minusDays(back.toLong())
-            val start = d.atTime(if (back % 2 == 0) java.time.LocalTime.of(11, 50) else java.time.LocalTime.of(12, 10)).toEpochSecond(zone)
-            SleepSession(start = start, end = start + 8 * 3600)
-        }
-        val days = RecoveryEngine.usualSleep(sleeps, date, zone)
-        assertEquals(Recovery.CHARGE_RUN_DAYS + 1, days.size)
-        days.forEachIndexed { back, range ->
-            val d = date.minusDays(back.toLong())
-            assertEquals(d.atTime(12, 0).toEpochSecond(zone)..d.atTime(20, 0).toEpochSecond(zone), range)
-        }
-        assertEquals(java.time.LocalTime.NOON, RecoveryEngine.usualBedtime(sleeps, date, zone))
-        // Bedtimes either side of midnight likewise average to midnight.
-        val late = (0 until 6).map { back ->
-            val d = date.minusDays(back.toLong())
-            val start = if (back % 2 == 0) d.minusDays(1).atTime(23, 50).toEpochSecond(zone) else d.atTime(0, 10).toEpochSecond(zone)
-            SleepSession(start = start, end = d.atTime(7, 0).toEpochSecond(zone))
-        }
-        assertEquals(date.atStartOfDay(zone).toEpochSecond()..date.atTime(7, 0).toEpochSecond(zone), RecoveryEngine.usualSleep(late, date, zone).first())
-    }
-
-    @Test
-    fun circularMeanWrapsRoundTheClock() {
-        assertEquals(0, RecoveryEngine.circularMean(listOf(23 * 3600 + 50 * 60, 10 * 60)))
-        assertEquals(12 * 3600, RecoveryEngine.circularMean(listOf(11 * 3600 + 50 * 60, 12 * 3600 + 10 * 60)))
-        assertEquals(null, RecoveryEngine.circularMean(emptyList()))
-        assertEquals(null, RecoveryEngine.circularMean(listOf(0, 12 * 3600)))
-    }
-
-    @Test
-    fun usualBedtimeIsTheUsualSleepsStart() {
-        assertEquals(java.time.LocalTime.of(23, 0), RecoveryEngine.usualBedtime(sleeps(5, java.time.LocalTime.of(23, 0), java.time.LocalTime.of(7, 0)), date, zone))
-        // No main sleep yet: unknown, not usualSleep's midnight stand-in.
-        assertEquals(null, RecoveryEngine.usualBedtime(emptyList(), date, zone))
     }
 }

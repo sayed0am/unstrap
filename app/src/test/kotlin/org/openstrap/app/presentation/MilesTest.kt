@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,17 +9,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.ui.glow.typedMeters
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.settings.UnitSetting
 import org.openstrap.core.settings.UnitSystem
 import org.openstrap.core.settings.UserProfile
-import java.util.Locale
 
 /** The Imperial choice: miles, feet, paces and splits per mile, and goals in miles. Stored distances stay metres. */
 class MilesTest {

@@ -14,6 +14,8 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

@@ -14,6 +14,7 @@ import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.glow.draw.momentMood
+import org.openstrap.core.scores.Workouts
 
 /** The header's day labels, the strap chip's words and the tab rules (spec 3.1 to 3.3). */
 class FrameTest {
@@ -292,7 +293,7 @@ class FrameTest {
         // During a workout the header is the sport under way (spec 4.2).
         assertEquals("Running", todayTitle(org.openstrap.app.data.Moment.During, today, 1, today, uk))
         assertEquals("Cycling", todayTitle(org.openstrap.app.data.Moment.During, today, 4, today, uk))
-        assertEquals(org.openstrap.app.data.Workouts.sportName(52), todayTitle(org.openstrap.app.data.Moment.During, today, 52, today, uk))
+        assertEquals(Workouts.sportName(52), todayTitle(org.openstrap.app.data.Moment.During, today, 52, today, uk))
         assertEquals("After your ride", todayTitle(org.openstrap.app.data.Moment.After, today, 4, today, uk))
         assertEquals("After your workout", todayTitle(org.openstrap.app.data.Moment.After, today, 52, today, uk))
         assertEquals("Yesterday", todayTitle(org.openstrap.app.data.Moment.Waking, today.minusDays(1), today = today, locale = uk))

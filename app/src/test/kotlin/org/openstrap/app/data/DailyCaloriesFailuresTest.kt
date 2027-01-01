@@ -1,10 +1,14 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toKotlinTimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,12 +20,11 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.RestingHeartRate
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.Recovery
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A day [DailyCaloriesHistory] can't work out (n-data2 item 12): the reason goes to the log, and a cancelled rewrite
@@ -49,7 +52,7 @@ class DailyCaloriesFailuresTest {
 
     private suspend fun update(dao: HealthDao) = DailyCaloriesHistory(dao).updateDays(
         from.atStartOfDay(zone).toEpochSecond(), from.plusDays(days - 1L).atStartOfDay(zone).toEpochSecond(),
-        profile(birthYear = 1990), zone, now = from.plusDays(days.toLong()).atStartOfDay(zone).toEpochSecond(),
+        profile(birthYear = 1990), zone.toKotlinTimeZone(), now = from.plusDays(days.toLong()).atStartOfDay(zone).toEpochSecond(),
     )
 
     @Test fun `a day that fails is logged and the others go on`() = runBlocking {

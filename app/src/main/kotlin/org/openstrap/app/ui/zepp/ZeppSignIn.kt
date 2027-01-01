@@ -2,15 +2,6 @@
 
 package org.openstrap.app.ui.zepp
 
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.HaloProgress
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
 import android.annotation.SuppressLint
 import android.util.Log
 import android.webkit.CookieManager
@@ -25,17 +16,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.PageSpec
-import org.openstrap.app.ui.glow.InfoRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.HaloIconButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,27 +44,43 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.catching
+import org.openstrap.app.R
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.ui.device.ErrorCopy
+import org.openstrap.app.ui.glow.ButtonPair
+import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloButton
+import org.openstrap.app.ui.glow.HaloButtonVariant
+import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.app.ui.glow.HaloIconButton
+import org.openstrap.app.ui.glow.HaloNote
+import org.openstrap.app.ui.glow.HaloProgress
+import org.openstrap.app.ui.glow.InfoRow
+import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.ui.glow.NoteVariant
+import org.openstrap.app.ui.glow.PageSpec
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
 import org.openstrap.app.zepp.ZeppCloud
+import org.openstrap.core.catching
 
 private sealed interface SignInStep {
     data object SignIn : SignInStep

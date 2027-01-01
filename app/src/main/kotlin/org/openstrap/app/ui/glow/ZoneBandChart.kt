@@ -5,10 +5,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.ui.workout.ZONE_COLORS
 import kotlin.math.roundToInt
+import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 
 /*
  * A heart rate line over a band for each zone, zone 1 at the bottom: the drawing the summary's card and the live

@@ -1,14 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.presentation.Units
-import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.CardSpec
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import org.openstrap.app.presentation.dotFormat
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,47 +10,53 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import org.openstrap.app.data.Phase
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.PeakBars
-import org.openstrap.app.ui.glow.Segment
-import org.openstrap.app.ui.glow.SegmentBar
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.glow.drawZoneLine
-import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import org.openstrap.app.ui.workout.PausedGrey
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import org.openstrap.app.R
+import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.dotFormat
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.app.ui.glow.CardSpec
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloBigNumber
+import org.openstrap.app.ui.glow.HaloButton
+import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.app.ui.glow.HaloButtonVariant
+import org.openstrap.app.ui.glow.PeakBars
+import org.openstrap.app.ui.glow.Segment
+import org.openstrap.app.ui.glow.SegmentBar
 import org.openstrap.app.ui.glow.activeSecondsState
-import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.dotClock
+import org.openstrap.app.ui.glow.drawZoneLine
+import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.IntervalMoment
+import org.openstrap.app.ui.workout.PausedGrey
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.intervalMoment
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.scores.Phase
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * HIIT (workout-rules.md, HIIT; boards HaloLiveHiitWork and HaloLiveHiitRest): the phase's hero lit red for work and
@@ -109,7 +109,7 @@ internal fun LiveIntervalsScreen(
             LivePaused(r, liveHeartRate.takeIf { connected }, readings, roundFigures(r, kcal), pausedDetail(r, now.value))
         },
         fill = true,
-        title = listOfNotNull(org.openstrap.app.data.Workouts.sportName(r.workout.sportType), plan).joinToString(", "),
+        title = listOfNotNull(org.openstrap.core.scores.Workouts.sportName(r.workout.sportType), plan).joinToString(", "),
         // A rest has no heart block to say the strap is lost.
         strapNote = split || phase is Phase.Rest,
     ) {
@@ -146,7 +146,7 @@ internal fun LiveIntervalsScreen(
 @Composable
 private fun phaseLap(r: WorkoutState.Recording, phase: Phase, onSkip: () -> Unit, onAddRest: () -> Unit): (@Composable () -> Unit)? {
     if (r.paused) return null
-    val done = phase is Phase.Work && r.structure is org.openstrap.app.data.Structure.EveryMinute
+    val done = phase is Phase.Work && r.structure is org.openstrap.core.scores.Structure.EveryMinute
     return when (phase) {
         is Phase.Work -> {
             val label = stringResource(if (done) R.string.workout_live_done_button else R.string.workout_live_skip)

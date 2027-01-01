@@ -1,9 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,19 +8,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
-import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.R
+import org.openstrap.app.data.day
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.dashboard.DailyHistory
+import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekRings
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
 
 /*
  * The pieces Today is built from (spec 4.2): the hero's parts, strips, edge cards and lists. Each card has one home
@@ -55,7 +56,7 @@ internal fun WeekCard(
     val today = java.time.LocalDate.now()
     val week = remember(stored, state.date, state.steps, goal, today) {
         org.openstrap.app.ui.dashboard.stepsWeek(
-            state.date, state.steps, goal, stored.associate { it.date to it.value.roundToInt() }, today, firstDay,
+            state.date, state.steps, goal, stored.associate { it.day to it.value.roundToInt() }, today, firstDay,
         )
     }
     val shares = week.days.map { (_, steps) -> steps?.let { if (goal > 0) it.toFloat() / goal else 0f } }
@@ -86,7 +87,7 @@ internal fun WeekCard(
 
 /** A row of a body list: a value against your [normal] ([org.openstrap.app.ui.glow.rememberNormal]). */
 internal class BodyRow(
-    val name: String, val color: Color, val value: Float?, val normal: org.openstrap.app.data.History.Normal?, val unit: String, val metric: Metric,
+    val name: String, val color: Color, val value: Float?, val normal: org.openstrap.core.scores.History.Normal?, val unit: String, val metric: Metric,
     /** What the row says while its normal is forming, "Learning, 5 of 7 nights"; null for the plain word. */
     val learning: String? = null,
     /** Where [value] comes from, when it isn't a plain figure read against [normal]. */
@@ -119,7 +120,7 @@ internal fun BodyList(
     ListPanel(modifier, title = title, note = stringResource(R.string.glow_today_against_normal), marker = upTo) {
         rows.forEachIndexed { i, r ->
             val source = r.source
-            val direction = if (source is BodyValue.Latest) null else org.openstrap.app.data.History.status(r.value, r.normal)
+            val direction = if (source is BodyValue.Latest) null else org.openstrap.core.scores.History.status(r.value, r.normal)
             val tag = org.openstrap.app.ui.dashboard.bodyTag(r.metric, direction)
             MetricRow(
                 r.name, r.color, r.value?.let { r.metric.formatWithUnit(it) },

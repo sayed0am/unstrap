@@ -1,23 +1,26 @@
 package org.openstrap.app.widget
 
 import android.util.Log
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentResolver
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.catching
+import org.openstrap.app.data.bedtime
+import org.openstrap.app.data.day
+import org.openstrap.app.data.endingOn
+import org.openstrap.app.data.mainSleeps
+import org.openstrap.app.data.nightOf
+import org.openstrap.app.data.of
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.WorkoutState
@@ -25,21 +28,24 @@ import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport
+import org.openstrap.core.catching
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import kotlin.math.roundToInt
 
 /**
  * One read of what the widgets of [kinds] show, at [now] in [zone] ([WidgetSnapshot.gather]). A section for a kind
@@ -227,7 +233,7 @@ class WidgetSnapshot(
         val weekStart = Weeks.start(today)
         val earlier = if (past && weekStart < today) {
             health.daily(DailyMetric.Steps, weekStart, today.minusDays(1), zone).first()
-                .filter { it.date < today }.associate { it.date to it.value.roundToInt() }
+                .filter { it.day < today }.associate { it.day to it.value.roundToInt() }
         } else emptyMap()
         StepsToday(minutes, steps, earlier)
     }.onFailure { logUnread("steps for $today", it) }.getOrNull()
@@ -292,7 +298,7 @@ class WidgetSnapshot(
         val stepsDay = r.day
         suspend fun <T> read(what: String, default: T, block: suspend () -> T): T =
             catching { block() }.onFailure { logUnread("$what for Moment", it) }.getOrDefault(default)
-        val inputs = base.copy(usualBedtime = rec?.usualBedtime ?: r.bedtime)
+        val inputs = base.copy(usualBedtime = rec?.bedtime ?: r.bedtime)
         val night = read("last night", null) {
             val sessions = checkNotNull(r.span).getOrThrow()
             SleepHistory.mainSleep(sessions, SleepHistory.endingOn(today, zone))?.let { main ->
@@ -367,7 +373,7 @@ class WidgetSnapshot(
 
         /**
          * The max heart rate the lists' zones are shares of. The widget shows no zones, so it skips the app's 90-day
-         * read for it ([org.openstrap.app.data.RecoveryEngine.maxHeartRate]): nothing it shows depends on it.
+         * read for it ([org.openstrap.core.scores.RecoveryEngine.maxHeartRate]): nothing it shows depends on it.
          */
         private const val LIST_MAX_HR = 190
     }
@@ -375,7 +381,7 @@ class WidgetSnapshot(
 
 /** Steps and Start light their mood by the usual bedtime, and Moment when Recovery didn't give one. */
 private fun bedtimeNeeded(kinds: Set<WidgetKind>, rec: RecoveryResult?): Boolean =
-    WidgetKind.Steps in kinds || WidgetKind.Start in kinds || (WidgetKind.Moment in kinds && rec?.usualBedtime == null)
+    WidgetKind.Steps in kinds || WidgetKind.Start in kinds || (WidgetKind.Moment in kinds && rec?.bedtime == null)
 
 /** You started it: not one the strap noticed or filed as "Activity" by itself (WorkoutAnalysis.startedByYou). */
 private fun startedByYou(w: Workout) = w.subtype != Workouts.SUBTYPE_AUTO_DETECTED && w.sportType != Workouts.GENERIC_ACTIVITY

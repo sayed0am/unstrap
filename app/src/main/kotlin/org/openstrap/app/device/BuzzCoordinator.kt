@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import android.os.SystemClock
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -10,13 +11,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.R
-import org.openstrap.app.data.catching
+import org.openstrap.core.catching
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.FindDevice
 import org.openstrap.protocol.services.MotorVibrate
 import org.openstrap.protocol.toHex
-import java.util.Locale
 
 /**
  * Every buzz goes through [buzzLock], one command at a time, and a ringing call wins: while [callHold] is set,

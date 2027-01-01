@@ -1,6 +1,10 @@
 package org.openstrap.app.ui.workout
 
 import androidx.lifecycle.viewModelScope
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,10 +29,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayWindow
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RoomWorkoutRepository
+import org.openstrap.app.data.of
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
@@ -40,13 +42,12 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.util.Collections
 
 /**
  * The workouts list is worked out off the main thread (audit C7), the suggestions' window moves on at midnight

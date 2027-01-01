@@ -22,12 +22,12 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.catching
+import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.widget.WidgetRefresh
 import org.openstrap.app.widget.WidgetSizes
 import org.openstrap.app.widget.widgets
+import org.openstrap.core.catching
 
 /**
  * Debug builds only: a real widget hosted at exactly its three sizes (Small, Wide, Large) on black, for checking on

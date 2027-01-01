@@ -1,26 +1,29 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.presentation.StartSport
 import androidx.compose.ui.graphics.Color
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import org.openstrap.app.R
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.Recovery
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.momentLead
 import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.TabCopy
+import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.WakingLead
+import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.presentation.wakingLead
@@ -30,13 +33,11 @@ import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.WINDOW_RIM
-import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.presentation.TimeOfDay
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepHistory
 
 /*
  * The Moment widget's content (widgets spec 3.1): which moment it is, what it leads with once the duplicate rule has
@@ -371,7 +372,7 @@ data class MomentWidgetModel(
                 start = sport,
                 startLabel = strings.format(
                     R.string.system_widget_moment_start,
-                    noun ?: org.openstrap.app.data.Workouts.sportName(sport).lowercase(),
+                    noun ?: org.openstrap.core.scores.Workouts.sportName(sport).lowercase(),
                 ),
                 recording = null,
                 chart = energyChart(),

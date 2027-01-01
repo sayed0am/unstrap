@@ -5,6 +5,7 @@ package org.openstrap.app.ui.glow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -41,10 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutSetup
-import org.openstrap.app.data.WorkoutSetup.GoalKind
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.components.rememberHaptics
@@ -52,9 +48,13 @@ import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.core.scores.WorkoutSetup
+import org.openstrap.core.scores.WorkoutSetup.GoalKind
+import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.scores.Workouts
 
 /*
  * Ready's goal type and where you are (board HaloReadyEveryKind): the goal type as plain text tabs on the page, or one

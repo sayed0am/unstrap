@@ -1,8 +1,10 @@
 package org.openstrap.app.ui.workout
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import java.time.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,16 +21,15 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.Today
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutRepository
-import org.openstrap.app.data.WorkoutSuggestions
-import org.openstrap.app.data.catching
+import org.openstrap.app.data.of
+import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
-import java.time.Clock
-import java.time.LocalDate
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutSuggestions
 
 /** The data layer's summary, kept under its old name for the screens. */
 typealias PhoneSummary = org.openstrap.app.data.WorkoutSummaryData

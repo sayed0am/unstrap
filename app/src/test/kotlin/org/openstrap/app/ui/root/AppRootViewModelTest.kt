@@ -3,6 +3,8 @@ package org.openstrap.app.ui.root
 import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import java.lang.reflect.Proxy
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,11 +27,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.RewardsKeeper
-import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.ConnectionState
@@ -41,12 +38,15 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
+import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.lang.reflect.Proxy
-import java.time.LocalDate
 
 /** The app root's reads and writes, out of the composition (audit A1). */
 @OptIn(ExperimentalCoroutinesApi::class)

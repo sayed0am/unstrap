@@ -1,7 +1,5 @@
 package org.openstrap.app.widget
 
-import org.openstrap.core.db.SleepSession
-import org.openstrap.core.db.SleepStage
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -12,13 +10,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.endingOn
+import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.glow.draw.SleepStageOrder
 import org.openstrap.app.ui.glow.draw.stageBarSegments
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepHistory
 
 /** Widgets spec 3.2: what the Sleep widget shows in each state, from the Sleep tab's own sums and copy, and how it fits. */
 class SleepWidgetModelTest {

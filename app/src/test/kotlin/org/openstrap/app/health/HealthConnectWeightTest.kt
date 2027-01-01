@@ -6,6 +6,9 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.time.ZoneOffset
+import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,15 +23,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.ZoneOffset
-import kotlin.reflect.KClass
 
 /** When weigh-ins are read from Health Connect, and which are written there. */
 @RunWith(RobolectricTestRunner::class)

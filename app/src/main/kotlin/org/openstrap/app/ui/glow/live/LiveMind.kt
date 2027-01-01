@@ -1,16 +1,16 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.BigNumber
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,29 +26,29 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.openstrap.app.data.WorkoutTarget
+import org.openstrap.app.R
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.ui.glow.BigNumber
 import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.dotClock
-import androidx.compose.foundation.layout.Row
+import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.activeSecondsState
-import androidx.compose.foundation.gestures.detectTapGestures
-import org.openstrap.app.presentation.WorkoutCopy
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.openstrap.app.ui.glow.dotClock
+import org.openstrap.core.scores.WorkoutTarget
 
 /** The screen dims this long after the last touch. */
 private const val DIM_AFTER_MS = 10_000L

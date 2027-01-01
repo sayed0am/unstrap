@@ -1,19 +1,46 @@
 package org.openstrap.app.health
 
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import android.content.Context
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Energy
+import androidx.health.connect.client.units.Percentage
+import androidx.health.connect.client.units.Temperature
+import androidx.health.connect.client.units.TemperatureDelta
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.reflect.KClass
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.presentation.exactName
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HealthDao
@@ -24,37 +51,10 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.WeighIn
-import java.time.Duration
-import kotlin.reflect.KClass
-import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
-import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
-import androidx.health.connect.client.units.Energy
-import androidx.health.connect.client.records.HeartRateRecord
-import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
-import androidx.health.connect.client.records.OxygenSaturationRecord
-import androidx.health.connect.client.records.Record
-import androidx.health.connect.client.records.RespiratoryRateRecord
-import androidx.health.connect.client.records.RestingHeartRateRecord
-import androidx.health.connect.client.records.SkinTemperatureRecord
-import androidx.health.connect.client.records.SleepSessionRecord
-import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.records.Vo2MaxRecord
-import androidx.health.connect.client.records.WeightRecord
-import androidx.health.connect.client.records.metadata.Device
-import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.time.TimeRangeFilter
-import androidx.health.connect.client.units.Percentage
-import androidx.health.connect.client.units.Temperature
-import androidx.health.connect.client.units.TemperatureDelta
-import org.openstrap.app.data.Recovery
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.openstrap.core.scores.HeartRate
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutMatch
 
 /**
@@ -332,7 +332,7 @@ class HealthConnectExporter(
         val records = mutableListOf<Record>()
         // Every night [sleepRange] reaches (from a day before [from]) is written again, so a night ending
         // just before the range isn't taken out of Health Connect and left out.
-        val sleep = org.openstrap.app.data.SleepSource(dao)
+        val sleep = org.openstrap.core.scores.SleepSource(dao)
         for (r in sleep.resolvedOnce(from - 86_400, to)) {
             // A sleep goes with the user's own times; its record id stays the strap's start, so it replaces the old one.
             // A deleted one isn't written, so the delete below takes it out of Health Connect.
@@ -508,7 +508,7 @@ class HealthConnectExporter(
     internal suspend fun skinTemperature(from: Long, to: Long, now: Long): List<Record> {
         val first = from - 86_400
         val window = Recovery.BASELINE_NIGHTS * 86_400L
-        val resolved = org.openstrap.app.data.SleepSource(dao).resolvedOnce(first - window, to)
+        val resolved = org.openstrap.core.scores.SleepSource(dao).resolvedOnce(first - window, to)
         // Oldest first, so the nights before one are already in [earlier] with their averages.
         val earlier = mutableListOf<Pair<Long, Float>>()
         val records = mutableListOf<Record>()
@@ -583,7 +583,7 @@ class HealthConnectExporter(
                 startTime = Instant.ofEpochSecond(w.start), startZoneOffset = offset(w.start),
                 endTime = Instant.ofEpochSecond(w.end), endZoneOffset = offset(w.end),
                 exerciseType = exerciseType(w.sportType),
-                title = org.openstrap.app.data.Workouts.exactName(w.sportType),
+                title = org.openstrap.core.scores.Workouts.exactName(w.sportType),
                 metadata = meta("strapworkout:${w.start}"),
             )
         }
@@ -598,7 +598,7 @@ class HealthConnectExporter(
                 startTime = Instant.ofEpochSecond(w.from), startZoneOffset = offset(w.from),
                 endTime = Instant.ofEpochSecond(end), endZoneOffset = offset(end),
                 exerciseType = exerciseType(w.sportType),
-                title = w.name ?: org.openstrap.app.data.Workouts.exactName(w.sportType),
+                title = w.name ?: org.openstrap.core.scores.Workouts.exactName(w.sportType),
                 metadata = meta("workout:${w.start}"),
             )
             val meters = w.distanceMeters?.takeIf { !w.distanceFromSteps && it > 0 } ?: continue
@@ -644,7 +644,7 @@ class HealthConnectExporter(
         if (records.isEmpty()) return records
         val from = records.minOf { it.startTime.epochSecond } - SleepImport.REACH_SECONDS
         val to = records.maxOf { it.endTime.epochSecond } + SleepImport.REACH_SECONDS
-        val phone = SleepImport(org.openstrap.app.data.SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
+        val phone = SleepImport(org.openstrap.core.scores.SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
         return records.filterNot {
             phone.leavesOut(it.startTime.epochSecond, it.endTime.epochSecond, SleepImport.strapStart(it.metadata.clientRecordId))
         }

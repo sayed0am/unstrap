@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -12,16 +13,28 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
-import org.openstrap.app.data.db.point
-import org.openstrap.app.data.db.restingHrIn
+import kotlinx.datetime.toKotlinTimeZone
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRates
+import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutEffectEngine
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.WorkoutSuggestions
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.scores.ZoneCache
+import org.openstrap.core.scores.point
+import org.openstrap.core.scores.restingHrIn
 import org.openstrap.core.settings.UserProfile
-import java.time.LocalDate
 
 /**
  * The [WorkoutRepository] over Room. Nothing here picks a thread: the callers' flowOn and withContext do, as the rows
@@ -119,7 +132,8 @@ class RoomWorkoutRepository(
         .mapLatest { (series, busy, basis) ->
             val (maxHr, zones) = basis
             val at = now()
-            val resting = dao.restingHrIn(at - 14 * 86_400L, at, java.time.ZoneId.systemDefault()).lastOrNull()?.bpm ?: 60
+            val zone = java.time.ZoneId.systemDefault().toKotlinTimeZone()
+            val resting = dao.restingHrIn(at - 14 * 86_400L, at, zone).lastOrNull()?.bpm ?: 60
             WorkoutSuggestions.find(series, resting, maxHr, busy, zones)
         }
 

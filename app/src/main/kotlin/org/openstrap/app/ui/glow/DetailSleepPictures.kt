@@ -2,8 +2,6 @@
 
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -31,13 +29,12 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.core.db.SleepStage
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.SleepNight
-import org.openstrap.app.data.Summaries
+import org.openstrap.app.data.minutesAfterNoon
+import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.Units
@@ -45,6 +42,10 @@ import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 
 /*
  * The Sleep detail's pictures with no card (rules, Record and Vital kinds): the night's stages as four slim rows, the
