@@ -2,8 +2,8 @@ package org.openstrap.app.ui.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.settings.HealthConnectAuto
 import org.openstrap.app.health.HcAvailability
+import org.openstrap.core.settings.HealthConnectAuto
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale

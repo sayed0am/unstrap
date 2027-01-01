@@ -4,8 +4,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.Vo2max
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.Goals
 import java.time.ZoneId
 import java.util.Locale
 

@@ -17,9 +17,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,12 +25,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
-import org.openstrap.app.data.settings.AppBuzz
-import org.openstrap.app.data.settings.AppBuzzes
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.BedtimePlan
 import org.openstrap.app.device.InstalledApps
 import org.openstrap.app.device.NextBuzz
@@ -51,16 +42,25 @@ import org.openstrap.app.ui.alarms.BedtimeSheet
 import org.openstrap.app.ui.alarms.BuzzAlerts
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzzLength
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Pins the Apps page and its sheet (#77), and the Bedtime buzz page and its sheet (#87). */
 class BuzzPageShots : ScreenshotTest() {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val file = File(ApplicationProvider.getApplicationContext<Application>().cacheDir, "shots_${System.nanoTime()}.preferences_pb")
-    private val settings by lazy { SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { file }) }
+    private val settings by lazy { SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { file }) }
 
     @After fun tearDown() = scope.cancel()
 

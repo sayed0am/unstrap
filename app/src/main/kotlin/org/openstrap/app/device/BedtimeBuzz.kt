@@ -25,8 +25,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.BedtimeBuzzSettings
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.bedtimeHandledNight
+import org.openstrap.app.data.settings.bedtimePlannedAt
+import org.openstrap.app.data.settings.setBedtimeHandled
+import org.openstrap.app.data.settings.setBedtimePlannedAt
+import org.openstrap.core.settings.BedtimeBuzzSettings
+import org.openstrap.core.settings.SettingsStore
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -129,9 +133,9 @@ class BedtimeBuzz(
             val usual = health.usualBedtime(now.atZone(zone).toLocalDate())?.let { it.hour * MINUTES_AN_HOUR + it.minute }
             val bedtime = chosen.time ?: usual
             val next = if (chosen.on && bedtime != null) {
-                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandled.first(), settings.bedtimePlanned.first())
+                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandledNight.first(), settings.bedtimePlannedAt.first())
             } else null
-            settings.setBedtimePlanned(next?.at)
+            settings.setBedtimePlannedAt(next?.at)
             _plan.value = BedtimePlan(usual, next)
             setAlarm(next)
         }.onFailure { log("bedtime buzz not set: $it") }
@@ -143,7 +147,7 @@ class BedtimeBuzz(
         val chosen = settings.bedtimeBuzz.first()
         // Kept first, so a second alarm or a restart half way through can't buzz twice.
         val play = scheduling.withLock {
-            (chosen.on && settings.bedtimeHandled.first() != night).also { if (it) settings.setBedtimeHandled(night) }
+            (chosen.on && settings.bedtimeHandledNight.first() != night).also { if (it) settings.setBedtimeHandled(night) }
         }
         // Before the buzz, which can wait on the strap for longer than Android gives the broadcast.
         schedule()

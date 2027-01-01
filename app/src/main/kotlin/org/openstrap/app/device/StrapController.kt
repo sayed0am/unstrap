@@ -3,8 +3,8 @@ package org.openstrap.app.device
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.CallBuzz
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting

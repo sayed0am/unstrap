@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.settings.BedtimeBuzzSettings
-import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.device.BedtimePlan
 import org.openstrap.app.device.NextBuzz
 import org.openstrap.app.i18n.Strings
@@ -37,6 +35,8 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.settings.BedtimeBuzzSettings
+import org.openstrap.core.settings.BuzzPattern
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId

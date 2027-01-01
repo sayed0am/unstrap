@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattClient
-import org.openstrap.app.data.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.strap.Strap
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.StrapLink

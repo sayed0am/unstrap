@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
 import java.time.LocalDate
 import java.time.ZoneId

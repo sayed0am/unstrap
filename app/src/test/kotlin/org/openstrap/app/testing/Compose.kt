@@ -8,8 +8,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
-import org.openstrap.app.data.settings.UnitSetting
-import org.openstrap.app.data.settings.UnitSystem
+import org.openstrap.core.settings.UnitSetting
+import org.openstrap.core.settings.UnitSystem
 import org.robolectric.Shadows.shadowOf
 
 /**

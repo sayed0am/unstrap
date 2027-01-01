@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.Pai.Day
-import org.openstrap.app.data.settings.UserProfile.Sex
+import org.openstrap.core.settings.UserProfile.Sex
 
 /**
  * Records below are what the strap would store: each day's (daily, total) from running the ring of native 08 §3.4

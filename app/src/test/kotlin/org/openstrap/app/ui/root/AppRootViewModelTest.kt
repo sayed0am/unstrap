@@ -30,8 +30,8 @@ import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RewardsKeeper
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.settings.Goals
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.heartZones
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
@@ -41,6 +41,8 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.Goals
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
@@ -88,7 +90,7 @@ class AppRootViewModelTest {
         val main = UnconfinedTestDispatcher()
         Dispatchers.setMain(main)
         db = inMemoryDb()
-        settings = SettingsStore(app)
+        settings = openSettings(app)
         val dao = db.healthDao()
         val strap = strap()
         val maxHeartRates = MaxHeartRates(dao, flowOf(profile()))

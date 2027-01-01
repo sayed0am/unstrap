@@ -1,8 +1,5 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -11,20 +8,23 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.AppShortcuts
-import org.openstrap.app.data.settings.BackupState
-import org.openstrap.app.data.settings.Goals
-import org.openstrap.app.data.settings.HealthConnectAuto
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
-import java.util.concurrent.TimeUnit.MINUTES
-import org.openstrap.app.update.UpdateCopy
-import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.update.UpdateCopy
+import org.openstrap.core.settings.AppShortcuts
+import org.openstrap.core.settings.BackupState
+import org.openstrap.core.settings.Goals
+import org.openstrap.core.settings.HealthConnectAuto
+import org.openstrap.core.settings.UserProfile
+import java.util.concurrent.TimeUnit.MINUTES
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
 fun goalsLine(goals: Goals, locale: java.util.Locale = java.util.Locale.getDefault(), strings: Strings = Strings.app): String =
@@ -114,7 +114,7 @@ fun YouPage(
     /** The weekly goal, personal bests and badges (workouts spec 3.5). */
     onGoalsAndBests: () -> Unit,
     /** "Ask to end when I stop", said on the Workouts row, which opens the Workouts settings page. */
-    askToEnd: org.openstrap.app.data.settings.AskToEnd,
+    askToEnd: org.openstrap.core.settings.AskToEnd,
     onWorkouts: () -> Unit,
     /** The big numbers as plain digits rather than dots, said on the Appearance row, which opens that page. */
     plainNumbers: Boolean,

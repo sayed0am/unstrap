@@ -7,10 +7,10 @@ import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.firmware.FirmwareCloudException
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.zepp.ZeppCloudException
+import org.openstrap.core.settings.BackupFailure
 import org.openstrap.protocol.firmware.DfuException
 import java.io.IOException
 import java.util.zip.ZipException
-import org.openstrap.app.data.settings.BackupFailure
 
 /**
  * What a failed action says, as [BackupCopy.failure] does for backups. An exception's own text is shown only when it

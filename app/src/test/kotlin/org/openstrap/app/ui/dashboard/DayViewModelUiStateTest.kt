@@ -32,13 +32,12 @@ import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.settings.UserProfile
-import org.openstrap.app.testing.FixedClock
-import org.openstrap.app.testing.LocaleRule
-import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
+import org.openstrap.app.testing.FixedClock
+import org.openstrap.app.testing.LocaleRule
+import org.openstrap.app.testing.ZoneRule
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DailyPai
@@ -46,6 +45,7 @@ import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant

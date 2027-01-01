@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 import org.openstrap.app.ble.BleScanner
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.db.openDatabase
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.heartZones
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.PhoneAlerts
@@ -39,7 +40,7 @@ class AppContainer(val app: Application) {
         SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.e("unstrap", "app scope: uncaught $e", e) },
     )
     val database = openDatabase(app)
-    val settings = SettingsStore(app)
+    val settings = openSettings(app)
 
     init {
         // The profile sets the distance system as it is read. Reading it once here puts that in place before the first

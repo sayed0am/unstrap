@@ -8,24 +8,24 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
 import org.junit.Test
-import org.openstrap.app.data.settings.BackupEvery
-import org.openstrap.app.data.settings.BackupKeep
-import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.BackupFolder
 import org.openstrap.app.ui.device.BackupPage
+import org.openstrap.core.settings.BackupEvery
+import org.openstrap.core.settings.BackupKeep
+import org.openstrap.core.settings.BackupState
 import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 /** Pins the Backup page with How often and Keep, and their sheets (#95). */
 class BackupShots : ScreenshotTest() {

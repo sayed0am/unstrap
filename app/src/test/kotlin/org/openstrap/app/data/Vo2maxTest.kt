@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.settings.UserProfile
 
 class Vo2maxTest {
     private val day = 86_400L

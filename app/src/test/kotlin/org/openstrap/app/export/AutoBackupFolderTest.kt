@@ -30,10 +30,10 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.settings.BackupKeep
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
+import org.openstrap.core.settings.BackupKeep
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -50,7 +50,7 @@ class AutoBackupFolderTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
-        SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb").also { it.delete() } })
+        SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb").also { it.delete() } })
     }
     private val workout = MutableStateFlow<WorkoutState>(WorkoutState.Idle)
     private var zips = 0

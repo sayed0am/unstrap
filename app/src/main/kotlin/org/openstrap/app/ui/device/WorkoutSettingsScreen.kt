@@ -20,8 +20,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.AskToEnd
-import org.openstrap.app.data.settings.AskToEndGroup
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
@@ -30,8 +28,8 @@ import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.HaloRow
+import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
@@ -40,6 +38,8 @@ import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
+import org.openstrap.core.settings.AskToEnd
+import org.openstrap.core.settings.AskToEndGroup
 
 /** The words of the Workouts settings page and its time picker, as plain Kotlin for the tests. */
 object AskToEndCopy {
@@ -54,8 +54,7 @@ object AskToEndCopy {
     /** The You page's Workouts row, under its name: Most workouts' time, or that it's off. */
     fun youLine(a: AskToEnd, strings: Strings = Strings.app): String = when {
         !a.on || AskToEndGroup.entries.all { a.minutes(it) == null } -> strings.get(R.string.ask_end_you_line_off)
-        a.most != null -> strings.format(R.string.ask_end_you_line, a.most)
-        else -> strings.get(R.string.ask_end_you_line_some)
+        else -> a.most?.let { strings.format(R.string.ask_end_you_line, it) } ?: strings.get(R.string.ask_end_you_line_some)
     }
 
     /** A group's row name and the line under it. */

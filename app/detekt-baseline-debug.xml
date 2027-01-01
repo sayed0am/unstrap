@@ -352,9 +352,6 @@
     <ID>MagicNumber:GlowWorkoutMode.kt:60</ID>
     <ID>MagicNumber:GlowWorkoutSummary.kt:1000</ID>
     <ID>MagicNumber:GlowWorkoutSummary.kt:5</ID>
-    <ID>MagicNumber:Goals.kt:CalorieGoal$1.1f</ID>
-    <ID>MagicNumber:Goals.kt:CalorieGoal$10</ID>
-    <ID>MagicNumber:Goals.kt:CalorieGoal$10f</ID>
     <ID>MagicNumber:GoalsAndBests.kt:6</ID>
     <ID>MagicNumber:GoalsAndBests.kt:7L</ID>
     <ID>MagicNumber:GrowFromButton.kt:GrowMotion$0.01f</ID>
@@ -550,15 +547,6 @@
     <ID>MagicNumber:SampleData.kt:SampleData$90</ID>
     <ID>MagicNumber:SampleData.kt:SampleData$95</ID>
     <ID>MagicNumber:ScoreDetail.kt:100f</ID>
-    <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_LONG$600</ID>
-    <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_SHORT$200</ID>
-    <ID>MagicNumber:SettingsStore.kt:BuzzPattern.THREE_SHORT$120</ID>
-    <ID>MagicNumber:SettingsStore.kt:BuzzPattern.TWO_SHORT$150</ID>
-    <ID>MagicNumber:SettingsStore.kt:QuietHours$22</ID>
-    <ID>MagicNumber:SettingsStore.kt:QuietHours$60</ID>
-    <ID>MagicNumber:SettingsStore.kt:QuietHours$7</ID>
-    <ID>MagicNumber:SettingsStore.kt:SettingsStore$24</ID>
-    <ID>MagicNumber:SettingsStore.kt:SettingsStore$60</ID>
     <ID>MagicNumber:ShareCards.kt:0.35f</ID>
     <ID>MagicNumber:ShareCards.kt:0.3f</ID>
     <ID>MagicNumber:ShareCards.kt:0.62f</ID>
@@ -1432,7 +1420,6 @@
     <ID>TooManyFunctions:Rewards.kt:Rewards</ID>
     <ID>TooManyFunctions:RewardsCopy.kt:RewardsCopy</ID>
     <ID>TooManyFunctions:Route.kt:Route</ID>
-    <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
     <ID>TooManyFunctions:ShareCards.kt:org.openstrap.app.ui.glow.ShareCards.kt</ID>
     <ID>TooManyFunctions:SleepCopy.kt:SleepCopy</ID>
     <ID>TooManyFunctions:SleepDetail.kt:org.openstrap.app.ui.glow.SleepDetail.kt</ID>

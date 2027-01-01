@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.alarms.quietHoursSummary
+import org.openstrap.core.settings.QuietHours
 
 class QuietHoursTest {
     private fun at(h: Int, m: Int = 0) = h * 60 + m

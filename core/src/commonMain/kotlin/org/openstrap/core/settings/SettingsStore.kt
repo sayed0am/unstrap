@@ -1,24 +1,23 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
-import android.content.Context
-import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import org.openstrap.app.R
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.i18n.Strings
-import java.time.LocalDate
-import java.time.ZoneId
-
-private val Context.dataStore by preferencesDataStore(name = "settings")
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import org.openstrap.core.scores.DayKey
+import kotlin.random.Random
+import kotlin.time.Instant
 
 data class PairedDevice(val address: String, val authKeyHex: String, val name: String)
 
@@ -70,7 +69,7 @@ data class UserProfile(
     enum class Sex { Female, Male }
 
     val usesImperial: Boolean
-        get() = imperial ?: (java.util.Locale.getDefault().country in IMPERIAL_REGIONS)
+        get() = imperial ?: (phoneRegion() in IMPERIAL_REGIONS)
 
     /** What distances, paces and speeds are written in: the same choice as weight and height. */
     val unitSystem: UnitSystem
@@ -83,7 +82,7 @@ data class UserProfile(
         const val CM_PER_INCH = 2.54f
     }
 
-    fun age(today: java.time.LocalDate = java.time.LocalDate.now()): Int? = birthYear?.let { today.year - it }
+    fun ageIn(year: Int): Int? = birthYear?.let { year - it }
     val isEmpty get() = birthYear == null && sex == null && weightKg == null && heightCm == null
 }
 
@@ -92,7 +91,7 @@ data class UserProfile(
  * one), [lastSyncDone] when a history sync last finished (epoch seconds), null before one.
  */
 /**
- * Automatic backup ([org.openstrap.app.export.AutoBackup]): the [folder] chosen (a tree URI) and its [folderName], or
+ * Automatic backup: the [folder] chosen (a tree URI) and its [folderName], or
  * null while off. [lastDone] is when a backup last finished (epoch seconds); [failed] the last run's failure and
  * [failedAt] when, null once a backup succeeds.
  */
@@ -140,36 +139,21 @@ data class HealthConnectAuto(val on: Boolean = false, val lastSynced: Long? = nu
 data class WeightRead(val on: Boolean = false, val lastRead: Long? = null, val stopped: Boolean = false)
 
 /** Notification buzz patterns: alternating vibrate and pause milliseconds for the strap's motor. */
-enum class BuzzPattern(@StringRes private val labelId: Int, val millis: List<Int>) {
-    ONE_SHORT(R.string.core_settings_buzz_single, listOf(200)),
-    TWO_SHORT(R.string.core_settings_buzz_double, listOf(150, 150, 150)),
-    THREE_SHORT(R.string.core_settings_buzz_triple, listOf(120, 120, 120, 120, 120)),
-    ONE_LONG(R.string.core_settings_buzz_long, listOf(600)),
-    ;
-
-    val label: String get() = Strings.app.get(labelId)
+enum class BuzzPattern(val millis: List<Int>) {
+    ONE_SHORT(listOf(200)),
+    TWO_SHORT(listOf(150, 150, 150)),
+    THREE_SHORT(listOf(120, 120, 120, 120, 120)),
+    ONE_LONG(listOf(600)),
 }
 
 /**
  * How the strap buzzes while a call rings: the find-device buzz without a break, a 600 ms motor pulse once a second, or
  * in its place a burst of very short pulses, which feels softer.
  */
-enum class CallBuzz(@StringRes private val labelId: Int) {
-    STEADY(R.string.core_settings_call_steady),
-    PULSED(R.string.core_settings_call_pulsed),
-    GENTLE(R.string.core_settings_call_gentle),
-    ;
-
-    val label: String get() = Strings.app.get(labelId)
-}
+enum class CallBuzz { STEADY, PULSED, GENTLE }
 
 /** How long the strap buzzes for a ringing call: [seconds], or until it's answered or ends when null. 10 s by default. */
 data class CallBuzzLength(val seconds: Int?) {
-    /** "3 s", or "Until answered". */
-    val label: String
-        get() = seconds?.let { Strings.app.format(R.string.core_unit_seconds, it.toString()) }
-            ?: Strings.app.get(R.string.core_settings_call_until_answered)
-
     /** As it is kept: the seconds, or [UNTIL]. */
     val stored: String get() = seconds?.toString() ?: UNTIL
 
@@ -207,13 +191,28 @@ data class QuietHours(val on: Boolean = false, val from: Int = 22 * 60, val to: 
     }
 }
 
-/** The app's settings. Tests keep them in a store of their own ([of]). */
+/**
+ * The app's settings, kept in [store]. A strap paired without a name is called [strapName]. With a [safe], the strap's
+ * key and the Zepp tokens go there and never into the file.
+ */
 @Suppress("LargeClass") // every setting there is, each with its key and its write
-class SettingsStore private constructor(private val store: DataStore<Preferences>) {
-    constructor(context: Context) : this(context.dataStore)
-
+class SettingsStore(
+    private val store: DataStore<Preferences>,
+    strapName: String = "Strap",
+    private val safe: SecretSafe? = null,
+) {
     /** [f] of the settings, only when it changes: every write re-emits the whole store, whatever key it touched. */
     private fun <T> read(f: (Preferences) -> T): Flow<T> = store.data.map(f).distinctUntilChanged()
+
+    /** A secret's value: from the file, or from the [safe] when there is one and the file says it's set. */
+    private fun Preferences.secret(key: Preferences.Key<String>): String? =
+        this[key]?.let { if (safe == null) it else safe.read(key.name) }
+
+    /** With a [safe] the file only gets a random mark, new each time so whoever reads the setting hears of the change. */
+    private fun MutablePreferences.setSecret(key: Preferences.Key<String>, value: String?) {
+        if (value == null) safe?.remove(key.name) else safe?.save(key.name, value)
+        if (value == null) remove(key) else this[key] = if (safe == null) value else Random.nextLong().toString()
+    }
 
     private val address = stringPreferencesKey(SettingsKeys.DEVICE_ADDRESS)
     private val authKey = stringPreferencesKey(SettingsKeys.DEVICE_AUTH_KEY)
@@ -221,14 +220,14 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     val pairedDevice: Flow<PairedDevice?> = read { prefs ->
         val a = prefs[address] ?: return@read null
-        val k = prefs[authKey] ?: return@read null
-        PairedDevice(a, k, prefs[name] ?: "Helio Strap")
+        val k = prefs.secret(authKey) ?: return@read null
+        PairedDevice(a, k, prefs[name] ?: strapName)
     }
 
     suspend fun savePairedDevice(device: PairedDevice) {
         store.edit {
             it[address] = device.address
-            it[authKey] = device.authKeyHex
+            it.setSecret(authKey, device.authKeyHex)
             it[name] = device.name
         }
     }
@@ -236,27 +235,27 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     private val zeppToken = stringPreferencesKey(SettingsKeys.ZEPP_APP_TOKEN)
     private val zeppUser = stringPreferencesKey(SettingsKeys.ZEPP_USER_ID)
     private val zeppApi = stringPreferencesKey(SettingsKeys.ZEPP_API_BASE)
-    private val zeppChina = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.ZEPP_CHINA)
+    private val zeppChina = booleanPreferencesKey(SettingsKeys.ZEPP_CHINA)
     private val zeppLoginToken = stringPreferencesKey(SettingsKeys.ZEPP_LOGIN_TOKEN)
-    private val zeppAppTokenAt = androidx.datastore.preferences.core.longPreferencesKey(SettingsKeys.ZEPP_APP_TOKEN_AT)
-    private val zeppAppTtl = androidx.datastore.preferences.core.longPreferencesKey(SettingsKeys.ZEPP_APP_TTL)
+    private val zeppAppTokenAt = longPreferencesKey(SettingsKeys.ZEPP_APP_TOKEN_AT)
+    private val zeppAppTtl = longPreferencesKey(SettingsKeys.ZEPP_APP_TTL)
 
     val zeppAccount: Flow<ZeppAccount?> = read { prefs ->
-        val t = prefs[zeppToken] ?: return@read null
+        val t = prefs.secret(zeppToken) ?: return@read null
         ZeppAccount(
             t, prefs[zeppUser].orEmpty(), prefs[zeppApi] ?: ZeppAccount.DEFAULT_API_BASE, prefs[zeppChina] == true,
-            prefs[zeppLoginToken], prefs[zeppAppTokenAt], prefs[zeppAppTtl],
+            prefs.secret(zeppLoginToken), prefs[zeppAppTokenAt], prefs[zeppAppTtl],
         )
     }
 
     /** Replaces the whole sign-in, so a typed-in token drops the login token of an earlier sign-in. */
     suspend fun saveZeppAccount(account: ZeppAccount) {
         store.edit {
-            it[zeppToken] = account.appToken
+            it.setSecret(zeppToken, account.appToken)
             it[zeppUser] = account.userId
             it[zeppApi] = account.apiBase
             it[zeppChina] = account.china
-            account.loginToken?.let { v -> it[zeppLoginToken] = v } ?: it.remove(zeppLoginToken)
+            it.setSecret(zeppLoginToken, account.loginToken)
             account.appTokenAtMs?.let { v -> it[zeppAppTokenAt] = v } ?: it.remove(zeppAppTokenAt)
             account.appTtlSeconds?.let { v -> it[zeppAppTtl] = v } ?: it.remove(zeppAppTtl)
         }
@@ -264,13 +263,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     suspend fun clearZeppAccount() {
         store.edit {
-            it.remove(zeppToken); it.remove(zeppUser); it.remove(zeppApi); it.remove(zeppChina)
-            it.remove(zeppLoginToken); it.remove(zeppAppTokenAt); it.remove(zeppAppTtl)
+            it.setSecret(zeppToken, null); it.remove(zeppUser); it.remove(zeppApi); it.remove(zeppChina)
+            it.setSecret(zeppLoginToken, null); it.remove(zeppAppTokenAt); it.remove(zeppAppTtl)
         }
     }
 
 
-    private val wearReminderKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEAR_REMINDER)
+    private val wearReminderKey = booleanPreferencesKey(SettingsKeys.WEAR_REMINDER)
 
     /**
      * Off-body reminder, as Zepp has for the strap (codemap 07 §4 N5): turns on the strap's wear reminder (GENERAL
@@ -282,7 +281,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[wearReminderKey] = enabled }
     }
 
-    private val strapSessionsKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.STRAP_SESSIONS)
+    private val strapSessionsKey = booleanPreferencesKey(SettingsKeys.STRAP_SESSIONS)
 
     /**
      * On by default: a phone workout also runs a session on the strap (0x0019), so the strap keeps its own record of
@@ -295,10 +294,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[strapSessionsKey] = enabled }
     }
 
-    private val askEndOnKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.ASK_END_ON)
-    private val askEndMostKey = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.ASK_END_MOST_MINUTES)
-    private val askEndGamesKey = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.ASK_END_GAMES_MINUTES)
-    private val askEndMindBodyKey = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.ASK_END_MIND_BODY_MINUTES)
+    private val askEndOnKey = booleanPreferencesKey(SettingsKeys.ASK_END_ON)
+    private val askEndMostKey = intPreferencesKey(SettingsKeys.ASK_END_MOST_MINUTES)
+    private val askEndGamesKey = intPreferencesKey(SettingsKeys.ASK_END_GAMES_MINUTES)
+    private val askEndMindBodyKey = intPreferencesKey(SettingsKeys.ASK_END_MIND_BODY_MINUTES)
 
     /**
      * "Ask to end when I stop" (the Workouts settings page): on, and each group's time, out of the box as [AskToEnd]'s
@@ -322,10 +321,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         }
     }
 
-    private val routeRoadsKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.ROUTE_ROADS)
+    private val routeRoadsKey = booleanPreferencesKey(SettingsKeys.ROUTE_ROADS)
 
     /**
-     * The route card draws a GPS workout's route along the roads it took ([org.openstrap.app.maps.RouteSnapper]), the
+     * The route card draws a GPS workout's route along the roads it took, the
      * default, or as GPS recorded it. With GPS chosen no road tiles are fetched for it.
      */
     val routeRoads: Flow<Boolean> = read { it[routeRoadsKey] ?: true }
@@ -334,7 +333,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[routeRoadsKey] = on }
     }
 
-    private val workoutLiveViewKey = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.WORKOUT_LIVE_VIEW)
+    private val workoutLiveViewKey = intPreferencesKey(SettingsKeys.WORKOUT_LIVE_VIEW)
 
     /** The live view a GPS workout was left on, Heart (0) or Map (1); the next one opens on it. Heart by default. */
     val workoutLiveView: Flow<Int> = read { it[workoutLiveViewKey] ?: 0 }
@@ -345,48 +344,42 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     private val workoutSidesKey = stringPreferencesKey(SettingsKeys.WORKOUT_SIDES)
 
-    /**
-     * The side of Ready's Outdoor or Indoor switch you last chose, per sport (spec 6.3), by the sport's key
-     * ([org.openstrap.app.data.Workouts.Sides.outdoor]), true for indoor. Sports never switched aren't in it.
-     */
-    val workoutSides: Flow<Map<Int, Boolean>> = read { org.openstrap.app.data.Workouts.parseSides(it[workoutSidesKey]) }
+    // Workout sides, sport settings and heart zones are here as the text they are kept as. Their types are still in the
+    // app, which reads and writes them through these (AppSettings.kt).
 
-    suspend fun setWorkoutSide(sport: Int, indoor: Boolean) {
-        store.edit {
-            val sides = org.openstrap.app.data.Workouts.parseSides(it[workoutSidesKey]) + (sport to indoor)
-            it[workoutSidesKey] = org.openstrap.app.data.Workouts.formatSides(sides)
-        }
+    /** The side of Ready's Outdoor or Indoor switch you last chose for each sport, null before any. */
+    val workoutSidesText: Flow<String?> = read { it[workoutSidesKey] }
+
+    /** Changes the sides from what is stored, in one write. */
+    suspend fun updateWorkoutSidesText(change: (String?) -> String) {
+        store.edit { it[workoutSidesKey] = change(it[workoutSidesKey]) }
     }
 
-    /**
-     * What Ready was set to the last time each sport started (workouts spec 4), by the sport's tile
-     * ([org.openstrap.app.data.Workouts.tileType]). Sports never started aren't in it.
-     */
-    val sportSettings: Flow<Map<Int, org.openstrap.app.data.SportSettings>> = read { prefs ->
+    /** What Ready was set to the last time each sport started, by the sport's tile. Sports never started aren't in it. */
+    val sportSettingsText: Flow<Map<Int, String>> = read { prefs ->
         prefs.asMap().mapNotNull { (key, value) ->
             val prefix = SettingsKeys.SPORT_SETTINGS_PREFIX
             val sport = key.name.removePrefix(prefix).takeIf { key.name.startsWith(prefix) }?.toIntOrNull()
-            if (sport == null || value !is String) null else sport to org.openstrap.app.data.SportSettings.parse(value)
+            if (sport == null || value !is String) null else sport to value
         }.toMap()
     }
 
-    suspend fun setSportSettings(sport: Int, settings: org.openstrap.app.data.SportSettings) {
-        val key = stringPreferencesKey(SettingsKeys.SPORT_SETTINGS_PREFIX + org.openstrap.app.data.Workouts.tileType(sport))
-        store.edit { it[key] = settings.encode() }
+    suspend fun setSportSettingsText(tile: Int, text: String) {
+        store.edit { it[stringPreferencesKey(SettingsKeys.SPORT_SETTINGS_PREFIX + tile)] = text }
     }
 
-    private val birthYear = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.PROFILE_BIRTH_YEAR)
+    private val birthYear = intPreferencesKey(SettingsKeys.PROFILE_BIRTH_YEAR)
     private val sex = stringPreferencesKey(SettingsKeys.PROFILE_SEX)
-    private val weight = androidx.datastore.preferences.core.floatPreferencesKey(SettingsKeys.PROFILE_WEIGHT_KG)
-    private val height = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.PROFILE_HEIGHT_CM)
-    private val imperial = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.PROFILE_IMPERIAL)
-    private val sleepNeed = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.PROFILE_SLEEP_NEED_MINUTES)
-    private val maxHr = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.PROFILE_MAX_HR)
-    private val activityLevel = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.PROFILE_ACTIVITY_LEVEL)
+    private val weight = floatPreferencesKey(SettingsKeys.PROFILE_WEIGHT_KG)
+    private val height = intPreferencesKey(SettingsKeys.PROFILE_HEIGHT_CM)
+    private val imperial = booleanPreferencesKey(SettingsKeys.PROFILE_IMPERIAL)
+    private val sleepNeed = intPreferencesKey(SettingsKeys.PROFILE_SLEEP_NEED_MINUTES)
+    private val maxHr = intPreferencesKey(SettingsKeys.PROFILE_MAX_HR)
+    private val activityLevel = intPreferencesKey(SettingsKeys.PROFILE_ACTIVITY_LEVEL)
     private val activityAt = longPreferencesKey(SettingsKeys.PROFILE_ACTIVITY_ANSWERED_AT)
     private val bodyAt = longPreferencesKey(SettingsKeys.PROFILE_BODY_MEASURED_AT)
-    private val betaBlocker = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.PROFILE_BETA_BLOCKER)
-    private val pregnant = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.PROFILE_PREGNANT)
+    private val betaBlocker = booleanPreferencesKey(SettingsKeys.PROFILE_BETA_BLOCKER)
+    private val pregnant = booleanPreferencesKey(SettingsKeys.PROFILE_PREGNANT)
 
     /** The profile; the distance system follows it as each value is read, before any collector sees it. */
     val profile: Flow<UserProfile> = read { prefs ->
@@ -424,7 +417,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     /**
      * Sets only the weight and when it was taken, from the newest weigh-in: called by
-     * [org.openstrap.app.data.WeightLog] and nothing else. Null for both when there is none left.
+     * the weight log and nothing else. Null for both when there is none left.
      */
     suspend fun setWeight(kg: Float?, measuredAt: Long?) {
         store.edit {
@@ -466,24 +459,19 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     private val heartZonesKey = stringPreferencesKey(SettingsKeys.PROFILE_HR_ZONES)
 
-    /** Your heart rate zones, one set for every sport; [HeartZones.STANDARD] until moved. Not part of [saveProfile]. */
-    val heartZones: Flow<org.openstrap.app.data.HeartZones> = read { prefs ->
-        org.openstrap.app.data.HeartZones.parse(prefs[heartZonesKey]) ?: org.openstrap.app.data.HeartZones.STANDARD
+    /** Your heart rate zones, one set for every sport; null until moved. Not part of [saveProfile]. */
+    val heartZonesText: Flow<String?> = read { it[heartZonesKey] }
+
+    /** Null puts the standard zones back. */
+    suspend fun setHeartZonesText(text: String?) {
+        store.edit { if (text == null) it.remove(heartZonesKey) else it[heartZonesKey] = text }
     }
 
-    /**
-     * Stores [zones] ([HeartZones.STANDARD] clears them). What reads zones follows [heartZones], so they're in use once
-     * stored, and a write that fails leaves the ones in use as they are on disk.
-     */
-    suspend fun setHeartZones(zones: org.openstrap.app.data.HeartZones) {
-        store.edit { if (zones.standard) it.remove(heartZonesKey) else it[heartZonesKey] = zones.encode() }
-    }
-
-    private val stepGoal = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.GOAL_STEPS)
-    private val sleepGoal = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.GOAL_SLEEP_MINUTES)
-    private val activeGoal = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.GOAL_ACTIVE_HOURS)
-    private val calorieGoal = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.GOAL_CALORIES)
-    private val workoutGoal = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.GOAL_WORKOUTS_WEEK)
+    private val stepGoal = intPreferencesKey(SettingsKeys.GOAL_STEPS)
+    private val sleepGoal = intPreferencesKey(SettingsKeys.GOAL_SLEEP_MINUTES)
+    private val activeGoal = intPreferencesKey(SettingsKeys.GOAL_ACTIVE_HOURS)
+    private val calorieGoal = intPreferencesKey(SettingsKeys.GOAL_CALORIES)
+    private val workoutGoal = intPreferencesKey(SettingsKeys.GOAL_WORKOUTS_WEEK)
 
     val goals: Flow<Goals> = read { prefs ->
         Goals(
@@ -491,7 +479,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             prefs[sleepGoal] ?: Goals.DEFAULT_SLEEP_MINUTES,
             prefs[activeGoal] ?: Goals.DEFAULT_ACTIVE_HOURS,
             prefs[calorieGoal] ?: Goals.DEFAULT_CALORIES,
-            prefs[workoutGoal] ?: org.openstrap.app.data.Rewards.DEFAULT_GOAL,
+            prefs[workoutGoal] ?: Goals.DEFAULT_WORKOUTS_PER_WEEK,
         )
     }
 
@@ -525,7 +513,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[appShortcutsKey] = AppShortcuts.format(ids) }
     }
 
-    private val plainNumbersKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.PLAIN_NUMBERS)
+    private val plainNumbersKey = booleanPreferencesKey(SettingsKeys.PLAIN_NUMBERS)
 
     /** The big numbers as plain digits rather than dots, in the app and the widgets. Off by default. */
     val plainNumbers: Flow<Boolean> = read { it[plainNumbersKey] ?: false }
@@ -534,12 +522,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[plainNumbersKey] = on }
     }
 
-    private val goalMomentKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.CELEBRATE_GOAL)
-    private val weeklyRecapKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEEKLY_RECAP)
+    private val goalMomentKey = booleanPreferencesKey(SettingsKeys.CELEBRATE_GOAL)
+    private val weeklyRecapKey = booleanPreferencesKey(SettingsKeys.WEEKLY_RECAP)
     private val goalMomentWeekKey = longPreferencesKey(SettingsKeys.GOAL_MOMENT_WEEK)
     private val recapWeekKey = longPreferencesKey(SettingsKeys.RECAP_WEEK)
-    private val rewardsStartedKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.REWARDS_STARTED)
-    private val historyBadgesKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.HISTORY_BADGES_WAITING)
+    private val rewardsStartedKey = booleanPreferencesKey(SettingsKeys.REWARDS_STARTED)
+    private val historyBadgesKey = booleanPreferencesKey(SettingsKeys.HISTORY_BADGES_WAITING)
 
     /** Celebrations (workouts spec 3.4): the full screen goal moment, once a week. On by default. */
     val goalMoment: Flow<Boolean> = read { it[goalMomentKey] ?: true }
@@ -594,11 +582,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
      * day, so a change of zone doesn't offer it again. Builds before that kept its local midnight, read as its date here.
      */
     val habitAgeSeenAsOf: Flow<LocalDate?> = read { p ->
-        p[habitAgeSeenDay]?.let(LocalDate::ofEpochDay) ?: p[habitAgeSeen]?.let { DayKey.fromLegacy(it, ZoneId.systemDefault()) }
+        p[habitAgeSeenDay]?.let { LocalDate.fromEpochDays(it) }
+            ?: p[habitAgeSeen]?.let { DayKey.fromLegacy(it, TimeZoneContext.System.currentTimeZone()) }
     }
 
     suspend fun setHabitAgeSeen(sunday: LocalDate) {
-        store.edit { it[habitAgeSeenDay] = sunday.toEpochDay() }
+        store.edit { it[habitAgeSeenDay] = sunday.toEpochDays() }
     }
 
     private val firstScore = longPreferencesKey(SettingsKeys.FIRST_SCORE_DAY)
@@ -623,10 +612,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         }
     }
 
-    private val companionId = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.COMPANION_ASSOCIATION_ID)
-    private val companionNo = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.COMPANION_DECLINED)
+    private val companionId = intPreferencesKey(SettingsKeys.COMPANION_ASSOCIATION_ID)
+    private val companionNo = booleanPreferencesKey(SettingsKeys.COMPANION_DECLINED)
 
-    /** The strap's companion association id ([org.openstrap.app.device.CompanionLink.LEGACY_ID] before Android 13), or null. */
+    /** The strap's companion association id (a fixed one before Android 13), or null. */
     val companionAssociation: Flow<Int?> = read { it[companionId] }
 
     suspend fun setCompanionAssociation(id: Int) {
@@ -640,7 +629,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[companionNo] = declined }
     }
 
-    private val heldOff = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.HELD_DISCONNECTED)
+    private val heldOff = booleanPreferencesKey(SettingsKeys.HELD_DISCONNECTED)
 
     /** True after the user tapped Disconnect, until they connect again; background reconnects leave the strap alone. */
     val heldDisconnected: Flow<Boolean> = read { it[heldOff] == true }
@@ -660,10 +649,11 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
                     it.name in STRAP_KEYS || it.name.startsWith(SettingsKeys.HISTORY_CURSOR_PREFIX) || it.name.startsWith(SENT_TO_STRAP)
                 }
                 .forEach { prefs.remove(it) }
+            SECRETS.forEach { safe?.remove(it) }
         }
     }
 
-    private val hcAuto = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.HEALTH_CONNECT_AUTO)
+    private val hcAuto = booleanPreferencesKey(SettingsKeys.HEALTH_CONNECT_AUTO)
     private val hcSynced = longPreferencesKey(SettingsKeys.HEALTH_CONNECT_SYNCED)
     private val hcStopped = stringPreferencesKey(SettingsKeys.HEALTH_CONNECT_AUTO_STOPPED)
 
@@ -697,10 +687,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[hcSynced] = epochSeconds }
     }
 
-    private val weightReadOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ)
+    private val weightReadOn = booleanPreferencesKey(SettingsKeys.WEIGHT_READ)
     private val weightReadAt = longPreferencesKey(SettingsKeys.WEIGHT_READ_AT)
     private val weightReadFirst = longPreferencesKey(SettingsKeys.WEIGHT_READ_FIRST)
-    private val weightReadStopped = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.WEIGHT_READ_STOPPED)
+    private val weightReadStopped = booleanPreferencesKey(SettingsKeys.WEIGHT_READ_STOPPED)
 
     /** Reading weigh-ins from Health Connect. It is this phone's, like its permission, so a backup leaves it out. */
     val weightRead: Flow<WeightRead> = read { WeightRead(it[weightReadOn] == true, it[weightReadAt], it[weightReadStopped] == true) }
@@ -731,8 +721,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     /** When this phone first read weigh-ins, epoch seconds, null before it has. */
     suspend fun weightFirstRead(): Long? = store.data.first()[weightReadFirst]
 
-    private val buzzCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_CALLS)
-    private val buzzNotifications = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_NOTIFICATIONS)
+    private val buzzCalls = booleanPreferencesKey(SettingsKeys.BUZZ_CALLS)
+    private val buzzNotifications = booleanPreferencesKey(SettingsKeys.BUZZ_NOTIFICATIONS)
 
     /** Buzz the strap while a phone call rings. Off by default; it needs the phone-state permission. */
     val buzzOnCalls: Flow<Boolean> = read { it[buzzCalls] == true }
@@ -752,7 +742,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     }
 
     private val appBuzzList = stringPreferencesKey(SettingsKeys.APP_BUZZES)
-    private val appBuzzOnly = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.APP_BUZZ_ONLY)
+    private val appBuzzOnly = booleanPreferencesKey(SettingsKeys.APP_BUZZ_ONLY)
 
     private fun appBuzzesOf(prefs: Preferences) = AppBuzzes(AppBuzzes.parse(prefs[appBuzzList]), prefs[appBuzzOnly] == true)
 
@@ -796,10 +786,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[buzzNotifications] = enabled }
     }
 
-    private val quietOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.QUIET_HOURS)
-    private val quietFrom = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.QUIET_FROM_MINUTES)
-    private val quietTo = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.QUIET_TO_MINUTES)
-    private val quietCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.QUIET_CALLS)
+    private val quietOn = booleanPreferencesKey(SettingsKeys.QUIET_HOURS)
+    private val quietFrom = intPreferencesKey(SettingsKeys.QUIET_FROM_MINUTES)
+    private val quietTo = intPreferencesKey(SettingsKeys.QUIET_TO_MINUTES)
+    private val quietCalls = booleanPreferencesKey(SettingsKeys.QUIET_CALLS)
 
     /** When the strap doesn't buzz for notifications; off by default, 22:00 to 07:00 once turned on. */
     val quietHours: Flow<QuietHours> = read { prefs ->
@@ -807,9 +797,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         QuietHours(prefs[quietOn] == true, prefs[quietFrom] ?: d.from, prefs[quietTo] ?: d.to, prefs[quietCalls] == true)
     }
 
-    private val bedtimeOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BEDTIME_BUZZ)
-    private val bedtimeMinutes = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.BEDTIME_MINUTES)
-    private val bedtimeBefore = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.BEDTIME_BEFORE_MINUTES)
+    private val bedtimeOn = booleanPreferencesKey(SettingsKeys.BEDTIME_BUZZ)
+    private val bedtimeMinutes = intPreferencesKey(SettingsKeys.BEDTIME_MINUTES)
+    private val bedtimeBefore = intPreferencesKey(SettingsKeys.BEDTIME_BEFORE_MINUTES)
     private val bedtimePattern = stringPreferencesKey(SettingsKeys.BEDTIME_PATTERN)
     private val bedtimeNight = longPreferencesKey(SettingsKeys.BEDTIME_HANDLED_NIGHT)
     private val bedtimeDue = longPreferencesKey(SettingsKeys.BEDTIME_PLANNED_AT)
@@ -839,17 +829,17 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     }
 
     /** The night, by the day its evening is on, whose bedtime buzz was sent or skipped last. */
-    val bedtimeHandled: Flow<java.time.LocalDate?> = read { prefs -> prefs[bedtimeNight]?.let(java.time.LocalDate::ofEpochDay) }
+    val bedtimeHandled: Flow<LocalDate?> = read { prefs -> prefs[bedtimeNight]?.let { LocalDate.fromEpochDays(it) } }
 
-    suspend fun setBedtimeHandled(night: java.time.LocalDate) {
-        store.edit { it[bedtimeNight] = night.toEpochDay() }
+    suspend fun setBedtimeHandled(night: LocalDate) {
+        store.edit { it[bedtimeNight] = night.toEpochDays() }
     }
 
     /** When the bedtime buzz whose alarm is set comes, null for none. */
-    val bedtimePlanned: Flow<java.time.Instant?> = read { prefs -> prefs[bedtimeDue]?.let(java.time.Instant::ofEpochMilli) }
+    val bedtimePlanned: Flow<Instant?> = read { prefs -> prefs[bedtimeDue]?.let(Instant::fromEpochMilliseconds) }
 
-    suspend fun setBedtimePlanned(at: java.time.Instant?) {
-        store.edit { if (at == null) it.remove(bedtimeDue) else it[bedtimeDue] = at.toEpochMilli() }
+    suspend fun setBedtimePlanned(at: Instant?) {
+        store.edit { if (at == null) it.remove(bedtimeDue) else it[bedtimeDue] = at.toEpochMilliseconds() }
     }
 
     suspend fun setQuietHours(q: QuietHours) {
@@ -861,8 +851,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         }
     }
 
-    private val strapBattery = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.STRAP_BATTERY)
-    private val strapCharging = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.STRAP_CHARGING)
+    private val strapBattery = intPreferencesKey(SettingsKeys.STRAP_BATTERY)
+    private val strapCharging = booleanPreferencesKey(SettingsKeys.STRAP_CHARGING)
     private val syncDone = longPreferencesKey(SettingsKeys.STRAP_LAST_SYNC_DONE)
     private val syncFailingSince = longPreferencesKey(SettingsKeys.STRAP_SYNC_FAILING_SINCE)
 
@@ -992,13 +982,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         }
     }
 
-    private val updateAutoKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.UPDATE_AUTO)
+    private val updateAutoKey = booleanPreferencesKey(SettingsKeys.UPDATE_AUTO)
     private val updateCheckedKey = longPreferencesKey(SettingsKeys.UPDATE_CHECKED_AT)
     private val updateNotifiedKey = stringPreferencesKey(SettingsKeys.UPDATE_NOTIFIED_TAG)
     private val updateInstallingKey = stringPreferencesKey(SettingsKeys.UPDATE_INSTALLING_TAG)
     private val updateSeenKey = stringPreferencesKey(SettingsKeys.UPDATE_SEEN_TAG)
 
-    /** The daily check for a new OpenStrap release on GitHub ([org.openstrap.app.update.AppUpdater]). On unless turned off. */
+    /** The daily check for a new OpenStrap release on GitHub. On unless turned off. */
     val updateAuto: Flow<Boolean> = read { it[updateAutoKey] ?: true }
 
     suspend fun setUpdateAuto(on: Boolean) {
@@ -1051,10 +1041,10 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             val present = prefs.asMap().keys.mapTo(HashSet()) { it.name }
             for ((name, v) in missing(values, present)) {
                 when (v) {
-                    is Int -> prefs[androidx.datastore.preferences.core.intPreferencesKey(name)] = v
+                    is Int -> prefs[intPreferencesKey(name)] = v
                     is Long -> prefs[longPreferencesKey(name)] = v
-                    is Float -> prefs[androidx.datastore.preferences.core.floatPreferencesKey(name)] = v
-                    is Boolean -> prefs[androidx.datastore.preferences.core.booleanPreferencesKey(name)] = v
+                    is Float -> prefs[floatPreferencesKey(name)] = v
+                    is Boolean -> prefs[booleanPreferencesKey(name)] = v
                     is String -> prefs[stringPreferencesKey(name)] = v
                     else -> continue
                 }
@@ -1087,8 +1077,8 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             )
         }
 
-        /** Settings kept in [store] rather than the app's own file, for tests. */
-        internal fun of(store: DataStore<Preferences>) = SettingsStore(store)
+        /** What goes to the [SecretSafe] when there is one. */
+        private val SECRETS = setOf(SettingsKeys.DEVICE_AUTH_KEY, SettingsKeys.ZEPP_APP_TOKEN, SettingsKeys.ZEPP_LOGIN_TOKEN)
     }
 }
 
@@ -1203,10 +1193,10 @@ object SettingsKeys {
     /** Before a type, the keys of [SettingsStore.lastSync]. */
     const val LAST_SYNC_PREFIX = "last_sync_"
 
-    /** Before a GDSP type's code, the strap's history cursors ([org.openstrap.app.device.HistorySync]). */
+    /** Before a GDSP type's code, the strap's history cursors. */
     const val HISTORY_CURSOR_PREFIX = LAST_SYNC_PREFIX + "gdsp_"
 
-    /** The key each sport's [SportSettings][org.openstrap.app.data.SportSettings] is stored under, before the sport's id. */
+    /** The key each sport's settings is stored under, before the sport's id. */
     const val SPORT_SETTINGS_PREFIX = "sport_settings_"
 }
 

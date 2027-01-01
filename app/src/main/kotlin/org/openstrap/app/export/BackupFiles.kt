@@ -1,6 +1,6 @@
 package org.openstrap.app.export
 
-import org.openstrap.app.data.settings.BackupFailure
+import org.openstrap.core.settings.BackupFailure
 import java.io.IOException
 import java.time.LocalDate
 

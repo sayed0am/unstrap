@@ -1,4 +1,4 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
 /**
  * The bedtime buzz (issue #87): whether it's on, the bedtime in minutes after midnight or null for the usual one, how

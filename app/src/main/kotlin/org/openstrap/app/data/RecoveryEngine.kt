@@ -5,13 +5,14 @@ import org.openstrap.app.R
 import org.openstrap.app.data.db.dailyMaxHrIn
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.strapReadinessIn
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.settings.UserProfile
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -173,7 +174,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         return RecoveryResult(
             date, readiness, charge, trend, todayLoad, chronic, base.restingHr, maxHr, base.age != null, stressThreshold, tonight,
             Recovery.breathingDisturbances(tonight, nights), Recovery.acwr(loads), base.sleepNeed, regularity, sleepHealth,
-            loadTrend, Recovery.strain(todayLoad), Recovery.loadPercentile(todayLoad, loads), profile.maxHeartRate != null && maxHr == profile.maxHeartRate.toFloat(),
+            loadTrend, Recovery.strain(todayLoad), Recovery.loadPercentile(todayLoad, loads), profile.maxHeartRate?.let { maxHr == it.toFloat() } == true,
             activity, calories, vo2, vo2Withheld, base.todaySplit.workout, base.todaySplit.everyday,
             usualBedtime(mains.filterKeys { it <= midnight }.values, date, zone),
             dailyLoads = base.loadDays.map { span.dayOf(it.first) to it.second }

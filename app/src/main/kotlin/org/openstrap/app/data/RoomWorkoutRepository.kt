@@ -14,12 +14,12 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
-import java.time.LocalDate
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.UserProfile
+import java.time.LocalDate
 
 /**
  * The [WorkoutRepository] over Room. Nothing here picks a thread: the callers' flowOn and withContext do, as the rows
@@ -32,7 +32,7 @@ class RoomWorkoutRepository(
     private val dao: HealthDao,
     private val profile: Flow<UserProfile>,
     maxHeartRates: MaxHeartRates,
-    /** Your heart rate zones as stored ([org.openstrap.app.data.settings.SettingsStore.heartZones]). */
+    /** Your heart rate zones as stored ([org.openstrap.core.settings.SettingsStore.heartZones]). */
     zones: Flow<HeartZones>,
 ) : WorkoutRepository {
     /**

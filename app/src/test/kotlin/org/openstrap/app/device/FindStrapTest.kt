@@ -7,8 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -21,7 +22,7 @@ class FindStrapTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val db = Room.inMemoryDatabaseBuilder(context, OpenStrapDatabase::class.java).allowMainThreadQueries().build()
         try {
-            val strap = StrapManager(context, SettingsStore(context), db.healthDao())
+            val strap = StrapManager(context, openSettings(context), db.healthDao())
             strap.findingStrap.value = true
             // Not connected, so the STOP itself can't go out; Find strap still ends rather than waiting out its 60 s.
             runCatching { strap.stopBuzzing() }
@@ -36,7 +37,7 @@ class FindStrapTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val db = Room.inMemoryDatabaseBuilder(context, OpenStrapDatabase::class.java).allowMainThreadQueries().build()
         try {
-            val strap = StrapManager(context, SettingsStore(context), db.healthDao())
+            val strap = StrapManager(context, openSettings(context), db.healthDao())
             // Not connected, so the start is refused: Find strap is set before it goes out and rolled back after.
             assertTrue(runCatching { strap.findStrap() }.exceptionOrNull() is StrapCommandException)
             assertFalse(strap.findingStrap.value)

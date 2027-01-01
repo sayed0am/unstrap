@@ -6,6 +6,7 @@ import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
+import org.openstrap.core.settings.Goals
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -32,8 +33,8 @@ object Rewards {
     /** At most this many workouts a day count. */
     const val PER_DAY = 2
 
-    const val DEFAULT_GOAL = 3
-    val GOALS = 1..14
+    const val DEFAULT_GOAL = Goals.DEFAULT_WORKOUTS_PER_WEEK
+    val GOALS = Goals.WORKOUTS_PER_WEEK
 
     /** The fastest stretches kept for each GPS run: 1 km, 5 km, 10 km and the half marathon. */
     val STRETCHES = listOf(1000, 5000, 10000, 21097)

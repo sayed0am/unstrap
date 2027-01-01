@@ -15,13 +15,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.AppBuzz
-import org.openstrap.app.data.settings.AppBuzzes
-import org.openstrap.app.data.settings.BuzzPattern
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.InstalledApps
 import org.openstrap.app.device.PhoneAlerts
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.AppBuzzes
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.core.settings.SettingsStore
 
 /** Apps that buzz: the apps the person added, how each one buzzes, and whether only those do (issue #77). */
 class AppBuzzViewModel(

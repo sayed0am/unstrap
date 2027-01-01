@@ -37,8 +37,8 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | 0 | Strap code shared, with login, live heart rate and history sync working from a Mac | Done ([#134](https://github.com/sayed0am/unstrap/pull/134)) |
 | 1 | Score models to `core` | Under way ([#135](https://github.com/sayed0am/unstrap/issues/135)) |
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
-| 2 | Database to `core` | Under way, by the maintainer |
-| 3 | Settings to `core` | After step 2 |
+| 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
+| 3 | Settings to `core` | Under way, by the maintainer |
 | 4 | Repositories to `core`, view models to `ui` | After steps 2 and 3 |
 | 5 | Screens, words and fonts to `ui` | After step 4 |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
@@ -88,7 +88,8 @@ This is people's real history, and it can't be downloaded again.
 ## Step 3: settings
 
 - DataStore stays, with the same file and the same keys, so nobody has to set up the app or pair again.
-- On the iPhone the strap's key goes into the Keychain, never into the settings file.
+- On the iPhone the strap's key goes into the Keychain, never into the settings file. `SettingsStore` takes a `SecretSafe` for that.
+- What still needs `java.time`, words shown on screen or workout types is in `app/`, in `AppSettings.kt`, until those move.
 - The real phone check from step 2 applies here too.
 
 ## Step 4: repositories and view models

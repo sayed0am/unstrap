@@ -13,11 +13,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -34,7 +34,7 @@ class RewardsKeeperTest {
 
     /** Settings of this test's own: the app's store outlives a test, so one test's started rewards would leak to the next. */
     private val settings by lazy {
-        SettingsStore.of(
+        SettingsStore(
             androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = scope) {
                 folder.newFile("settings.preferences_pb").also { it.delete() }
             },

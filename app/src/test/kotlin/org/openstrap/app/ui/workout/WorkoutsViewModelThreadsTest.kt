@@ -29,7 +29,6 @@ import org.openstrap.app.data.DayWindow
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.RoomWorkoutRepository
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
@@ -41,6 +40,7 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Duration

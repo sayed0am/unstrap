@@ -1,12 +1,12 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.UserProfile
 
 /**
  * A workout recorded on the phone, worked out in pure Kotlin like [Recovery]: which minutes the phone missed, how the

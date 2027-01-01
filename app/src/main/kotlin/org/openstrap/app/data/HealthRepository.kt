@@ -10,7 +10,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
@@ -30,6 +29,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
+import org.openstrap.core.settings.UserProfile
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -326,13 +326,13 @@ class HealthRepository(
         dao.dailyCalories(from.toKotlinLocalDate(), to.toKotlinLocalDate()).map { rows -> rows.associateBy { it.day.toJavaLocalDate() } }
 
     /**
-     * The calorie goal the last [org.openstrap.app.data.settings.CalorieGoal.DAYS] suggest: from the active kcal of
-     * their full days, today left out ([org.openstrap.app.data.settings.CalorieGoal.suggested]). Null under a week of them.
+     * The calorie goal the last [org.openstrap.core.settings.CalorieGoal.DAYS] suggest: from the active kcal of
+     * their full days, today left out ([org.openstrap.core.settings.CalorieGoal.suggested]). Null under a week of them.
      */
     suspend fun suggestedCalorieGoal(today: LocalDate = LocalDate.now()): Int? {
-        val days = org.openstrap.app.data.settings.CalorieGoal.DAYS.toLong()
+        val days = org.openstrap.core.settings.CalorieGoal.DAYS.toLong()
         val rows = dao.dailyCaloriesOnce(today.minusDays(days).toKotlinLocalDate(), today.minusDays(1).toKotlinLocalDate())
-        return org.openstrap.app.data.settings.CalorieGoal.suggested(rows.filter { !it.partial }.map { it.activeKcal })
+        return org.openstrap.core.settings.CalorieGoal.suggested(rows.filter { !it.partial }.map { it.activeKcal })
     }
 
     companion object {

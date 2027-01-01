@@ -9,11 +9,11 @@ import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.point
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.SettingsStore
 
 /**
  * Changes to phone workouts already saved: discard, trim and its undo, and a stretch saved from history. Each runs

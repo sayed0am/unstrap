@@ -29,15 +29,15 @@ import kotlinx.coroutines.withContext
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
+import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TrendPoint
 import org.openstrap.core.db.DailyPai
@@ -45,11 +45,11 @@ import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.settings.UserProfile
 import java.time.Clock
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import org.openstrap.app.presentation.Range
 
 /** Nights of sleep loaded for the week view and the in-sleep vitals' usual values. */
 const val SLEEP_NIGHTS = SleepHistory.NIGHTS

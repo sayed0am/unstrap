@@ -11,14 +11,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.CallBuzzLength
+import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.BuzzLengthSheet
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.SegmentSheet
-import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.weight.WeighInSheet
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.CallBuzzLength
 import org.robolectric.annotation.Config
 
 /** Pins the sheets a number is scrolled to in: the weight and its tenths, and how long a call buzzes. */

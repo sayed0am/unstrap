@@ -1,4 +1,4 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
 /** How the strap buzzes for one app's notifications: as Buzz pattern says ([SAME]), a pattern of its own, or not at all. */
 enum class AppBuzz(private val own: BuzzPattern?) {

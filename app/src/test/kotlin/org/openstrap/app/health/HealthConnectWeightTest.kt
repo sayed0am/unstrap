@@ -21,9 +21,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -38,7 +38,7 @@ class HealthConnectWeightTest {
     private val storeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val work = SupervisorJob()
     private val file = File(context.cacheDir, "hcweight_${System.nanoTime()}.preferences_pb")
-    private val settings = SettingsStore.of(PreferenceDataStoreFactory.create(scope = storeScope) { file })
+    private val settings = SettingsStore(PreferenceDataStoreFactory.create(scope = storeScope) { file })
     private val db = inMemoryDb()
     private val log = WeightLog(db.healthDao(), settings, storeScope)
     private var now = 1_794_555_060L

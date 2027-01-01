@@ -12,9 +12,9 @@ import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutHeartRateRepair
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.SettingsStore
 import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.OutputStream

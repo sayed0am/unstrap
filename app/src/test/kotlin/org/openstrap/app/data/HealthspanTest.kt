@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.Healthspan.Habit
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.core.settings.UserProfile
 
 /** The worked examples in docs/algorithms/healthspan.md §7, and the rules around them. */
 class HealthspanTest {

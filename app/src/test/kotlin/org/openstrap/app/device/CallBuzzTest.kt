@@ -6,9 +6,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.CallBuzz
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.CallBuzz
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -21,7 +22,7 @@ class CallBuzzTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val db = Room.inMemoryDatabaseBuilder(context, OpenStrapDatabase::class.java).allowMainThreadQueries().build()
         try {
-            val strap = StrapManager(context, SettingsStore(context), db.healthDao())
+            val strap = StrapManager(context, openSettings(context), db.healthDao())
             // Not connected: a buzz normally fails with "not connected", so a silent return means it was dropped.
             assertTrue(runCatching { strap.buzz(listOf(200)) }.exceptionOrNull() is StrapCommandException)
             runCatching { strap.startCallBuzz(CallBuzz.STEADY) }

@@ -6,6 +6,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.presentation.GoalCopy
 import org.openstrap.app.testing.LocaleRule
+import org.openstrap.core.settings.CalorieGoal
+import org.openstrap.core.settings.Goals
 
 /** In English: the German words are in [org.openstrap.app.presentation.DataCopyTest]. */
 class CalorieGoalTest {

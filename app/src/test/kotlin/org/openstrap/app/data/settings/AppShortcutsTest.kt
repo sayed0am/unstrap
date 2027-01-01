@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.shortcuts.AppShortcutPublisher
+import org.openstrap.core.settings.AppShortcuts
 
 class AppShortcutsTest {
     @Test fun `nothing stored is Run then Strength`() {

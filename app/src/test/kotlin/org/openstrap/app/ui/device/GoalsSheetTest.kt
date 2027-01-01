@@ -14,10 +14,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.settings.Goals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

@@ -1,7 +1,7 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.SettingsCodec

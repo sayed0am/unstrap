@@ -3,10 +3,10 @@ package org.openstrap.app.zepp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import org.openstrap.app.data.settings.ZeppAccount
 import org.openstrap.app.firmware.StrapIdentity
 import org.openstrap.app.firmware.ZeppApp
 import org.openstrap.app.net.Http
+import org.openstrap.core.settings.ZeppAccount
 import java.io.IOException
 import java.net.URLDecoder
 import java.net.URLEncoder

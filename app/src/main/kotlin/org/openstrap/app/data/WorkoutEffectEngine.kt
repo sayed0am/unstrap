@@ -5,14 +5,15 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.UserProfile
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.core.db.HealthDao
-import org.openstrap.core.scores.WorkoutMatch
 
 /**
  * Loads what [WorkoutEffect] needs for one phone workout and runs it, as [RecoveryEngine] does for [Recovery]: resting

@@ -13,9 +13,9 @@ import kotlinx.coroutines.launch
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.HealthConnectAuto
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.StrapController
+import org.openstrap.core.settings.HealthConnectAuto
+import org.openstrap.core.settings.SettingsStore
 import java.util.concurrent.TimeUnit
 
 /**

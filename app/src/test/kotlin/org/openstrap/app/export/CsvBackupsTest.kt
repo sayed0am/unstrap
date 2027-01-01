@@ -22,13 +22,13 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.DailyCaloriesHistory
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.settings.Goals
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutHeartRateRepair
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.settings.Goals
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -45,7 +45,7 @@ class CsvBackupsTest {
     private val logged = mutableListOf<String>()
 
     private fun settings(name: String) =
-        SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("$name.preferences_pb").also { it.delete() } })
+        SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("$name.preferences_pb").also { it.delete() } })
 
     private val oldSettings by lazy { settings("old") }
     private val newSettings by lazy { settings("new") }

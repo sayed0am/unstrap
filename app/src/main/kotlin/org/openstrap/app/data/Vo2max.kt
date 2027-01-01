@@ -1,8 +1,8 @@
 package org.openstrap.app.data
 
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.UserProfile
 
 /**
  * A non-exercise VO2max estimate (docs/algorithms/evidence-review.md, "VO2max and fitness age"): Jurca et al. 2005

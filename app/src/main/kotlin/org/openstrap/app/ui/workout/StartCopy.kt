@@ -2,17 +2,17 @@ package org.openstrap.app.ui.workout
 
 import org.openstrap.app.R
 import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.SportTypes
+import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.WorkoutCopy
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.roundToInt
-import org.openstrap.app.presentation.WorkoutCopy
 
 /*
  * What Choose and Ready say (workouts spec 2.1, 2.2, 7): the sport, the goal and what the strap will do, never the
@@ -272,7 +272,7 @@ object StartCopy {
         strings.format(Units.res(R.string.workout_start_distance_note, R.string.workout_start_distance_note_mi), distanceValue(meters))
 
     /** The most a distance goal can be, in km or miles: 300 km, 200 miles. */
-    val maxDistanceUnits: Int get() = if (Units.system == org.openstrap.app.data.settings.UnitSystem.Imperial) MAX_MILES else MAX_KM
+    val maxDistanceUnits: Int get() = if (Units.system == org.openstrap.core.settings.UnitSystem.Imperial) MAX_MILES else MAX_KM
 
     private const val MAX_KM = 300
     private const val MAX_MILES = 200

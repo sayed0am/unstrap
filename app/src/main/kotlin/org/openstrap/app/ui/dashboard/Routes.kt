@@ -4,10 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.Saver
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.Goals
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Metric
+import org.openstrap.core.settings.Goals
 
 /**
  * A detail in the metric template with no per-day series behind it, unlike a [Metric]'s: Recovery keeps only its last

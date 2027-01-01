@@ -10,8 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.AppBuzz
-import org.openstrap.app.data.settings.BuzzPattern
 import org.openstrap.app.ui.device.SheetClear
 import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.CardFill
@@ -25,6 +23,8 @@ import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.BuzzPattern
 
 /** What a choice is called: a pattern's name as on Buzz pattern. */
 @Composable

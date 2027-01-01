@@ -19,10 +19,10 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
@@ -47,7 +47,7 @@ class BackupSnapshotTest {
     }
 
     private val settings by lazy {
-        SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb").also { it.delete() } })
+        SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("s.preferences_pb").also { it.delete() } })
     }
 
     /** The rows of [file] in [zip], its header left out. */

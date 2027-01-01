@@ -7,13 +7,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.db.restingHrIn
-import org.openstrap.app.data.settings.SettingsStore
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.core.db.DailyCaloriesRow
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.UserProfile
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.core.db.HealthDao
 
 /**
  * Keeps [DailyCaloriesRow] for every day with data, so week, month and year views read a row rather than run the model.

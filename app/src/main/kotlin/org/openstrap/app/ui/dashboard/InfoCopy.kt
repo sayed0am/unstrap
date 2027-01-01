@@ -6,13 +6,13 @@ import org.openstrap.app.data.History
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.RecoveryBands
+import org.openstrap.app.presentation.ActivityCopy
+import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.presentation.SleepBands
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
-import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.presentation.Metric
 import org.openstrap.core.scores.Activity
 
 /*
@@ -237,7 +237,7 @@ object InfoCopy {
             add(strings.format(R.string.day_info_vo2_note_resting, e.restingHr.toInt()))
             e.fitnessAge?.let { a ->
                 e.sex?.let {
-                    val man = it == org.openstrap.app.data.settings.UserProfile.Sex.Male
+                    val man = it == org.openstrap.core.settings.UserProfile.Sex.Male
                     val id = if (man) R.string.day_info_vo2_note_age_man else R.string.day_info_vo2_note_age_woman
                     add(strings.format(id, a.first, a.last))
                 }

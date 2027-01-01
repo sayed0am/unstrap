@@ -1,16 +1,16 @@
 package org.openstrap.app.ui.device
 
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.BackupEvery
-import org.openstrap.app.data.settings.BackupKeep
-import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.i18n.Strings
-import java.time.ZoneId
-import java.util.Locale
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.data.settings.BackupFailure
+import org.openstrap.core.settings.BackupEvery
+import org.openstrap.core.settings.BackupFailure
+import org.openstrap.core.settings.BackupKeep
+import org.openstrap.core.settings.BackupState
+import java.time.ZoneId
+import java.util.Locale
 
 /** The words of backup on the You and Backup pages and in its messages. The text is in res/values/strings_you_data.xml. */
 object BackupCopy {

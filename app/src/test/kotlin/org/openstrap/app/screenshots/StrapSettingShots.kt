@@ -13,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
-import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,14 +25,12 @@ import org.junit.After
 import org.junit.Test
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
-import org.openstrap.app.data.settings.PairedDevice
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.WeightLog
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.health.HealthConnectAutoSync
-import org.openstrap.app.data.WeightLog
 import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.SettingsStrap
@@ -45,14 +41,18 @@ import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.DeviceScreen
 import org.openstrap.app.ui.device.DeviceViewModel
+import org.openstrap.core.settings.PairedDevice
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.annotation.Config
+import java.io.File
+import java.io.OutputStream
 
 /** Pins the Strap page with Move reminder and Share heart rate, and the Move reminder page (#91, #83). */
 class StrapSettingShots : ScreenshotTest() {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val file = File(context.cacheDir, "strap_${System.nanoTime()}.preferences_pb")
-    private val settings by lazy { SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { file }) }
+    private val settings by lazy { SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { file }) }
     private val db = inMemoryDb()
     private val strap = SettingsStrap()
 

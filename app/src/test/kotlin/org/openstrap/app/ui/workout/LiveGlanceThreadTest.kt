@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
@@ -31,6 +31,7 @@ import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
@@ -81,7 +82,7 @@ class LiveGlanceThreadTest {
 
     @Test fun `the glance is worked out off the main thread`() {
         val dao = db.healthDao()
-        val session = WorkoutSession(context, dao, SettingsStore(context), idleStrap(), MaxHeartRates(dao, flowOf(profile())), clock = { clock.now }, scope = scope)
+        val session = WorkoutSession(context, dao, openSettings(context), idleStrap(), MaxHeartRates(dao, flowOf(profile())), clock = { clock.now }, scope = scope)
         session.start(sportType = 1)
         runBlocking { withTimeout(WAIT_MS) { session.state.first { it is WorkoutState.Recording } } }
         val threads = Collections.synchronizedList(mutableListOf<String>())

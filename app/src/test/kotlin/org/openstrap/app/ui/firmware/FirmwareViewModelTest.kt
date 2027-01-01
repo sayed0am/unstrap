@@ -17,17 +17,19 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Rule
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.testing.endMain
+import org.openstrap.core.settings.SettingsStore
+import org.openstrap.protocol.firmware.DfuProgress
+import org.openstrap.protocol.firmware.FirmwareType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
@@ -36,8 +38,6 @@ import java.lang.reflect.Proxy
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
 import kotlin.coroutines.resume
-import org.openstrap.protocol.firmware.DfuProgress
-import org.openstrap.protocol.firmware.FirmwareType
 
 /** The firmware view model stands on the strap, the settings, a cache folder and a file reader, not the whole app (audit A3). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,7 +47,7 @@ class FirmwareViewModelTest {
     @get:Rule val folder = TemporaryFolder()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
-        SettingsStore.of(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } })
+        SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } })
     }
     private val connection = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     private val vms = mutableListOf<FirmwareViewModel>()

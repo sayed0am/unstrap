@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.settings.CallBuzz
 import org.openstrap.app.R
 import org.openstrap.app.data.catching
+import org.openstrap.core.settings.CallBuzz
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.services.FindDevice
 import org.openstrap.protocol.services.MotorVibrate

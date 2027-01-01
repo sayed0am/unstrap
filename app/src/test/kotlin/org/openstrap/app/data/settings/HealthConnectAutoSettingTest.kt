@@ -6,6 +6,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.core.settings.HealthConnectAuto
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -13,7 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class HealthConnectAutoSettingTest {
-    private val settings = SettingsStore(ApplicationProvider.getApplicationContext())
+    private val settings = openSettings(ApplicationProvider.getApplicationContext())
 
     @Test fun `the setting's states`() = runTest {
         settings.forgetDevice()

@@ -1,4 +1,4 @@
-package org.openstrap.app.data.settings
+package org.openstrap.core.settings
 
 /**
  * Why a backup failed, kept so the You page can say it. Here with the settings that store it ([BackupState.failed],

@@ -7,8 +7,8 @@ import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.History
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.settings.UserProfile
 import java.time.LocalDate
 import java.time.ZoneOffset
 

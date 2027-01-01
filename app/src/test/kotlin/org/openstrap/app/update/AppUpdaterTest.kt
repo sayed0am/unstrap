@@ -15,7 +15,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
@@ -34,7 +35,7 @@ class AppUpdaterTest {
 
     @After fun tearDown() = scope.cancel()
 
-    private fun updater(recording: Boolean) = AppUpdater(app, SettingsStore(app), recording = { recording }, scope = scope)
+    private fun updater(recording: Boolean) = AppUpdater(app, openSettings(app), recording = { recording }, scope = scope)
 
     private fun release(url: String) = Release(
         tag = "v9.0.0", version = listOf(9, 0, 0), notes = "", publishedAt = null, page = "https://github.com/x/y",
@@ -88,7 +89,7 @@ class AppUpdaterTest {
     }
 
     @Test fun `a failure after the process died is shown from the saved tag and clears it`() = runBlocking {
-        val settings = SettingsStore(app)
+        val settings = openSettings(app)
         settings.setUpdateInstalling("v9.0.0")
         val updater = AppUpdater(app, settings, recording = { false }, scope = scope)
         updater.installResult(app, android.content.pm.PackageInstaller.STATUS_FAILURE_STORAGE, "full", null)
@@ -99,7 +100,7 @@ class AppUpdaterTest {
     }
 
     @Test fun `a saved tag with no installer session open is cleared at start`() = runBlocking {
-        val settings = SettingsStore(app)
+        val settings = openSettings(app)
         settings.setUpdateInstalling("v9.0.0")
         val updater = AppUpdater(app, settings, recording = { false }, scope = scope)
         updater.reconcile()
@@ -108,7 +109,7 @@ class AppUpdaterTest {
     }
 
     @Test fun `a saved tag for the version running is cleared`() = runBlocking {
-        val settings = SettingsStore(app)
+        val settings = openSettings(app)
         val updater = AppUpdater(app, settings, recording = { false }, scope = scope)
         settings.setUpdateInstalling("v${updater.installed}")
         updater.reconcile()

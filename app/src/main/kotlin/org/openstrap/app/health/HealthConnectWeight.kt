@@ -11,8 +11,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.settings.SettingsStore
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -52,7 +52,8 @@ class HealthConnectWeight(
                 if (!state.on || !source.isAvailable()) return@catching
                 if (!source.canRead()) return@catching settings.stopWeightRead()
                 val now = clock()
-                if (state.lastRead == null || now - state.lastRead !in 0 until GAP_S) read(now)
+                val last = state.lastRead
+                if (last == null || now - last !in 0 until GAP_S) read(now)
             }.onFailure { failed(it) }
         }
     }

@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,8 +21,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.Days
@@ -31,13 +31,18 @@ import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Rewards
 import org.openstrap.app.data.RewardsKeeper
 import org.openstrap.app.data.SportSettings
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.catching
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.ui.weight.WeighIns
-import org.openstrap.app.data.settings.Goals
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.catching
+import org.openstrap.app.data.settings.habitAgeSeenSunday
+import org.openstrap.app.data.settings.heartZones
+import org.openstrap.app.data.settings.setHabitAgeSeen
+import org.openstrap.app.data.settings.setHeartZones
+import org.openstrap.app.data.settings.setSportSettings
+import org.openstrap.app.data.settings.setWorkoutSide
+import org.openstrap.app.data.settings.sportSettings
+import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.SyncRecord
@@ -51,12 +56,15 @@ import org.openstrap.app.presentation.SummaryRewards
 import org.openstrap.app.presentation.summary
 import org.openstrap.app.presentation.view
 import org.openstrap.app.ui.dashboard.TodayEdits
+import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.liveGlance
 import org.openstrap.app.update.AppUpdater
+import org.openstrap.core.db.HealthDao
+import org.openstrap.core.settings.Goals
+import org.openstrap.core.settings.SettingsStore
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.core.db.HealthDao
 
 /** What the store and the strap say about the strap, for the header chip, Today and the pairing stage. */
 data class StrapFacts(
@@ -155,7 +163,7 @@ class AppRootViewModel(
             WeighIns(entries, profile.usesImperial, today)
         }.state(null)
 
-    val habitAgeSeenAsOf: StateFlow<LocalDate?> = settings.habitAgeSeenAsOf.state(null)
+    val habitAgeSeenAsOf: StateFlow<LocalDate?> = settings.habitAgeSeenSunday.state(null)
     val firstScoreDay: StateFlow<FirstScoreDay> = settings.firstScoreDay
         .map { day -> day?.let { FirstScoreDay.Day(LocalDate.ofEpochDay(it)) } ?: FirstScoreDay.None }
         .state(FirstScoreDay.Loading)
@@ -293,19 +301,19 @@ class AppRootViewModel(
     fun setHeartZones(zones: HeartZones) = write("heart zones") { settings.setHeartZones(zones) }
 
     /** "Ask to end when I stop" with each group's time (the Workouts settings page). A recording workout reads it live. */
-    val askToEnd: StateFlow<org.openstrap.app.data.settings.AskToEnd> =
-        settings.askToEnd.state(org.openstrap.app.data.settings.AskToEnd())
+    val askToEnd: StateFlow<org.openstrap.core.settings.AskToEnd> =
+        settings.askToEnd.state(org.openstrap.core.settings.AskToEnd())
 
     val plainNumbers: StateFlow<Boolean> = settings.plainNumbers.state(false)
 
-    /** The app icon's shortcuts in their order ([org.openstrap.app.data.settings.AppShortcuts] ids). */
-    val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(org.openstrap.app.data.settings.AppShortcuts.DEFAULT)
+    /** The app icon's shortcuts in their order ([org.openstrap.core.settings.AppShortcuts] ids). */
+    val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(org.openstrap.core.settings.AppShortcuts.DEFAULT)
 
     fun setAppShortcuts(ids: List<String>) = write("app shortcuts") { settings.setAppShortcuts(ids) }
 
     fun setPlainNumbers(on: Boolean) = write("plain numbers") { settings.setPlainNumbers(on) }
 
-    fun setAskToEnd(a: org.openstrap.app.data.settings.AskToEnd) = write("ask to end") { settings.setAskToEnd(a) }
+    fun setAskToEnd(a: org.openstrap.core.settings.AskToEnd) = write("ask to end") { settings.setAskToEnd(a) }
 
     fun historyBadgesShown() = write("history badges") { settings.historyBadgesShown() }
 

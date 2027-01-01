@@ -22,10 +22,6 @@ import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.BackupEvery
-import org.openstrap.app.data.settings.BackupKeep
-import org.openstrap.app.data.settings.PairedDevice
-import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
@@ -40,6 +36,10 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
+import org.openstrap.core.settings.BackupEvery
+import org.openstrap.core.settings.BackupKeep
+import org.openstrap.core.settings.PairedDevice
+import org.openstrap.core.settings.SettingsStore
 
 data class ScanUiState(
     val scanning: Boolean = false,
@@ -75,10 +75,10 @@ class DeviceViewModel(
     val paired: StateFlow<PairedDevice?> =
         settings.pairedDevice.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val profile: StateFlow<org.openstrap.app.data.settings.UserProfile> =
-        settings.profile.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.app.data.settings.UserProfile())
+    val profile: StateFlow<org.openstrap.core.settings.UserProfile> =
+        settings.profile.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.core.settings.UserProfile())
 
-    fun saveProfile(p: org.openstrap.app.data.settings.UserProfile) = viewModelScope.launch { settings.saveProfile(p) }
+    fun saveProfile(p: org.openstrap.core.settings.UserProfile) = viewModelScope.launch { settings.saveProfile(p) }
 
     val connection: StateFlow<ConnectionState> get() = strap.connection
     val sync: StateFlow<SyncState> get() = strap.sync
@@ -231,8 +231,8 @@ class DeviceViewModel(
         }
     }
 
-    val backup: StateFlow<org.openstrap.app.data.settings.BackupState> = settings.backup
-        .stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.app.data.settings.BackupState(null, null, null, null, null))
+    val backup: StateFlow<org.openstrap.core.settings.BackupState> = settings.backup
+        .stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.core.settings.BackupState(null, null, null, null, null))
 
     /** True while Back up now runs. */
     private val _backingUp = MutableStateFlow(false)
@@ -295,8 +295,8 @@ class DeviceViewModel(
     }
 
     /** Auto sync to Health Connect, for the You page's row. */
-    val healthConnectAuto: StateFlow<org.openstrap.app.data.settings.HealthConnectAuto> =
-        settings.healthConnectAuto.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.app.data.settings.HealthConnectAuto())
+    val healthConnectAuto: StateFlow<org.openstrap.core.settings.HealthConnectAuto> =
+        settings.healthConnectAuto.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.core.settings.HealthConnectAuto())
 
     /** The auto sync switch. On is called once the write permissions are granted, and writes the last 30 days at once. */
     fun setAutoHealthConnect(on: Boolean) = viewModelScope.launch {
@@ -310,8 +310,8 @@ class DeviceViewModel(
     }
 
     /** Reading weigh-ins from Health Connect, for its switch. */
-    val weightRead: StateFlow<org.openstrap.app.data.settings.WeightRead> =
-        settings.weightRead.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.app.data.settings.WeightRead())
+    val weightRead: StateFlow<org.openstrap.core.settings.WeightRead> =
+        settings.weightRead.stateIn(viewModelScope, SharingStarted.Eagerly, org.openstrap.core.settings.WeightRead())
 
     /** The weight switch. On is called once the permission is granted, and reads the last 30 days at once. */
     fun setWeightRead(on: Boolean) = viewModelScope.launch {

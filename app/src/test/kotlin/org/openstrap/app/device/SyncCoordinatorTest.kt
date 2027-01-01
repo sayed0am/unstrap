@@ -21,8 +21,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattClient
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.Strap
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.StrapLink
@@ -37,7 +38,7 @@ class SyncCoordinatorTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val db = inMemoryDb()
     private val scope = CoroutineScope(Job() + Dispatchers.Default)
-    private val settings = SettingsStore(context)
+    private val settings = openSettings(context)
     private val lines = Channel<String>(Channel.UNLIMITED)
     private val holds = mutableListOf<Long>()
     private val now = 1_794_054_000_000L

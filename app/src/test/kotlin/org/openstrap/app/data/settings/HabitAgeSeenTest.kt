@@ -18,6 +18,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.openstrap.app.testing.ZoneRule
+import org.openstrap.core.settings.SettingsKeys
+import org.openstrap.core.settings.SettingsStore
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.TimeZone
@@ -33,29 +35,29 @@ class HabitAgeSeenTest {
     private val store: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } }
     }
-    private val settings by lazy { SettingsStore.of(store) }
+    private val settings by lazy { SettingsStore(store) }
     private val sunday = LocalDate.of(2026, 11, 1)
 
     @After fun stop() = scope.cancel()
 
     @Test fun `none opened yet is null`() = runTest {
-        assertNull(settings.habitAgeSeenAsOf.first())
+        assertNull(settings.habitAgeSeenSunday.first())
     }
 
     @Test fun `a Sunday opened in Dubai is that Sunday in New York`() = runTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Dubai"))
         settings.setHabitAgeSeen(sunday)
         TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
-        assertEquals(sunday, settings.habitAgeSeenAsOf.first())
+        assertEquals(sunday, settings.habitAgeSeenSunday.first())
     }
 
     @Test fun `the local midnight kept before reads back as its date`() = runTest {
         val dubai = ZoneId.of("Asia/Dubai")
         store.edit { it[longPreferencesKey(SettingsKeys.HABIT_AGE_SEEN)] = sunday.atStartOfDay(dubai).toEpochSecond() }
         TimeZone.setDefault(TimeZone.getTimeZone(dubai))
-        assertEquals(sunday, settings.habitAgeSeenAsOf.first())
+        assertEquals(sunday, settings.habitAgeSeenSunday.first())
         // Opened again since: the date wins.
         settings.setHabitAgeSeen(sunday.plusDays(7))
-        assertEquals(sunday.plusDays(7), settings.habitAgeSeenAsOf.first())
+        assertEquals(sunday.plusDays(7), settings.habitAgeSeenSunday.first())
     }
 }

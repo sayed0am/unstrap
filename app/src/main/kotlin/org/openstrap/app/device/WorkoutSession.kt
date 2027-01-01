@@ -7,9 +7,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,17 +27,21 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.RecoveryEngine
+import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.toRow
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.age
+import org.openstrap.app.data.settings.heartZones
+import org.openstrap.app.data.settings.sportSettings
+import org.openstrap.app.data.settings.stillSecondsFor
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.SettingsStore
 
 sealed interface WorkoutState {
     data object Idle : WorkoutState
@@ -176,8 +180,8 @@ class WorkoutSession(
      * way. It decides whether and when a workout asks, by the sport's group; the workout's own `askToEnd` no longer does.
      */
     @androidx.annotation.VisibleForTesting
-    internal val askToEndSetting: StateFlow<org.openstrap.app.data.settings.AskToEnd> =
-        settings.askToEnd.stateIn(scope, SharingStarted.Eagerly, org.openstrap.app.data.settings.AskToEnd())
+    internal val askToEndSetting: StateFlow<org.openstrap.core.settings.AskToEnd> =
+        settings.askToEnd.stateIn(scope, SharingStarted.Eagerly, org.openstrap.core.settings.AskToEnd())
 
     /** How long [r] waits still before it asks, in seconds, or null when it doesn't ask (Off, or the switch off). */
     private fun stillFor(r: WorkoutState.Recording): Long? = askToEndSetting.value.stillSecondsFor(r.workout.sportType)
@@ -1004,7 +1008,7 @@ class WorkoutSession(
     }
 
     /** The last figures [keepLive] wrote, so an unchanged tick writes nothing. */
-    private var keptLive: org.openstrap.app.data.settings.WorkoutLive? = null
+    private var keptLive: org.openstrap.core.settings.WorkoutLive? = null
 
     /**
      * Keeps the recording workout's rest time added and live kcal, which no row holds, so [restore] brings them back.
@@ -1013,7 +1017,7 @@ class WorkoutSession(
     private suspend fun keepLive() {
         val r = _state.value as? WorkoutState.Recording ?: return
         val k = _kcal.value
-        val live = org.openstrap.app.data.settings.WorkoutLive(r.workout.start, r.restExtra, k?.active, k?.total)
+        val live = org.openstrap.core.settings.WorkoutLive(r.workout.start, r.restExtra, k?.active, k?.total)
         if (live == keptLive) return
         catching { settings.setWorkoutLive(live) }.onSuccess { keptLive = live }.onFailure { log("workout: live figures not kept: $it") }
     }

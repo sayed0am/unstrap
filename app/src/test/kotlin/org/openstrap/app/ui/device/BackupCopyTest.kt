@@ -2,11 +2,11 @@ package org.openstrap.app.ui.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.data.settings.BackupState
 import org.openstrap.app.export.AutoBackup
+import org.openstrap.core.settings.BackupFailure
+import org.openstrap.core.settings.BackupState
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.data.settings.BackupFailure
 
 class BackupCopyTest {
     private val utc = ZoneId.of("UTC")

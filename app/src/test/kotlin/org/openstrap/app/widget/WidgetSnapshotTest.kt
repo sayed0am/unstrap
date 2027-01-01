@@ -12,12 +12,13 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -37,7 +38,7 @@ class WidgetSnapshotTest {
     private val liveSteps = LiveSteps()
     private var live: StepTotals? = null
     private val snapshot = WidgetSnapshot(
-        HealthRepository(dao), dao, SettingsStore(context), liveSteps,
+        HealthRepository(dao), dao, openSettings(context), liveSteps,
         syncing = { false }, todaySteps = { live }, workoutState = { WorkoutState.Idle }, location = { false }, placed = { emptySet() },
     )
     private val now = clock.instant
@@ -78,7 +79,7 @@ class WidgetSnapshotTest {
             override suspend fun activityOnce(from: Long, to: Long): List<ActivityMinute> = error("no minutes")
         }
         val snapshot = WidgetSnapshot(
-            HealthRepository(failing), failing, SettingsStore(context), liveSteps,
+            HealthRepository(failing), failing, openSettings(context), liveSteps,
             syncing = { false }, todaySteps = { live }, workoutState = { WorkoutState.Idle }, location = { false }, placed = { emptySet() },
         )
         val evening = StepTotals(9000, 6300, 350)

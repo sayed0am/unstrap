@@ -2,10 +2,6 @@
 
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
-import androidx.compose.ui.Modifier
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -15,24 +11,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.data.settings.Units
-import org.openstrap.app.data.settings.UserProfile
+import org.openstrap.app.data.settings.age
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.ui.glow.HaloConfirmSheet
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.ui.glow.HaloConfirmSheet
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloRow
+import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
+import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.core.db.WeighIn
+import org.openstrap.core.settings.UserProfile
 import java.time.LocalDate
 import java.time.ZoneId
 

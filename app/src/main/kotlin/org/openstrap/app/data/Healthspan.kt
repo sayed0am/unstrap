@@ -2,8 +2,8 @@ package org.openstrap.app.data
 
 import androidx.annotation.StringRes
 import org.openstrap.app.R
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.settings.UserProfile
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln

@@ -10,14 +10,14 @@ import org.openstrap.app.data.WorkoutHeartRateCheck
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.catching
-import org.openstrap.app.data.settings.SettingsStore
-import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.UserProfile
 
 /**
  * After a history sync, checks finished phone workouts against the strap's own record ([WorkoutHeartRateCheck]) and puts

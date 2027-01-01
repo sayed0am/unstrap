@@ -32,10 +32,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.data.settings.PairedDevice
-import org.openstrap.app.data.settings.SettingsStore
+import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.settings.PairedDevice
+import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -59,7 +60,7 @@ class StrapConnectTest {
         shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
         shadowOf(adapter).setEnabled(true)
         db = inMemoryDb(context)
-        settings = SettingsStore(context)
+        settings = openSettings(context)
     }
 
     @After

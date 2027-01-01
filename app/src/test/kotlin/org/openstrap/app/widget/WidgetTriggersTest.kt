@@ -11,13 +11,13 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.settings.StrapSnapshot
 import org.openstrap.app.device.SyncState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.protocol.services.StepTotals
 
 /**
