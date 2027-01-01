@@ -40,6 +40,9 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
+import org.openstrap.app.ui.components.openPageKeys
+import org.openstrap.app.ui.components.pageKey
+import org.openstrap.app.ui.components.rememberPageStates
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.theme.AppIcons
@@ -175,20 +178,24 @@ private fun OverPages(
     // Read from the strap when first needed (the Strap page's rows show what it holds), and again on each page that edits it.
     val needsAlarms = pages.any { it in ALARM_PAGES }
     val alarmsVm: AlarmsViewModel? = if (needsAlarms) viewModel(key = "alarms", factory = ViewModelFactories.alarms(container)) else null
+    // What each page holds while another is over it, such as Profile's unsaved edits under Heart rate zones.
+    val states = rememberPageStates(openPageKeys(pages))
     // One page. [list] is set for the You or Strap page as the list beside a pane: its rows open there, the row whose
     // page is open is marked, and its back closes everything.
-    val page: @Composable (Page?, List<Page>?) -> Unit = page@{ shown, list ->
+    val page: @Composable (List<Page>, List<Page>?) -> Unit = page@{ stack, list ->
+        val shown = stack.lastOrNull() ?: return@page
         val rowOpens: (Page) -> Unit = if (list != null) openBeside else open
         val selected = list?.getOrNull(1)
         val back = if (list != null) closeAll else close
-        when (shown) {
-            null -> Unit
-            Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.MoveReminder, Page.PhoneAlerts, Page.AppBuzz,
-            Page.Firmware, Page.ZeppAccount -> {
-                StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
+        states.SaveableStateProvider(pageKey(stack)) {
+            when (shown) {
+                Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
+                Page.Strap, Page.Alarms, Page.BedtimeBuzz, Page.HealthAlerts, Page.MoveReminder, Page.PhoneAlerts, Page.AppBuzz,
+                Page.Firmware, Page.ZeppAccount -> {
+                    StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
+                }
+                else -> DataPage(shown, hooks, profile, padding, open, close)
             }
-            else -> DataPage(shown, hooks, profile, padding, open, close)
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -198,10 +205,10 @@ private fun OverPages(
                 pages.drop(1), isOpen = { it.isNotEmpty() }, keys = { s -> s.map { it.name } },
                 minWidth = SidePaneWidth,
                 closedMaxWidth = GlowLayout.PageMaxWidth,
-                detail = { stack -> page(stack.lastOrNull(), null) },
-            ) { page(root, pages) }
+                detail = { stack -> page(stack, null) },
+            ) { page(listOf(root), pages) }
         } else {
-            PushContent(pages, depth = { it.size }) { stack -> page(stack.lastOrNull(), null) }
+            PushContent(pages, depth = { it.size }) { stack -> page(stack, null) }
         }
     }
 }
