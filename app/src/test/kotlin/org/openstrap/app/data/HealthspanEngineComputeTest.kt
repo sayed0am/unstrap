@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.math.abs
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -17,11 +20,9 @@ import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.Vo2max
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlin.math.abs
 
 /**
  * [HealthspanEngine.compute] end to end on a real database: six weeks of minutes with heart rate and steps, a night's

@@ -230,8 +230,8 @@ object InfoCopy {
 
     /** What's particular about the VO2 max estimate: the resting heart rate used, fitness age, or why it's withheld. */
     fun vo2Notes(
-        estimate: org.openstrap.app.data.Vo2max.Estimate?,
-        withheld: org.openstrap.app.data.Vo2max.Withheld?,
+        estimate: org.openstrap.core.scores.Vo2max.Estimate?,
+        withheld: org.openstrap.core.scores.Vo2max.Withheld?,
         strings: Strings = Strings.app,
     ): List<String> = buildList {
         estimate?.let { e ->

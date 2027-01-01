@@ -8,11 +8,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.Vo2max
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.scores.readiness
 import org.openstrap.core.settings.Goals
 

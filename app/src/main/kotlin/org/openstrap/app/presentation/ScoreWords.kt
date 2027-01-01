@@ -5,10 +5,10 @@ import org.openstrap.app.data.CheckIn
 import org.openstrap.app.data.Healthspan
 import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.data.Strength
-import org.openstrap.app.data.Vo2max
 import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.BodySignals
+import org.openstrap.core.scores.Vo2max
 
 // The words for what the scores return. The scores themselves hold none, so they can move to :core (docs/iphone-plan.md).
 

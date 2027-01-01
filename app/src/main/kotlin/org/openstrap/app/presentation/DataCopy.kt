@@ -4,9 +4,9 @@ import java.time.ZoneId
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.Vo2max
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.settings.Goals
 
 /*

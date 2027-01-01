@@ -37,8 +37,8 @@ class InfoCopyTest {
             InfoCopy.sleepNotes(480) +
             InfoCopy.activeNotes(12, true) + InfoCopy.loadNotes(52f, 186f, true, 1.21f) +
             InfoCopy.vo2Notes(
-                org.openstrap.app.data.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male),
-                org.openstrap.app.data.Vo2max.Withheld.Age,
+                org.openstrap.core.scores.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male),
+                org.openstrap.core.scores.Vo2max.Withheld.Age,
             ) +
             InfoCopy.caloriesNotes(org.openstrap.core.scores.EnergyExpenditure.Day(1940f, 1650f, 600, partial = true, pal = null, palImplausible = true, hrAssistedMinutes = 12))
 
@@ -68,7 +68,7 @@ class InfoCopyTest {
         assertTrue(InfoCopy.of(Score.Distance).how.contains("height"))
         assertTrue(InfoCopy.loadNotes(52f, 186f, false, 1.21f).any { "1.21" in it && "disputed" in it })
         assertEquals(listOf("That's typical of a man aged about 28 to 38."), InfoCopy.vo2Notes(
-            org.openstrap.app.data.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male), null,
+            org.openstrap.core.scores.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male), null,
         ).drop(1))
     }
 

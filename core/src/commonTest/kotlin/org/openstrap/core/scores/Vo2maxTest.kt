@@ -1,9 +1,10 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.settings.UserProfile
 
 class Vo2maxTest {
@@ -16,7 +17,7 @@ class Vo2maxTest {
     )
     private val rhr = (0 until 7).associate { today - it * day to 72f }
 
-    @Test fun `jurca equation`() {
+    @Test fun jurcaEquation() {
         // Jurca 2005 NASA model: 2.77·male − 0.10·age − 0.17·BMI − 0.03·RHR + SR-PA + 18.07.
         val bmi = 87.7f / (1.72f * 1.72f)
         val expected = 2.77f - 0.10f * 45 - 0.17f * bmi - 0.03f * 72 + 0.32f + 18.07f
@@ -25,26 +26,26 @@ class Vo2maxTest {
         assertEquals(expected - 2.77f - 0.32f + 3.03f, Vo2max.jurcaMets(false, 45, bmi, 72f, 4), 1e-4f)
     }
 
-    @Test fun `estimate is a band of plus or minus one SEE, never a decimal`() {
+    @Test fun estimateIsABandOfPlusOrMinusOneSEENeverADecimal() {
         val (e, why) = Vo2max.estimate(profile, 45, rhr, today)
         assertNull(why)
         val ml = Vo2max.jurcaMets(true, 45, 87.7f / (1.72f * 1.72f), 72f, 1) * 3.5f
-        assertEquals(Math.round(ml), e!!.value)
-        assertEquals(Math.round(ml - 1.45f * 3.5f), e.low)
-        assertEquals(Math.round(ml + 1.45f * 3.5f), e.high)
+        assertEquals(ml.rounded(), e!!.value)
+        assertEquals((ml - 1.45f * 3.5f).rounded(), e.low)
+        assertEquals((ml + 1.45f * 3.5f).rounded(), e.high)
         // ≈ 33 ml/kg/min for a 45-year-old man: between the 40-49 row's 30th (29.7) and 50th (35.3) percentiles.
         assertEquals(Vo2max.Friend.Band.P30to50, e.band)
         assertEquals(Vo2max.Friend.fitnessAge(ml, UserProfile.Sex.Male), e.fitnessAge)
         assertEquals(UserProfile.Sex.Male, e.sex)
     }
 
-    @Test fun `resting HR is the median of the last 7 nights`() {
+    @Test fun restingHRIsTheMedianOfTheLast7Nights() {
         val nights = (0 until 10).associate { today - it * day to (60f + it) } // most recent 60, oldest in window 69
         val (e, _) = Vo2max.estimate(profile, 45, nights, today)
         assertEquals(63f, e!!.restingHr, 1e-5f) // last 7: 60..66
     }
 
-    @Test fun `withholding rules`() {
+    @Test fun withholdingRules() {
         fun why(p: UserProfile = profile, age: Int? = 45, n: Map<Long, Float> = rhr) = Vo2max.estimate(p, age, n, today).second
         assertEquals(Vo2max.Withheld.Age, why(age = 19))
         assertEquals(Vo2max.Withheld.Age, why(age = 80))
@@ -60,7 +61,7 @@ class Vo2maxTest {
         assertEquals(Vo2max.Withheld.RestingHr, why(n = (20 until 30).associate { today - it * day to 60f }))
     }
 
-    @Test fun `FRIEND tables are Table 3 treadmill rows, ascending and falling with age`() {
+    @Test fun friendTablesAreTable3TreadmillRowsAscendingAndFallingWithAge() {
         for (t in listOf(Vo2max.Friend.MEN, Vo2max.Friend.WOMEN)) {
             assertEquals(listOf(20..29, 30..39, 40..49, 50..59, 60..69, 70..79, 80..89), t.keys.toList())
             for (row in t.values) {
@@ -79,7 +80,7 @@ class Vo2maxTest {
         assertEquals(20.8f, Vo2max.Friend.WOMEN.getValue(80..89)[8])
     }
 
-    @Test fun `band edges use the 30th, 50th, 70th and 90th percentiles`() {
+    @Test fun bandEdgesUseThe30th50th70thAnd90thPercentiles() {
         val f = UserProfile.Sex.Female // 40-49: 30th 21.8, 50th 25.7, 70th 30.0, 90th 37.8
         assertEquals(Vo2max.Friend.Band.Below30, Vo2max.Friend.band(21.7f, f, 45))
         assertEquals(Vo2max.Friend.Band.P30to50, Vo2max.Friend.band(21.8f, f, 45))
@@ -90,7 +91,7 @@ class Vo2maxTest {
         assertNull(Vo2max.Friend.band(30f, f, 19))
     }
 
-    @Test fun `fitness age is where the median equals the estimate, plus or minus 10 years, clamped 20-80`() {
+    @Test fun fitnessAgeIsWhereTheMedianEqualsTheEstimatePlusOrMinus10YearsClamped2080() {
         val m = UserProfile.Sex.Male
         // The 50-59 median exactly: centre 55.
         assertEquals(45..65, Vo2max.Friend.fitnessAge(29.2f, m))
@@ -104,7 +105,7 @@ class Vo2maxTest {
         assertEquals(35..55, Vo2max.Friend.fitnessAge(25.7f, UserProfile.Sex.Female))
     }
 
-    @Test fun `fitness age is withheld with the estimate`() {
+    @Test fun fitnessAgeIsWithheldWithTheEstimate() {
         val (e, why) = Vo2max.estimate(profile.copy(betaBlocker = true), 45, rhr, today)
         assertNull(e)
         assertEquals(Vo2max.Withheld.Medication, why)
