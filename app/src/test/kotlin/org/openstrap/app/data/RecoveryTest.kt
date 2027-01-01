@@ -10,6 +10,7 @@ import org.openstrap.app.data.Recovery.Factor
 import org.openstrap.app.data.Recovery.Minute
 import org.openstrap.app.data.Recovery.Night
 import org.openstrap.app.data.Recovery.State
+import org.openstrap.app.presentation.BodySignalsCopy
 import org.openstrap.core.db.SleepStage
 import kotlin.random.Random
 
@@ -55,7 +56,10 @@ class RecoveryTest {
         val sick = night(31, hrv = 30f, rhr = 64f, temp = 34.4f)
         val r = Recovery.readiness(sick, history())
         assertTrue(r.strainAlert)
-        assertTrue(r.alertSignals.size >= 2)
+        assertEquals(
+            listOf(BodySignals.Signal.RestingHr::class, BodySignals.Signal.SkinTemperature::class, BodySignals.Signal.Hrv::class),
+            r.alertSignals.map { it::class },
+        )
         assertTrue("score ${r.score}", r.score!! <= Recovery.ALERT_CAP)
     }
 
@@ -155,7 +159,7 @@ class RecoveryTest {
     @Test
     fun ownAndStrapDisagreeingRaisesAQualityFlag() {
         val r = Recovery.readiness(night(31, hrv = 50f, rhr = 55f).copy(strapHrv = 62f, strapRestingHr = 59f), history())
-        assertEquals(2, r.qualityFlags.size)
+        assertEquals(listOf(Recovery.QualityFlag.Hrv(50f, 62f), Recovery.QualityFlag.RestingHr(55f, 59f)), r.qualityFlags)
         val close = Recovery.readiness(night(31, hrv = 50f, rhr = 55f).copy(strapHrv = 54f, strapRestingHr = 57f), history())
         assertTrue(close.qualityFlags.isEmpty())
     }
@@ -828,7 +832,7 @@ class RecoveryTest {
         val past = history().map { it.copy(spo2 = 95f) }
         val r = Recovery.readiness(night(31).copy(spo2 = 98f), past)
         assertEquals(100, r.contributors.first { it.factor == Factor.BloodOxygen }.score)
-        assertFalse(r.alertSignals.any { "blood oxygen" in it })
+        assertTrue(r.alertSignals.isEmpty())
     }
 
     @Test
@@ -854,10 +858,10 @@ class RecoveryTest {
                 "This can happen with heavy training, alcohol, travel, poor sleep, or when your body is fighting something off. " +
                 "An easier day may help. If you feel unwell, checking in with a healthcare professional may be helpful. " +
                 "This is a wellness estimate, not a medical assessment.",
-            BodySignalsCopy.pushText(listOf("resting heart rate", "skin temperature"), nights = 2),
+            BodySignalsCopy.pushText(listOf(BodySignals.Family.Cardiac, BodySignals.Family.Thermal), nights = 2),
         )
         val banned = listOf("illness", "infection", "fever", "covid", "abnormal", "diagnos")
-        val texts = listOf(BodySignalsCopy.TITLE, BodySignalsCopy.SHORT, BodySignalsCopy.pushText(listOf("skin temperature"), 1))
+        val texts = listOf(BodySignalsCopy.TITLE, BodySignalsCopy.SHORT, BodySignalsCopy.pushText(listOf(BodySignals.Family.Thermal), 1))
         texts.forEach { t -> banned.forEach { assertFalse("$it in $t", it in t.lowercase()) } }
     }
 

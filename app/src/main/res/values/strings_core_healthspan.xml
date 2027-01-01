@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Habit Age (data/Healthspan.kt and data/HealthspanEngine.kt): the habits it weighs, named on its page, and why there
+  Habit Age (presentation/ScoreWords.kt): the habits it weighs, named on its page, and why there
   is no estimate yet, shown on its card. Habit Age is the feature's name. VO2 max is a fitness measure, keep it as is.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

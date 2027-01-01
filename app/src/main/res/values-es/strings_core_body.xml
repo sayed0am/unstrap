@@ -12,10 +12,6 @@
     <string name="core_body_family_cardiac">frecuencia cardíaca en reposo</string>
     <string name="core_body_family_thermal">temperatura de la piel</string>
     <string name="core_body_family_respiratory">frecuencia respiratoria</string>
-    <string name="core_body_signal_rhr">frecuencia cardíaca en reposo %1$d lpm más alta</string>
-    <string name="core_body_signal_temperature">temperatura de la piel superior a tu normal</string>
-    <string name="core_body_signal_breathing">frecuencia respiratoria %1$s/min más alta</string>
-    <string name="core_body_signal_hrv">VFC muy por debajo de tu normal</string>
     <string name="core_checkin_poor">Deficiente</string>
     <string name="core_checkin_low">Bajo</string>
     <string name="core_checkin_ok">Aceptable</string>

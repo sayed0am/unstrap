@@ -1,7 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 
 /**
  * What a workout aims for, chosen on the ready screen: a zone or a range of zones (0..4, inclusive), a time, active
@@ -12,27 +10,19 @@ sealed interface WorkoutTarget {
 
     data class Zones(val low: Int, val high: Int) : WorkoutTarget {
         override val code get() = "z:$low-$high"
-        val label: String get() = if (low == high) {
-            Strings.app.format(R.string.core_coach_zone, low + 1)
-        } else {
-            Strings.app.format(R.string.core_coach_zones, low + 1, high + 1)
-        }
     }
 
     data class Time(val seconds: Long) : WorkoutTarget {
         override val code get() = "t:$seconds"
-        val label: String get() = Strings.app.format(R.string.core_coach_minutes, seconds / 60)
     }
 
     /** Active kcal ([org.openstrap.app.data.WorkoutRecorder.Kcal.active]), so only offered with a profile to work it out. */
     data class Kcal(val kcal: Int) : WorkoutTarget {
         override val code get() = "k:$kcal"
-        val label: String get() = Strings.app.format(R.string.core_coach_kcal, kcal)
     }
 
     /**
-     * Metres: from GPS, or the strap's steps without it, as the workout counts its distance. Its label is written in the
-     * distance system in force, so it lives with the formatter (`presentation`, `WorkoutTarget.Distance.label`).
+     * Metres: from GPS, or the strap's steps without it, as the workout counts its distance.
      */
     data class Distance(val meters: Int) : WorkoutTarget {
         override val code get() = "d:$meters"

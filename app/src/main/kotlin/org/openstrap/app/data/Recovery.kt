@@ -1,7 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.Stats
@@ -263,6 +261,14 @@ object Recovery {
     /** Where the 7-night HRV sits against the normal range, centre ± [HRV_RANGE_SCALE]·scale (the trials' band). */
     enum class HrvRange { Below, Within, Above }
 
+    /** Our own value for the night against the strap's, where they disagree. */
+    sealed interface QualityFlag {
+        /** RMSSD, ms. */
+        data class Hrv(val own: Float, val strap: Float) : QualityFlag
+        /** Beats a minute. */
+        data class RestingHr(val own: Float, val strap: Float) : QualityFlag
+    }
+
     data class Readiness(
         /** 0-100, or null when there's no sleep, or no HRV or resting HR to score ([withheld]). */
         val score: Int?,
@@ -271,8 +277,8 @@ object Recovery {
         val baselineNights: Int,
         /** Body signals off baseline in the Alert state ([BodySignals]); worth taking it easy. */
         val strainAlert: Boolean,
-        /** The signals that moved, in plain words, for the alert. */
-        val alertSignals: List<String>,
+        /** The signals that moved, for the alert. */
+        val alertSignals: List<BodySignals.Signal>,
         /** True when the weighted score was capped by one very low physiological contributor. */
         val capped: Boolean,
         val phase: Phase = phase(baselineNights),
@@ -287,8 +293,8 @@ object Recovery {
         /** The strap's values, shown (and used by alerts) because tonight's own ones failed the validity rule. */
         val fallbackHrv: Float? = null,
         val fallbackRestingHr: Float? = null,
-        /** Data-quality notes: own and strap values disagree by more than [HRV_QA_FRACTION] or [RHR_QA_BPM]. */
-        val qualityFlags: List<String> = emptyList(),
+        /** Own and strap values that disagree by more than [HRV_QA_FRACTION] or [RHR_QA_BPM]. */
+        val qualityFlags: List<QualityFlag> = emptyList(),
         /** Tonight in the body-signal state machine: Normal, Watch (in-app) or Alert (push, capped). */
         val bodySignals: BodySignals.Day? = null,
         /**
@@ -327,19 +333,18 @@ object Recovery {
     const val RHR_QA_BPM = 3f
 
     /**
-     * [Readiness.qualityFlags] for [tonight]: its own HRV and resting HR against the strap's, where both exist. Kept
-     * here with the other words the model writes, which the copy punctuation check reads.
+     * [Readiness.qualityFlags] for [tonight]: its own HRV and resting HR against the strap's, where both exist.
      */
-    internal fun qualityFlags(tonight: Night): List<String> = buildList {
+    internal fun qualityFlags(tonight: Night): List<QualityFlag> = buildList {
         val rhr = tonight.validRestingHr
         val own = tonight.hrv?.takeIf { tonight.valid }
         val strap = tonight.strapHrv
         if (own != null && strap != null && strap > 0 && abs(own - strap) / strap > HRV_QA_FRACTION) {
-            add(Strings.app.format(R.string.core_recovery_quality_hrv, own.toInt(), strap.toInt()))
+            add(QualityFlag.Hrv(own, strap))
         }
         val strapRhr = tonight.strapRestingHr
         if (rhr != null && strapRhr != null && abs(rhr - strapRhr) > RHR_QA_BPM) {
-            add(Strings.app.format(R.string.core_recovery_quality_rhr, rhr.toInt(), strapRhr.toInt()))
+            add(QualityFlag.RestingHr(rhr, strapRhr))
         }
     }
     /** Default sleep need: 480 min for ages 18-64, [SLEEP_NEED_65_MINUTES] from 65 (NSF 7-9 h and 7-8 h; AASM ≥ 7 h). */

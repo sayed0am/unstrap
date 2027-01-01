@@ -1,6 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.app.presentation
 
 import org.openstrap.app.R
+import org.openstrap.app.data.BodySignals
 import org.openstrap.app.i18n.Strings
 
 /**
@@ -22,12 +23,13 @@ object BodySignalsCopy {
      * temperature) are outside your usual range for the second night. …". The bracket names the signals that are off,
      * and "for the second night" is said only when they have been off for two nights or more, else "last night".
      */
-    fun pushText(signals: List<String>, nights: Int, strings: Strings = Strings.app): String {
-        val names = signals.ifEmpty { listOf(strings.get(R.string.core_body_family_cardiac)) }.joinToString(", ")
+    fun pushText(families: List<BodySignals.Family>, nights: Int): String {
+        val strings = Strings.app
+        val names = families.ifEmpty { listOf(BodySignals.Family.Cardiac) }.joinToString(", ") { it.label }
         val again = nights >= 2
         val first = when {
-            signals.size > 1 && again -> strings.format(R.string.core_body_push_several_again, names)
-            signals.size > 1 -> strings.format(R.string.core_body_push_several_once, names)
+            families.size > 1 && again -> strings.format(R.string.core_body_push_several_again, names)
+            families.size > 1 -> strings.format(R.string.core_body_push_several_once, names)
             again -> strings.format(R.string.core_body_push_one_again, names)
             else -> strings.format(R.string.core_body_push_one_once, names)
         }

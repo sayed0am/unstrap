@@ -8,8 +8,9 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.BodySignalsCopy
+import org.openstrap.app.data.BodySignals
 import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.BodySignalsCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.protocol.services.HealthAlert
 import java.time.Instant
@@ -53,8 +54,8 @@ class HealthAlertNotifier(private val context: Context) {
      * OpenStrap's own body-signal alert, in the wellness copy of [BodySignalsCopy]: it never names a condition or a
      * threshold. One notification, replaced by the next.
      */
-    fun showBodySignals(signals: List<String>, nights: Int) {
-        val text = BodySignalsCopy.pushText(signals, nights)
+    fun showBodySignals(families: List<BodySignals.Family>, nights: Int) {
+        val text = BodySignalsCopy.pushText(families, nights)
         // Body signals lead the Recovery screen, so that's where the notification opens.
         val open = openRoute(RECOVERY_ROUTE, java.time.LocalDate.now(), BODY_SIGNALS_ID)
         val notification = NotificationCompat.Builder(context, CHANNEL)

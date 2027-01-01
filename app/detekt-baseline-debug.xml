@@ -132,7 +132,6 @@
     <ID>ForbiddenMethodCall/uiClock:TodayHeartCards.kt:now()</ID>
     <ID>ForbiddenMethodCall/uiClock:UpdatesPage.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:YouPage.kt:currentTimeMillis()</ID>
-    <ID>ImplicitDefaultLocale:BodySignals.kt:BodySignals$"%.1f".format(d)</ID>
     <ID>ImplicitDefaultLocale:CsvTables.kt:"%02x".format(it)</ID>
     <ID>ImplicitDefaultLocale:GattStrapLink.kt:StrapUuids$"0000%04x-0000-1000-8000-00805f9b34fb".format(id)</ID>
     <ID>ImplicitDefaultLocale:GattStrapLink.kt:StrapUuids$"0000%04x-0000-3512-2118-0009af100700".format(id)</ID>

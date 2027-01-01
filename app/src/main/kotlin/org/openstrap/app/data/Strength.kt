@@ -1,7 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 
 /**
  * Strength training as sets and rest rather than distance, worked out in pure Kotlin like [Recovery]. Rest ends at
@@ -30,20 +28,9 @@ object Strength {
     /** Ready's sets stepper; below its first is open, no plan. */
     val SETS = 1..10
 
-    /** The exercise list's built in lifts (workouts spec 11: a short list plus typed names), after your own. */
-    val COMMON_LIFTS: List<String> get() = LIFT_IDS.map(Strings.app::get)
-
-    private val LIFT_IDS = listOf(
-        R.string.core_strength_bench_press, R.string.core_strength_squat, R.string.core_strength_deadlift,
-        R.string.core_strength_overhead_press, R.string.core_strength_barbell_row, R.string.core_strength_pull_up,
-        R.string.core_strength_lat_pulldown, R.string.core_strength_romanian_deadlift, R.string.core_strength_hip_thrust,
-        R.string.core_strength_leg_press, R.string.core_strength_lunge, R.string.core_strength_dumbbell_curl,
-        R.string.core_strength_triceps_extension, R.string.core_strength_push_up, R.string.core_strength_dips,
-        R.string.core_strength_plank,
-    )
-
-    /** The exercise list: yours, last used first ([used]), then the built in lifts you haven't used. */
-    fun exerciseList(used: List<String>): List<String> = used + COMMON_LIFTS.filter { c -> used.none { it.equals(c, ignoreCase = true) } }
+    /** The exercise list (workouts spec 11): yours, last used first ([used]), then the built in lifts ([common]) you haven't used. */
+    fun exerciseList(used: List<String>, common: List<String>): List<String> =
+        used + common.filter { c -> used.none { it.equals(c, ignoreCase = true) } }
 
     /** Without anything to fill the log card from: 10 reps and 20 kg. */
     const val DEFAULT_REPS = 10

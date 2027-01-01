@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.presentation.commonLifts
 
 class StrengthTest {
     private fun hr(from: Long, to: Long, bpm: Int) = (from until to).map { it to bpm }
@@ -70,7 +71,7 @@ class StrengthTest {
 
     @Test
     fun yourExercisesComeBeforeTheCommonLifts() {
-        val list = Strength.exerciseList(listOf("Cable fly", "squat"))
+        val list = Strength.exerciseList(listOf("Cable fly", "squat"), Strength.commonLifts)
         assertEquals(listOf("Cable fly", "squat", "Bench press"), list.take(3))
         assertEquals(1, list.count { it.equals("Squat", ignoreCase = true) })
     }

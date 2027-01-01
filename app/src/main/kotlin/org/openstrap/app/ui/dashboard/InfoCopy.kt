@@ -13,6 +13,7 @@ import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.presentation.SleepBands
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
+import org.openstrap.app.presentation.label
 import org.openstrap.core.scores.Activity
 
 /*
@@ -279,7 +280,7 @@ object InfoCopy {
         emptyList(),
         how = strings.format(R.string.day_info_disturbances_how, Recovery.SCORED_NIGHTS),
         moves = strings.get(R.string.day_info_disturbances_moves),
-        off = strings.format(R.string.day_info_disturbances_off, org.openstrap.app.data.BodySignalsCopy.DISCLAIMER),
+        off = strings.format(R.string.day_info_disturbances_off, org.openstrap.app.presentation.BodySignalsCopy.DISCLAIMER),
     )
 
     /** Habit Age's bands, against your age: [habitAgeBar] says which one you're in. */

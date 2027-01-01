@@ -19,6 +19,7 @@ import org.openstrap.app.data.settings.Units
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.app.presentation.activityLevels
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
@@ -122,7 +123,7 @@ fun ProfileScreen(
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, ZoneId.systemDefault()) } }
     val notSet = stringResource(R.string.you_profile_not_set)
-    val levels = remember { org.openstrap.app.data.Vo2max.ACTIVITY_LEVELS }
+    val levels = remember { org.openstrap.app.data.Vo2max.activityLevels }
     // The row says a word for the level, the picker the whole description.
     val shortLevels = listOf(
         R.string.you_profile_activity_short_inactive, R.string.you_profile_activity_short_light,

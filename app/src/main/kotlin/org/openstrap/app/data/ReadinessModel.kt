@@ -54,7 +54,7 @@ fun Recovery.readiness(
     tonight: Night?,
     history: List<Night>,
     dailyLoad: List<Float> = emptyList(),
-    causes: (Long) -> List<String> = { emptyList() },
+    causes: (Long) -> List<BodySignals.Cause> = { emptyList() },
     sleepNeed: Int = SLEEP_NEED_MINUTES,
 ): Readiness {
     if (tonight == null) {
