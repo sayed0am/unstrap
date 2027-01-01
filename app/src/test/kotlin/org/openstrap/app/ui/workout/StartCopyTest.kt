@@ -40,6 +40,12 @@ class StartCopyTest {
         assertEquals("2 min 15 s", StartCopy.restText(135))
     }
 
+    @Test fun `a plan can have as many as 100 sets, and they are kept for next time`() {
+        assertEquals(100, Strength.SETS.last)
+        val sets = org.openstrap.app.data.SportSettings(sets = 60)
+        assertEquals(60, org.openstrap.app.data.SportSettings.parse(sets.encode()).sets)
+    }
+
     @Test fun `a setting steps to the next multiple of its step, within its range`() {
         assertEquals(105L, StartCopy.stepBy(90, 15, 30L..300L, up = true))
         assertEquals(75L, StartCopy.stepBy(90, 15, 30L..300L, up = false))

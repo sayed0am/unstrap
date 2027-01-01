@@ -61,7 +61,7 @@ class WorkoutSetupTest {
     @Test
     fun unreadableSettingsFallBackToTheDefaults() {
         assertEquals(SportSettings(), SportSettings.parse(null))
-        assertEquals(SportSettings(), SportSettings.parse("nonsense|g=x:1|s=99|r=bad|a=maybe"))
+        assertEquals(SportSettings(), SportSettings.parse("nonsense|g=x:1|s=101|r=bad|a=maybe"))
         // What's readable is kept.
         assertEquals(SportSettings(goal = "t:1800"), SportSettings.parse("g=t:1800|zz=1"))
     }

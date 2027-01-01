@@ -343,15 +343,21 @@ private const val FALLING_TARGET = 0.85f
  * the rest 18 percent. Never dots.
  */
 @Composable
-private fun SetSegments(done: Int, target: Int?) {
+internal fun SetSegments(done: Int, target: Int?) {
     // With no set count, a couple more than done: a lone full-width bar would read as a finished set.
     val total = maxOf(target ?: (done + OPEN_SETS_AHEAD), done + 1)
     val described = target?.let {
         pluralStringResource(R.plurals.workout_live_sets_dots_description_to_go, done, done, (it - done).coerceAtLeast(0))
     }
         ?: pluralStringResource(R.plurals.workout_live_sets_dots_description, done, done)
-    org.openstrap.app.ui.glow.HaloProgressSegments(total, done, Modifier.semantics { contentDescription = described })
+    val spoken = Modifier.semantics { contentDescription = described }
+    // Past what fits side by side with their gaps, one bar filled by the share done.
+    if (total > MAX_SET_SEGMENTS) org.openstrap.app.ui.glow.HaloProgress(done.toFloat() / total, spoken)
+    else org.openstrap.app.ui.glow.HaloProgressSegments(total, done, spoken)
 }
+
+/** The most sets drawn each as a segment of its own. */
+private const val MAX_SET_SEGMENTS = 30
 
 /** The exercise as a dark pill to tap, or "Name it" while the sets are only numbered. */
 @Composable

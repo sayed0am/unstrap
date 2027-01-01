@@ -28,7 +28,7 @@ object Strength {
     }
 
     /** Ready's sets stepper; below its first is open, no plan. */
-    val SETS = 1..10
+    val SETS = 1..100
 
     /** The exercise list's built in lifts (workouts spec 11: a short list plus typed names), after your own. */
     val COMMON_LIFTS: List<String> get() = LIFT_IDS.map(Strings.app::get)
