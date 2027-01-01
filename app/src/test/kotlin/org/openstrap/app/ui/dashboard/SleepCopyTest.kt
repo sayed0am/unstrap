@@ -8,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.DetailCopy
@@ -19,6 +18,7 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepRegularity
 
 /** The Sleep tab's details (spec 5.2 and 6.1): night-scoped values come from the sleep, and say so. */
 class SleepCopyTest {

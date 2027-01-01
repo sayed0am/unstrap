@@ -7,7 +7,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.testing.LocaleRule
@@ -15,6 +14,7 @@ import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Recovery.Contributor
 import org.openstrap.core.scores.Recovery.Factor
+import org.openstrap.core.scores.SleepRegularity
 
 /** The words on the Recovery, Sleep and Activity tabs (spec 5 and 7). */
 class TabCopyTest {

@@ -4,10 +4,10 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
 import org.openstrap.app.R
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.core.scores.SportTypes
 
 /** The sleep stages by name, as the hypnogram and the stage totals say them. */

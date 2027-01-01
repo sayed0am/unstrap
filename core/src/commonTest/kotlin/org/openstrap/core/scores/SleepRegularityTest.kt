@@ -1,12 +1,12 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.SleepRegularity.Band
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepRegularity.Band
 
 class SleepRegularityTest {
     private val day = 86_400L
@@ -18,14 +18,14 @@ class SleepRegularityTest {
         return SleepRegularity.grid(noon, stages) { worn }
     }
 
-    @Test fun `identical days are perfectly regular`() {
+    @Test fun identicalDaysArePerfectlyRegular() {
         val (sri, valid) = SleepRegularity.sri((0..7).map { day(it, 660, 1140) }) // 23:00-07:00
         assertEquals(100f, sri!!, 1e-4f)
         assertEquals(7 * 1440, valid)
         assertEquals(Band.VeryRegular, SleepRegularity.band(sri))
     }
 
-    @Test fun `sri counts mismatched minutes`() {
+    @Test fun sriCountsMismatchedMinutes() {
         // Alternate bedtimes 23:00 and 01:00 (2 h shift): each pair disagrees for 120 of 1440 minutes.
         val grids = (0..7).map { if (it % 2 == 0) day(it, 660, 1140) else day(it, 780, 1140) }
         val (sri, _) = SleepRegularity.sri(grids)
@@ -33,7 +33,7 @@ class SleepRegularityTest {
         assertEquals(Band.Regular, SleepRegularity.band(sri))
     }
 
-    @Test fun `a week shifted 2 h either way every other day scores much lower`() {
+    @Test fun aWeekShifted2HEitherWayEveryOtherDayScoresMuchLower() {
         // 23:00-07:00 and 01:00-09:00 alternating: each pair disagrees at both ends, 240 of 1440 minutes.
         val regular = SleepRegularity.sri((0..7).map { day(it, 660, 1140) }).first!!
         val shifted = SleepRegularity.sri((0..7).map { if (it % 2 == 0) day(it, 660, 1140) else day(it, 780, 1260) }).first!!
@@ -42,7 +42,7 @@ class SleepRegularityTest {
         assertEquals(Band.Irregular, SleepRegularity.band(shifted))
     }
 
-    @Test fun `only pairs with both minutes valid count, and under 120 h it is withheld`() {
+    @Test fun onlyPairsWithBothMinutesValidCountAndUnder120HItIsWithheld() {
         // Off the wrist outside sleep: only the 8 h of sleep per day are valid, 7 pairs × 480 = 3360 < 7200.
         val grids = (0..7).map { day(it, 660, 1140, worn = false) }
         val (sri, valid) = SleepRegularity.sri(grids)
@@ -56,14 +56,14 @@ class SleepRegularityTest {
         assertNull(SleepRegularity.result(grids, listOf(900f, 910f)).midpointSdMinutes)
     }
 
-    @Test fun `bands`() {
+    @Test fun bands() {
         assertEquals(Band.Irregular, SleepRegularity.band(71.9f))
         assertEquals(Band.Fair, SleepRegularity.band(72f))
         assertEquals(Band.Regular, SleepRegularity.band(79f))
         assertEquals(Band.VeryRegular, SleepRegularity.band(87f))
     }
 
-    @Test fun `sleep wins over awake when stages touch, naps count as sleep`() {
+    @Test fun sleepWinsOverAwakeWhenStagesTouchNapsCountAsSleep() {
         val g = SleepRegularity.grid(0, listOf(Triple(0L, 600L, SleepStage.AWAKE), Triple(300L, 900L, SleepStage.REM))) { false }
         assertEquals(SleepRegularity.WAKE, g[0])
         assertEquals(SleepRegularity.SLEEP, g[5])
@@ -71,7 +71,7 @@ class SleepRegularityTest {
         assertEquals(SleepRegularity.MISSING, g[15])
     }
 
-    @Test fun `sleep-health count`() {
+    @Test fun sleepHealthCount() {
         val regular = SleepRegularity.Result(85f, 9000, null)
         val h = SleepRegularity.health(450, 20, 470, regular, 40, 3 * 60)
         assertEquals(3, h.count)

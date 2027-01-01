@@ -10,7 +10,6 @@ import org.openstrap.app.data.Days
 import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.SleepRegularity
 import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.normal
 import org.openstrap.app.i18n.Strings
@@ -23,6 +22,7 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.SleepRegularity
 
 /*
  * The numbers and words of the Sleep tab's details (spec 5.2 and 6.1): the night-scoped vitals, the Sleep score, Sleep

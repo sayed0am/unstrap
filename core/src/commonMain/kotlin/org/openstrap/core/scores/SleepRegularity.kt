@@ -1,8 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.db.SleepStage
-import kotlin.math.abs
 import kotlin.math.sqrt
+import org.openstrap.core.db.SleepStage
 
 /**
  * Sleep regularity and the sleep-health count (docs/algorithms/evidence-review.md, "Regularity" and "Sleep-health
@@ -157,7 +156,4 @@ object SleepRegularity {
         val m = ((midpointMinutes % EPOCHS) + EPOCHS) % EPOCHS
         return Health(count, duration, continuity, regular, m, m !in MIDPOINT_EARLIEST..MIDPOINT_LATEST)
     }
-
-    /** "03:12". */
-    fun clock(minutes: Int) = "%02d:%02d".format(minutes / 60, abs(minutes % 60))
 }
