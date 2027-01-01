@@ -1,18 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.math.roundToLong
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
-import org.openstrap.core.scores.Route
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.core.scores.Structure
-import org.openstrap.core.scores.WorkoutSuggestions
-import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.Goals
 
 /**
@@ -83,7 +78,7 @@ object Rewards {
                 while (i + 1 < j && dist[j] - dist[i + 1] >= d) i++
                 val covered = dist[j] - dist[i]
                 if (covered < d) continue
-                val secs = Math.round((time[j] - time[i]) * d / covered)
+                val secs = ((time[j] - time[i]) * d / covered).roundToLong()
                 if (best == null || secs < best.seconds) best = Stretch(d, secs, track[i].t)
             }
             best
@@ -132,28 +127,28 @@ object Rewards {
     /**
      * The workouts that count, in order, each with its week: at most [PER_DAY] a day, the first of the day by start.
      */
-    fun counted(workouts: List<Done>, firstDay: DayOfWeek, zone: ZoneId): List<Pair<LocalDate, Done>> =
+    fun counted(workouts: List<Done>, firstDay: DayOfWeek, zone: TimeZone): List<Pair<LocalDate, Done>> =
         workouts.filter { it.counts }.sortedBy { it.shownStart }
             .groupBy { day(it.shownStart, zone) }.values.flatMap { it.take(PER_DAY) }
             .sortedBy { it.shownStart }
             .map { weekStart(day(it.shownStart, zone), firstDay) to it }
 
-    private fun day(t: Long, zone: ZoneId) = Instant.ofEpochSecond(t).atZone(zone).toLocalDate()
+    private fun day(t: Long, zone: TimeZone) = Days.date(t, zone)
 
     /**
      * Every week from the first that counted a workout up to [today]'s, against its goal: a past week keeps the goal
      * [kept] says it had, this week and any week never stored take [goal] (workouts spec 3.1). Weeks with nothing
      * counted are left out unless stored or this week.
      */
-    fun weeks(workouts: List<Done>, kept: List<WeekResult>, goal: Int, today: LocalDate, firstDay: DayOfWeek, zone: ZoneId): List<WeekResult> {
+    fun weeks(workouts: List<Done>, kept: List<WeekResult>, goal: Int, today: LocalDate, firstDay: DayOfWeek, zone: TimeZone): List<WeekResult> {
         val thisWeek = weekStart(today, firstDay)
         val counts = counted(workouts, firstDay, zone).groupingBy { it.first }.eachCount()
         val goals = kept.associate { it.weekStart to it.goal }
-        val weeks = (counts.keys + kept.map { LocalDate.ofEpochDay(it.weekStart) } + thisWeek).filter { it <= thisWeek }.toSortedSet()
+        val weeks = (counts.keys + kept.map { LocalDate.fromEpochDays(it.weekStart) } + thisWeek).filter { it <= thisWeek }.sorted()
         return weeks.map { w ->
-            val g = if (w == thisWeek) goal else goals[w.toEpochDay()] ?: goal
+            val g = if (w == thisWeek) goal else goals[w.toEpochDays()] ?: goal
             val n = counts[w] ?: 0
-            WeekResult(w.toEpochDay(), g, n, n >= g)
+            WeekResult(w.toEpochDays(), g, n, n >= g)
         }
     }
 
@@ -163,9 +158,9 @@ object Rewards {
      */
     fun inARow(weeks: List<WeekResult>, thisWeek: LocalDate): Int {
         val met = weeks.filter { it.met }.map { it.weekStart }.toSet()
-        var w = if (thisWeek.toEpochDay() in met) thisWeek else thisWeek.minusWeeks(1)
+        var w = if (thisWeek.toEpochDays() in met) thisWeek else thisWeek.minusDays(Weeks.DAYS)
         var n = 0
-        while (w.toEpochDay() in met) { n++; w = w.minusWeeks(1) }
+        while (w.toEpochDays() in met) { n++; w = w.minusDays(Weeks.DAYS) }
         return n
     }
 
@@ -186,7 +181,7 @@ object Rewards {
     /** This week's count and goal, and whether [w] is the workout that met it ([counted] with and without it). */
     data class WeekLine(val count: Int, val goal: Int, val metByThis: Boolean)
 
-    fun weekLine(w: Done, workouts: List<Done>, goal: Int, firstDay: DayOfWeek, zone: ZoneId): WeekLine {
+    fun weekLine(w: Done, workouts: List<Done>, goal: Int, firstDay: DayOfWeek, zone: TimeZone): WeekLine {
         val week = weekStart(day(w.shownStart, zone), firstDay)
         fun count(list: List<Done>) = counted(list, firstDay, zone).count { it.first == week }
         val with = count(workouts.filter { it.start != w.start } + w)
@@ -217,7 +212,7 @@ object Rewards {
      * workout you started, the heaviest logged set of each exercise, the day with the most
      * steps. A tie keeps the first.
      */
-    fun bests(workouts: List<Done>, days: List<Day>, zone: ZoneId): List<PersonalBest> {
+    fun bests(workouts: List<Done>, days: List<Day>, zone: TimeZone): List<PersonalBest> {
         val out = mutableListOf<PersonalBest>()
         val ordered = workouts.sortedBy { it.shownStart }
         val runs = ordered.filter { it.gpsRun }
@@ -238,7 +233,7 @@ object Rewards {
                 out += PersonalBest(Kind.lift(s.exercise!!), s.weightKg!!.toDouble(), w.shownStart, w.start)
             }
         days.filter { it.steps > 0 }.maxByOrNull { it.steps }
-            ?.let { out += PersonalBest(Kind.MOST_STEPS, it.steps.toDouble(), it.date.atStartOfDay(zone).toEpochSecond(), null) }
+            ?.let { out += PersonalBest(Kind.MOST_STEPS, it.steps.toDouble(), Days.start(it.date, zone), null) }
         return out
     }
 
@@ -249,7 +244,7 @@ object Rewards {
      * The bests [w] set that beat one from before it (workouts spec 3.4): the first time something is measured is a
      * record, not a new best.
      */
-    fun newBests(w: Done, workouts: List<Done>, days: List<Day>, zone: ZoneId): List<NewBest> {
+    fun newBests(w: Done, workouts: List<Done>, days: List<Day>, zone: TimeZone): List<NewBest> {
         val others = workouts.filter { it.start != w.start }
         // A lift's kind is spelled as its heaviest set was ([bests] groups them ignoring case), so match ignoring it too.
         val before = bests(others, emptyList(), zone).associateBy { it.kind.lowercase() }
@@ -315,9 +310,9 @@ object Rewards {
      * The goal of the week a badge [row] was earned in, from [weeks]: the first weekly goal badge shows it ("3/3").
      * Null for a badge a day earned, or a week not stored.
      */
-    fun goalAt(row: BadgeRow, weeks: List<WeekResult>, firstDay: DayOfWeek, zone: ZoneId): Int? {
+    fun goalAt(row: BadgeRow, weeks: List<WeekResult>, firstDay: DayOfWeek, zone: TimeZone): Int? {
         if (row.workoutStart == null) return null
-        val week = weekStart(day(row.earnedAt, zone), firstDay).toEpochDay()
+        val week = weekStart(day(row.earnedAt, zone), firstDay).toEpochDays()
         return weeks.firstOrNull { it.weekStart == week }?.goal
     }
 
@@ -328,9 +323,9 @@ object Rewards {
      * Every badge [workouts], [days] and [weeks] have earned, each when it was first earned, with the workout or day
      * that earned it (requests spec 7.2). A week's badge is earned by the workout that met its goal.
      */
-    fun badges(workouts: List<Done>, days: List<Day>, weeks: List<WeekResult>, firstDay: DayOfWeek, zone: ZoneId): List<BadgeRow> {
+    fun badges(workouts: List<Done>, days: List<Day>, weeks: List<WeekResult>, firstDay: DayOfWeek, zone: TimeZone): List<BadgeRow> {
         val earned = linkedMapOf<String, Earn>()
-        fun earn(id: String, e: Earn) { earned.putIfAbsent(id, e) }
+        fun earn(id: String, e: Earn) { if (id !in earned) earned[id] = e }
         val mine = workouts.filter { it.startedByYou }.sortedBy { it.shownStart }
         // The distance in all counts every workout you started; the firsts and the workout counts only those that
         // count toward the weekly goal, so a mis-tap of a minute earns nothing.
@@ -358,14 +353,14 @@ object Rewards {
         }
         var steps = 0L
         days.sortedBy { it.date }.forEach { d ->
-            val e = Earn(d.date.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1, day = d.date.toEpochDay())
+            val e = Earn(Days.end(d.date, zone) - 1, day = d.date.toEpochDays())
             if (d.steps >= needs("first_10k_steps")) earn("first_10k_steps", e)
             steps += d.steps
             if (steps >= needs("steps_1m")) earn("steps_1m", e)
         }
         // Each met week, by the workout that met it, and the run of weeks it extends.
         val goals = weeks.associate { it.weekStart to it.goal }
-        val byWeek = counted(workouts, firstDay, zone).groupBy { it.first.toEpochDay() }
+        val byWeek = counted(workouts, firstDay, zone).groupBy { it.first.toEpochDays() }
         var run = 0
         var last: Long? = null
         for (w in weeks.filter { it.met }.sortedBy { it.weekStart }) {
@@ -384,7 +379,7 @@ object Rewards {
      * The badges [w] earned (workouts spec 2.8): those it earns that weren't earned without it, less any already
      * [stored] from another workout or day, since badges are never taken back.
      */
-    fun newBadges(w: Done, workouts: List<Done>, days: List<Day>, weeks: List<WeekResult>, stored: List<BadgeRow>, firstDay: DayOfWeek, zone: ZoneId): List<Badge> {
+    fun newBadges(w: Done, workouts: List<Done>, days: List<Day>, weeks: List<WeekResult>, stored: List<BadgeRow>, firstDay: DayOfWeek, zone: TimeZone): List<Badge> {
         val others = workouts.filter { it.start != w.start }
         val with = badges(others + w, days, weeks, firstDay, zone).filter { it.workoutStart == w.start }.map { it.id }
         val without = badges(others, days, weeks, firstDay, zone).map { it.id }.toSet()

@@ -7,9 +7,12 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinDayOfWeek
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.WeekResult
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Rewards
 
 // The scores in :core with java.time dates and zones, for the code that still uses them. Each only converts.
 
@@ -29,3 +32,10 @@ fun History.summary(stats: List<DayStat>, from: LocalDate, to: LocalDate): Histo
     summary(stats, from.toKotlinLocalDate(), to.toKotlinLocalDate())
 
 fun History.weekly(stats: List<DayStat>, firstDay: DayOfWeek): List<DayStat> = weekly(stats, firstDay.toKotlinDayOfWeek())
+
+fun Rewards.weekStart(date: LocalDate, firstDay: DayOfWeek): LocalDate = Weeks.start(date, firstDay)
+
+fun Rewards.inARow(weeks: List<WeekResult>, thisWeek: LocalDate): Int = inARow(weeks, thisWeek.toKotlinLocalDate())
+
+fun Rewards.goalAt(row: BadgeRow, weeks: List<WeekResult>, firstDay: DayOfWeek, zone: ZoneId): Int? =
+    goalAt(row, weeks, firstDay.toKotlinDayOfWeek(), zone.toKotlinTimeZone())

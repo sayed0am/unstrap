@@ -702,8 +702,8 @@ class WorkoutSession(
     private suspend fun store(ended: AppWorkout, recorded: Long, kept: Boolean, route: List<Route.Point>): Result<Unit> = catching<Unit> {
         if (kept) {
             val end = ended.end ?: recorded
-            val stretches = org.openstrap.app.data.Rewards.stretches(route.filter { it.t in ended.from..end }, ended.pauseRanges)
-                .let(org.openstrap.app.data.Rewards.Stretch::format)
+            val stretches = org.openstrap.core.scores.Rewards.stretches(route.filter { it.t in ended.from..end }, ended.pauseRanges)
+                .let(org.openstrap.core.scores.Rewards.Stretch::format)
             val hr = dao.appWorkoutHeartRateOnce(ended.start)
             dao.upsertAppWorkout(editor.withEffect(ended.copy(stretches = stretches), hr, route))
         } else {

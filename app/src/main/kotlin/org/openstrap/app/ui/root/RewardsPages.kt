@@ -20,7 +20,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
+import org.openstrap.app.data.weekStart
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.dashboard.LocalHeartZones
@@ -33,6 +33,7 @@ import org.openstrap.app.ui.glow.HistoryBadgesScreen
 import org.openstrap.app.ui.glow.WeeklyGoalSheet
 import org.openstrap.app.ui.glow.WeeklyRecapPage
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Rewards
 
 /**
  * The Goals and bests page, All badges and the weekly recap (workouts spec 3.5), from what's stored and every workout,

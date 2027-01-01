@@ -1,25 +1,18 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.short
-import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.R
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,18 +26,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import java.time.format.TextStyle as DayStyle
-import org.openstrap.app.data.Rewards
+import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.dotFormat
+import org.openstrap.app.presentation.short
+import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
+import org.openstrap.core.scores.Rewards
+import java.time.format.TextStyle as DayStyle
 
 /*
  * The celebrations (rules A2, boards HaloBestMoment, HaloGoalMoment, HaloHistoryBadges): the full screen goal moment, once

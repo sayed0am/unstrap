@@ -1,8 +1,7 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Greys
-import androidx.compose.animation.core.Animatable
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -30,11 +29,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
+import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.SportColors
+import org.openstrap.core.scores.Rewards
 
 /*
  * The badges and personal bests as tokens (rules A1, boards HaloGoalsBests and HaloAllBadges): a badge is a medal, a tile

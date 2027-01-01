@@ -1,23 +1,24 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneOffset
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.WeekResult
-import org.openstrap.core.scores.Route
 
 class RewardsTest {
-    private val utc = ZoneOffset.UTC
+    private val utc = TimeZone.UTC
     private val monday = DayOfWeek.MONDAY
 
     /** 2026-10-26 is a Monday. */
-    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).toEpochSecond(utc)
+    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).toInstant(utc).epochSeconds
 
     private fun workout(date: String, hour: Int, minutes: Int = 30, sport: Int = 52, mine: Boolean = true, gps: Float? = null, stretches: List<Rewards.Stretch> = emptyList()) =
         at(date, hour).let { s -> Rewards.Done(s, s, s + minutes * 60L, sport, minutes * 60L, mine, gps, gps, stretches) }
@@ -34,7 +35,7 @@ class RewardsTest {
         // Sunday night belongs to the week before, Monday morning to the next.
         val ws = listOf(workout("2026-10-27", 7), workout("2026-10-29", 7), workout("2026-11-01", 23), workout("2026-11-02", 6))
         val weeks = Rewards.weeks(ws, emptyList(), 3, LocalDate.parse("2026-11-03"), monday, utc)
-        assertEquals(listOf(LocalDate.parse("2026-10-26").toEpochDay(), LocalDate.parse("2026-11-02").toEpochDay()), weeks.map { it.weekStart })
+        assertEquals(listOf(LocalDate.parse("2026-10-26").toEpochDays(), LocalDate.parse("2026-11-02").toEpochDays()), weeks.map { it.weekStart })
         assertEquals(listOf(3, 1), weeks.map { it.count })
         assertEquals(listOf(true, false), weeks.map { it.met })
     }
@@ -65,7 +66,7 @@ class RewardsTest {
     @Test
     fun pastWeeksKeepTheirGoalAndThisWeekTakesTheNewOne() {
         val ws = listOf(workout("2026-10-20", 7), workout("2026-10-21", 7), workout("2026-10-27", 7), workout("2026-10-28", 7))
-        val kept = listOf(WeekResult(LocalDate.parse("2026-10-19").toEpochDay(), 2, 2, true))
+        val kept = listOf(WeekResult(LocalDate.parse("2026-10-19").toEpochDays(), 2, 2, true))
         val weeks = Rewards.weeks(ws, kept, 4, LocalDate.parse("2026-10-30"), monday, utc)
         assertEquals(listOf(2, 4), weeks.map { it.goal })
         assertEquals(listOf(true, false), weeks.map { it.met })
@@ -75,7 +76,7 @@ class RewardsTest {
 
     @Test
     fun weeksInARowCountUpToThisWeekWithoutBreakingOnIt() {
-        fun week(date: String, met: Boolean) = WeekResult(LocalDate.parse(date).toEpochDay(), 3, if (met) 3 else 1, met)
+        fun week(date: String, met: Boolean) = WeekResult(LocalDate.parse(date).toEpochDays(), 3, if (met) 3 else 1, met)
         val weeks = listOf(week("2026-09-28", true), week("2026-10-05", false), week("2026-10-12", true), week("2026-10-19", true), week("2026-10-26", false))
         // This week isn't met yet: the run is the two before it.
         assertEquals(2, Rewards.inARow(weeks, LocalDate.parse("2026-10-26")))
@@ -183,7 +184,7 @@ class RewardsTest {
     fun firstLaunchEarnsBadgesForPastHistoryWhenTheyWereEarned() {
         // Three weeks of three workouts, a run of 5 km among them, and a big day of steps.
         val ws = (0 until 3).flatMap { wk ->
-            val mon = LocalDate.parse("2026-10-05").plusWeeks(wk.toLong())
+            val mon = LocalDate.parse("2026-10-05").plusDays(wk * 7L)
             (0 until 3).map { d -> workout(mon.plusDays(d.toLong()).toString(), 7) }
         } + workout("2026-10-15", 18, sport = 1, gps = 5100f)
         val days = listOf(Rewards.Day(LocalDate.parse("2026-10-10"), 12_000))
@@ -193,7 +194,7 @@ class RewardsTest {
         assertEquals(ws[2].start, badges["goal_first"]!!.workoutStart)
         assertEquals(ws.last().start, badges["first_5k"]!!.workoutStart)
         assertEquals(ws.last().start, badges["first_run"]!!.workoutStart)
-        assertEquals(LocalDate.parse("2026-10-10").toEpochDay(), badges["first_10k_steps"]!!.day)
+        assertEquals(LocalDate.parse("2026-10-10").toEpochDays(), badges["first_10k_steps"]!!.day)
         assertEquals(ws.sortedBy { it.start }[9].start, badges["workouts_10"]!!.workoutStart)
         assertFalse("goal_4" in badges)
         assertEquals(24, Rewards.BADGES.size)

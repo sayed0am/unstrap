@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.device.CalmDown
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.presentation.EarnedLine
@@ -71,6 +70,7 @@ import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.WorkoutDetailCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts

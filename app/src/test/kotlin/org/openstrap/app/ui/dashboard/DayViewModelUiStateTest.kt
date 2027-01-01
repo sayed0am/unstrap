@@ -187,14 +187,14 @@ class DayViewModelUiStateTest {
         val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.activityHistory.collect {} }
         // The stored best is today's own, so the best before today is read from the whole history.
         repo.stored.value = org.openstrap.core.db.PersonalBest(
-            org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 30000.0, date.atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
+            org.openstrap.core.scores.Rewards.Kind.MOST_STEPS, 30000.0, date.atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         var h = vm.activityHistory.first { it.date == date && it.stepsBest == 25000 }
         assertEquals(date.minusDays(ActivityHistory.STEPS_DAYS.toLong()) to date.plusDays(6), repo.stepsWindow)
         assertEquals(GoalFacts(9500, 8000, 25000, 12000, 3), h.stepsFacts(date, 9500, 8000))
         // An older stored best stands, raised to the loaded days' when they're higher.
         repo.stored.value = org.openstrap.core.db.PersonalBest(
-            org.openstrap.app.data.Rewards.Kind.MOST_STEPS, 11000.0, date.minusDays(100).atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
+            org.openstrap.core.scores.Rewards.Kind.MOST_STEPS, 11000.0, date.minusDays(100).atStartOfDay(ZoneOffset.UTC).toEpochSecond(),
         )
         h = vm.activityHistory.first { it.stepsBest == 12000 }
         assertEquals(12000, h.stepsFacts(date, 9500, 8000)!!.best)

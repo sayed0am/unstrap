@@ -154,8 +154,8 @@ internal class SavedWorkoutEditor(
         // Only a route from the start: one picked up after a restart would lose the stretches before it.
         val whole = track?.takeIf { it.routeSince <= w.start && it.route.isNotEmpty() }
         if (end == null || whole == null) return w
-        val stretches = org.openstrap.app.data.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
-            .let(org.openstrap.app.data.Rewards.Stretch::format)
+        val stretches = org.openstrap.core.scores.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
+            .let(org.openstrap.core.scores.Rewards.Stretch::format)
         return w.copy(stretches = stretches)
     }
 

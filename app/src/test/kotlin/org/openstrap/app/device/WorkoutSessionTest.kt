@@ -803,7 +803,7 @@ class WorkoutSessionTest {
         val t0 = clock.now - 7200
         // A straight line at 3 m/s for twenty minutes, a fix every 10 s: 3.6 km.
         val route = (0L..1200L step 10).map { Route.Point(t0 + it, 51.5 + it * 3 / 111_195.0, -0.1, 5f) }
-        val first = org.openstrap.app.data.Rewards.Stretch(1000, 333, t0)
+        val first = org.openstrap.core.scores.Rewards.Stretch(1000, 333, t0)
         runBlocking {
             db.healthDao().upsertAppWorkout(
                 AppWorkout(
@@ -816,12 +816,12 @@ class WorkoutSessionTest {
         val s = session()
         s.trim(t0, from = t0 + 300, to = t0 + 1200)
         val trimmed = storedOnce(t0) { it?.shownStart == t0 + 300 }!!
-        val kept = org.openstrap.app.data.Rewards.Stretch.parse(trimmed.stretches).single { it.meters == 1000 }
+        val kept = org.openstrap.core.scores.Rewards.Stretch.parse(trimmed.stretches).single { it.meters == 1000 }
         assertTrue(kept.start >= t0 + 300)
         assertEquals(333f, kept.seconds.toFloat(), 5f)
         s.undoTrim(t0)
         val back = storedOnce(t0) { it?.shownStart == null }!!
-        assertTrue(org.openstrap.app.data.Rewards.Stretch.parse(back.stretches).any { it.meters == 1000 })
+        assertTrue(org.openstrap.core.scores.Rewards.Stretch.parse(back.stretches).any { it.meters == 1000 })
     }
 
     @Test

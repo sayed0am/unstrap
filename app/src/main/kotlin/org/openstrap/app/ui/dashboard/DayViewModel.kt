@@ -471,7 +471,7 @@ class DayViewModel(
      */
     private fun stepsAndBest(d: LocalDate): Flow<Pair<Map<LocalDate, Int>, Int?>> = combine(
         repo.dailySteps(d.minusDays(ActivityHistory.STEPS_DAYS.toLong()), d.plusDays(6)),
-        repo.personalBest(org.openstrap.app.data.Rewards.Kind.MOST_STEPS),
+        repo.personalBest(org.openstrap.core.scores.Rewards.Kind.MOST_STEPS),
     ) { steps, stored -> steps to stored }
         .mapLatest { (steps, stored) ->
             val loaded = steps.filterKeys { it < d }.values.filter { it > 0 }.maxOrNull()

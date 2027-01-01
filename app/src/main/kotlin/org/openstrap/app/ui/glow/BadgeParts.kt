@@ -1,8 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.Space
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,13 +17,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.RewardsView
+import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.scores.Rewards
 
 /*
  * The parts of Goals and bests and All badges (boards HaloGoalsBests and HaloAllBadges): a section head with its note,

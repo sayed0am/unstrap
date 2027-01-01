@@ -21,10 +21,12 @@ import kotlinx.coroutines.flow.first
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.data.Rewards
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.inARow
+import org.openstrap.app.data.weekStart
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.RewardsCopy
+import org.openstrap.core.scores.Rewards
 
 /**
  * The weekly recap (workouts spec 3.4): one notification on the first morning of the week about the week before, from

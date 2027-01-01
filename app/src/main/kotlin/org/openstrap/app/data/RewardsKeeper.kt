@@ -1,13 +1,20 @@
 package org.openstrap.app.data
 
 import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toKotlinDayOfWeek
+import kotlinx.datetime.toKotlinTimeZone
+import kotlinx.datetime.todayIn
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
@@ -24,7 +31,7 @@ class RewardsKeeper(
     private val maxHeartRates: MaxHeartRates = MaxHeartRates(dao, settings.profile),
 ) {
     /** Everything the rewards read: the workouts as [Rewards.Done], the days' steps, the weeks stored. */
-    data class Facts(val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: DayOfWeek, val zone: ZoneId)
+    data class Facts(val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: kotlinx.datetime.DayOfWeek, val zone: TimeZone)
 
     /** The locale's first day of the week (workouts spec 3.1, [Weeks]). */
     val firstDay: DayOfWeek get() = Weeks.firstDay()
@@ -44,8 +51,8 @@ class RewardsKeeper(
                 rounds = finishedRounds(p?.structure, rounds[a.workout.start].orEmpty(), a.shownStart, a.end),
             )
         }
-        val zone = ZoneId.systemDefault()
-        Facts(done, days(zone), firstDay, zone)
+        val zone = ZoneId.systemDefault().toKotlinTimeZone()
+        Facts(done, days(zone), firstDay.toKotlinDayOfWeek(), zone)
     }
 
     /**
@@ -59,7 +66,7 @@ class RewardsKeeper(
         return rows.count { r -> r.workEnd?.let { it in shownStart..end } == true }
     }
 
-    private class DaysRead(val stamp: org.openstrap.core.db.TableStamp, val zone: ZoneId, val at: Long, val days: List<Rewards.Day>)
+    private class DaysRead(val stamp: org.openstrap.core.db.TableStamp, val zone: TimeZone, val at: Long, val days: List<Rewards.Day>)
 
     @Volatile private var daysRead: DaysRead? = null
     private val daysLock = kotlinx.coroutines.sync.Mutex()
@@ -76,7 +83,7 @@ class RewardsKeeper(
      * again (its minutes are the ones a sync rewrites). Anything else (older minutes in, some gone, another zone, or
      * [FULL_READ_S] gone by) reads them all.
      */
-    private suspend fun days(zone: ZoneId): List<Rewards.Day> = daysLock.withLock {
+    private suspend fun days(zone: TimeZone): List<Rewards.Day> = daysLock.withLock {
         val stamp = dao.activityStampOnce()
         val now = System.currentTimeMillis() / 1000
         val kept = daysRead
@@ -84,8 +91,8 @@ class RewardsKeeper(
         val onlyNewer = kept != null && last != null && kept.zone == zone && now - kept.at < FULL_READ_S &&
             stamp.rowCount == kept.stamp.rowCount + dao.activityCountAfterOnce(last)
         val days = if (onlyNewer) {
-            val from = java.time.Instant.ofEpochSecond(last).atZone(zone).toLocalDate()
-            kept.days.filter { it.date < from } + readDays(from.atStartOfDay(zone).toEpochSecond())
+            val from = Days.date(last, zone)
+            kept.days.filter { it.date < from } + readDays(Days.start(from, zone))
         } else readDays(0)
         daysRead = DaysRead(stamp, zone, if (onlyNewer) kept.at else now, days)
         days
@@ -107,7 +114,7 @@ class RewardsKeeper(
         if (workouts.isEmpty() && dao.anyWorkoutOnce()) return@withLock
         val f = facts(workouts)
         withContext(Dispatchers.Default) {
-            val today = LocalDate.now(f.zone)
+            val today = Clock.System.todayIn(f.zone)
             val kept = dao.weekResultsOnce()
             val weeks = Rewards.weeks(f.workouts, kept, goal, today, f.firstDay, f.zone)
             val bests = Rewards.bests(f.workouts, f.days, f.zone)
