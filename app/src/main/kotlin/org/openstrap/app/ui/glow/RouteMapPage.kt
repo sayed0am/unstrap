@@ -54,6 +54,7 @@ import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.app.export.GpxShare
 import org.openstrap.app.export.GpxWriter

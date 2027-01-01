@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
@@ -410,7 +411,7 @@ class DayViewModel(
     }
 
     /**
-     * Your usual steps by the end of each hour ([org.openstrap.app.data.UsualSteps]), from the 28 days before [d]; null
+     * Your usual steps by the end of each hour ([org.openstrap.core.scores.UsualSteps]), from the 28 days before [d]; null
      * until there are enough worn days. Past days don't change through the day, so it's read once, off the main thread,
      * not on every sync.
      */
@@ -419,8 +420,9 @@ class DayViewModel(
         emit(
             withContext(work) {
                 catching {
-                    val from = d.minusDays(org.openstrap.app.data.UsualSteps.DAYS.toLong())
-                    org.openstrap.app.data.UsualSteps.byHour(repo.hourlySteps(from, d.minusDays(1)), d)
+                    val from = d.minusDays(org.openstrap.core.scores.UsualSteps.DAYS.toLong())
+                    val past = repo.hourlySteps(from, d.minusDays(1)).mapKeys { it.key.toKotlinLocalDate() }
+                    org.openstrap.core.scores.UsualSteps.byHour(past, d.toKotlinLocalDate())
                 }.onFailure { Log.w("unstrap", "usual steps failed", it) }.getOrNull()
             },
         )

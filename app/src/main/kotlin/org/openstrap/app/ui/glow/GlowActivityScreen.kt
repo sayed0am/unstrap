@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import org.openstrap.app.presentation.Units
@@ -127,7 +128,7 @@ fun GlowActivityScreen(
     history: org.openstrap.app.ui.dashboard.DailyHistory? = null,
     /** Opens a detail over the tab: the Activity details behind the Small pair, Load and the Today list. */
     onOpen: (org.openstrap.app.ui.dashboard.Detail) -> Unit = {},
-    /** Your usual steps by the end of each hour ([org.openstrap.app.data.UsualSteps]); null until there's a usual. */
+    /** Your usual steps by the end of each hour ([org.openstrap.core.scores.UsualSteps]); null until there's a usual. */
     usualSteps: List<Float>? = null,
     /** How much of the day the strap was worn, for the Partial day tag ([org.openstrap.app.ui.dashboard.wear]). */
     wear: Wear? = null,

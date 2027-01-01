@@ -2,7 +2,7 @@ package org.openstrap.app.ui.workout
 
 import org.openstrap.app.R
 import org.openstrap.app.data.Route
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState

@@ -11,6 +11,7 @@ import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.SyncState
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.dayTitle
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.glow.draw.momentMood
 

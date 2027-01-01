@@ -33,4 +33,14 @@ object DayKey {
         val local = Instant.fromEpochSeconds(old).toLocalDateTime(zone)
         return if (local.time.toSecondOfDay() >= HALF_DAY) local.date.plus(1, DateTimeUnit.DAY) else local.date
     }
+
+    /**
+     * The dates whose local midnight in [zone] falls in [from, to]: what a read of moments `day BETWEEN from AND to`
+     * gave when days were stored as local midnights, kept for the callers that still read a day table by a span of
+     * moments. Empty when no midnight is in it.
+     */
+    fun datesIn(from: Long, to: Long, zone: TimeZone): ClosedRange<LocalDate> {
+        val first = Days.date(from, zone).let { if (Days.start(it, zone) < from) it.plus(1, DateTimeUnit.DAY) else it }
+        return first..Days.date(to, zone)
+    }
 }

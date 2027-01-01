@@ -39,6 +39,7 @@ import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.presentation.chargeShown
+import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.settings.SettingsStore
 import kotlin.math.roundToInt

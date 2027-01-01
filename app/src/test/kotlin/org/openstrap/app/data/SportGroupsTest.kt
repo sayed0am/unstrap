@@ -3,6 +3,9 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.presentation.chooseSections
+import org.openstrap.app.presentation.offered
+import org.openstrap.app.presentation.shortName
 
 class SportGroupsTest {
     private fun names(s: SportSection) = s.types.map { Workouts.shortName(it) }
@@ -32,7 +35,7 @@ class SportGroupsTest {
     fun everyOfferedSportIsInExactlyOneSection() {
         val sections = SportGroups.chooseSections()
         val all = sections.flatMap { it.types }
-        assertEquals(SportGroups.OFFERED.sorted(), all.sorted())
+        assertEquals(SportGroups.offered.sorted(), all.sorted())
         assertEquals(all.size, all.toSet().size)
         assertTrue(sections.all { it.types.isNotEmpty() })
     }

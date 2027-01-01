@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.shortName
 import org.openstrap.app.ui.theme.Space
 import android.content.Intent
 import android.provider.Settings
@@ -36,7 +37,7 @@ import org.openstrap.app.data.WorkoutPlan
 import org.openstrap.app.data.WorkoutSetup
 import org.openstrap.app.data.WorkoutSetup.GoalKind
 import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation

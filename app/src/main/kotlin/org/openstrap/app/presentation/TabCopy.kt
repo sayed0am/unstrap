@@ -3,7 +3,7 @@ package org.openstrap.app.presentation
 import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SleepRegularity
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.SleepStage
 import java.time.LocalDate

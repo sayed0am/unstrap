@@ -1,7 +1,7 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 /**
- * Groups of Zepp's sport type ids ([Workouts.sportName] names each one), declared once so the engines, screens and
+ * Groups of Zepp's sport type ids (the app names each one), declared once so the engines, screens and
  * icons agree on what counts as a run or strength work.
  */
 object SportTypes {
@@ -41,6 +41,6 @@ object SportTypes {
     val RIDES: Set<Int> = setOf(OUTDOOR_CYCLING, INDOOR_CYCLING, SPINNING)
     val SWIMS: Set<Int> = setOf(POOL_SWIM, OPEN_WATER_SWIM)
 
-    /** Sports counted in sets rather than distance ([Strength]). */
+    /** Sports counted in sets rather than distance. */
     val STRENGTH: Set<Int> = setOf(INDOOR_FITNESS, CORE_TRAINING, STRENGTH_TRAINING, HYROX_TRAINING, HYBRID_TRAINING)
 }

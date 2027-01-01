@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.data.HeartZones
+import org.openstrap.app.presentation.sportName
 
 /**
  * What a [LiveGlance] is lit in (workout-rules.md, Colour): [Zone], [Work] and [Mind] in the sport's own colour, so a

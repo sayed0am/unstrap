@@ -38,10 +38,4 @@ object SportGroups {
             SportSection(group, if (group == SportGroup.StrengthIntervals) list.sortedBy(hiitLast) else list)
         }
     }
-
-    /** Every sport a tile is offered for: the everyday ones first, then the rest A to Z. */
-    val OFFERED: List<Int> get() = (Workouts.EVERYDAY + Workouts.MORE).distinct()
-
-    /** Choose's and Change sport's sections: every offered sport. */
-    fun chooseSections(): List<SportSection> = sections(OFFERED)
 }

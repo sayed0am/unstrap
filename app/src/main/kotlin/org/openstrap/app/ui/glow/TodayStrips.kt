@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.openstrap.app.presentation.label
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.IconSize
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys

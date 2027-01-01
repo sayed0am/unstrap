@@ -1,11 +1,9 @@
 package org.openstrap.app.data
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Stats
 import org.openstrap.core.scores.WorkoutMatch
 
@@ -66,8 +64,6 @@ data class WorkoutAnalysis(
     private companion object {
         const val MIN_EFFORT_PCT = 65
     }
-    /** What every screen calls it: your name for it, else its sport's. */
-    val sportName: String get() = name ?: Workouts.sportName(workout.sportType)
     /** Whether it can be named: a free training kept on the phone. */
     val canName: Boolean get() = fromPhone && SportGroups.canName(workout.sportType)
     /** The strap recognised this workout by itself rather than being started on it (codemap 05 §8). */
@@ -168,21 +164,6 @@ object Workouts {
     private fun medianAt(hr: List<WorkoutHeartRate>, t: Long): Int? =
         Stats.upperMiddle(hr.filter { it.timestamp in t - 2..t + 2 }.map { it.bpm })
 
-    /**
-     * The name people read for Zepp's sport type [type] (Type.type in the summary): a sport with an outdoor and an
-     * indoor side has one name for both ("Run" for an outdoor run and a treadmill), and [isIndoorSide] puts the Indoor
-     * tag beside it where it shows. Every other sport by its own name.
-     */
-    fun sportName(type: Int, strings: Strings = Strings.app): String =
-        strings.get(sidesOf(type)?.let { SHORT_NAMES[it.outdoor] } ?: SPORT_NAMES[type] ?: R.string.core_workouts_sport_workout)
-
-    /**
-     * The sport type's exact name ("Treadmill", "Indoor cycling"), for what leaves the app (Health Connect) and for
-     * search words. What people read in the app is [sportName].
-     */
-    fun exactName(type: Int, strings: Strings = Strings.app): String =
-        strings.get(SPORT_NAMES[type] ?: R.string.core_workouts_sport_workout)
-
     /** Whether [type] is the indoor side of a sport with two (a treadmill, indoor cycling): it shows the Indoor tag. */
     fun isIndoorSide(type: Int): Boolean = sidesOf(type)?.let { it.indoor == type && it.indoor != it.outdoor } == true
 
@@ -198,11 +179,6 @@ object Workouts {
         val minutes = (a.workout.end - a.workout.start) / 60f
         return Math.round((kcal - bmrPerMinute * minutes).coerceAtLeast(0f))
     }
-
-    /** Every sport a workout can be started as, by name, one id per name (Zepp has two "Free training"). */
-    val sports: List<Pair<Int, String>>
-        get() = SPORT_NAMES.entries.filter { it.key !in HIDDEN && it.key !in NOT_ON_STRAP }.distinctBy { it.value }
-            .map { it.key to Strings.app.get(it.value) }.sortedBy { it.second }
 
     /**
      * Sports not in Zepp's Helio Strap list (the strap's own list, 0x004D, read 2026-11-06): the strap runs no session
@@ -221,7 +197,7 @@ object Workouts {
      * strap's id for it ([STRAP_IDS]). Null for one not offered ([NOT_ON_STRAP]) or the strap's own "Activity".
      */
     fun startable(type: Int): Int? {
-        if (type == GENERIC_ACTIVITY || type !in SPORT_NAMES) return null
+        if (type == GENERIC_ACTIVITY || type !in SPORT_IDS) return null
         return (STRAP_IDS[type] ?: type).takeIf { it !in NOT_ON_STRAP || it in INDOOR_SIDES_OFF_STRAP }
     }
 
@@ -251,26 +227,20 @@ object Workouts {
     data class Sides(
         val outdoor: Int,
         val indoor: Int,
-        @StringRes private val outdoorNameId: Int,
-        @StringRes private val indoorNameId: Int,
         val indoorByDefault: Boolean = false,
     ) {
-        /** The switch's words for each side: "Outdoor", "Treadmill". */
-        val outdoorName: String get() = Strings.app.get(outdoorNameId)
-        val indoorName: String get() = Strings.app.get(indoorNameId)
-
         /** The sport type for the [indoor] side. */
         fun type(indoor: Boolean): Int = if (indoor) this.indoor else outdoor
     }
 
     val SIDES = listOf(
-        Sides(1, 2, R.string.core_workouts_side_outdoor, R.string.core_workouts_side_treadmill),
-        Sides(4, 8, R.string.core_workouts_side_outdoor, R.string.core_workouts_side_indoor),
+        Sides(1, 2),
+        Sides(4, 8),
         // Indoor walk isn't on the strap's list, but the strap keeps no session for a walk either way: the phone records
         // both from live heart rate, and the strap is told Walk ([strapType]).
-        Sides(3, 40, R.string.core_workouts_side_outdoor, R.string.core_workouts_side_indoor),
+        Sides(3, 40),
         // Open water isn't on the strap ([NOT_ON_STRAP]): Swim is the pool for now. Most swims are in a pool.
-        // Sides(7, 6, R.string.core_workouts_side_open_water, R.string.core_workouts_side_pool, indoorByDefault = true),
+        // Sides(7, 6, indoorByDefault = true),
     )
 
     /** The [Sides] [type] is one of, or null for a sport with one kind. */
@@ -305,41 +275,8 @@ object Workouts {
      */
     val EVERYDAY = listOf(1, 3, /* 15, */ 130, 4, 6, 52, 49, 60, 61, 23, 9, 5)
 
-    /** The tiles' short names; a sport with two kinds has one name for both. */
-    private val SHORT_NAMES = mapOf(
-        1 to R.string.core_workouts_short_run, 2 to R.string.core_workouts_short_run, 3 to R.string.core_workouts_short_walk,
-        40 to R.string.core_workouts_short_walk, 15 to R.string.core_workouts_short_hike, 4 to R.string.core_workouts_short_cycling,
-        8 to R.string.core_workouts_short_cycling, 7 to R.string.core_workouts_short_swim, 6 to R.string.core_workouts_short_swim,
-        52 to R.string.core_workouts_short_strength, 49 to R.string.core_workouts_short_hiit, 60 to R.string.core_workouts_short_yoga,
-        61 to R.string.core_workouts_short_pilates, 23 to R.string.core_workouts_short_rowing, 9 to R.string.core_workouts_short_elliptical,
-        5 to R.string.core_workouts_short_other,
-    )
-
-    /** "Run" for an outdoor run or a treadmill, "Strength" for strength training: the picker's name, else [sportName]. */
-    fun shortName(type: Int, strings: Strings = Strings.app): String = SHORT_NAMES[type]?.let(strings::get) ?: sportName(type, strings)
-
     /** The type a sport's tile stands for: a sport with two kinds by its key, any other as itself. */
     fun tileType(type: Int): Int = sidesOf(type)?.outdoor ?: type
-
-    /** More sports: every sport offered that isn't an everyday tile or behind one's switch, A to Z. */
-    val MORE: List<Int>
-        get() {
-            val behindTiles = EVERYDAY.toSet() + SIDES.flatMap { listOf(it.outdoor, it.indoor) }
-            return sports.map { it.first }.filter { it !in behindTiles }
-        }
-
-    /**
-     * What a search for [query] finds, as tiles: everyday sports by their short name, then every other sport, both
-     * kinds of a two-kind sport included ("Treadmill" finds the run's indoor side), by its exact name. Each once; empty
-     * for a blank query.
-     */
-    fun search(query: String): List<Int> {
-        val q = query.trim()
-        if (q.isEmpty()) return emptyList()
-        val everyday = EVERYDAY.filter { shortName(it).contains(q, ignoreCase = true) || exactName(it).contains(q, ignoreCase = true) }
-        val others = sports.map { it.first }.filter { it !in everyday && exactName(it).contains(q, ignoreCase = true) }
-        return everyday + others
-    }
 
     /**
      * The picker's Recent row: your last [n] sports, [types] newest first, each by its tile ([tileType]) as it starts
@@ -415,42 +352,16 @@ object Workouts {
         else -> if (sidesOf(type) != null) Family.IndoorCardio else Family.Games
     }
 
-    /** Every sport id with a name, kept or hidden, for tests that must cover them all. */
-    internal val SPORT_IDS: Set<Int> get() = SPORT_NAMES.keys
+    /** Every sport id the app knows, offered or only kept for workouts already recorded. Each has a name. */
+    val SPORT_IDS = setOf(
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 21, 23, 24, 40, 49, 50, 51, 52, 53, 55, 57,
+        58, 60, 61, 70, 76, 83, 85, 88, 89, 92, 97, 108, 109, 130, 143, 204, 205, 191, 216, 227, 215, 222,
+        223, 224, 225, 226,
+    )
 
     /** Offered before any workout has been recorded: outdoor run, walk, strength training. */
     val DEFAULT_SPORTS = listOf(1, 3, 52)
 
     /** "Activity": what the strap files movement it logged by itself under; a record, not a sport anyone starts. */
     const val GENERIC_ACTIVITY = 223
-
-    private val SPORT_NAMES = mapOf(
-        1 to R.string.core_workouts_sport_outdoor_run, 2 to R.string.core_workouts_sport_treadmill,
-        3 to R.string.core_workouts_sport_walk, 4 to R.string.core_workouts_sport_outdoor_cycling,
-        5 to R.string.core_workouts_sport_free_training, 6 to R.string.core_workouts_sport_pool_swim,
-        7 to R.string.core_workouts_sport_open_water_swim, 8 to R.string.core_workouts_sport_indoor_cycling,
-        9 to R.string.core_workouts_sport_elliptical, 10 to R.string.core_workouts_sport_climbing,
-        11 to R.string.core_workouts_sport_trail_run, 12 to R.string.core_workouts_sport_skiing,
-        15 to R.string.core_workouts_sport_hiking, 16 to R.string.core_workouts_sport_free_training,
-        17 to R.string.core_workouts_sport_tennis, 18 to R.string.core_workouts_sport_soccer,
-        21 to R.string.core_workouts_sport_jump_rope, 23 to R.string.core_workouts_sport_rowing_machine,
-        24 to R.string.core_workouts_sport_indoor_fitness, 40 to R.string.core_workouts_sport_indoor_walk,
-        49 to R.string.core_workouts_sport_hiit, 50 to R.string.core_workouts_sport_core_training,
-        51 to R.string.core_workouts_sport_mixed_aerobic, 52 to R.string.core_workouts_sport_strength_training,
-        53 to R.string.core_workouts_sport_stretching, 55 to R.string.core_workouts_sport_flexibility,
-        57 to R.string.core_workouts_sport_step_training, 58 to R.string.core_workouts_sport_stair_stepper,
-        60 to R.string.core_workouts_sport_yoga, 61 to R.string.core_workouts_sport_pilates,
-        70 to R.string.core_workouts_sport_rock_climbing, 76 to R.string.core_workouts_sport_dance,
-        83 to R.string.core_workouts_sport_golf, 85 to R.string.core_workouts_sport_basketball,
-        88 to R.string.core_workouts_sport_volleyball, 89 to R.string.core_workouts_sport_table_tennis,
-        92 to R.string.core_workouts_sport_badminton, 97 to R.string.core_workouts_sport_boxing,
-        108 to R.string.core_workouts_sport_stair_climbing, 109 to R.string.core_workouts_sport_aerobics,
-        130 to R.string.core_workouts_sport_cross_training, 143 to R.string.core_workouts_sport_spinning,
-        204 to R.string.core_workouts_sport_pickleball, 205 to R.string.core_workouts_sport_padel,
-        191 to R.string.core_workouts_sport_soccer, 216 to R.string.core_workouts_sport_padel,
-        227 to R.string.core_workouts_sport_pickleball,
-        215 to R.string.core_workouts_sport_dog_walking, 222 to R.string.core_workouts_sport_hyrox_training,
-        223 to R.string.core_workouts_sport_activity, 224 to R.string.core_workouts_sport_mountain_hike,
-        225 to R.string.core_workouts_sport_rucking, 226 to R.string.core_workouts_sport_hybrid_training,
-    )
 }

@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.foundation.layout.Box
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.weight.WeightCard

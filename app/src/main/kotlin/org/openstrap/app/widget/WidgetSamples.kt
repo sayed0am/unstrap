@@ -129,7 +129,7 @@ object WidgetSamples {
     fun recording(now: Instant, zone: ZoneId): StartRecording {
         val start = now.epochSecond - 24 * 60
         val input = StartRecordingInput(
-            org.openstrap.app.data.SportTypes.WALK, start, 24 * 60L, false, bpm = 112, zone = 1,
+            org.openstrap.core.scores.SportTypes.WALK, start, 24 * 60L, false, bpm = 112, zone = 1,
             figures = org.openstrap.app.i18n.Strings.app.let { t ->
                 listOf(
                     org.openstrap.app.presentation.Units.distance(

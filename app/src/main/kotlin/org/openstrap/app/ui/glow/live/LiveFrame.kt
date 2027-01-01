@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.SideTag
 import org.openstrap.app.ui.glow.HeaderVariant

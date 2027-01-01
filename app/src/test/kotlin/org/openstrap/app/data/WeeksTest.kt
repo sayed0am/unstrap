@@ -1,5 +1,6 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.toJavaDayOfWeek
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -33,6 +34,7 @@ class WeeksTest(private val locale: Locale) {
     fun firstDayIsTheLocales() {
         assertEquals(WeekFields.of(locale).firstDayOfWeek, Weeks.firstDay())
         assertEquals(Weeks.firstDay(locale), Weeks.firstDay())
+        assertEquals(Weeks.firstDay(), org.openstrap.core.scores.Weeks.firstDay().toJavaDayOfWeek())
         when (locale.toLanguageTag()) {
             "de-DE" -> assertEquals(DayOfWeek.MONDAY, Weeks.firstDay())
             "en-US" -> assertEquals(DayOfWeek.SUNDAY, Weeks.firstDay())

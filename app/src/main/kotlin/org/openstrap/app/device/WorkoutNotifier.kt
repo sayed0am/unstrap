@@ -17,6 +17,7 @@ import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.AppWorkout
 
 /**

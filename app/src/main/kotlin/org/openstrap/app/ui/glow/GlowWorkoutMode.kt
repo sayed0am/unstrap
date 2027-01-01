@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.mutableIntStateOf
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.components.FixedList

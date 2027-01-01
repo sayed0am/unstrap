@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.testing.SummaryWorkouts
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.ui.glow.GlowWorkoutSummaryScreen

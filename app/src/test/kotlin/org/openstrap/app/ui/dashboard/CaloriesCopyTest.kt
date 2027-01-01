@@ -7,6 +7,7 @@ import org.junit.Test
 import org.openstrap.app.data.EnergyExpenditure
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.Workout
 import java.time.LocalDate
 import java.time.ZoneOffset

@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow.live
 
 import org.openstrap.app.presentation.Units
 import androidx.compose.runtime.ReadOnlyComposable
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.BigNumber
 import org.openstrap.app.ui.glow.CardSpec

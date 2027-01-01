@@ -34,13 +34,7 @@ object DayKey {
     /** [date]'s local midnight in [zone], as the old keys had it: Health Connect ids and the backup's older columns. */
     fun legacyMidnight(date: LocalDate, zone: ZoneId): Long = Days.start(date, zone)
 
-    /**
-     * The dates whose local midnight in [zone] falls in [from, to]: what a read of moments `day BETWEEN from AND to`
-     * gave when days were stored as local midnights, kept for the callers that still read a day table by a span of
-     * moments. Empty when no midnight is in it.
-     */
-    fun datesIn(from: Long, to: Long, zone: ZoneId): ClosedRange<LocalDate> {
-        val first = Days.date(from, zone).let { if (Days.start(it, zone) < from) it.plusDays(1) else it }
-        return first..Days.date(to, zone)
-    }
+    /** The dates whose local midnight in [zone] falls in [from, to], by the shared rule. */
+    fun datesIn(from: Long, to: Long, zone: ZoneId): ClosedRange<LocalDate> =
+        SharedDayKey.datesIn(from, to, zone.toKotlinTimeZone()).let { it.start.toJavaLocalDate()..it.endInclusive.toJavaLocalDate() }
 }

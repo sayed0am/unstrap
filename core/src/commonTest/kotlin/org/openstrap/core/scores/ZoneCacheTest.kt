@@ -1,8 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 /** The list's zones are worked out once per workout, and again only for the one whose stamp changed. */
 class ZoneCacheTest {
@@ -10,7 +10,7 @@ class ZoneCacheTest {
     private val worked = mutableListOf<Long>()
     private suspend fun zones(stamps: Map<Long, Any?>) = cache.zones(stamps) { start -> worked += start; listOf(start.toInt(), 0, 0, 0, 0) }
 
-    @Test fun `each workout is worked out once`() = runTest {
+    @Test fun eachWorkoutIsWorkedOutOnce() = runTest {
         val first = zones(mapOf(1L to "a", 2L to "b"))
         val again = zones(mapOf(1L to "a", 2L to "b"))
         assertEquals(listOf(1L, 2L), worked)
@@ -18,14 +18,14 @@ class ZoneCacheTest {
         assertEquals(listOf(2, 0, 0, 0, 0), again[2L])
     }
 
-    @Test fun `only the workout whose stamp changed is worked out again`() = runTest {
+    @Test fun onlyTheWorkoutWhoseStampChangedIsWorkedOutAgain() = runTest {
         zones(mapOf(1L to "a", 2L to "b", 3L to null))
         worked.clear()
         zones(mapOf(1L to "a", 2L to "b2", 3L to null))
         assertEquals(listOf(2L), worked)
     }
 
-    @Test fun `a new workout is added and a deleted one forgotten`() = runTest {
+    @Test fun aNewWorkoutIsAddedAndADeletedOneForgotten() = runTest {
         zones(mapOf(1L to "a", 2L to "b"))
         worked.clear()
         val now = zones(mapOf(2L to "b", 4L to "d"))
@@ -36,7 +36,7 @@ class ZoneCacheTest {
         assertEquals(listOf(4L, 1L), worked)
     }
 
-    @Test fun `a cancelled call keeps what it worked out`() = runTest {
+    @Test fun aCancelledCallKeepsWhatItWorkedOut() = runTest {
         runCatching {
             cache.zones(mapOf(1L to "a", 2L to "b")) { start -> if (start == 2L) throw kotlinx.coroutines.CancellationException() else listOf(1, 0, 0, 0, 0) }
         }

@@ -5,6 +5,8 @@
     <ID>MagicNumber:Goals.kt:CalorieGoal$1.1f</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10f</ID>
+    <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
+    <ID>MagicNumber:Pai.kt:Pai$7</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_LONG$600</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_SHORT$200</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.THREE_SHORT$120</ID>
@@ -14,6 +16,9 @@
     <ID>MagicNumber:SettingsStore.kt:QuietHours$7</ID>
     <ID>MagicNumber:SettingsStore.kt:SettingsStore$24</ID>
     <ID>MagicNumber:SettingsStore.kt:SettingsStore$60</ID>
+    <ID>MagicNumber:UsualSteps.kt:UsualSteps$24</ID>
+    <ID>MagicNumber:UsualSteps.kt:UsualSteps$59</ID>
+    <ID>MagicNumber:UsualSteps.kt:UsualSteps$60f</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$25</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$26</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"AND (EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` + 60) "</ID>
@@ -35,6 +40,7 @@
     <ID>MaxLineLength:Daos.kt:HealthDao$start: Long</ID>
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$"`workStart` INTEGER NOT NULL, `workEnd` INTEGER, `restEnd` INTEGER, `peakBpm` INTEGER, PRIMARY KEY(`workoutStart`, `index`))"</ID>
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$*</ID>
+    <ID>MemberNameEqualsClassName:Pai.kt:Pai$fun pai: Double</ID>
     <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
   </CurrentIssues>
 </SmellBaseline>

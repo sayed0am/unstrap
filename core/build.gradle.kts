@@ -73,7 +73,7 @@ kotlin {
 }
 
 // Same rules as :app (config/detekt.yml). Old findings live in detekt-baseline-mainJvm.xml, read by detektMainJvm: what
-// came from :app's baseline with the queries, migrations and settings.
+// came from :app's baseline with the code that moved.
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))

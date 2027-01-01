@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import org.openstrap.core.settings.UserProfile
 import kotlin.math.exp

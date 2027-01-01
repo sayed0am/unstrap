@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.exp
+import org.openstrap.core.scores.SportTypes
 
 /** Training load, max HR, daytime resting HR, CTL/ATL/Form and Strain (evidence-review.md, "Training load and Strain"). */
 class LoadTest {

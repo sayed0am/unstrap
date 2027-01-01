@@ -1,7 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.Stats
-import java.time.LocalDate
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 
 /**
  * Your usual steps by this time of day (spec 2.7, "compare by pace"): from past days' steps hour by hour, how many
@@ -32,7 +33,7 @@ object UsualSteps {
      * next, since each day's running total doesn't.
      */
     fun byHour(days: Map<LocalDate, List<Float>>, before: LocalDate): List<Float>? {
-        val worn = days.filterKeys { it < before && it >= before.minusDays(DAYS.toLong()) }.values
+        val worn = days.filterKeys { it < before && it >= before.minus(DAYS, DateTimeUnit.DAY) }.values
             .filter { it.size == 24 && it.sum() >= MIN_DAY_STEPS }
         if (worn.size < MIN_DAYS) return null
         val running = worn.map { hours -> var sum = 0f; hours.map { sum += it; sum } }

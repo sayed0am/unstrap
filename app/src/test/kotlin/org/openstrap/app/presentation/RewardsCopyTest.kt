@@ -131,4 +131,9 @@ class RewardsCopyTest {
         assertEquals("✓", RewardsCopy.face(goal, null))
         assertEquals("10K", RewardsCopy.face(Rewards.BADGES.single { it.id == "first_10k" }, 3))
     }
+
+    @Test
+    fun everyBadgeHasATitleAndArt() {
+        Rewards.BADGES.forEach { assertTrue(it.id, it.title.isNotBlank() && it.short.isNotBlank()) }
+    }
 }

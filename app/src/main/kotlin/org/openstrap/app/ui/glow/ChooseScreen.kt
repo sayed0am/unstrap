@@ -1,5 +1,11 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.chooseSections
+import org.openstrap.app.presentation.exactName
+import org.openstrap.app.presentation.offered
+import org.openstrap.app.presentation.search
+import org.openstrap.app.presentation.shortName
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
@@ -502,7 +508,7 @@ private fun SearchEntry(hint: String, onClick: () -> Unit, modifier: Modifier = 
 private fun SearchPage(contentPadding: PaddingValues, onPick: (Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(query) {
-        if (query.isBlank()) SportGroups.OFFERED.sortedBy { Workouts.sportName(it) }
+        if (query.isBlank()) SportGroups.offered.sortedBy { Workouts.sportName(it) }
         // Names starting with what's typed first, then a word in them starting with it, then the rest.
         else Workouts.search(query).sortedBy { type ->
             val name = Workouts.exactName(type).lowercase()
