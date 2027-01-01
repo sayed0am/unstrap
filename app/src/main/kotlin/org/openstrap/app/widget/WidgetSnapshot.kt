@@ -26,7 +26,7 @@ import org.openstrap.app.data.today
 import org.openstrap.app.data.usualBedtime
 import org.openstrap.app.data.withBedtime
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport

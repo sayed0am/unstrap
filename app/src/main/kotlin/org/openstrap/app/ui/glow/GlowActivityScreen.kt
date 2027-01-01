@@ -53,11 +53,8 @@ import org.openstrap.app.presentation.topSports
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.dashboard.ActivityCard
 import org.openstrap.app.ui.dashboard.ActivityFacts
-import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.CaloriesCopy
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.GoalFacts
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.OffStatus
@@ -67,9 +64,12 @@ import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.activityCards
 import org.openstrap.app.ui.dashboard.goalTag
+import org.openstrap.app.ui.dashboard.heartPointsOn
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.recoveryOffStatus
+import org.openstrap.app.ui.dashboard.stepsFacts
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.limeHero
@@ -90,6 +90,9 @@ import org.openstrap.core.scores.History
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.dashboard.ActivityHistory
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.GoalFacts
 
 /** Heart points' weekly aim: 100 or more over the last seven days. */
 private const val HEART_POINTS_TARGET = ActivityCopy.HEART_POINTS_TARGET
@@ -136,7 +139,7 @@ fun GlowActivityScreen(
 ) {
     val open = { s: Score -> onOpen(Detail.OfScore(s)) }
     val list = rememberLazyListState()
-    val isToday = state.date == LocalDate.now()
+    val isToday = state.javaDate == LocalDate.now()
     // Your three most used first, as on a phone; a wider card goes on with the rest you use, then the everyday sports,
     // one tile per sport whichever kind.
     val sports = remember(workouts) {
@@ -146,13 +149,13 @@ fun GlowActivityScreen(
         }
         shown.toList()
     }
-    val stored = activity.heartPointsOn(state.date)
-    val heartPoints = state.pai?.total ?: stored[state.date]?.total
+    val stored = activity.heartPointsOn(state.javaDate)
+    val heartPoints = state.pai?.total ?: stored[state.javaDate]?.total
     val r = recovery
     val live = liveHeartRate?.takeIf { isToday }
     org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
     val slots = activityCards(ActivityFacts(isToday = isToday, suggestion = suggestion != null, live = live != null))
-    val restingRange = rememberNormal(Metric.RestingHr, state.date, history)
+    val restingRange = rememberNormal(Metric.RestingHr, state.javaDate, history)
     // A partial day lowers the steps and the day's totals: those two cards carry the tag (spec 4.3).
     var partialInfo by rememberSaveable { mutableStateOf(false) }
     // Built once, so the cards given it can skip (audit K11).
@@ -182,7 +185,7 @@ fun GlowActivityScreen(
                         )
                     }
                     ActivityCard.HeartPoints -> {
-                        val week = remember(stored, state.date, state.pai) { heartPointsWeek(state.date, stored, state.pai?.daily) }
+                        val week = remember(stored, state.javaDate, state.pai) { heartPointsWeek(state.javaDate, stored, state.pai?.daily) }
                         // The last 7 days as bars, today's in full ink. The aim is the week's total, so no line per day.
                         PictureSmall(
                             stringResource(R.string.glow_activity_heart_points),
@@ -200,7 +203,7 @@ fun GlowActivityScreen(
                     ) { onOpenMetric(Metric.HeartRate) }
                     ActivityCard.Facts -> DayFactsList(state, r, workouts, isToday, onEditProfile, open, partial)
                     ActivityCard.Workouts -> WorkoutsList(
-                        state.date, workouts, suggestion?.takeIf { isToday }, onOpenWorkout, onAllWorkouts, onAddWorkout,
+                        state.javaDate, workouts, suggestion?.takeIf { isToday }, onOpenWorkout, onAllWorkouts, onAddWorkout,
                         onSaveSuggestion, onDismissSuggestion,
                     )
                 }
@@ -274,11 +277,11 @@ private const val MORE_BY_USE = 8
 private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityHistory, tag: TitleTag?, onClick: () -> Unit) {
     val goal = LocalGoals.current.steps
     // The goal tag after the number once met, climbing the ladder (spec 2.5, Tags), none while the history loads.
-    val goalTag = history.stepsFacts(state.date, value = state.steps, goal = goal)?.let { goalTag(GoalMetric.Steps, it) }
-    val isToday = state.date == LocalDate.now()
+    val goalTag = history.stepsFacts(state.javaDate, value = state.steps, goal = goal)?.let { goalTag(GoalMetric.Steps, it) }
+    val isToday = state.javaDate == LocalDate.now()
     val now = java.time.LocalTime.now()
     val pace = ActivityCopy.paceOf(state.steps, usual, isToday, now.hour, now.minute)
-    var hour by remember(state.date, state.hourlySteps) { mutableStateOf<Int?>(null) }
+    var hour by remember(state.javaDate, state.hourlySteps) { mutableStateOf<Int?>(null) }
     HaloCard(
         Modifier.fillMaxWidth().gridSize(CardSize.Wide),
         tone = CardTone.lit(limeHero(MetricColors.steps, LocalHeroLightAngle.current ?: LightAngle.UpperRight)),
@@ -465,7 +468,7 @@ private val SmallPictureHeight = 24.dp
  * strap's latest record when there is one. Null for a day with none stored.
  */
 internal fun heartPointsWeek(
-    date: LocalDate, stored: Map<LocalDate, org.openstrap.app.ui.dashboard.HeartPointsDay>, today: Float?,
+    date: LocalDate, stored: Map<LocalDate, org.openstrap.ui.dashboard.HeartPointsDay>, today: Float?,
 ): List<Float?> = (6L downTo 0L).map { back ->
     val d = date.minusDays(back)
     if (back == 0L) today ?: stored[d]?.daily else stored[d]?.daily

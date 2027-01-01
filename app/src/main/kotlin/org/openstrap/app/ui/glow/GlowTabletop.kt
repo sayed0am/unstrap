@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.glow.draw.GlowMotion

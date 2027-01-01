@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 

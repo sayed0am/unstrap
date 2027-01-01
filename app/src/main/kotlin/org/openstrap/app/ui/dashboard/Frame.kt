@@ -37,6 +37,9 @@ fun dateLine(date: LocalDate, locale: Locale = Locale.getDefault()): String = Da
 fun peekDay(date: LocalDate, locale: Locale = Locale.getDefault()): String =
     date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
 
+/** A day under a week's columns, two letters: "We". */
+fun trendLabel(date: LocalDate, locale: Locale = Locale.getDefault()): String = peekDay(date, locale).take(2)
+
 /**
  * What the strap chip in the header shows: a [dot] and a few words, never a bare dot: the battery when it is known, else
  * what the strap is doing ("Connecting", "Connected", "No strap").

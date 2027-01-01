@@ -37,7 +37,6 @@ import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.ui.components.cardNumber
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.FAILED_SHORT
 import org.openstrap.app.ui.dashboard.FIRST_SCORE
 import org.openstrap.app.ui.dashboard.InfoCopy
@@ -49,13 +48,13 @@ import org.openstrap.app.ui.dashboard.PARTIAL_DAY
 import org.openstrap.app.ui.dashboard.RECOVERY_FAILED
 import org.openstrap.app.ui.dashboard.RecoveryCard
 import org.openstrap.app.ui.dashboard.RecoveryFacts
-import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.bodyOffStatus
 import org.openstrap.app.ui.dashboard.bodyTag
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.recoveryCards
 import org.openstrap.app.ui.glow.draw.DotSize
@@ -74,6 +73,8 @@ import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.RecoveryFailure
 
 /*
  * The Recovery tab (spec 5.1): "can I push today, and why". The score glows with the last 7 days beside it, what
@@ -129,7 +130,7 @@ fun GlowRecoveryScreen(
     // Built once, so the cards given it can skip (audit K11).
     val partialTag = remember { TitleTag(PARTIAL_DAY) { partialInfo = true } }
     val partial = partialTag.takeIf { wear?.partial == true }
-    val isToday = state.date == java.time.LocalDate.now()
+    val isToday = state.javaDate == java.time.LocalDate.now()
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         GlowScreenList(contentPadding, list, focus = showCharge, onFocused = onChargeShown) {
             add(Pane.Full, GlowBlocks.HEADER) { header() }
@@ -309,7 +310,7 @@ private fun DriversList(ready: Recovery.Readiness?, resting: DetailCopy.DriverFi
  */
 @Composable
 internal fun rememberDriverFigures(state: DayUiState, history: org.openstrap.app.ui.dashboard.DailyHistory?): DetailCopy.DriverFigures {
-    val normal = rememberNormal(Metric.RestingHr, state.date, history)
+    val normal = rememberNormal(Metric.RestingHr, state.javaDate, history)
     return DetailCopy.DriverFigures(state.restingHeartRate, normal?.mean, state.asleepSeconds)
 }
 

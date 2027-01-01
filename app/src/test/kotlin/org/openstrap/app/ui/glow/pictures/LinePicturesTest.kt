@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import java.io.File
 import java.time.LocalTime
 

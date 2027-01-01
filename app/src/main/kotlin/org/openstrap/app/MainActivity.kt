@@ -59,12 +59,13 @@ import org.openstrap.app.ui.components.LocalGrowOrigin
 import org.openstrap.app.ui.components.SideBySideWidth
 import org.openstrap.app.ui.components.rememberGrowProgress
 import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.LocalGoals
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.dashboard.Reselect
 import org.openstrap.app.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.ui.dashboard.StrapPreview
+import org.openstrap.app.ui.dashboard.javaDate
+import org.openstrap.app.ui.dashboard.select
 import org.openstrap.app.ui.dashboard.syncStopped
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareStep
@@ -114,6 +115,7 @@ import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 
 class MainActivity : ComponentActivity() {
@@ -462,7 +464,7 @@ private fun AppRoot(
     // leaves the app.
     val subScreenOpen = nav.stack(nav.current).isNotEmpty() || nav.pages.isNotEmpty()
     val now = LocalDate.now()
-    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.date != now)) {
+    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.javaDate != now)) {
         if (nav.back(firmwareInstalling(), running != null) == BackResult.AtHome) dayVm.select(now)
     }
     // Back handlers on tabs that aren't showing (they stay composed, stacks and all) answer to a dispatcher nobody

@@ -84,7 +84,6 @@
     <ID>ForbiddenMethodCall/uiClock:BackupPage.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:Celebrations.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:DayCalendar.kt:now()</ID>
-    <ID>ForbiddenMethodCall/uiClock:DayViewModel.kt:DayUiState$now()</ID>
     <ID>ForbiddenMethodCall/uiClock:DeletedSleepPage.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:DeviceScreen.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:DeviceViewModel.kt:DeviceViewModel$currentTimeMillis()</ID>
@@ -206,8 +205,6 @@
     <ID>MagicNumber:DayCalendar.kt:4</ID>
     <ID>MagicNumber:DayCalendar.kt:6</ID>
     <ID>MagicNumber:DayCalendar.kt:7</ID>
-    <ID>MagicNumber:DayViewModel.kt:DayUiState$24</ID>
-    <ID>MagicNumber:DayViewModel.kt:DayViewModel$6</ID>
     <ID>MagicNumber:DemoData.kt:DemoData$0.25</ID>
     <ID>MagicNumber:DemoData.kt:DemoData$0.3f</ID>
     <ID>MagicNumber:DemoData.kt:DemoData$0.75</ID>
@@ -1086,7 +1083,6 @@
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailSurface: Modifier</ID>
     <ID>ReturnCount:ChartSpec.kt:fun smoothOps: List&lt;PathOp&gt;</ID>
     <ID>ReturnCount:DataStates.kt:fun wear: Wear?</ID>
-    <ID>ReturnCount:DayViewModel.kt:DayViewModel$private suspend fun yesterdayScore: Int?</ID>
     <ID>ReturnCount:DetailCopy.kt:DetailCopy$fun span: String?</ID>
     <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun gameRead: String?</ID>
     <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun settled: Pair&lt;Int, Int&gt;?</ID>

@@ -21,17 +21,18 @@ import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.chargeShown
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.ui.dashboard.DayUiState
 
 /*
  * All metrics (decision 3): a map of every number and screen the app already has, grouped by what it's about, so
@@ -116,12 +117,12 @@ fun metricIndex(
 ): List<IndexGroup> {
     val rec = recovery
     val (habitValue, habitStatus) = habitAgeRow(healthspan, strings)
-    val weekFrom = state.date.minusDays(6)
+    val lastWeek = state.javaDate.minusDays(6)..state.javaDate
     // The 7 days up to the day shown, not Your week's Monday to Sunday, so the row says so. The strap's own
     // "Activity" records aren't workouts, as on Today and Your week.
     val week = workouts.count { a ->
         a.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY &&
-            java.time.Instant.ofEpochSecond(a.workout.start).atZone(java.time.ZoneId.systemDefault()).toLocalDate() in weekFrom..state.date
+            java.time.Instant.ofEpochSecond(a.workout.start).atZone(java.time.ZoneId.systemDefault()).toLocalDate() in lastWeek
     }
     return listOf(
         IndexGroup(
@@ -139,7 +140,7 @@ fun metricIndex(
                 row(
                     strings.get(R.string.glow_metrics_energy), MetricColors.charge,
                     rec?.charge?.takeIf { it.anchored }?.latest?.let(::chargeShown)?.toString(),
-                    strings.get(if (state.date == today) R.string.glow_metrics_latest else R.string.glow_metrics_end_of_day),
+                    strings.get(if (state.javaDate == today) R.string.glow_metrics_latest else R.string.glow_metrics_end_of_day),
                     IndexTarget.Home(HomeTab.Recovery, charge = true),
                     waiting = org.openstrap.app.presentation.AFTER_FIRST_NIGHT.takeIf { rec?.charge?.anchored == false },
                 ),

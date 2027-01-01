@@ -11,7 +11,6 @@ import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.normal
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
@@ -25,6 +24,8 @@ import org.openstrap.core.scores.History
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /*
  * The numbers and words of the Sleep tab's details (spec 5.2 and 6.1): the night-scoped vitals, the Sleep score, Sleep
@@ -36,7 +37,7 @@ internal object SleepCopy {
     /* ------------------------------------------- Night vitals ------------------------------------------- */
 
     /** The night shown, with the vitals averaged over its sleep; null without a main sleep that night. */
-    fun tonight(state: DayUiState): SleepNight? = state.nights.lastOrNull()?.takeIf { it.day == state.date && state.sleep != null }
+    fun tonight(state: DayUiState): SleepNight? = state.nights.lastOrNull()?.takeIf { it.day == state.javaDate && state.sleep != null }
 
     /**
      * A night's value of [metric] from its sleep: the vitals averaged over the sleep, and for heart rate the strap's
@@ -89,7 +90,7 @@ internal object SleepCopy {
         if (metric == Metric.HeartRate) averageHeart(state)?.toFloat() else tonight(state)?.let { n -> pick(metric)?.invoke(n) }
 
     /** The nights before the one shown, oldest first. */
-    private fun previous(state: DayUiState): List<SleepNight> = state.nights.filter { it.day < state.date }
+    private fun previous(state: DayUiState): List<SleepNight> = state.nights.filter { it.day < state.javaDate }
 
     /**
      * Your normal of [metric] at night, from the nights before the one shown (up to [SLEEP_NIGHTS] - 1 of them), as the
@@ -99,7 +100,7 @@ internal object SleepCopy {
         if (metric == Metric.HeartRate) return null
         val p = pick(metric) ?: return null
         val nights = previous(state).mapNotNull { n -> p(n)?.let { dayStat(n.day, it) } }
-        return History.normal(nights, state.date.minusDays(1), SLEEP_NIGHTS - 1)
+        return History.normal(nights, state.javaDate.minusDays(1), SLEEP_NIGHTS - 1)
     }
 
     /** How many of the nights before the one shown have a value of [metric], for "Learning your normal, 4 of 7 nights". */
@@ -109,7 +110,7 @@ internal object SleepCopy {
     fun nightWeek(state: DayUiState, metric: Metric): List<Pair<java.time.LocalDate, Float?>> {
         val p = pick(metric) ?: return emptyList()
         return state.nights.takeLast(org.openstrap.core.scores.SleepHistory.WEEK_NIGHTS).map { n ->
-            n.day to if (n.day == state.date) nightValue(state, metric) else n.session?.let { p(n) }
+            n.day to if (n.day == state.javaDate) nightValue(state, metric) else n.session?.let { p(n) }
         }
     }
 

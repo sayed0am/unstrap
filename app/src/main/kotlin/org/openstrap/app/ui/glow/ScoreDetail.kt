@@ -34,20 +34,21 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.ui.components.detailNumber
 import org.openstrap.app.ui.components.rememberDayHold
-import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.Narrative
-import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.ui.dashboard.ActivityHistory
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.RecoveryFailure
 
 /*
  * Recovery's and Charge's details (spec 6.1) in the same template as a metric's, and the way to the Sleep tab's
@@ -81,21 +82,21 @@ fun GlowScoreDetailScreen(
     /** The day's Recovery couldn't be worked out; null when it didn't fail, or failed for another day. */
     recoveryFailure: RecoveryFailure? = null,
 ) {
-    val r = recovery?.takeIf { it.day == state.date }
+    val r = recovery?.takeIf { it.day == state.javaDate }
     // The day shown failed, so its result is never coming: nothing is held for it.
-    val failed = recoveryFailure?.date == state.date
+    val failed = recoveryFailure?.javaDate == state.javaDate
     // Recovery, Energy, Load and Active minutes are read from the day's result, which takes a moment to work out on
     // another day. For a moment their page stays on the last day's, dimmed, so a quick day doesn't flash; then the
     // placeholder, never another day's numbers for long ([rememberDayHold]). The strip follows the tap at once. The
     // strap's score is held with its day, as it stands in for Recovery while the score is learning.
-    val hold = rememberDayHold(r?.let { HeldDay(state, it, strapScore) }, state.date, failed)
+    val hold = rememberDayHold(r?.let { HeldDay(state, it, strapScore) }, state.javaDate, failed)
     val held = hold.value
     val heldState = held?.state ?: state
     val heldR = held?.result
     val heldStrapScore = if (held != null) held.strapScore else strapScore
     fun activityOf(s: DayUiState, result: RecoveryResult?) = ActivityDetailContext(
         s, result, workouts, activity, history, onOpen, onSwitch, onSelectDay, onEditProfile, contentPadding, onBack,
-        stripDate = state.date,
+        stripDate = state.javaDate,
     )
     // The held day dims the page through the template, as it does for every detail ([LocalDetailDay]).
     val shownDay = LocalDetailDay.current
@@ -103,10 +104,10 @@ fun GlowScoreDetailScreen(
     CompositionLocalProvider(LocalDetailDay provides DetailDay(shownDay.picked, dayPending)) {
     Box(modifier) { when (score) {
         Score.Recovery -> RecoveryDetail(
-            heldState, heldR, heldStrapScore, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack, state.date,
+            heldState, heldR, heldStrapScore, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack, state.javaDate,
         )
         Score.Energy -> ChargeDetail(
-            held?.state ?: state, heldR, state.date, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack,
+            held?.state ?: state, heldR, state.javaDate, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack,
         )
         Score.Sleep -> SleepScoreDetail(state, r, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack, sleepEditing)
         Score.Regularity -> RegularityDetail(state, r, history, onOpen, onSwitch, onSelectDay, contentPadding, onBack)
@@ -163,10 +164,10 @@ private fun RecoveryDetail(
     val ranges = listOf(Range.Day, Range.Week)
     var rangeIndex by rememberSaveable { mutableIntStateOf(0) }
     val range = ranges[rangeIndex.coerceIn(ranges.indices)]
-    var scrub by remember(range, state.date) { mutableStateOf<DetailHeadline?>(null) }
+    var scrub by remember(range, state.javaDate) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
-    val isToday = state.date == today
+    val isToday = state.javaDate == today
     val week = r?.trend.orEmpty()
     // Resting heart rate and sleep read the day's figures, as Today and their own details do.
     val resting = rememberDriverFigures(state, history)
@@ -194,11 +195,11 @@ private fun RecoveryDetail(
         strip = DetailCopy.strip(stripDate, today, withData), onDay = onSelectDay,
         ranges = ranges, range = range, onRange = { rangeIndex = ranges.indexOf(it) }, scrubbed = { scrub },
         // The figures are the held day's, so they move when it does, not with the strip.
-        headlineDay = state.date,
+        headlineDay = state.javaDate,
         // The arc gauge (chart kit, spec 2.7) holds the day's score, centred, the number inside the half circle.
         heroValue = (score ?: estimate)?.takeIf { range == Range.Day }?.let { shown ->
             // One key for every day, so the arc sweeps from the score shown to the next day's instead of cutting.
-            { DetailGauge(shown / 100f, color, key = Score.Recovery) { DetailScoreNumber(shown, state.date) } }
+            { DetailGauge(shown / 100f, color, key = Score.Recovery) { DetailScoreNumber(shown, state.javaDate) } }
         },
     ) {
         // The picture crossfades between ranges while the header and the figures stay put, as the metric detail's does.
@@ -303,8 +304,8 @@ private fun ChargeDetail(
     val atWake = c?.atWake?.toInt()
     val color = MetricColors.charge
     val today = LocalDate.now()
-    val isToday = state.date == today
-    var scrub by remember(state.date) { mutableStateOf<DetailHeadline?>(null) }
+    val isToday = state.javaDate == today
+    var scrub by remember(state.javaDate) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     // Charge runs on heart rate, so the days with heart rate are the days with a Charge.
     val strip = DetailCopy.strip(stripDate, today, emptySet())
@@ -339,8 +340,10 @@ private fun ChargeDetail(
         strip = DetailCopy.strip(stripDate, today, withData), onDay = onSelectDay,
         ranges = listOf(Range.Day), range = Range.Day, onRange = {}, scrubbed = { scrub },
         // The figures are the held day's, so they move when it does, not with the strip.
-        headlineDay = state.date,
-        heroValue = now?.let { shown -> { DetailGauge(shown / 100f, color, key = Score.Energy) { DetailScoreNumber(shown, state.date) } } },
+        headlineDay = state.javaDate,
+        heroValue = now?.let { shown ->
+            { DetailGauge(shown / 100f, color, key = Score.Energy) { DetailScoreNumber(shown, state.javaDate) } }
+        },
     ) {
         // What filled and drained it, each a bar from your normal (board HaloDetailEnergy).
         if (c != null && c.anchored && now != null) item {

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.dashboard.PictureKind
 import org.openstrap.app.ui.glow.pictures.BedWake
 import org.openstrap.app.ui.glow.pictures.BedWakeBars

@@ -26,14 +26,15 @@ import kotlinx.coroutines.delay
 import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.day
 import org.openstrap.app.data.resolve
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.RecoveryFailure
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.layoutMoment
-import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.MomentResolver
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 /** What the clock says about Today (spec 4.1). */
 class TodayMoment(
@@ -85,7 +86,7 @@ internal fun rememberTodayMoment(
     val newDay by rememberUpdatedState(onNewDay)
     LaunchedEffect(clockDate) {
         if (clockDate != shownToday) {
-            if (day.date == shownToday) newDay(clockDate)
+            if (day.javaDate == shownToday) newDay(clockDate)
             shownToday = clockDate
         }
     }
@@ -98,7 +99,7 @@ internal fun rememberTodayMoment(
     // bedtime isn't known and the fallback would show Evening for a second before the real moment, so there's no
     // moment until then: Today's plain title, the day's mood.
     // A Recovery that failed counts as loaded: the moment shouldn't wait on it.
-    val todayLoaded = day.date == clockDate && (recovery?.day == clockDate || recoveryFailure?.date == clockDate)
+    val todayLoaded = day.javaDate == clockDate && (recovery?.day == clockDate || recoveryFailure?.javaDate == clockDate)
     val freshClockFacts = if (todayLoaded) day.sleep?.end to recovery?.bedtime else null
     var keptClockFacts by remember(clockDate) { mutableStateOf<Pair<Long?, LocalTime?>?>(null) }
     SideEffect { if (freshClockFacts != null && freshClockFacts != keptClockFacts) keptClockFacts = freshClockFacts }
@@ -112,5 +113,5 @@ internal fun rememberTodayMoment(
     LaunchedEffect(forced, clockMoment) {
         forced?.let { Log.i("unstrap", "moment: forced $it, the clock says $clockMoment") }
     }
-    return TodayMoment(clockDate, moment, layoutMoment(moment, day.date == clockDate), clockFacts?.second, lastWorkout)
+    return TodayMoment(clockDate, moment, layoutMoment(moment, day.javaDate == clockDate), clockFacts?.second, lastWorkout)
 }

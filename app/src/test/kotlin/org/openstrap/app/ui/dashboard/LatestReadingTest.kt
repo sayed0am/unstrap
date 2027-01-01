@@ -5,10 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.core.db.SleepSession
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /** Blood oxygen's latest reading of the day, which Today, All metrics and the details opened from them lead with. */
 class LatestReadingTest {

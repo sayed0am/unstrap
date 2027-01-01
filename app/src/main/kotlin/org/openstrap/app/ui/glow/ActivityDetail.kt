@@ -53,15 +53,18 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.scrub
-import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.dashboard.WeekLater
 import org.openstrap.app.ui.dashboard.WeekStory
+import org.openstrap.app.ui.dashboard.activeByDay
+import org.openstrap.app.ui.dashboard.asleepByJavaMorning
+import org.openstrap.app.ui.dashboard.caloriesOn
+import org.openstrap.app.ui.dashboard.heartPointsDates
+import org.openstrap.app.ui.dashboard.heartPointsOn
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.glow.pictures.CountdownRing
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
@@ -71,6 +74,9 @@ import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.ui.dashboard.ActivityHistory
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.WeekLater
 
 /*
  * The Activity tab's details (spec 5.3 and 6.1) in the metric template: Heart points, active minutes, Load, VO2 max,
@@ -95,12 +101,12 @@ internal class ActivityDetailContext(
     val contentPadding: PaddingValues,
     val onBack: () -> Unit,
     /** The day picked, which the strip shows at once while [state] and [r] may still be the last day's. */
-    val stripDate: LocalDate = state.date,
+    val stripDate: LocalDate = state.javaDate,
     /** The week ending on a day as that day has it, for the week view's days after the one shown. */
     val weekThrough: (LocalDate) -> Flow<WeekLater> = { flowOf(WeekLater()) },
 ) {
     val today: LocalDate get() = LocalDate.now()
-    val isToday: Boolean get() = state.date == today
+    val isToday: Boolean get() = state.javaDate == today
 }
 
 /** The detail of an Activity [score]: Heart points, active minutes, Load, VO2 max, time to recover, calories or distance. */
@@ -141,7 +147,7 @@ private fun stepsStrip(ctx: ActivityDetailContext, metric: DailyMetric = DailyMe
  */
 @Composable
 private fun HeartPointsDetail(ctx: ActivityDetailContext) {
-    val date = ctx.state.date
+    val date = ctx.state.javaDate
     val color = ActivityLime
     val ranges = listOf(Range.Week, Range.Month)
     var rangeIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -169,7 +175,7 @@ private fun HeartPointsDetail(ctx: ActivityDetailContext) {
     }
     // A dot only under a day the strap recorded points for: read for the whole strip, so it doesn't change with the day
     // shown, and not for a day it wasn't worn.
-    val strip = DetailCopy.strip(date, ctx.today, ctx.activity.heartPointsDays)
+    val strip = DetailCopy.strip(date, ctx.today, ctx.activity.heartPointsDates)
 
     DetailTemplate(
         Score.HeartPoints.title, color, siblings(Detail.OfScore(Score.HeartPoints), ctx.onSwitch), onInfo = { info = true }, onBack = ctx.onBack,
@@ -254,7 +260,7 @@ private const val OLDEST_SHADE = 0.35f
  */
 @Composable
 private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
-    val date = ctx.state.date
+    val date = ctx.state.javaDate
     val color = ActivityLime
     val a = ctx.r?.activity
     // TODO(step 6): Month and Year need each day's active minutes further back; the engine works them out from the
@@ -329,7 +335,7 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
  */
 @Composable
 private fun LoadDetail(ctx: ActivityDetailContext) {
-    val date = ctx.state.date
+    val date = ctx.state.javaDate
     val r = ctx.r
     val color = MetricColors.load
     // TODO(step 6): Year needs a year of daily Loads; the engine reads 90 days and the result carries the last 30.
@@ -373,7 +379,7 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
         contentPadding = ctx.contentPadding, headline = headline, strip = stepsStrip(ctx, DailyMetric.HeartRate), onDay = ctx.onSelectDay,
         ranges = ranges, range = range, onRange = { rangeIndex = ranges.indexOf(it) }, scrubbed = { scrub },
         // The figures are the held day's ([ActivityDetailContext.stripDate]), so they move when it does.
-        headlineDay = ctx.state.date,
+        headlineDay = ctx.state.javaDate,
     ) {
         // The picture crossfades between ranges while the header stays put, as the metric detail's does.
         if (r != null) item {
@@ -506,7 +512,7 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
     val withData = readings.map { Instant.ofEpochSecond(it.first.workout.start).atZone(zone).toLocalDate() }.toSet()
     DetailTemplate(
         Score.Vo2Max.title, color, siblings(Detail.OfScore(Score.Vo2Max), ctx.onSwitch), onInfo = { info = true }, onBack = ctx.onBack,
-        contentPadding = ctx.contentPadding, headline = headline, strip = DetailCopy.strip(ctx.state.date, ctx.today, withData), onDay = ctx.onSelectDay,
+        contentPadding = ctx.contentPadding, headline = headline, strip = DetailCopy.strip(ctx.state.javaDate, ctx.today, withData), onDay = ctx.onSelectDay,
         ranges = listOf(Range.Day), range = Range.Day, onRange = {},
     ) {
         if (latest != null || est != null) item { DetailSentence(ActivityCopy.vo2(latest != null)) }
@@ -577,7 +583,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
     val withData = rated.map { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() }.toSet()
     DetailTemplate(
         Score.Recover.title, color, siblings(Detail.OfScore(Score.Recover), ctx.onSwitch), onInfo = { info = true }, onBack = ctx.onBack,
-        contentPadding = ctx.contentPadding, headline = headline, strip = DetailCopy.strip(ctx.state.date, ctx.today, withData), onDay = ctx.onSelectDay,
+        contentPadding = ctx.contentPadding, headline = headline, strip = DetailCopy.strip(ctx.state.javaDate, ctx.today, withData), onDay = ctx.onSelectDay,
         ranges = listOf(Range.Day), range = Range.Day, onRange = {},
         // The card's picture as the header's gauge, as Recovery's arc: the ring filling toward Ready, the hours to go
         // inside it, or Ready once you're clear.
@@ -630,7 +636,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
 @Composable
 private fun CaloriesDetail(ctx: ActivityDetailContext) {
     val color = MetricColors.calories
-    val date = ctx.state.date
+    val date = ctx.state.javaDate
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.calories
     val ranges = Range.entries
     var rangeIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -969,8 +975,8 @@ private fun ActivityRelated(current: Score, ctx: ActivityDetailContext, heartPoi
  */
 @Composable
 private fun weekLater(ctx: ActivityDetailContext, end: LocalDate): WeekLater {
-    val later by remember(end, ctx.state.date, ctx.weekThrough) {
-        if (ctx.state.date < LocalDate.now()) ctx.weekThrough(end) else flowOf(WeekLater())
+    val later by remember(end, ctx.state.javaDate, ctx.weekThrough) {
+        if (ctx.state.javaDate < LocalDate.now()) ctx.weekThrough(end) else flowOf(WeekLater())
     }.collectAsStateWithLifecycle(WeekLater())
     return later
 }
@@ -984,10 +990,10 @@ private fun weekLater(ctx: ActivityDetailContext, end: LocalDate): WeekLater {
 internal fun WeekDetail(ctx: ActivityDetailContext) {
     val color = EdgeNeutral
     var info by rememberSaveable { mutableStateOf(false) }
-    val whole = TodayCopy.thisWeek(ctx.state.date)
+    val whole = TodayCopy.thisWeek(ctx.state.javaDate)
     val start = whole.start
     // The days still to come have nothing to say yet.
-    val end = minOf(whole.endInclusive, maxOf(ctx.state.date, LocalDate.now()))
+    val end = minOf(whole.endInclusive, maxOf(ctx.state.javaDate, LocalDate.now()))
     val week = start..end
     var scrub by remember(start) { mutableStateOf<DetailHeadline?>(null) }
     val steps by remember(start, ctx.history) { ctx.history(DailyMetric.Steps, start.minusDays(7), end) }.collectAsStateWithLifecycle(null)
@@ -997,10 +1003,10 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val later = weekLater(ctx, end)
     val days = WeekStory.days(
         week, stepsByDay,
-        later.active + ctx.r?.activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent },
+        later.activeByDay + ctx.r?.activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent },
         ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
-        later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.day to it } }.toMap(),
+        later.asleepByJavaMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.day to it } }.toMap(),
     )
     // Steps a day leave out today while it's still going, so a morning's few steps don't pull the week down; today
     // alone still counts, rather than nothing.

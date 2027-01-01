@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric

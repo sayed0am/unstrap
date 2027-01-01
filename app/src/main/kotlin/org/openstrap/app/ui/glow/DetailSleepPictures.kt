@@ -36,9 +36,9 @@ import org.openstrap.app.data.day
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.SLEEP_NAMES
-import org.openstrap.app.presentation.StageSpan
+import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.dashboard.DayViewModel
+import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors

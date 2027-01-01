@@ -14,12 +14,12 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-// Short names for the date sums the scores do everywhere.
+// Short names for the date sums the scores and the view models do everywhere.
 
-internal fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
-internal fun LocalDate.plusDays(days: Long): LocalDate = plus(days, DateTimeUnit.DAY)
-internal fun LocalDate.minusDays(days: Int): LocalDate = minus(days, DateTimeUnit.DAY)
-internal fun LocalDate.minusDays(days: Long): LocalDate = minus(days, DateTimeUnit.DAY)
+fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
+fun LocalDate.plusDays(days: Long): LocalDate = plus(days, DateTimeUnit.DAY)
+fun LocalDate.minusDays(days: Int): LocalDate = minus(days, DateTimeUnit.DAY)
+fun LocalDate.minusDays(days: Long): LocalDate = minus(days, DateTimeUnit.DAY)
 
 internal fun nowSeconds(): Long = Clock.System.now().epochSeconds
 

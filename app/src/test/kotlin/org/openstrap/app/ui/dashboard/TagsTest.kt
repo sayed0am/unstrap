@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.testing.FileStrings
+import org.openstrap.ui.dashboard.GoalFacts
 
 /** The news tags (spec 2.5, Tags, and 8.2). */
 class TagsTest {

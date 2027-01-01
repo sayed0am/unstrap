@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.SleepEditCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule

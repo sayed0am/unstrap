@@ -42,7 +42,7 @@ import org.openstrap.app.device.inProgress
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.SummaryRewards
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.Celebrations
 import org.openstrap.app.ui.glow.ChooseSport
 import org.openstrap.app.ui.glow.GlowAddWorkoutScreen

@@ -2,8 +2,9 @@ package org.openstrap.app.ui.dashboard
 
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StressLevel
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /**
  * Blood oxygen and stress on Today, All metrics, the Recovery tab and the details opened from them: the day's latest

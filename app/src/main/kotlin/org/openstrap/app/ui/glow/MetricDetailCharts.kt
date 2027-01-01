@@ -21,19 +21,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.dashboard.javaDate
+import org.openstrap.app.ui.dashboard.trendLabel
 import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.theme.Corner
@@ -41,6 +42,8 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.ChartPoint
 
 /**
  * The night's readings of [metric] while asleep as a line to scrub, from falling asleep to waking ([SleepCopy.nightSeries]);
@@ -53,7 +56,7 @@ internal fun NightChart(metric: Metric, state: DayUiState, color: Color, onScrub
     if (session == null || series.isEmpty()) {
         DetailEmpty(
             if (session == null) {
-                SleepCopy.noNight(state.date == LocalDate.now())
+                SleepCopy.noNight(state.javaDate == LocalDate.now())
             } else {
                 stringResource(R.string.glow_metrics_none_asleep)
             },
@@ -131,7 +134,7 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
             // Holding an hour puts its steps in the headline. The hour now is white (board HaloDetailSteps). Hours that
             // haven't happened yet are not drawn, rather than drawn as zero.
             Metric.Steps -> {
-                val nowHour = java.time.LocalTime.now().hour.takeIf { state.date == LocalDate.now() }
+                val nowHour = java.time.LocalTime.now().hour.takeIf { state.javaDate == LocalDate.now() }
                 val hours = remember(state.hourlySteps, nowHour) {
                     state.hourlySteps.mapIndexed { h, v -> if (nowHour != null && h > nowHour) null else v }
                 }
@@ -145,7 +148,7 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
             Metric.RestingHr -> {
                 val normal = normalOf(Metric.RestingHr)
                 DetailColumns(
-                    state.restingTrend.map { it.value }, color, state.restingTrend.map { it.label },
+                    state.restingTrend.map { it.value }, color, state.restingTrend.map { trendLabel(it.date.toJavaLocalDate()) },
                     highlight = state.restingTrend.indexOfLast { it.value != null },
                     baseline = normal?.mean, band = normal?.let { it.low..it.high },
                     bandLabel = stringResource(R.string.glow_detail_your_normal), format = { metric.format(it) },

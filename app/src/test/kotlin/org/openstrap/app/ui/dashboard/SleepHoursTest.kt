@@ -2,11 +2,13 @@ package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
+import org.openstrap.ui.dashboard.DayUiState
 
 /** The Sleep detail's Week: hours asleep against your goal, and what it says of them. */
 class SleepHoursTest {
@@ -20,7 +22,7 @@ class SleepHoursTest {
             val start = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
             sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = score) })
         }
-        return DayUiState(date = date, nights = nights, sleep = nights.last().session, loaded = true)
+        return DayUiState(date = date.toKotlinLocalDate(), nights = nights, sleep = nights.last().session, loaded = true)
     }
 
     private fun words(vararg minutes: Int?, today: Boolean = true) = SleepCopy.weekHours(sleepHours(state(*minutes), goal)!!, today)
@@ -78,7 +80,7 @@ class SleepHoursTest {
 
     @Test fun `no sleep in the week is null, whatever the week before had`() {
         assertNull(sleepHours(state(480, null, null, null, null, null, null, null), goal))
-        assertNull(sleepHours(DayUiState(date = date), goal))
+        assertNull(sleepHours(DayUiState(date = date.toKotlinLocalDate()), goal))
     }
 
     @Test fun `a week without scores has no average score`() {

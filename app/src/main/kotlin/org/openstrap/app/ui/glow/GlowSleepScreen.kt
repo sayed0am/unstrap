@@ -38,11 +38,8 @@ import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.SLEEP_NAMES
-import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.dotFormat
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.NewsTag
@@ -53,6 +50,7 @@ import org.openstrap.app.ui.dashboard.SleepFacts
 import org.openstrap.app.ui.dashboard.bedWakeWeek
 import org.openstrap.app.ui.dashboard.bedtimeOffStatus
 import org.openstrap.app.ui.dashboard.breathingOffStatus
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.napDaySpan
 import org.openstrap.app.ui.dashboard.nightVitals
 import org.openstrap.app.ui.dashboard.offTag
@@ -75,6 +73,9 @@ import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.presentation.StageSpan
 
 /*
  * The Sleep tab (spec 5.2): "how did I sleep, and is it trending right". The night glows with its stages, the
@@ -127,7 +128,8 @@ fun GlowSleepScreen(
         }
     }
     if (breathingInfo && breathing != null) InfoSheet(
-        InfoCopy.BREATHING_DISTURBANCES, MetricColors.sleepLight, null, InfoCopy.breathingLine(breathing, state.date == LocalDate.now()),
+        InfoCopy.BREATHING_DISTURBANCES, MetricColors.sleepLight, null,
+        InfoCopy.breathingLine(breathing, state.javaDate == LocalDate.now()),
         onDismiss = { breathingInfo = false },
     )
 }
@@ -148,7 +150,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
     // One time asleep, time awake and wake count for the night, from its stage rows ([ShownNight]).
     val night = remember(state.sleep, state.sleepStages) { state.shownNight() }
     val session = night?.session
-    val isToday = state.date == LocalDate.now()
+    val isToday = state.javaDate == LocalDate.now()
     HaloCard(Modifier.fillMaxWidth().gridSize(CardSize.Wide), tone = CardTone.lit(SleepGlow), onClick = onOpen) {
         Column {
             HaloTitle(stringResource(R.string.glow_sleep_last_night), note = session?.let { TabCopy.nightTimes(it.start, it.end) })
@@ -168,7 +170,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                 return@Column
             }
             val asleep = night.asleep
-            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.date)
+            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.javaDate)
             HeroSentence(TabCopy.night(asleep, others))
             Spacer(Modifier.height(Space.S16))
             val score = session.score
@@ -349,7 +351,7 @@ private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: 
 private fun NapsCard(state: DayUiState, size: PictureSize, modifier: Modifier, onOpen: () -> Unit) {
     val naps = state.naps.sortedBy { it.start }
     if (naps.isEmpty()) return
-    val span = napDaySpan(state.date, naps, ZoneId.systemDefault())
+    val span = napDaySpan(state.javaDate, naps, ZoneId.systemDefault())
     val pictured = naps.map { Nap(it.start, it.end, state.napStages[it.start].orEmpty()) }
     SleepPictureCard(
         TabCopy.napsTitle(naps.size), onOpen, modifier = modifier,

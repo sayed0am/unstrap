@@ -1,13 +1,9 @@
-package org.openstrap.app.ui.dashboard
+package org.openstrap.ui.dashboard
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.time.Clock
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,24 +26,9 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.Today
-import org.openstrap.app.data.dailyCalories
-import org.openstrap.app.data.dailyPai
-import org.openstrap.app.data.dailySteps
-import org.openstrap.app.data.datesWithData
-import org.openstrap.app.data.day
-import org.openstrap.app.data.healthspan
-import org.openstrap.app.data.hourlySteps
-import org.openstrap.app.data.mostStepsBefore
-import org.openstrap.app.data.mvpaByDay
-import org.openstrap.app.data.recovery
-import org.openstrap.app.data.trend
-import org.openstrap.app.presentation.ChartPoint
-import org.openstrap.app.presentation.Range
-import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.presentation.TrendPoint
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.catching
 import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.HealthAlertRow
@@ -57,25 +38,36 @@ import org.openstrap.core.db.SleepStage
 import org.openstrap.core.repositories.DayData
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.repositories.DayValue
+import org.openstrap.core.repositories.SleepNight
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.HeartReadings
+import org.openstrap.core.scores.History
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.UsualSteps
+import org.openstrap.core.scores.Weeks
+import org.openstrap.core.scores.logWarning
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.plusDays
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.today.PhoneClock
+import org.openstrap.ui.presentation.ChartPoint
+import org.openstrap.ui.presentation.StageSpan
 
-/** Nights of sleep loaded for the week view and the in-sleep vitals' usual values. */
-const val SLEEP_NIGHTS = SleepHistory.NIGHTS
-
-/** The data layer's, kept under its old name for the screens. */
-typealias SleepNight = org.openstrap.core.repositories.SleepNight
+private const val HOURS_A_DAY = 24
 
 data class DayUiState(
-    val date: LocalDate = LocalDate.now(),
+    val date: LocalDate = PhoneClock().today(),
     val steps: Int = 0,
     /** Steps summed from the per-minute records; [steps] can be higher today from the strap's own running total. */
     val minuteSteps: Int = 0,
-    val hourlySteps: List<Float> = List(24) { 0f },
+    val hourlySteps: List<Float> = List(HOURS_A_DAY) { 0f },
     val activeHours: Int = 0,
     val heartRate: List<ChartPoint> = emptyList(),
     /**
@@ -87,7 +79,7 @@ data class DayUiState(
     val restingHeartRate: Int? = null,
     /** True when [restingHeartRate] is our own estimate rather than the strap's value. */
     val restingEstimated: Boolean = false,
-    val restingTrend: List<TrendPoint> = emptyList(),
+    val restingTrend: List<DayValue> = emptyList(),
     /** The main sleep, carrying the strap's own score and stage totals when it reported them. */
     val sleep: SleepSession? = null,
     val naps: List<SleepSession> = emptyList(),
@@ -121,7 +113,7 @@ data class DayUiState(
     val distanceMeters: Int? = null,
     /** Alerts the strap pushed during the day. */
     val alerts: List<HealthAlertRow> = emptyList(),
-    /** The [SLEEP_NIGHTS] nights ending on this day, oldest first; nights without sleep have no session. */
+    /** The [SleepHistory.NIGHTS] nights ending on this day, oldest first; nights without sleep have no session. */
     val nights: List<SleepNight> = emptyList(),
     /** Heart rate across the night window (5-minute averages), so sleep before midnight is included. */
     val sleepHeartRate: List<ChartPoint> = emptyList(),
@@ -135,14 +127,14 @@ data class DayUiState(
     /** False for the empty state before the day's rows arrive, so "no sleep" isn't read into data still loading. */
     val loaded: Boolean = false,
     /** The usual time asleep in seconds over [nights] ([sleepLengthNormal]), for last night's Short or Long. */
-    val sleepLengthNormal: org.openstrap.core.scores.History.Normal? = null,
+    val sleepLengthNormal: History.Normal? = null,
     /** The usual bedtime in minutes after noon over [nights] ([bedtimeNormal]), for Regularity's Later or Earlier. */
-    val bedtimeNormal: org.openstrap.core.scores.History.Normal? = null,
+    val bedtimeNormal: History.Normal? = null,
     /** The day's stress hour by hour, 0..1, null for hours without a reading or to come ([stressStrip]). */
     val stressStrip: List<Float?> = emptyList(),
 ) {
     /** From the stages, else the session's own count: a night without stages has its awake minutes out. */
-    val asleepSeconds: Long? get() = sleepBreakdown?.asleepSeconds ?: sleep?.let(org.openstrap.core.scores.SleepHistory::asleepSeconds)
+    val asleepSeconds: Long? get() = sleepBreakdown?.asleepSeconds ?: sleep?.let(SleepHistory::asleepSeconds)
 
     /**
      * True when the Sleep score shown isn't the strap's own: the user moved the sleep's times 15 minutes or more, so
@@ -180,7 +172,7 @@ data class DayScreenState(
     val day: DayUiState = DayUiState(date = date),
     val recoveryState: RecoveryState = RecoveryState.Loading,
     /** The weekly Healthspan estimate for [date], or why it's withheld; null while loading or on failure. */
-    val healthspan: org.openstrap.core.scores.Healthspan.Outcome? = null,
+    val healthspan: Healthspan.Outcome? = null,
     /** Your usual steps by the end of each hour, null until there are enough worn days. */
     val usualSteps: List<Float>? = null,
     val activity: ActivityHistory = ActivityHistory(),
@@ -203,7 +195,7 @@ data class DayScreenState(
 /** One day's Heart points: those earned that day and the 7-day total. */
 data class HeartPointsDay(val daily: Float, val total: Float)
 
-/** One day's stored calories ([org.openstrap.core.scores.DailyCaloriesHistory]), in kcal. */
+/** One day's stored calories ([DailyCaloriesHistory]), in kcal. */
 data class CaloriesDay(val active: Float, val total: Float, val workout: Float, val partial: Boolean)
 
 /**
@@ -246,8 +238,8 @@ data class ActivityHistory(
 
     /** [day]'s week of steps for Your week ([stepsWeek]), null while [day]'s history loads. */
     fun stepsWeek(
-        day: LocalDate, value: Int, goal: Int, today: LocalDate = day, firstDay: java.time.DayOfWeek = java.time.DayOfWeek.MONDAY,
-    ): StepsWeek? = if (date == day) org.openstrap.app.ui.dashboard.stepsWeek(day, value, goal, steps, today, firstDay) else null
+        day: LocalDate, value: Int, goal: Int, today: LocalDate = day, firstDay: DayOfWeek = DayOfWeek.MONDAY,
+    ): StepsWeek? = if (date == day) org.openstrap.ui.dashboard.stepsWeek(day, value, goal, steps, today, firstDay) else null
 
     companion object {
         /** Days of steps before the day read for Steps' goal tags: the month's best and a streak up to this long. */
@@ -257,10 +249,12 @@ data class ActivityHistory(
         const val HEART_POINTS_DAYS = 30
 
         /** A detail's strip starts this many days before its last day. */
-        const val STRIP_DAYS_BEFORE = 6L
+        const val STRIP_DAYS_BEFORE = 6
+
+        private const val YEAR_DAYS = 365
 
         /** Calories' year and the year before it, for the change against it. */
-        val CALORIES_DAYS = 2 * Range.Year.days
+        const val CALORIES_DAYS = 2 * YEAR_DAYS
     }
 }
 
@@ -276,15 +270,13 @@ private const val CHANGES_SETTLE_MS = 800L
 @OptIn(ExperimentalCoroutinesApi::class)
 // One flow per part of the day's screen state, plus the day picking.
 @Suppress("TooManyFunctions")
-@android.annotation.SuppressLint("VisibleForTests")
 class DayViewModel(
     private val repo: DayRepository,
     private val profile: Flow<UserProfile> = flowOf(UserProfile()),
     /** A sleep or nap (by the strap's start) was moved, deleted or restored: Health Connect is written again. */
     private val onSleepEdited: (Long) -> Unit = {},
-    /** The clock today is read from, asked afresh each time. Tests pass one they move by hand. */
-    private val clock: () -> Clock = { Clock.systemDefaultZone() },
-    /** The phone's clock, time zone or date changed ([Today.changes]), so today is read again at once. */
+    private val clock: PhoneClock = PhoneClock(),
+    /** The phone's clock, time zone or date changed, so today is read again at once. */
     dateChanges: Flow<Unit> = emptyFlow(),
     /** Where the day's rows are worked into its state, off the main thread (audit C7). */
     private val work: CoroutineDispatcher = Dispatchers.Default,
@@ -292,15 +284,15 @@ class DayViewModel(
     private val saved: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /** Today as it moves, so a screen left open past midnight moves on to the new day (audit C10). */
-    private val today: StateFlow<LocalDate> = Today.dates(clock, dateChanges)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Today.on(clock()))
+    private val today: StateFlow<LocalDate> = clock.dates(dateChanges)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), clock.today())
 
     /** The day picked, or null while the screen follows today. */
-    private val picked = MutableStateFlow<LocalDate?>(saved.get<Long>(PICKED_KEY)?.let(LocalDate::ofEpochDay))
+    private val picked = MutableStateFlow<LocalDate?>(saved.get<Long>(PICKED_KEY)?.let(LocalDate::fromEpochDays))
 
     private fun pick(date: LocalDate?) {
         picked.value = date
-        saved[PICKED_KEY] = date?.toEpochDay()
+        saved[PICKED_KEY] = date?.toEpochDays()
     }
 
     /** The day shown: the one picked while it's before today, else today. */
@@ -309,20 +301,20 @@ class DayViewModel(
         ShownDay(date, date == t)
     }.distinctUntilChanged()
 
-    private fun shownNow(): LocalDate = Today.on(clock()).let { t -> picked.value?.takeIf { it < t } ?: t }
+    private fun shownNow(): LocalDate = clock.today().let { t -> picked.value?.takeIf { it < t } ?: t }
 
     fun previousDay() { pick(shownNow().minusDays(1)) }
-    fun nextDay() { pick(shownNow().plusDays(1).takeIf { it < Today.on(clock()) }) }
-    fun select(date: LocalDate) { pick(date.takeIf { it < Today.on(clock()) }) }
+    fun nextDay() { pick(shownNow().plusDays(1).takeIf { it < clock.today() }) }
+    fun select(date: LocalDate) { pick(date.takeIf { it < clock.today() }) }
 
     /** Days the calendar lets you pick. */
-    val daysWithData: StateFlow<Set<LocalDate>> = repo.datesWithData()
+    val daysWithData: StateFlow<Set<LocalDate>> = repo.daysWithData()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** The day shown with all it needs, from one flow on the day shown, so it moves to a new day in one step. */
     val screen: StateFlow<DayScreenState> = shown.flatMapLatest { (date, isToday) ->
         combine(
-            repo.day(date, isToday).map(::toUiState),
+            repo.day(date, isToday).map { toUiState(it, clock.zone()) },
             recoveryState(date),
             healthspanOf(date),
             usualStepsOf(date),
@@ -374,7 +366,7 @@ class DayViewModel(
                     catching { repo.recovery(date, p) }.fold(
                         onSuccess = { RecoveryState.Ready(it.also { r -> lastRecovery = r }) },
                         onFailure = { e ->
-                            Log.w("unstrap", "recovery failed", e)
+                            logWarning("recovery failed: $e")
                             RecoveryState.Failed(RecoveryFailure(date, yesterdayScore(date, p)))
                         },
                     )
@@ -391,18 +383,18 @@ class DayViewModel(
      */
     @OptIn(FlowPreview::class)
     fun weekThrough(end: LocalDate): Flow<WeekLater> {
-        val now = Today.on(clock())
+        val now = clock.today()
         val morning = minOf(end.plusDays(1), now)
         val active = combine(profile, repo.changes().debounce(CHANGES_SETTLE_MS)) { p, _ -> p }
             .mapLatest { p ->
                 withContext(work) {
-                    catching { repo.recovery(end, p).activity?.mvpaByDay.orEmpty().mapValues { it.value.equivalent } }
-                        .onFailure { Log.w("unstrap", "the week's active minutes failed", it) }
+                    catching { repo.recovery(end, p).activity?.byDay.orEmpty().mapValues { it.value.equivalent } }
+                        .onFailure { logWarning("the week's active minutes failed: $it") }
                         .getOrDefault(emptyMap())
                 }
             }
         val asleep = repo.day(morning, morning == now)
-            .map { d -> d.nights.mapNotNull { n -> n.asleepSeconds?.let { n.day to it } }.toMap() }
+            .map { d -> d.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap() }
         return combine(active.onStart { emit(emptyMap()) }, asleep.onStart { emit(emptyMap()) }, ::WeekLater)
             .distinctUntilChanged().flowOn(work)
     }
@@ -411,19 +403,20 @@ class DayViewModel(
      * Yesterday's score for a failed [date]: from the last Recovery worked out when its week covers yesterday, else
      * worked out for yesterday itself; null when that fails too.
      */
+    @Suppress("ReturnCount") // One for each place the score can come from.
     private suspend fun yesterdayScore(date: LocalDate, profile: UserProfile): Int? {
         val yesterday = date.minusDays(1)
         lastRecovery?.let { last ->
-            if (last.day == yesterday) return last.readiness.score
-            last.trend.firstOrNull { it.first == yesterday }?.let { return it.second }
+            if (last.date == yesterday) return last.readiness.score
+            last.readinessTrend.firstOrNull { it.first == yesterday }?.let { return it.second }
         }
         return catching { repo.recovery(yesterday, profile).readiness.score }
-            .onFailure { Log.w("unstrap", "yesterday's recovery failed", it) }
+            .onFailure { logWarning("yesterday's recovery failed: $it") }
             .getOrNull()
     }
 
     /**
-     * Your usual steps by the end of each hour ([org.openstrap.core.scores.UsualSteps]), from the 28 days before [d]; null
+     * Your usual steps by the end of each hour ([UsualSteps]), from the 28 days before [d]; null
      * until there are enough worn days. Past days don't change through the day, so it's read once, off the main thread,
      * not on every sync.
      */
@@ -432,32 +425,32 @@ class DayViewModel(
         emit(
             withContext(work) {
                 catching {
-                    val from = d.minusDays(org.openstrap.core.scores.UsualSteps.DAYS.toLong())
-                    val past = repo.hourlySteps(from.toKotlinLocalDate(), d.minusDays(1).toKotlinLocalDate())
-                    org.openstrap.core.scores.UsualSteps.byHour(past, d.toKotlinLocalDate())
-                }.onFailure { Log.w("unstrap", "usual steps failed", it) }.getOrNull()
+                    val from = d.minusDays(UsualSteps.DAYS)
+                    val past = repo.hourlySteps(from, d.minusDays(1))
+                    UsualSteps.byHour(past, d)
+                }.onFailure { logWarning("usual steps failed: $it") }.getOrNull()
             },
         )
     }
 
     /** The weekly Healthspan estimate for [d], or why it's withheld; null while loading or on failure. */
     @OptIn(FlowPreview::class)
-    private fun healthspanOf(d: LocalDate): Flow<org.openstrap.core.scores.Healthspan.Outcome?> =
+    private fun healthspanOf(d: LocalDate): Flow<Healthspan.Outcome?> =
         combine(profile, repo.changes().debounce(CHANGES_SETTLE_MS)) { p, _ -> p }
             .mapLatest { p ->
                 withContext(work) {
-                    catching { repo.healthspan(d, p) }.onFailure { Log.w("unstrap", "healthspan failed", it) }.getOrNull()
+                    catching { repo.healthspan(d, p) }.onFailure { logWarning("healthspan failed: $it") }.getOrNull()
                 }
             }
-            .onStart<org.openstrap.core.scores.Healthspan.Outcome?> { emit(null) }
+            .onStart<Healthspan.Outcome?> { emit(null) }
 
     /** Each day's Heart points and stored calories up to [d], for the Activity tab and its details. */
     private fun activityOf(d: LocalDate): Flow<ActivityHistory> = combine(
         // The days after [d] up to today, for the strip's dots; nothing is read for today.
         stripLater(d),
-        repo.dailyCalories(d.minusDays(ActivityHistory.CALORIES_DAYS - 1L), d),
+        repo.dailyCalories(d.minusDays(ActivityHistory.CALORIES_DAYS - 1), d),
         stepsAndBest(d),
-        repo.dailyPai(d.minusDays(ActivityHistory.HEART_POINTS_DAYS - 1L), d),
+        repo.dailyPai(d.minusDays(ActivityHistory.HEART_POINTS_DAYS - 1), d),
     ) { later, calories, (steps, best), pai ->
         ActivityHistory(
             date = d,
@@ -472,7 +465,7 @@ class DayViewModel(
 
     /** The Heart points of the days after [d] up to today, for the strip's later days; none when [d] is today. */
     private fun stripLater(d: LocalDate): Flow<Map<LocalDate, DailyPai>> {
-        val today = Today.on(clock())
+        val today = clock.today()
         return if (d < today) repo.dailyPai(d.plusDays(1), today) else flowOf(emptyMap())
     }
 
@@ -482,16 +475,16 @@ class DayViewModel(
      * else read from the whole history, as the stored one is then [d]'s or later.
      */
     private fun stepsAndBest(d: LocalDate): Flow<Pair<Map<LocalDate, Int>, Int?>> = combine(
-        repo.dailySteps(d.minusDays(ActivityHistory.STEPS_DAYS.toLong()), d.plusDays(6)),
-        repo.personalBest(org.openstrap.core.scores.Rewards.Kind.MOST_STEPS),
+        repo.dailySteps(d.minusDays(ActivityHistory.STEPS_DAYS), d.plusDays(Weeks.DAYS - 1)),
+        repo.personalBest(Rewards.Kind.MOST_STEPS),
     ) { steps, stored -> steps to stored }
         .mapLatest { (steps, stored) ->
             val loaded = steps.filterKeys { it < d }.values.filter { it > 0 }.maxOrNull()
-            val storedDay = stored?.let { java.time.Instant.ofEpochSecond(it.date).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
+            val storedDay = stored?.let { Days.date(it.date, clock.zone()) }
             val best = if (stored != null && storedDay != null && storedDay < d) {
                 listOfNotNull(stored.value.toInt(), loaded).maxOrNull()
             } else {
-                catching { repo.mostStepsBefore(d) }.onFailure { Log.w("unstrap", "best steps failed", it) }.getOrNull() ?: loaded
+                catching { repo.mostStepsBefore(d) }.onFailure { logWarning("best steps failed: $it") }.getOrNull() ?: loaded
             }
             steps to best
         }
@@ -500,17 +493,14 @@ class DayViewModel(
         private const val PICKED_KEY = "pickedDay"
 
         /**
-         * [data] as the screens show it: the heart rate as a chart, the steps by hour, the trends with their weekday
-         * labels and the stages as spans.
+         * [data] as the screens show it: the heart rate as a chart, the steps by hour and the stages as spans.
          */
-        internal fun toUiState(data: DayData): DayUiState {
-            val label = { d: LocalDate -> d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2) }
-            fun List<DayValue>.trend() = map { TrendPoint(label(it.date.toJavaLocalDate()), it.value) }
+        fun toUiState(data: DayData, zone: TimeZone = phoneZone()): DayUiState {
             fun List<SleepStage>.spans() = map { StageSpan(it.start, it.end, it.stage) }
-            val date = data.date.toJavaLocalDate()
+            val date = data.date
             val sleep = data.sleep
             val series = Summaries.heartRateSeries(data.heartRate, data.minutes)
-            val hourly = Summaries.hourlySteps(data.minutes, data.day.from)
+            val hourly = Summaries.hourlySteps(data.minutes, data.day.from, zone)
             val nightSeries = Summaries.heartRateSeries(data.nightHeartRate, emptyList())
             return DayUiState(
                 loaded = true,
@@ -524,7 +514,7 @@ class DayViewModel(
                 latestHeartRate = series.lastOrNull()?.second,
                 restingHeartRate = data.restingTrend.lastOrNull()?.value?.toInt(),
                 restingEstimated = data.restingEstimated.lastOrNull() ?: false,
-                restingTrend = data.restingTrend.trend(),
+                restingTrend = data.restingTrend,
                 sleep = sleep.main,
                 naps = sleep.naps,
                 napStages = sleep.napStages.mapValues { (_, st) -> st.spans() },
@@ -556,7 +546,7 @@ class DayViewModel(
                 dayStart = data.day.from,
                 dayEnd = data.day.to,
                 sleepLengthNormal = sleepLengthNormal(data.nights, date),
-                bedtimeNormal = bedtimeNormal(data.nights, date),
+                bedtimeNormal = bedtimeNormal(data.nights, date, zone),
                 stressStrip = stressStrip(data.stress.map { ChartPoint(it.timestamp, it.value.toFloat()) }, data.day.from, data.day.to),
             )
         }

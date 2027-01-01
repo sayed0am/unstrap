@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import org.openstrap.app.presentation.SECONDS_PER_MINUTE
-import org.openstrap.app.presentation.StageSpan
-import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.ui.presentation.StageSpan
+import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.SleepHistory

@@ -12,17 +12,18 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.colorOf
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
+import org.openstrap.ui.dashboard.DayUiState
 
 /**
  * Related metrics as list rows, each with the day's value and its word against your normal, opening its detail. With
@@ -152,7 +153,7 @@ internal fun RelatedMetricRow(
     val night = m in SleepCopy.NIGHT_SIGNALS || (m == Metric.Spo2 && nightScoped)
     // Blood oxygen and stress on a day-scoped page are their latest reading, which has no normal to be read against.
     val latest = m in LatestReading.METRICS && !night
-    val dayNormal = rememberNormal(m, state.date, history)
+    val dayNormal = rememberNormal(m, state.javaDate, history)
     val normal = if (night) SleepCopy.nightNormal(state, m) else dayNormal
     val v = if (night) SleepCopy.nightValue(state, m) else dayValue(m, state)
     // The heart rate moves all day, so it has no word against a normal; nor has a latest reading.

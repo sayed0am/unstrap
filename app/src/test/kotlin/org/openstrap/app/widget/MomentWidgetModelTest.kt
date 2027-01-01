@@ -17,7 +17,7 @@ import org.openstrap.app.data.momentInputs
 import org.openstrap.app.data.nextChange
 import org.openstrap.app.data.resolve
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.ChartPoint
+import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy

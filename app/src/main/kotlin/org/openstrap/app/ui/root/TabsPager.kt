@@ -29,6 +29,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
@@ -43,19 +44,17 @@ import org.openstrap.app.ui.components.PullToSync
 import org.openstrap.app.ui.components.SideBySideWidth
 import org.openstrap.app.ui.components.dayHeld
 import org.openstrap.app.ui.components.sinkBehind
-import org.openstrap.app.ui.dashboard.ActivityHistory
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayPicker
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LocalScrollToTop
 import org.openstrap.app.ui.dashboard.MomentHeader
-import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.StrapChip
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.heroLightAngle
+import org.openstrap.app.ui.dashboard.javaDate
+import org.openstrap.app.ui.dashboard.select
 import org.openstrap.app.ui.glow.AllMetricsSheet
 import org.openstrap.app.ui.glow.GlowActivityScreen
 import org.openstrap.app.ui.glow.GlowRecoveryScreen
@@ -74,10 +73,14 @@ import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.glow.metricIndex
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.today.Moment
+import org.openstrap.ui.dashboard.ActivityHistory
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 /** Each tab's place in the bar: its label, icons and the capsule's colour while it shows (spec 3.2). */
 fun tabItems(): List<NavItem> = Tab.entries.map { tab ->
@@ -281,7 +284,7 @@ private fun TabRoot(
                 recovery = shown.recovery,
                 strapScore = shown.strapScore,
                 checkIn = shown.checkIn,
-                onCheckIn = { v -> rootVm.saveCheckIn(day.date, v) },
+                onCheckIn = { v -> rootVm.saveCheckIn(day.javaDate, v) },
                 onOpenRecovery = { openStack(Tab.Today, Detail.Recovery) },
                 workouts = workouts,
                 onOpenWorkout = { openStack(Tab.Today, Detail.Workout(it)) },
@@ -342,7 +345,7 @@ private fun TabRoot(
             onSaveSuggestion = saveSuggestion,
             onDismissSuggestion = dismissSuggestion,
             onAllSports = nav::openChoose,
-            onAddWorkout = { nav.setAddingOn(day.date) },
+            onAddWorkout = { nav.setAddingOn(day.javaDate) },
             liveHeartRate = live.bpm, history = histories.daily, wear = shown.wear,
         )
     }
@@ -364,7 +367,7 @@ internal fun AllMetricsHost(
     if (!nav.allMetricsOpen) return
     val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
     AllMetricsSheet(
-        metricIndex(shown.day, shown.recovery, shown.healthspan, workouts, strapScore = shown.strapScore), shown.day.date,
+        metricIndex(shown.day, shown.recovery, shown.healthspan, workouts, strapScore = shown.strapScore), shown.day.javaDate,
         onDismiss = { nav.setAllMetrics(false) },
         onOpen = { target ->
             nav.setAllMetrics(false)
@@ -401,7 +404,7 @@ internal class HeaderHooks(
 private fun TabHeader(t: Tab, h: HeaderHooks) {
     val dayVm = h.dayVm
     val daysWithData by dayVm.daysWithData.collectAsStateWithLifecycle()
-    val picker = remember(daysWithData, dayVm) { DayPicker(daysWithData, dayVm::select) }
+    val picker = remember(daysWithData, dayVm) { DayPicker(daysWithData.mapTo(HashSet()) { it.toJavaLocalDate() }, dayVm::select) }
     val updateWaiting by h.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val day = h.day
     val title = if (t != Tab.Today) {
@@ -410,11 +413,11 @@ private fun TabHeader(t: Tab, h: HeaderHooks) {
         h.today.layout?.let { m ->
             // During a workout the header is the sport under way, after one the sport just done.
             val sport = if (m == Moment.During) h.running?.workout?.sportType else h.today.lastWorkout?.workout?.sportType
-            todayTitle(m, day.date, sport)
-        } ?: dayTitle(day.date)
+            todayTitle(m, day.javaDate, sport)
+        } ?: dayTitle(day.javaDate)
     }
     MomentHeader(
-        title, day.date, h.chip, dayVm::previousDay, dayVm::nextDay, picker,
+        title, day.javaDate, h.chip, dayVm::previousDay, dayVm::nextDay, picker,
         onOpenYou = { h.onOpenPage(Page.You) }, onOpenStrap = { h.onOpenPage(Page.Strap) },
         // All metrics is hidden for now (spec 3.1). Passing { nav.setAllMetrics(true) } brings the button back: the
         // sheet opens over whatever shows, and no tab hears of it (spec 3.2).

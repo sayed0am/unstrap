@@ -16,15 +16,16 @@ import org.openstrap.app.R
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.GoalFacts
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.goalTag
+import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.drawHourDots
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.dashboard.GoalFacts
 
 /*
  * Today's activity cards: steps and the workout just done.
@@ -45,7 +46,7 @@ internal fun ActivityCard(
     facts: GoalFacts? = null,
 ) {
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps
-    val isToday = state.date == java.time.LocalDate.now()
+    val isToday = state.javaDate == java.time.LocalDate.now()
     val now = java.time.LocalTime.now()
     val pace = org.openstrap.app.presentation.ActivityCopy.paceOf(state.steps, usual, isToday, now.hour, now.minute)
     // A Small is half a row: a count in the thousands leaves no room for "steps" beside it, and the unit dropping to a
