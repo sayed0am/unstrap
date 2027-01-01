@@ -1,6 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.HeartRate
 
 /** Pure helpers over a day's stored heart rate readings (time, bpm); kept free of Android types so they're unit-testable. */
 object HeartReadings {
@@ -13,7 +12,7 @@ object HeartReadings {
 
     /** The mean of [series]' readings, to the nearest bpm; null without readings. */
     fun mean(series: List<Pair<Long, Int>>): Int? =
-        series.takeIf { it.isNotEmpty() }?.let { Math.round(it.map { r -> r.second }.average()).toInt() }
+        series.takeIf { it.isNotEmpty() }?.let { (it.map { r -> r.second }.average()).rounded() }
 
     /**
      * The day's lowest and highest heart rate from its stored readings ([series], not their 5-minute averages). The

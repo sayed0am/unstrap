@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.rememberScrubHaptics
@@ -37,6 +36,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
 

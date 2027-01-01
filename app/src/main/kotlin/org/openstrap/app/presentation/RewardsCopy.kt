@@ -281,7 +281,8 @@ suspend fun org.openstrap.app.data.RewardsKeeper.summary(start: Long, workouts: 
     val w = f.workouts.firstOrNull { it.start == start } ?: return null
     val (kept, badges) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, f.firstDay.toJavaDayOfWeek(), f.zone.toJavaZoneId(), System.currentTimeMillis() / 1000)
+        val (firstDay, zone) = f.firstDay.toJavaDayOfWeek() to f.zone.toJavaZoneId()
+        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, System.currentTimeMillis() / 1000)
     }
 }
 
@@ -319,7 +320,8 @@ suspend fun org.openstrap.app.data.RewardsKeeper.view(workouts: List<WorkoutAnal
         val weeks = Rewards.weeks(f.workouts, kept, goal, today, f.firstDay, f.zone)
         val progress = Rewards.BADGES.mapNotNull { b -> Rewards.progress(b, f.workouts, f.days, weeks, thisWeek)?.let { b.id to it } }.toMap()
         RewardsView(
-            goal, weeks, thisWeek.toJavaLocalDate(), f.firstDay.toJavaDayOfWeek(), Rewards.inARow(weeks, thisWeek), Rewards.bestRun(weeks), bests, earned, progress,
+            goal, weeks, thisWeek.toJavaLocalDate(), f.firstDay.toJavaDayOfWeek(), Rewards.inARow(weeks, thisWeek),
+            Rewards.bestRun(weeks), bests, earned, progress,
             Rewards.counted(f.workouts, f.firstDay, f.zone).map { it.second }, f.workouts,
         )
     }

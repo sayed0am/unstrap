@@ -20,9 +20,11 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder

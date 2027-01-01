@@ -258,6 +258,6 @@ private const val WINDOW_S = 600L
 /** The last [windowS] seconds (ten minutes by default) in five-second averages, oldest first; gaps stay null and break the line. */
 internal fun bucketRecent(recent: List<Pair<Long, Int>>, now: Long, windowS: Long = WINDOW_S): List<Float?> {
     val from = now - windowS + 1
-    return org.openstrap.app.data.Summaries.bucketMeans(recent, (windowS / BUCKET_S).toInt(),
+    return org.openstrap.core.scores.Summaries.bucketMeans(recent, (windowS / BUCKET_S).toInt(),
         { ((it.first - from) / BUCKET_S).toInt() }, { it.second.toFloat() })
 }

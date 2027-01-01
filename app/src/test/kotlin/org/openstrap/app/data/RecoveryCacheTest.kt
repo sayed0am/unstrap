@@ -35,6 +35,7 @@ import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -190,8 +191,8 @@ class RecoveryCacheTest {
         val dayReads = Regex("""fun HealthDao\.(\w+)\([^=]*=\s*DayKey\.datesIn\([^)]*\)\.let \{ (\w+)\(""")
             .findAll(File(SourceTree.kotlin, "data/db/DayReads.kt").readText()).associate { it.groupValues[1] to it.groupValues[2] }
         assertTrue("found no day reads", dayReads.isNotEmpty())
-        val read = listOf("data/RecoveryEngine.kt", "data/SleepSource.kt").flatMap { f ->
-            Regex("""dao\.(\w+)\(""").findAll(File(SourceTree.kotlin, f).readText()).map { dayReads[it.groupValues[1]] ?: it.groupValues[1] }.toList()
+        val read = listOf(File(SourceTree.kotlin, "data/RecoveryEngine.kt"), File(SourceTree.core, "scores/SleepSource.kt")).flatMap { f ->
+            Regex("""dao\.(\w+)\(""").findAll(f.readText()).map { dayReads[it.groupValues[1]] ?: it.groupValues[1] }.toList()
         }.toSet()
         val tables = read.flatMap { m ->
             val query = Regex("""@Query\("((?:[^"\\]|\\.)*)"\)\s*(?:@\w+\s*)*(?:suspend\s+)?fun $m\(""").find(daos)?.groupValues?.get(1).orEmpty()

@@ -39,6 +39,7 @@ import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutRecorder
 
 /** The trim frame's sides, the handles. The strip is inset by as much so either side can reach its end. */
@@ -302,7 +303,7 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
     val step = 10L
     val points = remember(summary) {
         val n = ((last - first) / step + 1).toInt().coerceAtLeast(2)
-        org.openstrap.app.data.Summaries.bucketMeans(summary.recorded, n, { ((it.timestamp - first) / step).toInt() }, { it.bpm.toFloat() })
+        Summaries.bucketMeans(summary.recorded, n, { ((it.timestamp - first) / step).toInt() }, { it.bpm.toFloat() })
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         Text(

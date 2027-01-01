@@ -63,7 +63,6 @@
     <ID>CyclomaticComplexMethod:PhoneAlertsScreen.kt:@Composable fun PhoneAlertsScreen</ID>
     <ID>CyclomaticComplexMethod:ProfileScreen.kt:@Composable fun ProfileScreen</ID>
     <ID>CyclomaticComplexMethod:ReadyScreen.kt:@Composable fun GlowWorkoutReadyScreen</ID>
-    <ID>CyclomaticComplexMethod:Rewards.kt:Rewards$fun badges: List&lt;BadgeRow&gt;</ID>
     <ID>CyclomaticComplexMethod:SampleData.kt:SampleData$suspend fun load</ID>
     <ID>CyclomaticComplexMethod:ScoreDetail.kt:@Composable private fun ChargeDetail</ID>
     <ID>CyclomaticComplexMethod:ScoreDetail.kt:@Composable private fun RecoveryDetail</ID>
@@ -75,11 +74,8 @@
     <ID>CyclomaticComplexMethod:StrapService.kt:StrapService$override fun onStartCommand: Int</ID>
     <ID>CyclomaticComplexMethod:WorkoutCapsule.kt:@Composable internal fun LiveHero</ID>
     <ID>CyclomaticComplexMethod:WorkoutDetailCopy.kt:WorkoutDetailCopy$fun effectSheet: EffectSheet</ID>
-    <ID>CyclomaticComplexMethod:WorkoutEffect.kt:WorkoutEffect$fun vo2max: Float?</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:Phases.kt:Structure.Companion$(v, unit, r, n)</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:StrapService.kt:StrapService$(c, hr, w, restored, m)</ID>
     <ID>DoubleMutabilityForCollection:ReleaseNotes.kt:ReleaseNotes$var lines = mutableListOf&lt;String&gt;()</ID>
-    <ID>DoubleMutabilityForCollection:WorkoutSuggestions.kt:WorkoutSuggestions$var run = mutableListOf&lt;Pair&lt;Long, Int&gt;&gt;()</ID>
     <ID>ForEachOnRange:HeartZonesScreen.kt:0 until Workouts.ZONES</ID>
     <ID>ForbiddenComment:TabCopy.kt:TabCopy$* A workout row's second line: its fact, then when it started ("3.4 km, 17:35"), or the time alone. * TODO: a personal best ("Fastest 5 km since March") goes after the fact in the mock's warm colour (0xFFFFD08A) * once the app detects them; it doesn't yet.</ID>
     <ID>ForbiddenMethodCall/uiClock:ActivityDetail.kt:ActivityDetailContext$now()</ID>
@@ -168,12 +164,9 @@
     <ID>LongParameterList:NotificationCopy.kt:NotificationCopy$fun card: WorkoutCard</ID>
     <ID>LongParameterList:RewardsCopy.kt:RewardsCopy$fun summary: SummaryRewards</ID>
     <ID>LongParameterList:WorkoutDetailCopy.kt:WorkoutDetailCopy$fun effectSheet: EffectSheet</ID>
-    <ID>LongParameterList:WorkoutEffect.kt:WorkoutEffect$fun compute: Result</ID>
     <ID>LoopWithTooManyJumpStatements:HealthConnectExporter.kt:HealthConnectExporter$for</ID>
-    <ID>LoopWithTooManyJumpStatements:Rewards.kt:Rewards$for</ID>
     <ID>LoopWithTooManyJumpStatements:StartWidgetModel.kt:StartLayout$for</ID>
     <ID>LoopWithTooManyJumpStatements:StepsWidgetModel.kt:StepsLayout$for</ID>
-    <ID>LoopWithTooManyJumpStatements:WorkoutSuggestions.kt:WorkoutSuggestions$for</ID>
     <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$100</ID>
     <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$23</ID>
     <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$50</ID>
@@ -199,9 +192,6 @@
     <ID>MagicNumber:ChartSpec.kt:0.5f</ID>
     <ID>MagicNumber:ChartSpec.kt:9f</ID>
     <ID>MagicNumber:ChooseScreen.kt:4</ID>
-    <ID>MagicNumber:Coaching.kt:Cue.AboveTarget$120</ID>
-    <ID>MagicNumber:Coaching.kt:Cue.BackInTarget$200</ID>
-    <ID>MagicNumber:Coaching.kt:Cue.BelowTarget$700</ID>
     <ID>MagicNumber:ComponentGalleryActivity.kt:0.3f</ID>
     <ID>MagicNumber:ComponentGalleryActivity.kt:0.7f</ID>
     <ID>MagicNumber:ComponentGalleryActivity.kt:0xFF7C6CF0</ID>
@@ -472,9 +462,6 @@
     <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine$60f</ID>
     <ID>MagicNumber:RecoveryEngine.kt:RecoveryEngine.Companion$60</ID>
     <ID>MagicNumber:Releases.kt:Releases$3</ID>
-    <ID>MagicNumber:Rewards.kt:Rewards$1000.0</ID>
-    <ID>MagicNumber:Rewards.kt:Rewards$7L</ID>
-    <ID>MagicNumber:Rewards.kt:Rewards.Stretch.Companion$3</ID>
     <ID>MagicNumber:RewardsCopy.kt:1000</ID>
     <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$1000</ID>
     <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$21097</ID>
@@ -507,14 +494,6 @@
     <ID>MagicNumber:SleepCopy.kt:SleepCopy$60L</ID>
     <ID>MagicNumber:SleepDetail.kt:100f</ID>
     <ID>MagicNumber:SleepDetail.kt:60</ID>
-    <ID>MagicNumber:SleepEdits.kt:SleepEdits$60</ID>
-    <ID>MagicNumber:SleepEdits.kt:SleepEdits$86_399</ID>
-    <ID>MagicNumber:SleepEdits.kt:SleepEdits$86_400</ID>
-    <ID>MagicNumber:SleepEdits.kt:SleepEdits$86_400L</ID>
-    <ID>MagicNumber:SleepHistory.kt:SleepHistory$12</ID>
-    <ID>MagicNumber:SleepHistory.kt:SleepHistory$24</ID>
-    <ID>MagicNumber:SleepHistory.kt:SleepHistory$60</ID>
-    <ID>MagicNumber:SleepHistory.kt:SleepHistory$60L</ID>
     <ID>MagicNumber:SleepPanels.kt:60</ID>
     <ID>MagicNumber:SleepWidget.kt:255</ID>
     <ID>MagicNumber:SleepWidget.kt:26</ID>
@@ -582,9 +561,6 @@
     <ID>MagicNumber:StrapService.kt:StrapService$36</ID>
     <ID>MagicNumber:StrapService.kt:StrapService$5</ID>
     <ID>MagicNumber:StrapService.kt:StrapService$77</ID>
-    <ID>MagicNumber:Summaries.kt:Summaries$30</ID>
-    <ID>MagicNumber:Summaries.kt:Summaries$5</ID>
-    <ID>MagicNumber:Summaries.kt:Summaries$60</ID>
     <ID>MagicNumber:SummaryCopy.kt:SummaryCopy$90</ID>
     <ID>MagicNumber:SummarySections.kt:10</ID>
     <ID>MagicNumber:SummarySections.kt:4</ID>
@@ -640,12 +616,6 @@
     <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$4</ID>
     <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$4f</ID>
     <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$5f</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$10</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$100</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$3.5</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$50</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$5f</ID>
-    <ID>MagicNumber:WorkoutEffect.kt:WorkoutEffect$60</ID>
     <ID>MagicNumber:WorkoutEffectEngine.kt:WorkoutEffectEngine$60</ID>
     <ID>MagicNumber:WorkoutGapFill.kt:WorkoutGapFill$1000</ID>
     <ID>MagicNumber:WorkoutLocation.kt:WorkoutLocation.Companion$1000</ID>
@@ -661,13 +631,6 @@
     <ID>MagicNumber:WorkoutSession.kt:WorkoutSession$250</ID>
     <ID>MagicNumber:WorkoutSession.kt:WorkoutSession$5f</ID>
     <ID>MagicNumber:WorkoutSession.kt:WorkoutSession$60</ID>
-    <ID>MagicNumber:WorkoutSetup.kt:WorkoutSetup$3</ID>
-    <ID>MagicNumber:WorkoutSetup.kt:WorkoutSetup$400</ID>
-    <ID>MagicNumber:WorkoutSetup.kt:WorkoutSetup$6</ID>
-    <ID>MagicNumber:WorkoutSetup.kt:WorkoutSetup$90</ID>
-    <ID>MagicNumber:WorkoutSuggestions.kt:WorkoutSuggestions$59</ID>
-    <ID>MagicNumber:WorkoutSuggestions.kt:WorkoutSuggestions$60</ID>
-    <ID>MagicNumber:WorkoutSuggestions.kt:WorkoutSuggestions$60L</ID>
     <ID>MagicNumber:WorkoutTileService.kt:WorkoutTileService$34</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$1000</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$200</ID>
@@ -797,7 +760,6 @@
     <ID>MaxLineLength:ChartSpec.kt:ops += PathOp.Cubic(pts[i].x + dx, pts[i].y + m[i] * dx, pts[i + 1].x - dx, pts[i + 1].y - m[i + 1] * dx, pts[i + 1].x, pts[i + 1].y)</ID>
     <ID>MaxLineLength:ChartSpec.kt:val hi = (yRange?.endInclusive ?: maxOf(known.max(), band?.endInclusive ?: -Float.MAX_VALUE)).let { if (it - lo &lt; 1e-3f) lo + 1f else it }</ID>
     <ID>MaxLineLength:ChooseScreen.kt:*</ID>
-    <ID>MaxLineLength:Coaching.kt:WorkoutTarget.Companion$Zones(1, 1)</ID>
     <ID>MaxLineLength:CompanionLink.kt:CompanionLink$(myAssociationId(address) ?: LEGACY_ID).let { if (settings.companionAssociation.first() != it) settings.setCompanionAssociation(it) }</ID>
     <ID>MaxLineLength:CompanionLink.kt:CompanionLink$.</ID>
     <ID>MaxLineLength:CsvTables.kt:"start,start_epoch,end_epoch,sport_type,source,pauses,end_reason,avg_hr,max_hr,ask_to_end,recorded_end_epoch,shown_start_epoch,target,"</ID>
@@ -929,13 +891,6 @@
     <ID>MaxLineLength:MomentWidgetModel.kt:MomentWidgetModel.Content$val wake = input.inputs.sleepEnd ?: today.atTime(org.openstrap.app.data.MomentResolver.WAKE_FALLBACK).atZone(zone).toEpochSecond()</ID>
     <ID>MaxLineLength:Narrative.kt:Narrative$/** Under 6 h asleep: the bottom of Zepp's duration bands (codemap 06 §4.2), and 56 on [org.openstrap.app.data.Recovery.durationScore]. */</ID>
     <ID>MaxLineLength:OpenStrapApp.kt:AppContainer$app</ID>
-    <ID>MaxLineLength:Phases.kt:Phases$fun</ID>
-    <ID>MaxLineLength:Phases.kt:Phases$if (p.start == 0L || rounds.last().workEnd != null) return Step(rounds + AppWorkoutRound(workoutStart, p.round, now), Switch.WorkStarts)</ID>
-    <ID>MaxLineLength:Phases.kt:Phases$private</ID>
-    <ID>MaxLineLength:Phases.kt:Phases$return if (restToo) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)</ID>
-    <ID>MaxLineLength:Phases.kt:Structure.Companion$EVERY.matchEntire(body)?.destructured?.let { (p, n) -&gt; return EveryMinute(p.toLong(), n.toInt(), warm).takeIf { it.period &gt; 0 &amp;&amp; it.rounds &gt; 0 } }</ID>
-    <ID>MaxLineLength:Phases.kt:Structure.Companion$val reps = if (unit == "m") Reps(v.toInt(), null, r.toLong(), n.toInt(), warm) else Reps(null, v.toLong(), r.toLong(), n.toInt(), warm)</ID>
-    <ID>MaxLineLength:Phases.kt:Structure.Reps$data</ID>
     <ID>MaxLineLength:PhoneAlerts.kt:PhoneAlerts$log("call notification ${sbn.packageName}: type $callType, ongoing ${sbn.isOngoing}, full screen ${n.fullScreenIntent != null}, update $update, filter ${ranking?.matchesInterruptionFilter()} -&gt; ${if (incoming) "ringing" else "not ringing"}")</ID>
     <ID>MaxLineLength:PhoneAlertsScreen.kt:.</ID>
     <ID>MaxLineLength:ProfileScreen.kt:fun</ID>
@@ -968,12 +923,6 @@
     <ID>MaxLineLength:RecoveryWidgetModel.kt:RecoveryLayout$rowWidth(m, d, fontScale) + WEEK_GAP_DP + org.openstrap.app.ui.glow.draw.WeekBarsLook.width(m.week.size, column) &lt;= width + 0.01f</ID>
     <ID>MaxLineLength:RecoveryWidgetModel.kt:RecoveryLayout$val</ID>
     <ID>MaxLineLength:RecoveryWidgetModel.kt:RecoveryLayout$val lines = if (sentence) m.sentence?.let { WidgetText.wrappedLines(it, sp, width, fontScale) }?.takeIf { it &lt;= SENTENCE_LINES } ?: return null else 0</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards$fun</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards$if (structure is Structure.Timed &amp;&amp; structure.work == Structure.TABATA.work &amp;&amp; structure.rest == Structure.TABATA.rest) earn("first_tabata", e)</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards$ordered.flatMap { w -&gt; w.sets.filter { it.end != null &amp;&amp; it.weightKg != null &amp;&amp; (it.reps ?: 0) &gt; 0 &amp;&amp; !it.exercise.isNullOrBlank() }.map { w to it } }</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards$private</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards$runs.maxByOrNull { it.gpsMeters!! }?.let { out += PersonalBest(Kind.LONGEST_RUN, it.gpsMeters!!.toDouble(), it.shownStart, it.start) }</ID>
-    <ID>MaxLineLength:Rewards.kt:Rewards.Stretch.Companion$Stretch(m.toIntOrNull() ?: return@mapNotNull null, s.toLongOrNull() ?: return@mapNotNull null, t.toLongOrNull() ?: return@mapNotNull null)</ID>
     <ID>MaxLineLength:RewardsCopy.kt:RewardsCopy$*</ID>
     <ID>MaxLineLength:RewardsCopy.kt:suspend</ID>
     <ID>MaxLineLength:RewardsCopy.kt:val progress = Rewards.BADGES.mapNotNull { b -&gt; Rewards.progress(b, f.workouts, f.days, weeks, thisWeek)?.let { b.id to it } }.toMap()</ID>
@@ -1001,12 +950,6 @@
     <ID>MaxLineLength:SleepDetail.kt:val before = state.nights.filter { it.date &lt; state.date }.mapNotNull { n -&gt; n.session?.score?.let { DayStat(n.date, it.toFloat(), it.toFloat(), it.toFloat(), 1) } }</ID>
     <ID>MaxLineLength:SleepDetail.kt:val others = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).filter { it.date != state.date }.mapNotNull { it.asleepSeconds }</ID>
     <ID>MaxLineLength:SleepDetail.kt:val week = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).map { n -&gt; n.date to if (n.date == state.date) score?.toFloat() else n.session?.score?.toFloat() }</ID>
-    <ID>MaxLineLength:SleepEdits.kt:SleepEdits$return s.copy(score = score(strap, s, Part(((end - start) / 60).toInt(), null), Part(((strap.end - strap.start) / 60).toInt(), null)))</ID>
-    <ID>MaxLineLength:SleepEdits.kt:SleepEdits$val s = strap.copy(start = start, end = end, deepMinutes = null, lightMinutes = null, remMinutes = null, awakeMinutes = null, wakeCount = null)</ID>
-    <ID>MaxLineLength:SleepSource.kt:SleepSource$if (strap == null) dao.sleepStages(session.start) else dao.sleepStages(strap).map { SleepEdits.clip(it, session.start, session.end) }</ID>
-    <ID>MaxLineLength:SleepSource.kt:SleepSource$private suspend</ID>
-    <ID>MaxLineLength:SleepSource.kt:SleepSource$return edits.filter { it.deleted &amp;&amp; !SleepEdits.expired(it, now) }.sortedByDescending { it.editedAt }.mapNotNull { e -&gt; strapOf(e, edits) }</ID>
-    <ID>MaxLineLength:SleepSource.kt:SleepSource$val e = edits.firstOrNull { !it.deleted &amp;&amp; it.nap == session.nap &amp;&amp; it.start == session.start &amp;&amp; it.end == session.end } ?: return null</ID>
     <ID>MaxLineLength:SleepWidgetModel.kt:SleepLayout$listOfNotNull(note, asleep) to hasBar</ID>
     <ID>MaxLineLength:StartWidget.kt:return renderToBitmap(s, s) { c -&gt; c.drawCircle(s / 2, s / 2, s / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toArgb() }) }</ID>
     <ID>MaxLineLength:StartWidgetModel.kt:StartLayout$fun</ID>
@@ -1029,7 +972,6 @@
     <ID>MaxLineLength:StrapService.kt:StrapService$private</ID>
     <ID>MaxLineLength:StrapService.kt:StrapService$style.setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(target.kcal.coerceAtLeast(1)).setColor(color)))</ID>
     <ID>MaxLineLength:StrapService.kt:StrapService$style.setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(target.seconds.toInt().coerceAtLeast(1)).setColor(color)))</ID>
-    <ID>MaxLineLength:Summaries.kt:Summaries$bucketMeans(items, ((range.last - range.first + 1) / seconds).toInt().coerceAtLeast(2), { ((time(it) - range.first) / seconds).toInt() }, value)</ID>
     <ID>MaxLineLength:SummarySections.kt:)</ID>
     <ID>MaxLineLength:SummarySections.kt:.</ID>
     <ID>MaxLineLength:SummarySections.kt:Modifier.weight(1f).height(RoundColumnHeight * share).clip(shape).background(if (i == best) color else color.copy(alpha = 0.45f))</ID>
@@ -1084,10 +1026,6 @@
     <ID>MaxLineLength:WorkoutCapsule.kt:internal</ID>
     <ID>MaxLineLength:WorkoutCapsule.kt:private</ID>
     <ID>MaxLineLength:WorkoutCapsule.kt:val move = androidx.compose.animation.core.tween&lt;androidx.compose.ui.unit.IntOffset&gt;(swift, easing = org.openstrap.app.ui.components.Motion.easing)</ID>
-    <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect$fun</ID>
-    <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect$if (start.isNotEmpty() &amp;&amp; end.isNotEmpty() &amp;&amp; kotlin.math.abs(end.average() - start.average()) &gt; MAX_GRADE * v * WINDOW_S) return Double.NaN</ID>
-    <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect$private</ID>
-    <ID>MaxLineLength:WorkoutEffect.kt:WorkoutEffect.Result$data</ID>
     <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$dao.updateAppWorkoutEffect(w.start, e.epoc, e.aerobicTrainingEffect, e.recoveryMinutes, e.vo2max, e.anaerobicTrainingEffect, e.effectFromStrap, e.ownRecoveryMinutes)</ID>
     <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$return WorkoutRecorder.withStrapRecord(w, s, Workouts.effectOf(s, dao.sportEffectsOnce(s.start, s.start + Workouts.EFFECT_WINDOW_S)))</ID>
     <ID>MaxLineLength:WorkoutEffectEngine.kt:WorkoutEffectEngine$return phone.mapNotNull { p -&gt; p.epoc?.let { p.from to it } } + strap.mapNotNull { s -&gt; s.trainingLoad?.let { s.start to it.toFloat() } }</ID>
@@ -1105,8 +1043,6 @@
     <ID>MaxLineLength:WorkoutSession.kt:WorkoutSession$val peak = { a: Long, b: Long -&gt; org.openstrap.app.data.Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }</ID>
     <ID>MaxLineLength:WorkoutSession.kt:WorkoutSession.&lt;no name provided&gt;$if (cls != android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO &amp;&amp; cls != android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE) return</ID>
     <ID>MaxLineLength:WorkoutSession.kt:WorkoutSession.&lt;no name provided&gt;$val device = androidx.core.content.IntentCompat.getParcelableExtra(intent, android.bluetooth.BluetoothDevice.EXTRA_DEVICE, android.bluetooth.BluetoothDevice::class.java)</ID>
-    <ID>MaxLineLength:WorkoutSetup.kt:WorkoutSetup$current != null &amp;&amp; current.low == current.high &amp;&amp; current.low != tapped -&gt; WorkoutTarget.Zones(minOf(current.low, tapped), maxOf(current.low, tapped))</ID>
-    <ID>MaxLineLength:WorkoutSetup.kt:WorkoutSetup$saved.filter { Structure.parse(it.structure) != null }.take(SAVED_CHIPS).map { RecentChip.Saved(it.name, it.sport, it.structure) }</ID>
     <ID>MaxLineLength:WorkoutTileService.kt:WorkoutTileService$val pending = PendingIntent.getActivity(this, REQUEST_TILE, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)</ID>
     <ID>MaxLineLength:YouPage.kt:org.openstrap.app.ui.workout.HeartZonesCopy.TITLE</ID>
     <ID>MaxLineLength:ZeppCloud.kt:BoundDevice$override fun toString</ID>
@@ -1190,7 +1126,6 @@
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailNumber: Modifier</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailSurface: Modifier</ID>
     <ID>ReturnCount:ChartSpec.kt:fun smoothOps: List&lt;PathOp&gt;</ID>
-    <ID>ReturnCount:Coaching.kt:Coach$private fun zoneCue: Cue?</ID>
     <ID>ReturnCount:DataStates.kt:fun wear: Wear?</ID>
     <ID>ReturnCount:DayViewModel.kt:DayViewModel$private suspend fun yesterdayScore: Int?</ID>
     <ID>ReturnCount:DetailCopy.kt:DetailCopy$fun span: String?</ID>
@@ -1214,20 +1149,16 @@
     <ID>ReturnCount:MomentWidgetModel.kt:MomentWidgetModel.Content$fun energyChart: MomentChart?</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentWidgetModel.Content$fun heartChart: MomentChart?</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentWidgetModel.Content$fun stagesChart: MomentChart?</ID>
-    <ID>ReturnCount:Phases.kt:Phases$fun tick: Step</ID>
-    <ID>ReturnCount:Phases.kt:Structure.Companion$fun parse: Structure?</ID>
     <ID>ReturnCount:PhoneAlerts.kt:PhoneAlerts$fun onNotification</ID>
     <ID>ReturnCount:PhoneAlerts.kt:PhoneAlerts$private fun shouldBuzz: Boolean</ID>
     <ID>ReturnCount:RecoveryEngine.kt:RecoveryEngine$suspend fun phoneWorkoutKcal: List&lt;EnergyExpenditure.WorkoutMinute&gt;?</ID>
     <ID>ReturnCount:RecoveryWidgetModel.kt:RecoveryWidgetModel.Companion$fun from: RecoveryWidgetModel</ID>
     <ID>ReturnCount:Releases.kt:Releases$fun version: List&lt;Int&gt;?</ID>
-    <ID>ReturnCount:Rewards.kt:Rewards$fun progress: Pair&lt;Long, Long&gt;?</ID>
     <ID>ReturnCount:RewardsCopy.kt:RewardsCopy$fun bestShort: String</ID>
     <ID>ReturnCount:RewardsCopy.kt:RewardsCopy$fun bestTitle: String</ID>
     <ID>ReturnCount:ShareCards.kt:StoryRouteShape$fun fit: List&lt;Offset&gt;</ID>
     <ID>ReturnCount:ShareCards.kt:StoryRouteShape$fun trimEnds: List&lt;Route.Point&gt;</ID>
     <ID>ReturnCount:SleepCopy.kt:SleepCopy$fun nightNormal: History.Normal?</ID>
-    <ID>ReturnCount:SleepEdits.kt:SleepEdits$fun stillHeartRate: Int?</ID>
     <ID>ReturnCount:SleepWidgetModel.kt:SleepLayout$fun legendRows: Int</ID>
     <ID>ReturnCount:SleepWidgetModel.kt:SleepLayout$fun scoreRow: ScoreRow</ID>
     <ID>ReturnCount:SleepWidgetModel.kt:SleepLayout$private fun smallRow: ScoreRow</ID>
@@ -1253,11 +1184,6 @@
     <ID>ReturnCount:WidgetGalleryActivity.kt:WidgetGalleryActivity$private fun bindAll</ID>
     <ID>ReturnCount:WidgetUpdater.kt:UpdateThrottle$@Synchronized fun request: Long?</ID>
     <ID>ReturnCount:WorkoutCopy.kt:WorkoutCopy$fun splitLine: SplitLine?</ID>
-    <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun aerobicTe: Float</ID>
-    <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun distAt: Double?</ID>
-    <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun speed: Double?</ID>
-    <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$fun vo2max: Float?</ID>
-    <ID>ReturnCount:WorkoutEffect.kt:WorkoutEffect$private fun window: Double?</ID>
     <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun backfill</ID>
     <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun backfillKcal</ID>
     <ID>ReturnCount:WorkoutEffectEngine.kt:WorkoutEffectEngine$suspend fun strapEffect: AppWorkout?</ID>
@@ -1313,13 +1239,10 @@
     <ID>TooManyFunctions:MomentWidgetModel.kt:MomentWidgetModel$Content</ID>
     <ID>TooManyFunctions:PhoneAlerts.kt:PhoneAlerts</ID>
     <ID>TooManyFunctions:RecoveryEngine.kt:RecoveryEngine</ID>
-    <ID>TooManyFunctions:Rewards.kt:Rewards</ID>
     <ID>TooManyFunctions:RewardsCopy.kt:RewardsCopy</ID>
     <ID>TooManyFunctions:ShareCards.kt:org.openstrap.app.ui.glow.ShareCards.kt</ID>
     <ID>TooManyFunctions:SleepCopy.kt:SleepCopy</ID>
     <ID>TooManyFunctions:SleepDetail.kt:org.openstrap.app.ui.glow.SleepDetail.kt</ID>
-    <ID>TooManyFunctions:SleepEdits.kt:SleepEdits</ID>
-    <ID>TooManyFunctions:SleepSource.kt:SleepSource</ID>
     <ID>TooManyFunctions:SleepWidgetModel.kt:SleepLayout</ID>
     <ID>TooManyFunctions:StartCopy.kt:StartCopy</ID>
     <ID>TooManyFunctions:StartWidget.kt:org.openstrap.app.widget.StartWidget.kt</ID>
@@ -1374,23 +1297,11 @@
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$input.night!!</ID>
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$input.recording!!</ID>
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$n.session.score!!</ID>
-    <ID>UnsafeCallOnNullableType:Phases.kt:Phases$r.workEnd!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$bullet.find(line)!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$heading.find(line)!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$badge(id)!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$badge(id)!!.needs!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$it.gpsMeters!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$it.second.exercise!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$it.second.weightKg!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$s.exercise!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$s.weightKg!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$sets.maxByOrNull { it.second.weightKg!! }!!</ID>
-    <ID>UnsafeCallOnNullableType:Rewards.kt:Rewards$w.gpsMeters!!</ID>
     <ID>UnsafeCallOnNullableType:RewardsCopy.kt:RewardsView$progress[b.id]!!</ID>
     <ID>UnsafeCallOnNullableType:ShareCards.kt:it.exercise!!</ID>
     <ID>UnsafeCallOnNullableType:ShareCards.kt:mine.first().exercise!!</ID>
-    <ID>UnsafeCallOnNullableType:SleepEdits.kt:SleepEdits.Resolved$edit.end!!</ID>
-    <ID>UnsafeCallOnNullableType:SleepEdits.kt:SleepEdits.Resolved$edit.start!!</ID>
     <ID>UnsafeCallOnNullableType:StrapStatus.kt:lastSync!!</ID>
     <ID>UnsafeCallOnNullableType:TabCopy.kt:TabCopy$reg.band!!</ID>
     <ID>UnsafeCallOnNullableType:TabParts.kt:GlowGrid.height(CardSize.Tall)!!</ID>
@@ -1400,7 +1311,6 @@
     <ID>UnsafeCallOnNullableType:WorkoutEffectEngine.kt:WorkoutEffectEngine$w.end!!</ID>
     <ID>UnsafeCallOnNullableType:WorkoutSession.kt:WorkoutSession$it.end!!</ID>
     <ID>UnusedParameter:Narrative.kt:Narrative$session: SleepSession</ID>
-    <ID>UnusedParameter:Rewards.kt:Rewards$days: List&lt;Day&gt;</ID>
     <ID>UnusedVariable:LiveDistance.kt:val density = LocalDensity.current</ID>
     <ID>UseIsNullOrEmpty:WeeklyRecap.kt:WeeklyRecap$week == null || week.count == 0</ID>
     <ID>UseOrEmpty:ActivityDetail.kt:e?.let { mapOf(date to CaloriesCopy.DayKcal(date, it.activeKcal, it.totalKcal, it.workoutKcal, it.partial)) } ?: emptyMap()</ID>

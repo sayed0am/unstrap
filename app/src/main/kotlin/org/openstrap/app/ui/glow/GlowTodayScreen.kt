@@ -998,7 +998,7 @@ private fun TodayRow(
 /** The day's Charge in quarter hours across [day], up to [now]; the quarters still to come are null. */
 internal fun chargeSoFar(points: List<Recovery.ChargePoint>, day: LongRange, now: Long): List<Float?> {
     val step = 15 * 60L
-    return org.openstrap.app.data.Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
+    return org.openstrap.core.scores.Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
 }
 
 /** How far the other cards fade while one is held, and how much the held one grows (board HaloTodayHold). */

@@ -1,20 +1,23 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.atTime
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class SleepHistoryTest {
-    private val zone = ZoneOffset.UTC
-    private val end = LocalDate.of(2026, 10, 17)
+    private val zone = TimeZone.UTC
+    private val end = LocalDate(2026, 10, 17)
 
     /** A night ending on [end] minus [nightsAgo], from [bed] to [wake] (minutes past midnight; bed may be negative). */
     private fun night(nightsAgo: Long, bed: Int, wake: Int, nap: Boolean = false): SleepSession {
-        val midnight = end.minusDays(nightsAgo).atStartOfDay(zone).toEpochSecond()
+        val midnight = end.minusDays(nightsAgo).atStartOfDayIn(zone).epochSeconds
         return SleepSession(start = midnight + bed * 60L, end = midnight + wake * 60L, nap = nap)
     }
 
@@ -90,11 +93,11 @@ class SleepHistoryTest {
 
     @Test
     fun minutesAfterNoonCountsFromNoonAndNeverWrapsAtMidnight() {
-        val date = LocalDate.of(2026, 10, 17)
-        assertEquals(0, SleepHistory.minutesAfterNoon(date.atTime(12, 0).toEpochSecond(zone), zone))
-        assertEquals(11 * 60 + 30, SleepHistory.minutesAfterNoon(date.atTime(23, 30).toEpochSecond(zone), zone))
-        assertEquals(12 * 60 + 15, SleepHistory.minutesAfterNoon(date.atTime(0, 15).toEpochSecond(zone), zone))
-        assertEquals(23 * 60 + 59, SleepHistory.minutesAfterNoon(java.time.LocalTime.of(11, 59)))
-        assertEquals(16 * 60, SleepHistory.minutesAfterNoon(java.time.LocalTime.of(4, 0)))
+        val date = LocalDate(2026, 10, 17)
+        assertEquals(0, SleepHistory.minutesAfterNoon(date.atTime(12, 0).epochSeconds(zone), zone))
+        assertEquals(11 * 60 + 30, SleepHistory.minutesAfterNoon(date.atTime(23, 30).epochSeconds(zone), zone))
+        assertEquals(12 * 60 + 15, SleepHistory.minutesAfterNoon(date.atTime(0, 15).epochSeconds(zone), zone))
+        assertEquals(23 * 60 + 59, SleepHistory.minutesAfterNoon(LocalTime(11, 59)))
+        assertEquals(16 * 60, SleepHistory.minutesAfterNoon(LocalTime(4, 0)))
     }
 }

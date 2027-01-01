@@ -41,8 +41,6 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.presentation.exactName
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HealthDao
@@ -55,6 +53,8 @@ import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutMatch
 
 /**
@@ -332,7 +332,7 @@ class HealthConnectExporter(
         val records = mutableListOf<Record>()
         // Every night [sleepRange] reaches (from a day before [from]) is written again, so a night ending
         // just before the range isn't taken out of Health Connect and left out.
-        val sleep = org.openstrap.app.data.SleepSource(dao)
+        val sleep = org.openstrap.core.scores.SleepSource(dao)
         for (r in sleep.resolvedOnce(from - 86_400, to)) {
             // A sleep goes with the user's own times; its record id stays the strap's start, so it replaces the old one.
             // A deleted one isn't written, so the delete below takes it out of Health Connect.
@@ -508,7 +508,7 @@ class HealthConnectExporter(
     internal suspend fun skinTemperature(from: Long, to: Long, now: Long): List<Record> {
         val first = from - 86_400
         val window = Recovery.BASELINE_NIGHTS * 86_400L
-        val resolved = org.openstrap.app.data.SleepSource(dao).resolvedOnce(first - window, to)
+        val resolved = org.openstrap.core.scores.SleepSource(dao).resolvedOnce(first - window, to)
         // Oldest first, so the nights before one are already in [earlier] with their averages.
         val earlier = mutableListOf<Pair<Long, Float>>()
         val records = mutableListOf<Record>()
@@ -644,7 +644,7 @@ class HealthConnectExporter(
         if (records.isEmpty()) return records
         val from = records.minOf { it.startTime.epochSecond } - SleepImport.REACH_SECONDS
         val to = records.maxOf { it.endTime.epochSecond } + SleepImport.REACH_SECONDS
-        val phone = SleepImport(org.openstrap.app.data.SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
+        val phone = SleepImport(org.openstrap.core.scores.SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
         return records.filterNot {
             phone.leavesOut(it.startTime.epochSecond, it.endTime.epochSecond, SleepImport.strapStart(it.metadata.clientRecordId))
         }

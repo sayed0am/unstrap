@@ -8,8 +8,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.WidgetKind
+import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.momentLead
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
@@ -37,6 +37,7 @@ import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepHistory
 
 /*
  * The Moment widget's content (widgets spec 3.1): which moment it is, what it leads with once the duplicate rule has

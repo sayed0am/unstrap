@@ -44,10 +44,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
-import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -83,7 +80,10 @@ import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.HeartReadings
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepHistory
 
 /*
  * The Sleep tab's details (spec 5.2 and 6.1) in the metric template: the Sleep score with the night it came from,

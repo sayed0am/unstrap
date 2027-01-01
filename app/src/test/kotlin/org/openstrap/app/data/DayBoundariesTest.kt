@@ -8,6 +8,8 @@ import org.openstrap.app.health.CalorieRecords
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 
 /** Day bounds and the hours in them on the days the clocks change (D8, E11), and one way of counting a night. */
 class DayBoundariesTest {
@@ -61,7 +63,7 @@ class DayBoundariesTest {
         val day = LocalDate.of(2026, 10, 17)
         // No stages: time in bed less awake, as recovery counts it.
         val night = SleepSession(start = at(day, 0) - 3600, end = at(day, 7), awakeMinutes = 30)
-        assertEquals(RecoveryEngine.asleepMinutes(night) * 60L, SleepHistory.asleepSeconds(night))
+        assertEquals(SleepHistory.asleepMinutes(night) * 60L, SleepHistory.asleepSeconds(night))
         assertEquals(450 * 60L, SleepHistory.asleepSeconds(night))
         // A sleep ending in the evening belongs to the day it ended on, not the next.
         val evening = SleepSession(start = at(day, 13), end = at(day, 19))

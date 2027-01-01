@@ -31,7 +31,9 @@ class RewardsKeeper(
     private val maxHeartRates: MaxHeartRates = MaxHeartRates(dao, settings.profile),
 ) {
     /** Everything the rewards read: the workouts as [Rewards.Done], the days' steps, the weeks stored. */
-    data class Facts(val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: kotlinx.datetime.DayOfWeek, val zone: TimeZone)
+    data class Facts(
+        val workouts: List<Rewards.Done>, val days: List<Rewards.Day>, val firstDay: kotlinx.datetime.DayOfWeek, val zone: TimeZone,
+    )
 
     /** The locale's first day of the week (workouts spec 3.1, [Weeks]). */
     val firstDay: DayOfWeek get() = Weeks.firstDay()

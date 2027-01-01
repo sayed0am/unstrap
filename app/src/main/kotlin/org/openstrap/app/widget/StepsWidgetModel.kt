@@ -1,18 +1,18 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.DayClock
-import org.openstrap.app.R
-import org.openstrap.app.data.Summaries
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.util.Locale
+import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.ActivityCopy
+import org.openstrap.app.presentation.DayClock
+import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.core.scores.Summaries
 
 /** How a day of this week stands against the goal, which colours its bar on the Large. */
 enum class StepsDay {

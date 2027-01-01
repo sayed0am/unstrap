@@ -39,9 +39,12 @@ import org.openstrap.app.data.settings.stillSecondsFor
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.Cue
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.WorkoutBuzz
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
@@ -437,7 +440,7 @@ class WorkoutSession(
         if (w.pausedAt != null) w else w.copy(laps = (w.lapMarks + now()).joinToString(",")).also {
             if (!callRinging()) {
                 scope.launch {
-                    catching { strap.buzz(org.openstrap.core.scores.Cue.BackInTarget.pattern) }.onFailure { log("buzz lap not played: $it") }
+                    catching { strap.buzz(Cue.BackInTarget.pattern) }.onFailure { log("buzz lap not played: $it") }
                 }
             }
         }
@@ -1055,7 +1058,7 @@ class WorkoutSession(
                     }
                     keepLive()
                 }
-                step.switch?.let { buzz(org.openstrap.core.scores.WorkoutBuzz.of(it, game = s is org.openstrap.core.scores.Structure.Periods), it.name) }
+                step.switch?.let { buzz(WorkoutBuzz.of(it, game = s is Structure.Periods), it.name) }
                 if (step.switch == null && !skip) {
                     val ends = when (val p = (_state.value as? WorkoutState.Recording)?.phase(t)) {
                         is org.openstrap.core.scores.Phase.Work -> p.endsAt

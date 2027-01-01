@@ -14,12 +14,13 @@ import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentResolver
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.day
+import org.openstrap.app.data.endingOn
+import org.openstrap.app.data.mainSleeps
+import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.of
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.workoutSides
@@ -35,6 +36,8 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.Workouts

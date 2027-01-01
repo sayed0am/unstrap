@@ -1,13 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.data.db.strapDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toLocalDateTime
 import org.openstrap.core.db.SleepSession
-import org.openstrap.core.scores.DayWindow
 
 /**
  * Night-by-night sleep: which sleep belongs to which night, and the week's usual sleep times. How regular the week was
@@ -32,13 +32,13 @@ object SleepHistory {
      * edited to end after midnight moves to the new day. It wins over the strap's own day for the session
      * ([strapDay]), which only keys the strap's nightly rows.
      */
-    fun nightOf(end: Long, zone: ZoneId): LocalDate = Days.date(end, zone)
+    fun nightOf(end: Long, zone: TimeZone): LocalDate = Days.date(end, zone)
 
     /** The day [s] belongs to, by its end as shown ([nightOf]). */
-    fun nightOf(s: SleepSession, zone: ZoneId): LocalDate = nightOf(s.end, zone)
+    fun nightOf(s: SleepSession, zone: TimeZone): LocalDate = nightOf(s.end, zone)
 
     /** Where the end of every sleep that belongs to [date] ([nightOf]) falls: that day, midnight to midnight. */
-    fun endingOn(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): DayWindow = DayWindow.of(date, zone)
+    fun endingOn(date: LocalDate, zone: TimeZone): DayWindow = DayWindow.of(date, zone)
 
     /**
      * The span the night readings of [date]'s sleep are read over (heart rate, breathing, blood oxygen): from
@@ -46,19 +46,19 @@ object SleepHistory {
      * before is read whole and one that ended late that evening too. Readings outside the sleep are for the screens to
      * leave out.
      */
-    fun readingsOf(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): DayWindow =
+    fun readingsOf(date: LocalDate, zone: TimeZone): DayWindow =
         // By the clock, not hours back from midnight, which is an hour off when the clocks change.
-        DayWindow(date.minusDays(1).atTime(READINGS_FROM_HOUR, 0).atZone(zone).toEpochSecond(), endingOn(date, zone).to)
+        DayWindow(date.minusDays(1).atTime(READINGS_FROM_HOUR, 0).epochSeconds(zone), endingOn(date, zone).to)
 
     /**
      * The strap's own day for [s], kept through an edit: what the strap's nightly rows (its readiness with the night's
      * HRV and resting heart rate, and the sleep-apnea summary) are keyed by, so they go with the night from that strap
      * session whichever day it ends on. A session from before v2 has none and takes the day it ended on.
      */
-    fun strapDay(s: SleepSession, zone: ZoneId): LocalDate = s.strapDate ?: Days.date(s.end, zone)
+    fun strapDay(s: SleepSession, zone: TimeZone): LocalDate = s.strapDate ?: Days.date(s.end, zone)
 
     /** The main sleep of each day ([nightOf]): the longest session that ended on it and isn't a nap. */
-    fun mainSleeps(sessions: List<SleepSession>, zone: ZoneId): Map<LocalDate, SleepSession> =
+    fun mainSleeps(sessions: List<SleepSession>, zone: TimeZone): Map<LocalDate, SleepSession> =
         sessions.filter { !it.nap }.groupBy { nightOf(it, zone) }.mapValues { (_, v) -> v.maxBy { it.end - it.start } }
 
     /**
@@ -85,9 +85,13 @@ object SleepHistory {
 
     /**
      * Time asleep from the strap's stage totals, or the time in bed less awake when it didn't send them: the rule
-     * recovery counts by ([RecoveryEngine.asleepMinutes]).
+     * recovery counts by ([asleepMinutes]).
      */
-    fun asleepSeconds(s: SleepSession): Long = RecoveryEngine.asleepMinutes(s) * 60L
+    fun asleepSeconds(s: SleepSession): Long = asleepMinutes(s) * 60L
+
+    /** Asleep minutes: deep + light + REM, else time in bed less awake. */
+    fun asleepMinutes(s: SleepSession): Int = listOfNotNull(s.deepMinutes, s.lightMinutes, s.remMinutes).takeIf { it.isNotEmpty() }?.sum()
+        ?: (((s.end - s.start) / 60).toInt() - (s.awakeMinutes ?: 0))
 
     /**
      * The average of [asleep], the seconds asleep of the nights with a main sleep, or null with none. Each night counts
@@ -105,7 +109,7 @@ object SleepHistory {
      * Usual times over the [WEEK_NIGHTS] nights ending on [end], or null when none of them has sleep. Bedtime is
      * averaged from noon and wake time from midnight, so neither wraps around in a normal night.
      */
-    fun usualTimes(nights: Map<LocalDate, SleepSession>, end: LocalDate, zone: ZoneId): UsualTimes? {
+    fun usualTimes(nights: Map<LocalDate, SleepSession>, end: LocalDate, zone: TimeZone): UsualTimes? {
         val window = (0 until WEEK_NIGHTS).mapNotNull { nights[end.minusDays(it.toLong())] }
         if (window.isEmpty()) return null
         val bed = window.map { minutesFrom(it.start, zone, noon = true) }
@@ -114,17 +118,20 @@ object SleepHistory {
     }
 
     /** [minutes] past midnight as a time of day, wrapped into 0 until 24 h. */
-    fun clockMinutes(minutes: Int): Int = Math.floorMod(minutes, 24 * 60)
+    fun clockMinutes(minutes: Int): Int = minutes.mod(24 * 60)
 
-    private fun minutesFrom(epochSeconds: Long, zone: ZoneId, noon: Boolean): Double {
-        val t = Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalTime()
+    private fun minutesFrom(epochSeconds: Long, zone: TimeZone, noon: Boolean): Double {
+        val t = Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(zone).time
         return (if (noon) minutesAfterNoon(t) else t.hour * 60 + t.minute).toDouble()
     }
 
     /** Minutes since noon of [t], so a night never wraps at midnight: 12:00 is 0, 04:00 the next morning is 960. */
-    fun minutesAfterNoon(t: LocalTime): Int = Math.floorMod(t.hour * 60 + t.minute - 12 * 60, 24 * 60)
+    fun minutesAfterNoon(t: LocalTime): Int = (t.hour * 60 + t.minute - 12 * 60).mod(24 * 60)
 
     /** [minutesAfterNoon] of [epochSeconds] on the clock of [zone]. */
-    fun minutesAfterNoon(epochSeconds: Long, zone: ZoneId): Int =
-        minutesAfterNoon(Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalTime())
+    fun minutesAfterNoon(epochSeconds: Long, zone: TimeZone): Int =
+        minutesAfterNoon(Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(zone).time)
 }
+
+/** The strap's day for this sleep, null for a row from before v2. */
+val SleepSession.strapDate: LocalDate? get() = day.takeIf { it != 0L }?.let(DayKey::date)

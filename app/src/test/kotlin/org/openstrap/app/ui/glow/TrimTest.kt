@@ -3,8 +3,8 @@ package org.openstrap.app.ui.glow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.SleepEdits
 import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.SleepEdits
 
 /** The rules of the one trim bar for workouts, sleep and naps. */
 class TrimTest {

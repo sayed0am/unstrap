@@ -30,7 +30,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -72,6 +72,8 @@ import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.SleepRegularity
 
 /*
  * The Sleep tab (spec 5.2): "how did I sleep, and is it trending right". The night glows with its stages, the
@@ -274,7 +276,7 @@ private fun VitalsList(state: DayUiState, firstNights: Boolean, onOpen: (Metric)
  * night can be picked and the method is in the info sheet.
  */
 @Composable
-private fun RegularityCard(state: DayUiState, reg: org.openstrap.core.scores.SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
+private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
     val zone = ZoneId.systemDefault()
     val w = sleepWeek(state, reg, zone)
     val week = w?.let { bedWakeWeek(it, zone) }

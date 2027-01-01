@@ -1,12 +1,12 @@
 package org.openstrap.app.ui.dashboard
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.core.db.SleepEdit
-import org.openstrap.core.db.SleepSession
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.openstrap.core.db.SleepEdit
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.SleepEdits
 
 /** Deleted sleep names an entry by its times as shown (n-days follow-up 11), the user's when they moved it. */
 class DeletedDayTest {

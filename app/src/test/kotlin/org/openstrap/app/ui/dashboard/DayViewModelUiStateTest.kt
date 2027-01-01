@@ -34,7 +34,6 @@ import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepDay
-import org.openstrap.app.data.SleepEdits
 import org.openstrap.app.data.of
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.StageSpan
@@ -53,6 +52,7 @@ import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

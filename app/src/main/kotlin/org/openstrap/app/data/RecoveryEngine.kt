@@ -22,9 +22,14 @@ import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.LongRun
 import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.activeRanges
@@ -394,7 +399,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val strapOwners = mains.values.groupBy { SleepHistory.strapDay(it, zone) }.mapValues { (_, v) -> v.maxBy { it.end - it.start } }
         // Naps count toward a day's total sleep for the sleep balance. A nap belongs to the day it ended, as every sleep.
         val napsByDay = sessions.filter { it.nap }.groupBy { Days.start(SleepHistory.nightOf(it, zone), zone) }
-            .mapValues { (_, v) -> v.sumOf { asleepMinutes(it) } }
+            .mapValues { (_, v) -> v.sumOf { SleepHistory.asleepMinutes(it) } }
         val nights = mains.map { (morning, s) ->
             val stages = reads.stagesOf(s).map { Triple(it.start, it.end, it.stage) }
             val strapDay = SleepHistory.strapDay(s, zone).takeIf { strapOwners[it] == s }
@@ -519,7 +524,9 @@ class RecoveryEngine(private val dao: HealthDao) {
             sleepRestingHr = runMains.map { (morning, s) -> s.start to reference(morning, s) },
             sleepHrvScore = base.nights.filter { it.end > simFrom && it.start < simTo }.map { it.start to hrvContributor(readinessOf(it)) },
             sleepLengths = Recovery.sleepLengths(
-                sleeps.map { Recovery.SleepSpan(it.start, it.end, asleepMinutes(it), main = runMains.containsValue(it)) }, base.sleepNeed,
+                sleeps.map {
+                    Recovery.SleepSpan(it.start, it.end, SleepHistory.asleepMinutes(it), main = runMains.containsValue(it))
+                }, base.sleepNeed,
             ),
         )
         val charge = Recovery.charge(
@@ -825,7 +832,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val sleepHr = hr.filter { inSleep(it.first) && it.second in Recovery.HR_MIN_BPM..Recovery.HR_MAX_BPM }
         val sleepBpm = sleepHr.map { it.second.toFloat() }
         val rmssd = NightMetrics.sleepHrvReadings(hrv, s.start, s.end)
-        val asleep = asleepMinutes(s)
+        val asleep = SleepHistory.asleepMinutes(s)
         val skinValues = skin.filter { inSleep(it.timestamp) }.map { it.celsius }
         val spo2Values = spo2.filter { inSleep(it.timestamp) }.map { it.percent.toFloat() }
         return Recovery.Night(
@@ -929,10 +936,6 @@ class RecoveryEngine(private val dao: HealthDao) {
         /** [SleepHistory.mainSleeps] keyed by each day's local midnight: one main sleep per day, the day it ended. */
         internal fun mainsByMorning(sessions: List<SleepSession>, zone: ZoneId): Map<Long, SleepSession> =
             SleepHistory.mainSleeps(sessions, zone).mapKeys { (day, _) -> Days.start(day, zone) }
-
-        /** Asleep minutes: deep + light + REM, else time in bed less awake. */
-        fun asleepMinutes(s: SleepSession): Int = listOfNotNull(s.deepMinutes, s.lightMinutes, s.remMinutes).takeIf { it.isNotEmpty() }?.sum()
-            ?: (((s.end - s.start) / 60).toInt() - (s.awakeMinutes ?: 0))
 
         /** Days of the readiness trend, ending on the day shown. */
         const val TREND_DAYS = 7

@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -10,10 +12,9 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
+import org.openstrap.core.scores.Summaries
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * One rule for a minute's steps (data integrity item 23.1): a minute over 250 steps is bad data everywhere, so Today,

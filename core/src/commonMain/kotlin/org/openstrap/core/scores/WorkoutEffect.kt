@@ -3,7 +3,6 @@ package org.openstrap.core.scores
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.sqrt
-import org.openstrap.core.scores.vo2Reserve
 
 /**
  * What a phone workout did to you, worked out in pure Kotlin like [Recovery]: EPOC, aerobic training effect, recovery

@@ -1,28 +1,28 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.ItemRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.core.db.SleepSession
+import androidx.compose.ui.res.stringResource
 import java.time.ZoneId
+import org.openstrap.app.R
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
+import org.openstrap.app.ui.glow.ItemRow
+import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.db.SleepSession
+import org.openstrap.core.scores.SleepEdits
 
 /**
  * Deleted sleep (edit spec 4.4), from the You page's Your data while there's something in it: each night or nap deleted

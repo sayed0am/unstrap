@@ -1,9 +1,10 @@
 package org.openstrap.app.data
 
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.io.File
+import org.openstrap.core.scores.SleepSource
 
 /**
  * Sleep is read through [SleepSource] (or the repository's wrappers of it), so every screen, widget and model counts

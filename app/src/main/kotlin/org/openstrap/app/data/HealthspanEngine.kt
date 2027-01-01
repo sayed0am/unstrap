@@ -14,7 +14,10 @@ import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.core.scores.SleepSource
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.UserProfile
 
@@ -133,7 +136,7 @@ class HealthspanEngine(private val dao: HealthDao) {
         val resolved = sleepSource.resolvedOnce(from, to)
         val sessions = sleepSource.shown(resolved)
         val mains = RecoveryEngine.mainsByMorning(sessions, zone).filterKeys { it in from until asOf }
-        val asleep = mains.mapValues { RecoveryEngine.asleepMinutes(it.value) }
+        val asleep = mains.mapValues { SleepHistory.asleepMinutes(it.value) }
 
         // Resting HR: the logged lowest 30-minute mean, else worked out from the night's heart rate the same way.
         val logged = DayKey.datesIn(from, to, zone)

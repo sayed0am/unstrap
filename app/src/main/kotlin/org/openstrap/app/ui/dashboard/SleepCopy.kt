@@ -7,10 +7,8 @@ import kotlin.math.roundToInt
 import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.HeartReadings
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.dayStat
+import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.normal
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ChartPoint
@@ -21,7 +19,10 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
+import org.openstrap.core.scores.HeartReadings
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
 
 /*
@@ -106,7 +107,7 @@ internal object SleepCopy {
     /** The last 7 nights' values of [metric], oldest first, the night shown last with the same value as its Day. */
     fun nightWeek(state: DayUiState, metric: Metric): List<Pair<java.time.LocalDate, Float?>> {
         val p = pick(metric) ?: return emptyList()
-        return state.nights.takeLast(org.openstrap.app.data.SleepHistory.WEEK_NIGHTS).map { n ->
+        return state.nights.takeLast(org.openstrap.core.scores.SleepHistory.WEEK_NIGHTS).map { n ->
             n.date to if (n.date == state.date) nightValue(state, metric) else n.session?.let { p(n) }
         }
     }
@@ -410,7 +411,7 @@ internal object SleepCopy {
     fun yourTimes(from: String, to: String, strings: Strings = Strings.app): String =
         strings.format(R.string.day_sleep_your_times, strapSaw(from, to, strings))
 
-    /** The score's info sheet, when the strap's score was moved for the user's times ([org.openstrap.app.data.SleepEdits.anchored]). */
+    /** The score's info sheet, when the strap's score was moved for the user's times ([org.openstrap.core.scores.SleepEdits.anchored]). */
     val SCORE_FROM_YOUR_TIMES: String get() = Strings.app.get(R.string.day_sleep_score_from_your_times)
 
     /* ------------------------------------------ Delete (edit spec 4.3) ---------------------------------- */

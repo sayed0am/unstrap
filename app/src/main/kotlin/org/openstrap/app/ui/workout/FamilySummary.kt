@@ -18,6 +18,7 @@ import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.Games
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 
@@ -280,7 +281,8 @@ object FamilySummary {
         if (readings.isEmpty() || points < 2) return List(points.coerceAtLeast(0)) { null }
         val first = readings.first().first
         val span = (readings.last().first - first).coerceAtLeast(1)
-        val raw = org.openstrap.app.data.Summaries.bucketMeans(readings, points, { ((it.first - first) * (points - 1) / span).toInt().coerceIn(0, points - 1) }, { it.second.toFloat() })
+        val bucket = { r: Pair<Long, Int> -> ((r.first - first) * (points - 1) / span).toInt().coerceIn(0, points - 1) }
+        val raw = Summaries.bucketMeans(readings, points, bucket) { it.second.toFloat() }
         val half = window / 2
         return raw.indices.map { i ->
             if (raw[i] == null) null

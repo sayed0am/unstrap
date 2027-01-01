@@ -13,6 +13,10 @@ import org.openstrap.core.db.DailyPai
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.NightMetrics
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.protocol.services.StepTotals
 

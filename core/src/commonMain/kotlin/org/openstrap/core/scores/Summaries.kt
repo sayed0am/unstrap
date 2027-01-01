@@ -1,12 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepStage
-import org.openstrap.core.scores.HeartRate
-import org.openstrap.core.scores.Recovery
 
 /** Pure aggregation helpers for the dashboard; kept free of Android types so they're unit-testable. */
 @Suppress("TooManyFunctions")
@@ -25,12 +24,12 @@ object Summaries {
      * clocks change on has 23 or 25 hours, so a minute goes by its local hour rather than by hours since midnight:
      * the hour that repeats shares its bucket, and the one skipped stays empty.
      */
-    fun hourlySteps(minutes: List<ActivityMinute>, dayStart: Long, zone: ZoneId = ZoneId.systemDefault()): List<Float> {
+    fun hourlySteps(minutes: List<ActivityMinute>, dayStart: Long, zone: TimeZone): List<Float> {
         val buckets = FloatArray(HOURS)
         val dayEnd = Days.end(dayStart, zone)
         for (m in minutes) {
             if (m.timestamp < dayStart || m.timestamp >= dayEnd) continue
-            buckets[Instant.ofEpochSecond(m.timestamp).atZone(zone).hour] += steps(m).toFloat()
+            buckets[Instant.fromEpochSeconds(m.timestamp).toLocalDateTime(zone).hour] += steps(m).toFloat()
         }
         return buckets.toList()
     }
@@ -51,10 +50,10 @@ object Summaries {
 
     /** Merges heart rate from dedicated HR samples and per-minute activity, preferring HR samples. */
     fun heartRateSeries(hr: List<HeartRateSample>, minutes: List<ActivityMinute>): List<Pair<Long, Int>> {
-        val byTime = sortedMapOf<Long, Int>()
+        val byTime = HashMap<Long, Int>()
         for (m in minutes) if (m.heartRate != null && m.heartRate in HeartRate.VALID) byTime[m.timestamp] = m.heartRate
         for (s in hr) if (s.bpm in HeartRate.VALID) byTime[s.timestamp] = s.bpm
-        return byTime.map { it.key to it.value }
+        return byTime.entries.sortedBy { it.key }.map { it.key to it.value }
     }
 
     /**
@@ -78,7 +77,7 @@ object Summaries {
     /** Averages a series into fixed buckets (e.g. 5 minutes) for a calmer chart line. */
     fun bucketAverage(series: List<Pair<Long, Int>>, bucketSeconds: Long = 300): List<Pair<Long, Int>> =
         series.groupBy { it.first / bucketSeconds * bucketSeconds }
-            .map { (t, v) -> t to Math.round(v.map { it.second }.average()).toInt() }
+            .map { (t, v) -> t to (v.map { it.second }.average()).rounded() }
             .sortedBy { it.first }
 
     /**
@@ -103,7 +102,7 @@ object Summaries {
                 if (best == null || avg < best) best = avg
             }
         }
-        return best?.let { Math.round(it).toInt() }
+        return best?.let { it.rounded() }
     }
 
     /** Minutes of heart-rate data a day needs before we estimate its resting HR ourselves. */

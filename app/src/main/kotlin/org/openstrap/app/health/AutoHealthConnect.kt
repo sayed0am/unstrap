@@ -7,6 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -16,7 +17,6 @@ import org.openstrap.app.data.catching
 import org.openstrap.app.device.StrapController
 import org.openstrap.core.settings.HealthConnectAuto
 import org.openstrap.core.settings.SettingsStore
-import java.util.concurrent.TimeUnit
 
 /**
  * Auto sync to Health Connect's decisions: what range to write and when. Plain functions, so every boundary is tested.
@@ -59,12 +59,12 @@ object AutoHealthConnect {
 
     /**
      * The range written after a sleep the strap started at [strapStart] was edited: one that reaches every time it
-     * can be shown at ([org.openstrap.app.data.SleepEdits.MAX_SHIFT_SECONDS] either side of a session up to 16 h), not
+     * can be shown at ([org.openstrap.core.scores.SleepEdits.MAX_SHIFT_SECONDS] either side of a session up to 16 h), not
      * past [now]. The export's own sleep delete reaches a day further back.
      */
     fun sleepRange(strapStart: Long, now: Long): Pair<Long, Long> {
-        val shift = org.openstrap.app.data.SleepEdits.MAX_SHIFT_SECONDS
-        return strapStart - shift to minOf(now, strapStart + org.openstrap.app.data.SleepEdits.SLEEP_MAX_SECONDS + shift)
+        val shift = org.openstrap.core.scores.SleepEdits.MAX_SHIFT_SECONDS
+        return strapStart - shift to minOf(now, strapStart + org.openstrap.core.scores.SleepEdits.SLEEP_MAX_SECONDS + shift)
     }
 
     /** Why auto sync has to stop: Health Connect not [available], or the write permissions not [granted]. Null when fine. */

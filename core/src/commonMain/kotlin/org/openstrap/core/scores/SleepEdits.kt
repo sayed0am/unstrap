@@ -1,13 +1,9 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import kotlin.math.abs
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.minutes
-import org.openstrap.core.scores.sleepScore
-import org.openstrap.core.scores.wasoMinutes
 
 /**
  * The user's own times for a sleep or nap the strap detected, or its removal ([SleepEdit]). The strap's rows and
@@ -228,7 +224,7 @@ object SleepEdits {
         val before = heartRate.filter { it.first in start - 3600 until start }.map { it.second }
         if (during.isEmpty() || before.isEmpty()) return null
         val avg = during.average().toFloat()
-        return if (abs(avg - before.average().toFloat()) <= STILL_BPM) Math.round(avg) else null
+        return if (abs(avg - before.average().toFloat()) <= STILL_BPM) avg.rounded() else null
     }
 
     /**

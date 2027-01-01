@@ -1,12 +1,12 @@
 package org.openstrap.app.ui.glow
 
 import org.openstrap.app.presentation.SECONDS_PER_MINUTE
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.presentation.StageSpan
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 
 /*
  * One night as every sleep picture and sentence reads it. The stage rows are the only source for the time asleep, the

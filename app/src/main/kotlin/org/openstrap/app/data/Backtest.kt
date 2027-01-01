@@ -6,6 +6,7 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.softMinK
 import org.openstrap.core.scores.softScore

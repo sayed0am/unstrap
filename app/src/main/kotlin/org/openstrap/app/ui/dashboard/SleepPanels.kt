@@ -7,7 +7,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.usualTimes
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
@@ -17,6 +17,7 @@ import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.glow.pictures.BedWake
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
 
 /**

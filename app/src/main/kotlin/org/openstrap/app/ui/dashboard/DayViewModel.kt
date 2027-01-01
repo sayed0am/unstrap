@@ -34,13 +34,10 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DayData
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.DayValue
-import org.openstrap.app.data.HeartReadings
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.SleepEdits
-import org.openstrap.app.data.SleepHistory
-import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.catching
+import org.openstrap.app.data.hourlySteps
 import org.openstrap.app.presentation.ChartPoint
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.StageSpan
@@ -50,6 +47,10 @@ import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.PaiSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.HeartReadings
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.Summaries
 import org.openstrap.core.settings.UserProfile
 
 /** Nights of sleep loaded for the week view and the in-sleep vitals' usual values. */
@@ -130,7 +131,7 @@ data class DayUiState(
     val stressStrip: List<Float?> = emptyList(),
 ) {
     /** From the stages, else the session's own count: a night without stages has its awake minutes out. */
-    val asleepSeconds: Long? get() = sleepBreakdown?.asleepSeconds ?: sleep?.let(org.openstrap.app.data.SleepHistory::asleepSeconds)
+    val asleepSeconds: Long? get() = sleepBreakdown?.asleepSeconds ?: sleep?.let(org.openstrap.core.scores.SleepHistory::asleepSeconds)
 
     /**
      * True when the Sleep score shown isn't the strap's own: the user moved the sleep's times 15 minutes or more, so

@@ -1,12 +1,10 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.ZoneId
 import kotlin.math.ln
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.HrvSample
 import org.openstrap.core.db.NightMetricsRow
 import org.openstrap.core.db.StrapReadinessRow
-import org.openstrap.core.scores.Recovery
 
 /** OpenStrap's own nightly inputs as logged for the calibration review (evidence-review.md, implementation step 1). */
 object NightMetrics {
@@ -25,14 +23,14 @@ object NightMetrics {
      * Recovery's "what drove it" rounds the same mean the same way, so they cannot differ.
      */
     fun sleepHrv(hrv: List<HrvSample>, start: Long, end: Long): Float? =
-        hrvMean(sleepHrvReadings(hrv, start, end))?.let { Math.round(it).toFloat() }
+        hrvMean(sleepHrvReadings(hrv, start, end))?.let { it.rounded().toFloat() }
 
     /** `hrv_n`: ln of the night's mean gated RMSSD; null without one. Never change this inside a baseline. */
     fun hrvLn(n: Recovery.Night): Float? = n.hrv?.takeIf { it > 0 }?.let { ln(it) }
 
     /** [n]'s row, under the date its morning ([Recovery.Night.day], a local midnight in [zone]) has there. */
-    fun row(n: Recovery.Night, strap: StrapReadinessRow?, now: Long, zone: ZoneId) = NightMetricsRow(
-        day = Days.date(n.day, zone).toKotlinLocalDate(),
+    fun row(n: Recovery.Night, strap: StrapReadinessRow?, now: Long, zone: TimeZone) = NightMetricsRow(
+        day = Days.date(n.day, zone),
         updatedAt = now,
         hrvLn = hrvLn(n),
         hrvSamples = n.hrvSamples,

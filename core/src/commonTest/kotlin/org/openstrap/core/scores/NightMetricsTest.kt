@@ -1,10 +1,9 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.openstrap.core.db.HrvSample
-import org.openstrap.core.scores.Recovery
 
 /** The night's HRV: one gate and one rounding for Recovery and for every screen. */
 class NightMetricsTest {
@@ -13,7 +12,7 @@ class NightMetricsTest {
 
     private fun at(t: Long, ms: Int) = HrvSample(t, ms)
 
-    @Test fun `only readings inside the sleep and from 5 to 200 ms count`() {
+    @Test fun onlyReadingsInsideTheSleepAndFrom5To200MsCount() {
         val readings = listOf(
             at(start - 1, 60), at(start, 40), at(start + 600, 4), at(start + 1200, 5), at(start + 1800, 200),
             at(start + 2400, 201), at(end, 60), at(end + 1, 90),
@@ -23,21 +22,21 @@ class NightMetricsTest {
         assertEquals(76.25f, NightMetrics.hrvMean(NightMetrics.sleepHrvReadings(readings, start, end)))
     }
 
-    @Test fun `the figure shown is the mean to the nearest whole ms`() {
+    @Test fun theFigureShownIsTheMeanToTheNearestWholeMs() {
         // 51.5 goes up and 51.33 down; a cut to a whole number would give 51 for both.
         assertEquals(52f, NightMetrics.sleepHrv(listOf(at(start, 51), at(start + 60, 52)), start, end))
         assertEquals(51f, NightMetrics.sleepHrv(listOf(at(start, 51), at(start + 60, 51), at(start + 120, 52)), start, end))
     }
 
-    @Test fun `a night with no clean reading has no figure`() {
+    @Test fun aNightWithNoCleanReadingHasNoFigure() {
         assertNull(NightMetrics.sleepHrv(emptyList(), start, end))
         assertNull(NightMetrics.sleepHrv(listOf(at(start + 10, 3), at(start + 20, 400)), start, end))
         assertNull(NightMetrics.hrvMean(emptyList()))
     }
 
-    @Test fun `the screens and Recovery take the same mean`() {
+    @Test fun theScreensAndRecoveryTakeTheSameMean() {
         val readings = (0 until 20).map { at(start + it * 600L, 30 + it * 3) }
         val mean = NightMetrics.hrvMean(NightMetrics.sleepHrvReadings(readings, start, end))!!
-        assertEquals(Math.round(mean).toFloat(), NightMetrics.sleepHrv(readings, start, end))
+        assertEquals(mean.rounded().toFloat(), NightMetrics.sleepHrv(readings, start, end))
     }
 }

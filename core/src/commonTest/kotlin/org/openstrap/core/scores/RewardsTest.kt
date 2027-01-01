@@ -8,7 +8,6 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.WeekResult
@@ -18,7 +17,7 @@ class RewardsTest {
     private val monday = DayOfWeek.MONDAY
 
     /** 2026-10-26 is a Monday. */
-    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).toInstant(utc).epochSeconds
+    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).epochSeconds(utc)
 
     private fun workout(date: String, hour: Int, minutes: Int = 30, sport: Int = 52, mine: Boolean = true, gps: Float? = null, stretches: List<Rewards.Stretch> = emptyList()) =
         at(date, hour).let { s -> Rewards.Done(s, s, s + minutes * 60L, sport, minutes * 60L, mine, gps, gps, stretches) }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinTimeZone
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
@@ -35,7 +36,10 @@ import org.openstrap.core.db.StressSample
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.NightMetrics
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.SleepSource
 import org.openstrap.core.scores.stressCounts
 import org.openstrap.core.scores.stressExcluded
 import org.openstrap.core.scores.stressTails
@@ -146,7 +150,8 @@ class HealthRepository(
     private suspend fun logNight(n: Recovery.Night) {
         // The strap's row for the strap's own night, which may be another day's when the night was moved.
         val strap = n.strapDay?.let { dao.strapReadinessOnce(it, it).firstOrNull() }
-        dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, System.currentTimeMillis() / 1000, ZoneId.systemDefault())))
+        val zone = ZoneId.systemDefault().toKotlinTimeZone()
+        dao.insertNightMetrics(listOf(NightMetrics.row(n, strap, System.currentTimeMillis() / 1000, zone)))
     }
 
     /** The morning check-in for [date], 1-5, or null before the user answered. */

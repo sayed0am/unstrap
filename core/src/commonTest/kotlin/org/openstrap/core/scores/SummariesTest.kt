@@ -1,8 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepStage
@@ -16,7 +16,7 @@ class SummariesTest {
         val buckets = Summaries.hourlySteps(
             listOf(minute(day, 10), minute(day + 59 * 60, 5), minute(day + 3600, 7), minute(day + 25 * 3600, 99)),
             day,
-            java.time.ZoneOffset.UTC,
+            kotlinx.datetime.TimeZone.UTC,
         )
         assertEquals(24, buckets.size)
         assertEquals(15f, buckets[0])
