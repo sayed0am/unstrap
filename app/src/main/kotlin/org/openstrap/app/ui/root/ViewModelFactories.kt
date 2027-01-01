@@ -17,7 +17,7 @@ import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.WorkoutAnalysis
 
 /**

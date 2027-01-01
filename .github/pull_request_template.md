@@ -19,9 +19,9 @@ If it talks to the strap: the strap's firmware, what was sent, and what came bac
 
 ## Checks
 
-- [ ] `./gradlew :core:jvmTest :protocol:jvmTest :straps:heartrate:jvmTest :app:testDebugUnitTest`
+- [ ] `./gradlew :core:jvmTest :ui:testAndroidHostTest :protocol:jvmTest :straps:heartrate:jvmTest :app:testDebugUnitTest`
 - [ ] `./gradlew :app:testDebugUnitTest -PtestLocale=de-DE`
-- [ ] `./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm`
+- [ ] `./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :ui:detektMainAndroid :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm`
 - [ ] `./gradlew :app:verifyRoborazziDebug` passes, or the PR includes new screenshots recorded with `recordRoborazziDebug` because the change is meant to look different
 - [ ] New strings are in English, Spanish and Simplified Chinese
 - [ ] Tests for the new behaviour, not only the happy path

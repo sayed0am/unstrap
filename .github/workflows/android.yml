@@ -23,7 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Test
-        run: ./gradlew :core:jvmTest :core:testAndroidHostTest :protocol:jvmTest :straps:heartrate:jvmTest :detekt-rules:test :app:testDebugUnitTest
+        run: ./gradlew :core:jvmTest :core:testAndroidHostTest :ui:testAndroidHostTest :protocol:jvmTest :straps:heartrate:jvmTest :detekt-rules:test :app:testDebugUnitTest
 
       # The screenshot tests against the pictures stored in app/src/test/screenshots (a UI change must record new ones:
       # ./gradlew :app:recordRoborazziDebug). Only the screenshot classes run, not the whole suite again.
@@ -63,7 +63,7 @@ jobs:
       # detekt checks the debug build only: release differs by four stub files in app/src/release, and checking it too
       # compiled the whole app a second time, about 5 of this step's 7 minutes.
       - name: Lint and static analysis
-        run: ./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm :straps:pretend-helio:detektMainJvm
+        run: ./gradlew :app:lintDebug :app:detektDebug :core:detektMainJvm :ui:detektMainAndroid :protocol:detektMainJvm :straps:heartrate:detektMainJvm :straps:testing:detektMainJvm :straps:pretend-helio:detektMainJvm
 
       # Only when lint ran: a missing report would hide a failure before it.
       - uses: github/codeql-action/upload-sarif@v4
@@ -96,7 +96,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Shared tests on an iPhone simulator
-        run: ./gradlew :core:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :iphone:detektCommonMainSourceSet :iphone:detektAppleMainSourceSet :iphone:detektIosMainSourceSet :iphone:detektIosSimulatorArm64MainSourceSet :bluetooth-test:compileKotlinMacosArm64
+        run: ./gradlew :core:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :iphone:detektCommonMainSourceSet :iphone:detektAppleMainSourceSet :iphone:detektIosMainSourceSet :iphone:detektIosSimulatorArm64MainSourceSet :bluetooth-test:compileKotlinMacosArm64
 
       # The app itself, for an iPhone and unsigned: nothing here has a signing key.
       - name: Build the iPhone app
@@ -108,6 +108,7 @@ jobs:
           name: test-reports-ios
           path: |
             core/build/reports/tests/
+            ui/build/reports/tests/
             protocol/build/reports/tests/
             straps/*/build/reports/tests/
             iphone/build/reports/tests/

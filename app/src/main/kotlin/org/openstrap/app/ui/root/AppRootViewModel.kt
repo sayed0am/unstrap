@@ -137,7 +137,7 @@ class AppRootViewModel(
     private val healthConnect: HealthConnectExporter,
     updater: AppUpdater,
     private val weightLog: WeightLog,
-    /** Every workout, the one merged list ([org.openstrap.app.ui.workout.WorkoutsViewModel.workouts]). */
+    /** Every workout, the one merged list ([org.openstrap.ui.workout.WorkoutsViewModel.workouts]). */
     private val workouts: StateFlow<List<WorkoutAnalysis>>,
     /** Where the rewards are worked out, off the main thread. */
     private val work: CoroutineDispatcher = Dispatchers.Default,

@@ -21,7 +21,8 @@ import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.glow.GlowStretchScreen
 import org.openstrap.app.ui.glow.PickerSports
 import org.openstrap.app.ui.glow.STRETCH_ROOM_S
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.app.ui.workout.dayMinuteHeartRate
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 /** When the phone's saved workouts were, as recorded, which nothing else can be saved over. */
 @Composable

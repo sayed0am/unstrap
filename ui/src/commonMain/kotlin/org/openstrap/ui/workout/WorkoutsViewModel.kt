@@ -1,10 +1,7 @@
-package org.openstrap.app.ui.workout
+package org.openstrap.ui.workout
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,19 +18,19 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.Today
-import org.openstrap.app.data.dayMinuteHeartRate
-import org.openstrap.app.data.of
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import org.openstrap.core.catching
-import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.repositories.WorkoutRepository
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.UsualDrop
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutSuggestions
-
-/** The data layer's summary, kept under its old name for the screens. */
-typealias PhoneSummary = org.openstrap.core.repositories.WorkoutSummaryData
+import org.openstrap.core.scores.logWarning
+import org.openstrap.core.today.PhoneClock
 
 /** What reading the workout open in detail has found so far. */
 sealed interface OpenedWorkout {
@@ -54,17 +51,14 @@ sealed interface OpenedWorkout {
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutsViewModel(
     private val repo: WorkoutRepository,
-    /** The clock today and now are read from, asked afresh each time. Tests pass one they move by hand. */
-    private val clock: () -> Clock = { Clock.systemDefaultZone() },
-    /** The phone's clock, time zone or date changed ([Today.changes]), so today is read again at once. */
+    private val clock: PhoneClock = PhoneClock(),
+    /** The phone's clock, time zone or date changed, so today is read again at once. */
     dateChanges: Flow<Unit> = emptyFlow(),
     /** Where rows are worked into what the screens show, off the main thread (audit C7). */
     private val work: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     /** Today as it moves, so the suggestions' window moves on at midnight (audit C10). */
-    private val today: Flow<LocalDate> = Today.dates(clock, dateChanges)
-
-    private fun nowSeconds(): Long = clock().instant().epochSecond
+    private val today: Flow<LocalDate> = clock.dates(dateChanges)
 
     /**
      * The strap's workouts and the phone's, newest first, worked out off the main thread. Zones fill in after the
@@ -89,7 +83,7 @@ class WorkoutsViewModel(
      * saved workouts and stretches answered "Not a workout" never count.
      */
     val suggestions: StateFlow<List<WorkoutSuggestions.Suggestion>> = today
-        .flatMapLatest { d -> repo.suggestions(DayWindow.of(d.minusDays(1)).from, ::nowSeconds) }
+        .flatMapLatest { d -> repo.suggestions(DayWindow.of(d.minus(1, DateTimeUnit.DAY), clock.zone()).from, clock::seconds) }
         .flowOn(work)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -112,7 +106,7 @@ class WorkoutsViewModel(
      * when there is one. [backfill] works out the effect of a workout from before there was one and saves it
      * ([backfillEffect]) as the summary opens. Off, opening the summary writes nothing.
      */
-    fun phoneSummary(start: Long, backfill: Boolean = true): Flow<PhoneSummary?> =
+    fun phoneSummary(start: Long, backfill: Boolean = true): Flow<WorkoutSummaryData?> =
         repo.phoneSummary(start).flowOn(work)
             .onStart { if (backfill) backfillEffect(start) }
 
@@ -123,23 +117,23 @@ class WorkoutsViewModel(
      */
     private fun backfillEffect(start: Long) {
         viewModelScope.launch(work) {
-            catching { repo.backfillEffect(start) }.onFailure { Log.w("unstrap", "effect backfill failed for $start", it) }
+            catching { repo.backfillEffect(start) }.onFailure { logWarning("effect backfill failed for $start: $it") }
         }
     }
 
     /**
-     * Your usual heart rate drop in the first minute after a workout, before [before] ([SummaryCopy.usualDrop]): from
+     * Your usual heart rate drop in the first minute after a workout, before [before] ([UsualDrop]): from
      * the strap's own workouts, whose recording runs on after the end, and only those ended from a real effort
      * ([WorkoutAnalysis.recoveryIsMeaningful]). Phone workouts keep no drop yet. Null with too few.
      */
     suspend fun usualDrop(before: Long): Int? = withContext(work) {
-        SummaryCopy.usualDrop(repo.recoveryDrops(before, SummaryCopy.USUAL_DROP_OF * 2))
+        UsualDrop.of(repo.recoveryDrops(before, UsualDrop.OF * 2))
     }
 
     fun open(start: Long?) { openStart.value = start }
 
-    /** Deletes a strap workout and keeps it from coming back with a later sync ([HealthDao.deleteStrapWorkout]). */
+    /** Deletes a strap workout and keeps it from coming back with a later sync ([WorkoutRepository.deleteStrapWorkout]). */
     fun deleteStrapWorkout(start: Long) {
-        viewModelScope.launch { repo.deleteStrapWorkout(start, nowSeconds()) }
+        viewModelScope.launch { repo.deleteStrapWorkout(start, clock.seconds()) }
     }
 }

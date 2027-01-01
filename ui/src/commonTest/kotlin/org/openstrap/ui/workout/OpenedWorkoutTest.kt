@@ -1,8 +1,8 @@
-package org.openstrap.app.ui.workout
+package org.openstrap.ui.workout
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.WorkoutAnalysis
 
@@ -13,7 +13,7 @@ class OpenedWorkoutTest {
         start + 600, emptyList(), null, null, null, null, List(5) { 0 }, 190,
     )
 
-    @Test fun `no workout at the key is missing, not loading`() {
+    @Test fun `no workout at the key is missing and not loading`() {
         assertEquals(OpenedWorkout.Missing(100), OpenedWorkout.of(100, null))
         assertNotEquals(OpenedWorkout.Loading, OpenedWorkout.of(100, null))
     }

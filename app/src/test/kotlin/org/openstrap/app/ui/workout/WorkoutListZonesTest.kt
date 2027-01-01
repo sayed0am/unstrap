@@ -30,6 +30,7 @@ import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

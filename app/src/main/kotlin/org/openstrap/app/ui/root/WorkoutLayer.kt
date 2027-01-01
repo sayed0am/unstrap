@@ -59,7 +59,8 @@ import org.openstrap.app.ui.glow.readyLast
 import org.openstrap.app.ui.workout.GlanceAction
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.StartCopy
-import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.app.ui.workout.dayMinuteHeartRate
+import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.SportSettings
