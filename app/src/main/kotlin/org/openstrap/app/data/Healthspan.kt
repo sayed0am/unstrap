@@ -1,8 +1,5 @@
 package org.openstrap.app.data
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.settings.UserProfile
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -212,16 +209,13 @@ object Healthspan {
     // Combining them (§1, §3.7, §5)
     // ------------------------------------------------------------------------------------------------
 
-    enum class Habit(@StringRes private val labelId: Int, val fitness: Boolean) {
-        Strength(R.string.core_healthspan_habit_strength, false),
-        Vo2max(R.string.core_healthspan_habit_vo2max, true),
-        Steps(R.string.core_healthspan_habit_steps, true),
-        Regularity(R.string.core_healthspan_habit_regularity, false),
-        RestingHr(R.string.core_healthspan_habit_resting_hr, true),
-        TimeAsleep(R.string.core_healthspan_habit_time_asleep, false),
-        ;
-
-        val label: String get() = Strings.app.get(labelId)
+    enum class Habit(val fitness: Boolean) {
+        Strength(false),
+        Vo2max(true),
+        Steps(true),
+        Regularity(false),
+        RestingHr(true),
+        TimeAsleep(false),
     }
 
     /** One window's averaged inputs; null where there isn't enough data for that habit, which scores as typical. */
@@ -323,19 +317,16 @@ object Healthspan {
      * Why there is no estimate, in the order checked. [profile]: the user can fix it in their profile. [learning]: there
      * isn't enough data yet, so the card starts at the user's own age.
      */
-    enum class Withheld(@StringRes private val reasonId: Int, val profile: Boolean = false, val learning: Boolean = false) {
-        NoAge(R.string.core_healthspan_withheld_no_age, profile = true),
-        Age(R.string.core_healthspan_withheld_age),
-        Sex(R.string.core_healthspan_withheld_sex, profile = true),
-        Medication(R.string.core_healthspan_withheld_medication),
-        Learning(R.string.core_healthspan_withheld_learning, learning = true),
-        RestingHr(R.string.core_healthspan_withheld_resting_hr, learning = true),
-        Steps(R.string.core_healthspan_withheld_steps, learning = true),
-        Regularity(R.string.core_healthspan_withheld_regularity, learning = true),
-        Sleep(R.string.core_healthspan_withheld_sleep, learning = true),
-        ;
-
-        val reason: String get() = Strings.app.get(reasonId)
+    enum class Withheld(val profile: Boolean = false, val learning: Boolean = false) {
+        NoAge(profile = true),
+        Age,
+        Sex(profile = true),
+        Medication,
+        Learning(learning = true),
+        RestingHr(learning = true),
+        Steps(learning = true),
+        Regularity(learning = true),
+        Sleep(learning = true),
     }
 
     /** What the profile can be missing for an estimate. */

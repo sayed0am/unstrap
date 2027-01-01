@@ -1,7 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -27,13 +25,6 @@ object Vo2max {
     /** The NASA model's standard error of estimate, METs (≈ 5 ml/kg/min). */
     const val SEE_METS = 1.45f
     const val ML_PER_MET = 3.5f
-
-    /** The worksheet's question, Jurca 2005 Figure 1 (shortened): the user's usual pattern of physical activity. */
-    val ACTIVITY_LEVELS: List<String>
-        get() = listOf(
-            R.string.core_vo2_activity_inactive, R.string.core_vo2_activity_light, R.string.core_vo2_activity_aerobic_low,
-            R.string.core_vo2_activity_aerobic_mid, R.string.core_vo2_activity_aerobic_high,
-        ).map(Strings.app::get)
 
     /** Withholding rules. */
     const val MIN_RHR_NIGHTS = 5

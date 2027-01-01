@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.app.presentation.commonLifts
 import org.openstrap.app.ui.glow.HaloStepper
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.BigNumber
@@ -519,7 +520,8 @@ private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?
                 }
             },
         )
-        val names = Strength.exerciseList(used).filter { typed.isBlank() || it.contains(typed.trim(), ignoreCase = true) }
+        val names = Strength.exerciseList(used, Strength.commonLifts)
+            .filter { typed.isBlank() || it.contains(typed.trim(), ignoreCase = true) }
         val nowLabel = stringResource(R.string.workout_live_exercise_now)
         Column {
             names.forEachIndexed { i, name ->

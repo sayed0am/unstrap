@@ -35,11 +35,11 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | Step | What | State |
 |---|---|---|
 | 0 | Strap code shared, with login, live heart rate and history sync working from a Mac | Done ([#134](https://github.com/sayed0am/unstrap/pull/134)) |
-| 1 | Score models to `core` | Under way ([#135](https://github.com/sayed0am/unstrap/issues/135)) |
+| 1 | Score models to `core` | Under way, by the maintainer |
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
-| 3 | Settings to `core` | Under way, by the maintainer |
-| 4 | Repositories to `core`, view models to `ui` | After steps 2 and 3 |
+| 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
+| 4 | Repositories to `core`, view models to `ui` | After steps 1 to 3 |
 | 5 | Screens, words and fonts to `ui` | After step 4 |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
@@ -59,10 +59,11 @@ So steps 2 to 5 go ahead as planned. The steps for the test are in [`iphone/READ
 
 Scores must come out exactly as before.
 
-Most of the main scores can't move yet. They use the database's row types (`Entities.kt`), which move first in step 2, and many hold words shown on screen. Until the row types have moved:
+It goes in this order:
 
-- Move the small helpers: the rest of `DayKey` (the key itself is in `core`), `Days`, `Weeks`, `HeartRate`, `SportTypes`, `UsualSteps` and `ZoneCache`.
-- Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see.
+- Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see. A score returns what it found, and `ScoreWords.kt` in `app/` says it. `Workouts` and `Rewards` still have theirs.
+- Move the small helpers: the rest of `DayKey` (the key itself is in `core`), `Days`, `Weeks`, `SportTypes`, `UsualSteps` and `ZoneCache`.
+- Move the scores, recovery first.
 
 For every move:
 

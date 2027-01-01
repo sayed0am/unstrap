@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.presentation.label
 
 class CoachingTest {
     /** Feeds [zone] once a second for [seconds] from [from]; the cues that came, with when. */

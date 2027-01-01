@@ -12,10 +12,6 @@
     <string name="core_body_family_cardiac">静息心率</string>
     <string name="core_body_family_thermal">皮肤温度</string>
     <string name="core_body_family_respiratory">呼吸频率</string>
-    <string name="core_body_signal_rhr">静息心率偏高 %1$d bpm</string>
-    <string name="core_body_signal_temperature">皮肤温度高于你的常态</string>
-    <string name="core_body_signal_breathing">呼吸频率偏高 %1$s 次/分钟</string>
-    <string name="core_body_signal_hrv">HRV 远低于你的常态</string>
     <string name="core_checkin_poor">较差</string>
     <string name="core_checkin_low">低</string>
     <string name="core_checkin_ok">确定</string>

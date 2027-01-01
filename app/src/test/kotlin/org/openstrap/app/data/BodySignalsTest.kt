@@ -45,7 +45,7 @@ class BodySignalsTest {
         val days = run(night(31, rhr = 66f), night(32, rhr = 66f))
         assertEquals(State.Alert, days.last().state)
         assertEquals(2, days.last().nightsOff)
-        assertEquals(listOf("resting heart rate"), days.last().families)
+        assertEquals(listOf(BodySignals.Family.Cardiac), days.last().families)
         val r = Recovery.readiness(night(32, rhr = 66f), base + night(31, rhr = 66f))
         assertTrue(r.strainAlert)
         assertTrue(r.score!! <= Recovery.ALERT_CAP)
@@ -60,7 +60,7 @@ class BodySignalsTest {
         val d = run(night(31, rhr = 66f, temp = 34.2f)).last()
         assertTrue(Flag.TempFlag in d.flags)
         assertEquals(State.Alert, d.state)
-        assertEquals(listOf("resting heart rate", "skin temperature"), d.families)
+        assertEquals(listOf(BodySignals.Family.Cardiac, BodySignals.Family.Thermal), d.families)
     }
 
     @Test fun `temperature needs half a degree`() {
@@ -107,9 +107,9 @@ class BodySignalsTest {
     }
 
     @Test fun `likely causes are annotated, not suppressed`() {
-        val days = BodySignals.evaluate(base + night(31, rhr = 66f) + night(32, rhr = 66f)) { if (it == 32 * day) listOf("alcohol") else emptyList() }
+        val days = BodySignals.evaluate(base + night(31, rhr = 66f) + night(32, rhr = 66f)) { if (it == 32 * day) listOf(BodySignals.Cause.HardDay) else emptyList() }
         assertEquals(State.Alert, days.last().state)
-        assertEquals(listOf("alcohol"), days.last().causes)
+        assertEquals(listOf(BodySignals.Cause.HardDay), days.last().causes)
     }
 
     @Test fun `spo2 no longer raises an alert`() {

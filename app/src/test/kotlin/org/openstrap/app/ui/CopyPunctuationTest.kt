@@ -27,10 +27,10 @@ class CopyPunctuationTest {
     private val root: File = SourceTree.root
     private val kotlinRoot = SourceTree.kotlin
 
-    /** Everything under ui/ and widget/, every *Copy*.kt, the notification text in StrapService and data the UI shows as is. */
+    /** Everything under ui/ and widget/, every *Copy*.kt, and the notification text in StrapService. */
     private fun sources(): List<File> {
         val all = kotlinRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
-        val named = setOf("device/StrapService.kt", "data/Recovery.kt")
+        val named = setOf("device/StrapService.kt")
         return all.filter { f ->
             val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
             path.startsWith("ui/") || path.startsWith("widget/") || "Copy" in f.name || path in named

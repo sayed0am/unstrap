@@ -1,30 +1,31 @@
 package org.openstrap.app.data
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import kotlin.math.max
 
 /**
  * "Body signals off baseline": a night-by-night state machine over overnight resting HR, skin temperature and
  * breathing rate (docs/algorithms/evidence-review.md, "Body-signal alerts"). Resting HR is the best-validated early
  * signal (NightSignal, Alavi et al. 2022); persistence is what controls false alarms (Natarajan et al. 2021); and only
- * different signal families vote, so HRV only ever supports resting HR. Wording lives in [BodySignalsCopy].
+ * different signal families vote, so HRV only ever supports resting HR. Wording lives in `BodySignalsCopy`.
  *
  * Pure Kotlin, like [Recovery]; the constants are referenced by name in recovery.md.
  */
 object BodySignals {
 
     /** Independent signal families: only flags from different families count as separate votes. */
-    enum class Family(@StringRes val labelId: Int) {
-        Cardiac(R.string.core_body_family_cardiac),
-        Thermal(R.string.core_body_family_thermal),
-        Respiratory(R.string.core_body_family_respiratory),
-        ;
+    enum class Family { Cardiac, Thermal, Respiratory }
 
-        /** Its name for the push text, lower case: "resting heart rate". */
-        val label: String get() = Strings.app.get(labelId)
+    /** A signal that is off, and how far over its baseline. */
+    sealed interface Signal {
+        data class RestingHr(val bpm: Float) : Signal
+        data class SkinTemperature(val degrees: Float) : Signal
+        data class Breathing(val perMinute: Float) : Signal
+        /** HRV well below its own. */
+        data object Hrv : Signal
     }
+
+    /** A likely cause the data shows. */
+    enum class Cause { HardDay }
 
     enum class Flag(val family: Family?, val core: Boolean) {
         /** rhr − c ≥ max([RHR_FLAG_BPM], [FLAG_SCALES]·s). */
@@ -47,14 +48,14 @@ object BodySignals {
         val day: Long,
         val state: State,
         val flags: Set<Flag>,
-        /** The signals that are off, in plain words ("resting heart rate up 6 bpm"). */
-        val signals: List<String>,
-        /** The families with a core flag tonight, as plain names for the push text. */
-        val families: List<String>,
+        /** The signals that are off. */
+        val signals: List<Signal>,
+        /** The families with a core flag tonight, which the push text names. */
+        val families: List<Family>,
         /** Consecutive nights (bridging one missing night) with a core flag, ending tonight. */
         val nightsOff: Int,
         /** Likely causes the load shows (a hard previous day); annotated, never used to suppress. */
-        val causes: List<String>,
+        val causes: List<Cause>,
         /** Valid nights in the resting-HR baseline; no alerts below [MIN_ALERT_NIGHTS]. */
         val baselineNights: Int,
     )
@@ -94,11 +95,9 @@ object BodySignals {
 
     /**
      * Runs the state machine over [nights] (any order; one per morning) and returns one [Day] per night, oldest first.
-     * [causes] gives the likely causes noted for a morning (a hard previous day). It stays the last parameter for
-     * callers that pass it as a trailing lambda, so the signals' words come from [Strings.app].
+     * [causes] gives the likely causes noted for a morning (a hard previous day).
      */
-    fun evaluate(nights: List<Recovery.Night>, causes: (Long) -> List<String> = { emptyList() }): List<Day> {
-        val strings = Strings.app
+    fun evaluate(nights: List<Recovery.Night>, causes: (Long) -> List<Cause> = { emptyList() }): List<Day> {
         val sorted = nights.sortedBy { it.day }
         val out = ArrayList<Day>(sorted.size)
         for ((i, n) in sorted.withIndex()) {
@@ -110,21 +109,21 @@ object BodySignals {
             val rhrBase = base(pool.mapNotNull { it.rhrMeanSleep }, Recovery.RHR_SD_FLOOR)
             val baselineNights = pool.count { it.rhrMeanSleep != null }.coerceAtMost(ALERT_BASELINE_NIGHTS)
             val flags = mutableSetOf<Flag>()
-            val signals = mutableListOf<String>()
+            val signals = mutableListOf<Signal>()
             var rrBig = false
             if (rhrBase != null) {
                 rhrOf(n)?.let { rhr ->
                     val d = rhr - rhrBase.centre
                     if (d >= max(RHR_FLAG_BPM, FLAG_SCALES * rhrBase.scale)) flags += Flag.RhrFlag
                     if (d >= RHR_WATCH_BPM) flags += Flag.RhrWatch
-                    if (d >= RHR_WATCH_BPM) signals += strings.format(R.string.core_body_signal_rhr, d.toInt())
+                    if (d >= RHR_WATCH_BPM) signals += Signal.RestingHr(d)
                 }
                 val tempBase = base(pool.mapNotNull { it.skinTemperature }, Recovery.TEMP_SD_FLOOR)
                 if (tempBase != null) n.skinTemperature?.let { t ->
                     val d = t - tempBase.centre
                     if (d >= TEMP_FLAG_C && d >= FLAG_SCALES * tempBase.scale) {
                         flags += Flag.TempFlag
-                        signals += strings.get(R.string.core_body_signal_temperature)
+                        signals += Signal.SkinTemperature(d)
                     }
                 }
                 val rrBase = base(pool.mapNotNull { it.breathRate }, Recovery.BREATH_SD_FLOOR)
@@ -132,14 +131,14 @@ object BodySignals {
                     val d = rr - rrBase.centre
                     if (d >= RR_FLAG_PER_MIN && d >= FLAG_SCALES * rrBase.scale) {
                         flags += Flag.RrFlag
-                        signals += strings.format(R.string.core_body_signal_breathing, "%.1f".format(d))
+                        signals += Signal.Breathing(d)
                     }
                     if (d >= RR_ALERT_PER_MIN && d >= FLAG_SCALES * rrBase.scale) rrBig = true
                 }
                 val hrvBase = base(pool.mapNotNull { it.hrvLn }, Recovery.HRV_LN_SD_FLOOR)
                 if (hrvBase != null) hrvOf(n)?.takeIf { hrvBase.z(it) <= HRV_SUPPORT_Z }?.let {
                     flags += Flag.HrvSupport
-                    signals += strings.get(R.string.core_body_signal_hrv)
+                    signals += Signal.Hrv
                 }
             }
             val core = flags.filter { it.core }
@@ -172,7 +171,7 @@ object BodySignals {
                 else -> State.Normal
             }
             val noted = if (state == State.Normal) emptyList() else causes(n.day)
-            out += Day(n.day, state, flags, signals, families.map { strings.get(it.labelId) }, nightsOff, noted, baselineNights)
+            out += Day(n.day, state, flags, signals, families, nightsOff, noted, baselineNights)
         }
         return out
     }

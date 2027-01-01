@@ -1,12 +1,10 @@
 package org.openstrap.app.data
 
 import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.R
 import org.openstrap.app.data.db.dailyMaxHrIn
 import org.openstrap.app.data.db.restingHrIn
 import org.openstrap.app.data.db.strapReadinessIn
 import org.openstrap.app.data.settings.age
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
@@ -321,7 +319,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val loadDays: List<Pair<Long, Float>>,
         val loads: List<Float>,
         val todaySplit: Recovery.DailyLoad,
-        val causes: (Long) -> List<String>,
+        val causes: (Long) -> List<BodySignals.Cause>,
     )
 
     /** Step two of [compute]: the nights, resting and max HR, and the daily loads, from what [gather] read. */
@@ -399,7 +397,7 @@ class RecoveryEngine(private val dao: HealthDao) {
         val causes = { morning: Long ->
             val before = morning - 86_400 + 3600
             val hard = hardDays.any { d -> d in before - 7200..before + 7200 }
-            listOfNotNull(Strings.app.get(R.string.core_recovery_cause_hard_day).takeIf { hard })
+            listOfNotNull(BodySignals.Cause.HardDay.takeIf { hard })
         }
         return Basis(
             hr, mains, nights, nights.lastOrNull { it.day == span.midnight }, restingHr, maxHr, age, female,
