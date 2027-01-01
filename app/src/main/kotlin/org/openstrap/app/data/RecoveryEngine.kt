@@ -18,6 +18,7 @@ import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.BodySignals
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.LongRun
 import org.openstrap.core.scores.MaxHeartRate

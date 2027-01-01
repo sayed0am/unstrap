@@ -13,12 +13,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.AppContainer
 import org.openstrap.app.R
 import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.Days
-import org.openstrap.app.data.EnergyExpenditure
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Weights
 import org.openstrap.app.data.WorkoutAnalysis
@@ -45,10 +47,8 @@ import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.OpenedWorkout
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.settings.UserProfile
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * What a tab's stack shows on top: the same screens on every tab, each pushing onto the stack it's on. A switcher pick

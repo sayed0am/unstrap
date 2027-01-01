@@ -1,12 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.EnergyExpenditure.Minute
-import org.openstrap.core.scores.workoutMinutes
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import org.openstrap.core.scores.EnergyExpenditure.Minute
 import org.openstrap.core.settings.UserProfile
 
 class EnergyExpenditureTest {
@@ -18,7 +17,7 @@ class EnergyExpenditureTest {
     private val bmr = 1648.75f
     private val b = bmr / 1440f
 
-    @Test fun `mifflin st jeor`() {
+    @Test fun mifflinStJeor() {
         assertEquals(bmr, EnergyExpenditure.bmr(70f, 175, 30, UserProfile.Sex.Male), 1e-3f)
         assertEquals(bmr - 166f, EnergyExpenditure.bmr(70f, 175, 30, UserProfile.Sex.Female), 1e-3f)
         assertEquals(bmr - 83f, EnergyExpenditure.bmr(70f, 175, 30, null), 1e-3f)
@@ -26,7 +25,7 @@ class EnergyExpenditureTest {
         assertEquals(0f, EnergyExpenditure.net(0.9f, 70f), 1e-6f)
     }
 
-    @Test fun `cadence mets`() {
+    @Test fun cadenceMets() {
         // Moore 2021's worked rows: 30 years, BMI 23, 175 cm, then 70 years, BMI 28, 165 cm.
         assertEquals(1.60f, EnergyExpenditure.cadenceMet(60, 30, 23f, 175), 0.01f)
         assertEquals(3.33f, EnergyExpenditure.cadenceMet(100, 30, 23f, 175), 0.01f)
@@ -40,7 +39,7 @@ class EnergyExpenditureTest {
         assertEquals((3.5f + 0.2f * 160 * 0.45f * 1.75f) / 3.5f, EnergyExpenditure.runningMet(160, 175), 1e-3f)
     }
 
-    @Test fun `each kind of minute`() {
+    @Test fun eachKindOfMinute() {
         fun one(m: Minute, profile: UserProfile = man) = EnergyExpenditure.day(listOf(m), profile, age)!!.totalKcal
         assertEquals(0.95f * b, one(Minute(0, null, null, asleep = true)), 1e-4f)
         assertEquals(1.15f * b, one(Minute(0, 0, 0.1f, asleep = false)), 1e-4f)
@@ -53,7 +52,7 @@ class EnergyExpenditureTest {
         assertNull(EnergyExpenditure.day(listOf(Minute(0, 0, null, false)), man.copy(weightKg = null), age))
     }
 
-    @Test fun `hr branch only for five still minutes at 40 percent and up`() {
+    @Test fun hrBranchOnlyForFiveStillMinutesAt40PercentAndUp() {
         val cycling = (0 until 12).map { Minute(it * 60L, 0, 0.5f, false) }
         val d = EnergyExpenditure.day(cycling, man, age, vo2max = 42f)!!
         val met = 1f + 0.5f * (42f / 3.5f - 1f) // 6.5, capped at 6
@@ -64,7 +63,7 @@ class EnergyExpenditureTest {
         assertEquals(4 * 1.15f * b, short.totalKcal, 1e-3f)
     }
 
-    @Test fun `partial days and pal`() {
+    @Test fun partialDaysAndPal() {
         val half = EnergyExpenditure.day((0 until 600).map { Minute(it * 60L, 0, null, false) }, man, age)!!
         assertTrue(half.partial)
         assertNull(half.pal)
@@ -75,7 +74,7 @@ class EnergyExpenditureTest {
         assertTrue(full.palImplausible)
     }
 
-    @Test fun `an unworn minute is resting burn, nothing active, and not data`() {
+    @Test fun anUnwornMinuteIsRestingBurnNothingActiveAndNotData() {
         val d = EnergyExpenditure.day((0 until 1440).map { Minute(it * 60L, 0, null, false, worn = it < 1000) }, man, age)!!
         assertEquals(1000 * 1.15f * b + 440 * b, d.totalKcal, 0.1f)
         assertEquals(1000 * 0.15f * b, d.activeKcal, 0.1f)
@@ -84,7 +83,7 @@ class EnergyExpenditureTest {
         assertNull(d.pal)
     }
 
-    @Test fun `active kcal is what's above rest, split by hour and source`() {
+    @Test fun activeKcalIsWhatsAboveRestSplitByHourAndSource() {
         // One minute in each of the first four hours (UTC hours by default): asleep, sitting, walking, in a workout.
         val d = EnergyExpenditure.day(
             listOf(
@@ -111,7 +110,7 @@ class EnergyExpenditureTest {
         assertEquals(walk, shifted.hourly.walking[14], 1e-5f)
     }
 
-    @Test fun `an HR-assisted minute is everyday, not walking`() {
+    @Test fun anHRAssistedMinuteIsEverydayNotWalking() {
         val cycling = (0 until 10).map { Minute(it * 60L, 0, 0.5f, false) }
         val d = EnergyExpenditure.day(cycling, man, age, vo2max = 42f)!!
         assertEquals(10, d.hrAssistedMinutes)
@@ -119,7 +118,7 @@ class EnergyExpenditureTest {
         assertEquals(0f, d.walkingKcal, 0f)
     }
 
-    @Test fun `in a workout heart rate leads from the first minute, capped at 90 percent of VO2max`() {
+    @Test fun inAWorkoutHeartRateLeadsFromTheFirstMinuteCappedAt90PercentOfVO2max() {
         // VO2max 42 is 12 METs. At 50 % of reserve: 1 + 0.5·11 = 6.5 METs, above the everyday cap of 6.
         val one = EnergyExpenditure.workoutMinutes(listOf(0L), (0L until 60L).map { it to 0.5f }, emptyMap(), man, age, vo2max = 42f)!!.single()
         assertEquals(b + EnergyExpenditure.net(6.5f, 70f), one.kcal, 1e-4f)
@@ -134,7 +133,7 @@ class EnergyExpenditureTest {
         assertEquals(b + EnergyExpenditure.net(10.8f, 70f) / 2, mixed.kcal, 1e-4f)
     }
 
-    @Test fun `a walk at a low heart rate keeps its cadence MET`() {
+    @Test fun aWalkAtALowHeartRateKeepsItsCadenceMET() {
         // 120 spm is about 4.6 METs; x = 0.1 at the default VO2max 35 (10 METs) is 1.9 METs.
         val walk = EnergyExpenditure.workoutMinutes(listOf(0L), (0L until 60L).map { it to 0.1f }, mapOf(0L to 120), man, age)!!.single()
         assertEquals(b + EnergyExpenditure.net(walkMet(120), 70f), walk.kcal, 1e-4f)
@@ -145,7 +144,7 @@ class EnergyExpenditureTest {
         assertNull(EnergyExpenditure.workoutMinutes(listOf(0L), emptyList(), emptyMap(), man.copy(heightCm = null), age))
     }
 
-    @Test fun `fitted minutes keep their shape and add up to the saved total`() {
+    @Test fun fittedMinutesKeepTheirShapeAndAddUpToTheSavedTotal() {
         val minutes = listOf(
             EnergyExpenditure.WorkoutMinute(0, b + 4f, 4f, true),
             EnergyExpenditure.WorkoutMinute(60, b + 8f, 8f, true),

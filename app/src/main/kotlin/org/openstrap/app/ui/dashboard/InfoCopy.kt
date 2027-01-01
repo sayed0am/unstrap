@@ -248,7 +248,7 @@ object InfoCopy {
     }
 
     /** What's particular about the day's calories: part of the day worn, an unusual total, minutes from heart rate. */
-    fun caloriesNotes(e: org.openstrap.app.data.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
+    fun caloriesNotes(e: org.openstrap.core.scores.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
         e ?: return@buildList
         if (e.partial) add(strings.format(R.string.day_info_calories_note_partial, Units.duration(e.minutesWithData * 60L)))
         if (e.palImplausible) add(strings.get(R.string.day_info_calories_note_unusual))

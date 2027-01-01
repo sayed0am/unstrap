@@ -4,6 +4,7 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.WorkoutMatch

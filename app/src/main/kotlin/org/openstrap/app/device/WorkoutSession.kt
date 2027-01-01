@@ -1301,7 +1301,7 @@ class WorkoutSession(
      */
     private suspend fun countKcal(w: AppWorkout, maxHr: Int) {
         val profile = catching { settings.profile.first() }.onFailure { log("kcal: profile not read: $it") }.getOrNull() ?: return
-        if (org.openstrap.app.data.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
+        if (org.openstrap.core.scores.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
         val zone = java.time.ZoneId.systemDefault()
         val date = java.time.Instant.ofEpochSecond(w.from).atZone(zone).toLocalDate()
         val resting = catching { org.openstrap.app.data.WorkoutEffectEngine(dao).restingHr(w.from, zone) }

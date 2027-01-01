@@ -777,7 +777,7 @@ private val EverydayKcal = Ink.Tertiary
  * Tapping or holding an hour puts its kcal in the headline ([onPick]).
  */
 @Composable
-private fun HourlyKcal(e: org.openstrap.app.data.EnergyExpenditure.Day, color: Color, onPick: (Int?) -> Unit) {
+private fun HourlyKcal(e: org.openstrap.core.scores.EnergyExpenditure.Day, color: Color, onPick: (Int?) -> Unit) {
     val h = e.hourly
     val stacks = remember(h) { List(24) { listOf(h.workout[it], h.walking[it], h.everyday[it].coerceAtLeast(0f)) } }
     Column(Modifier.fillMaxWidth().padding(top = Space.S8)) {

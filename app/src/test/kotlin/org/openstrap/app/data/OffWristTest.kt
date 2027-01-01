@@ -27,6 +27,7 @@ import org.openstrap.core.db.SkinTemperature
 import org.openstrap.core.db.SleepEdit
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
+import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.minutes
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

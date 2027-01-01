@@ -1,6 +1,5 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.scores.Activity
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -137,7 +136,7 @@ object EnergyExpenditure {
      */
     fun day(
         minutes: List<Minute>, profile: UserProfile, age: Int?, vo2max: Float? = null,
-        hourOf: (Long) -> Int = { Math.floorMod(it, 86_400L).toInt() / 3600 },
+        hourOf: (Long) -> Int = { it.mod(86_400L).toInt() / 3600 },
     ): Day? {
         val w = profile.weightKg ?: return null
         val h = profile.heightCm ?: return null
@@ -235,7 +234,7 @@ object EnergyExpenditure {
         val hrSum = HashMap<Long, Double>()
         val hrCount = HashMap<Long, Int>()
         for ((t, x) in hrr) {
-            val m = Math.floorDiv(t, 60L) * 60
+            val m = t.floorDiv(60L) * 60
             hrSum[m] = (hrSum[m] ?: 0.0) + (b + net(minOf(cap, 1f + x * (vo2Mets - 1f)), w))
             hrCount[m] = (hrCount[m] ?: 0) + 1
         }

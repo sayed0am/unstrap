@@ -1,19 +1,19 @@
 package org.openstrap.app.ui.dashboard
 
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.EnergyExpenditure
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
-import org.openstrap.app.presentation.sportName
-import org.openstrap.core.db.Workout
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Locale
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.Range
+import org.openstrap.app.presentation.sportName
+import org.openstrap.core.db.Workout
+import org.openstrap.core.scores.EnergyExpenditure
 
 /** Calories' words and sums (calories spec 4.4 to 4.6). */
 class CaloriesCopyTest {

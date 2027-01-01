@@ -40,7 +40,7 @@ class InfoCopyTest {
                 org.openstrap.app.data.Vo2max.Estimate(45, 40, 50, 52f, fitnessAge = 28..38, sex = org.openstrap.core.settings.UserProfile.Sex.Male),
                 org.openstrap.app.data.Vo2max.Withheld.Age,
             ) +
-            InfoCopy.caloriesNotes(org.openstrap.app.data.EnergyExpenditure.Day(1940f, 1650f, 600, partial = true, pal = null, palImplausible = true, hrAssistedMinutes = 12))
+            InfoCopy.caloriesNotes(org.openstrap.core.scores.EnergyExpenditure.Day(1940f, 1650f, 600, partial = true, pal = null, palImplausible = true, hrAssistedMinutes = 12))
 
     @Test fun `no info sheet uses an interpunct, semicolon or em dash`() {
         val strings = every.flatMap { listOf(it.name, it.meaning, it.how, it.moves, it.off) + it.scale } + dynamic

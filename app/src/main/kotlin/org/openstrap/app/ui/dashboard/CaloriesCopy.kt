@@ -1,21 +1,21 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.R
-import org.openstrap.app.data.EnergyExpenditure
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.i18n.Strings
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.abs
+import org.openstrap.app.R
+import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.Workouts
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
+import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.sportName
+import org.openstrap.core.scores.EnergyExpenditure
 
 /*
  * The words and sums of Calories (calories spec 4.4 to 4.6): the Activity row, the detail's day and its ranges, where
