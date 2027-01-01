@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
 import org.openstrap.app.data.Route
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.heartZones

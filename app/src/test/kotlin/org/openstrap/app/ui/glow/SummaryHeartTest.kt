@@ -10,7 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.openstrap.app.data.SportTypes
+import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.SummaryWorkouts
 import org.openstrap.app.testing.ZoneRule

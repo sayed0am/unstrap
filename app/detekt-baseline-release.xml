@@ -396,8 +396,6 @@
     <ID>MagicNumber:NotificationCopy.kt:NotificationCopy$3</ID>
     <ID>MagicNumber:NotificationCopy.kt:NotificationCopy$4</ID>
     <ID>MagicNumber:PageParts.kt:0.45f</ID>
-    <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
-    <ID>MagicNumber:Pai.kt:Pai$7</ID>
     <ID>MagicNumber:PhoneAlerts.kt:PhoneAlerts$1000</ID>
     <ID>MagicNumber:PhoneAlerts.kt:PhoneAlerts$60</ID>
     <ID>MagicNumber:PullToSync.kt:180f</ID>
@@ -543,9 +541,6 @@
     <ID>MagicNumber:Units.kt:Units$12</ID>
     <ID>MagicNumber:UpdateCopy.kt:UpdateCopy$100</ID>
     <ID>MagicNumber:UpdateCopy.kt:UpdateCopy$1_000_000.0</ID>
-    <ID>MagicNumber:UsualSteps.kt:UsualSteps$24</ID>
-    <ID>MagicNumber:UsualSteps.kt:UsualSteps$59</ID>
-    <ID>MagicNumber:UsualSteps.kt:UsualSteps$60f</ID>
     <ID>MagicNumber:WidgetRefresh.kt:WidgetRefresh$12</ID>
     <ID>MagicNumber:WidgetRefresh.kt:WidgetRefresh$3</ID>
     <ID>MagicNumber:WidgetRefresh.kt:WidgetRefresh$3600</ID>
@@ -1061,7 +1056,6 @@
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val bases = (listOfNotNull(preferredBase?.trim()?.takeIf { it.startsWith("https://") }?.let { if (it.endsWith("/")) it else "$it/" }) + API_HOSTS).distinct()</ID>
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val login = account.loginToken?.takeIf { it.isNotBlank() } ?: throw ZeppCloudException("No login token to renew the sign-in with. Sign in again.", rejected = true)</ID>
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val root = runCatching { JSONObject(body) }.getOrElse { throw ZeppCloudException("Unexpected reply when renewing the Zepp sign-in") }</ID>
-    <ID>MemberNameEqualsClassName:Pai.kt:Pai$fun pai: Double</ID>
     <ID>ModifierComposed:Motion.kt:fun Modifier.pressClickable: Modifier</ID>
     <ID>ModifierMissing:Adaptive.kt:@Composable fun &lt;S&gt; ListDetail</ID>
     <ID>ModifierMissing:Celebrations.kt:@Composable fun BestCardScreen</ID>

@@ -1,27 +1,21 @@
 package org.openstrap.app.data
 
-import java.time.Instant
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinTimeZone
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.scores.Days as SharedDays
 
-/**
- * A local day's bounds in epoch seconds. A day runs from its local midnight to the next one, which is 23 or 25 hours
- * on when the clocks change, so it's never `start + 86400`. Where a clock change skips midnight, the day starts at the
- * first moment it has.
- */
+/** :core's [SharedDays], a local day's bounds in epoch seconds, for the code that still uses java.time. */
 object Days {
-    /** The local date [epoch] falls on in [zone]. */
-    fun date(epoch: Long, zone: ZoneId): LocalDate = Instant.ofEpochSecond(epoch).atZone(zone).toLocalDate()
+    fun date(epoch: Long, zone: ZoneId): LocalDate = SharedDays.date(epoch, zone.toKotlinTimeZone()).toJavaLocalDate()
 
-    /** The local midnight that starts [date]. */
-    fun start(date: LocalDate, zone: ZoneId): Long = date.atStartOfDay(zone).toEpochSecond()
+    fun start(date: LocalDate, zone: ZoneId): Long = SharedDays.start(date.toKotlinLocalDate(), zone.toKotlinTimeZone())
 
-    /** The local midnight after [date], the first second not in it. */
-    fun end(date: LocalDate, zone: ZoneId): Long = start(date.plusDays(1), zone)
+    fun end(date: LocalDate, zone: ZoneId): Long = SharedDays.end(date.toKotlinLocalDate(), zone.toKotlinTimeZone())
 
-    /** The local midnight that starts the day [epoch] falls in. */
-    fun start(epoch: Long, zone: ZoneId): Long = start(date(epoch, zone), zone)
+    fun start(epoch: Long, zone: ZoneId): Long = SharedDays.start(epoch, zone.toKotlinTimeZone())
 
-    /** The local midnight after the day [epoch] falls in, the first second not in it. */
-    fun end(epoch: Long, zone: ZoneId): Long = end(date(epoch, zone), zone)
+    fun end(epoch: Long, zone: ZoneId): Long = SharedDays.end(epoch, zone.toKotlinTimeZone())
 }

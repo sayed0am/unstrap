@@ -79,12 +79,12 @@ internal object WorkoutDistance {
 
     /**
      * The strap's steps over [from] to [to] times a stride for their cadence and the wearer's height. Null without
-     * either, and for sports not done on foot ([org.openstrap.app.data.SportTypes.ON_FOOT]).
+     * either, and for sports not done on foot ([org.openstrap.core.scores.SportTypes.ON_FOOT]).
      */
     private fun steps(w: AppWorkout, track: Track, from: Long, to: Long): Float? {
         val height = track.heightCm
         val taken = taken(track.stepTotals, from, to)
-        if (height == null || taken <= 0 || w.sportType !in org.openstrap.app.data.SportTypes.ON_FOOT) return null
+        if (height == null || taken <= 0 || w.sportType !in org.openstrap.core.scores.SportTypes.ON_FOOT) return null
         val minutes = (active(w, from, to) / SECONDS_PER_MINUTE).coerceAtLeast(1f)
         return taken * org.openstrap.core.scores.Activity.stepLength((taken / minutes).toInt(), height)
     }

@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.UsualSteps
+import org.openstrap.core.scores.UsualSteps
 import java.time.LocalDate
 import java.util.Locale
 import org.openstrap.app.presentation.ActivityCopy

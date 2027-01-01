@@ -11,6 +11,7 @@ import org.openstrap.app.R
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.Workout
 import java.time.ZoneId
 

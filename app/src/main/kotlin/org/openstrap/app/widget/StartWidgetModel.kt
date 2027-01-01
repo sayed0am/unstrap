@@ -6,6 +6,7 @@ import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.presentation.topSports

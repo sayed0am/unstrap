@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.short
+import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.R
 import androidx.compose.ui.platform.LocalConfiguration

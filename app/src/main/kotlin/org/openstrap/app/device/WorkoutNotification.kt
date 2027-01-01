@@ -22,6 +22,7 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.NotificationCopy
 import org.openstrap.app.presentation.WorkoutCard
 import org.openstrap.app.presentation.WorkoutColors
+import org.openstrap.app.presentation.sportName
 
 /**
  * The ongoing workout notification as the black card (patterns D4), for phones that don't show it as a Live Update,

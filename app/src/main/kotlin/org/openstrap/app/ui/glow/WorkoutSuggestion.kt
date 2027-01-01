@@ -36,6 +36,7 @@ import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutSuggestions
 import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.theme.AppIcons

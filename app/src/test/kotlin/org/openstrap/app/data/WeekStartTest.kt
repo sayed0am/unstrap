@@ -10,6 +10,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import org.openstrap.core.scores.SportTypes
 
 /**
  * Rewards and history agree on the week (D7) in a Sunday-first locale, and the rows stored by week (week_result,

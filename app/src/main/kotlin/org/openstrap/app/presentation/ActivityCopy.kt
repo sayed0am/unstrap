@@ -1,7 +1,7 @@
 package org.openstrap.app.presentation
 
 import org.openstrap.app.R
-import org.openstrap.app.data.UsualSteps
+import org.openstrap.core.scores.UsualSteps
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Activity
 import java.time.LocalDate

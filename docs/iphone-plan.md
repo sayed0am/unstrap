@@ -61,8 +61,8 @@ Scores must come out exactly as before.
 
 It goes in this order:
 
-- Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see. A score returns what it found, and `ScoreWords.kt` in `app/` says it. `Workouts` and `Rewards` still have theirs.
-- Move the small helpers: the rest of `DayKey` (the key itself is in `core`), `Days`, `Weeks`, `SportTypes`, `UsualSteps` and `ZoneCache`.
+- Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see. A score returns what it found, and `ScoreWords.kt` in `app/` says it.
+- Move the small helpers. Days and weeks are worked out in `core`. `DayKey`, `Days` and `Weeks` in `app/` only turn `java.time` dates into the shared ones, until nothing there needs them.
 - Move the scores, recovery first.
 
 For every move:

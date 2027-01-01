@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.presentation.exactName
+import org.openstrap.app.presentation.search
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.workout.colorFamily
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
@@ -60,5 +63,10 @@ class SportNamingTest {
         assertEquals(3, Workouts.strapType(40))
         assertEquals(2, Workouts.strapType(2))
         assertEquals(40, Workouts.startable(40))
+    }
+
+    @Test
+    fun everyKnownSportHasANameAndNoOther() {
+        for (type in -1..300) assertEquals("$type", type !in Workouts.SPORT_IDS, Workouts.exactName(type) == "Workout")
     }
 }

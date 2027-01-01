@@ -239,12 +239,12 @@ private fun LiveParts(modifier: Modifier = Modifier) {
         // A walk 24 min in at 112 bpm, zone 1: one sport colour everywhere, the zone as a chip (workout-rules.md, Colour).
         val walk = org.openstrap.app.ui.workout.Glance.of(
             org.openstrap.app.ui.workout.GlanceInput(
-                org.openstrap.app.data.SportTypes.WALK, LIVE_START + 1452, 1452, null, 112, true, 190,
+                org.openstrap.core.scores.SportTypes.WALK, LIVE_START + 1452, 1452, null, 112, true, 190,
                 org.openstrap.app.data.HeartZones.STANDARD, true, 2310f, pace = 624.0, averagePace = 624.0, activeKcal = 96f,
             ),
         )
         Label("Today, during a walk")
-        org.openstrap.app.ui.glow.LiveHero(walk, org.openstrap.app.data.SportTypes.WALK, walk.clock, {}, {}, Modifier.fillMaxWidth())
+        org.openstrap.app.ui.glow.LiveHero(walk, org.openstrap.core.scores.SportTypes.WALK, walk.clock, {}, {}, Modifier.fillMaxWidth())
         Label("Heart line")
         org.openstrap.app.ui.glow.live.LiveCard { LiveBpmRow(112, 190, connected = true, seconds = LiveZones) }
         Label("Floating bar")

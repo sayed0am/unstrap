@@ -10,6 +10,7 @@ import org.openstrap.app.data.Recovery.LoadTrend
 import org.openstrap.app.data.Recovery.MinuteRanges
 import kotlin.math.exp
 import kotlin.math.max
+import org.openstrap.core.scores.SportTypes
 
 // Training load: heart-rate reserve, TRIMP, a day's load split into workout and everyday minutes, the workouts'
 // own time and heart rate, and fitness, fatigue and strain over days. The types and constants are in Recovery.kt.

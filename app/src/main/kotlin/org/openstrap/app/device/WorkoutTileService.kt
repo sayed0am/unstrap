@@ -14,6 +14,7 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.sportName
 
 /**
  * The Quick Settings tile. Idle it reads "Start workout" with the last sport and opens the ready screen, like every

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.theme.Space
 import androidx.compose.runtime.ReadOnlyComposable
 import org.openstrap.app.R

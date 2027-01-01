@@ -95,7 +95,7 @@ sealed interface WorkoutState {
             org.openstrap.app.data.Phases.phase(s, rounds, { t -> WorkoutRecorder.activeSeconds(workout, minOf(t, now)) }, restExtra)
         }
         val paused: Boolean get() = workout.pausedAt != null
-        val strength: Boolean get() = trackSets && workout.sportType in org.openstrap.app.data.SportTypes.STRENGTH
+        val strength: Boolean get() = trackSets && workout.sportType in org.openstrap.core.scores.SportTypes.STRENGTH
         /** A set under way. */
         val inSet: Boolean get() = sets.lastOrNull()?.let { it.end == null } == true
         val resting: Boolean get() = restUntil != null
@@ -1267,7 +1267,7 @@ class WorkoutSession(
             }
             launch { countKcal(w, maxHr) }
             // Strength rest is timed to the second, not to the flush.
-            if (w.sportType in org.openstrap.app.data.SportTypes.STRENGTH) launch {
+            if (w.sportType in org.openstrap.core.scores.SportTypes.STRENGTH) launch {
                 while (isActive) {
                     delay(1_000)
                     checkRest()

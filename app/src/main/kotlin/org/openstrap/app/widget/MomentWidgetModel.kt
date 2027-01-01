@@ -19,6 +19,7 @@ import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.WakingLead
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.presentation.todayTitle

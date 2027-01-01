@@ -7,6 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.data.Workouts
+import org.openstrap.app.presentation.exactName
+import org.openstrap.app.presentation.indoorName
+import org.openstrap.app.presentation.moreSports
+import org.openstrap.app.presentation.outdoorName
+import org.openstrap.app.presentation.search
+import org.openstrap.app.presentation.shortName
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.presentation.sports
 import org.openstrap.app.ui.glow.pickedType
 import java.io.File
 import org.openstrap.app.presentation.WorkoutCopy
@@ -30,7 +38,7 @@ class WorkoutRulesTest {
         val indoorKinds = Workouts.SIDES.map { it.indoor }.filter { it !in Workouts.SIDES.map { s -> s.outdoor } }
         // Open water isn't on the strap for now, so Swim has one kind. Indoor walk is told Walk on the strap.
         assertEquals(listOf(2, 8, 40 /* , 6 */), indoorKinds)
-        indoorKinds.forEach { assertFalse("$it has a tile", it in Workouts.EVERYDAY || it in Workouts.MORE) }
+        indoorKinds.forEach { assertFalse("$it has a tile", it in Workouts.EVERYDAY || it in Workouts.moreSports) }
         // Run, Cycling, Swim and Walk each have one tile, and it starts the sport's key (Swim the pool for now).
         listOf(1, 4, 6, 3).forEach { assertTrue(it in Workouts.EVERYDAY) }
         assertEquals("Run", Workouts.shortName(2))
@@ -40,13 +48,13 @@ class WorkoutRulesTest {
 
     @Test fun `no sport type is removed, they move behind More sports`() {
         val offered = Workouts.sports.map { it.first }
-        val reachable = Workouts.EVERYDAY + Workouts.MORE + Workouts.SIDES.flatMap { listOf(it.outdoor, it.indoor) }
+        val reachable = Workouts.EVERYDAY + Workouts.moreSports + Workouts.SIDES.flatMap { listOf(it.outdoor, it.indoor) }
         offered.forEach { assertTrue("${Workouts.sportName(it)} can't be picked", it in reachable) }
         // More sports is every other sport, once each, A to Z.
-        assertEquals(Workouts.MORE.distinct(), Workouts.MORE)
-        assertEquals(Workouts.MORE.sortedBy { Workouts.sportName(it) }, Workouts.MORE)
-        assertTrue(Workouts.MORE.none { it in Workouts.EVERYDAY })
-        assertTrue(17 in Workouts.MORE) // Tennis
+        assertEquals(Workouts.moreSports.distinct(), Workouts.moreSports)
+        assertEquals(Workouts.moreSports.sortedBy { Workouts.sportName(it) }, Workouts.moreSports)
+        assertTrue(Workouts.moreSports.none { it in Workouts.EVERYDAY })
+        assertTrue(17 in Workouts.moreSports) // Tennis
     }
 
     @Test fun `every sport offered is one the strap runs a session for`() {
@@ -54,11 +62,11 @@ class WorkoutRulesTest {
         val onStrap = (1..6) + listOf(8, 9, 17, 21, 23, 24) + (49..55) + (57..61) + (71..81) + (85..89) + listOf(91, 92, 93) +
             (95..104) + listOf(109) + (111..120) + listOf(122, 130) + (143..156) + (158..168) + listOf(170, 171) + (173..177) +
             (185..189) + listOf(191, 214, 216, 217, 222) + (226..228)
-        val offered = Workouts.EVERYDAY + Workouts.MORE + Workouts.SIDES.flatMap { listOf(it.outdoor, it.indoor) }
+        val offered = Workouts.EVERYDAY + Workouts.moreSports + Workouts.SIDES.flatMap { listOf(it.outdoor, it.indoor) }
         // What the strap is sent: an indoor side it doesn't list goes as its outdoor sport (Indoor walk as Walk).
         offered.forEach { assertTrue("${Workouts.sportName(it)} ($it) isn't on the strap", Workouts.strapType(it) in onStrap) }
         // Soccer, Padel and Pickleball start as the strap's ids.
-        assertTrue(191 in Workouts.MORE && 216 in Workouts.MORE && 227 in Workouts.MORE)
+        assertTrue(191 in Workouts.moreSports && 216 in Workouts.moreSports && 227 in Workouts.moreSports)
         assertEquals(Workouts.sportName(18), Workouts.sportName(191))
     }
 
