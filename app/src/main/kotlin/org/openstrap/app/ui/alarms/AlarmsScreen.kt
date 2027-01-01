@@ -31,13 +31,17 @@ import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.glow.ActionRow
+import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.app.ui.glow.ItemRow
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.protocol.services.Alarm
-import org.openstrap.protocol.services.SettingsCodec
+import org.openstrap.core.strap.HealthSettings
+import org.openstrap.core.strap.StrapAlarm
+import org.openstrap.core.strap.StrapChoice
+import org.openstrap.ui.alarms.AlarmsRead
+import org.openstrap.ui.alarms.AlarmsUiState
+import org.openstrap.ui.alarms.AlarmsViewModel
 import java.time.LocalTime
 
 /** The days of the week, short, Monday first: "Mon", for an alarm on chosen days. */
@@ -55,17 +59,17 @@ internal val DAY_LETTERS = listOf(
 /** "Once", "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri". */
 fun daysLabel(days: Int, strings: Strings = Strings.app): String = when (days) {
     0 -> strings.get(R.string.you_alarms_days_once)
-    Alarm.EVERY_DAY -> strings.get(R.string.you_alarms_days_every_day)
-    Alarm.WEEKDAYS -> strings.get(R.string.you_alarms_days_weekdays)
-    Alarm.WEEKEND -> strings.get(R.string.you_alarms_days_weekends)
-    Alarm.WORKDAYS -> strings.get(R.string.you_alarms_days_workdays)
+    StrapAlarm.EVERY_DAY -> strings.get(R.string.you_alarms_days_every_day)
+    StrapAlarm.WEEKDAYS -> strings.get(R.string.you_alarms_days_weekdays)
+    StrapAlarm.WEEKEND -> strings.get(R.string.you_alarms_days_weekends)
+    StrapAlarm.WORKDAYS -> strings.get(R.string.you_alarms_days_workdays)
     else -> DAY_NAMES.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(", ") { strings.get(it) }
 }
 
 /** How often the strap measures heart rate, as its menu says it. */
 internal fun intervalLabel(v: Int, strings: Strings = Strings.app) = when (v) {
     0 -> strings.get(R.string.you_value_off)
-    SettingsCodec.HR_CONTINUOUS -> strings.get(R.string.you_alarms_interval_continuous)
+    HealthSettings.CONTINUOUS -> strings.get(R.string.you_alarms_interval_continuous)
     else -> strings.format(R.string.you_alarms_interval_every, v)
 }
 
@@ -74,7 +78,7 @@ internal fun intervalLabel(v: Int, strings: Strings = Strings.app) = when (v) {
  * while nothing has been read from the strap.
  */
 fun alarmsSummary(state: AlarmsUiState, strings: Strings = Strings.app): String? {
-    if (state.caps == null) return null
+    if (state.most == null) return null
     val on = state.alarms.filter { it.enabled }
     val first = on.firstOrNull()
         ?: return strings.get(if (state.alarms.isEmpty()) R.string.you_alarms_summary_none else R.string.you_alarms_summary_all_off)
@@ -94,10 +98,10 @@ fun alarmsSummary(state: AlarmsUiState, strings: Strings = Strings.app): String?
  */
 fun healthAlertsSummary(state: AlarmsUiState, strings: Strings = Strings.app): String? {
     val g = state.health ?: return null
-    fun on(key: Int) = g[key]?.number?.toInt()?.takeIf { it != 0 }
-    val high = on(SettingsCodec.KEY_HIGH_HR_ALERT)
-    val low = on(SettingsCodec.KEY_LOW_HR_ALERT)
-    val oxygen = on(SettingsCodec.KEY_LOW_SPO2_ALERT)?.takeIf { state.oxygenAlertAvailable }
+    fun on(alert: StrapChoice?) = alert?.value?.takeIf { it != 0 }
+    val high = on(g.highHeartRate)
+    val low = on(g.lowHeartRate)
+    val oxygen = on(g.lowBloodOxygen)?.takeIf { state.oxygenAlertAvailable }
     val heart = high != null || low != null
     return when {
         heart && oxygen != null -> strings.get(R.string.you_health_summary_both)
@@ -124,7 +128,7 @@ fun AlarmsScreen(
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    var editing by remember { mutableStateOf<Pair<Alarm, Boolean>?>(null) }
+    var editing by remember { mutableStateOf<Pair<StrapAlarm, Boolean>?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     if (confirmDeleteAll) {
         HaloConfirmSheet(
@@ -140,7 +144,7 @@ fun AlarmsScreen(
         val open = editing ?: return@SideEffect
         if (state.read !is AlarmsRead.Loaded) return@SideEffect
         val (alarm, isNew) = open
-        val now = state.alarms.firstOrNull { it.index == alarm.index }
+        val now = state.alarms.firstOrNull { it.slot == alarm.slot }
         editing = when {
             isNew -> if (now == null) open else null
             now == null -> null
@@ -162,9 +166,9 @@ fun AlarmsScreen(
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_alarms_title), onBack) }
-        (state.error ?: state.alarmsError)?.let { msg -> item {
+        (state.error ?: state.alarmsError)?.let { problem -> item {
             HaloBanner(
-                BannerKind.Warn, msg,
+                BannerKind.Warn, problem.text(),
                 action = stringResource(R.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
             )
         } }
@@ -173,7 +177,7 @@ fun AlarmsScreen(
         } else if (state.read is AlarmsRead.Loaded) item {
             // Never read, the alarms are unknown, not empty, so the error above is all there is to show of them.
             AlarmsPanel(state, onToggle = vm::setEnabled, onEdit = { editing = it to false }, onAdd = {
-                vm.freeIndex()?.let { editing = Alarm(it, 7, 0, Alarm.WEEKDAYS, enabled = true) to true }
+                vm.freeSlot()?.let { editing = StrapAlarm(it, 7, 0, StrapAlarm.WEEKDAYS, enabled = true) to true }
             })
         }
         // The phone sends this one, so it's here whether or not the strap's alarms could be read.
@@ -203,9 +207,9 @@ fun HealthAlertsScreen(vm: AlarmsViewModel, state: AlarmsUiState, contentPadding
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_health_title), onBack) }
-        (state.error ?: state.healthError)?.let { msg -> item {
+        (state.error ?: state.healthError)?.let { problem -> item {
             HaloBanner(
-                BannerKind.Warn, msg,
+                BannerKind.Warn, problem.text(),
                 action = stringResource(R.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
             )
         } }
@@ -220,15 +224,15 @@ fun HealthAlertsScreen(vm: AlarmsViewModel, state: AlarmsUiState, contentPadding
 @Composable
 private fun AlarmsPanel(
     state: AlarmsUiState,
-    onToggle: (Alarm, Boolean) -> Unit,
-    onEdit: (Alarm) -> Unit,
+    onToggle: (StrapAlarm, Boolean) -> Unit,
+    onEdit: (StrapAlarm) -> Unit,
     onAdd: () -> Unit,
 ) {
     // Plain rows on the black page, the strap's alarms as item rows with a switch each (HaloAlarms board).
     Column(verticalArrangement = Arrangement.spacedBy(Space.S24)) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-            val count = state.caps?.let {
-                pluralStringResource(R.plurals.you_alarms_panel_count, it.maxCount, state.alarms.size, it.maxCount)
+            val count = state.most?.let {
+                pluralStringResource(R.plurals.you_alarms_panel_count, it, state.alarms.size, it)
             }
             HaloTitle(count ?: stringResource(R.string.you_alarms_on_strap), variant = TitleVariant.Group)
             if (state.alarms.isEmpty()) HaloNote(stringResource(R.string.you_alarms_none))

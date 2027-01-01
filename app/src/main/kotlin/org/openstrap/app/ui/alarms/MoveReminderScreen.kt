@@ -25,7 +25,9 @@ import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.protocol.services.MoveReminder
+import org.openstrap.core.strap.MoveReminder
+import org.openstrap.ui.alarms.AlarmsUiState
+import org.openstrap.ui.alarms.AlarmsViewModel
 
 /** The Strap page's value for the move reminder: "Off", or "On, 08:00 to 21:00". */
 internal fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
@@ -84,14 +86,14 @@ internal fun MoveReminderScreen(
 ) {
     BackHandler(onBack = onBack)
     var picking by rememberSaveable { mutableStateOf<MoveTime?>(null) }
-    val reminder = state.health?.let(MoveReminder::of)
+    val reminder = state.health?.moveReminder
     val enabled = connected && !state.busy
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_strap_row_move), onBack) }
         if (reminder == null) {
             if (state.busy) item { HaloCard { HaloNote(stringResource(R.string.you_alarms_reading)) } }
             else state.healthError?.let { item {
-                HaloBanner(BannerKind.Warn, it, action = stringResource(R.string.you_alarms_try_again), onAction = onRetry)
+                HaloBanner(BannerKind.Warn, it.text(), action = stringResource(R.string.you_alarms_try_again), onAction = onRetry)
             } }
             return@HaloPageList
         }
@@ -132,7 +134,7 @@ internal fun MoveReminderScreen(
                 }
             }
         }
-        state.error?.let { item { HaloNote(it, color = MetricColors.warn) } }
+        state.error?.let { item { HaloNote(it.text(), color = MetricColors.warn) } }
     }
     val time = picking
     if (time != null && reminder != null) QuietTimeSheet(

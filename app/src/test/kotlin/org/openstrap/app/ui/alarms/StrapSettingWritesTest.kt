@@ -14,9 +14,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.SettingsStrap
+import org.openstrap.app.testing.alarmsViewModel
 import org.openstrap.app.testing.endMain
-import org.openstrap.protocol.services.MoveReminder
 import org.openstrap.protocol.services.SettingsCodec
+import org.openstrap.ui.alarms.AlarmsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -30,13 +31,13 @@ class StrapSettingWritesTest {
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        vm = AlarmsViewModel(strap.controller)
+        vm = alarmsViewModel(strap.controller)
     }
 
     @After fun tearDown() = endMain(vm.viewModelScope.coroutineContext[Job])
 
-    private val shared get() = vm.state.value.health!![SettingsCodec.KEY_HR_PUSH]!!.bool
-    private val reminder get() = MoveReminder.of(vm.state.value.health!!)!!
+    private val shared get() = vm.state.value.health!!.shareHeartRate
+    private val reminder get() = vm.state.value.health!!.moveReminder!!
 
     @Test fun `reading the strap writes nothing`() {
         vm.refresh()
@@ -73,9 +74,9 @@ class StrapSettingWritesTest {
         strap.refuses = true
         vm.setShareHeartRate(false)
         assertEquals(true, shared)
-        assertEquals("The strap didn't take the change. Try again.", vm.state.value.error)
+        assertEquals("The strap didn't take the change. Try again.", vm.state.value.error?.text())
         vm.updateMoveReminder { it.copy(on = false) }
         assertEquals(true, reminder.on)
-        assertEquals("The strap didn't take the change. Try again.", vm.state.value.error)
+        assertEquals("The strap didn't take the change. Try again.", vm.state.value.error?.text())
     }
 }

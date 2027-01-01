@@ -3,49 +3,43 @@ package org.openstrap.app.ui.alarms
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.protocol.services.Alarm
-import org.openstrap.protocol.services.AlarmCapabilities
-import org.openstrap.protocol.services.SettingsCodec
-import org.openstrap.protocol.services.SettingsGroup
+import org.openstrap.core.strap.HealthSettings
+import org.openstrap.core.strap.StrapAlarm
+import org.openstrap.core.strap.StrapChoice
+import org.openstrap.ui.alarms.AlarmsUiState
 
 /** What the Strap page's rows say about the alarms and alerts. */
 class StrapRowsTest {
-    private val caps = AlarmCapabilities(version = 1, maxCount = 10, titles = false, smartSupported = false)
-
     @Test fun `alarms wait for the strap, then name the first one that's on`() {
         assertNull(alarmsSummary(AlarmsUiState()))
-        assertEquals("None", alarmsSummary(AlarmsUiState(caps = caps)))
-        val alarms = listOf(Alarm(0, 6, 40, Alarm.WEEKDAYS, enabled = true), Alarm(1, 8, 0, Alarm.WEEKEND, enabled = true), Alarm(2, 9, 0, 0, enabled = false))
-        assertEquals("06:40, Weekdays and 1 more", alarmsSummary(AlarmsUiState(caps = caps, alarms = alarms)))
-        assertEquals("06:40, Weekdays", alarmsSummary(AlarmsUiState(caps = caps, alarms = alarms.take(1))))
-        assertEquals("All off", alarmsSummary(AlarmsUiState(caps = caps, alarms = alarms.drop(2))))
+        assertEquals("None", alarmsSummary(AlarmsUiState(most = 10)))
+        val alarms = listOf(StrapAlarm(0, 6, 40, StrapAlarm.WEEKDAYS, enabled = true), StrapAlarm(1, 8, 0, StrapAlarm.WEEKEND, enabled = true), StrapAlarm(2, 9, 0, 0, enabled = false))
+        assertEquals("06:40, Weekdays and 1 more", alarmsSummary(AlarmsUiState(most = 10, alarms = alarms)))
+        assertEquals("06:40, Weekdays", alarmsSummary(AlarmsUiState(most = 10, alarms = alarms.take(1))))
+        assertEquals("All off", alarmsSummary(AlarmsUiState(most = 10, alarms = alarms.drop(2))))
     }
 
-    private fun health(vararg values: Pair<Int, Int>) =
-        SettingsGroup(0, 1, values.associate { (k, v) -> k to SettingsCodec.enumSetting(k, v) })
+    private fun health(high: Int? = null, low: Int? = null, oxygen: Int? = null, auto: Boolean? = null) = HealthSettings(
+        highHeartRate = high?.let { StrapChoice(it) }, lowHeartRate = low?.let { StrapChoice(it) },
+        lowBloodOxygen = oxygen?.let { StrapChoice(it) }, autoBloodOxygen = auto,
+    )
 
     @Test fun `health alerts in a few words, or Off`() {
         assertNull(healthAlertsSummary(AlarmsUiState()))
-        assertEquals("Off", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_HIGH_HR_ALERT to 0))))
-        assertEquals("Over 140 bpm", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_HIGH_HR_ALERT to 140))))
-        assertEquals("Over 140, under 40 bpm", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_HIGH_HR_ALERT to 140, SettingsCodec.KEY_LOW_HR_ALERT to 40))))
-        assertEquals("Under 40 bpm", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_LOW_HR_ALERT to 40))))
-        assertEquals("Oxygen below 90%", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_LOW_SPO2_ALERT to 90))))
-        assertEquals("Heart rate and oxygen", healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_HIGH_HR_ALERT to 150, SettingsCodec.KEY_LOW_SPO2_ALERT to 90))))
+        assertEquals("Off", healthAlertsSummary(AlarmsUiState(health = health(high = 0))))
+        assertEquals("Over 140 bpm", healthAlertsSummary(AlarmsUiState(health = health(high = 140))))
+        assertEquals("Over 140, under 40 bpm", healthAlertsSummary(AlarmsUiState(health = health(high = 140, low = 40))))
+        assertEquals("Under 40 bpm", healthAlertsSummary(AlarmsUiState(health = health(low = 40))))
+        assertEquals("Oxygen below 90%", healthAlertsSummary(AlarmsUiState(health = health(oxygen = 90))))
+        assertEquals("Heart rate and oxygen", healthAlertsSummary(AlarmsUiState(health = health(high = 150, oxygen = 90))))
         assertEquals(
             "Heart rate and oxygen",
-            healthAlertsSummary(AlarmsUiState(health = health(SettingsCodec.KEY_HIGH_HR_ALERT to 150, SettingsCodec.KEY_LOW_HR_ALERT to 40, SettingsCodec.KEY_LOW_SPO2_ALERT to 90))),
+            healthAlertsSummary(AlarmsUiState(health = health(high = 150, low = 40, oxygen = 90))),
         )
     }
 
     @Test fun `the oxygen alert counts only with auto blood oxygen on, as Zepp gates it`() {
-        fun group(auto: Boolean) = SettingsGroup(
-            0, 1,
-            mapOf(
-                SettingsCodec.KEY_SMART_SPO2 to SettingsCodec.boolSetting(SettingsCodec.KEY_SMART_SPO2, auto),
-                SettingsCodec.KEY_LOW_SPO2_ALERT to SettingsCodec.enumSetting(SettingsCodec.KEY_LOW_SPO2_ALERT, 90),
-            ),
-        )
+        fun group(auto: Boolean) = health(oxygen = 90, auto = auto)
         assertEquals("Oxygen below 90%", healthAlertsSummary(AlarmsUiState(health = group(auto = true))))
         assertEquals("Off", healthAlertsSummary(AlarmsUiState(health = group(auto = false))))
         assertEquals(false, AlarmsUiState(health = group(auto = false)).oxygenAlertAvailable)
@@ -67,8 +61,8 @@ class StrapRowsTest {
             assertEquals("6:40" to "AM", dotClock(6, 40, use24Hour = false))
             assertEquals("10:00" to "PM", dotClock(22, 0, use24Hour = false))
             org.openstrap.app.presentation.ClockSetting.use24Hour = false
-            val alarms = listOf(Alarm(0, 6, 40, Alarm.WEEKDAYS, enabled = true))
-            assertEquals("6:40 AM, Weekdays", alarmsSummary(AlarmsUiState(caps = caps, alarms = alarms)))
+            val alarms = listOf(StrapAlarm(0, 6, 40, StrapAlarm.WEEKDAYS, enabled = true))
+            assertEquals("6:40 AM, Weekdays", alarmsSummary(AlarmsUiState(most = 10, alarms = alarms)))
             assertEquals("10:00 PM", quietClock(22 * 60))
             org.openstrap.app.presentation.ClockSetting.use24Hour = true
             assertEquals("22:00", quietClock(22 * 60))

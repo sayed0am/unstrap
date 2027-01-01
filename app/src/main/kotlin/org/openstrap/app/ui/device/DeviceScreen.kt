@@ -84,33 +84,33 @@ import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.SyncState
 import org.openstrap.app.i18n.Strings
-import org.openstrap.app.ui.alarms.AlarmsUiState
 import org.openstrap.app.ui.alarms.alarmsSummary
 import org.openstrap.app.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.alarms.moveReminderSummary
 import org.openstrap.app.ui.alarms.phoneAlertsSummary
+import org.openstrap.app.ui.alarms.text
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
 import org.openstrap.app.ui.firmware.FirmwareViewModel
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloIconVariant
+import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
+import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.DestructiveInk
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.ActionRow
+import org.openstrap.app.ui.glow.HaloButton
+import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.HaloConfirmSheet
+import org.openstrap.app.ui.glow.HaloIconButton
+import org.openstrap.app.ui.glow.HaloIconVariant
+import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageField
 import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.glow.StrapDrawing
+import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
@@ -119,8 +119,8 @@ import org.openstrap.app.ui.zepp.ZeppSignInDialog
 import org.openstrap.app.update.Releases
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.update.UpdateState
-import org.openstrap.protocol.services.MoveReminder
-import org.openstrap.protocol.services.SettingsCodec
+import org.openstrap.ui.alarms.AlarmsUiState
+import org.openstrap.ui.alarms.StrapProblem
 
 /**
  * The line under the strap's name on the Strap page: what it's doing and when it was last heard from ("Connected.
@@ -298,8 +298,8 @@ fun DeviceScreen(
         val anyRead = alarmsSummary(alarms) != null || healthAlertsSummary(alarms) != null
         val firmware = info?.firmware ?: (connection as? ConnectionState.Connected)?.firmware
         // Both show only when the strap lists them, as it reports them (#91, #83).
-        val move = alarms.health?.let(MoveReminder::of)
-        val share = alarms.health?.get(SettingsCodec.KEY_HR_PUSH)?.bool
+        val move = alarms.health?.moveReminder
+        val share = alarms.health?.shareHeartRate
         if (!keyRejected) item {
             val footnotes = listOfNotNull(
                 share?.let { stringResource(R.string.you_strap_share_footnote) },
@@ -337,8 +337,8 @@ fun DeviceScreen(
                 )
             }
         }
-        val notTaken = alarms.error?.takeIf { it == Strings.app.get(R.string.you_strap_setting_not_taken) }
-        if (notTaken != null) item { HaloNote(notTaken, color = MetricColors.warn) }
+        val notTaken = alarms.error?.takeIf { it == StrapProblem.SettingNotTaken }
+        if (notTaken != null) item { HaloNote(notTaken.text(), color = MetricColors.warn) }
         item {
             PageGroup(heading = stringResource(R.string.you_strap_group_software)) {
                 val hasFirmware = FirmwareViewModel.UPDATES_ENABLED || firmware != null

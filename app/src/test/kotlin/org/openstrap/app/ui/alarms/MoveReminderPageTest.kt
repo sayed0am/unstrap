@@ -14,6 +14,8 @@ import org.junit.runner.RunWith
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.SettingsStrap
+import org.openstrap.app.testing.alarmsViewModel
+import org.openstrap.ui.alarms.AlarmsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -31,7 +33,7 @@ class MoveReminderPageTest {
 
     private fun open() {
         strap.connection.value = ConnectionState.Disconnected
-        vm = AlarmsViewModel(strap.controller)
+        vm = alarmsViewModel(strap.controller)
         compose.setContent { MoveReminderPage(vm, strap.connection, PaddingValues(), {}) }
         waitFor("Try again")
     }

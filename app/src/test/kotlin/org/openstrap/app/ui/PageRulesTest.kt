@@ -4,12 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.alarms.AlarmsUiState
 import org.openstrap.app.ui.alarms.ROW_VALUE_MAX
 import org.openstrap.app.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.device.StrapGlow
-import org.openstrap.protocol.services.SettingsCodec
-import org.openstrap.protocol.services.SettingsGroup
+import org.openstrap.core.strap.HealthSettings
+import org.openstrap.core.strap.StrapChoice
+import org.openstrap.ui.alarms.AlarmsUiState
 import java.io.File
 
 /**
@@ -59,11 +59,10 @@ class PageRulesTest {
     /** Settings rules B3, value row and nav row: the value under or beside the name stays one line. */
     @Test fun `a Strap page value stays on one line`() {
         // Every combination of the three health alerts, each off or on.
-        val keys = listOf(SettingsCodec.KEY_HIGH_HR_ALERT to 150, SettingsCodec.KEY_LOW_HR_ALERT to 40, SettingsCodec.KEY_LOW_SPO2_ALERT to 90)
         (0 until 8).forEach { mask ->
-            val values = keys.mapIndexed { i, (k, v) -> k to if (mask and (1 shl i) != 0) v else 0 }
-            val group = SettingsGroup(0, 1, values.associate { (k, v) -> k to SettingsCodec.enumSetting(k, v) })
-            val text = healthAlertsSummary(AlarmsUiState(health = group))!!
+            fun limit(bit: Int, value: Int) = StrapChoice(if (mask and (1 shl bit) != 0) value else 0)
+            val health = HealthSettings(highHeartRate = limit(0, 150), lowHeartRate = limit(1, 40), lowBloodOxygen = limit(2, 90))
+            val text = healthAlertsSummary(AlarmsUiState(health = health))!!
             assertTrue("\"$text\" is longer than $ROW_VALUE_MAX", text.length <= ROW_VALUE_MAX)
         }
     }

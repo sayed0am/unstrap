@@ -22,7 +22,7 @@ import org.openstrap.app.R
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.protocol.services.Alarm
+import org.openstrap.core.strap.StrapAlarm
 
 /**
  * A new alarm or one being changed, in a sheet (HaloAlarmSheet board): the time on two wheels, the days as 44 squircle chips,
@@ -31,10 +31,10 @@ import org.openstrap.protocol.services.Alarm
  */
 @Composable
 internal fun AlarmSheet(
-    alarm: Alarm,
+    alarm: StrapAlarm,
     isNew: Boolean,
     busy: Boolean,
-    onSave: (Alarm) -> Unit,
+    onSave: (StrapAlarm) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -49,8 +49,8 @@ internal fun AlarmSheet(
                     val bit = 1 shl i
                     // Picking a day replaces the strap's own "workdays" calendar with a plain day set.
                     HaloChip(
-                        stringResource(d), { days = (if (days == Alarm.WORKDAYS) 0 else days) xor bit }, Modifier.weight(1f),
-                        ChipVariant.Choice, ChipSize.Main, selected = days != Alarm.WORKDAYS && days and bit != 0,
+                        stringResource(d), { days = (if (days == StrapAlarm.WORKDAYS) 0 else days) xor bit }, Modifier.weight(1f),
+                        ChipVariant.Choice, ChipSize.Main, selected = days != StrapAlarm.WORKDAYS && days and bit != 0,
                         description = stringResource(DAY_NAMES[i]),
                     )
                 }
