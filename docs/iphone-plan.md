@@ -35,11 +35,11 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | Step | What | State |
 |---|---|---|
 | 0 | Strap code shared, with login, live heart rate and history sync working from a Mac | Done ([#134](https://github.com/sayed0am/unstrap/pull/134)) |
-| 1 | Score models to `core` | Under way, by the maintainer |
+| 1 | Scores to `core` | Done |
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
 | 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
-| 4 | Repositories to `core`, view models to `ui` | After steps 1 to 3 |
+| 4 | Repositories to `core`, view models to `ui` | Next |
 | 5 | Screens, words and fonts to `ui` | After step 4 |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
@@ -55,24 +55,20 @@ iOS puts a waiting app to sleep and wakes it only for a few things, such as a me
 
 So steps 2 to 5 go ahead as planned. The steps for the test are in [`iphone/README.md`](../iphone/README.md).
 
-## Step 1: score models
+## Step 1: scores
 
-Scores must come out exactly as before.
+Scores come out exactly as before. This was checked on months of real data, in time zones with and without clock changes.
 
-It goes in this order:
+- Every score is in `org.openstrap.core.scores`, and so are the engines that read the database and run them, such as `RecoveryEngine`. The tests of the rules are in `commonTest` and run on the JVM and on the iPhone simulator.
+- A score returns what it found. The words for it are in `app/`, in `ScoreWords.kt` and next to the screens, and so are day names and number formats that follow the phone's language.
+- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt` and `EngineDates.kt`, which only turn one kind of date into the other. They go as the screens move.
+- The compiler lets you compare the two kinds of date, which are never equal. The `MixedDateComparison` check finds that, so run `:app:detektDebug` after each move.
+- What picks the layout of Today (`MomentResolver`) and the repositories that the screens read from wait for step 4.
 
-- Take the words (`R.string`) out of the score files, still inside `app/`, with no change to what people see. A score returns what it found, and `ScoreWords.kt` in `app/` says it.
-- Move the small helpers. Days and weeks are worked out in `core`. `DayKey`, `Days` and `Weeks` in `app/` only turn `java.time` dates into the shared ones, until nothing there needs them.
-- Move the scores, recovery first.
+When you change a score:
 
-For every move:
-
-- Move a few files per pull request, into `org.openstrap.core.scores`, with their tests in `commonTest`. They run on the JVM and on the iPhone simulator.
-- Don't change a formula, a limit or the database in the same pull request. If you find a mistake in a score, open an issue for it.
-- `java.time` becomes `kotlinx-datetime`. Test the days when the clocks change, and a time zone that isn't yours.
-- `Math.round` becomes `roundToInt` or `roundToLong`. Both round a half up, but `Math.round` gives 0 for NaN and the Kotlin ones throw, so check where a NaN could get in. Don't use `kotlin.math.round`, which rounds a half to the even number.
-- `Math.floorMod` becomes `mod`.
-- Day names and number formats that follow the phone's language stay in `app/` for now.
+- Use `rounded()`, not `kotlin.math.round`, which rounds a half to the even number, or `roundToInt`, which fails on NaN.
+- Test the days when the clocks change, and a time zone that isn't yours.
 - The last digits of `exp`, `ln` and `pow` can differ between the JVM and an iPhone. Compare those with a small tolerance, and the score people see exactly.
 - Leave `baseline-prof.txt` alone. It is recorded again before a release.
 
