@@ -48,6 +48,7 @@ import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.ui.alarms.AppBuzzViewModel
 import java.text.Collator
 import java.text.Normalizer
 
@@ -88,10 +89,15 @@ internal fun appHeading(name: String): Char =
 /**
  * Apps that buzz (issue #77, boards HaloAppBuzz and HaloAppBuzzSheet), opened from Phone alerts: the apps the person
  * added, a sheet for how each one buzzes, and a switch to silence the rest. Add an app opens a search over the
- * phone's apps.
+ * phone's apps. [icon] reads an app's icon, about so many pixels across.
  */
 @Composable
-fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+fun AppBuzzScreen(
+    vm: AppBuzzViewModel,
+    icon: suspend (String, Int) -> ImageBitmap?,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+) {
     val stored by vm.apps.collectAsStateWithLifecycle()
     val names by vm.names.collectAsStateWithLifecycle()
     val pattern by vm.pattern.collectAsStateWithLifecycle()
@@ -104,7 +110,7 @@ fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: (
     }
     val apps = stored
     if (adding && apps != null) {
-        AddApp(apps, names?.let(::AppNames), vm::icon, contentPadding, onPick = { vm.add(it); adding = false }, onBack = { adding = false })
+        AddApp(apps, names?.let(::AppNames), icon, contentPadding, onPick = { vm.add(it); adding = false }, onBack = { adding = false })
         return
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
@@ -125,13 +131,13 @@ fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: (
             val note = R.string.you_apps_note
             if (changed.rows.isNotEmpty()) item {
                 AppGroup(
-                    stringResource(R.string.you_apps_changed), changed, pattern, vm::icon, onOpen = { open = it },
+                    stringResource(R.string.you_apps_changed), changed, pattern, icon, onOpen = { open = it },
                     footnote = if (same.rows.isEmpty()) stringResource(note) else null,
                 )
             }
             if (same.rows.isNotEmpty()) item {
                 AppGroup(
-                    stringResource(R.string.you_apps_same), same, pattern, vm::icon, onOpen = { open = it },
+                    stringResource(R.string.you_apps_same), same, pattern, icon, onOpen = { open = it },
                     footnote = stringResource(note),
                 )
             }
@@ -148,7 +154,7 @@ fun AppBuzzScreen(vm: AppBuzzViewModel, contentPadding: PaddingValues, onBack: (
         val tryError by vm.tryError.collectAsStateWithLifecycle()
         val close = { open = null; vm.clearTryError() }
         if (choice != null) AppBuzzSheet(
-            names?.get(app) ?: app, choice, pattern, connected, tryError,
+            names?.get(app) ?: app, choice, pattern, connected, tryError?.text(),
             onTry = { vm.tryOut(it) }, onSave = { vm.set(app, it); close() }, onRemove = { vm.remove(app); close() }, onDismiss = close,
         )
     }

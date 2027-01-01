@@ -9,11 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,72 +24,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.settings.bedtimeHandledNight
-import org.openstrap.app.data.settings.bedtimePlannedAt
-import org.openstrap.app.data.settings.setBedtimeHandled
-import org.openstrap.app.data.settings.setBedtimePlannedAt
-import org.openstrap.app.data.usualBedtime
 import org.openstrap.core.catching
 import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.SettingsStore
-
-/** The next bedtime buzz: when it comes, and the [night] it is for, by the day that evening is on. */
-data class NextBuzz(val night: LocalDate, val at: Instant)
-
-/** What the pages show of the bedtime buzz: the [usual] bedtime in minutes after midnight and the [next] buzz, null for none. */
-data class BedtimePlan(val usual: Int? = null, val next: NextBuzz? = null)
-
-/** When the bedtime buzz comes and why one is skipped, apart from the phone so it can be tested. */
-object BedtimeRule {
-    private const val NOON = 12 * 60
-    private const val SECONDS_A_MINUTE = 60L
-
-    /** An alarm set without exact alarms can come 10 minutes late, and this is just past that. */
-    private val LATEST = Duration.ofMinutes(11)
-
-    /**
-     * The next buzz after [now], [before] minutes ahead of [bedtime] (minutes after midnight), leaving out the night
-     * that was already [handled]. A bedtime before noon is the next day's, so 00:30 belongs to the evening before it.
-     * The one [planned], whose alarm is set, is still the next while its alarm may only be late.
-     */
-    @Suppress("LongParameterList") // The clock, the choice and what was done, all plain values.
-    fun next(now: Instant, zone: ZoneId, bedtime: Int, before: Int, handled: LocalDate?, planned: Instant? = null): NextBuzz {
-        val clock = LocalTime.ofSecondOfDay(bedtime * SECONDS_A_MINUTE)
-        val today = now.atZone(zone).toLocalDate()
-        return generateSequence(today.minusDays(1)) { it.plusDays(1) }
-            .filter { it != handled }
-            .map { night ->
-                val day = if (bedtime < NOON) night.plusDays(1) else night
-                NextBuzz(night, day.atTime(clock).atZone(zone).toInstant().minusSeconds(before * SECONDS_A_MINUTE))
-            }
-            .first { it.at > now || (it.at == planned && Duration.between(it.at, now) <= LATEST) }
-    }
-
-    /** How things stand when a buzz is due. [worn] and [asleep] are null when the strap hasn't said. */
-    data class Moment(
-        val late: Duration,
-        val workout: Boolean,
-        val doNotDisturb: Boolean,
-        val connected: Boolean,
-        val worn: Boolean?,
-        val asleep: Boolean?,
-    )
-
-    enum class Skip { Late, Workout, DoNotDisturb, NotConnected, OffWrist, Asleep }
-
-    /** Why the buzz stays away at [m], null to play it. */
-    fun skip(m: Moment): Skip? = when {
-        m.late > LATEST -> Skip.Late
-        m.workout -> Skip.Workout
-        m.doNotDisturb -> Skip.DoNotDisturb
-        !m.connected -> Skip.NotConnected
-        m.worn == false -> Skip.OffWrist
-        m.asleep == true -> Skip.Asleep
-        else -> null
-    }
-}
+import org.openstrap.core.today.BedtimePlan
+import org.openstrap.core.today.BedtimeRule
+import org.openstrap.core.today.NextBuzz
 
 /**
  * The bedtime buzz (issue #87): the phone sets an alarm for it and sends the strap one pattern. One a night, and one
@@ -127,16 +69,16 @@ class BedtimeBuzz(
     /** Works the next buzz out from what is stored and sets its alarm, or clears it. */
     suspend fun schedule() = scheduling.withLock {
         catching {
-            val now = Instant.now()
-            val zone = ZoneId.systemDefault()
+            val now = Clock.System.now()
+            val zone = phoneZone()
             val chosen = settings.bedtimeBuzz.first()
             // The one Today counts down to, not the Sleep tab's average of the week.
-            val usual = health.usualBedtime(now.atZone(zone).toLocalDate())?.let { it.hour * MINUTES_AN_HOUR + it.minute }
+            val usual = health.usualBedtime(now.toLocalDateTime(zone).date)?.let { it.hour * MINUTES_AN_HOUR + it.minute }
             val bedtime = chosen.time ?: usual
             val next = if (chosen.on && bedtime != null) {
-                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandledNight.first(), settings.bedtimePlannedAt.first())
+                BedtimeRule.next(now, zone, bedtime, chosen.before, settings.bedtimeHandled.first(), settings.bedtimePlanned.first())
             } else null
-            settings.setBedtimePlannedAt(next?.at)
+            settings.setBedtimePlanned(next?.at)
             _plan.value = BedtimePlan(usual, next)
             setAlarm(next)
         }.onFailure { log("bedtime buzz not set: $it") }
@@ -148,7 +90,7 @@ class BedtimeBuzz(
         val chosen = settings.bedtimeBuzz.first()
         // Kept first, so a second alarm or a restart half way through can't buzz twice.
         val play = scheduling.withLock {
-            (chosen.on && settings.bedtimeHandledNight.first() != night).also { if (it) settings.setBedtimeHandled(night) }
+            (chosen.on && settings.bedtimeHandled.first() != night).also { if (it) settings.setBedtimeHandled(night) }
         }
         // Before the buzz, which can wait on the strap for longer than Android gives the broadcast.
         schedule()
@@ -164,7 +106,7 @@ class BedtimeBuzz(
         val filter = app.getSystemService(NotificationManager::class.java).currentInterruptionFilter
         val skip = BedtimeRule.skip(
             BedtimeRule.Moment(
-                late = Duration.between(at, Instant.now()),
+                late = Clock.System.now() - at,
                 workout = recording(),
                 doNotDisturb = filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
                     filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
@@ -185,12 +127,12 @@ class BedtimeBuzz(
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
         val intent = Intent(app, BedtimeBuzzReceiver::class.java).setAction(BedtimeBuzzReceiver.ACTION_DUE)
         if (next != null) {
-            intent.putExtra(BedtimeBuzzReceiver.EXTRA_NIGHT, next.night.toEpochDay())
-                .putExtra(BedtimeBuzzReceiver.EXTRA_AT, next.at.toEpochMilli())
+            intent.putExtra(BedtimeBuzzReceiver.EXTRA_NIGHT, next.night.toEpochDays())
+                .putExtra(BedtimeBuzzReceiver.EXTRA_AT, next.at.toEpochMilliseconds())
         }
         val pending = PendingIntent.getBroadcast(app, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (next == null) return alarms.cancel(pending)
-        val at = next.at.toEpochMilli()
+        val at = next.at.toEpochMilliseconds()
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
         try {
             if (exact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
@@ -223,8 +165,8 @@ class BedtimeBuzzReceiver : BroadcastReceiver() {
         val container = (context.applicationContext as? OpenStrapApp)?.container ?: return
         val work: suspend () -> Unit = when (intent.action) {
             ACTION_DUE -> {
-                val night = LocalDate.ofEpochDay(intent.getLongExtra(EXTRA_NIGHT, 0))
-                val at = Instant.ofEpochMilli(intent.getLongExtra(EXTRA_AT, 0));
+                val night = LocalDate.fromEpochDays(intent.getLongExtra(EXTRA_NIGHT, 0))
+                val at = Instant.fromEpochMilliseconds(intent.getLongExtra(EXTRA_AT, 0));
                 { container.bedtimeBuzz.due(night, at) }
             }
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> container.bedtimeBuzz::schedule

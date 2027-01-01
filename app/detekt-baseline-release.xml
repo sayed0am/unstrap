@@ -1047,7 +1047,7 @@
     <ID>TooManyFunctions:MomentWidget.kt:org.openstrap.app.widget.MomentWidget.kt</ID>
     <ID>TooManyFunctions:MomentWidgetModel.kt:MomentLayout</ID>
     <ID>TooManyFunctions:MomentWidgetModel.kt:MomentWidgetModel$Content</ID>
-    <ID>TooManyFunctions:PhoneAlerts.kt:PhoneAlerts</ID>
+    <ID>TooManyFunctions:PhoneAlerts.kt:PhoneAlerts : BuzzAlerts</ID>
     <ID>TooManyFunctions:RewardsCopy.kt:RewardsCopy</ID>
     <ID>TooManyFunctions:ShareCards.kt:org.openstrap.app.ui.glow.ShareCards.kt</ID>
     <ID>TooManyFunctions:SleepCopy.kt:SleepCopy</ID>

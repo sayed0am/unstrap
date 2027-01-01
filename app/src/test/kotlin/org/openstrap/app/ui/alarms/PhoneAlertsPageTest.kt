@@ -32,10 +32,12 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.phone.BuzzAlerts
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.ui.alarms.PhoneAlertsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config

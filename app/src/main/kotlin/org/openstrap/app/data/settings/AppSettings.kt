@@ -2,10 +2,7 @@ package org.openstrap.app.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
-import java.time.Instant
 import java.time.LocalDate
-import kotlin.time.toJavaInstant
-import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -40,16 +37,6 @@ fun UserProfile.age(today: LocalDate = LocalDate.now()): Int? = ageIn(today.year
 val SettingsStore.habitAgeSeenSunday: Flow<LocalDate?> get() = habitAgeSeenAsOf.map { it?.toJavaLocalDate() }
 
 suspend fun SettingsStore.setHabitAgeSeen(sunday: LocalDate) = setHabitAgeSeen(sunday.toKotlinLocalDate())
-
-/** The night whose bedtime buzz was sent or skipped last ([SettingsStore.bedtimeHandled]). */
-val SettingsStore.bedtimeHandledNight: Flow<LocalDate?> get() = bedtimeHandled.map { it?.toJavaLocalDate() }
-
-suspend fun SettingsStore.setBedtimeHandled(night: LocalDate) = setBedtimeHandled(night.toKotlinLocalDate())
-
-/** When the bedtime buzz whose alarm is set comes, null for none ([SettingsStore.bedtimePlanned]). */
-val SettingsStore.bedtimePlannedAt: Flow<Instant?> get() = bedtimePlanned.map { it?.toJavaInstant() }
-
-suspend fun SettingsStore.setBedtimePlannedAt(at: Instant?) = setBedtimePlanned(at?.toKotlinInstant())
 
 /**
  * The side of Ready's Outdoor or Indoor switch you last chose, per sport (spec 6.3), by the sport's key

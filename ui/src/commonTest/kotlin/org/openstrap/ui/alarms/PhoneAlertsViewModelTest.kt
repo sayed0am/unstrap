@@ -1,30 +1,20 @@
-package org.openstrap.app.ui.alarms
+package org.openstrap.ui.alarms
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
-import org.openstrap.app.testing.endMain
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
@@ -34,44 +24,37 @@ import org.openstrap.core.settings.SettingsStore
 /** The Phone alerts page writes through its view model, and quiet hours change from what is stored (audit A2). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PhoneAlertsViewModelTest {
-    @get:Rule val folder = TemporaryFolder()
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val store: DataStore<Preferences> by lazy {
-        PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("settings.preferences_pb").also { it.delete() } }
-    }
-    /** Closed, reads wait as a cold store's first read does, and writes still land. */
-    private val readable = MutableStateFlow(true)
-    private val settings by lazy {
-        SettingsStore(object : DataStore<Preferences> by store {
-            override val data: Flow<Preferences> = store.data.onStart { readable.first { it } }
-        })
-    }
+    private val main = UnconfinedTestDispatcher()
+    private val test = TestScope(main)
+    private val store = MemoryStore()
+    private val settings = SettingsStore(store)
     private val alerts = FakeAlerts()
     private val vms = mutableListOf<PhoneAlertsViewModel>()
 
-    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    @BeforeTest fun setUp() = Dispatchers.setMain(main)
 
-    @After fun tearDown() {
-        endMain(vms.map { it.viewModelScope.coroutineContext[Job] } + scope.coroutineContext[Job])
+    @AfterTest fun tearDown() {
+        vms.forEach { it.viewModelScope.cancel() }
+        Dispatchers.resetMain()
     }
 
     private fun vm() = PhoneAlertsViewModel(settings, alerts).also { vms += it }
 
     private val stored = QuietHours(on = true, from = 21 * 60 + 30, to = 6 * 60, calls = false)
 
-    @Test fun `a quiet hours tap before the settings load keeps the user's hours`() = runBlocking {
+    @Test fun `a quiet hours tap before the settings load keeps the user's hours`() = test.runTest {
         settings.setQuietHours(stored)
-        readable.value = false
+        store.readable.value = false
         val vm = vm()
         // The page still shows the defaults: the store hasn't answered the view model yet.
         val tap = vm.updateQuietHours { it.copy(calls = true) }
         assertEquals(QuietHours(), vm.quiet.value)
-        readable.value = true
+        store.readable.value = true
         tap.join()
         assertEquals(stored.copy(calls = true), settings.quietHours.first())
     }
 
-    @Test fun `two quick changes to quiet hours both count`() = runBlocking {
+    @Test fun `two quick changes to quiet hours both count`() = test.runTest {
         settings.setQuietHours(stored)
         val vm = vm()
         val first = vm.updateQuietHours { it.copy(from = 23 * 60) }
@@ -81,7 +64,7 @@ class PhoneAlertsViewModelTest {
         assertEquals(stored.copy(from = 23 * 60, to = 5 * 60), settings.quietHours.first())
     }
 
-    @Test fun `quiet hours leave calls as they were while notifications buzz`() = runBlocking {
+    @Test fun `quiet hours leave calls as they were while notifications buzz`() = test.runTest {
         val vm = vm()
         vm.setQuietHours(on = true, notifications = true).join()
         assertEquals(QuietHours(on = true, calls = false), settings.quietHours.first())
@@ -91,22 +74,22 @@ class PhoneAlertsViewModelTest {
         assertEquals(QuietHours(on = true, calls = true), settings.quietHours.first())
     }
 
-    @Test fun `picking a pattern keeps it and plays it, and a failed buzz is said until the page closes`() = runBlocking {
+    @Test fun `picking a pattern keeps it and plays it and a failed buzz is said until the page closes`() = test.runTest {
         val vm = vm()
         vm.pickPattern(BuzzPattern.entries.last()).join()
         assertEquals(BuzzPattern.entries.last(), settings.notificationPattern.first())
         assertEquals(listOf<Any>(BuzzPattern.entries.last()), alerts.played)
         assertNull(vm.previewError.value)
 
-        alerts.fail = "The strap didn't answer."
+        alerts.fail = IllegalStateException("The strap didn't answer.")
         vm.pickCallBuzz(CallBuzz.PULSED).join()
         assertEquals(CallBuzz.PULSED, settings.callBuzzStyle.first())
-        assertEquals("The strap didn't answer.", vm.callPreviewError.value)
+        assertEquals(BuzzFailed("The strap didn't answer."), vm.callPreviewError.value)
         vm.clearPreviewErrors()
         assertNull(vm.callPreviewError.value)
     }
 
-    @Test fun `the call length is 10 s by default, and picking one keeps it and plays the chosen buzz for it`() = runBlocking {
+    @Test fun `the call length is 10 s by default and picking one keeps it and plays the chosen buzz for it`() = test.runTest {
         val vm = vm()
         assertEquals(CallBuzzLength(10), settings.callBuzzLength.first())
         vm.pickCallBuzz(CallBuzz.GENTLE).join()
@@ -115,27 +98,11 @@ class PhoneAlertsViewModelTest {
         assertEquals(listOf<Any>(CallBuzz.GENTLE to CallBuzzLength(10), CallBuzz.GENTLE to CallBuzzLength(3)), alerts.played)
     }
 
-    @Test fun `the switches write the settings`() = runBlocking {
+    @Test fun `the switches write the settings`() = test.runTest {
         val vm = vm()
         vm.setBuzzOnCalls(true).join()
         vm.setBuzzOnNotifications(true).join()
         assertEquals(true, settings.buzzOnCalls.first())
         assertEquals(true, settings.buzzOnNotifications.first())
-    }
-
-    private class FakeAlerts : BuzzAlerts {
-        override val callPermission: StateFlow<Boolean> = MutableStateFlow(true)
-        override val notificationAccess: StateFlow<Boolean> = MutableStateFlow(true)
-        override val connected: Flow<Boolean> = MutableStateFlow(true)
-        val played = mutableListOf<Any>()
-        var fail: String? = null
-        override fun refresh() = Unit
-        override fun hasCallPermission() = true
-        override suspend fun preview(pattern: BuzzPattern) = play(pattern)
-        override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = play(style to length)
-        private fun play(what: Any) {
-            fail?.let { throw IllegalStateException(it) }
-            played += what
-        }
     }
 }

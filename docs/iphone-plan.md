@@ -90,11 +90,12 @@ This is people's real history, and it can't be downloaded again.
 
 ## Step 4: repositories and view models
 
-- What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`. Each phone has its own version.
+- What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`, in `org.openstrap.core.phone`. Each phone has its own version.
 - Move one area at a time, such as sleep, then activity.
 - The repositories the screens read from are in `org.openstrap.core.repositories`, and what picks the layout of Today is in `org.openstrap.core.today`.
-- `WorkoutsViewModel` and `DayViewModel`, which feeds Today, Sleep, Recovery and Activity, are in `ui/`. The root, device, firmware and alarm view models are still in `app/`.
+- `WorkoutsViewModel` and `DayViewModel`, which feeds Today, Sleep, Recovery and Activity, are in `ui/`, and so are the ones for phone alerts, app buzzes and the bedtime buzz. The root, device and firmware view models are still in `app/`, and so is the one for the strap's own alarms and health settings, which first needs types in `core` that fit any strap.
 - A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
+- A view model never holds words for the screen. When something fails it gives the strap's own reason or none, and the screen says it.
 - `BackupRepository` is still in `app/`, as it takes Android's file addresses.
 - A class that moves to `core` or `ui` and is passed to a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 

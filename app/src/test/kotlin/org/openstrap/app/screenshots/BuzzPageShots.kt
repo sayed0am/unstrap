@@ -1,7 +1,6 @@
 package org.openstrap.app.screenshots
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,11 +22,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Test
-import org.openstrap.app.device.BedtimePlan
-import org.openstrap.app.device.InstalledApps
-import org.openstrap.app.device.NextBuzz
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.ui.alarms.AlarmsRead
 import org.openstrap.app.ui.alarms.AlarmsScreen
@@ -35,26 +34,28 @@ import org.openstrap.app.ui.alarms.AlarmsUiState
 import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.AppBuzzScreen
 import org.openstrap.app.ui.alarms.AppBuzzSheet
-import org.openstrap.app.ui.alarms.AppBuzzViewModel
 import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
-import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.BedtimeSheet
-import org.openstrap.app.ui.alarms.BuzzAlerts
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.core.phone.BuzzAlerts
+import org.openstrap.core.phone.PhoneApps
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.today.BedtimePlan
+import org.openstrap.core.today.NextBuzz
+import org.openstrap.core.today.PhoneClock
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
+import org.openstrap.ui.alarms.AppBuzzViewModel
+import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** Pins the Apps page and its sheet (#77), and the Bedtime buzz page and its sheet (#87). */
 class BuzzPageShots : ScreenshotTest() {
@@ -90,7 +91,7 @@ class BuzzPageShots : ScreenshotTest() {
         runBlocking { settings.updateAppBuzzes { LISTED } }
         val vm = AppBuzzViewModel(settings, Alerts, Phone)
         waitFor { vm.apps.value != null && vm.names.value != null }
-        page(name, 900.dp) { AppBuzzScreen(vm, PaddingValues(), {}) }
+        page(name, 900.dp) { AppBuzzScreen(vm, { _, _ -> null }, PaddingValues(), {}) }
     }
 
     @Test fun appsPage() = apps("apps")
@@ -108,7 +109,7 @@ class BuzzPageShots : ScreenshotTest() {
     @Test @Config(qualifiers = "+es") fun appSheetSpanish() = sheet("app_sheet_es")
 
     /** Tonight's by any clock: its night is today. */
-    private val tonight = LocalDate.now().let { NextBuzz(it, it.atTime(22, 39).atZone(ZoneId.systemDefault()).toInstant()) }
+    private val tonight = PhoneClock().let { NextBuzz(it.today(), it.today().atTime(22, 39).toInstant(it.zone(), TransitionHandler.USE_OFFSET_BEFORE)) }
 
     private fun bedtime(name: String) {
         runBlocking { settings.updateBedtimeBuzz { it.copy(on = true) } }
@@ -145,7 +146,7 @@ class BuzzPageShots : ScreenshotTest() {
     @Test fun addApp() {
         val vm = AppBuzzViewModel(settings, Alerts, Phone)
         waitFor { vm.apps.value != null && vm.names.value != null }
-        page("add_app", 900.dp, prepare = { compose.onNodeWithText("Add an app").performClick() }) { AppBuzzScreen(vm, PaddingValues(), {}) }
+        page("add_app", 900.dp, prepare = { compose.onNodeWithText("Add an app").performClick() }) { AppBuzzScreen(vm, { _, _ -> null }, PaddingValues(), {}) }
     }
 
     @Test fun bedtimeSet() = page("bedtime_sheet", 640.dp) { BedtimeSheet(23 * 60 + 15, USUAL, {}, {}) }
@@ -166,9 +167,8 @@ class BuzzPageShots : ScreenshotTest() {
         override suspend fun previewCall(style: CallBuzz, length: CallBuzzLength) = Unit
     }
 
-    private object Phone : InstalledApps {
+    private object Phone : PhoneApps {
         override suspend fun names() = LISTED.apps.keys.associateWith { it }
-        override suspend fun icon(app: String, px: Int): Bitmap? = null
     }
 
     private companion object {

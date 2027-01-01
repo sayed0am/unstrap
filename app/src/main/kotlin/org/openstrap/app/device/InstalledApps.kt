@@ -8,12 +8,10 @@ import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.openstrap.core.phone.PhoneApps
 
-/** The phone's apps with an icon on the home screen, for choosing how each buzzes (issue #77). */
-interface InstalledApps {
-    /** The apps' names by package name, without unstrap, which never buzzes for itself. */
-    suspend fun names(): Map<String, String>
-
+/** [PhoneApps] with an icon on the home screen, and those icons. */
+interface InstalledApps : PhoneApps {
     /** [app]'s icon, about [px] across, or null when the app isn't on this phone. */
     suspend fun icon(app: String, px: Int): Bitmap?
 }

@@ -11,9 +11,10 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.device.PhoneInstalledApps
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
-import org.openstrap.app.ui.alarms.AppBuzzViewModel
-import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
-import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
+import org.openstrap.app.ui.alarms.InstalledAppIcons
+import org.openstrap.ui.alarms.AppBuzzViewModel
+import org.openstrap.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
@@ -65,11 +66,15 @@ internal object ViewModelFactories {
     }
 
     fun phoneAlerts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-        initializer { PhoneAlertsViewModel(c.phoneAlerts, c.settings) }
+        initializer { PhoneAlertsViewModel(c.settings, c.phoneAlerts) }
     }
 
     fun appBuzz(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-        initializer { AppBuzzViewModel(c.phoneAlerts, c.settings, PhoneInstalledApps(c.app)) }
+        initializer { AppBuzzViewModel(c.settings, c.phoneAlerts, PhoneInstalledApps(c.app)) }
+    }
+
+    fun appIcons(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { InstalledAppIcons(PhoneInstalledApps(c.app)) }
     }
 
     fun bedtimeBuzz(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {

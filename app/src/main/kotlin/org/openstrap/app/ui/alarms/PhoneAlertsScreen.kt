@@ -48,6 +48,7 @@ import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.QuietHours
+import org.openstrap.ui.alarms.PhoneAlertsViewModel
 
 /** What the Strap page's Phone alerts row says: "Calls and notifications", "Calls", "Notifications" or "Off". */
 fun phoneAlertsSummary(calls: Boolean, notifications: Boolean, strings: Strings = Strings.app): String = strings.get(
@@ -161,7 +162,7 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
                 HaloButton(stringResource(R.string.you_phone_open_settings), openAppSettings, Modifier.fillMaxWidth())
             }
         }
-        callPreviewError?.let { msg -> item { HaloNote(msg, color = MetricColors.warn) } }
+        callPreviewError?.let { failed -> item { HaloNote(failed.text(), color = MetricColors.warn) } }
         item {
             // Do Not Disturb is said once, here, for calls and notifications both.
             PageGroup(heading = stringResource(R.string.you_phone_group_notifications),
@@ -187,7 +188,7 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
                 HaloButton(stringResource(R.string.you_phone_open_settings), openNotificationAccess, Modifier.fillMaxWidth())
             }
         }
-        previewError?.let { msg -> item { HaloNote(msg, color = MetricColors.warn) } }
+        previewError?.let { failed -> item { HaloNote(failed.text(), color = MetricColors.warn) } }
         // For calls alone too: someone who only has those on wants the night quiet as well (#121).
         if (callsOn || notificationsOn) item {
             PageGroup(heading = stringResource(R.string.you_phone_quiet)) {
