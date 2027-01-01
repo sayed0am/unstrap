@@ -5,6 +5,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.HeartZones
 
 class GamesTest {
     @Test

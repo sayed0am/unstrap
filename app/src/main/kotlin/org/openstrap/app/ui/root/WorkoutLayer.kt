@@ -31,7 +31,6 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import org.openstrap.core.db.SavedWorkout
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
@@ -39,12 +38,12 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.data.SportSettings
 import org.openstrap.app.data.WorkoutPlan
 import org.openstrap.app.data.WorkoutSetup
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.inProgress
 import org.openstrap.app.device.locationAvailable
+import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.SummaryRewards
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.Celebrations
@@ -55,17 +54,18 @@ import org.openstrap.app.ui.glow.GlowTabletopHeart
 import org.openstrap.app.ui.glow.GlowWorkoutReadyScreen
 import org.openstrap.app.ui.glow.GlowWorkoutSummaryScreen
 import org.openstrap.app.ui.glow.PushOverlay
-import org.openstrap.app.ui.glow.readyLast
-import org.openstrap.app.presentation.Pace
 import org.openstrap.app.ui.glow.WorkoutCapsule
 import org.openstrap.app.ui.glow.WorkoutMorph
 import org.openstrap.app.ui.glow.live.GlowWorkoutGlance
 import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
+import org.openstrap.app.ui.glow.readyLast
 import org.openstrap.app.ui.workout.GlanceAction
 import org.openstrap.app.ui.workout.LiveGlance
-import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.core.db.SavedWorkout
+import org.openstrap.core.scores.Workouts
 
 /** The highest heart rate the add workout chart allows for when yours isn't known. */
 internal const val FALLBACK_MAX_HR = 190

@@ -25,10 +25,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.RecoveryEngine
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
+import org.openstrap.app.data.StrapAction
+import org.openstrap.app.data.StrapSession
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.point
 import org.openstrap.app.data.db.restingHrIn
@@ -40,7 +39,12 @@ import org.openstrap.app.data.settings.stillSecondsFor
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 
 sealed interface WorkoutState {
@@ -214,7 +218,7 @@ class WorkoutSession(
      * Seconds in each live zone so far ([WorkoutRecorder.liveZone]), for "6:40 in zone". A read-only list, not an
      * IntArray, so the live screens that take it stay stable for Compose and skip when it hasn't changed.
      */
-    private val _zoneSeconds = MutableStateFlow(List(org.openstrap.app.data.Workouts.ZONES) { 0 })
+    private val _zoneSeconds = MutableStateFlow(List(org.openstrap.core.scores.Workouts.ZONES) { 0 })
     val zoneSeconds: StateFlow<List<Int>> = _zoneSeconds
     private var lastReading: Pair<Long, Int>? = null
 
@@ -345,7 +349,7 @@ class WorkoutSession(
             askSince = now
             val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let { it.end!! + restRule(w).seconds }
             // Tracking and logging sets are the sport's settings at its start, which Ready saved then.
-            val saved = catching { settings.sportSettings.first()[org.openstrap.app.data.Workouts.tileType(w.sportType)] }
+            val saved = catching { settings.sportSettings.first()[org.openstrap.core.scores.Workouts.tileType(w.sportType)] }
                 .onFailure { log("workout: sport settings not read: $it") }.getOrNull()
             begin(w, maxHr) {
                 it.copy(
@@ -395,7 +399,7 @@ class WorkoutSession(
                 _stats.value = null
                 sum = 0
                 count = 0
-                _zoneSeconds.value = List(org.openstrap.app.data.Workouts.ZONES) { 0 }
+                _zoneSeconds.value = List(org.openstrap.core.scores.Workouts.ZONES) { 0 }
                 lastReading = null
                 trace.clear()
                 _heartLine.value = emptyList()
@@ -487,7 +491,7 @@ class WorkoutSession(
         if (_state.value is WorkoutState.Recording) return
         log("strap session: the ${e.state} that didn't go out goes now")
         catching {
-            val sport = org.openstrap.app.data.Workouts.strapType(e.w.sportType)
+            val sport = org.openstrap.core.scores.Workouts.strapType(e.w.sportType)
             strap.sportSession(e.state, sport, e.w.start, e.elapsed, reconnect = false)
         }
             .onSuccess { if (unsentEnd === e) unsentEnd = null }
@@ -510,7 +514,7 @@ class WorkoutSession(
             state == org.openstrap.protocol.services.SportSession.State.ABANDON
         if (state == org.openstrap.protocol.services.SportSession.State.START) unsentEnd = null
         if (send) scope.launch {
-            catching { strap.sportSession(state, org.openstrap.app.data.Workouts.strapType(w.sportType), w.start, elapsed, reconnect) }
+            catching { strap.sportSession(state, org.openstrap.core.scores.Workouts.strapType(w.sportType), w.start, elapsed, reconnect) }
                 .onSuccess { if (end) unsentEnd = null }
                 .onFailure {
                     (strap as? StrapManager)?.log("strap session $state not sent: ${it.message}")
@@ -528,18 +532,18 @@ class WorkoutSession(
     }
 
     /**
-     * The strap's pushes: a pause, resume or stop it made itself is followed ([WorkoutRecorder.strapAction]), and "heart
+     * The strap's pushes: a pause, resume or stop it made itself is followed ([StrapSession.strapAction]), and "heart
      * rate back to normal" asks the same question as [checkStopped].
      */
     private fun onStrapPush(p: org.openstrap.protocol.services.SportSession.Push) {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (p is org.openstrap.protocol.services.SportSession.Push.StateChanged) {
-            val action = WorkoutRecorder.strapAction(p.state, r.paused) ?: return
+            val action = StrapSession.strapAction(p.state, r.paused) ?: return
             (strap as? StrapManager)?.log("strap session: the strap sent ${p.state}, workout follows")
             when (action) {
-                WorkoutRecorder.StrapAction.PAUSE -> pauseFrom(toStrap = false)
-                WorkoutRecorder.StrapAction.RESUME -> resumeFrom(toStrap = false)
-                WorkoutRecorder.StrapAction.END -> endNow(toStrap = false)
+                StrapAction.PAUSE -> pauseFrom(toStrap = false)
+                StrapAction.RESUME -> resumeFrom(toStrap = false)
+                StrapAction.END -> endNow(toStrap = false)
             }
             return
         }
@@ -667,7 +671,7 @@ class WorkoutSession(
                     return@withLock
                 }
                 left = null
-                strapState(WorkoutRecorder.closingState(kept), w, send = toStrap)
+                strapState(StrapSession.closingState(kept), w, send = toStrap)
                 keepAlive?.cancel()
                 stop(keepLive = true)
                 // Under a minute is a mis-tap or a test, not a workout: nothing is kept, and the app says so.
@@ -750,7 +754,7 @@ class WorkoutSession(
         // A strap session it ran stops too.
         strapSessions = catching { settings.strapSessions.first() }
             .onFailure { log("workout: strap sessions setting not read: $it") }.getOrDefault(true)
-        strapState(WorkoutRecorder.closingState(kept), ended)
+        strapState(StrapSession.closingState(kept), ended)
         if (!kept) return
         _state.update { WorkoutState.Ended(w.start) }
         editor.refreshDays(ended.from, last)
@@ -885,7 +889,7 @@ class WorkoutSession(
 
     /* ------------------------------------------- Strength -------------------------------------------- */
 
-    private fun restRule(w: AppWorkout) = org.openstrap.core.scores.Strength.Rest.parse(w.rest) ?: org.openstrap.core.scores.Strength.Rest.DEFAULT
+    private fun restRule(w: AppWorkout) = Strength.Rest.parse(w.rest) ?: Strength.Rest.DEFAULT
 
     /** "Start set N": ends any rest under way and begins the next set. */
     fun startSet() = editSets { r ->
@@ -1037,7 +1041,7 @@ class WorkoutSession(
                 val w = r.workout
                 val active = { at: Long -> WorkoutRecorder.activeSeconds(w, minOf(at, t)) }
                 // Copied only when a round ends and needs its peak, not every second.
-                val peak = { a: Long, b: Long -> org.openstrap.core.scores.Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
+                val peak = { a: Long, b: Long -> Strength.peak(synchronized(allReadings) { allReadings.toList() }, a, b) }
                 val meters = { from: Long -> repMeters(from, w.pauseRanges) }
                 val step = if (skip) org.openstrap.app.data.Phases.skip(s, r.rounds, w.start, t, active, peak)
                     else org.openstrap.app.data.Phases.tick(s, r.rounds, w.start, t, active, meters, peak, r.restExtra)
@@ -1385,7 +1389,7 @@ class WorkoutSession(
         if (callRinging()) return
         // Mind and body is a quiet strap: no halfway and no zone cues, and one soft buzz when its length is over.
         val r = _state.value as? WorkoutState.Recording
-        if (r != null && org.openstrap.app.data.Workouts.family(r.workout.sportType) == org.openstrap.app.data.Workouts.Family.MindBody) {
+        if (r != null && Workouts.family(r.workout.sportType) == Workouts.Family.MindBody) {
             if (c == org.openstrap.app.data.Cue.GoalReached) buzz(org.openstrap.app.data.WorkoutBuzz.SOFT, "length over")
             return
         }

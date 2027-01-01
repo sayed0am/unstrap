@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /** Calories' words and sums (calories spec 4.4 to 4.6). */
 class CaloriesCopyTest {

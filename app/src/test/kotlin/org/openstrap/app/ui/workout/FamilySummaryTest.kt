@@ -1,7 +1,5 @@
 package org.openstrap.app.ui.workout
 
-import org.openstrap.core.db.AppWorkoutRound
-import org.openstrap.core.db.AppWorkoutSet
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -10,8 +8,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.data.Structure
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.db.AppWorkoutRound
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Workouts
 
 class FamilySummaryTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.

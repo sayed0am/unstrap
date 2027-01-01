@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,11 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutSuggestions
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.FixedList
@@ -44,11 +46,9 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.math.ceil
-import kotlin.math.roundToInt
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /*
  * A stretch nobody started that looks like a workout: its row on the Activity tab and on Today (board

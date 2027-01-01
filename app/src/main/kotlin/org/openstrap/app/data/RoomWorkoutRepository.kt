@@ -19,9 +19,13 @@ import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.scores.ZoneCache
 import org.openstrap.core.settings.UserProfile
 

@@ -1,10 +1,10 @@
 package org.openstrap.app.data.db
 
+import java.time.LocalDate
 import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Route
 import org.openstrap.core.db.AppWorkoutRoutePoint
 import org.openstrap.core.db.SleepSession
-import java.time.LocalDate
+import org.openstrap.core.scores.Route
 
 // What the row types in :core can't hold themselves, because it uses types that are still in the app.
 

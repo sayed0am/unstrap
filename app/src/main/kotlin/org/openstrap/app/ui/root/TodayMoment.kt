@@ -26,11 +26,11 @@ import kotlinx.coroutines.delay
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.MomentResolver
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.layoutMoment
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /** What the clock says about Today (spec 4.1). */
 class TodayMoment(

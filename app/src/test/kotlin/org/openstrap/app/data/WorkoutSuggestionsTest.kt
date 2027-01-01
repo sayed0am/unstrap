@@ -3,6 +3,7 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.minutes
 
 class WorkoutSuggestionsTest {

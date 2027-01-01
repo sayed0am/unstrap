@@ -1,8 +1,8 @@
 package org.openstrap.app.maps
 
-import org.openstrap.app.data.Route
 import kotlin.math.abs
 import kotlin.math.hypot
+import org.openstrap.core.scores.Route
 
 /**
  * A GPS route drawn along the roads it most likely took: hidden Markov map matching (Newson and Krumm, "Hidden Markov

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.scores.HeartZones
 
 /** The figures of the sheet that shows a stretch before it is saved as a workout. */
 class WorkoutStretchTest {

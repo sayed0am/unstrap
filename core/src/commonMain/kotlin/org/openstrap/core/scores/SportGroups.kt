@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 /**
  * The sections sports are listed in on Choose a sport, Change sport and Search (boards HaloChooseSport,

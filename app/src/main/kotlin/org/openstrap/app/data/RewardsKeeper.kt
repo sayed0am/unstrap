@@ -1,14 +1,16 @@
 package org.openstrap.app.data
 
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Keeps the stored rewards ([Rewards]) in step with the workouts: works the weeks, bests and badges out again from

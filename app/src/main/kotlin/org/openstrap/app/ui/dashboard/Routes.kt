@@ -4,9 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.Saver
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Metric
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.settings.Goals
 
 /**

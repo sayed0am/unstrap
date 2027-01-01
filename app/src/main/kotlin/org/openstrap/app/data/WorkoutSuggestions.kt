@@ -1,6 +1,8 @@
 package org.openstrap.app.data
 
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Workouts nobody started, found in the strap's heart rate after a sync: any awake stretch of at least

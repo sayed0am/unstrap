@@ -1,12 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Space
-import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -14,17 +7,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import org.openstrap.app.R
+import org.openstrap.app.presentation.Ranges
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.dashboard.GoalFacts
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.drawHourDots
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
 
 /*
  * Today's activity cards: steps and the workout just done.
@@ -74,7 +74,7 @@ private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modif
 
 /** The workout just done, after it: how long it was, the average heart rate and the zone it mostly sat in. Lit from the left, about earlier. */
 @Composable
-internal fun WorkoutCard(w: org.openstrap.app.data.WorkoutAnalysis, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WorkoutCard(w: org.openstrap.core.scores.WorkoutAnalysis, onClick: () -> Unit, modifier: Modifier = Modifier) {
     HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(w.sportName, note = Ranges.times(w.shownStart, w.end))
         val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
@@ -92,7 +92,7 @@ internal fun WorkoutCard(w: org.openstrap.app.data.WorkoutAnalysis, onClick: () 
  * number, the length and the average heart rate beside it, and the time in zones as a bar under.
  */
 @Composable
-internal fun AfterWorkoutBody(w: org.openstrap.app.data.WorkoutAnalysis) = Column {
+internal fun AfterWorkoutBody(w: org.openstrap.core.scores.WorkoutAnalysis) = Column {
     val metres = w.distanceMeters?.takeIf { it >= MIN_KM_METRES }
     val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
     val active = w.activeSeconds.coerceAtLeast(0)

@@ -1,14 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.label
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
-import org.openstrap.app.i18n.Strings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,17 +21,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.openstrap.app.R
 import org.openstrap.app.data.CheckIn
-import org.openstrap.app.data.Workouts
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.ui.dashboard.DayUiState
-import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.presentation.label
+import org.openstrap.app.presentation.sportName
+import org.openstrap.app.ui.dashboard.DayUiState
+import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.IconSize
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.HealthAlertRow
+import org.openstrap.core.scores.Workouts
 
 /*
  * The full-width strips on Today: last night, check-in, start a workout and the strap's alerts.

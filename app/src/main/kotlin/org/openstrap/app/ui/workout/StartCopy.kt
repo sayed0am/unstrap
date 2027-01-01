@@ -1,18 +1,18 @@
 package org.openstrap.app.ui.workout
 
+import java.time.LocalDate
+import java.util.Locale
+import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.data.Route
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
-import java.time.LocalDate
-import java.util.Locale
-import kotlin.math.roundToInt
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * What Choose and Ready say (workouts spec 2.1, 2.2, 7): the sport, the goal and what the strap will do, never the
@@ -190,10 +190,12 @@ object StartCopy {
     fun lastTime(
         a: WorkoutAnalysis, today: LocalDate, zone: java.time.ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
     ): String {
+        val meters = a.distanceMeters ?: 0f
+        val sets = a.sets ?: 0
         val what = when {
-            a.distanceMeters != null && a.distanceMeters >= 100 && Workouts.family(a.workout.sportType) == Workouts.Family.Distance ->
-                Units.distance(a.distanceMeters, Units.Precision.Workout, locale = locale).orEmpty()
-            a.sets != null && a.sets > 0 -> strings.plural(R.plurals.workout_start_sets, a.sets, a.sets)
+            meters >= 100 && Workouts.family(a.workout.sportType) == Workouts.Family.Distance ->
+                Units.distance(meters, Units.Precision.Workout, locale = locale).orEmpty()
+            sets > 0 -> strings.plural(R.plurals.workout_start_sets, sets, sets)
             else -> strings.format(R.string.workout_start_minutes, (a.activeSeconds / 60).coerceAtLeast(1))
         }
         val day = java.time.Instant.ofEpochSecond(a.workout.start).atZone(zone).toLocalDate()

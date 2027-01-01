@@ -14,11 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
@@ -29,6 +25,10 @@ import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.presentation.label
 import org.openstrap.app.presentation.sportName
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /**
  * What a [LiveGlance] is lit in (workout-rules.md, Colour): [Zone], [Work] and [Mind] in the sport's own colour, so a
@@ -148,7 +148,7 @@ data class GlanceInput(
     val fastestSplit: Int? = null,
     val strength: StrengthMoment? = null,
     val interval: IntervalMoment? = null,
-    /** A game's effort so far, 1 to 5 ([org.openstrap.app.data.Games.effort]). */
+    /** A game's effort so far, 1 to 5 ([org.openstrap.core.scores.Games.effort]). */
     val effort: Int? = null,
     /** Average heart rate so far, for an indoor workout's figures. */
     val averageBpm: Int? = null,
@@ -212,7 +212,7 @@ private fun glanceTicks(
                 lastSplit = last, lastSplitBpm = lastBpm, fastestSplit = whole.minByOrNull { it.pace }?.index,
                 strength = if (r.strength) strengthMoment(r, now, bpm, session.history.value) else null,
                 interval = intervalMoment(r, now, bpm, WorkoutCopy.readings(session.history.value, session.recent.value), route),
-                effort = org.openstrap.app.data.Games.effort(session.zoneSeconds.value.toIntArray()),
+                effort = org.openstrap.core.scores.Games.effort(session.zoneSeconds.value.toIntArray()),
             ),
         )
     }.distinctUntilChanged()

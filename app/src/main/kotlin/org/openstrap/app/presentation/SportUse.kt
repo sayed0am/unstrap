@@ -1,7 +1,7 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /** A sport someone has done, for the start card: how often and when last. */
 data class SportUse(val sportType: Int, val count: Int, val lastStart: Long?)

@@ -1,5 +1,6 @@
 package org.openstrap.core.scores
 
+import kotlin.time.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -11,3 +12,5 @@ internal fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.
 internal fun LocalDate.plusDays(days: Long): LocalDate = plus(days, DateTimeUnit.DAY)
 internal fun LocalDate.minusDays(days: Int): LocalDate = minus(days, DateTimeUnit.DAY)
 internal fun LocalDate.minusDays(days: Long): LocalDate = minus(days, DateTimeUnit.DAY)
+
+internal fun nowSeconds(): Long = Clock.System.now().epochSeconds

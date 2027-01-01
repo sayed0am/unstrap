@@ -5,6 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
+import java.io.IOException
+import java.time.Duration
+import java.util.Collections
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -31,11 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MaxHeartRates
-import org.openstrap.app.data.Route
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.db.toRow
 import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
@@ -53,6 +52,10 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.protocol.services.Alarm
@@ -64,9 +67,6 @@ import org.openstrap.protocol.services.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.IOException
-import java.time.Duration
-import java.util.Collections
 
 /**
  * The workout lifecycle on a clock the test moves (audit test 4), and the C4 race: a state write made while a locked
@@ -706,7 +706,7 @@ class WorkoutSessionTest {
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1, useGps = true, keepRoute = true))
             db.healthDao().insertRoutePoints(
-                (0..1200 step 5).map { org.openstrap.app.data.Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f).toRow(t0) },
+                (0..1200 step 5).map { org.openstrap.core.scores.Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f).toRow(t0) },
             )
         }
         val s = session(leftWaitMs = SHORT_WAIT_MS)

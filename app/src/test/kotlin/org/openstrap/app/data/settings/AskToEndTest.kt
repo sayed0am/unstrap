@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.openstrap.app.data.Workouts
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
 import org.openstrap.core.settings.SettingsStore

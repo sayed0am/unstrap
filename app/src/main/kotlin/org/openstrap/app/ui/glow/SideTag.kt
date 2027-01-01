@@ -7,8 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.TabCopy
+import org.openstrap.core.scores.Workouts
 
 /**
  * The small grey Indoor tag beside a sport's name (board HaloRunNaming): a run or a ride has one name on either side,

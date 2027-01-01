@@ -8,10 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.Today
-import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.device.PhoneInstalledApps
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
-import org.openstrap.app.device.PhoneInstalledApps
 import org.openstrap.app.ui.alarms.AppBuzzViewModel
 import org.openstrap.app.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
@@ -19,6 +18,7 @@ import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.app.ui.workout.WorkoutsViewModel
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /**
  * How each of the app's view models is made from the container, in one place, so the app root and the pages that

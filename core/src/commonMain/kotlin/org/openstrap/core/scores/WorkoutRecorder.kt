@@ -1,16 +1,9 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
-import org.openstrap.core.scores.EnergyExpenditure
-import org.openstrap.core.scores.HeartRate
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.WorkoutMatch
-import org.openstrap.core.scores.activeRanges
-import org.openstrap.core.scores.hrr
-import org.openstrap.core.scores.workoutMinutes
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -54,9 +47,9 @@ object WorkoutRecorder {
      * sample in them: the minutes gap filling looks up. Minutes cut by the start, the end or a pause are left alone.
      */
     fun missingMinutes(start: Long, end: Long, pauses: List<LongRange>, live: Collection<Long>): List<Long> {
-        val covered = live.mapTo(HashSet()) { Math.floorDiv(it, 60L) * 60 }
+        val covered = live.mapTo(HashSet()) { it.floorDiv(60L) * 60 }
         val out = mutableListOf<Long>()
-        var m = Math.floorDiv(start + 59, 60L) * 60
+        var m = (start + 59).floorDiv(60L) * 60
         while (m + 60 <= end) {
             if (m !in covered && pauses.none { it.first < m + 60 && it.last > m }) out += m
             m += 60
@@ -97,7 +90,7 @@ object WorkoutRecorder {
             sum += s.bpm * w
             weight += w
         }
-        return Stats(Math.round(sum.toDouble() / weight).toInt(), hr.maxOf { it.bpm }, hr.minOf { it.bpm })
+        return Stats((sum.toDouble() / weight).rounded(), hr.maxOf { it.bpm }, hr.minOf { it.bpm })
     }
 
     /** Seconds actually moving: the shown start to the end (or [now]) less every pause. */
@@ -109,7 +102,7 @@ object WorkoutRecorder {
         end = w.end ?: now,
         sportType = w.sportType,
         exerciseSeconds = activeSeconds(w, now).toInt(),
-        calories = w.totalKcal?.let { Math.round(it) },
+        calories = w.totalKcal?.let { it.rounded() },
         // The strap's own record of the workout ([withStrapRecord]) stands over the phone's live readings.
         averageHeartRate = (if (w.effectFromStrap) w.averageHeartRate else null) ?: stats?.average ?: w.averageHeartRate,
         maxHeartRate = (if (w.effectFromStrap) w.maxHeartRate else null) ?: stats?.max ?: w.maxHeartRate,
@@ -119,7 +112,7 @@ object WorkoutRecorder {
         anaerobicTrainingEffect = w.anaerobicTrainingEffect,
         // The strap's load is Zepp's int EPOC (native 04 §2.1); ours is on the same scale, so the two compare.
         trainingLoad = w.epoc?.toInt(),
-        vo2max = w.vo2max?.let { Math.round(it) },
+        vo2max = w.vo2max?.let { it.rounded() },
         steps = null,
     )
 
@@ -128,7 +121,7 @@ object WorkoutRecorder {
      * recorded but out of the figures). An empty [hr] gives a list row. Zone time is in your [zones].
      */
     fun analyse(
-        w: AppWorkout, hr: List<AppWorkoutHeartRate>, maxHeartRate: Int, zones: HeartZones, now: Long = System.currentTimeMillis() / 1000,
+        w: AppWorkout, hr: List<AppWorkoutHeartRate>, maxHeartRate: Int, zones: HeartZones, now: Long = nowSeconds(),
     ): WorkoutAnalysis {
         val end = w.end ?: now
         val shown = shown(w, hr, end)
@@ -171,26 +164,6 @@ object WorkoutRecorder {
         )
     }
 
-    /* ------------------------------------ The strap's own session (0x0019) ----------------------------------- */
-
-    /** What a recording workout does when the strap changes its session itself. */
-    enum class StrapAction { PAUSE, RESUME, END }
-
-    /**
-     * The answer to the strap changing its session's state itself, as Zepp's `uv60.i()` follows it: a pause or resume
-     * only when it changes something, a stop ends the workout. Zepp leaves a start or an abandon alone, and so does this.
-     */
-    fun strapAction(state: org.openstrap.protocol.services.SportSession.State, paused: Boolean): StrapAction? = when (state) {
-        org.openstrap.protocol.services.SportSession.State.PAUSE -> StrapAction.PAUSE.takeIf { !paused }
-        org.openstrap.protocol.services.SportSession.State.RESUME -> StrapAction.RESUME.takeIf { paused }
-        org.openstrap.protocol.services.SportSession.State.STOP -> StrapAction.END
-        else -> null
-    }
-
-    /** The state that closes the strap's session: STOP for a workout that is kept, ABANDON for one that isn't, so the strap drops its record. */
-    fun closingState(kept: Boolean) =
-        if (kept) org.openstrap.protocol.services.SportSession.State.STOP else org.openstrap.protocol.services.SportSession.State.ABANDON
-
     /* ---------------------------------------------- Energy --------------------------------------------- */
 
     /** A workout's kcal: above rest (what the workout shows) and in all. */
@@ -203,11 +176,11 @@ object WorkoutRecorder {
      */
     fun kcalMinutes(
         w: AppWorkout, hr: List<AppWorkoutHeartRate>, steps: Map<Long, Int>, restingHr: Float, maxHr: Float,
-        profile: UserProfile, age: Int?, vo2max: Float?, now: Long = System.currentTimeMillis() / 1000,
+        profile: UserProfile, age: Int?, vo2max: Float?, now: Long = nowSeconds(),
     ): List<EnergyExpenditure.WorkoutMinute>? {
         val end = w.end ?: now
         val ranges = Recovery.activeRanges(w, end).filter { !it.isEmpty() }
-        val minutes = ranges.flatMap { r -> (Math.floorDiv(r.first + 59, 60L) * 60..r.last step 60).toList() }.distinct()
+        val minutes = ranges.flatMap { r -> ((r.first + 59).floorDiv(60L) * 60..r.last step 60).toList() }.distinct()
         val hrr = expand(shown(w, hr, end)).filter { s -> isValid(s.bpm) && ranges.any { s.timestamp in it } }
             .map { it.timestamp to Recovery.hrr(it.bpm, restingHr, maxHr) }
         return EnergyExpenditure.workoutMinutes(minutes, hrr, steps, profile, age, vo2max)
@@ -255,14 +228,14 @@ object WorkoutRecorder {
             val (t1, s1) = totals[i]
             val span = t1 - t0
             if (span <= 0 || span > MAX_STEP_SPREAD_S || s1 < s0) continue
-            var m = Math.floorDiv(t0, 60L) * 60
+            var m = t0.floorDiv(60L) * 60
             while (m < t1) {
                 val overlap = minOf(m + 60, t1) - maxOf(m, t0)
                 if (overlap > 0) out[m] = (out[m] ?: 0.0) + (s1 - s0) * overlap.toDouble() / span
                 m += 60
             }
         }
-        return out.mapValues { Math.round(it.value).toInt().coerceIn(0, 250) }
+        return out.mapValues { it.value.rounded().coerceIn(0, 250) }
     }
 
     /**
@@ -294,7 +267,7 @@ object WorkoutRecorder {
     fun laps(from: Long, end: Long, marks: List<Long>, hr: List<Pair<Long, Int>>, route: List<Route.Point>, pauses: List<LongRange>): List<Lap> {
         val bounds = listOf(from) + marks.filter { it in (from + 1) until end }.sorted() + end
         return bounds.zipWithNext().mapIndexed { i, (a, b) ->
-            val bpm = hr.filter { it.first in a until b }.map { it.second }.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }
+            val bpm = hr.filter { it.first in a until b }.map { it.second }.takeIf { it.isNotEmpty() }?.average()?.let { it.rounded() }
             val meters = route.filter { it.t in a..b }.takeIf { it.size >= 2 }?.let { Route.distance(it, pauses) }
             Lap(i, a, b, bpm, meters)
         }
@@ -366,7 +339,7 @@ object WorkoutRecorder {
             val total = z.sum()
             if (total > 0) for (i in z.indices) shares[i] += z[i].toFloat() / total / similar.size
         }
-        fun avg(f: (WorkoutAnalysis) -> Int?) = similar.mapNotNull(f).takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }
+        fun avg(f: (WorkoutAnalysis) -> Int?) = similar.mapNotNull(f).takeIf { it.isNotEmpty() }?.average()?.let { it.rounded() }
         return Usual(
             similar.size,
             similar.map { (it.workout.exerciseSeconds ?: it.durationSeconds.toInt()).toLong() }.average().toLong(),

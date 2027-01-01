@@ -1,13 +1,12 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import java.util.Random
 import kotlin.math.abs
 import kotlin.math.sqrt
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class RouteTest {
     // Along the equator a degree of longitude is 111.195 km, so 0.001° is about 111 m.
@@ -75,7 +74,7 @@ class RouteTest {
     }
 
     @Test
-    fun `legs cut the track at each kilometre`() {
+    fun legsCutTheTrackAtEachKilometre() {
         val legs = Route.legs(run(1200))
         assertEquals(4, legs.size)
         for (i in 0..2) assertEquals(1000.0, legs[i].points.zipWithNext().sumOf { (a, b) -> Route.meters(a, b) }, 15.0)
@@ -83,19 +82,19 @@ class RouteTest {
     }
 
     @Test
-    fun `legs and splits agree`() {
+    fun legsAndSplitsAgree() {
         assertEquals(Route.splits(run(1200)), Route.legs(run(1200)).map { it.split })
     }
 
     @Test
-    fun `a run under a kilometre is one part leg`() {
+    fun aRunUnderAKilometreIsOnePartLeg() {
         val legs = Route.legs(run(100))
         assertEquals(1, legs.size)
         assertTrue(legs[0].split.meters < 1000.0)
     }
 
     @Test
-    fun `a pause stays out of a leg's metres`() {
+    fun aPauseStaysOutOfALegsMetres() {
         val pauses = listOf(500L..600L)
         val legs = Route.legs(run(1200), pauses)
         val leg = legs.single { it.points.first().t < 550 && it.points.last().t > 550 }
@@ -105,7 +104,7 @@ class RouteTest {
     }
 
     @Test
-    fun `legs move onto a line drawn in the track's place by time`() {
+    fun legsMoveOntoALineDrawnInTheTracksPlaceByTime() {
         val track = run(1200)
         val legs = Route.legs(track)
         // The line along the roads: the same times, a little to the north of the track.
@@ -123,7 +122,7 @@ class RouteTest {
     }
 
     @Test
-    fun `a time between two points of a line falls between them`() {
+    fun aTimeBetweenTwoPointsOfALineFallsBetweenThem() {
         val a = Route.Point(0, 1.0, 2.0, 5f)
         val b = Route.Point(10, 2.0, 4.0, 5f)
         val p = Route.positionAt(listOf(a, b), 5)
@@ -144,7 +143,7 @@ class RouteTest {
      * fresh each fix. Drifting error is what lets skipping fixes cut corners rather than zigzag.
      */
     private class Gps(seed: Long, val accuracy: Float = 5f, val drift: Double = 0.9) {
-        val rnd = Random(seed)
+        val rnd = JavaRandom(seed)
         private val sigma = accuracy / 1.5
         private var e = rnd.nextGaussian() * sigma * 0.8
         private var n = rnd.nextGaussian() * sigma * 0.8
@@ -181,7 +180,7 @@ class RouteTest {
                 if (!doppler) p
                 else p.copy(
                     speed = (speed + rnd.nextGaussian() * 0.3).toFloat(), speedAccuracy = 0.5f,
-                    bearing = Math.toDegrees(kotlin.math.atan2(heading.first, heading.second)).toFloat(), bearingAccuracy = 10f,
+                    bearing = (kotlin.math.atan2(heading.first, heading.second) * 180 / kotlin.math.PI).toFloat(), bearingAccuracy = 10f,
                 )
             }
         }
@@ -208,16 +207,16 @@ class RouteTest {
     @Test
     fun aNoisyStraightLineMeasuresTrue() {
         val (smoothed, skipping) = errors(listOf(400.0), 1.4)
-        assertTrue("smoothed off by $smoothed m", smoothed < 10.0)
-        assertTrue("smoothed $smoothed m, skipping $skipping m", smoothed < skipping / 2)
+        assertTrue(smoothed < 10.0, "smoothed off by $smoothed m")
+        assertTrue(smoothed < skipping / 2, "smoothed $smoothed m, skipping $skipping m")
     }
 
     @Test
     fun cornersAreNotCut() {
         // 100 m east then 100 m north at walking pace.
         val (smoothed, skipping) = errors(listOf(100.0, 100.0), 1.4)
-        assertTrue("smoothed off by $smoothed m", smoothed < 8.0)
-        assertTrue("smoothed $smoothed m, skipping $skipping m", smoothed < skipping)
+        assertTrue(smoothed < 8.0, "smoothed off by $smoothed m")
+        assertTrue(smoothed < skipping, "smoothed $smoothed m, skipping $skipping m")
     }
 
     @Test
@@ -225,8 +224,8 @@ class RouteTest {
         // A 400 m square at 3.5 m/s: positions alone round the corners off; speed and bearing hold them.
         val (withDoppler, _) = errors(listOf(100.0, 100.0, 100.0, 100.0), 3.5, doppler = true)
         val (without, _) = errors(listOf(100.0, 100.0, 100.0, 100.0), 3.5)
-        assertTrue("with Doppler off by $withDoppler m", withDoppler < 8.0)
-        assertTrue("with $withDoppler m, without $without m", withDoppler < without)
+        assertTrue(withDoppler < 8.0, "with Doppler off by $withDoppler m")
+        assertTrue(withDoppler < without, "with $withDoppler m, without $without m")
     }
 
     @Test
@@ -258,8 +257,8 @@ class RouteTest {
         }
         val smoothed = runs.map { abs(Route.distance(it) - 199.0) }.average()
         val skipping = runs.map { abs(skippingDistance(it) - 199.0) }.average()
-        assertTrue("smoothed off by $smoothed m", smoothed < 15.0)
-        assertTrue("smoothed $smoothed m, skipping $skipping m", smoothed < skipping / 3)
+        assertTrue(smoothed < 15.0, "smoothed off by $smoothed m")
+        assertTrue(smoothed < skipping / 3, "smoothed $smoothed m, skipping $skipping m")
     }
 
     @Test
@@ -281,7 +280,7 @@ class RouteTest {
     fun theRecordedWalk() {
         // native 01 §5.1: the stored route measured 176.0 m by skipping fixes; Zepp's live filter says 180.0 m. Its three
         // legs measure about 57 + 44 + 88 m corner to corner, so a little under 189 m once the corners are rounded.
-        val lines = javaClass.getResource("/routes/walk-2026-10-22.csv")!!.readText().lines()
+        val lines = RECORDED_WALK.lines()
         val points = lines.filter { it.isNotBlank() && it[0].isDigit() }.map { l ->
             val (t, e, n, acc) = l.split(',')
             Route.Point(t.toLong(), n.toDouble() / 111_195.0, e.toDouble() / 111_195.0, acc.toFloat())
@@ -289,7 +288,7 @@ class RouteTest {
         assertEquals(134, points.size)
         assertEquals(176.0, skippingDistance(points), 0.5)
         val smoothed = Route.distance(points)
-        assertTrue("smoothed $smoothed m", smoothed in 178.0..188.0)
+        assertTrue(smoothed in 178.0..188.0, "smoothed $smoothed m")
     }
 
     @Test

@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -14,8 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
 import org.openstrap.app.testing.workout
@@ -26,9 +25,10 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.math.abs
 
 /** Issue 150's rowing workout, saved with a counter for its heart rate, against the strap's own record of it. */
 @RunWith(RobolectricTestRunner::class)

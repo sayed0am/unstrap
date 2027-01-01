@@ -15,6 +15,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

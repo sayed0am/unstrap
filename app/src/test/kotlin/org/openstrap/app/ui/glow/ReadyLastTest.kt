@@ -1,12 +1,12 @@
 package org.openstrap.app.ui.glow
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.core.db.Workout
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /** Ready's hero with no goal shows last time (board HaloReadyEveryKind): one big figure, the rest in a line. */
 class ReadyLastTest {

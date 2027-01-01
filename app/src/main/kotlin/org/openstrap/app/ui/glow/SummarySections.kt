@@ -41,11 +41,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Rewards
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.Structure
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.presentation.Pace
@@ -71,6 +68,9 @@ import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.app.ui.workout.familyColor
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * The summary's parts that differ by kind of workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): the

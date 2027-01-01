@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +14,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.TimeOfDay
@@ -25,6 +22,9 @@ import org.openstrap.app.ui.glow.live.HeroLine
 import org.openstrap.app.ui.glow.live.LiveFigures
 import org.openstrap.app.ui.glow.live.LiveHero
 import org.openstrap.app.ui.glow.live.heroTint
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * Ready's hero (board HaloReadyEveryKind): lit in the sport's colour, it holds the goal as the one big number, the
@@ -131,8 +131,8 @@ private fun lastHero(
             pace?.let { strings.format(Units.res(R.string.ready_last_pace_line, R.string.ready_last_pace_line_mi), clock, it) } ?: clock,
         )
     }
-    family == Workouts.Family.Strength && a.sets != null && a.sets > 0 -> LastHero(
-        "${a.sets}", strings.plural(R.plurals.ready_hero_sets, a.sets), strings.format(R.string.ready_hero_in_all, clock),
+    family == Workouts.Family.Strength && (a.sets ?: 0) > 0 -> LastHero(
+        "${a.sets}", strings.plural(R.plurals.ready_hero_sets, a.sets ?: 0), strings.format(R.string.ready_hero_in_all, clock),
     )
     else -> {
         // Load keeps its capital, as it is written everywhere else.

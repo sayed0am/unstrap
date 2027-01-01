@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -7,8 +8,7 @@ import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.ui.workout.Glance
-import java.util.Locale
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.scores.HeartZones
 
 /** The workout's shared words, and the notification and live lines that read them, on a German phone. */
 class WorkoutWordsTest {

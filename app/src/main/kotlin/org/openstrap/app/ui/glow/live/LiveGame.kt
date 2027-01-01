@@ -1,8 +1,5 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloButton
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -10,22 +7,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.data.Games
+import androidx.compose.ui.res.stringResource
+import org.openstrap.app.R
 import org.openstrap.app.data.Phase
 import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.ui.components.FixedList
+import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.app.ui.glow.HaloButton
+import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Games and sports (workouts spec 2.7, board HaloLivePadelA), made for the phone in a bag: the heart rate in dots with

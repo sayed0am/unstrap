@@ -1,9 +1,9 @@
 package org.openstrap.app.export
 
-import org.openstrap.app.data.Route
 import java.time.Instant
 import java.util.Locale
 import kotlin.math.abs
+import org.openstrap.core.scores.Route
 
 /** A workout's route as GPX 1.1 with Garmin's heart-rate extension, for sharing to other apps. */
 object GpxWriter {

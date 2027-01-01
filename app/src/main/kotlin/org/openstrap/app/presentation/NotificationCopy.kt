@@ -1,13 +1,13 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
-import org.openstrap.app.i18n.Strings
 import java.util.Locale
+import org.openstrap.app.R
+import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.WorkoutTarget
+import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /**
  * What the ongoing workout notification shows (spec 6.3, patterns D4): the black card with the time, bpm in the zone

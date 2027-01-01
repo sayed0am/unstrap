@@ -1,8 +1,5 @@
 package org.openstrap.app.data
 
-import org.openstrap.core.db.AppWorkoutSet
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.WeekResult
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -10,6 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.WeekResult
+import org.openstrap.core.scores.Route
 
 class RewardsTest {
     private val utc = ZoneOffset.UTC

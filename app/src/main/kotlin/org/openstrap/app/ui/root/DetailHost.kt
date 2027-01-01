@@ -23,7 +23,6 @@ import org.openstrap.app.data.DayRepository
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Weights
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.ui.dashboard.DayViewModel
@@ -48,6 +47,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.workout.OpenedWorkout
 import org.openstrap.app.ui.workout.WorkoutsViewModel
 import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.UserProfile
 
 /**

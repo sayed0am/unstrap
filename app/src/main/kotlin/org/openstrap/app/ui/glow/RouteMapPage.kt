@@ -50,23 +50,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.app.export.GpxShare
 import org.openstrap.app.export.GpxWriter
+import org.openstrap.app.i18n.Strings
 import org.openstrap.app.maps.RouteSnapper
 import org.openstrap.app.presentation.Units
+import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SplitRow
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutRecorder
 
 /*
  * A finished GPS workout's route map (boards HaloRouteMap to HaloRouteMapNotOnRoads), opened from the route card in the

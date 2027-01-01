@@ -1,5 +1,7 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.Workouts
+
 /**
  * The usual range of a workout's Load as two edges, "Load, usual 80 to 120" (boards HaloSummaryRun and HaloPastWorkout).
  * The middle is [Workouts.usualLoad]; the edges sit [BAND] under and over it, the same share the day Load band

@@ -40,8 +40,6 @@ import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.R
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.presentation.Metric
@@ -89,6 +87,8 @@ import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /** Heart points' weekly aim: 100 or more over the last seven days. */
 private const val HEART_POINTS_TARGET = ActivityCopy.HEART_POINTS_TARGET

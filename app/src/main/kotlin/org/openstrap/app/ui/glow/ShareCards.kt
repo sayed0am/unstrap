@@ -51,10 +51,7 @@ import java.time.ZoneId
 import kotlin.math.cos
 import org.openstrap.app.R
 import org.openstrap.app.data.Phases
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.EarnedLine
@@ -69,7 +66,10 @@ import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.familyColor
+import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /*
  * The story cards a workout shares as (workouts spec 2.9, one system for every kind in mockups/share-cards-system.html):

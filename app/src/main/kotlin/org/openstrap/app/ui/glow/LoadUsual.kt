@@ -1,40 +1,40 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.size
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.CircleShape
-import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.R
 import org.openstrap.app.data.WorkoutLoadBand
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
-import androidx.compose.ui.text.style.TextOverflow
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Greys
+import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
+import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * The Load panel of a summary and a past workout (boards HaloSummaryRun, HaloPastWorkout): Load against your usual, time to

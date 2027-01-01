@@ -48,8 +48,6 @@ import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.Moment
 import org.openstrap.app.data.RecoveryResult
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.SyncRecord
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
@@ -110,6 +108,8 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.weight.WeightCard
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with

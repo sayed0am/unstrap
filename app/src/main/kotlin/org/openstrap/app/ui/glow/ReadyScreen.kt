@@ -34,7 +34,6 @@ import org.openstrap.app.data.WorkoutPlan
 import org.openstrap.app.data.WorkoutSetup
 import org.openstrap.app.data.WorkoutSetup.GoalKind
 import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.locationAvailable
@@ -51,6 +50,7 @@ import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.familyLightAngle
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Workouts
 
 /* -------------------------------------------- Ready screen ------------------------------------------- */
 

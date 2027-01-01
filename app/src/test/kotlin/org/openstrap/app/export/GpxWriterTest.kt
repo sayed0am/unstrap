@@ -1,16 +1,16 @@
 package org.openstrap.app.export
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.app.data.Route
-import org.w3c.dom.Document
-import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
 import java.time.Instant
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.openstrap.core.scores.Route
+import org.w3c.dom.Document
+import org.w3c.dom.Element
 
 class GpxWriterTest {
     private val start = 1_700_000_000L

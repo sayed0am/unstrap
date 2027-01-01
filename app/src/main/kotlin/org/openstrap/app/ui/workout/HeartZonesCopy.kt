@@ -4,8 +4,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.MaxHeartRate
 
 /**

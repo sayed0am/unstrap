@@ -5,14 +5,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.openstrap.app.data.Route
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.point
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.settings.SettingsStore
 
 /**

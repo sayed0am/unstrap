@@ -1,8 +1,8 @@
 package org.openstrap.app.device
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -16,13 +16,13 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.NotificationCopy
 import org.openstrap.app.presentation.WorkoutCard
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.sportName
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Workouts
 
 /**
  * The ongoing workout notification as the black card (patterns D4), for phones that don't show it as a Live Update,

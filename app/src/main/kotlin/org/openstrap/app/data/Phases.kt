@@ -2,6 +2,7 @@ package org.openstrap.app.data
 
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.Workouts
 
 
 /**

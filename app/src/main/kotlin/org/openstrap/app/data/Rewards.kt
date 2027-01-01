@@ -1,15 +1,17 @@
 package org.openstrap.app.data
 
-import org.openstrap.core.db.AppWorkoutSet
-import org.openstrap.core.db.BadgeRow
-import org.openstrap.core.db.PersonalBest
-import org.openstrap.core.db.WeekResult
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.core.settings.Goals
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.db.BadgeRow
+import org.openstrap.core.db.PersonalBest
+import org.openstrap.core.db.WeekResult
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.Workouts
+import org.openstrap.core.settings.Goals
 
 /**
  * The weekly goal, personal bests and badges (workouts spec 3, requests spec 7), worked out from the workouts and days

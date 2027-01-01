@@ -1,3 +1,7 @@
+package org.openstrap.core.scores
+
+/** A walk as a phone recorded it, in metres from its first fix. In code, not a file, so the iPhone's tests read it too. */
+internal val RECORDED_WALK = """
 # The 2026-10-22 outdoor walk (native 01 §5.1), moved to an arbitrary origin: seconds from its first fix, metres east and north of it, accuracy.
 t_s,east_m,north_m,accuracy_m
 0,0.00,0.00,7.02
@@ -134,3 +138,4 @@ t_s,east_m,north_m,accuracy_m
 133,-43.23,33.81,3.79
 134,-43.12,35.23,3.79
 135,-42.41,36.60,3.79
+""".trim()

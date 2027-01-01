@@ -7,6 +7,9 @@ import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.WorkoutRecorder
 
 /** The strap's workouts and the phone's, analysed, and what their pages and summaries read. */
 interface WorkoutRepository {

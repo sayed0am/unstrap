@@ -8,6 +8,7 @@ import org.junit.Test
 import org.openstrap.app.data.WorkoutHeartRateCheck.Strap
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.scores.WorkoutRecorder
 
 class WorkoutHeartRateCheckTest {
     private val t0 = 1_800_000_000L / 60 * 60

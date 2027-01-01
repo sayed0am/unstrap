@@ -11,6 +11,7 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * What the weekly goal, bests and badges say (workouts spec 3): the Earned rows on a summary, the best card, the goal
@@ -267,7 +268,7 @@ object RewardsCopy {
 }
 
 /** What the workout from [start] earned ([RewardsCopy.summary]), from [workouts] and what's stored; null before it's listed. */
-suspend fun org.openstrap.app.data.RewardsKeeper.summary(start: Long, workouts: List<org.openstrap.app.data.WorkoutAnalysis>, goal: Int): SummaryRewards? {
+suspend fun org.openstrap.app.data.RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
     val f = facts(workouts)
     val w = f.workouts.firstOrNull { it.start == start } ?: return null
     val (kept, badges) = stored()
@@ -301,7 +302,7 @@ data class RewardsView(
 }
 
 /** The Goals and bests page's view, against the weekly [goal]. */
-suspend fun org.openstrap.app.data.RewardsKeeper.view(workouts: List<org.openstrap.app.data.WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
+suspend fun org.openstrap.app.data.RewardsKeeper.view(workouts: List<WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
     val f = facts(workouts)
     val (kept, _) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {

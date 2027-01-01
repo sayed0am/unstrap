@@ -1,11 +1,12 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.openstrap.core.settings.UnitSetting
+import kotlin.concurrent.Volatile
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import org.openstrap.core.settings.UnitSetting
 
 /**
  * A workout's GPS route, worked out in pure Kotlin like [Recovery]: distance, splits and the map's stretches.
@@ -48,9 +49,9 @@ object Route {
 
     /** Great-circle distance in metres. */
     fun meters(a: Point, b: Point): Double {
-        val dLat = Math.toRadians(b.lat - a.lat)
-        val dLon = Math.toRadians(b.lon - a.lon)
-        val h = sin(dLat / 2).pow(2) + cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2).pow(2)
+        val dLat = radians(b.lat - a.lat)
+        val dLon = radians(b.lon - a.lon)
+        val h = sin(dLat / 2).pow(2) + cos(radians(a.lat)) * cos(radians(b.lat)) * sin(dLon / 2).pow(2)
         return 2 * EARTH_M * asin(sqrt(h.coerceIn(0.0, 1.0)))
     }
 
@@ -136,8 +137,8 @@ object Route {
      */
     fun smooth(points: List<Point>): List<Point> {
         if (points.size < 2) return points
-        val lat0 = Math.toRadians(points[0].lat)
-        val perDegNorth = Math.toRadians(1.0) * EARTH_M
+        val lat0 = radians(points[0].lat)
+        val perDegNorth = radians(1.0) * EARTH_M
         val perDegEast = perDegNorth * cos(lat0)
         val east = DoubleArray(points.size) { (points[it].lon - points[0].lon) * perDegEast }
         val north = DoubleArray(points.size) { (points[it].lat - points[0].lat) * perDegNorth }
@@ -166,10 +167,10 @@ object Route {
         // Standing still a phone often gives speed but no bearing; nought is a velocity either way.
         if (bearing == null) return if (speed < STILL_SPEED_MS) Velocity(0.0, 0.0, sigma).takeIf { sigma <= MAX_DOPPLER_SIGMA_MS } else null
         // A bearing off by θ puts the velocity speed·θ off sideways.
-        val across = speed * Math.toRadians(p.bearingAccuracy?.toDouble() ?: 0.0)
+        val across = speed * radians(p.bearingAccuracy?.toDouble() ?: 0.0)
         val s = maxOf(sigma, across)
         if (s > MAX_DOPPLER_SIGMA_MS) return null
-        val b = Math.toRadians(bearing.toDouble())
+        val b = radians(bearing.toDouble())
         return Velocity(speed * sin(b), speed * cos(b), s)
     }
 

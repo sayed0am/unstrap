@@ -371,7 +371,7 @@ data class MomentWidgetModel(
                 start = sport,
                 startLabel = strings.format(
                     R.string.system_widget_moment_start,
-                    noun ?: org.openstrap.app.data.Workouts.sportName(sport).lowercase(),
+                    noun ?: org.openstrap.core.scores.Workouts.sportName(sport).lowercase(),
                 ),
                 recording = null,
                 chart = energyChart(),

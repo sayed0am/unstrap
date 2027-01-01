@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.data.HeartZones
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.Route
 
 class LiveGlanceTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.

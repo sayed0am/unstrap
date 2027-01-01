@@ -13,7 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import org.openstrap.app.data.Route
+import org.openstrap.core.scores.Route
 
 /**
  * Location for an outdoor workout through Android's location service. Fixes go to [onFix] once a second while

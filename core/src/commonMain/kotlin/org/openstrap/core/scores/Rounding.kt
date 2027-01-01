@@ -10,6 +10,7 @@ import kotlin.math.roundToLong
 internal fun Float.rounded(): Int = if (isNaN()) 0 else roundToInt()
 internal fun Double.rounded(): Int = if (isNaN()) 0 else roundToLong().toInt()
 
+private const val TENTHS = 10
 private const val RADIANS_A_DEGREE = 0.017453292519943295
 
 internal fun radians(degrees: Double): Double = degrees * RADIANS_A_DEGREE
@@ -23,5 +24,5 @@ internal fun oneDecimal(value: Double): String {
     val tenths = digits.take(kept.coerceAtLeast(0)).padEnd(kept.coerceAtLeast(0), '0').ifEmpty { "0" }.toLong()
     val next = if (kept < 0) '0' else digits.getOrElse(kept) { '0' }
     val rounded = if (next >= '5') tenths + 1 else tenths
-    return (if (value.toRawBits() < 0) "-" else "") + "${rounded / 10}.${rounded % 10}"
+    return (if (value.toRawBits() < 0) "-" else "") + "${rounded / TENTHS}.${rounded % TENTHS}"
 }

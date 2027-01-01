@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,11 +28,8 @@ import org.openstrap.app.BuildConfig
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
 import org.openstrap.app.presentation.NotificationCopy
 import org.openstrap.app.presentation.StrapBands
@@ -41,8 +39,10 @@ import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.app.presentation.chargeShown
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
-import kotlin.math.roundToInt
 
 /**
  * Keeps the process alive while connected so syncing and live HR survive the app being backgrounded, and for the

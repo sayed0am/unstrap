@@ -1,14 +1,14 @@
 package org.openstrap.app.maps
 
 import android.util.Log
+import kotlin.math.cos
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.catching
-import kotlin.math.cos
+import org.openstrap.core.scores.Route
 
 /**
  * A phone workout's route along the streets it took, for the route card's Roads line: the map's roads around it

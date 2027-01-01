@@ -16,7 +16,7 @@ sealed interface WorkoutTarget {
         override val code get() = "t:$seconds"
     }
 
-    /** Active kcal ([org.openstrap.app.data.WorkoutRecorder.Kcal.active]), so only offered with a profile to work it out. */
+    /** Active kcal ([org.openstrap.core.scores.WorkoutRecorder.Kcal.active]), so only offered with a profile to work it out. */
     data class Kcal(val kcal: Int) : WorkoutTarget {
         override val code get() = "k:$kcal"
     }

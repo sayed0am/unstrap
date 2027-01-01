@@ -3,6 +3,8 @@ package org.openstrap.app.ui.root
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,13 +29,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.Rewards
 import org.openstrap.app.data.RewardsKeeper
 import org.openstrap.app.data.SportSettings
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WeightLog
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.settings.habitAgeSeenSunday
 import org.openstrap.app.data.settings.heartZones
@@ -61,10 +61,10 @@ import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.liveGlance
 import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** What the store and the strap say about the strap, for the header chip, Today and the pairing stage. */
 data class StrapFacts(

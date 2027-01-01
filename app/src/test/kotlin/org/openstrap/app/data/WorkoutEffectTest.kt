@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Route
 
 class WorkoutEffectTest {
     private val start = 1_800_000_000L

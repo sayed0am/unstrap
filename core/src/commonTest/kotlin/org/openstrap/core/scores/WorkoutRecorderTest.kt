@@ -1,16 +1,11 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
-import org.openstrap.core.scores.EnergyExpenditure
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.activeRanges
-import org.openstrap.core.scores.minutes
-import org.openstrap.protocol.services.SportSession.State
 
 class WorkoutRecorderTest {
     /** On the minute, so minute arithmetic reads plainly. */
@@ -259,7 +254,7 @@ class WorkoutRecorderTest {
         assertEquals(kcal.active + 50f, other.workoutKcal, 1e-2f)
         assertEquals(kcal.total + 50f + 60 * 1.15f * b, other.totalKcal, 1e-2f)
         // And the workout as listed carries the same total.
-        assertEquals(Math.round(kcal.total), WorkoutRecorder.toWorkout(WorkoutRecorder.withKcal(w, m), start + 1800).calories)
+        assertEquals(kcal.total.rounded(), WorkoutRecorder.toWorkout(WorkoutRecorder.withKcal(w, m), start + 1800).calories)
     }
 
     @Test
@@ -360,24 +355,5 @@ class WorkoutRecorderTest {
         // EPOC from the summary's load when there's no sport effect; none at all leaves the model.
         assertEquals(40f, w.epoc)
         assertNull(WorkoutRecorder.withStrapRecord(phone, strapRecord.copy(trainingLoad = null), null))
-    }
-
-    @Test
-    fun theWorkoutFollowsTheStrapsOwnStateChanges() {
-        assertEquals(WorkoutRecorder.StrapAction.PAUSE, WorkoutRecorder.strapAction(State.PAUSE, paused = false))
-        assertNull(WorkoutRecorder.strapAction(State.PAUSE, paused = true))
-        assertEquals(WorkoutRecorder.StrapAction.RESUME, WorkoutRecorder.strapAction(State.RESUME, paused = true))
-        assertNull(WorkoutRecorder.strapAction(State.RESUME, paused = false))
-        assertEquals(WorkoutRecorder.StrapAction.END, WorkoutRecorder.strapAction(State.STOP, paused = false))
-        assertEquals(WorkoutRecorder.StrapAction.END, WorkoutRecorder.strapAction(State.STOP, paused = true))
-        // Zepp leaves these alone.
-        assertNull(WorkoutRecorder.strapAction(State.START, paused = false))
-        assertNull(WorkoutRecorder.strapAction(State.ABANDON, paused = false))
-    }
-
-    @Test
-    fun aWorkoutThatIsntKeptAbandonsTheStrapsSession() {
-        assertEquals(State.STOP, WorkoutRecorder.closingState(kept = true))
-        assertEquals(State.ABANDON, WorkoutRecorder.closingState(kept = false))
     }
 }

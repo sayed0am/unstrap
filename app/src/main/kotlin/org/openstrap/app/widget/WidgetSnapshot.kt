@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.HealthRepository
-import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.LiveSteps
 import org.openstrap.app.data.MomentInputs
 import org.openstrap.app.data.MomentResolver
@@ -19,8 +18,6 @@ import org.openstrap.app.data.SleepHistory
 import org.openstrap.app.data.Summaries
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.day
 import org.openstrap.app.data.of
@@ -37,7 +34,10 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.settings.UserProfile

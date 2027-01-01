@@ -1,15 +1,15 @@
 package org.openstrap.app.testing
 
-import org.openstrap.app.data.HeartZones
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import org.openstrap.app.data.Structure
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.WorkoutHeartRate
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 
 /** Phone workouts of the sample week for the summary tests: a warm up, then a wavering hard middle. */
 object SummaryWorkouts {

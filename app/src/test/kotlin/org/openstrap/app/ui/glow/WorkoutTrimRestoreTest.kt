@@ -13,7 +13,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.ui.workout.PhoneSummary
@@ -21,9 +20,10 @@ import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.WorkoutHeartRate
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.WorkoutRecorder
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.openstrap.app.data.HeartZones
 
 /** The trim handles keep where they were dragged while the sheet stays open across a recreate (audit K7). */
 @RunWith(RobolectricTestRunner::class)

@@ -24,11 +24,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
-import org.openstrap.app.data.Route
 import org.openstrap.app.ui.glow.StoryCard
 import org.openstrap.app.ui.glow.StoryCardView
 import org.openstrap.app.ui.glow.StoryChip
 import org.openstrap.app.ui.glow.StoryStat
+import org.openstrap.core.scores.Route
 
 /**
  * Every share card kind with fixed figures, at half size two to a row (`--es section share`), to check the cards'

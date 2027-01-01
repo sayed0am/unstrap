@@ -1,12 +1,12 @@
 package org.openstrap.app.presentation
 
 import org.openstrap.app.R
-import org.openstrap.app.data.SportGroups
-import org.openstrap.app.data.SportSection
-import org.openstrap.app.data.WorkoutAnalysis
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.SportGroups
+import org.openstrap.core.scores.SportSection
 import org.openstrap.core.scores.SportTypes
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 // The sports' names, and what depends on them: a list from A to Z, and search.
 

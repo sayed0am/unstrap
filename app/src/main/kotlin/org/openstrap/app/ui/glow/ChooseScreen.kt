@@ -1,19 +1,10 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.presentation.chooseSections
-import org.openstrap.app.presentation.exactName
-import org.openstrap.app.presentation.offered
-import org.openstrap.app.presentation.search
-import org.openstrap.app.presentation.shortName
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,8 +21,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -40,8 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +44,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -69,18 +60,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.data.RecentChip
-import org.openstrap.app.data.SportGroup
-import org.openstrap.app.data.SportGroups
-import org.openstrap.app.data.SportSection
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.presentation.chooseSections
+import org.openstrap.app.presentation.exactName
+import org.openstrap.app.presentation.offered
+import org.openstrap.app.presentation.search
+import org.openstrap.app.presentation.shortName
+import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.core.scores.SportGroup
+import org.openstrap.core.scores.SportGroups
+import org.openstrap.core.scores.SportSection
+import org.openstrap.core.scores.Workouts
 
 /* ---------------------------------------------- Choose ----------------------------------------------- */
 

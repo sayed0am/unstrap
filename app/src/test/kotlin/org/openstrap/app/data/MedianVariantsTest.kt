@@ -8,6 +8,7 @@ import org.junit.Test
 import org.openstrap.core.db.WorkoutHeartRate
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.Workouts
 
 /** The medians moved onto [Stats] (D14) keep each caller's own variant. */
 class MedianVariantsTest {

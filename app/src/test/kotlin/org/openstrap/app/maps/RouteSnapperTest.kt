@@ -1,5 +1,6 @@
 package org.openstrap.app.maps
 
+import java.io.IOException
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -8,9 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.openstrap.app.data.Route
 import org.openstrap.app.maps.TestTiles.Feature
-import java.io.IOException
+import org.openstrap.core.scores.Route
 
 class RouteSnapperTest {
     @get:Rule val temp = TemporaryFolder()

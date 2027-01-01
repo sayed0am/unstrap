@@ -42,8 +42,6 @@ import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.WorkoutRecorder
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.Units
@@ -58,6 +56,8 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.SportColors
 import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.scores.Workouts
 
 /**
  * The Start a workout widget (widgets spec 3.5), the one action widget: home screen to Ready in one tap. The usual

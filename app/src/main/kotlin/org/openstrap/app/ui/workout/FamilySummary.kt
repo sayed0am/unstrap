@@ -7,11 +7,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.Games
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.WorkoutSummaryData
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
@@ -19,7 +15,11 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.Workouts
 
 /*
  * What each kind of workout's summary says under its hero (workouts spec 2.8): the fastest split, sets per exercise

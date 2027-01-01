@@ -72,7 +72,7 @@ fun GlowScoreDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     /** For the Activity details: the workouts, each day's Heart points and stored calories, and the way to the profile. */
-    workouts: List<org.openstrap.app.data.WorkoutAnalysis> = emptyList(),
+    workouts: List<org.openstrap.core.scores.WorkoutAnalysis> = emptyList(),
     activity: ActivityHistory = ActivityHistory(),
     onEditProfile: () -> Unit = {},
     /** For the Sleep score and Naps details: moving, deleting and restoring a sleep or nap. */

@@ -5,10 +5,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Workouts.Family
 import org.openstrap.app.presentation.label
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Workouts
+import org.openstrap.core.scores.Workouts.Family
 
 class WorkoutSetupTest {
     @Test

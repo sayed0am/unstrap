@@ -7,11 +7,11 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.MaxHeartRate
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutAnalysis
 
 class StartCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
@@ -185,7 +185,7 @@ class StartCopyTest {
         val d = LocalDate.of(2026, 10, 3)
         assertEquals("Hard efforts, 3 Oct", HeartZonesCopy.source(MaxHeartRate(192, MaxHeartRate.Source.Learned, d.toKotlinLocalDate()), Locale.UK))
         assertEquals("Set by you", HeartZonesCopy.source(MaxHeartRate(185, MaxHeartRate.Source.Set)))
-        val zones = org.openstrap.app.data.HeartZones.STANDARD
+        val zones = org.openstrap.core.scores.HeartZones.STANDARD
         assertEquals("96 to 115 bpm", HeartZonesCopy.zoneBpm(zones, 0, 192))
         assertEquals("173 bpm and up", HeartZonesCopy.zoneBpm(zones, 4, 192))
         assertEquals("Zone 2", HeartZonesCopy.zoneName(1))

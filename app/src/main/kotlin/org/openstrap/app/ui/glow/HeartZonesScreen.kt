@@ -32,8 +32,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.HeartZones
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.Ink
@@ -41,7 +39,9 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZONE_NAMES
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Workouts
 
 /**
  * Heart rate zones (board SettingsHeartZones), from Ready's Your zones and the You page: your max heart rate as the

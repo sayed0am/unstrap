@@ -1,4 +1,4 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 /**
  * Games and sports played with the phone in a bag (workouts spec 2.7): how hard it has been, from the time in each
@@ -16,7 +16,7 @@ object Games {
         val total = zoneSeconds.sum()
         if (total <= 0) return null
         val mean = zoneSeconds.withIndex().sumOf { (z, s) -> (z + 1) * s.toDouble() } / total
-        return Math.round(mean).toInt().coerceIn(1, Workouts.ZONES)
+        return mean.rounded().coerceIn(1, Workouts.ZONES)
     }
 
     /**

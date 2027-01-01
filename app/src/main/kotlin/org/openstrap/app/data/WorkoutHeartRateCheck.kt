@@ -1,8 +1,9 @@
 package org.openstrap.app.data
 
+import kotlin.math.abs
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
-import kotlin.math.abs
+import org.openstrap.core.scores.WorkoutRecorder
 
 /**
  * Whether the heart rate the phone recorded live in a workout is the one the strap measured, once the strap's own history

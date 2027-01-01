@@ -37,7 +37,6 @@ import org.openstrap.app.R
 import org.openstrap.app.data.DailyMetric
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.data.day
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ActivityCopy
@@ -69,6 +68,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Activity
+import org.openstrap.core.scores.WorkoutAnalysis
 
 /*
  * The Activity tab's details (spec 5.3 and 6.1) in the metric template: Heart points, active minutes, Load, VO2 max,
@@ -554,7 +554,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
     val last = latestRecoveryEstimate(ctx.workouts)
     val left = last?.let { TodayCopy.recoverLeft(it.end, it.recoveryMinutes ?: 0, now) }
     val shown = left?.let { TodayCopy.recoverShort(it, now, zone) }
-    val source = org.openstrap.app.data.Workouts.recoverySource(rated)
+    val source = org.openstrap.core.scores.Workouts.recoverySource(rated)
     val ended = source?.let { w ->
         Instant.ofEpochSecond(w.end).atZone(zone).let { ActivityCopy.ended(it.toLocalDate(), clockOf(it), ctx.today) }
     }
@@ -996,7 +996,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val days = WeekStory.days(
         week, stepsByDay,
         later.active + ctx.r?.activity?.byDay.orEmpty().mapValues { it.value.equivalent },
-        ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY }
+        ctx.workouts.filter { dayOf(it) in start..end && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY }
             .sortedBy { it.workout.start }.groupBy(::dayOf).mapValues { (_, v) -> v.map { it.sportName } },
         later.asleepByMorning + ctx.state.nights.mapNotNull { n -> n.asleepSeconds?.let { n.date to it } }.toMap(),
     )
@@ -1010,7 +1010,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     // Workouts go back as far as the app keeps them; the week before counts only once the app has a workout before it.
     val before = start.minusDays(7)
     val workoutsBefore = if (ctx.workouts.any { dayOf(it) < start }) ctx.workouts.count {
-        dayOf(it) in before..start.minusDays(1) && it.workout.sportType != org.openstrap.app.data.Workouts.GENERIC_ACTIVITY
+        dayOf(it) in before..start.minusDays(1) && it.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY
     } else null
     val headline = when {
         totals.stepsADay != null -> DetailHeadline(Units.count(totals.stepsADay, Units.DOT_LOCALE), WeekStory.label(whole), change)

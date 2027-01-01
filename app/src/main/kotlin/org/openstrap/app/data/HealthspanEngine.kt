@@ -12,8 +12,10 @@ import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.UserProfile
 
 /**

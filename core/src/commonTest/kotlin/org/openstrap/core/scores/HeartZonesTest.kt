@@ -1,18 +1,13 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
-import java.time.LocalDate
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.openstrap.core.scores.MaxHeartRate
-import org.openstrap.core.scores.Recovery
-import org.openstrap.core.scores.maxHeartRateSource
-import org.openstrap.core.scores.observedPeak
-import org.openstrap.core.scores.observedPeakDay
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 class HeartZonesTest {
-    @Test fun `the standard zones are the tens of percent the app always used`() {
+    @Test fun theStandardZonesAreTheTensOfPercentTheAppAlwaysUsed() {
         val z = HeartZones.STANDARD
         assertNull(z.zoneOf(94, 190))
         assertEquals(0, z.zoneOf(95, 190))
@@ -25,7 +20,7 @@ class HeartZonesTest {
         assertEquals(1f, z.position(200, 190), 0f)
     }
 
-    @Test fun `each zone's bpm is the first heart rate that counts in it`() {
+    @Test fun eachZonesBpmIsTheFirstHeartRateThatCountsInIt() {
         val z = HeartZones.STANDARD
         val starts = (0 until 5).map { z.startBpm(it, 192) }
         assertEquals(listOf(96, 116, 135, 154, 173), starts)
@@ -34,7 +29,7 @@ class HeartZonesTest {
         assertNull(z.endBpm(4, 192))
     }
 
-    @Test fun `moving an edge keeps the bpm you chose, and its neighbours apart`() {
+    @Test fun movingAnEdgeKeepsTheBpmYouChoseAndItsNeighboursApart() {
         val z = HeartZones.STANDARD.withStart(1, 115, 192)
         assertEquals(115, z.startBpm(1, 192))
         assertEquals(114, z.endBpm(0, 192))
@@ -48,13 +43,13 @@ class HeartZonesTest {
         assertEquals(HeartZones.STANDARD, HeartZones.STANDARD.withEnd(4, 180, 192))
     }
 
-    @Test fun `zones follow max heart rate, as percents of it`() {
+    @Test fun zonesFollowMaxHeartRateAsPercentsOfIt() {
         val z = HeartZones.STANDARD.withStart(2, 140, 200)
         assertEquals(70f, z.starts[2], 0.01f)
         assertEquals(133, z.startBpm(2, 190))
     }
 
-    @Test fun `zones read back as they were stored, and nonsense reads as nothing`() {
+    @Test fun zonesReadBackAsTheyWereStoredAndNonsenseReadsAsNothing() {
         val z = HeartZones.STANDARD.withStart(1, 115, 192).withStart(3, 150, 192)
         assertEquals(z, HeartZones.parse(z.encode()))
         assertEquals(115, HeartZones.parse(z.encode())!!.startBpm(1, 192))
@@ -66,7 +61,7 @@ class HeartZonesTest {
         assertNull(HeartZones.parse("50,60,x,80,90"))
     }
 
-    @Test fun `every zone reader reads the zones it's handed`() {
+    @Test fun everyZoneReaderReadsTheZonesItsHanded() {
         val moved = HeartZones.STANDARD.withStart(1, 100, 190)
         assertEquals(1, Workouts.zoneOf(100, 190, moved))
         assertEquals(1, WorkoutRecorder.liveZone(100, 190, moved))
@@ -78,7 +73,7 @@ class HeartZonesTest {
         assertEquals(5, WorkoutRecorder.liveZoneSeconds(listOf(0L to 100, 5L to 100), 190, HeartZones.STANDARD)[0])
     }
 
-    @Test fun `max heart rate says where it comes from`() {
+    @Test fun maxHeartRateSaysWhereItComesFrom() {
         assertEquals(MaxHeartRate.Source.Set, Recovery.maxHeartRateSource(30, tested = 185))
         assertEquals(MaxHeartRate.Source.Learned, Recovery.maxHeartRateSource(30, observedPeak = 195))
         assertEquals(MaxHeartRate.Source.Age, Recovery.maxHeartRateSource(30, observedPeak = 180))
@@ -88,8 +83,8 @@ class HeartZonesTest {
         assertEquals(MaxHeartRate.Source.Age, Recovery.maxHeartRateSource(30, tested = 300))
     }
 
-    @Test fun `the day max heart rate was learned is the latest day at the peak`() {
-        val d = LocalDate.of(2026, 10, 1)
+    @Test fun theDayMaxHeartRateWasLearnedIsTheLatestDayAtThePeak() {
+        val d = LocalDate(2026, 10, 1)
         val maxima = mapOf(d to 196, d.plusDays(2) to 194, d.plusDays(5) to 194, d.plusDays(6) to 170)
         assertEquals(194, Recovery.observedPeak(maxima.values.toList()))
         assertEquals(d.plusDays(5), Recovery.observedPeakDay(maxima))

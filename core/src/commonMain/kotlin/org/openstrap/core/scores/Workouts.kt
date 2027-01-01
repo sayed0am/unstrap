@@ -1,12 +1,8 @@
-package org.openstrap.app.data
+package org.openstrap.core.scores
 
 import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
-import org.openstrap.core.scores.SportTypes
-import org.openstrap.core.scores.Stats
-import org.openstrap.core.scores.Strength
-import org.openstrap.core.scores.WorkoutMatch
 
 /** A workout with what the strap recorded around it, worked out for display. */
 data class WorkoutAnalysis(
@@ -130,7 +126,7 @@ object Workouts {
      */
     fun listed(
         ws: List<Workout>, effects: List<SportEffectRow>, last: List<WorkoutHeartRate>, phone: List<org.openstrap.core.db.AppWorkout>,
-        sets: Map<Long, Int>, maxHr: Int, now: Long = System.currentTimeMillis() / 1000,
+        sets: Map<Long, Int>, maxHr: Int, now: Long = nowSeconds(),
     ): List<WorkoutAnalysis> {
         val lastByWorkout = last.associateBy { it.workoutStart }
         // A row has at most one HR sample, so no zone time to read zones for: the standard ones stand in.
@@ -174,11 +170,11 @@ object Workouts {
      * zero. Without a profile ([bmrPerMinute] null) the strap's own figure stands. Null when there's no kcal at all.
      */
     fun activeKcal(a: WorkoutAnalysis, bmrPerMinute: Float?): Int? {
-        if (a.fromPhone) return (a.activeKcal ?: a.workout.calories?.toFloat())?.let(Math::round)
+        if (a.fromPhone) return (a.activeKcal ?: a.workout.calories?.toFloat())?.let(Float::rounded)
         val kcal = a.workout.calories ?: return null
         if (bmrPerMinute == null) return kcal
         val minutes = (a.workout.end - a.workout.start) / 60f
-        return Math.round((kcal - bmrPerMinute * minutes).coerceAtLeast(0f))
+        return (kcal - bmrPerMinute * minutes).coerceAtLeast(0f).rounded()
     }
 
     /**

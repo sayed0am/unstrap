@@ -1,10 +1,10 @@
 package org.openstrap.app.maps
 
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.Route
-import kotlin.math.hypot
+import org.openstrap.core.scores.Route
 
 class RoadMatcherTest {
     private val frame = LocalFrame(12.97, 77.59)

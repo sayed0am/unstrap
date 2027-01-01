@@ -8,9 +8,9 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.sportName
+import org.openstrap.core.scores.Workouts
 
 /**
  * Shown when Android refuses the workout's foreground service (a start from the background on Android 12 and up, a

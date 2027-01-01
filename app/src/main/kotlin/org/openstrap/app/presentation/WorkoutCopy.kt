@@ -2,10 +2,10 @@ package org.openstrap.app.presentation
 
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutTarget
-import org.openstrap.app.data.Workouts
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.scores.Route
+import org.openstrap.core.scores.Workouts
 
 /*
  * What the Ready and live workout screens say (spec 6.3), and the small rules behind what they show: the split line's

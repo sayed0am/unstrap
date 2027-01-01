@@ -18,6 +18,7 @@ import org.openstrap.core.scores.HeartRate
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.Stats
+import org.openstrap.core.scores.Workouts
 
 /** Days, HeartRate and SportTypes, the shared helpers the engines move onto in wave 3. */
 class SharedHelpersTest {

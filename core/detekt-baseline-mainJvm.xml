@@ -4,11 +4,37 @@
   <CurrentIssues>
     <ID>ComplexCondition:BodySignals.kt:BodySignals$k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1</ID>
     <ID>ComplexCondition:Recovery.kt:Recovery$own != null &amp;&amp; strap != null &amp;&amp; strap &gt; 0 &amp;&amp; abs(own - strap) / strap &gt; HRV_QA_FRACTION</ID>
+    <ID>ComplexCondition:Vo2max.kt:Vo2max$w == null || h == null || measured == null || day - measured &gt; BODY_MAX_AGE_DAYS * dayS</ID>
     <ID>CyclomaticComplexMethod:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
+    <ID>CyclomaticComplexMethod:EnergyExpenditure.kt:EnergyExpenditure$fun day: Day?</ID>
+    <ID>CyclomaticComplexMethod:Healthspan.kt:Healthspan$fun estimate: Pair&lt;Result?, Withheld?&gt;</ID>
     <ID>ForbiddenComment:Recovery.kt:Recovery$* Not-worn drift per minute: the mean of Zepp's default no-wear slopes for its two pools (native 03 §4.7), physical * −0.04596 with mental −0.0505 at or above 50 and −0.02386 below: about −2.9 an hour above 50, −2.1 below. * Zepp learns per-user slopes from rest minutes; OpenStrap keeps the defaults. * * TODO: learn the user's own drift rate from their history, as Zepp does (native 03 §4.7): each day, measure the * mean per-minute change of Charge over quiet, awake, worn minutes; once about 30 days and enough minutes have * built up, replace these defaults with the minute-weighted mean of those days, keeping the defaults until then.</ID>
+    <ID>ImplicitDefaultLocale:SleepRegularity.kt:SleepRegularity$"%02d:%02d".format(minutes / 60, abs(minutes % 60))</ID>
+    <ID>LongParameterList:Route.kt:Route$private fun smoothPiece</ID>
+    <ID>LongParameterList:WorkoutRecorder.kt:WorkoutRecorder$fun kcalMinutes: List&lt;EnergyExpenditure.WorkoutMinute&gt;?</ID>
+    <ID>LongParameterList:WorkoutRecorder.kt:WorkoutRecorder$fun liveKcalTick: Kcal?</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$0.2f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$10f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$1440f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$200f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$3.5f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$3600</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$5f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$6.25f</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$60</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$60L</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$86_400L</ID>
+    <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure.Hourly$24</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$1.1f</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10</ID>
     <ID>MagicNumber:Goals.kt:CalorieGoal$10f</ID>
+    <ID>MagicNumber:Healthspan.kt:Healthspan$0.5f</ID>
+    <ID>MagicNumber:Healthspan.kt:Healthspan$4</ID>
+    <ID>MagicNumber:Healthspan.kt:Healthspan$8</ID>
+    <ID>MagicNumber:Healthspan.kt:Healthspan.Value.Companion$0.5f</ID>
+    <ID>MagicNumber:Healthspan.kt:Healthspan.Value.Companion$1.5f</ID>
+    <ID>MagicNumber:HeartZones.kt:HeartZones$100f</ID>
+    <ID>MagicNumber:HeartZones.kt:HeartZones.Companion$100f</ID>
     <ID>MagicNumber:Pai.kt:Pai$1e-9</ID>
     <ID>MagicNumber:Pai.kt:Pai$7</ID>
     <ID>MagicNumber:Recovery.kt:Recovery$0x7E</ID>
@@ -24,6 +50,9 @@
     <ID>MagicNumber:Recovery.kt:Recovery.Factor.SleepBalance$0.12f</ID>
     <ID>MagicNumber:Recovery.kt:Recovery.Factor.Temperature$0.06f</ID>
     <ID>MagicNumber:Recovery.kt:Recovery.MinuteRanges$60</ID>
+    <ID>MagicNumber:Route.kt:Route$1000</ID>
+    <ID>MagicNumber:Route.kt:Route$10</ID>
+    <ID>MagicNumber:Route.kt:Route$3</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_LONG$600</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.ONE_SHORT$200</ID>
     <ID>MagicNumber:SettingsStore.kt:BuzzPattern.THREE_SHORT$120</ID>
@@ -33,11 +62,26 @@
     <ID>MagicNumber:SettingsStore.kt:QuietHours$7</ID>
     <ID>MagicNumber:SettingsStore.kt:SettingsStore$24</ID>
     <ID>MagicNumber:SettingsStore.kt:SettingsStore$60</ID>
+    <ID>MagicNumber:SleepRegularity.kt:SleepRegularity$60</ID>
+    <ID>MagicNumber:SleepRegularity.kt:SleepRegularity$72f</ID>
+    <ID>MagicNumber:SleepRegularity.kt:SleepRegularity$79f</ID>
+    <ID>MagicNumber:SleepRegularity.kt:SleepRegularity$87f</ID>
     <ID>MagicNumber:UsualSteps.kt:UsualSteps$24</ID>
     <ID>MagicNumber:UsualSteps.kt:UsualSteps$59</ID>
     <ID>MagicNumber:UsualSteps.kt:UsualSteps$60f</ID>
+    <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$1000</ID>
+    <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$120</ID>
+    <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$250</ID>
+    <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$59</ID>
+    <ID>MagicNumber:WorkoutRecorder.kt:WorkoutRecorder$60</ID>
+    <ID>MagicNumber:Workouts.kt:Workouts$1000</ID>
+    <ID>MagicNumber:Workouts.kt:Workouts$120</ID>
+    <ID>MagicNumber:Workouts.kt:Workouts$5</ID>
+    <ID>MagicNumber:Workouts.kt:Workouts$60</ID>
+    <ID>MagicNumber:Workouts.kt:Workouts$60L</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$25</ID>
     <ID>MagicNumber:WorkoutsMigration.kt:WorkoutsMigration$26</ID>
+    <ID>MapGetWithNotNullAssertionOperator:EnergyExpenditure.kt:EnergyExpenditure$hrSum[m.t]!!</ID>
     <ID>MaxLineLength:BodySignals.kt:BodySignals$while (k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1) { clearRun++; k-- }</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"AND (EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` + 60) "</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"WHERE NOT EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` AND n.start &gt; sleep_stage.start) "</ID>
@@ -56,13 +100,55 @@
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("SELECT workoutStart, MAX(timestamp) AS lastSample, COUNT(*) AS samples, SUM(bpm) AS bpmSum FROM workout_hr GROUP BY workoutStart")</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("UPDATE app_workout SET epoc = :epoc, aerobicTrainingEffect = :aerobicTe, recoveryMinutes = :recoveryMinutes, vo2max = :vo2max, anaerobicTrainingEffect = :anaerobicTe, effectFromStrap = :fromStrap, ownRecoveryMinutes = :ownRecoveryMinutes WHERE start = :start")</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$start: Long</ID>
+    <ID>MaxLineLength:Healthspan.kt:Healthspan$private</ID>
+    <ID>MaxLineLength:Healthspan.kt:Healthspan$return Value.of(VO2_WEIGHT * VO2_PER_MET * mets, VO2_WEIGHT * VO2_PER_MET_LOW * mets, VO2_WEIGHT * VO2_PER_MET_HIGH * mets, -VO2_LIMIT, VO2_LIMIT)</ID>
+    <ID>MaxLineLength:Healthspan.kt:Healthspan$val young = (interp(STEPS_UNDER_60, steps) - interp(STEPS_UNDER_60, STEPS_REF_UNDER_60)).coerceIn(-STEPS_LIMIT_YOUNG, STEPS_LIMIT_YOUNG)</ID>
+    <ID>MaxLineLength:Healthspan.kt:Healthspan.Result$val</ID>
+    <ID>MaxLineLength:Healthspan.kt:Healthspan.Terms$return Value(fitness.years + rest.sumOf { it.years.toDouble() }.toFloat(), fitness.low + rest.sumOf { it.low.toDouble() }.toFloat(), fitness.high + rest.sumOf { it.high.toDouble() }.toFloat())</ID>
+    <ID>MaxLineLength:SleepRegularity.kt:SleepRegularity$fun</ID>
+    <ID>MaxLineLength:SleepRegularity.kt:SleepRegularity.Band$*</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$/** The state that closes the strap's session: STOP for a workout that is kept, ABANDON for one that isn't, so the strap drops its record. */</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$fun</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$return</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$shownStart = w.from</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$val bpm = hr.filter { it.first in a until b }.map { it.second }.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$val hr = (history.filter { it.fromHistory } + live.map { AppWorkoutHeartRate(w.start, it.first, it.second) }).sortedBy { it.timestamp }</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder$val minutes = kcalMinutes(w, hr, minuteSteps(stepTotals) + syncedSteps, restingHr, maxHr, profile, age, vo2max, now) ?: return previous</ID>
+    <ID>MaxLineLength:WorkoutRecorder.kt:WorkoutRecorder.Usual$data</ID>
+    <ID>MaxLineLength:Workouts.kt:Workouts$fun</ID>
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$"`workStart` INTEGER NOT NULL, `workEnd` INTEGER, `restEnd` INTEGER, `peakBpm` INTEGER, PRIMARY KEY(`workoutStart`, `index`))"</ID>
     <ID>MaxLineLength:WorkoutsMigration.kt:WorkoutsMigration$*</ID>
     <ID>MemberNameEqualsClassName:Pai.kt:Pai$fun pai: Double</ID>
     <ID>NestedBlockDepth:BodySignals.kt:BodySignals$fun evaluate: List&lt;Day&gt;</ID>
+    <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun bmrPerMinute: Float?</ID>
+    <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun day: Day?</ID>
+    <ID>ReturnCount:EnergyExpenditure.kt:EnergyExpenditure$fun workoutMinutes: List&lt;WorkoutMinute&gt;?</ID>
+    <ID>ReturnCount:Healthspan.kt:Healthspan$fun blockOffset: Float?</ID>
+    <ID>ReturnCount:Healthspan.kt:Healthspan$fun estimate: Pair&lt;Result?, Withheld?&gt;</ID>
+    <ID>ReturnCount:Healthspan.kt:Healthspan$fun pace: Float?</ID>
+    <ID>ReturnCount:Healthspan.kt:Healthspan$internal fun interp: Float</ID>
+    <ID>ReturnCount:HeartZones.kt:HeartZones.Companion$fun parse: HeartZones?</ID>
     <ID>ReturnCount:ReadinessModel.kt:fun Recovery.disturbancesUsual: History.Normal?</ID>
+    <ID>ReturnCount:Route.kt:Route$fun zoneAt: Int</ID>
+    <ID>ReturnCount:Route.kt:Route$private fun velocity: Velocity?</ID>
+    <ID>ReturnCount:Strength.kt:Strength$fun restOver: Boolean</ID>
+    <ID>ReturnCount:Strength.kt:Strength.Rest.Companion$fun parse: Rest?</ID>
+    <ID>ReturnCount:Vo2max.kt:Vo2max$fun estimate: Pair&lt;Estimate?, Withheld?&gt;</ID>
+    <ID>ReturnCount:Workouts.kt:Workouts$fun activeKcal: Int?</ID>
+    <ID>ReturnCount:Workouts.kt:Workouts$fun indoorSide: Boolean?</ID>
+    <ID>ReturnCount:Workouts.kt:Workouts$private fun recovery: Int?</ID>
+    <ID>TooManyFunctions:Healthspan.kt:Healthspan</ID>
+    <ID>TooManyFunctions:Route.kt:Route</ID>
     <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
+    <ID>TooManyFunctions:WorkoutRecorder.kt:WorkoutRecorder</ID>
+    <ID>TooManyFunctions:Workouts.kt:Workouts</ID>
+    <ID>UnsafeCallOnNullableType:EnergyExpenditure.kt:EnergyExpenditure$hrSum[m.t]!!</ID>
+    <ID>UnsafeCallOnNullableType:EnergyExpenditure.kt:EnergyExpenditure$m.hrr!!</ID>
     <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values, 0.5f)!!</ID>
     <ID>UnsafeCallOnNullableType:Recovery.kt:Recovery$percentile(values.map { abs(it - centre) }, 0.5f)!!</ID>
+    <ID>UnsafeCallOnNullableType:Strength.kt:Strength$it.reps!!</ID>
+    <ID>UnsafeCallOnNullableType:Strength.kt:Strength$it.weightKg!!</ID>
+    <ID>UnsafeCallOnNullableType:Vo2max.kt:Vo2max$Recovery.percentile(recent.takeLast(RHR_NIGHTS_USED), 0.5f)!!</ID>
+    <ID>VarCouldBeVal:Route.kt:Route$var i = times.binarySearch(t).let { if (it &lt; 0) -it - 1 else it }</ID>
   </CurrentIssues>
 </SmellBaseline>

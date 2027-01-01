@@ -1,20 +1,20 @@
 package org.openstrap.app.device
 
-import android.location.Location
-import android.location.LocationManager
-import androidx.test.core.app.ApplicationProvider
 import android.Manifest
 import android.app.Application
+import android.location.Location
+import android.location.LocationManager
 import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.Route
+import org.openstrap.core.scores.Route
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 class WorkoutLocationTest {

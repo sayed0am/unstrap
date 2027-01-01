@@ -4,10 +4,10 @@ import android.util.Log
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.data.WorkoutEffectEngine
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.settings.UserProfile
 
 /**

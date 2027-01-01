@@ -1,11 +1,11 @@
 package org.openstrap.app.maps
 
-import org.openstrap.app.data.Route
 import java.io.ByteArrayOutputStream
 import java.util.Random
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.sqrt
+import org.openstrap.core.scores.Route
 
 /** Small Mapbox Vector Tiles laid out as the server's are (vector_tile.proto 2.1), and phone walks over roads, for the tests. */
 internal object TestTiles {

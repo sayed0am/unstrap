@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
@@ -83,6 +82,7 @@ import org.openstrap.app.ui.workout.strengthMoment
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.WorkoutRecorder
 
 
 /**
@@ -117,7 +117,7 @@ internal fun LiveStrengthScreen(
     onLog: (index: Int, exercise: String?, reps: Int, kg: Float) -> Unit,
     compact: Boolean = false,
     heartLine: FixedList<Pair<Long, Int?>> = FixedList(emptyList()),
-    zoneSeconds: ZoneSeconds = ZoneSeconds(List(org.openstrap.app.data.Workouts.ZONES) { 0 }),
+    zoneSeconds: ZoneSeconds = ZoneSeconds(List(org.openstrap.core.scores.Workouts.ZONES) { 0 }),
     split: Boolean = false,
 ) {
     val heartZones = LocalHeartZones.current

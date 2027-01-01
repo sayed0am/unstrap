@@ -26,6 +26,7 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.core.scores.Stats
 import org.openstrap.core.scores.Vo2max
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.activeRanges
 import org.openstrap.core.scores.acwr
 import org.openstrap.core.scores.breathingDisturbances

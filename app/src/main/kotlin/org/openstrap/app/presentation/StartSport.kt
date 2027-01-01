@@ -1,6 +1,6 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.data.Workouts
+import org.openstrap.core.scores.Workouts
 
 /**
  * A sport on the Start widget. [sportType] is what a tap hands Ready (`EXTRA_READY_SPORT`), which then opens on the
