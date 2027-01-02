@@ -40,4 +40,4 @@ class RouteMapModel : ViewModel() {
 
 /** The screen's [RouteMapModel], or null where there's nothing to keep one (a preview). */
 @Composable
-fun routeMapModel(): RouteMapModel? = LocalViewModelStoreOwner.current?.let { viewModel<RouteMapModel>(it) }
+fun routeMapModel(): RouteMapModel? = LocalViewModelStoreOwner.current?.let { viewModel(it) { RouteMapModel() } }

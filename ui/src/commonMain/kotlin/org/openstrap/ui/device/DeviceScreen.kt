@@ -164,7 +164,8 @@ fun DeviceScreen(
     /** When the strap was last connected (epoch seconds), null when not seen this run. */
     lastSeen: Long?,
     onAlarms: () -> Unit,
-    onPhoneAlerts: () -> Unit,
+    /** Opens Phone alerts; null on a phone that keeps calls and notifications to itself. */
+    onPhoneAlerts: (() -> Unit)?,
     onHealthAlerts: () -> Unit,
     onMoveReminder: () -> Unit,
     onShareHeartRate: (Boolean) -> Unit,
@@ -297,10 +298,9 @@ fun DeviceScreen(
                     stringResource(Res.string.you_strap_row_alarms), alarmsSummary(alarms) ?: waiting, onClick = onAlarms, divider = false,
                     below = true, icon = AppIcons.Alarm, selected = selected == PageRowKeys.ALARMS,
                 )
-                NavRow(
-                    stringResource(Res.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications), onClick =
-                        onPhoneAlerts,
-                    below = true, icon = AppIcons.Vibrate, selected = selected == PageRowKeys.PHONE_ALERTS,
+                if (onPhoneAlerts != null) NavRow(
+                    stringResource(Res.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications),
+                    onClick = onPhoneAlerts, below = true, icon = AppIcons.Vibrate, selected = selected == PageRowKeys.PHONE_ALERTS,
                 )
                 NavRow(
                     stringResource(Res.string.you_strap_row_health_alerts), healthAlertsSummary(alarms)

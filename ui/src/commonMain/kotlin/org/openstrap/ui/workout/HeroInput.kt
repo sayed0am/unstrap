@@ -38,7 +38,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.parts.pressClickable
-import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.words.*
 
@@ -73,8 +72,9 @@ fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tint: Color,
     var typing by rememberSaveable { mutableStateOf(false) }
     val label = stringResource(Res.string.ready_type_goal)
     if (!typing) {
+        // No shape: the figures reach the edge, and a rounded corner would cut the first one.
         Box(
-            Modifier.fillMaxWidth().pressClickable({ typing = true }, Corner.Inner, onClickLabel = label, role = Role.Button),
+            Modifier.fillMaxWidth().pressClickable({ typing = true }, onClickLabel = label, role = Role.Button),
         ) { HaloBigNumber(number, size, unit = unit, unitColor = tint, fit = true) }
         return
     }

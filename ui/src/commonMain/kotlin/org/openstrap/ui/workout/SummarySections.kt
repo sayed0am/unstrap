@@ -496,10 +496,12 @@ private fun runCard(summary: WorkoutSummaryData, liveRoute: List<Route.Point>): 
 /** One row of the splits (board HaloSummaryRun): its name, a bar, its time and a dot in its zone's colour. A compact row. */
 @Composable
 private fun SplitLine(name: String, share: Float, time: String, dot: Color, bold: Boolean, bar: Color) = HaloRow(
-    name, titleInk = AppType.noteColor, titleWidth = SplitNameWidth,
+    name, titleInk = AppType.noteColor,
+    // With no bar beside it the name has the row: "Last 240 m" is wider than its column.
+    titleWidth = if (share > 0f) SplitNameWidth else null,
     middle = {
-        Box(Modifier.weight(1f).height(Space.S8)) {
-            if (share > 0f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape).background(bar))
+        if (share > 0f) Box(Modifier.weight(1f).height(Space.S8)) {
+            Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape).background(bar))
         }
     },
     value = time, valueInk = Color.White,

@@ -208,7 +208,8 @@ private fun GoalRow(
     }
     val typeText = stringResource(typeLabel, label)
     HaloRow(
-        label,
+        // The stepper leaves a narrow phone little room: "Active hours" wraps there.
+        label, titleLines = 2,
         trail = {
             HaloStepper(
                 stringResource(lowerLabel, label), stringResource(raiseLabel, label),
