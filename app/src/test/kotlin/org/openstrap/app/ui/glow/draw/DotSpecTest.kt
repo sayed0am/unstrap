@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.drawing.DotFont
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.dotLayout
 import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,6 +62,6 @@ class DotSpecTest {
 
     @Test fun `a number's width matches its widest digits`() {
         val four = dotLayout("8888", DotSize.Detail, 1f)
-        assertEquals(four.width, org.openstrap.app.ui.glow.dotNumberWidth(4, DotSize.Detail).value, 1e-4f)
+        assertEquals(four.width, org.openstrap.ui.parts.dotNumberWidth(4, DotSize.Detail).value, 1e-4f)
     }
 }

@@ -14,13 +14,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.AppContainer
-import org.openstrap.app.R
 import org.openstrap.app.data.weekStart
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.RewardsCopy
@@ -36,6 +35,7 @@ import org.openstrap.app.ui.glow.WeeklyRecapPage
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
 import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.words.*
 
 /**
  * The Goals and bests page, All badges and the weekly recap (workouts spec 3.5), from what's stored and every workout,
@@ -61,10 +61,10 @@ internal fun RewardsPage(
             onCelebrations = { celebrations = true }, onBack = close,
             celebrations = stringResource(
                 when {
-                    settings.goalMoment && settings.weeklyRecap -> R.string.glow_goals_celebrations_both
-                    settings.goalMoment -> R.string.glow_goals_celebrations_goal
-                    settings.weeklyRecap -> R.string.glow_goals_celebrations_recap
-                    else -> R.string.glow_goals_celebrations_off
+                    settings.goalMoment && settings.weeklyRecap -> Res.string.glow_goals_celebrations_both
+                    settings.goalMoment -> Res.string.glow_goals_celebrations_goal
+                    settings.weeklyRecap -> Res.string.glow_goals_celebrations_recap
+                    else -> Res.string.glow_goals_celebrations_off
                 },
             ),
         )

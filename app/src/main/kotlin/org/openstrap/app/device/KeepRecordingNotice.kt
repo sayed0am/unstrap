@@ -8,7 +8,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.scores.Workouts
 
@@ -20,7 +20,7 @@ import org.openstrap.core.scores.Workouts
  * there to be seen in time. It stands in for the workout's own notification, which can't show without the service.
  */
 object KeepRecordingNotice {
-    val TEXT: String get() = Strings.app.get(R.string.system_keep_recording_text)
+    val TEXT: String get() = PhoneStrings.app.get(R.string.system_keep_recording_text)
 
     /** A channel's importance is fixed once it exists, so the heads-up needed a new id, not the workout's. */
     const val CHANNEL = "workout_keep_recording"
@@ -30,7 +30,7 @@ object KeepRecordingNotice {
     private const val REQUEST_OPEN = 8
 
     /** "Keep recording your outdoor run", "Keep recording your HIIT": the sport as the app names it, in a sentence. */
-    fun title(sportType: Int, strings: Strings = Strings.app): String =
+    fun title(sportType: Int, strings: PhoneStrings = PhoneStrings.app): String =
         strings.format(R.string.system_keep_recording_title, inSentence(Workouts.sportName(sportType)))
 
     /** Lower case, word by word, except an acronym like HIIT or HYROX. */
@@ -42,9 +42,9 @@ object KeepRecordingNotice {
      * well as with the service's channels, since the notice shows exactly when the service couldn't start.
      */
     fun createChannel(context: Context) {
-        val name = Strings.app.get(R.string.system_channel_keep_recording)
+        val name = PhoneStrings.app.get(R.string.system_channel_keep_recording)
         val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_HIGH).apply {
-            description = Strings.app.get(R.string.system_channel_keep_recording_description)
+            description = PhoneStrings.app.get(R.string.system_channel_keep_recording_description)
             setSound(null, null)
             enableVibration(false)
         }

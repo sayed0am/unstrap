@@ -6,14 +6,14 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.ButtonSpec
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloIconSize
-import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloIconSize
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Space
 
 /**
  * The one button and the one icon button (docs/design/halo/components.md): their measurements come from
@@ -31,7 +31,7 @@ class HaloButtonTest {
     @Test fun `a button's label is 17, 16, 14 or 13 semibold`() {
         assertEquals(listOf(17f, 16f, 14f, 13f), HaloButtonSize.entries.map { it.label.fontSize.value })
         assertTrue(HaloButtonSize.entries.all { it.label.fontWeight == FontWeight.SemiBold })
-        assertEquals(GlowType.button, HaloButtonSize.Page.label)
+        assertEquals(AppType.button, HaloButtonSize.Page.label)
     }
 
     @Test fun `a button pads 22, 18, 18 or 14 at each side`() {
@@ -61,11 +61,11 @@ class HaloButtonTest {
     }
 
     @Test fun `buttons are pills and icon buttons circles, written once`() {
-        val code = ui.code("glow/HaloButton.kt")
-        val button = code.substringAfter("internal fun HaloButton(").substringBefore("internal enum class HaloIconVariant")
+        val code = ui.code("parts/HaloButton.kt")
+        val button = code.substringAfter("fun HaloButton(").substringBefore("enum class HaloIconVariant")
         assertTrue("a pill", "Corner.Pill" in button && "CircleShape" !in button && "RoundedCornerShape" !in button && "SquircleShape" !in button)
         assertTrue("height, sides and type from the size", "size.height" in button && "size.side" in button && "size.label" in button)
-        val surface = code.substringAfter("internal fun HaloIconSurface(").substringBefore("internal fun HaloIconButton(")
+        val surface = code.substringAfter("fun HaloIconSurface(").substringBefore("fun HaloIconButton(")
         assertTrue("a circle of the size", "Corner.Pill" in surface && "size.size" in surface)
         assertTrue("a notice dot on the top right", "NoticeDot(Modifier.align(Alignment.TopEnd)" in code)
         assertTrue("a button is a button to a screen reader", "Role.Button" in code)

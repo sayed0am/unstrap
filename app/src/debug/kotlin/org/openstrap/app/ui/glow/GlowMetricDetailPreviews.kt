@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Range
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.OpenStrapTheme
 import org.openstrap.app.widget.WidgetSamples
 
 /** [DetailTemplate] for the sample morning's Recovery: the hero, its week strip, the range pills and the trend. */

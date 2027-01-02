@@ -2,9 +2,9 @@ package org.openstrap.app.widget
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.draw.DotFont
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.theme.TypeScale
+import org.openstrap.ui.drawing.DotFont
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.theme.TypeScale
 
 /**
  * The three sizes every widget has (widgets spec 2.1), so a stack that gives all its widgets one size fits each of

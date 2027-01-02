@@ -1,5 +1,25 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.Medal
+import org.openstrap.ui.parts.RewardLime
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.parts.TokenSize
+import org.openstrap.ui.parts.WeeklyGoalRing
+import org.openstrap.ui.parts.rememberLightRise
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,24 +47,22 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.short
 import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.core.scores.Rewards
 import java.time.format.TextStyle as DayStyle
+import org.openstrap.ui.words.*
 
 /*
  * The celebrations (rules A2, boards HaloBestMoment, HaloGoalMoment, HaloHistoryBadges): the full screen goal moment, once
@@ -78,7 +96,7 @@ private fun MomentPage(
                 Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HaloIconButton(AppIcons.X, stringResource(R.string.glow_close), onClose)
+                HaloIconButton(AppIcons.X, stringResource(Res.string.glow_close), onClose)
             }
             Column(
                 Modifier.fillMaxWidth().padding(top = topGap), horizontalAlignment = Alignment.CenterHorizontally,
@@ -112,7 +130,7 @@ private fun Modifier.momentGlow(ink: Color, size: Dp = MOMENT_GLOW): Modifier = 
 @Composable
 private fun MomentName(text: String) =
     Text(
-        text, color = Color.White, style = GlowType.goalValueMinor.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
+        text, color = Color.White, style = AppType.goalValueMinor.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -120,7 +138,7 @@ private fun MomentName(text: String) =
 @Composable
 private fun MomentLine(text: String, ink: Color) =
     Text(
-        text, color = lerp(ink, Color.White, LINE_TINT), style = GlowType.body, textAlign = TextAlign.Center,
+        text, color = lerp(ink, Color.White, LINE_TINT), style = AppType.body, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -146,7 +164,7 @@ fun BestCardScreen(
         MomentName(RewardsCopy.bestTitle(best.best.kind))
         MomentLine(RewardsCopy.beatLine(best, now), ink)
         Text(
-            RewardsCopy.whenSet(best.best.date, sportName), color = GlowType.noteColor, style = GlowType.secondary,
+            RewardsCopy.whenSet(best.best.date, sportName), color = AppType.noteColor, style = AppType.secondary,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -175,10 +193,12 @@ fun GoalMomentScreen(
     val days = remember(weekStarts) { FamilySummary.weekDays(weekStarts, today, firstDay) }
     MomentPage(contentPadding, onClose = onContinue, bottom = { MomentButtons(null, onContinue) }) {
         Box(Modifier.momentGlow(RewardLime)) {
-            WeeklyGoalRing(count, goal, TokenSize.Moment.size, pluralStringResource(R.plurals.glow_goals_count_of_goal, goal, count, goal))
+            WeeklyGoalRing(
+                count, goal, TokenSize.Moment.size, pluralStringResource(Res.plurals.glow_goals_count_of_goal, goal, count, goal),
+            )
         }
         HaloBigNumber(dotFormat("%d/%d", count, goal), BigNumber.Feature, Modifier.padding(top = Space.S4))
-        MomentName(stringResource(R.string.glow_celebrate_goal_met))
+        MomentName(stringResource(Res.string.glow_celebrate_goal_met))
         MomentLine(RewardsCopy.momentLine(inARow), RewardLime)
         val locale = LocalConfiguration.current.locales[0]
         DayPills(
@@ -186,16 +206,16 @@ fun GoalMomentScreen(
             today = days.indexOfFirst { it.first == today }.takeIf { it >= 0 },
             modifier = Modifier.padding(start = Space.S8, end = Space.S8, top = Space.S12),
         )
-        HaloButton(stringResource(R.string.glow_celebrate_settings), onSettings, variant = HaloButtonVariant.Text)
+        HaloButton(stringResource(Res.string.glow_celebrate_settings), onSettings, variant = HaloButtonVariant.Text)
     }
 }
 
 /** A moment's bottom bar (rules A2): Share (dark) beside Continue (white) in halves, or Continue alone, full width. */
 @Composable
 private fun RowScope.MomentButtons(onShare: (() -> Unit)?, onContinue: () -> Unit) {
-    if (onShare != null) HaloButton(stringResource(R.string.glow_share), onShare, Modifier.weight(1f), size = HaloButtonSize.Main)
+    if (onShare != null) HaloButton(stringResource(Res.string.glow_share), onShare, Modifier.weight(1f), size = HaloButtonSize.Main)
     HaloButton(
-        stringResource(R.string.glow_continue), onContinue, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
+        stringResource(Res.string.glow_continue), onContinue, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
         size = HaloButtonSize.Main,
     )
 }
@@ -224,18 +244,19 @@ fun CelebrationsSheet(
     onDismiss: () -> Unit,
 ) {
     HaloSheet(
-        onDismiss, stringResource(R.string.glow_celebrate_title),
+        onDismiss, stringResource(Res.string.glow_celebrate_title),
         footer = {
-            HaloButton(stringResource(R.string.glow_done), onDismiss, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary)
+            HaloButton(stringResource(Res.string.glow_done), onDismiss, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary)
         },
     ) {
         HaloCard(fill = CardFill.Rows) {
             SwitchRow(
-                stringResource(R.string.glow_celebrate_goal_moment), stringResource(R.string.glow_celebrate_goal_moment_line), goalMoment,
+                stringResource(Res.string.glow_celebrate_goal_moment),
+                stringResource(Res.string.glow_celebrate_goal_moment_line), goalMoment,
                 onGoalMoment, divider = false,
             )
             SwitchRow(
-                stringResource(R.string.glow_celebrate_recap), stringResource(R.string.glow_celebrate_recap_line), weeklyRecap,
+                stringResource(Res.string.glow_celebrate_recap), stringResource(Res.string.glow_celebrate_recap_line), weeklyRecap,
                 onWeeklyRecap,
             )
         }
@@ -257,11 +278,11 @@ fun HistoryBadgesScreen(
     BackHandler(onBack = onContinue)
     MomentPage(contentPadding, onClose = onContinue, bottom = { MomentButtons(null, onContinue) }, topGap = HISTORY_TOP_GAP) {
         Box(Modifier.momentGlow(RewardLime, HISTORY_GLOW)) { HaloBigNumber("${badges.size}", BigNumber.Feature) }
-        MomentName(stringResource(R.string.glow_celebrate_history_title))
+        MomentName(stringResource(Res.string.glow_celebrate_history_title))
         TokenGrid(badges, Modifier.padding(start = Space.S8, end = Space.S8, top = Space.S12)) { b, m ->
             Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Medal(badgeLook(b, face(b)), 72.dp)
-                Text(b.title, color = Color.White, style = GlowType.footnote, textAlign = TextAlign.Center, maxLines = 2)
+                Text(b.title, color = Color.White, style = AppType.footnote, textAlign = TextAlign.Center, maxLines = 2)
             }
         }
     }

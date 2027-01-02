@@ -15,8 +15,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.dashboard.label
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayEdits

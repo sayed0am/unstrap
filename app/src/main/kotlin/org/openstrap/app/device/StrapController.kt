@@ -3,7 +3,7 @@ package org.openstrap.app.device
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.strap.StepTotals
 import org.openstrap.core.strap.StrapInfo
@@ -188,5 +188,5 @@ private val NOT_KNOWN: StateFlow<Boolean?> = kotlinx.coroutines.flow.MutableStat
 /** The strap couldn't be asked, or said no. [message] is fit to show. */
 class StrapCommandException(message: String) : Exception(message) {
     /** With a [reason] from res/values/strings_system_strap.xml, in the app's language. */
-    constructor(@StringRes reason: Int) : this(Strings.app.get(reason))
+    constructor(@StringRes reason: Int) : this(PhoneStrings.app.get(reason))
 }

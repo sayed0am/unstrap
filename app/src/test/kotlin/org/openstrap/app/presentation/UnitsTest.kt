@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.dotGrouped
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,7 +13,7 @@ import org.openstrap.app.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.ui.glow.draw.DotFont
+import org.openstrap.ui.drawing.DotFont
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -97,7 +98,7 @@ class UnitsTest(private val locale: Locale) {
         assertEquals("8225", Units.count(8_225, Units.DOT_LOCALE))
         assertEquals("26\u2009120", Units.count(26_120, Units.DOT_LOCALE))
         assertEquals("950", Units.count(950, Units.DOT_LOCALE))
-        assertEquals("12\u2009345.67891", Units.dotGrouped("12,345.67891"))
+        assertEquals("12\u2009345.67891", dotGrouped("12,345.67891"))
     }
 
     @Test

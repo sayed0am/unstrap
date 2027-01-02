@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.ScreenBlocks
+import org.openstrap.ui.parts.ScreenList
+import org.openstrap.ui.parts.Pane
+import org.openstrap.ui.parts.uniqueKeys
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -41,10 +45,10 @@ class DashboardKeysTest {
     @Test fun `a card's saved state stays with it when a card is added above it`() {
         var pinned by mutableStateOf(false)
         compose.setContent {
-            GlowScreenList(PaddingValues(), rememberLazyListState()) {
-                add(Pane.Full, GlowBlocks.HEADER) { Text("Header") }
-                if (pinned) add(Pane.Full, GlowBlocks.cardsKey(listOf("Pinned"))) { Counter("Pinned") }
-                add(Pane.Full, GlowBlocks.cardsKey(listOf("Steps"))) { Counter("Steps") }
+            ScreenList(PaddingValues(), rememberLazyListState()) {
+                add(Pane.Full, ScreenBlocks.HEADER) { Text("Header") }
+                if (pinned) add(Pane.Full, ScreenBlocks.cardsKey(listOf("Pinned"))) { Counter("Pinned") }
+                add(Pane.Full, ScreenBlocks.cardsKey(listOf("Steps"))) { Counter("Steps") }
             }
         }
         compose.onNodeWithText("Steps 0").performClick()
@@ -62,6 +66,6 @@ class DashboardKeysTest {
     }
 
     @Test fun `a row's key is its cards in order`() {
-        assertEquals("Steps+Load", GlowBlocks.cardsKey(listOf("Steps", "Load")))
+        assertEquals("Steps+Load", ScreenBlocks.cardsKey(listOf("Steps", "Load")))
     }
 }

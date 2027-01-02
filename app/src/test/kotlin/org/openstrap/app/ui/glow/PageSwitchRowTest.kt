@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.SwitchRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +30,7 @@ class PageSwitchRowTest {
     private fun row(enabled: Boolean = true) {
         rules.compose.setContent {
             var on by remember { mutableStateOf(false) }
-            SwitchRow("Off-body reminder", "Buzzes when the strap comes off", on, { on = it }, enabled = enabled, icon = org.openstrap.app.ui.theme.AppIcons.HandPalm)
+            SwitchRow("Off-body reminder", "Buzzes when the strap comes off", on, { on = it }, enabled = enabled, icon = org.openstrap.ui.theme.AppIcons.HandPalm)
         }
     }
 

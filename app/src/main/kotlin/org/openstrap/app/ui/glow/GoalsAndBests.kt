@@ -1,5 +1,31 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloSheetVariant
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.InfoButton
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.RewardLime
+import org.openstrap.ui.parts.SheetSection
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.WeeklyGoalRing
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,27 +45,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.R
 import org.openstrap.app.data.inARow
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.settings.Goals
 import java.time.format.TextStyle as DayStyle
 import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.ui.words.*
 
 /*
  * The Goals and bests page from You (workouts spec 3.5, board HaloGoalsBests), All badges, and the weekly recap the
@@ -65,11 +88,11 @@ private fun WeekCard(count: Int, goal: Int, caption: String, line: String, good:
     val shown = count.coerceAtMost(goal)
     HaloCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S16)) {
-            WeeklyGoalRing(shown, goal, 72.dp, pluralStringResource(R.plurals.glow_goals_count_of_goal, goal, shown, goal))
+            WeeklyGoalRing(shown, goal, 72.dp, pluralStringResource(Res.plurals.glow_goals_count_of_goal, goal, shown, goal))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-                HaloBigNumber(stringResource(R.string.glow_goals_count_big, shown, goal), BigNumber.Tile)
-                Text(caption, color = GlowType.noteColor, style = GlowType.secondary)
-                Text(line, color = if (good) GoodLine else GlowType.noteColor, style = GlowType.secondary)
+                HaloBigNumber(stringResource(Res.string.glow_goals_count_big, shown, goal), BigNumber.Tile)
+                Text(caption, color = AppType.noteColor, style = AppType.secondary)
+                Text(line, color = if (good) GoodLine else AppType.noteColor, style = AppType.secondary)
             }
         }
     }
@@ -97,28 +120,28 @@ private fun weekStory(view: RewardsView, first: LocalDate, strings: Strings = St
     val meters = mine.sumOf { (it.meters ?: 0f).toDouble() }.toFloat()
     val kcal = Math.round(mine.mapNotNull { it.activeKcal }.sum())
     val totals = if (mine.isEmpty()) emptyList() else listOfNotNull(
-        StoryStat(Units.clockDuration(seconds), null, strings.get(R.string.glow_goals_hours)),
+        StoryStat(Units.clockDuration(seconds), null, strings.get(Res.string.glow_goals_hours)),
         meters.takeIf { it >= MIN_WEEK_METERS }?.let {
-            StoryStat(Units.major(it, Units.Precision.Day), Units.majorUnit(strings), strings.get(R.string.glow_goals_distance))
+            StoryStat(Units.major(it, Units.Precision.Day), Units.majorUnit(strings), strings.get(Res.string.glow_goals_distance))
         },
-        kcal.takeIf { it > 0 }?.let { StoryStat(Units.count(it), null, strings.get(R.string.glow_goals_active_kcal)) },
+        kcal.takeIf { it > 0 }?.let { StoryStat(Units.count(it), null, strings.get(Res.string.glow_goals_active_kcal)) },
     )
     val run = Rewards.inARow(view.weeks, first)
     val best = view.bests.firstOrNull { it.date in from until to }
     val chips = listOfNotNull(
         if (week?.met == true && run > 0) {
-            StoryChip(strings.plural(R.plurals.glow_goals_weeks_in_a_row, run, run), best = false, met = true)
+            StoryChip(strings.plural(Res.plurals.glow_goals_weeks_in_a_row, run, run), best = false, met = true)
         } else {
             null
         },
         best?.let {
-            val text = strings.format(R.string.glow_goals_best, RewardsCopy.bestTitle(it.kind), RewardsCopy.bestValue(it.kind, it.value))
+            val text = strings.format(Res.string.glow_goals_best, RewardsCopy.bestTitle(it.kind), RewardsCopy.bestValue(it.kind, it.value))
             StoryChip(text, best = true, met = false)
         },
     )
     return StoryCard.Week(
-        Ranges.of(DayWords.dayMonth(first), DayWords.dayMonth(first.plusDays(6))), strings.get(R.string.glow_share_my_week), "$count",
-        strings.format(R.string.glow_goals_story_goal, strings.plural(R.plurals.glow_goals_workouts_word, count), goal),
+        Ranges.of(DayWords.dayMonth(first), DayWords.dayMonth(first.plusDays(6))), strings.get(Res.string.glow_share_my_week), "$count",
+        strings.format(Res.string.glow_goals_story_goal, strings.plural(Res.plurals.glow_goals_workouts_word, count), goal),
         weekDots(view, first), totals, chips,
     )
 }
@@ -127,12 +150,12 @@ private fun weekStory(view: RewardsView, first: LocalDate, strings: Strings = St
 @Composable
 private fun BestsInfoSheet(onDismiss: () -> Unit) {
     HaloSheet(
-        onDismiss, stringResource(R.string.glow_goals_title), variant = HaloSheetVariant.Info,
-        footer = { HaloButton(stringResource(R.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
+        onDismiss, stringResource(Res.string.glow_goals_title), variant = HaloSheetVariant.Info,
+        footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
-        SheetSection(stringResource(R.string.glow_goals_weekly_goal), stringResource(R.string.glow_goals_about_goal))
-        SheetSection(stringResource(R.string.glow_goals_personal_bests), stringResource(R.string.glow_goals_about_bests))
-        SheetSection(stringResource(R.string.glow_goals_badges), stringResource(R.string.glow_goals_about_badges))
+        SheetSection(stringResource(Res.string.glow_goals_weekly_goal), stringResource(Res.string.glow_goals_about_goal))
+        SheetSection(stringResource(Res.string.glow_goals_personal_bests), stringResource(Res.string.glow_goals_about_bests))
+        SheetSection(stringResource(Res.string.glow_goals_badges), stringResource(Res.string.glow_goals_about_badges))
     }
 }
 
@@ -144,31 +167,32 @@ private fun BestsInfoSheet(onDismiss: () -> Unit) {
 fun WeeklyGoalSheet(goal: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var value by rememberSaveable { mutableIntStateOf(goal) }
     HaloSheet(
-        onDismiss, stringResource(R.string.glow_goals_weekly_goal),
+        onDismiss, stringResource(Res.string.glow_goals_weekly_goal),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel),
+                stringResource(Res.string.glow_cancel),
                 onDismiss,
-                stringResource(R.string.glow_save),
+                stringResource(Res.string.glow_save),
                 { onSave(value) },
             )
         },
     ) {
         HaloStepper(
-            stringResource(R.string.you_goals_workouts_fewer), stringResource(R.string.you_goals_workouts_more),
+            stringResource(Res.string.you_goals_workouts_fewer), stringResource(Res.string.you_goals_workouts_more),
             onLess = { value = (value - 1).coerceIn(Goals.WORKOUTS_PER_WEEK) },
             onMore = { value = (value + 1).coerceIn(Goals.WORKOUTS_PER_WEEK) },
             modifier = Modifier.fillMaxWidth().padding(vertical = Space.S8),
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("$value", color = Color.White, style = GlowType.goalValue, maxLines = 1)
+                Text("$value", color = Color.White, style = AppType.goalValue, maxLines = 1)
                 Text(
-                    pluralStringResource(R.plurals.glow_goals_workouts_word, value), Modifier.padding(start = Space.S8, bottom = Space.S8),
-                    color = GlowType.noteColor, style = GlowType.body, maxLines = 1,
+                    pluralStringResource(Res.plurals.glow_goals_workouts_word, value),
+                    Modifier.padding(start = Space.S8, bottom = Space.S8),
+                    color = AppType.noteColor, style = AppType.body, maxLines = 1,
                 )
             }
         }
-        Text(stringResource(R.string.glow_goals_sheet_note), color = GlowType.noteColor, style = GlowType.secondary)
+        Text(stringResource(Res.string.glow_goals_sheet_note), color = AppType.noteColor, style = AppType.secondary)
     }
 }
 
@@ -195,20 +219,20 @@ fun GoalsAndBestsPage(
     var info by rememberSaveable { mutableStateOf(false) }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item {
-            HaloPageHeader(stringResource(R.string.glow_goals_title), onBack, trailing = {
-                InfoButton(stringResource(R.string.glow_goals_about), { info = true })
+            HaloPageHeader(stringResource(Res.string.glow_goals_title), onBack, trailing = {
+                InfoButton(stringResource(Res.string.glow_goals_about), { info = true })
             })
         }
         if (view == null) {
-            item { HaloNote(stringResource(R.string.glow_goals_loading)) }
+            item { HaloNote(stringResource(Res.string.glow_goals_loading)) }
             return@HaloPageList
         }
         item {
             val count = view.week(view.thisWeek)?.count ?: 0
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
-                HaloTitle(stringResource(R.string.glow_goals_this_week), variant = TitleVariant.OutOfCard)
+                HaloTitle(stringResource(Res.string.glow_goals_this_week), variant = TitleVariant.OutOfCard)
                 WeekCard(
-                    count, view.goal, pluralStringResource(R.plurals.glow_goals_workouts_this_week, count, count),
+                    count, view.goal, pluralStringResource(Res.plurals.glow_goals_workouts_this_week, count, count),
                     RewardsCopy.runLine(view.inARow, view.bestRun), good = view.inARow > 0,
                 )
             }
@@ -230,19 +254,20 @@ fun GoalsAndBestsPage(
 private fun WaysOn(
     view: RewardsView, celebrations: String?, onAllBadges: () -> Unit, onGoal: () -> Unit, onRecap: () -> Unit, onCelebrations: () -> Unit,
 ) {
-    PageGroup(footnote = stringResource(R.string.glow_goals_counts_rule)) {
+    PageGroup(footnote = stringResource(Res.string.glow_goals_counts_rule)) {
         NavRow(
-            stringResource(R.string.glow_goals_all_badges),
-            stringResource(R.string.glow_goals_earned_count, view.earned.size, Rewards.BADGES.size),
+            stringResource(Res.string.glow_goals_all_badges),
+            stringResource(Res.string.glow_goals_earned_count, view.earned.size, Rewards.BADGES.size),
             onClick = onAllBadges, below = true, icon = AppIcons.CheckCircle, divider = false,
         )
         NavRow(
-            stringResource(R.string.glow_goals_weekly_goal), pluralStringResource(R.plurals.you_goals_workouts_value, view.goal, view.goal),
+            stringResource(Res.string.glow_goals_weekly_goal),
+            pluralStringResource(Res.plurals.you_goals_workouts_value, view.goal, view.goal),
             onClick = onGoal, below = true, icon = AppIcons.Target,
         )
-        NavRow(stringResource(R.string.glow_goals_last_week), onClick = onRecap, icon = AppIcons.CalendarBlank)
+        NavRow(stringResource(Res.string.glow_goals_last_week), onClick = onRecap, icon = AppIcons.CalendarBlank)
         NavRow(
-            stringResource(R.string.glow_goals_celebrations), celebrations, onClick = onCelebrations, below = celebrations != null,
+            stringResource(Res.string.glow_goals_celebrations), celebrations, onClick = onCelebrations, below = celebrations != null,
             icon = AppIcons.SlidersHorizontal,
         )
     }
@@ -257,7 +282,7 @@ fun AllBadgesPage(view: RewardsView?, contentPadding: PaddingValues, onBack: () 
     BackHandler(onBack = onBack)
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
-        item { HaloPageHeader(stringResource(R.string.glow_goals_all_badges), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.glow_goals_all_badges), onBack) }
         if (view == null) return@HaloPageList
         Rewards.Group.entries.forEach { group ->
             item {
@@ -266,7 +291,7 @@ fun AllBadgesPage(view: RewardsView?, contentPadding: PaddingValues, onBack: () 
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
                     HaloTitle(
                         groupName(group), variant = TitleVariant.OutOfCard,
-                        note = stringResource(R.string.glow_goals_earned_count, got, badges.size),
+                        note = stringResource(Res.string.glow_goals_earned_count, got, badges.size),
                     )
                     TokenGrid(badges) { b, m -> BadgeCell(b, view, { open = it.id }, m) }
                 }
@@ -293,7 +318,7 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
     BackHandler(onBack = onBack)
     var openBest by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
-        item { HaloPageHeader(stringResource(R.string.glow_goals_recap_title), onBack, subtitle = RewardsCopy.weekRange(first)) }
+        item { HaloPageHeader(stringResource(Res.string.glow_goals_recap_title), onBack, subtitle = RewardsCopy.weekRange(first)) }
         if (view == null) return@HaloPageList
         val week = view.week(first.toKotlinLocalDate())
         val count = week?.count ?: 0
@@ -305,14 +330,14 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
                 WeekCard(
                     count, goal,
                     if (met) {
-                        stringResource(R.string.glow_goals_workouts_goal_met)
+                        stringResource(Res.string.glow_goals_workouts_goal_met)
                     } else {
-                        pluralStringResource(R.plurals.glow_goals_workouts_word, count)
+                        pluralStringResource(Res.plurals.glow_goals_workouts_word, count)
                     },
                     if (met && run > 0) {
-                        pluralStringResource(R.plurals.glow_goals_weekly_streak, run, run)
+                        pluralStringResource(Res.plurals.glow_goals_weekly_streak, run, run)
                     } else {
-                        (goal - count).coerceAtLeast(0).let { pluralStringResource(R.plurals.glow_goals_short_of_goal, it, it) }
+                        (goal - count).coerceAtLeast(0).let { pluralStringResource(Res.plurals.glow_goals_short_of_goal, it, it) }
                     },
                     good = met && run > 0,
                 )
@@ -328,8 +353,8 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
         if (highlights.isNotEmpty()) item {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
                 HaloTitle(
-                    stringResource(R.string.glow_goals_highlights), variant = TitleVariant.OutOfCard,
-                    note = pluralStringResource(R.plurals.glow_goals_bests_count, highlights.size, highlights.size),
+                    stringResource(Res.string.glow_goals_highlights), variant = TitleVariant.OutOfCard,
+                    note = pluralStringResource(Res.plurals.glow_goals_bests_count, highlights.size, highlights.size),
                 )
                 BestsGrid(highlights, onOpen = { openBest = it })
             }
@@ -341,14 +366,14 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
             val kcal = mine.mapNotNull { it.activeKcal }.sum()
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
                 HaloTitle(
-                    stringResource(R.string.glow_goals_in_all), variant = TitleVariant.OutOfCard,
-                    note = pluralStringResource(R.plurals.glow_goals_workouts_count, mine.size, mine.size),
+                    stringResource(Res.string.glow_goals_in_all), variant = TitleVariant.OutOfCard,
+                    note = pluralStringResource(Res.plurals.glow_goals_workouts_count, mine.size, mine.size),
                 )
                 HaloFigures(
                     listOf(
-                        Units.clockDuration(seconds) to stringResource(R.string.glow_goals_hours),
-                        Units.major(meters, Units.Precision.Day) to stringResource(R.string.glow_goals_distance),
-                        Units.count(Math.round(kcal)) to stringResource(R.string.glow_goals_active_kcal),
+                        Units.clockDuration(seconds) to stringResource(Res.string.glow_goals_hours),
+                        Units.major(meters, Units.Precision.Day) to stringResource(Res.string.glow_goals_distance),
+                        Units.count(Math.round(kcal)) to stringResource(Res.string.glow_goals_active_kcal),
                     ),
                     units = listOf(null, Units.majorUnit(), null),
                 )
@@ -357,15 +382,15 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
         item {
             HaloCard(fill = CardFill.Rows) {
                 NavRow(
-                    stringResource(R.string.glow_goals_weekly_goal),
-                    pluralStringResource(R.plurals.you_goals_workouts_value, view.goal, view.goal),
+                    stringResource(Res.string.glow_goals_weekly_goal),
+                    pluralStringResource(Res.plurals.you_goals_workouts_value, view.goal, view.goal),
                     onClick = onGoal, divider = false,
                 )
             }
         }
         item {
             HaloButton(
-                stringResource(R.string.glow_goals_share_week), { sharing = true }, Modifier.fillMaxWidth(), icon = AppIcons.UploadSimple,
+                stringResource(Res.string.glow_goals_share_week), { sharing = true }, Modifier.fillMaxWidth(), icon = AppIcons.UploadSimple,
             )
         }
     }

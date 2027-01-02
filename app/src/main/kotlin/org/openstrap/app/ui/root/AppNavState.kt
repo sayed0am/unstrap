@@ -1,8 +1,5 @@
 package org.openstrap.app.ui.root
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,19 +8,21 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.setValue
 import java.time.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.NavRequest
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.Reselect
 import org.openstrap.app.ui.dashboard.TabNav
 import org.openstrap.app.ui.dashboard.openBeside
 import org.openstrap.app.ui.device.PageRowKeys
+import org.openstrap.ui.words.*
 
 /** The four tabs, in the bar's order. Their icons and colours are in [tabItems]. */
-enum class Tab(@StringRes private val labelRes: Int) {
-    Today(R.string.day_tab_today),
-    Recovery(R.string.day_tab_recovery),
-    Sleep(R.string.day_tab_sleep),
-    Activity(R.string.day_tab_activity),
+enum class Tab(private val labelRes: StringResource) {
+    Today(Res.string.day_tab_today),
+    Recovery(Res.string.day_tab_recovery),
+    Sleep(Res.string.day_tab_sleep),
+    Activity(Res.string.day_tab_activity),
     ;
 
     /** The tab's name in the bar, in the app's language. */

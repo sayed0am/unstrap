@@ -1,8 +1,6 @@
 package org.openstrap.app.ui.workout
 
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -10,6 +8,7 @@ import org.openstrap.app.presentation.sportNoun
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * What the summary right after a workout says (spec 6.3, "Right after"): the heart rate drop as it happens and how it
@@ -46,10 +45,10 @@ object SummaryCopy {
     private const val MIN_EFFORT_PCT = 65
 
     /** The (i) on the calm down hero. */
-    val DROP_MEANING: String get() = Strings.app.get(R.string.workout_summary_drop_meaning)
+    val DROP_MEANING: String get() = Strings.app.get(Res.string.workout_summary_drop_meaning)
 
-    val WATCHING: String get() = Strings.app.get(R.string.workout_summary_watching)
-    val NO_DROP_DATA: String get() = Strings.app.get(R.string.workout_summary_no_drop_data)
+    val WATCHING: String get() = Strings.app.get(Res.string.workout_summary_watching)
+    val NO_DROP_DATA: String get() = Strings.app.get(Res.string.workout_summary_no_drop_data)
 
     /**
      * The hero's line from every reading around the end ([readings], time and bpm: the workout's, then what came
@@ -60,7 +59,7 @@ object SummaryCopy {
         readings: List<Pair<Long, Int>>, end: Long, now: Long, live: Boolean, maxHr: Int, usualDrop: Int?, strings: Strings = Strings.app,
     ): CalmDownLine {
         if (live && now <= end + DROP_S + MEDIAN_HALF_S) {
-            return CalmDownLine(watching = true, drop = null, text = strings.get(R.string.workout_summary_watching))
+            return CalmDownLine(watching = true, drop = null, text = strings.get(Res.string.workout_summary_watching))
         }
         val drop = Workouts.heartRateDrop(readings, end, DROP_S)
         return CalmDownLine(false, drop, dropLine(drop, Workouts.heartRateAt(readings, end), maxHr, usualDrop, strings))
@@ -71,22 +70,22 @@ object SummaryCopy {
      * at [MIN_EFFORT_PCT] of [maxHr] or more, from [endBpm]); without a usual, the plain drop.
      */
     fun dropLine(drop: Int?, endBpm: Int?, maxHr: Int, usual: Int?, strings: Strings = Strings.app): String {
-        if (drop == null || endBpm == null) return strings.get(R.string.workout_summary_no_drop_data)
-        if (drop <= 0) return strings.get(R.string.workout_summary_no_drop)
+        if (drop == null || endBpm == null) return strings.get(Res.string.workout_summary_no_drop_data)
+        if (drop <= 0) return strings.get(Res.string.workout_summary_no_drop)
         val id = when {
-            endBpm * 100 < maxHr * MIN_EFFORT_PCT -> R.string.workout_summary_drop_easy_finish
-            usual == null -> R.string.workout_summary_drop
-            drop >= usual + DROP_BAND -> R.string.workout_summary_drop_quick
-            drop <= usual - DROP_BAND -> R.string.workout_summary_drop_slow
-            else -> R.string.workout_summary_drop_usual
+            endBpm * 100 < maxHr * MIN_EFFORT_PCT -> Res.string.workout_summary_drop_easy_finish
+            usual == null -> Res.string.workout_summary_drop
+            drop >= usual + DROP_BAND -> Res.string.workout_summary_drop_quick
+            drop <= usual - DROP_BAND -> Res.string.workout_summary_drop_slow
+            else -> Res.string.workout_summary_drop_usual
         }
         return strings.format(id, drop)
     }
 
     /** The Load card's note, "From this run", or "this workout" where no short noun reads well. */
     fun loadTitle(sportType: Int, strings: Strings = Strings.app): String =
-        sportNoun(sportType)?.let { strings.format(R.string.workout_summary_load_title, it) }
-            ?: strings.get(R.string.workout_summary_load_title_workout)
+        sportNoun(sportType)?.let { strings.format(Res.string.workout_summary_load_title, it) }
+            ?: strings.get(Res.string.workout_summary_load_title_workout)
 
     /**
      * The Load card's recovery line, "Time to recover 14 h"; null without one. When what earlier workouts left runs an
@@ -95,7 +94,7 @@ object SummaryCopy {
      */
     fun timeToRecover(minutes: Int?, own: Int? = null, sportType: Int? = null, strings: Strings = Strings.app): String? {
         val total = recoverSpan(minutes, strings) ?: return null
-        return strings.format(R.string.workout_summary_time_to_recover, carriedOver(minutes, own, sportType, strings) ?: total)
+        return strings.format(Res.string.workout_summary_time_to_recover, carriedOver(minutes, own, sportType, strings) ?: total)
     }
 
     /**
@@ -108,10 +107,10 @@ object SummaryCopy {
         val noun = sportType?.let(::sportNoun)
         val mine = recoverSpan(own, strings)
         return when {
-            mine != null && noun != null -> strings.format(R.string.workout_summary_carried_over, mine, noun, total)
-            mine != null -> strings.format(R.string.workout_summary_carried_over_workout, mine, total)
-            noun != null -> strings.format(R.string.workout_summary_carried_over_nothing, noun, total)
-            else -> strings.format(R.string.workout_summary_carried_over_nothing_workout, total)
+            mine != null && noun != null -> strings.format(Res.string.workout_summary_carried_over, mine, noun, total)
+            mine != null -> strings.format(Res.string.workout_summary_carried_over_workout, mine, total)
+            noun != null -> strings.format(Res.string.workout_summary_carried_over_nothing, noun, total)
+            else -> strings.format(Res.string.workout_summary_carried_over_nothing_workout, total)
         }
     }
 
@@ -126,7 +125,7 @@ object SummaryCopy {
         val m = minutes?.takeIf { it > 0 } ?: return null
         val hours = Math.round(m / 60.0)
         val text =
-            if (m < 90) strings.format(R.string.workout_summary_minutes, m) else strings.format(R.string.workout_summary_hours, hours)
+            if (m < 90) strings.format(Res.string.workout_summary_minutes, m) else strings.format(Res.string.workout_summary_hours, hours)
         return RecoverFigure(text, if (m < 90) m else hours.toInt(), text.split(" ", limit = 2).getOrNull(1))
     }
 
@@ -141,14 +140,14 @@ object SummaryCopy {
         val distance = meters?.let { Units.distance(it, Units.Precision.Workout, fromSteps, locale) }
         val average = averageBpm?.takeIf { it > 0 }
         val first = when {
-            distance != null && average != null -> strings.format(R.string.workout_summary_line_distance_average, distance, average)
-            distance != null -> strings.format(R.string.workout_summary_line_distance, distance)
-            average != null -> strings.format(R.string.workout_summary_line_average, average)
+            distance != null && average != null -> strings.format(Res.string.workout_summary_line_distance_average, distance, average)
+            distance != null -> strings.format(Res.string.workout_summary_line_distance, distance)
+            average != null -> strings.format(Res.string.workout_summary_line_average, average)
             else -> null
         }
-        val paused = (pausedSeconds / 60).takeIf { it >= 1 }?.let { strings.format(R.string.workout_summary_line_paused, it) }
+        val paused = (pausedSeconds / 60).takeIf { it >= 1 }?.let { strings.format(Res.string.workout_summary_line_paused, it) }
         return when {
-            first != null && paused != null -> strings.format(R.string.workout_sentences, first, paused)
+            first != null && paused != null -> strings.format(Res.string.workout_sentences, first, paused)
             else -> first ?: paused
         }
     }
@@ -165,10 +164,10 @@ object SummaryCopy {
         val goal = Units.count(k.kcal, locale)
         return when {
             reachedSeconds != null ->
-                strings.format(R.string.workout_summary_target_reached_at, goal, Units.workoutClock(reachedSeconds, locale))
-            activeKcal != null && activeKcal >= k.kcal -> strings.format(R.string.workout_summary_target_reached, goal)
-            activeKcal != null -> strings.format(R.string.workout_summary_target_short, Units.count(activeKcal, locale), goal)
-            else -> strings.format(R.string.workout_summary_target_not_reached, goal)
+                strings.format(Res.string.workout_summary_target_reached_at, goal, Units.workoutClock(reachedSeconds, locale))
+            activeKcal != null && activeKcal >= k.kcal -> strings.format(Res.string.workout_summary_target_reached, goal)
+            activeKcal != null -> strings.format(Res.string.workout_summary_target_short, Units.count(activeKcal, locale), goal)
+            else -> strings.format(Res.string.workout_summary_target_not_reached, goal)
         }
     }
 
@@ -176,19 +175,19 @@ object SummaryCopy {
     fun lapLine(meters: Double?, averageBpm: Int?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
         val distance = meters?.let { Units.distance(it.toFloat(), Units.Precision.Workout, locale = locale) }
         return when {
-            distance != null && averageBpm != null -> strings.format(R.string.workout_summary_lap_distance_average, distance, averageBpm)
+            distance != null && averageBpm != null -> strings.format(Res.string.workout_summary_lap_distance_average, distance, averageBpm)
             distance != null -> distance
-            averageBpm != null -> strings.format(R.string.workout_summary_lap_average, averageBpm)
+            averageBpm != null -> strings.format(Res.string.workout_summary_lap_average, averageBpm)
             else -> null
         }
     }
 
     /** Under the trim sheet's title: the times the workout was recorded, which the handles can reach back to. */
     fun trimRecorded(from: String, to: String, strings: Strings = Strings.app): String =
-        strings.format(R.string.workout_summary_trim_recorded, Ranges.of(from, to))
+        strings.format(Res.string.workout_summary_trim_recorded, Ranges.of(from, to))
 
     /** How to use the trim sheet's bar, under it. */
-    val TRIM_HINT: String get() = Strings.app.get(R.string.workout_summary_trim_hint)
+    val TRIM_HINT: String get() = Strings.app.get(Res.string.workout_summary_trim_hint)
 
     /** The trim sheet's header: "18:02 to 18:40, 38:12". */
     fun trimHeader(from: String, to: String, seconds: Long): String = "${Ranges.of(from, to)}, ${Units.length(seconds)}"
@@ -218,9 +217,9 @@ object SummaryCopy {
             val last = totalMeters?.let { it - Units.splitMeters.toFloat() * i }?.takeIf { it > 0f } ?: sp.meters.toFloat()
             SplitRow(
                 if (whole) {
-                    strings.format(Units.res(R.string.workout_summary_split_km, R.string.workout_summary_split_mile), i + 1)
+                    strings.format(Units.res(Res.string.workout_summary_split_km, Res.string.workout_summary_split_mile), i + 1)
                 } else {
-                    strings.format(R.string.workout_summary_split_last, lastPart(last, locale, strings))
+                    strings.format(Res.string.workout_summary_split_last, lastPart(last, locale, strings))
                 },
                 Units.workoutClock(sp.seconds, locale), WorkoutCopy.averageOver(readings, from, sp.endT), sp.seconds,
                 if (whole) SplitRow.Kind.Whole else SplitRow.Kind.Last,

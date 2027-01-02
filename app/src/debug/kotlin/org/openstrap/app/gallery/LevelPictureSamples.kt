@@ -1,16 +1,16 @@
 package org.openstrap.app.gallery
 
 import org.openstrap.app.ui.dashboard.PictureKind
-import org.openstrap.app.ui.glow.pictures.AgeScalePicture
-import org.openstrap.app.ui.glow.pictures.Blocks
-import org.openstrap.app.ui.glow.pictures.CountdownRing
-import org.openstrap.app.ui.glow.pictures.DayBars
-import org.openstrap.app.ui.glow.pictures.LevelFill
-import org.openstrap.app.ui.glow.pictures.RangeFill
-import org.openstrap.app.ui.glow.pictures.SplitBar
-import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.glow.pictures.WeekRings
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.pictures.AgeScalePicture
+import org.openstrap.ui.pictures.Blocks
+import org.openstrap.ui.pictures.CountdownRing
+import org.openstrap.ui.pictures.DayBars
+import org.openstrap.ui.pictures.LevelFill
+import org.openstrap.ui.pictures.RangeFill
+import org.openstrap.ui.pictures.SplitBar
+import org.openstrap.ui.pictures.WeekOfDots
+import org.openstrap.ui.pictures.WeekRings
+import org.openstrap.ui.theme.MetricColors
 
 private val recoveryWeek = listOf(64f, 72f, 68f, 61f, 70f, 66f, 71f)
 private val recoveryWeekOff = listOf(64f, 72f, 68f, 61f, 70f, 66f, 41f)

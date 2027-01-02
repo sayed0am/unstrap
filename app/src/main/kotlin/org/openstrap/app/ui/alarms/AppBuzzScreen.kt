@@ -23,34 +23,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.R
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloRow
-import org.openstrap.app.ui.glow.HaloSearchField
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.RowLead
-import org.openstrap.app.ui.glow.RowTrail
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.OnSurface
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSearchField
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.OnSurface
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.ui.alarms.AppBuzzViewModel
 import java.text.Collator
 import java.text.Normalizer
+import org.openstrap.ui.words.*
 
 /** An app as its row shows it. [name] is its package name once it's gone from the phone, so it can still be removed. */
 @Immutable
@@ -114,37 +114,37 @@ fun AppBuzzScreen(
         return
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_apps_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_apps_title), onBack) }
         // Both are read in a moment, and an app shown by its package name first would jump.
         if (apps == null || names == null) return@HaloPageList
         val (changed, same) = listedApps(apps, names.orEmpty())
-        if (apps.apps.isEmpty()) item { HaloNote(stringResource(R.string.you_apps_empty)) }
+        if (apps.apps.isEmpty()) item { HaloNote(stringResource(Res.string.you_apps_empty)) }
         else {
             item {
                 PageGroup {
                     SwitchRow(
-                        stringResource(R.string.you_apps_only), stringResource(R.string.you_apps_only_note), apps.only,
+                        stringResource(Res.string.you_apps_only), stringResource(Res.string.you_apps_only_note), apps.only,
                         { vm.setOnly(it) }, divider = false,
                     )
                 }
             }
-            val note = R.string.you_apps_note
+            val note = Res.string.you_apps_note
             if (changed.rows.isNotEmpty()) item {
                 AppGroup(
-                    stringResource(R.string.you_apps_changed), changed, pattern, icon, onOpen = { open = it },
+                    stringResource(Res.string.you_apps_changed), changed, pattern, icon, onOpen = { open = it },
                     footnote = if (same.rows.isEmpty()) stringResource(note) else null,
                 )
             }
             if (same.rows.isNotEmpty()) item {
                 AppGroup(
-                    stringResource(R.string.you_apps_same), same, pattern, icon, onOpen = { open = it },
+                    stringResource(Res.string.you_apps_same), same, pattern, icon, onOpen = { open = it },
                     footnote = stringResource(note),
                 )
             }
         }
         item {
             PageGroup {
-                ActionRow(stringResource(R.string.you_apps_add), { adding = true }, icon = AppIcons.Plus, divider = false)
+                ActionRow(stringResource(Res.string.you_apps_add), { adding = true }, icon = AppIcons.Plus, divider = false)
             }
         }
     }
@@ -196,11 +196,11 @@ private fun AddApp(
     // A letter or two finds most of the phone's apps. The list draws a card whole, so it grows as its end comes into sight.
     var shown by remember(query) { mutableIntStateOf(FOUND_ROWS) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_apps_add), onBack) }
-        item { HaloSearchField(query, stringResource(R.string.you_apps_search), { query = it }) }
+        item { HaloPageHeader(stringResource(Res.string.you_apps_add), onBack) }
+        item { HaloSearchField(query, stringResource(Res.string.you_apps_search), { query = it }) }
         when {
             found == null -> Unit
-            found.isEmpty() -> item { HaloNote(stringResource(R.string.you_apps_no_match)) }
+            found.isEmpty() -> item { HaloNote(stringResource(Res.string.you_apps_no_match)) }
             query.isBlank() -> found.groupBy { appHeading(it.name) }.toSortedMap(compareBy({ it == '#' }, { it }))
                 .forEach { (letter, rows) -> pickRows(letter.toString(), AppRows(rows), icon, onPick) }
             else -> {
@@ -233,7 +233,7 @@ private fun appIcon(row: AppRow, load: suspend (String, Int) -> ImageBitmap?) = 
         val shown = icon
         if (shown != null) Image(shown, null, Modifier.size(IconSize.TileS).clip(Corner.Pill))
         else Box(Modifier.matchParentSize().clip(Corner.Pill).background(OnSurface.control), contentAlignment = Alignment.Center) {
-            Text(row.name.take(1).uppercase(), color = Ink.Strong, style = GlowType.buttonMini, maxLines = 1)
+            Text(row.name.take(1).uppercase(), color = Ink.Strong, style = AppType.buttonMini, maxLines = 1)
         }
     }
 }

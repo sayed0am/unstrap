@@ -1,7 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.MetricRow
 import androidx.compose.runtime.Composable
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.widget.WidgetSamples
 
 /** [MetricRow] in a [ListPanel]: the sample morning's figures, an off normal row, a waiting row and a goal ring. */
@@ -20,7 +22,7 @@ internal fun ListRowPreview() {
                 color = MetricColors.temperature,
                 value = "34.6",
                 status = say("Above your normal", "أعلى من معدلك"),
-                tag = org.openstrap.app.ui.dashboard.NewsTag("Below normal", goal = false),
+                tag = org.openstrap.ui.parts.NewsTag("Below normal", goal = false),
             )
             MetricRow(
                 say("Breathing rate", "معدل التنفس"), MetricColors.sleepLight, null,

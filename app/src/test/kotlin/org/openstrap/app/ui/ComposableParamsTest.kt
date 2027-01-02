@@ -14,9 +14,9 @@ import org.openstrap.app.testing.SourceTree
 class ComposableParamsTest {
     @Test
     fun noComposableTakesAPrimitiveArray() {
-        val files = SourceTree.kotlin.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+        val files = SourceTree.files
         assertTrue("found only ${files.size} sources under ${SourceTree.kotlin}", files.size > 100)
-        val found = files.flatMap { f -> arrayParams(f.readText()).map { "${f.relativeTo(SourceTree.kotlin).invariantSeparatorsPath}: $it" } }
+        val found = files.flatMap { (path, f) -> arrayParams(f.readText()).map { "$path: $it" } }
         if (found.isNotEmpty()) fail("composables taking a primitive array:\n" + found.joinToString("\n"))
     }
 

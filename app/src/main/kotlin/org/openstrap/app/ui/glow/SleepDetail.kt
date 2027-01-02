@@ -1,5 +1,19 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.ContributorRow
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.parts.topHairline
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,9 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -42,7 +53,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -55,7 +65,7 @@ import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.label
-import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.ui.parts.pressClickable
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
@@ -67,15 +77,15 @@ import org.openstrap.app.ui.dashboard.SleepHours
 import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.sleepHours
 import org.openstrap.app.ui.dashboard.sleepWeek
-import org.openstrap.app.ui.glow.pictures.Nap
-import org.openstrap.app.ui.glow.pictures.NapDay
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.NapDay
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.DailyMetric
@@ -86,6 +96,7 @@ import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint
+import org.openstrap.ui.words.*
 
 /*
  * The Sleep tab's details (spec 5.2 and 6.1) in the metric template: the Sleep score with the night it came from,
@@ -111,13 +122,13 @@ private const val SECONDS_PER_MIN = 60L
 @Composable
 private fun ChartTitle(title: String, note: String?, modifier: Modifier = Modifier, scrubbed: DetailHeadline? = null) {
     Row(modifier.fillMaxWidth().padding(top = Space.S16, bottom = Space.S8), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(title, color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
         // While the line is scrubbed, its reading takes the note's place, in white so it reads as the live value.
         if (scrubbed != null) Text(
-            stringResource(R.string.glow_sleep_scrubbed, scrubbed.value.toString(), scrubbed.label), color = Color.White,
-            style = GlowType.secondary, maxLines = 1,
+            stringResource(Res.string.glow_sleep_scrubbed, scrubbed.value.toString(), scrubbed.label), color = Color.White,
+            style = AppType.secondary, maxLines = 1,
         )
-        else if (note != null) Text(note, color = Ink.Secondary, style = GlowType.secondary)
+        else if (note != null) Text(note, color = Ink.Secondary, style = AppType.secondary)
     }
 }
 
@@ -166,17 +177,17 @@ internal fun SleepScoreDetail(
         // Too few nights to set against the goal: how many there are stands in its place.
         range == Range.Week && week != null -> DetailHeadline(
             clockDuration(week.average), "",
-            SleepCopy.weekAgainstGoal(week) ?: pluralStringResource(R.plurals.glow_sleep_week_nights_so_far, week.count, week.count),
-            stringResource(R.string.glow_sleep_a_night),
-            context = if (week.compares) stringResource(R.string.glow_sleep_week_average) else "",
+            SleepCopy.weekAgainstGoal(week) ?: pluralStringResource(Res.plurals.glow_sleep_week_nights_so_far, week.count, week.count),
+            stringResource(Res.string.glow_sleep_a_night),
+            context = if (week.compares) stringResource(Res.string.glow_sleep_week_average) else "",
         )
         range == Range.Week && state.loaded ->
-            DetailHeadline.none(stringResource(R.string.glow_sleep_no_sleep), stringResource(R.string.glow_sleep_in_last_7_nights))
+            DetailHeadline.none(stringResource(Res.string.glow_sleep_no_sleep), stringResource(Res.string.glow_sleep_in_last_7_nights))
         score != null -> DetailHeadline(
             score.toString(), SleepCopy.scoreLabel(isToday, state.sleepScoreAdjusted), TabCopy.sleepScoreWord(score),
         )
         session == null && state.deletedSleep != null ->
-            DetailHeadline.none(stringResource(R.string.glow_sleep_no_score), SleepCopy.noScoreDeleted(isToday))
+            DetailHeadline.none(stringResource(Res.string.glow_sleep_no_score), SleepCopy.noScoreDeleted(isToday))
         // The day's rows haven't arrived: nothing yet, not "No score".
         !state.loaded -> DetailHeadline.none("", "")
         else -> SleepCopy.noScore(session != null, isToday).let { (word, why) -> DetailHeadline.none(word, why) }
@@ -228,7 +239,7 @@ internal fun SleepScoreDetail(
                         if (week != null) SleepHoursChart(
                             week, color, onOpen = { d -> onSelectDay(d); rangeIndex = ranges.indexOf(Range.Day) }, onScrub = { scrub = it },
                         )
-                        else DetailEmpty(if (state.loaded) stringResource(R.string.glow_sleep_none_week) else "")
+                        else DetailEmpty(if (state.loaded) stringResource(Res.string.glow_sleep_none_week) else "")
                     }
                 }
             }
@@ -254,7 +265,7 @@ internal fun SleepScoreDetail(
                     val factors = SleepCopy.factors(Narrative.sleepContributors(session, asleep, need, waso), asleep, need, waso)
                     // Without the strap's score there is nothing for the factors to have shaped.
                     if (factors.isNotEmpty() && score != null) item {
-                        DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_sleep_what_shaped)) {
+                        DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_sleep_what_shaped)) {
                             factors.forEachIndexed { i, f ->
                                 ContributorRow(f.name, color, f.word, f.fraction, offNormal = f.off, divider = i > 0, detail = f.detail, onClick = { info = true })
                             }
@@ -275,9 +286,9 @@ internal fun SleepScoreDetail(
                     HaloFigures(
                         listOfNotNull(
                             // Left out rather than a dash when the week before has no nights.
-                            week.weekBefore?.let { Units.duration(it) to stringResource(R.string.glow_sleep_week_before) },
-                            week.averageScore?.toString() to stringResource(R.string.glow_sleep_average_score),
-                            Units.duration(week.longest) to stringResource(R.string.glow_sleep_longest),
+                            week.weekBefore?.let { Units.duration(it) to stringResource(Res.string.glow_sleep_week_before) },
+                            week.averageScore?.toString() to stringResource(Res.string.glow_sleep_average_score),
+                            Units.duration(week.longest) to stringResource(Res.string.glow_sleep_longest),
                         ),
                     )
                 }
@@ -292,7 +303,8 @@ internal fun SleepScoreDetail(
     if (info) InfoSheet(
         InfoCopy.of(Score.Sleep), color, score?.let(InfoCopy::sleepBar), score?.let { InfoCopy.HERE },
         onDismiss = { info = false },
-        notes = listOfNotNull(SleepCopy.SCORE_FROM_YOUR_TIMES.takeIf { ownScore }) + InfoCopy.sleepNotes(r?.sleepNeed ?: Recovery.SLEEP_NEED_MINUTES),
+
+               notes = listOfNotNull(SleepCopy.SCORE_FROM_YOUR_TIMES.takeIf { ownScore }) + InfoCopy.sleepNotes(r?.sleepNeed ?: Recovery.SLEEP_NEED_MINUTES),
     )
     if (adjusting && session != null && detected != null) SleepTimesSheet(
         session, detected, state.sleepHeartRate, state.sleepNeighbours.filter { it.nap || it.start != session.start },
@@ -317,7 +329,7 @@ private fun SleepHoursChart(week: SleepHours, color: Color, onOpen: (LocalDate) 
     val goal = week.goalSeconds
     Column {
         ChartTitle(
-            stringResource(R.string.glow_sleep_hours_asleep), stringResource(R.string.glow_sleep_goal_line, Units.duration(goal)),
+            stringResource(Res.string.glow_sleep_hours_asleep), stringResource(Res.string.glow_sleep_goal_line, Units.duration(goal)),
         )
         DetailColumns(
             week.nights.map { (_, asleep) -> asleep?.let { it / SECONDS_PER_HOUR } }, color,
@@ -367,9 +379,9 @@ private fun SleepEditActions(note: String?, onAdjust: () -> Unit, onDelete: () -
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         if (note != null) HaloCard { HaloNote(note, color = Color.White, icon = AppIcons.PencilEdit) }
         ButtonPair(
-            stringResource(R.string.glow_sleep_adjust_times),
+            stringResource(Res.string.glow_sleep_adjust_times),
             onAdjust,
-            stringResource(R.string.glow_delete),
+            stringResource(Res.string.glow_delete),
             onDelete,
             leftIcon = AppIcons.PencilEdit,
             rightVariant = HaloButtonVariant.Destructive,
@@ -388,9 +400,9 @@ private fun DeleteSleepSheet(title: String, times: String, onDelete: () -> Unit,
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel),
+                stringResource(Res.string.glow_cancel),
                 onDismiss,
-                stringResource(R.string.glow_delete),
+                stringResource(Res.string.glow_delete),
                 onDelete,
                 rightVariant = HaloButtonVariant.Destructive,
                 rightIcon = AppIcons.Trash,
@@ -398,8 +410,8 @@ private fun DeleteSleepSheet(title: String, times: String, onDelete: () -> Unit,
         },
     ) {
         Text(
-            stringResource(R.string.glow_sleep_delete_text, times, SleepCopy.DELETE_WHAT), color = Ink.Strong,
-            style = GlowType.body,
+            stringResource(Res.string.glow_sleep_delete_text, times, SleepCopy.DELETE_WHAT), color = Ink.Strong,
+            style = AppType.body,
         )
         HaloNote(SleepCopy.DELETE_RESTORE)
     }
@@ -409,10 +421,11 @@ private fun DeleteSleepSheet(title: String, times: String, onDelete: () -> Unit,
 @Composable
 private fun DeletedNight(text: String, onRestore: () -> Unit) {
     HaloCard(Modifier.padding(top = Space.S8), tone = CardTone.Outline, verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-        Text(SleepCopy.NO_SLEEP_TITLE, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
-        Text(text, color = Ink.Strong, style = GlowType.body)
+        Text(SleepCopy.NO_SLEEP_TITLE, color = Color.White, style = AppType.cardTitle, maxLines = 1)
+        Text(text, color = Ink.Strong, style = AppType.body)
         HaloButton(
-            stringResource(R.string.glow_sleep_restore), onRestore, Modifier.padding(top = Space.S4), icon = AppIcons.ArrowCounterClockwise,
+            stringResource(Res.string.glow_sleep_restore), onRestore, Modifier.padding(top = Space.S4), icon =
+                AppIcons.ArrowCounterClockwise,
         )
     }
 }
@@ -436,7 +449,7 @@ private fun UndoHost(message: String?, contentPadding: PaddingValues, onUndo: ()
                     .fillMaxWidth().height(56.dp).background(SnackbarSurface, CircleShape).padding(start = Space.S20, end = Space.S8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(message, color = Color.Black, style = GlowType.body, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(message, color = Color.Black, style = AppType.body, maxLines = 1, modifier = Modifier.weight(1f))
                 Row(
                     Modifier.height(40.dp).clip(CircleShape).background(Color.Black).pressClickable(onUndo, CircleShape)
                         .semantics { role = Role.Button }.padding(horizontal = Space.S16),
@@ -445,7 +458,7 @@ private fun UndoHost(message: String?, contentPadding: PaddingValues, onUndo: ()
                     androidx.compose.material3.Icon(AppIcons.ArrowCounterClockwise, null, Modifier.size(IconSize.GlyphS),
                         tint = Color.White)
                     Text(
-                        stringResource(R.string.glow_sleep_undo), color = Color.White, style = GlowType.body,
+                        stringResource(Res.string.glow_sleep_undo), color = Color.White, style = AppType.body,
                         modifier = Modifier.padding(start = Space.S8),
                     )
                 }
@@ -476,22 +489,22 @@ private fun NightLines(state: DayUiState, window: LongRange, onScrub: (DetailHea
     Column {
         if (hr.isNotEmpty()) {
             ChartTitle(
-                stringResource(R.string.glow_sleep_heart_rate),
+                stringResource(Res.string.glow_sleep_heart_rate),
                 // The lowest stored reading and the night's average, as the Sleep tab says them; not the line's 5-minute averages.
                 stringResource(
-                    R.string.glow_sleep_heart_note,
+                    Res.string.glow_sleep_heart_note,
                     SleepCopy.lowestHeart(state)?.y?.let(Math::round) ?: Math.round(hr.minOf { it.y }),
                     SleepCopy.averageHeart(state) ?: Math.round(hr.map { it.y }.average()).toInt(),
                 ),
                 scrubbed = hrAt,
             )
-            ScrubLine(hr, window, 130.dp, labels, MetricColors.heart, stringResource(R.string.glow_unit_bpm)) { hrAt = it; onScrub(it) }
+            ScrubLine(hr, window, 130.dp, labels, MetricColors.heart, stringResource(Res.string.glow_unit_bpm)) { hrAt = it; onScrub(it) }
         }
         if (breath.isNotEmpty()) {
-            val average = stringResource(R.string.glow_sleep_breathing_note, Units.decimal(breath.map { it.y }.average(), 1))
-            ChartTitle(stringResource(R.string.glow_sleep_breathing_rate), average, scrubbed = breathAt)
+            val average = stringResource(Res.string.glow_sleep_breathing_note, Units.decimal(breath.map { it.y }.average(), 1))
+            ChartTitle(stringResource(Res.string.glow_sleep_breathing_rate), average, scrubbed = breathAt)
             ScrubLine(
-                breath, window, 100.dp, labels, MetricColors.sleepLight, stringResource(R.string.glow_sleep_unit_breaths), decimals = 1,
+                breath, window, 100.dp, labels, MetricColors.sleepLight, stringResource(Res.string.glow_sleep_unit_breaths), decimals = 1,
             ) { breathAt = it; onScrub(it) }
         }
     }
@@ -505,12 +518,11 @@ private fun ScrubLine(
 ) {
     val step = 5 * 60L
     val values = remember(points, window) { bucket(points, window, step) }
-    val resources = LocalResources.current
     DetailLineChart(
         values, color, labels, height = height,
         onScrub = { i ->
             val headline = i?.let { values[it] }?.let { v ->
-                val at = resources.getString(R.string.glow_sleep_scrub_at, unit, clock(window.first + i * step))
+                val at = Strings.app.format(Res.string.glow_sleep_scrub_at, unit, clock(window.first + i * step))
                 DetailHeadline(dotFormat("%.${decimals}f", v), at, null)
             }
             onScrub(headline)
@@ -540,7 +552,8 @@ internal fun RegularityDetail(
     val w = sleepWeek(state, reg, zone)
     val headline = when {
         sri != null && band != null -> DetailHeadline(Math.round(sri).toString(), SleepCopy.REGULARITY_LABEL, band.label)
-        w == null -> DetailHeadline.none(stringResource(R.string.glow_sleep_no_sleep), stringResource(R.string.glow_sleep_in_last_7_nights))
+        w == null ->
+            DetailHeadline.none(stringResource(Res.string.glow_sleep_no_sleep), stringResource(Res.string.glow_sleep_in_last_7_nights))
         else -> SleepCopy.regularityState(reg).let { (word, why) -> DetailHeadline.none(word, why) }
     }
 
@@ -552,7 +565,7 @@ internal fun RegularityDetail(
         ranges = listOf(Range.Week), range = Range.Week, onRange = {},
     ) {
         item {
-            if (w == null) DetailEmpty(stringResource(R.string.glow_sleep_none_week))
+            if (w == null) DetailEmpty(stringResource(Res.string.glow_sleep_none_week))
             else Column(Modifier.padding(top = Space.S8)) {
                 DetailSleepWindows(w.nights, w.usual, zone, selected = state.javaDate, onNight = onSelectDay, height = 200.dp)
                 val night = state.sleep
@@ -564,8 +577,8 @@ internal fun RegularityDetail(
                 )
                 if (u != null) HaloFigures(
                     listOf(
-                        TimeOfDay.minutes(u.bedtime) to stringResource(R.string.glow_sleep_usually_asleep),
-                        TimeOfDay.minutes(u.wake) to stringResource(R.string.glow_sleep_usually_up),
+                        TimeOfDay.minutes(u.bedtime) to stringResource(Res.string.glow_sleep_usually_asleep),
+                        TimeOfDay.minutes(u.wake) to stringResource(Res.string.glow_sleep_usually_up),
                     ),
                     Modifier.padding(top = Space.S16),
                 )
@@ -637,7 +650,7 @@ internal fun NapsDetail(
             } else null,
         ) {
             if (naps.isEmpty()) item {
-                DetailEmpty(stringResource(if (isToday) R.string.glow_sleep_no_naps_today else R.string.glow_sleep_no_naps_that_day))
+                DetailEmpty(stringResource(if (isToday) Res.string.glow_sleep_no_naps_today else Res.string.glow_sleep_no_naps_that_day))
             }
             else {
                 item { DetailSentence(SleepCopy.naps(naps.size, total)) }
@@ -688,7 +701,7 @@ internal fun NapsDetail(
                                 Box(Modifier.padding(top = Space.S16)) {
                                     ScrubLine(
                                         hr, window, 100.dp, listOf(clock(nap.start), clock(nap.end)), MetricColors.heart,
-                                        stringResource(R.string.glow_unit_bpm),
+                                        stringResource(Res.string.glow_unit_bpm),
                                     ) { scrub = it }
                                 }
                                 // The nap's lowest and average from the stored readings, not the line's averages.
@@ -769,7 +782,7 @@ internal fun SleepTrim(
     val changed = start != shown.start || end != shown.end
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         // As the workout's trim: the times and length above the bar.
-        Text(SleepCopy.trimLine(detected.nap, clock(start), clock(end), end - start), color = Color.White, style = GlowType.body)
+        Text(SleepCopy.trimLine(detected.nap, clock(start), clock(end), end - start), color = Color.White, style = AppType.body)
         // Sleep's heart rate sits below zone 2, so the bars are zone 1's colour.
         TrimBar(
             points, core = detected.start..detected.end, reach = reach, from = start, to = end,
@@ -779,17 +792,17 @@ internal fun SleepTrim(
             else SleepEdits.SLEEP_MIN_SECONDS..SleepEdits.SLEEP_MAX_SECONDS,
         )
         if (problem != null) HaloNote(problem, color = MetricColors.warn)
-        else Text(SleepCopy.TIMES_HINT, color = Ink.Secondary, style = GlowType.secondary)
+        else Text(SleepCopy.TIMES_HINT, color = Ink.Secondary, style = AppType.secondary)
         ButtonPair(
-            stringResource(R.string.glow_cancel),
+            stringResource(Res.string.glow_cancel),
             onCancel,
-            stringResource(R.string.glow_save),
+            stringResource(Res.string.glow_save),
             { onSave(start, end) },
             rightEnabled = problem == null && changed,
         )
         if (shown.start != detected.start || shown.end != detected.end) {
             HaloButton(
-                stringResource(R.string.glow_sleep_use_strap_times), { onSave(detected.start, detected.end) }, Modifier.fillMaxWidth(),
+                stringResource(Res.string.glow_sleep_use_strap_times), { onSave(detected.start, detected.end) }, Modifier.fillMaxWidth(),
                 icon = AppIcons.ArrowCounterClockwise,
             )
         }
@@ -815,7 +828,7 @@ private fun SleepRelated(current: Score, state: DayUiState, r: RecoveryResult?, 
         if (current != Score.Naps) add { divider ->
             val total = naps.takeIf { it.isNotEmpty() }?.let { n -> Units.duration(n.sumOf { it.end - it.start }) }
             val word = if (naps.isEmpty()) {
-                stringResource(R.string.glow_sleep_naps_none)
+                stringResource(Res.string.glow_sleep_naps_none)
             } else {
                 TabCopy.naps(naps.size, clock(naps.minOf { it.start }))
             }

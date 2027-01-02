@@ -1,5 +1,11 @@
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,19 +37,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.*
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Route
+import org.openstrap.ui.words.*
 
 /**
  * A distance workout's map page (board Map view): the map from the top of the screen, with the frame's top bar (minimize,
@@ -112,12 +117,12 @@ internal fun LiveMapScreen(
                 val on = liveColor(r)
                 HaloIconButton(
                     AppIcons.MapFold,
-                    stringResource(if (routeOnly) R.string.workout_live_map_show_map else R.string.workout_live_map_route_only),
+                    stringResource(if (routeOnly) Res.string.workout_live_map_show_map else Res.string.workout_live_map_route_only),
                     { routeOnly = !routeOnly },
                     variant = HaloIconVariant.Glass, tint = if (routeOnly) on else Color.White,
                 )
                 HaloIconButton(
-                    AppIcons.NavigationArrow, stringResource(R.string.workout_live_map_follow), { follow = true },
+                    AppIcons.NavigationArrow, stringResource(Res.string.workout_live_map_follow), { follow = true },
                     variant = HaloIconVariant.Glass, tint = if (follow) on else Color.White,
                 )
             }
@@ -150,9 +155,9 @@ private fun LastSplit(route: List<Route.Point>, readings: List<Pair<Long, Int>>,
     // A strip, kept 48 high over the map: one line, its sides from the card rule.
     HaloCard(Modifier.height(48.dp), size = HaloCardSize.Strip) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(line, color = Color.White, style = GlowType.secondary.copy(fontFeatureSettings = "tnum"),
+            Text(line, color = Color.White, style = AppType.secondary.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1, modifier = Modifier.weight(1f))
-            Text(ago, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+            Text(ago, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
         }
     }
 }

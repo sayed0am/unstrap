@@ -16,7 +16,7 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.NotificationCopy
 import org.openstrap.app.presentation.WorkoutCard
 import org.openstrap.app.presentation.WorkoutColors
@@ -49,7 +49,7 @@ object WorkoutNotification {
     fun createChannel(context: Context) {
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(
-                NotificationChannel(CHANNEL, Strings.app.get(R.string.system_channel_workout), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, PhoneStrings.app.get(R.string.system_channel_workout), NotificationManager.IMPORTANCE_LOW),
             )
     }
 
@@ -58,7 +58,7 @@ object WorkoutNotification {
      * [intent] makes each one's pending intent from its service action.
      */
     fun actions(
-        paused: Boolean, confirming: Boolean, strings: Strings = Strings.app, intent: (String) -> PendingIntent,
+        paused: Boolean, confirming: Boolean, strings: PhoneStrings = PhoneStrings.app, intent: (String) -> PendingIntent,
     ): List<NotificationCompat.Action> {
         fun action(title: Int, of: String) = NotificationCompat.Action(0, strings.get(title), intent(of))
         return when {

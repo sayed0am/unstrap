@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.theme
 
+import org.openstrap.ui.theme.AppIcons
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
 import org.junit.Assert.assertEquals

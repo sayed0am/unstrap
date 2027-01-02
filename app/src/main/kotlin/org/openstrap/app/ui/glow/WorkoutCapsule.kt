@@ -1,5 +1,15 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HeroValue
+import org.openstrap.ui.parts.WaitingDash
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -25,32 +35,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.ControlSurface
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.drawing.GlowMotion
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.heroStyle
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.ControlSurface
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.GlanceAction
 import org.openstrap.app.ui.workout.GlanceTint
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /* ------------------------------------- Rest of the app meanwhile ------------------------------------- */
 
@@ -101,7 +112,7 @@ fun WorkoutCapsule(glance: LiveGlance, onClick: () -> Unit, onAction: (GlanceAct
             Column(Modifier.weight(1f)) {
                 Text(glance.line1, color = Color.White, style = MediumBody.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 glance.line2?.let {
-                    Text(it, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, color = Ink.Secondary, style = AppType.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (glance.action == GlanceAction.Pause) {
@@ -115,7 +126,7 @@ fun WorkoutCapsule(glance: LiveGlance, onClick: () -> Unit, onAction: (GlanceAct
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        AppIcons.PauseFill, stringResource(R.string.glow_workout_capsule_pause), tint = Color.Black,
+                        AppIcons.PauseFill, stringResource(Res.string.glow_workout_capsule_pause), tint = Color.Black,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -174,26 +185,26 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(8.dp)) { drawCircle(color) }
                 Spacer(Modifier.width(Space.S8))
-                Text(Workouts.sportName(sportType), color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
-                Text(clock, color = Color.White, style = GlowType.sentence.copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                Text(Workouts.sportName(sportType), color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(clock, color = Color.White, style = AppType.sentence.copy(fontFeatureSettings = "tnum"), maxLines = 1)
             }
             Spacer(Modifier.height(Space.S20))
             // The zone is a chip beside the number, never the card's light (workout-rules.md, Colour).
             if (glance.figure != null) Row(verticalAlignment = Alignment.Bottom) {
-                HeroValue(glance.figure, glance.unit.orEmpty(), Modifier.weight(1f), gap = Space.S8, unitStyle = GlowType.sentence)
+                HeroValue(glance.figure, glance.unit.orEmpty(), Modifier.weight(1f), gap = Space.S8, unitStyle = AppType.sentence)
                 glance.zone?.let { ZoneChip(it, Modifier.padding(start = Space.S8, bottom = Space.S4)) }
             }
             else Row(verticalAlignment = Alignment.Bottom) {
                 WaitingDash(Modifier.padding(vertical = Space.S12))
                 glance.unit?.let {
                     Spacer(Modifier.width(Space.S8))
-                    Text(it, color = Ink.Secondary, style = GlowType.sentence)
+                    Text(it, color = Ink.Secondary, style = AppType.sentence)
                 }
             }
             if (glance.line1.isNotEmpty() && glance.tint in setOf(GlanceTint.Paused, GlanceTint.Asking)) {
                 Spacer(Modifier.height(Space.S8))
-                val lines = glance.line2?.let { stringResource(R.string.glow_workout_capsule_lines, glance.line1, it) } ?: glance.line1
-                Text(lines, color = Color.White, style = GlowType.body)
+                val lines = glance.line2?.let { stringResource(Res.string.glow_workout_capsule_lines, glance.line1, it) } ?: glance.line1
+                Text(lines, color = Color.White, style = AppType.body)
             }
             glance.progress?.let { p ->
                 Spacer(Modifier.height(Space.S16))
@@ -204,8 +215,8 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
             if (glance.goal != null || glance.toGo != null) {
                 Spacer(Modifier.height(Space.S8))
                 Row {
-                    glance.goal?.let { Text(it, color = Color.White, style = GlowType.secondary, modifier = Modifier.weight(1f)) }
-                    glance.toGo?.let { Text(it, color = Ink.Secondary, style = GlowType.secondary) }
+                    glance.goal?.let { Text(it, color = Color.White, style = AppType.secondary, modifier = Modifier.weight(1f)) }
+                    glance.toGo?.let { Text(it, color = Ink.Secondary, style = AppType.secondary) }
                 }
             }
             if (glance.figures.isNotEmpty()) {
@@ -213,9 +224,9 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
                 Row(Modifier.fillMaxWidth()) {
                     glance.figures.forEach { (value, label) ->
                         Column(Modifier.weight(1f)) {
-                            if (value != null) Text(value, color = Color.White, style = GlowType.sentence.copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                            if (value != null) Text(value, color = Color.White, style = AppType.sentence.copy(fontFeatureSettings = "tnum"), maxLines = 1)
                             else WaitingDash(Modifier.padding(vertical = Space.S8))
-                            Text(label, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+                            Text(label, color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
                         }
                     }
                 }
@@ -224,10 +235,10 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
                 Spacer(Modifier.height(Space.S16))
                 Column(Modifier.fillMaxWidth().clip(Corner.Inner).background(Ink.Scrim).padding(Space.S12)) {
                     Text(
-                        stringResource(R.string.glow_workout_capsule_next), color = Ink.Secondary,
-                        style = GlowType.secondary,
+                        stringResource(Res.string.glow_workout_capsule_next), color = Ink.Secondary,
+                        style = AppType.secondary,
                     )
-                    Text(next, color = Color.White, style = GlowType.body)
+                    Text(next, color = Color.White, style = AppType.body)
                 }
             }
             Spacer(Modifier.height(Space.S24))
@@ -242,9 +253,9 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
                             .padding(horizontal = if (label == null) 0.dp else Space.S16),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (label != null) Text(label, color = Color.White, style = GlowType.body, maxLines = 1)
+                        if (label != null) Text(label, color = Color.White, style = AppType.body, maxLines = 1)
                         else Icon(
-                            actionIcon(a), stringResource(R.string.glow_workout_capsule_pause), tint = Color.White,
+                            actionIcon(a), stringResource(Res.string.glow_workout_capsule_pause), tint = Color.White,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -281,10 +292,10 @@ fun WorkoutMorph(
     capsule: @Composable (Modifier) -> Unit,
     capsuleHidden: Boolean = false,
 ) {
-    val swift = org.openstrap.app.ui.components.Motion.SWIFT
-    val move = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(swift, easing = org.openstrap.app.ui.components.Motion.easing)
+    val swift = org.openstrap.ui.parts.Motion.SWIFT
+    val move = tween<IntOffset>(swift, easing = Motion.easing)
     val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(swift))
-    val fadeOut = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.app.ui.components.Motion.QUICK))
+    val fadeOut = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.ui.parts.Motion.QUICK))
     Box(Modifier.fillMaxSize()) {
         androidx.compose.animation.AnimatedVisibility(
             !minimized, Modifier.fillMaxSize(),

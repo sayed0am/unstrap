@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.FileStrings
+import org.openstrap.app.testing.englishTexts
 import org.openstrap.app.testing.KotlinLiterals
 import org.openstrap.app.testing.SourceTree
 import java.io.File
@@ -28,13 +29,11 @@ class CopyPunctuationTest {
     private val kotlinRoot = SourceTree.kotlin
 
     /** Everything under ui/ and widget/, every *Copy*.kt, and the notification text in StrapService. */
-    private fun sources(): List<File> {
-        val all = kotlinRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+    private fun sources(): Map<String, File> {
         val named = setOf("device/StrapService.kt")
-        return all.filter { f ->
-            val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
+        return SourceTree.files.filter { (path, f) ->
             path.startsWith("ui/") || path.startsWith("widget/") || "Copy" in f.name || path in named
-        }.sortedBy { it.path }
+        }
     }
 
     @Test fun `no user-facing string uses an interpunct, semicolon or em dash`() {
@@ -42,19 +41,15 @@ class CopyPunctuationTest {
         assertTrue("found no source under ${kotlinRoot.absolutePath}", files.size > 50)
         val found = mutableListOf<String>()
         val used = mutableSetOf<Pair<String, String>>()
-        files.forEach { f ->
-            val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
+        files.forEach { (path, f) ->
             KotlinLiterals(f.readText()).scan().forEach { lit ->
                 if (lit.text.none { it in banned } || lit.hidden) return@forEach
                 val key = path to lit.text
                 if (key in allowed) used += key else found += "$path:${lit.line}  \"${lit.text}\""
             }
         }
-        // The text in res/values, as Android reads it (so an entity's semicolon doesn't count).
-        val values = FileStrings(folders = listOf(FileStrings.MAIN_VALUES))
-        val texts = values.strings.map { (name, text) -> name to text } +
-            values.plurals.flatMap { (name, items) -> items.map { (quantity, text) -> "$name/$quantity" to text } }
-        texts.forEach { (name, text) -> if (text.any { it in banned }) found += "res/values: $name  $text" }
+        // The English words, as the app reads them (so an entity's semicolon doesn't count).
+        englishTexts().forEach { (name, text) -> if (text.any { it in banned }) found += "values: $name  $text" }
         // The widgets' provider XML (widgets spec 8).
         File(root, "res/xml").listFiles().orEmpty().filter { it.name.startsWith("widget_") && it.extension == "xml" }.sortedBy { it.name }.forEach { f ->
             f.readLines().forEachIndexed { i, line -> if (line.any { it in banned }) found += "res/xml/${f.name}:${i + 1}  ${line.trim()}" }
@@ -83,8 +78,8 @@ class CopyPunctuationTest {
      */
     private val sharedRoots: List<File> = SourceTree.module.parentFile.let { repo ->
         val straps = File(repo, "straps").listFiles { f: File -> f.isDirectory }.orEmpty().sortedBy { it.name }
-        (listOf(File(repo, "core"), File(repo, "protocol")) + straps)
-            .flatMap { module -> listOf("commonMain", "jvmMain", "appleMain").map { File(module, "src/$it/kotlin/org/openstrap") } }
+        (listOf(File(repo, "core"), File(repo, "ui"), File(repo, "protocol")) + straps)
+            .flatMap { module -> listOf("commonMain", "androidMain", "jvmMain", "appleMain", "iosMain").map { File(module, "src/$it/kotlin/org/openstrap") } }
     }
 
     @Test fun `no string in the app or the shared code joins a range with a dash or uses an em dash`() {
@@ -107,9 +102,11 @@ class CopyPunctuationTest {
             assertTrue("found no source under $module", roots.sumOf { scan(it, "shared:") } > 0)
         }
         // Every resource the user can read: strings, the widgets' provider XML and the picker previews.
-        File(root, "res").walkTopDown().filter { it.isFile && it.extension == "xml" }.sortedBy { it.path }.forEach { f ->
-            f.readLines().forEachIndexed { i, line ->
-                if (line.any { it in dashes }) found += "res/${f.relativeTo(File(root, "res")).invariantSeparatorsPath}:${i + 1}  ${line.trim()}"
+        for (res in listOf(File(root, "res"), checkNotNull(FileStrings.ENGLISH.parentFile))) {
+            res.walkTopDown().filter { it.isFile && it.extension == "xml" }.sortedBy { it.path }.forEach { f ->
+                f.readLines().forEachIndexed { i, line ->
+                    if (line.any { it in dashes }) found += "${f.relativeTo(checkNotNull(res.parentFile)).invariantSeparatorsPath}:${i + 1}  ${line.trim()}"
+                }
             }
         }
         if (found.isNotEmpty()) fail("${found.size} strings use an en or em dash, write a range with \"to\":\n" + found.joinToString("\n"))

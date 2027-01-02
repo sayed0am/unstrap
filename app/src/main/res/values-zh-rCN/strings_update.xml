@@ -28,5 +28,4 @@
     <string name="update_installed_title">已更新至 unstrap %1$s</string>
     <string name="update_installed_text">查看新内容</string>
     <string name="update_channel_name">应用更新</string>
-    <string name="update_install_not_allowed">unstrap 无权安装应用，因此未更新。</string>
 </resources>

@@ -35,44 +35,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.LiveView
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.CardSpec
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.TrendBad
-import org.openstrap.app.ui.glow.TrendGood
-import org.openstrap.app.ui.glow.WaitingDash
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.TrendBad
+import org.openstrap.ui.parts.TrendGood
+import org.openstrap.ui.parts.WaitingDash
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /**
  * A distance workout with GPS (workouts spec 2.3, boards Run and Map): two views, swiped, under the moving time. Pace:
@@ -148,10 +148,10 @@ internal fun LiveDistanceScreen(
             r, color, connected, contentPadding, controls, lap, time = { active.value }, battery = battery, status = status,
             paused = {
                 LivePaused(r, liveHeartRate.takeIf { connected }, recent, listOf(
-                    liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
+                    liveDistance(distance) to stringResource(Res.string.workout_live_figure_distance),
                     (if (speed) liveSpeed(Units.speed(averagePace())) else Pace.clock(averagePace())) to
-                        stringResource(if (speed) R.string.workout_live_figure_avg_speed else R.string.workout_live_figure_avg_pace),
-                    stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
+                        stringResource(if (speed) Res.string.workout_live_figure_avg_speed else Res.string.workout_live_figure_avg_pace),
+                    stats?.average?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm),
                 ))
             },
         ) {}
@@ -181,7 +181,7 @@ internal fun LiveDistanceScreen(
                 LiveView.Heart -> if (reps) LiveFrame(
                     r, color, connected, pagePadding, controls, lap, time = { active.value }, smallTime = true, battery = battery,
                     status = status,
-                    fill = true, title = stringResource(R.string.workout_live_reps_title, Workouts.sportName(r.workout.sportType)),
+                    fill = true, title = stringResource(Res.string.workout_live_reps_title, Workouts.sportName(r.workout.sportType)),
                     bottomRoom = bar,
                 ) {
                     RepPage(r, route, readings, bpm, connected, color, if (shortLandscape(compact)) Modifier else Modifier.weight(1f))
@@ -202,9 +202,9 @@ internal fun LiveDistanceScreen(
                         Modifier.fillMaxWidth().then(if (short) Modifier else Modifier.weight(1f)), contentAlignment = Alignment.Center,
                     ) {
                         LiveFigures(listOf(
-                            liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
+                            liveDistance(distance) to stringResource(Res.string.workout_live_figure_distance),
                             (if (speed) liveSpeed(Units.speed(pace)) else Pace.clock(pace)) to
-                                stringResource(if (speed) R.string.workout_live_figure_speed else R.string.workout_live_figure_pace),
+                                stringResource(if (speed) Res.string.workout_live_figure_speed else Res.string.workout_live_figure_pace),
                             kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
                         ))
                     } else Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
@@ -226,8 +226,8 @@ internal fun LiveDistanceScreen(
                             },
                         ) { LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds) }
                         LiveFigures(listOf(
-                            liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
-                            stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
+                            liveDistance(distance) to stringResource(Res.string.workout_live_figure_distance),
+                            stats?.average?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm),
                             kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
                         ))
                     }
@@ -241,10 +241,10 @@ internal fun LiveDistanceScreen(
                         r, route, readings, bpm, connected, contentPadding, controls,
                         time = { active.value }, battery = battery, status = status,
                         figures = listOf(
-                            liveDistance(distance) to stringResource(R.string.workout_live_figure_distance),
+                            liveDistance(distance) to stringResource(Res.string.workout_live_figure_distance),
                             (if (speed) liveSpeed(Units.speed(averagePace())) else Pace.clock(averagePace())) to
                                 stringResource(
-                                    if (speed) R.string.workout_live_figure_avg_speed else R.string.workout_live_figure_avg_pace,
+                                    if (speed) Res.string.workout_live_figure_avg_speed else Res.string.workout_live_figure_avg_pace,
                                 ),
                             kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
                         ),
@@ -277,7 +277,7 @@ private fun RepPage(
     val m = org.openstrap.app.ui.workout.intervalMoment(r, now, bpm, readings, route) ?: return
     val structure = r.structure as? org.openstrap.core.scores.Structure.Reps ?: return
     val (repLength, repUnit) = org.openstrap.app.ui.workout.StartCopy.repParts(structure)
-    val repName = stringResource(R.string.workout_live_rep_length, repLength, repUnit)
+    val repName = stringResource(Res.string.workout_live_rep_length, repLength, repUnit)
     val rest = m.phase is org.openstrap.core.scores.Phase.Rest
     val sport = if (rest) RestColor else color
     val tint = heroTint(sport)
@@ -287,27 +287,29 @@ private fun RepPage(
         LiveHero(sport, liveAngle(r)) {
             val next = when (m.phase) {
                 is org.openstrap.core.scores.Phase.Work ->
-                    m.nextRest?.let { stringResource(R.string.workout_live_then_rest, org.openstrap.app.ui.workout.StartCopy.restText(it)) }
-                        ?: stringResource(R.string.workout_live_last_rep)
-                is org.openstrap.core.scores.Phase.Rest -> stringResource(R.string.workout_live_rep_next, m.round)
-                org.openstrap.core.scores.Phase.WarmUp -> pluralStringResource(R.plurals.workout_live_reps_after, m.rounds, m.rounds)
+                    m.nextRest?.let { stringResource(
+                        Res.string.workout_live_then_rest, org.openstrap.app.ui.workout.StartCopy.restText(it),
+                    ) }
+                        ?: stringResource(Res.string.workout_live_last_rep)
+                is org.openstrap.core.scores.Phase.Rest -> stringResource(Res.string.workout_live_rep_next, m.round)
+                org.openstrap.core.scores.Phase.WarmUp -> pluralStringResource(Res.plurals.workout_live_reps_after, m.rounds, m.rounds)
                 org.openstrap.core.scores.Phase.Done -> ""
             }
             HeroTitle(
                 when (m.phase) {
-                    is org.openstrap.core.scores.Phase.Work -> stringResource(R.string.workout_live_rep_of, m.round, m.rounds)
-                    is org.openstrap.core.scores.Phase.Rest -> stringResource(R.string.workout_live_done_of, m.round - 1, m.rounds)
-                    org.openstrap.core.scores.Phase.WarmUp -> stringResource(R.string.workout_live_warm_up)
-                    org.openstrap.core.scores.Phase.Done -> pluralStringResource(R.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
+                    is org.openstrap.core.scores.Phase.Work -> stringResource(Res.string.workout_live_rep_of, m.round, m.rounds)
+                    is org.openstrap.core.scores.Phase.Rest -> stringResource(Res.string.workout_live_done_of, m.round - 1, m.rounds)
+                    org.openstrap.core.scores.Phase.WarmUp -> stringResource(Res.string.workout_live_warm_up)
+                    org.openstrap.core.scores.Phase.Done -> pluralStringResource(Res.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
                 },
                 next, tint,
             )
             RoundBar(m)
             val (value, unit) = when {
                 m.phase is org.openstrap.core.scores.Phase.Work &&
-                    m.metersLeft != null -> "${m.metersLeft.toInt()}" to stringResource(R.string.workout_live_unit_m_to_go)
+                    m.metersLeft != null -> "${m.metersLeft.toInt()}" to stringResource(Res.string.workout_live_unit_m_to_go)
                 m.left != null -> dotClock(m.left) to stringResource(
-                    if (rest) R.string.workout_live_unit_rest_left else R.string.workout_live_unit_left,
+                    if (rest) Res.string.workout_live_unit_rest_left else Res.string.workout_live_unit_left,
                 )
                 else -> null to ""
             }
@@ -315,13 +317,13 @@ private fun RepPage(
             val line = when {
                 m.phase is org.openstrap.core.scores.Phase.Work -> Route.currentPace(route)?.let { pace ->
                     structure.meters?.let { meters -> workoutClock((pace * meters / 1000).toLong()) }
-                        ?.let { stringResource(R.string.workout_live_rep_pace, it, repName) }
+                        ?.let { stringResource(Res.string.workout_live_rep_pace, it, repName) }
                         ?: Pace.clock(pace)?.let {
-                            stringResource(Units.res(R.string.workout_live_rep_pace_km, R.string.workout_live_rep_pace_mi), it)
+                            stringResource(Units.res(Res.string.workout_live_rep_pace_km, Res.string.workout_live_rep_pace_mi), it)
                         }
                 }
-                m.phase == org.openstrap.core.scores.Phase.WarmUp -> stringResource(R.string.workout_live_reps_skip_hint)
-                m.phase == org.openstrap.core.scores.Phase.Done -> stringResource(R.string.workout_live_end_or_keep)
+                m.phase == org.openstrap.core.scores.Phase.WarmUp -> stringResource(Res.string.workout_live_reps_skip_hint)
+                m.phase == org.openstrap.core.scores.Phase.Done -> stringResource(Res.string.workout_live_end_or_keep)
                 else -> null
             }
             if (line != null) HeroLine(line, tint)
@@ -330,11 +332,11 @@ private fun RepPage(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(
-                        R.string.workout_live_reps_plan,
+                        Res.string.workout_live_reps_plan,
                         org.openstrap.app.ui.workout.StartCopy.structureName(structure),
                         org.openstrap.app.ui.workout.StartCopy.restText(structure.rest),
                     ),
-                    color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f),
+                    color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f),
                 )
             }
             val done = r.rounds.filter { it.workEnd != null }
@@ -348,10 +350,10 @@ private fun RepPage(
                             .padding(horizontal = Space.S16, vertical = Space.S12),
                         verticalArrangement = Arrangement.spacedBy(Space.S4),
                     ) {
-                        Text(stringResource(R.string.workout_live_rep_chip, round.index + 1), color = GlowType.noteColor,
-                            style = GlowType.noteSmall, maxLines = 1)
+                        Text(stringResource(Res.string.workout_live_rep_chip, round.index + 1), color = AppType.noteColor,
+                            style = AppType.noteSmall, maxLines = 1)
                         Text(workoutClock(round.workEnd!! - round.workStart), color = Color.White,
-                            style = GlowType.figureInline, maxLines = 1)
+                            style = AppType.figureInline, maxLines = 1)
                     }
                 }
             }
@@ -388,7 +390,7 @@ private fun PaceHero(
     val tint = heroTint(color)
     LiveHero(color, liveAngle(r), modifier) {
         HeroTitle(
-            stringResource(if (speed) R.string.workout_live_speed_title else R.string.workout_live_pace_title), null, tint,
+            stringResource(if (speed) Res.string.workout_live_speed_title else Res.string.workout_live_pace_title), null, tint,
             trailing = { AveragePace(averagePace, speed, tint) },
         )
         val now = if (speed) Units.speed(pace, Units.DOT_LOCALE) else Pace.clock(pace, Units.DOT_LOCALE)
@@ -404,8 +406,8 @@ private fun PaceHero(
 @Composable
 private fun AveragePace(averagePace: () -> Double?, speed: Boolean, tint: Color) {
     val average = averagePace()
-    val avg = (if (speed) Units.speed(average) else Pace.clock(average))?.let { stringResource(R.string.workout_live_avg, it) }
-    if (avg != null) Text(avg, color = tint, style = GlowType.secondary)
+    val avg = (if (speed) Units.speed(average) else Pace.clock(average))?.let { stringResource(Res.string.workout_live_avg, it) }
+    if (avg != null) Text(avg, color = tint, style = AppType.secondary)
 }
 
 private const val LARGEST_TEXT = 1.3f
@@ -417,11 +419,11 @@ private val BAR_GUESS = 170.dp
 @Composable
 private fun Splits(splits: List<Route.Split>) = Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.workout_live_splits_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+        Text(stringResource(Res.string.workout_live_splits_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
             modifier = Modifier.weight(1f))
         Text(
-            stringResource(Units.res(R.string.workout_live_splits_note, R.string.workout_live_splits_note_mi)),
-            color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(Units.res(Res.string.workout_live_splits_note, Res.string.workout_live_splits_note_mi)),
+            color = AppType.noteColor, style = AppType.noteSmall,
         )
     }
     KmSplitBars(splits)
@@ -438,7 +440,7 @@ private fun KmSplitBars(splits: List<Route.Split>) {
     val slowest = done.maxOfOrNull { it.pace } ?: 0.0
     val quickest = done.minByOrNull { it.pace }?.pace ?: 0.0
     val described = stringResource(
-        Units.res(R.string.workout_live_splits_description, R.string.workout_live_splits_description_mi),
+        Units.res(Res.string.workout_live_splits_description, Res.string.workout_live_splits_description_mi),
         done.takeLast(4).joinToString(", ") { workoutClock(it.seconds) },
     )
     Row(
@@ -462,9 +464,9 @@ private fun KmSplitBars(splits: List<Route.Split>) {
                     )
                 }
                 Text(
-                    if (underWay) stringResource(R.string.workout_live_split_now) else
-                        stringResource(Units.res(R.string.workout_live_split_km, R.string.workout_live_split_mile), s.index + 1),
-                    color = if (underWay) Color.White else GlowType.noteColor, style = GlowType.caption, maxLines = 1,
+                    if (underWay) stringResource(Res.string.workout_live_split_now) else
+                        stringResource(Units.res(Res.string.workout_live_split_km, Res.string.workout_live_split_mile), s.index + 1),
+                    color = if (underWay) Color.White else AppType.noteColor, style = AppType.caption, maxLines = 1,
                 )
             }
         }

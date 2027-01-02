@@ -3,7 +3,7 @@ package org.openstrap.app.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /**
  * The spacing scale lives in ui/theme/Scale.kt (`Space`): no other file writes a `.dp` literal inside `padding`,
@@ -20,7 +20,7 @@ class SpaceLiteralTest {
     /** Files that are not UI layout: the path from ui/ (a folder ends in a slash) and why. */
     private val skippedFiles = mapOf(
         "theme/" to "the tokens themselves",
-        "glow/draw/" to "the glow, light and chart drawing: geometry, not layout",
+        "drawing/" to "the glow, light and chart drawing: geometry, not layout",
         "glow/live/LiveMind.kt" to "the mind map: drawn node by node, already allowlisted for ink",
         "glow/ShareCards.kt" to "the share pictures are bitmaps with their own sizes",
     )

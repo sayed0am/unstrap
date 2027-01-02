@@ -6,26 +6,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.Segment
-import org.openstrap.app.ui.glow.SegmentBar
+import org.openstrap.ui.parts.Segment
+import org.openstrap.ui.parts.SegmentBar
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /**
  * Indoor cardio, and a distance sport without GPS (workouts spec 2.3, boards HaloLiveTreadmillA and
@@ -63,13 +62,13 @@ internal fun LiveIndoorScreen(
     val distance = r.workout.distanceMeters?.takeIf { it >= Units.SHOWN_FROM_METERS }?.let { m ->
         val shown = if (Units.isMajor(m)) liveDistance(m) else Units.minor(m) + " " + Units.minorUnit()
         shown to stringResource(
-            if (r.workout.distanceFromSteps) R.string.workout_live_figure_from_steps else R.string.workout_live_figure_distance,
+            if (r.workout.distanceFromSteps) Res.string.workout_live_figure_from_steps else Res.string.workout_live_figure_distance,
         )
     }
-    val average = stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm)
+    val average = stats?.average?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm)
     val activeKcal = kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null)
     val figures = if (distance != null) listOf(distance, average, activeKcal)
-    else listOf(average, stats?.max?.toString() to stringResource(R.string.workout_live_figure_peak_bpm), activeKcal)
+    else listOf(average, stats?.max?.toString() to stringResource(Res.string.workout_live_figure_peak_bpm), activeKcal)
     // Time reps on the treadmill side: the rep is the hero, and the heart rate is in the card.
     val reps = r.structure is org.openstrap.core.scores.Structure.Reps
     // A short phone on its side: the card alone, bpm in it, in place of the hero.
@@ -98,7 +97,7 @@ internal fun LiveIndoorScreen(
                 after = { if (!short) LiveTargetNote(r, bpm, { active.value }, kcal?.active) },
             ) {
                 if (bpmInCard) LiveBpmRow(bpm, r.maxHeartRate, connected, zoneSeconds)
-                else LiveZoneRow(stringResource(R.string.workout_live_whole_workout), bpm, r.maxHeartRate, connected, zoneSeconds)
+                else LiveZoneRow(stringResource(Res.string.workout_live_whole_workout), bpm, r.maxHeartRate, connected, zoneSeconds)
             }
             LiveFigures(figures, Modifier.padding(top = Space.S4))
         }
@@ -112,12 +111,11 @@ internal fun LiveIndoorScreen(
 @Composable
 internal fun ZoneTimeBar(zoneSeconds: ZoneSeconds, current: Int?) {
     val total = zoneSeconds.sum().coerceAtLeast(1)
-    val res = LocalResources.current
     val each = zoneSeconds.withIndex().joinToString(", ") { (z, s) ->
-        if (s < 60) res.getString(R.string.workout_live_zone_time_none, z + 1)
-        else res.getString(R.string.workout_live_zone_time_minutes, z + 1, s / 60)
+        if (s < 60) Strings.app.format(Res.string.workout_live_zone_time_none, z + 1)
+        else Strings.app.format(Res.string.workout_live_zone_time_minutes, z + 1, s / 60)
     }
-    val described = stringResource(R.string.workout_live_zone_times_description, each)
+    val described = stringResource(Res.string.workout_live_zone_times_description, each)
     val segments = zoneSeconds.mapIndexed { z, s ->
         val color = when {
             z == current -> Color.White

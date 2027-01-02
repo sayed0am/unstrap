@@ -44,43 +44,43 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.R
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.ui.device.ErrorCopy
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloProgress
-import org.openstrap.app.ui.glow.InfoRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.PageSpec
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloProgress
+import org.openstrap.ui.parts.InfoRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.theme.PageSpec
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
 import org.openstrap.app.zepp.ZeppCloud
 import org.openstrap.core.catching
+import org.openstrap.ui.words.*
 
 private sealed interface SignInStep {
     data object SignIn : SignInStep
@@ -157,23 +157,23 @@ fun ZeppSignInDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // Black to the screen's edges, the page itself in one centred column like every other page (spec 2.4).
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = GlowLayout.PageMaxWidth).fillMaxSize()) {
+            Column(Modifier.widthIn(max = AppLayout.PageMaxWidth).fillMaxSize()) {
                 // The page's top (HaloZeppSignIn board): the close button at the left, the title centred, Reset at the right,
                 // in the header's 96 / 1fr / 96 grid.
-                val close = stringResource(R.string.you_zepp_close)
+                val close = stringResource(Res.string.you_zepp_close)
                 Row(
-                    Modifier.fillMaxWidth().height(PageSpec.HeaderHeight).padding(horizontal = GlowLayout.Gutter).padding(top = Space.S16),
+                    Modifier.fillMaxWidth().height(PageSpec.HeaderHeight).padding(horizontal = AppLayout.Gutter).padding(top = Space.S16),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterStart) {
                         HaloIconButton(AppIcons.X, close, onDismiss)
                     }
                     Text(
-                        stringResource(R.string.you_zepp_sign_in_title), color = Color.White, style = GlowType.pageTitle, maxLines = 1,
+                        stringResource(Res.string.you_zepp_sign_in_title), color = Color.White, style = AppType.pageTitle, maxLines = 1,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f),
                     )
                     Box(Modifier.width(96.dp), contentAlignment = Alignment.CenterEnd) {
-                        if (step is SignInStep.SignIn) HaloButton(stringResource(R.string.you_zepp_reset),
+                        if (step is SignInStep.SignIn) HaloButton(stringResource(Res.string.you_zepp_reset),
                             { clearZeppCookies(); attempt++ }, variant = HaloButtonVariant.Text)
                     }
                 }
@@ -182,13 +182,13 @@ fun ZeppSignInDialog(
                         // The intro can be hidden, in case Zepp's page needs the room on a short screen. Zepp's own page sits in a
                         // panel, then the note on what unstrap reads, then the way to a computer (HaloZeppSignIn board).
                         if (showIntro) {
-                            Row(Modifier.padding(start = GlowLayout.Gutter, end = GlowLayout.Gutter, top = Space.S16, bottom = Space.S4)) {
+                            Row(Modifier.padding(start = AppLayout.Gutter, end = AppLayout.Gutter, top = Space.S16, bottom = Space.S4)) {
                                 Text(
-                                    stringResource(R.string.you_zepp_sign_in_text), Modifier.weight(1f).padding(horizontal = Space.S4),
-                                    color = Ink.Strong, style = GlowType.body,
+                                    stringResource(Res.string.you_zepp_sign_in_text), Modifier.weight(1f).padding(horizontal = Space.S4),
+                                    color = Ink.Strong, style = AppType.body,
                                 )
                                 Spacer(Modifier.width(Space.S8))
-                                val hide = stringResource(R.string.you_action_hide)
+                                val hide = stringResource(Res.string.you_action_hide)
                                 Box(
                                     Modifier.size(IconSize.TileS).clip(Corner.Pill).background(Greys.Control)
                                         .clickable(onClickLabel = hide, onClick = { showIntro = false }),
@@ -198,26 +198,26 @@ fun ZeppSignInDialog(
                         }
                         key(attempt) {
                             ZeppWebView(
-                                Modifier.fillMaxWidth().weight(1f).padding(horizontal = GlowLayout.Gutter, vertical = Space.S12)
-                                    .clip(GlowLayout.CardShape),
+                                Modifier.fillMaxWidth().weight(1f).padding(horizontal = AppLayout.Gutter, vertical = Space.S12)
+                                    .clip(AppLayout.CardShape),
                             ) { provider -> step = SignInStep.ThirdParty(provider) }
                         }
                         Column(
-                            Modifier.padding(start = GlowLayout.Gutter, end = GlowLayout.Gutter, bottom = Space.S16),
+                            Modifier.padding(start = AppLayout.Gutter, end = AppLayout.Gutter, bottom = Space.S16),
                             verticalArrangement = Arrangement.spacedBy(Space.S12),
                         ) {
-                            HaloNote(stringResource(R.string.you_zepp_sign_in_note), variant = NoteVariant.Footnote)
+                            HaloNote(stringResource(Res.string.you_zepp_sign_in_note), variant = NoteVariant.Footnote)
                             ComputerGuideButton()
                         }
                     }
                     SignInStep.Fetching -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S16)) {
                             HaloProgress(null, Modifier.width(160.dp))
-                            Text(stringResource(R.string.you_zepp_fetching), color = Color.White, style = GlowType.body)
+                            Text(stringResource(Res.string.you_zepp_fetching), color = Color.White, style = AppType.body)
                         }
                     }
                     is SignInStep.Failed, is SignInStep.ThirdParty -> Column(
-                        Modifier.verticalScroll(rememberScrollState()).padding(GlowLayout.Gutter),
+                        Modifier.verticalScroll(rememberScrollState()).padding(AppLayout.Gutter),
                         verticalArrangement = Arrangement.spacedBy(Space.S12),
                     ) {
                         val thirdParty = s is SignInStep.ThirdParty
@@ -225,20 +225,20 @@ fun ZeppSignInDialog(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                                 Icon(AppIcons.WarningCircle, null, Modifier.size(IconSize.GlyphM), tint = MetricColors.warn)
                                 Text(
-                                    stringResource(if (thirdParty) R.string.you_zepp_use_email else R.string.you_zepp_no_devices),
-                                    color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                                    stringResource(if (thirdParty) Res.string.you_zepp_use_email else Res.string.you_zepp_no_devices),
+                                    color = Color.White, style = AppType.cardTitle, maxLines = 1,
                                 )
                             }
                             Text(
                                 when (s) {
-                                    is SignInStep.ThirdParty -> stringResource(R.string.you_zepp_third_party, s.provider)
+                                    is SignInStep.ThirdParty -> stringResource(Res.string.you_zepp_third_party, s.provider)
                                     else -> (s as SignInStep.Failed).message
                                 },
-                                color = Ink.Secondary, style = GlowType.body,
+                                color = Ink.Secondary, style = AppType.body,
                             )
                         }
                         HaloButton(
-                            stringResource(if (thirdParty) R.string.you_zepp_sign_in_email else R.string.you_zepp_sign_in_again),
+                            stringResource(if (thirdParty) Res.string.you_zepp_sign_in_email else Res.string.you_zepp_sign_in_again),
                             { clearZeppCookies(); step = SignInStep.SignIn; attempt++ }, Modifier.fillMaxWidth(),
                             variant = HaloButtonVariant.Primary,
                         )
@@ -271,7 +271,7 @@ private fun FoundStrap(
     // foot, on the sheet's #111215 under the same dim (HaloPairFound board).
     Box(Modifier.fillMaxSize().background(Ink.ScrimDeep), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.widthIn(max = GlowLayout.PageMaxWidth).fillMaxWidth().clip(Corner.Sheet).background(Greys.Raised)
+            Modifier.widthIn(max = AppLayout.PageMaxWidth).fillMaxWidth().clip(Corner.Sheet).background(Greys.Raised)
                 .verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = Space.S20, end = Space.S20, top = Space.S12,
                     bottom = Space.S32),
             verticalArrangement = Arrangement.spacedBy(Space.S16),
@@ -279,58 +279,59 @@ private fun FoundStrap(
             Box(Modifier.align(Alignment.CenterHorizontally).size(width = 40.dp,
                 height = 5.dp).clip(CircleShape).background(Greys.Line))
             Text(
-                stringResource(if (strap != null) R.string.you_zepp_found else R.string.you_zepp_not_found),
-                color = Color.White, style = GlowType.sheetTitle,
+                stringResource(if (strap != null) Res.string.you_zepp_found else Res.string.you_zepp_not_found),
+                color = Color.White, style = AppType.sheetTitle,
             )
             if (strap == null) {
                 Text(
                     if (listing.devices.isEmpty()) {
-                        stringResource(R.string.you_zepp_account_empty)
+                        stringResource(Res.string.you_zepp_account_empty)
                     } else {
-                        pluralStringResource(R.plurals.you_zepp_account_other_devices, listing.devices.size, listing.devices.size)
+                        pluralStringResource(Res.plurals.you_zepp_account_other_devices, listing.devices.size, listing.devices.size)
                     },
-                    color = Ink.Strong, style = GlowType.body,
+                    color = Ink.Strong, style = AppType.body,
                 )
             } else {
                 HaloCard(fill = CardFill.Rows) {
-                    InfoRow(stringResource(R.string.you_pair_address), strap.macAddress, divider = false)
+                    InfoRow(stringResource(Res.string.you_pair_address), strap.macAddress, divider = false)
                     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = Space.S16, end = Space.S8),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.you_pair_key), color = Color.White, style = GlowType.body,
+                        Text(stringResource(Res.string.you_pair_key), color = Color.White, style = AppType.body,
                             modifier = Modifier.weight(1f))
                         Text(
                             when {
-                                strap.authKey == null -> stringResource(R.string.you_zepp_key_missing)
+                                strap.authKey == null -> stringResource(Res.string.you_zepp_key_missing)
                                 showKey -> strap.authKey
                                 else -> "•".repeat(8) + strap.authKey.takeLast(4)
                             },
-                            color = GlowType.noteColor, style = GlowType.body.copy(fontFamily = FontFamily.Monospace),
+                            color = AppType.noteColor, style = AppType.body.copy(fontFamily = FontFamily.Monospace),
                         )
                         if (strap.authKey != null) {
                             HaloButton(
-                                stringResource(if (showKey) R.string.you_action_hide else R.string.you_action_show), { showKey = !showKey },
+                                stringResource(if (showKey) Res.string.you_action_hide else Res.string.you_action_show),
+                                { showKey = !showKey },
                                 variant = HaloButtonVariant.Text,
                                 )
                         }
                     }
-                    strap.serial?.let { InfoRow(stringResource(R.string.you_zepp_serial), it) }
-                    strap.firmwareVersion?.let { InfoRow(stringResource(R.string.you_firmware_title), it) }
+                    strap.serial?.let { InfoRow(stringResource(Res.string.you_zepp_serial), it) }
+                    strap.firmwareVersion?.let { InfoRow(stringResource(Res.string.you_firmware_title), it) }
                     InfoRow(
-                        stringResource(R.string.you_zepp_region),
-                        stringResource(if (strap.china) R.string.you_zepp_region_china else R.string.you_zepp_region_global),
+                        stringResource(Res.string.you_zepp_region),
+                        stringResource(if (strap.china) Res.string.you_zepp_region_china else Res.string.you_zepp_region_global),
                     )
-                    InfoRow(stringResource(R.string.you_zepp_user), listing.session.userId)
+                    InfoRow(stringResource(Res.string.you_zepp_user), listing.session.userId)
                 }
-                if (strap.authKey == null) HaloNote(stringResource(R.string.you_zepp_no_key), color = MetricColors.warn)
+                if (strap.authKey == null) HaloNote(stringResource(Res.string.you_zepp_no_key), color = MetricColors.warn)
             }
-            if (canConfirm && requireKey) HaloNote(stringResource(R.string.you_zepp_keep_on_charger))
-            HaloNote(stringResource(R.string.you_zepp_token_stays))
+            if (canConfirm && requireKey) HaloNote(stringResource(Res.string.you_zepp_keep_on_charger))
+            HaloNote(stringResource(Res.string.you_zepp_token_stays))
             if (!canConfirm && requireKey) ComputerGuideButton()
             // Another account (dark) and the confirming tap (white), half and half; a lone sign-in is kept the same way.
             ButtonPair(
-                stringResource(R.string.you_zepp_other_account),
+                stringResource(Res.string.you_zepp_other_account),
                 onOtherAccount,
-                if (canConfirm) confirmLabel else stringResource(R.string.you_zepp_keep_sign_in),
+                if (canConfirm) confirmLabel else stringResource(Res.string.you_zepp_keep_sign_in),
                 { onConfirm(strap) },
                 modifier = Modifier.padding(top = Space.S4),
             )
@@ -345,7 +346,7 @@ fun ComputerGuideButton(modifier: Modifier = Modifier.fillMaxWidth()) {
     // A nav row on its own panel (HaloPair and HaloZeppSignIn boards).
     HaloCard(modifier, fill = CardFill.Rows) {
         NavRow(
-            stringResource(R.string.you_zepp_guide), stringResource(R.string.you_zepp_guide_note),
+            stringResource(Res.string.you_zepp_guide), stringResource(Res.string.you_zepp_guide_note),
                 onClick = { uri.openUri(COMPUTER_KEY_GUIDE_URL) },
             below = true, divider = false, icon = AppIcons.Info,
         )

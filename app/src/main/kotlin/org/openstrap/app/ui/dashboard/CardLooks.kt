@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.GridRow
-import org.openstrap.app.ui.glow.Pane
-import org.openstrap.app.ui.glow.packGrid
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GridRow
+import org.openstrap.ui.parts.Pane
+import org.openstrap.ui.theme.packGrid
 
 /*
  * How a card looks at a glance, and which cards sit next to each other, for every screen (spec 2.4). The rule they
@@ -104,9 +104,9 @@ enum class PictureKind {
 
 /**
  * Where each card goes on a wide screen when nothing says otherwise: Large cards and strips span both columns, the
- * rows between take turns, as [org.openstrap.app.ui.glow.GlowScreenList] lays them out. A row of two Smalls, or of a
+ * rows between take turns, as [org.openstrap.ui.parts.ScreenList] lays them out. A row of two Smalls, or of a
  * Tall and its Smalls, stays together in one column ([packGrid]). With [smallsAcross] (columns too narrow for Smalls,
- * [org.openstrap.app.ui.glow.GlowLayout.smallsAcross]) it spans both columns instead and takes no turn.
+ * [org.openstrap.ui.theme.AppLayout.smallsAcross]) it spans both columns instead and takes no turn.
  */
 fun alternatingPanes(sizes: List<CardSize>, smallsAcross: Boolean = false): List<Pane> {
     var side = Pane.Left
@@ -124,7 +124,7 @@ fun alternatingPanes(sizes: List<CardSize>, smallsAcross: Boolean = false): List
 }
 
 /**
- * [panes] as drawn on two columns too narrow for Smalls ([org.openstrap.app.ui.glow.GlowLayout.smallsAcross]): every
+ * [panes] as drawn on two columns too narrow for Smalls ([org.openstrap.ui.theme.AppLayout.smallsAcross]): every
  * row of Smalls (two Smalls, or a Tall with its two) spans both columns, so no Small is narrower than on a folded
  * phone. The other cards keep their column.
  */
@@ -164,7 +164,7 @@ private sealed interface Band {
  * The pairs of cards (by index, earlier first) that sit next to each other, given each card's [panes] and [sizes] (all
  * Wide when null): one after the other in reading order, side by side in a row of Smalls, one over the other, and on a
  * [wide] screen also side by side and one over the other in a column, laid out as
- * [org.openstrap.app.ui.glow.GlowScreenList] does with each grid row its own block. A row of two Smalls touches every
+ * [org.openstrap.ui.parts.ScreenList] does with each grid row its own block. A row of two Smalls touches every
  * card over and under it. With [fullTouchesColumns], a full-width card also touches the top card of each column under
  * it and the last card of each column over it.
  */

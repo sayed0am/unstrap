@@ -1,7 +1,7 @@
 package org.openstrap.app.widget
 
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import java.time.Instant
@@ -24,7 +24,7 @@ data class StatusLine(val status: StrapStatus, val options: List<String>) {
          * sense beside the button's icon ("Synced Tue", "Tuesday", "Tue"). Never a dot, semicolon or dash.
          */
         fun of(
-            status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+            status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): StatusLine {
             val full = strapStatusLine(status, now, zone, locale, strings)
             val shorter = when (status) {

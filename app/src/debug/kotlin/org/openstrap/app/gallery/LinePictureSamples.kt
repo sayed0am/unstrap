@@ -7,16 +7,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.dashboard.PictureKind
-import org.openstrap.app.ui.glow.pictures.BedWake
-import org.openstrap.app.ui.glow.pictures.BedWakeBars
-import org.openstrap.app.ui.glow.pictures.DayLine
-import org.openstrap.app.ui.glow.pictures.DayStrip
-import org.openstrap.app.ui.glow.pictures.Nap
-import org.openstrap.app.ui.glow.pictures.NapDay
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.TempDial
-import org.openstrap.app.ui.theme.MetricColors
-import java.time.LocalTime
+import org.openstrap.ui.pictures.BedWake
+import org.openstrap.ui.pictures.BedWakeBars
+import org.openstrap.ui.pictures.DayLine
+import org.openstrap.ui.pictures.DayStrip
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.NapDay
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.TempDial
+import org.openstrap.ui.theme.MetricColors
+import kotlinx.datetime.LocalTime
 import kotlin.math.sin
 
 /* Fake but realistic days: ten minute buckets of heart rate to 15:00, half hours of stress, a week of nights. */
@@ -45,7 +45,7 @@ private fun stressDay(off: Boolean): List<Float?> = List(30) { i ->
     }
 }
 
-private fun t(h: Int, m: Int) = LocalTime.of(h, m)
+private fun t(h: Int, m: Int) = LocalTime(h, m)
 private val UsualNight = BedWake(t(23, 10), t(7, 0))
 private fun week(off: Boolean): List<BedWake?> = listOf(
     BedWake(t(23, 0), t(6, 50)), BedWake(t(23, 25), t(7, 10)), BedWake(t(22, 55), t(6, 45)), null,

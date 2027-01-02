@@ -1,11 +1,10 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import org.openstrap.ui.words.*
 
 /**
  * A moment as the You pages write it (text rules T5): "10:42" today, "Yesterday 10:42", "Tue 10 Nov, 10:42", and with
@@ -21,9 +20,9 @@ object Stamp {
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         return when {
             date == today -> clock
-            ChronoUnit.DAYS.between(date, today) == 1L -> strings.format(R.string.you_stamp_yesterday, clock)
-            date.year == today.year -> strings.format(R.string.you_stamp_dated, DayWords.short(date, locale), clock)
-            else -> strings.format(R.string.you_stamp_dated, DayWords.dayMonthYear(date, locale), clock)
+            ChronoUnit.DAYS.between(date, today) == 1L -> strings.format(Res.string.you_stamp_yesterday, clock)
+            date.year == today.year -> strings.format(Res.string.you_stamp_dated, DayWords.short(date, locale), clock)
+            else -> strings.format(Res.string.you_stamp_dated, DayWords.dayMonthYear(date, locale), clock)
         }
     }
 }

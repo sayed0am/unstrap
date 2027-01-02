@@ -1,11 +1,10 @@
 package org.openstrap.app.presentation
 
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * What the Ready and live workout screens say (spec 6.3), and the small rules behind what they show: the split line's
@@ -43,17 +42,17 @@ object WorkoutCopy {
     data class ReadyHero(val title: String, val line: String, val live: Boolean)
 
     /** The GPS row while the phone's location is off or not allowed. Start still works, without GPS. */
-    val LOCATION_OFF: String get() = Strings.app.get(R.string.core_workout_location_off)
-    val LOCATION_OFF_NOTE: String get() = Strings.app.get(R.string.core_workout_location_off_note)
+    val LOCATION_OFF: String get() = Strings.app.get(Res.string.core_workout_location_off)
+    val LOCATION_OFF_NOTE: String get() = Strings.app.get(Res.string.core_workout_location_off_note)
 
     /** Under Save a map of my run. */
     fun routeNote(on: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (on) R.string.core_workout_route_on else R.string.core_workout_route_off)
+        strings.get(if (on) Res.string.core_workout_route_on else Res.string.core_workout_route_off)
 
     /** Start, naming the sport: "Start run", "Start HIIT", and "Start workout" for Other. */
     fun startLabel(sportType: Int, strings: Strings = Strings.app): String =
-        sportWord(sportType, strings)?.let { strings.format(R.string.core_workout_start_sport, it) }
-            ?: strings.get(R.string.core_workout_start_workout)
+        sportWord(sportType, strings)?.let { strings.format(Res.string.core_workout_start_sport, it) }
+            ?: strings.get(Res.string.core_workout_start_workout)
 
     /**
      * The sport as Start and Open name it, null for Other: lower case unless the name is all capitals ("run", "HIIT").
@@ -61,35 +60,35 @@ object WorkoutCopy {
      */
     private fun sportWord(sportType: Int, strings: Strings): String? {
         val name = Workouts.shortName(sportType, strings)
-        if (name == strings.get(R.string.core_workouts_short_other)) return null
+        if (name == strings.get(Res.string.core_workouts_short_other)) return null
         return if (name.any { it.isLowerCase() }) name.lowercase() else name
     }
 
     /** "Set 3 of 5", or "Set 3" with no plan. */
     fun setOf(number: Int, target: Int?, strings: Strings = Strings.app): String =
-        target?.let { strings.format(R.string.core_workout_set_of, number, it) } ?: strings.format(R.string.core_workout_set, number)
+        target?.let { strings.format(Res.string.core_workout_set_of, number, it) } ?: strings.format(Res.string.core_workout_set, number)
 
     /** What ends strength's rest, under its countdown. */
     fun restRule(belowBpm: Int?, strings: Strings = Strings.app): String =
         if (belowBpm == null) {
-            strings.get(R.string.core_workout_rest_rule)
+            strings.get(Res.string.core_workout_rest_rule)
         } else {
-            strings.format(R.string.core_workout_rest_rule_below, belowBpm)
+            strings.format(Res.string.core_workout_rest_rule_below, belowBpm)
         }
 
     /** What a set lifted: "10 × 60 kg", "10 reps", or nothing without the log. */
     fun setLoad(s: org.openstrap.core.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
-        s.weightKg?.let { strings.format(R.string.core_workout_set_weight, r, org.openstrap.core.scores.Strength.kgText(it)) }
-            ?: strings.plural(R.plurals.core_workout_set_reps, r, r)
+        s.weightKg?.let { strings.format(Res.string.core_workout_set_weight, r, org.openstrap.core.scores.Strength.kgText(it)) }
+            ?: strings.plural(Res.plurals.core_workout_set_reps, r, r)
     }.orEmpty()
 
     /** "peak 148". */
-    fun setPeak(bpm: Int, strings: Strings = Strings.app): String = strings.format(R.string.core_workout_set_peak, bpm)
+    fun setPeak(bpm: Int, strings: Strings = Strings.app): String = strings.format(Res.string.core_workout_set_peak, bpm)
 
     /** The Today hero's way back to the live screen, naming the sport: "Open run", "Open workout" for Other. */
     fun openLabel(sportType: Int, strings: Strings = Strings.app): String =
-        sportWord(sportType, strings)?.let { strings.format(R.string.core_workout_open_sport, it) }
-            ?: strings.get(R.string.core_workout_open_workout)
+        sportWord(sportType, strings)?.let { strings.format(Res.string.core_workout_open_sport, it) }
+            ?: strings.get(Res.string.core_workout_open_workout)
 
     /** "Zone 3, aerobic" as its two parts ([WorkoutWords.zoneTitle]). */
     fun zoneTitle(zone: Int, strings: Strings = Strings.app): Pair<String, String> = WorkoutWords.zoneTitle(zone, strings)
@@ -103,7 +102,7 @@ object WorkoutCopy {
 
     /** Where the live zone goes and there's none: none while paused, or none read yet. */
     fun noZone(paused: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (paused) R.string.core_workout_no_zone_paused else R.string.core_workout_no_zone)
+        strings.get(if (paused) Res.string.core_workout_no_zone_paused else Res.string.core_workout_no_zone)
 
     /** The live screen's note while the strap is away ([WorkoutWords.STRAP_GONE_NOTE]). */
     val STRAP_GONE_NOTE: String get() = WorkoutWords.STRAP_GONE_NOTE
@@ -142,14 +141,14 @@ object WorkoutCopy {
         val from = splits.getOrNull(i - 1)?.endT ?: firstT ?: sp.endT
         val avg = averageOver(history, from, sp.endT)
         val ago = (now - sp.endT).coerceAtLeast(0) / 60
-        val agoText = if (ago < 1) strings.get(R.string.core_workout_just_now) else strings.format(R.string.core_workout_min_ago, ago)
+        val agoText = if (ago < 1) strings.get(Res.string.core_workout_just_now) else strings.format(Res.string.core_workout_min_ago, ago)
         return splitText(i, sp.seconds, avg, strings) to agoText
     }
 
     /** "Km 3 in 5:42", with ", avg 152" when the kilometre had readings. */
     private fun splitText(index: Int, seconds: Long, avg: Int?, strings: Strings): String {
         val split = WorkoutWords.split(index, seconds, strings = strings)
-        return avg?.let { strings.format(R.string.core_workout_split_avg, split, it) } ?: split
+        return avg?.let { strings.format(Res.string.core_workout_split_avg, split, it) } ?: split
     }
 
     /** The average of the [readings] (time, bpm) from [from] to [to], whole bpm; null without any. */
@@ -176,14 +175,14 @@ object WorkoutCopy {
 
     /** The live heart card's progress toward a kcal target: "212 of 300 kcal". */
     fun kcalProgress(activeKcal: Float?, target: WorkoutTarget.Kcal, strings: Strings = Strings.app): String =
-        strings.format(R.string.core_workout_progress, (activeKcal?.toInt() ?: 0).toString(), target.label)
+        strings.format(Res.string.core_workout_progress, (activeKcal?.toInt() ?: 0).toString(), target.label)
 
     /** GPS on the live screen's top line: "GPS ±4 m", or "Finding GPS" before a fix worth naming. */
     fun gpsPill(accuracy: Float?, strings: Strings = Strings.app): String =
         if (accuracy == null || accuracy > 1000) {
-            strings.get(R.string.core_workout_gps_finding)
+            strings.get(Res.string.core_workout_gps_finding)
         } else {
-            strings.format(R.string.core_workout_gps, accuracy.toInt())
+            strings.format(Res.string.core_workout_gps, accuracy.toInt())
         }
 
     /** The same toward a distance goal, in the goal's unit: "2.15 of 5 km", "640 of 800 m". */
@@ -192,7 +191,7 @@ object WorkoutCopy {
     ): String {
         val m = meters ?: 0f
         val done = if (!Units.isMajor(target.meters.toFloat())) Units.minor(m, locale) else Units.major(m, Units.Precision.Workout, locale)
-        return strings.format(R.string.core_workout_progress, done, target.label)
+        return strings.format(Res.string.core_workout_progress, done, target.label)
     }
 
     /** "312 kcal" for the notification and the capsule ([WorkoutWords.kcalText]); null before there's a figure. */
@@ -208,7 +207,7 @@ object WorkoutCopy {
 /** A distance goal as the ready screen and the notification say it: "5 km", "21.1 km", "800 m", or "3.1 mi", "528 ft". */
 val WorkoutTarget.Distance.label: String
     get() = if (!Units.isMajor(meters.toFloat())) {
-        Strings.app.format(Units.res(R.string.core_coach_meters, R.string.core_coach_feet), Units.minor(meters.toFloat()))
+        Strings.app.format(Units.res(Res.string.core_coach_meters, Res.string.core_coach_feet), Units.minor(meters.toFloat()))
     } else {
-        Strings.app.format(Units.res(R.string.core_coach_km, R.string.core_coach_mi), Units.goalNumber(meters, 1))
+        Strings.app.format(Units.res(Res.string.core_coach_km, Res.string.core_coach_mi), Units.goalNumber(meters, 1))
     }

@@ -3,40 +3,38 @@ package org.openstrap.app.ui.alarms
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.device.SheetClear
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.ChoiceRow
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChoiceRow
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.ui.words.*
 
 /** What a choice is called: a pattern's name as on Buzz pattern. */
 @Composable
-@ReadOnlyComposable
 internal fun choiceName(choice: AppBuzz): String = stringResource(
     when (choice) {
-        AppBuzz.SAME -> R.string.you_apps_same
-        AppBuzz.SINGLE -> R.string.core_settings_buzz_single
-        AppBuzz.DOUBLE -> R.string.core_settings_buzz_double
-        AppBuzz.TRIPLE -> R.string.core_settings_buzz_triple
-        AppBuzz.LONG -> R.string.core_settings_buzz_long
-        AppBuzz.NONE -> R.string.you_apps_never
+        AppBuzz.SAME -> Res.string.you_apps_same
+        AppBuzz.SINGLE -> Res.string.core_settings_buzz_single
+        AppBuzz.DOUBLE -> Res.string.core_settings_buzz_double
+        AppBuzz.TRIPLE -> Res.string.core_settings_buzz_triple
+        AppBuzz.LONG -> Res.string.core_settings_buzz_long
+        AppBuzz.NONE -> Res.string.you_apps_never
     },
 )
 
@@ -66,13 +64,13 @@ internal fun AppBuzzSheet(
         onDismiss, name,
         action = {
             HaloButton(
-                stringResource(R.string.you_apps_try), { onTry(picked) }, size = HaloButtonSize.Small, icon = AppIcons.Vibrate,
+                stringResource(Res.string.you_apps_try), { onTry(picked) }, size = HaloButtonSize.Small, icon = AppIcons.Vibrate,
                 enabled = connected && picked != AppBuzz.NONE,
             )
         },
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
             )
         },
     ) {
@@ -85,9 +83,9 @@ internal fun AppBuzzSheet(
                     )
                 }
             }
-            if (!connected) HaloNote(stringResource(R.string.you_apps_try_offline), variant = NoteVariant.Footnote)
+            if (!connected) HaloNote(stringResource(Res.string.you_apps_try_offline), variant = NoteVariant.Footnote)
             if (tryError != null) HaloNote(tryError, color = MetricColors.warn)
         }
-        SheetClear(stringResource(R.string.you_apps_remove), onRemove)
+        SheetClear(stringResource(Res.string.you_apps_remove), onRemove)
     }
 }

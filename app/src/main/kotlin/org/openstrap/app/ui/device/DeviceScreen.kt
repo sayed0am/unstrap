@@ -54,8 +54,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -68,10 +66,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.alarmsSummary
 import org.openstrap.app.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.alarms.moveReminderSummary
@@ -80,40 +78,40 @@ import org.openstrap.app.ui.alarms.text
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.DestructiveInk
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloConfirmSheet
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloProgress
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.PageField
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.DestructiveInk
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloConfirmSheet
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloProgress
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.PageField
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
 import org.openstrap.app.ui.glow.StrapDrawing
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.zepp.ZeppSignInDialog
 import org.openstrap.app.update.Releases
 import org.openstrap.app.update.UpdateCopy
@@ -126,6 +124,7 @@ import org.openstrap.ui.alarms.StrapProblem
 import org.openstrap.ui.device.DeviceViewModel
 import org.openstrap.ui.device.ScanUiState
 import org.openstrap.ui.firmware.FirmwareViewModel
+import org.openstrap.ui.words.*
 
 /**
  * The line under the strap's name on the Strap page: what it's doing and when it was last heard from ("Connected.
@@ -144,24 +143,24 @@ internal fun strapStateLine(
     is ConnectionState.Connected -> {
         val synced = lastSync ?: (sync as? SyncState.Done)?.atEpochSeconds
         when {
-            connection.charging -> strings.get(R.string.you_strap_state_charging)
-            sync is SyncState.Running -> strings.get(R.string.you_strap_state_syncing)
-            sync is SyncState.Failed -> strings.get(R.string.you_strap_state_not_synced)
-            synced != null -> strings.format(R.string.you_strap_state_synced, agoText(now - synced).lowercase())
-            else -> strings.get(R.string.you_strap_state_connected)
+            connection.charging -> strings.get(Res.string.you_strap_state_charging)
+            sync is SyncState.Running -> strings.get(Res.string.you_strap_state_syncing)
+            sync is SyncState.Failed -> strings.get(Res.string.you_strap_state_not_synced)
+            synced != null -> strings.format(Res.string.you_strap_state_synced, agoText(now - synced).lowercase())
+            else -> strings.get(Res.string.you_strap_state_connected)
         }
     }
-    ConnectionState.BluetoothOff -> strings.get(R.string.you_strap_state_bluetooth_off)
-    ConnectionState.Connecting, ConnectionState.Authenticating -> strings.get(R.string.you_strap_state_connecting)
+    ConnectionState.BluetoothOff -> strings.get(Res.string.you_strap_state_bluetooth_off)
+    ConnectionState.Connecting, ConnectionState.Authenticating -> strings.get(Res.string.you_strap_state_connecting)
     is ConnectionState.Failed -> when {
-        connection.keyRejected -> strings.get(R.string.you_strap_state_key_rejected)
-        lastSeen != null -> strings.format(R.string.you_strap_state_cant_connect_seen, agoText(now - lastSeen).lowercase())
-        else -> strings.get(R.string.you_strap_state_cant_connect)
+        connection.keyRejected -> strings.get(Res.string.you_strap_state_key_rejected)
+        lastSeen != null -> strings.format(Res.string.you_strap_state_cant_connect_seen, agoText(now - lastSeen).lowercase())
+        else -> strings.get(Res.string.you_strap_state_cant_connect)
     }
-    ConnectionState.NotPaired -> strings.get(R.string.you_strap_state_not_paired)
+    ConnectionState.NotPaired -> strings.get(Res.string.you_strap_state_not_paired)
     ConnectionState.Disconnected ->
-        lastSeen?.let { strings.format(R.string.you_strap_state_last_seen, agoText(now - it).lowercase()) }
-            ?: strings.get(R.string.you_strap_state_not_connected)
+        lastSeen?.let { strings.format(Res.string.you_strap_state_last_seen, agoText(now - it).lowercase()) }
+            ?: strings.get(Res.string.you_strap_state_not_connected)
 }
 
 /**
@@ -223,43 +222,43 @@ fun DeviceScreen(
 
     if (confirmDisconnect) {
         HaloConfirmSheet(
-            stringResource(R.string.you_strap_disconnect_title),
+            stringResource(Res.string.you_strap_disconnect_title),
             stringResource(
-                if (sync is SyncState.Running) R.string.you_strap_disconnect_text_syncing else R.string.you_strap_disconnect_text,
+                if (sync is SyncState.Running) Res.string.you_strap_disconnect_text_syncing else Res.string.you_strap_disconnect_text,
             ),
-            confirm = stringResource(R.string.you_strap_disconnect), onConfirm = { confirmDisconnect = false; vm.disconnect() },
+            confirm = stringResource(Res.string.you_strap_disconnect), onConfirm = { confirmDisconnect = false; vm.disconnect() },
             onDismiss = { confirmDisconnect = false },
         )
     }
 
     if (confirmRestart) {
         HaloConfirmSheet(
-            stringResource(R.string.you_strap_restart_title),
-            stringResource(if (sync is SyncState.Running) R.string.you_strap_restart_text_syncing else R.string.you_strap_restart_text),
-            confirm = stringResource(R.string.you_strap_restart), onConfirm = { confirmRestart = false; vm.restartStrap() },
+            stringResource(Res.string.you_strap_restart_title),
+            stringResource(if (sync is SyncState.Running) Res.string.you_strap_restart_text_syncing else Res.string.you_strap_restart_text),
+            confirm = stringResource(Res.string.you_strap_restart), onConfirm = { confirmRestart = false; vm.restartStrap() },
             onDismiss = { confirmRestart = false },
         )
     }
 
     if (confirmForget) {
         HaloConfirmSheet(
-            stringResource(R.string.you_strap_forget_title),
-            stringResource(R.string.you_strap_forget_text),
-            confirm = stringResource(R.string.you_strap_forget), onConfirm = { confirmForget = false; vm.forget() },
+            stringResource(Res.string.you_strap_forget_title),
+            stringResource(Res.string.you_strap_forget_text),
+            confirm = stringResource(Res.string.you_strap_forget), onConfirm = { confirmForget = false; vm.forget() },
             onDismiss = { confirmForget = false }, destructive = true,
         )
     }
 
     // What the strap holds is read from it; until then, or without it, the row just opens its page.
-    val waiting = stringResource(if (strapConnected) R.string.you_strap_reading else R.string.you_strap_on_strap)
+    val waiting = stringResource(if (strapConnected) Res.string.you_strap_reading else Res.string.you_strap_on_strap)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_strap_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_strap_title), onBack) }
 
         val device = paired
         if (device == null) {
             item {
                 StrapCard(
-                    stringResource(R.string.you_strap_no_strap), stringResource(R.string.you_strap_state_not_paired), NotPairedDot,
+                    stringResource(Res.string.you_strap_no_strap), stringResource(Res.string.you_strap_state_not_paired), NotPairedDot,
                     linked = true,
                 )
             }
@@ -273,9 +272,9 @@ fun DeviceScreen(
         // The app's own update is news here too (HaloStrap board, B1).
         if (installedUpdate != null && onUpdates != null) item {
             HaloBanner(
-                BannerKind.Good, stringResource(R.string.you_updates_ready, installedUpdate.versionName),
+                BannerKind.Good, stringResource(Res.string.you_updates_ready, installedUpdate.versionName),
                 note = UpdateCopy.install(installedUpdate, updates.install, recording = false),
-                action = stringResource(R.string.you_updates_view), onAction = onUpdates,
+                action = stringResource(Res.string.you_updates_view), onAction = onUpdates,
             )
         }
         item {
@@ -295,10 +294,10 @@ fun DeviceScreen(
         if (rejected != null) item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 HaloNote(rejected.reason, variant = NoteVariant.Footnote)
-                HaloNote(stringResource(R.string.you_strap_key_rejected_note), variant = NoteVariant.Footnote)
+                HaloNote(stringResource(Res.string.you_strap_key_rejected_note), variant = NoteVariant.Footnote)
             }
         } else if (connection is ConnectionState.Disconnected || failed != null) item {
-            HaloNote(stringResource(R.string.you_strap_away_note), variant = NoteVariant.Footnote)
+            HaloNote(stringResource(Res.string.you_strap_away_note), variant = NoteVariant.Footnote)
         }
         val connected = connection is ConnectionState.Connected
         // "As last read" only says something where a row has a value read from the strap.
@@ -309,37 +308,39 @@ fun DeviceScreen(
         val share = alarms.health?.shareHeartRate
         if (!keyRejected) item {
             val footnotes = listOfNotNull(
-                share?.let { stringResource(R.string.you_strap_share_footnote) },
-                if (connected || !anyRead) null else stringResource(R.string.you_strap_last_read),
+                share?.let { stringResource(Res.string.you_strap_share_footnote) },
+                if (connected || !anyRead) null else stringResource(Res.string.you_strap_last_read),
             )
             PageGroup(
-                heading = stringResource(R.string.you_strap_group_on_strap),
+                heading = stringResource(Res.string.you_strap_group_on_strap),
                 footnote = footnotes.joinToString("\n").ifEmpty { null },
             ) {
                 NavRow(
-                    stringResource(R.string.you_strap_row_alarms), alarmsSummary(alarms) ?: waiting, onClick = onAlarms, divider = false,
+                    stringResource(Res.string.you_strap_row_alarms), alarmsSummary(alarms) ?: waiting, onClick = onAlarms, divider = false,
                     below = true, icon = AppIcons.Alarm, selected = selected == PageRowKeys.ALARMS,
                 )
                 NavRow(
-                    stringResource(R.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications), onClick = onPhoneAlerts,
+                    stringResource(Res.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications), onClick =
+                        onPhoneAlerts,
                     below = true, icon = AppIcons.Vibrate, selected = selected == PageRowKeys.PHONE_ALERTS,
                 )
                 NavRow(
-                    stringResource(R.string.you_strap_row_health_alerts), healthAlertsSummary(alarms) ?: waiting, onClick = onHealthAlerts,
+                    stringResource(Res.string.you_strap_row_health_alerts), healthAlertsSummary(alarms)
+                        ?: waiting, onClick = onHealthAlerts,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEALTH_ALERTS,
                 )
                 if (move != null) NavRow(
-                    stringResource(R.string.you_strap_row_move), moveReminderSummary(move), onClick = onMoveReminder,
+                    stringResource(Res.string.you_strap_row_move), moveReminderSummary(move), onClick = onMoveReminder,
                     below = true, icon = AppIcons.Walking, selected = selected == PageRowKeys.MOVE_REMINDER,
                 )
                 KeepConnectedRow(vm, keepConnected, device.address)
                 // The rows that open a page come first, the switches last.
                 SwitchRow(
-                    stringResource(R.string.you_strap_row_off_body), stringResource(R.string.you_strap_row_off_body_note),
+                    stringResource(Res.string.you_strap_row_off_body), stringResource(Res.string.you_strap_row_off_body_note),
                     wearReminder, vm::setWearReminder,
                 )
                 if (share != null) SwitchRow(
-                    stringResource(R.string.you_strap_row_share), stringResource(R.string.you_strap_row_share_note),
+                    stringResource(Res.string.you_strap_row_share), stringResource(Res.string.you_strap_row_share_note),
                     share, onShareHeartRate, enabled = connected && !alarms.busy,
                 )
             }
@@ -347,49 +348,49 @@ fun DeviceScreen(
         val notTaken = alarms.error?.takeIf { it == StrapProblem.SettingNotTaken }
         if (notTaken != null) item { HaloNote(notTaken.text(), color = MetricColors.warn) }
         item {
-            PageGroup(heading = stringResource(R.string.you_strap_group_software)) {
+            PageGroup(heading = stringResource(Res.string.you_strap_group_software)) {
                 val hasFirmware = FirmwareViewModel.UPDATES_ENABLED || firmware != null
                 if (FirmwareViewModel.UPDATES_ENABLED) {
                     NavRow(
-                        stringResource(R.string.you_strap_row_firmware),
-                        firmware ?: stringResource(R.string.you_firmware_unknown),
+                        stringResource(Res.string.you_strap_row_firmware),
+                        firmware ?: stringResource(Res.string.you_firmware_unknown),
                         onClick = onFirmware, below = true, divider = false, icon = AppIcons.Cpu,
                         selected = selected == PageRowKeys.FIRMWARE,
                     )
                 } else if (firmware != null) {
-                    NavRow(stringResource(R.string.you_strap_row_firmware), firmware, below = true, divider = false, icon = AppIcons.Cpu)
+                    NavRow(stringResource(Res.string.you_strap_row_firmware), firmware, below = true, divider = false, icon = AppIcons.Cpu)
                 }
                 if (updates != null && onUpdates != null) {
                     val now = remember(updates) { System.currentTimeMillis() / 1000 }
                     NavRow(
-                        stringResource(R.string.you_strap_row_app_updates), UpdateCopy.summary(updates, installedVersion, now),
+                        stringResource(Res.string.you_strap_row_app_updates), UpdateCopy.summary(updates, installedVersion, now),
                         onClick = onUpdates, below = true, divider = hasFirmware, icon = AppIcons.ArrowCircleUp,
                         selected = selected == PageRowKeys.UPDATES,
                     )
                 }
                 NavRow(
-                    stringResource(R.string.you_strap_row_zepp),
-                    stringResource(if (zeppSignedIn) R.string.you_strap_signed_in else R.string.you_strap_not_signed_in),
+                    stringResource(Res.string.you_strap_row_zepp),
+                    stringResource(if (zeppSignedIn) Res.string.you_strap_signed_in else Res.string.you_strap_not_signed_in),
                     onClick = onZeppAccount, below = true, divider = hasFirmware || (updates != null && onUpdates != null),
                     icon = AppIcons.Key, selected = selected == PageRowKeys.ZEPP_ACCOUNT,
                 )
             }
         }
         item {
-            PageGroup(footnote = stringResource(R.string.you_strap_forget_note)) {
+            PageGroup(footnote = stringResource(Res.string.you_strap_forget_note)) {
                 if (connected) {
                     ActionRow(
-                        stringResource(R.string.you_strap_disconnect), { confirmDisconnect = true }, divider = false,
+                        stringResource(Res.string.you_strap_disconnect), { confirmDisconnect = true }, divider = false,
                         icon = AppIcons.LinkBreak,
                     )
                 }
                 if (connected && info?.canRestart == true) {
                     ActionRow(
-                        stringResource(R.string.you_strap_row_restart), { confirmRestart = true }, icon = AppIcons.ShutDown,
+                        stringResource(Res.string.you_strap_row_restart), { confirmRestart = true }, icon = AppIcons.ShutDown,
                     )
                 }
                 ActionRow(
-                    stringResource(R.string.you_strap_row_forget), { confirmForget = true }, divider = connected,
+                    stringResource(Res.string.you_strap_row_forget), { confirmForget = true }, divider = connected,
                     icon = AppIcons.Trash, destructive = true,
                 )
             }
@@ -415,7 +416,7 @@ private class KeepConnected(val associate: (address: String) -> Unit)
 private fun rememberKeepConnected(companion: CompanionLink): KeepConnected {
     val context = LocalContext.current
     val say: (String) -> Unit = { Toast.makeText(context.applicationContext, it, Toast.LENGTH_LONG).show() }
-    val notLinked = stringResource(R.string.you_strap_not_linked)
+    val notLinked = stringResource(Res.string.you_strap_not_linked)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         // Backed out of, the offer hides for now and the page says what else keeps the strap connected.
         if (!companion.onResult(result.resultCode)) say(notLinked)
@@ -446,10 +447,10 @@ private fun KeepConnectedRow(vm: DeviceViewModel, keepConnected: KeepConnected, 
     val ignoringBattery by vm.backgroundUnrestricted.collectAsStateWithLifecycle()
     val declined by vm.companionDeclined.collectAsStateWithLifecycle()
     val hidden by vm.backgroundOfferHidden.collectAsStateWithLifecycle()
-    val title = stringResource(R.string.you_strap_row_background)
-    val on = stringResource(R.string.you_value_on)
-    val off = stringResource(R.string.you_value_off)
-    val failed = stringResource(R.string.you_strap_battery_settings_failed)
+    val title = stringResource(Res.string.you_strap_row_background)
+    val on = stringResource(Res.string.you_value_on)
+    val off = stringResource(Res.string.you_value_off)
+    val failed = stringResource(Res.string.you_strap_battery_settings_failed)
     val icon = AppIcons.Bluetooth
     when {
         associated -> NavRow(title, on, icon = icon)
@@ -494,10 +495,10 @@ internal fun StrapCard(
     HaloCard(modifier.fillMaxWidth(), tone = CardTone.lit(StrapGlow)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
             val text: @Composable ColumnScope.() -> Unit = {
-                Text(name, color = Color.White, style = GlowType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, color = Color.White, style = AppType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-                    Text(stateLine, color = Ink.Secondary, style = GlowType.secondary)
+                    Text(stateLine, color = Ink.Secondary, style = AppType.secondary)
                 }
                 if (battery != null) BatteryBar(battery, batteryOn, Modifier.padding(top = Space.S8))
             }
@@ -534,7 +535,7 @@ private fun BatteryBar(percent: Int, on: Boolean, modifier: Modifier = Modifier)
         Box(Modifier.size(width = 150.dp, height = 8.dp).clip(CircleShape).background(Ink.Edge)) {
             Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).fillMaxHeight().background(fill))
         }
-        Text("$percent%", color = if (on) Color.White else GlowType.noteColor, style = GlowType.body)
+        Text("$percent%", color = if (on) Color.White else AppType.noteColor, style = AppType.body)
     }
 }
 
@@ -601,25 +602,25 @@ internal fun StrapHero(
         detail = {
             if (sync is SyncState.Running) {
                 HaloProgress(null)
-                Text(sync.step, style = GlowType.secondary, color = Ink.Secondary)
+                Text(sync.step, style = AppType.secondary, color = Ink.Secondary)
             }
             when {
                 failed != null && !failed.keyRejected -> {
-                    Text(failed.reason, color = MetricColors.warn, style = GlowType.secondary)
+                    Text(failed.reason, color = MetricColors.warn, style = AppType.secondary)
                     // Only with a reconnect scheduled: after the rest nothing happens until the user acts (#149).
                     if (failed.retrying) Text(
-                        stringResource(R.string.you_strap_retrying),
-                        style = GlowType.secondary, color = Ink.Secondary,
+                        stringResource(Res.string.you_strap_retrying),
+                        style = AppType.secondary, color = Ink.Secondary,
                     )
                 }
                 sync is SyncState.Failed -> {
                     Text(
-                        stringResource(R.string.you_strap_sync_stopped, sync.reason), color = MetricColors.warn,
-                        style = GlowType.secondary,
+                        stringResource(Res.string.you_strap_sync_stopped, sync.reason), color = MetricColors.warn,
+                        style = AppType.secondary,
                     )
                     Text(
-                        stringResource(R.string.you_strap_sync_retry, DATA_ON_STRAP),
-                        style = GlowType.secondary, color = Ink.Secondary,
+                        stringResource(Res.string.you_strap_sync_retry, DATA_ON_STRAP),
+                        style = AppType.secondary, color = Ink.Secondary,
                     )
                 }
             }
@@ -648,39 +649,39 @@ private fun RowScope.HeroActions(
             val syncing = sync is SyncState.Running
             if (canFind) {
                 HaloButton(
-                    stringResource(if (finding) R.string.you_strap_find_stop else R.string.you_strap_find), onFind, Modifier.weight(1f),
+                    stringResource(if (finding) Res.string.you_strap_find_stop else Res.string.you_strap_find), onFind, Modifier.weight(1f),
                     icon = if (finding) AppIcons.StopFill else AppIcons.SearchArea, variant = HaloButtonVariant.Glass,
                     size = HaloButtonSize.Card,
                 )
                 // Sync now is the card's one white tap, a circle with just its icon.
-                val label = stringResource(R.string.you_strap_sync_now)
+                val label = stringResource(Res.string.you_strap_sync_now)
                 HaloIconButton(AppIcons.Refresh04, label, onSync, variant = HaloIconVariant.Primary, enabled = !syncing)
             } else {
                 HaloButton(
-                    stringResource(R.string.you_strap_sync_now), onSync, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
+                    stringResource(Res.string.you_strap_sync_now), onSync, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
                     icon = AppIcons.Refresh04, enabled = !syncing, size = HaloButtonSize.Card,
                 )
             }
         }
         connection == ConnectionState.Connecting || connection == ConnectionState.Authenticating ->
             HaloButton(
-                stringResource(R.string.you_action_cancel), onDisconnect, Modifier.weight(1f), variant = HaloButtonVariant.Glass,
+                stringResource(Res.string.you_action_cancel), onDisconnect, Modifier.weight(1f), variant = HaloButtonVariant.Glass,
                 size = HaloButtonSize.Card,
             )
         connection == ConnectionState.BluetoothOff -> {
             val context = LocalContext.current
             HaloButton(
-                stringResource(R.string.you_strap_turn_on_bluetooth), { onBluetooth(context) }, Modifier.weight(1f),
+                stringResource(Res.string.you_strap_turn_on_bluetooth), { onBluetooth(context) }, Modifier.weight(1f),
                 variant = HaloButtonVariant.Primary, icon = AppIcons.Bluetooth, size = HaloButtonSize.Card,
             )
         }
         (connection as? ConnectionState.Failed)?.keyRejected == true ->
             HaloButton(
-                stringResource(R.string.you_pair_again), onForget, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
+                stringResource(Res.string.you_pair_again), onForget, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
                 size = HaloButtonSize.Card,
             )
         else -> HaloButton(
-            stringResource(R.string.you_strap_connect), onConnect, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
+            stringResource(Res.string.you_strap_connect), onConnect, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
             size = HaloButtonSize.Card,
         )
     }
@@ -690,51 +691,51 @@ private fun RowScope.HeroActions(
  * The strap's card: the silver hero lit from below, so it doesn't read as any metric (Halo Strap and Pair boards,
  * `rgba(201,206,214)` from the bottom).
  */
-internal val StrapGlow = org.openstrap.app.ui.glow.draw.heroStyle(org.openstrap.app.ui.glow.StrapSilver, LightAngle.Below)
+internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.app.ui.glow.StrapSilver, LightAngle.Below)
 
 /** The protocol log, for bug reports, opened from the You page; the whole log can be copied (HaloDiagnostics board). */
 @Composable
 fun DiagnosticsScreen(lines: List<String>, contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
-    val label = stringResource(R.string.you_diagnostics_clip_label)
+    val label = stringResource(Res.string.you_diagnostics_clip_label)
     val copy = {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, lines.joinToString("\n")))
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         // Copy is an icon in the header so the title keeps its room at every font size; the labelled button is under the log.
         item {
-            HaloPageHeader(stringResource(R.string.you_diagnostics_title), onBack) {
-                HaloIconButton(AppIcons.Copy, stringResource(R.string.you_diagnostics_copy), copy)
+            HaloPageHeader(stringResource(Res.string.you_diagnostics_title), onBack) {
+                HaloIconButton(AppIcons.Copy, stringResource(Res.string.you_diagnostics_copy), copy)
             }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.you_diagnostics_log), color = GlowType.noteColor, style = GlowType.secondary)
+                    Text(stringResource(Res.string.you_diagnostics_log), color = AppType.noteColor, style = AppType.secondary)
                     Text(
-                        pluralStringResource(R.plurals.you_diagnostics_lines, lines.size, lines.size),
-                        color = GlowType.noteColor, style = GlowType.secondary,
+                        pluralStringResource(Res.plurals.you_diagnostics_lines, lines.size, lines.size),
+                        color = AppType.noteColor, style = AppType.secondary,
                     )
                 }
                 // The log is a black block in a panel, in monospace at 11.5 (the board's). Long lines wrap, so none runs past the edge.
                 HaloCard {
                     Box(
-                        Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(GlowLayout.TileShape).background(Color.Black)
+                        Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(AppLayout.TileShape).background(Color.Black)
                             .verticalScroll(rememberScrollState()).padding(Space.S12),
                     ) {
                         Text(
-                            if (lines.isEmpty()) stringResource(R.string.you_diagnostics_empty) else lines.joinToString("\n"),
-                            style = GlowType.caption.copy(fontFamily = FontFamily.Monospace),
+                            if (lines.isEmpty()) stringResource(Res.string.you_diagnostics_empty) else lines.joinToString("\n"),
+                            style = AppType.caption.copy(fontFamily = FontFamily.Monospace),
                             color = Ink.Secondary, textAlign = TextAlign.Start,
                         )
                     }
                 }
                 HaloButton(
-                    stringResource(R.string.you_diagnostics_copy), copy, Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+                    stringResource(Res.string.you_diagnostics_copy), copy, Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
                     icon = AppIcons.Copy,
                 )
-                HaloNote(stringResource(R.string.you_diagnostics_note), variant = NoteVariant.Footnote)
+                HaloNote(stringResource(Res.string.you_diagnostics_note), variant = NoteVariant.Footnote)
             }
         }
     }
@@ -748,7 +749,7 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
     if (signIn) {
         ZeppSignInDialog(
             preferredApiBase = null,
-            confirmLabel = stringResource(R.string.you_pair_confirm),
+            confirmLabel = stringResource(Res.string.you_pair_confirm),
             requireKey = true,
             onDismiss = { signIn = false },
             onConfirm = { listing, strap ->
@@ -761,26 +762,27 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
     // The pairing steps in one plain panel with the one white tap, then the way in with a key you already have (HaloPair board).
     Column(verticalArrangement = Arrangement.spacedBy(Space.S24)) {
         HaloCard(verticalArrangement = Arrangement.spacedBy(Space.S20)) {
-            Text(stringResource(R.string.you_pair_title), color = Color.White, style = GlowType.headerDate)
-            StepText(stringResource(R.string.you_pair_intro))
-            PairStep(1, stringResource(R.string.you_pair_step_link)) {
-                StepText(stringResource(R.string.you_pair_step_link_text))
-                StepText(stringResource(R.string.you_pair_step_link_note), muted = true)
+            Text(stringResource(Res.string.you_pair_title), color = Color.White, style = AppType.headerDate)
+            StepText(stringResource(Res.string.you_pair_intro))
+            PairStep(1, stringResource(Res.string.you_pair_step_link)) {
+                StepText(stringResource(Res.string.you_pair_step_link_text))
+                StepText(stringResource(Res.string.you_pair_step_link_note), muted = true)
             }
-            PairStep(2, stringResource(R.string.you_pair_step_ready)) {
-                StepText(stringResource(R.string.you_pair_step_ready_text))
-                StepText(stringResource(R.string.you_pair_step_ready_note), muted = true)
+            PairStep(2, stringResource(Res.string.you_pair_step_ready)) {
+                StepText(stringResource(Res.string.you_pair_step_ready_text))
+                StepText(stringResource(Res.string.you_pair_step_ready_note), muted = true)
             }
-            PairStep(3, stringResource(R.string.you_pair_step_sign_in)) {
-                StepText(stringResource(R.string.you_pair_step_sign_in_text))
+            PairStep(3, stringResource(Res.string.you_pair_step_sign_in)) {
+                StepText(stringResource(Res.string.you_pair_step_sign_in_text))
             }
             HaloButton(
-                stringResource(R.string.you_pair_sign_in), { signIn = true }, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary,
+                stringResource(Res.string.you_pair_sign_in), { signIn = true }, Modifier.fillMaxWidth(), variant =
+                    HaloButtonVariant.Primary,
             )
         }
         PageGroup {
             NavRow(
-                stringResource(R.string.you_pair_have_key), stringResource(R.string.you_pair_enter_key), onClick = { manual = true },
+                stringResource(Res.string.you_pair_have_key), stringResource(Res.string.you_pair_enter_key), onClick = { manual = true },
                 below = true, divider = false, icon = AppIcons.Key,
             )
         }
@@ -797,11 +799,11 @@ internal fun PairStep(number: Int, title: String, content: @Composable () -> Uni
             Modifier.size(28.dp).border(1.5.dp, Greys.Line, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$number", style = GlowType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+            Text("$number", style = AppType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                 color = Color.White)
         }
         Column(Modifier.weight(1f).padding(top = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(title, style = GlowType.cardTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = AppType.cardTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             content()
         }
     }
@@ -810,8 +812,8 @@ internal fun PairStep(number: Int, title: String, content: @Composable () -> Uni
 /** A step's text at 14 in #C9CED6, or its note at 13 in #6E7480 when [muted]. */
 @Composable
 private fun StepText(text: String, muted: Boolean = false) {
-    if (muted) Text(text, style = GlowType.secondary, color = GlowType.footnoteColor)
-    else Text(text, style = GlowType.body, color = Ink.Strong)
+    if (muted) Text(text, style = AppType.secondary, color = AppType.footnoteColor)
+    else Text(text, style = AppType.body, color = Ink.Strong)
 }
 
 /** For keys read on a computer or from an earlier pairing: scan for the address, paste the key, pair. */
@@ -837,12 +839,12 @@ private fun ManualPairSheet(
 
     // The sheet of the HaloManualPair board: scan, the straps found as tiles, the two fields, a note, Cancel and Pair.
     HaloSheet(
-        onDismiss, stringResource(R.string.you_pair_manual_title),
+        onDismiss, stringResource(Res.string.you_pair_manual_title),
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel),
+                stringResource(Res.string.you_action_cancel),
                 onDismiss,
-                stringResource(R.string.you_pair_pair),
+                stringResource(Res.string.you_pair_pair),
                 {
                         // A bad key or address only shows a message; a valid one saves the strap and the screen moves to its status.
                         if (DeviceViewModel.normalizeAuthKey(key) != null && DeviceViewModel.isAddress(address)) onDismiss()
@@ -853,25 +855,25 @@ private fun ManualPairSheet(
         },
     ) {
         if (scan.scanning) {
-            HaloButton(stringResource(R.string.you_pair_scan_stop), vm::stopScan, Modifier.fillMaxWidth(), icon = AppIcons.StopFill,
+            HaloButton(stringResource(Res.string.you_pair_scan_stop), vm::stopScan, Modifier.fillMaxWidth(), icon = AppIcons.StopFill,
                 size = HaloButtonSize.Card)
             HaloProgress(null)
         } else {
             HaloButton(
-                stringResource(R.string.you_pair_scan), { onRequestBluetooth { vm.startScan() } }, Modifier.fillMaxWidth(),
+                stringResource(Res.string.you_pair_scan), { onRequestBluetooth { vm.startScan() } }, Modifier.fillMaxWidth(),
                 icon = AppIcons.Bluetooth, size = HaloButtonSize.Card,
             )
         }
         if (locationOff) {
-            HaloNote(stringResource(R.string.you_pair_scan_location_off), color = MetricColors.warn)
+            HaloNote(stringResource(Res.string.you_pair_scan_location_off), color = MetricColors.warn)
             HaloButton(
-                stringResource(R.string.you_pair_scan_location_on),
+                stringResource(Res.string.you_pair_scan_location_on),
                 { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
                 Modifier.fillMaxWidth(), icon = AppIcons.Location01,
             )
         }
-        scan.error?.let { HaloNote(stringResource(R.string.you_pair_scan_failed, it), color = MetricColors.warn) }
-        if (scan.scanning && scan.found.isEmpty()) HaloNote(stringResource(R.string.you_pair_scan_looking))
+        scan.error?.let { HaloNote(stringResource(Res.string.you_pair_scan_failed, it), color = MetricColors.warn) }
+        if (scan.scanning && scan.found.isEmpty()) HaloNote(stringResource(Res.string.you_pair_scan_looking))
         if (scan.found.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
             scan.found.forEach { d ->
                 val selected = d.address == address
@@ -884,32 +886,32 @@ private fun ManualPairSheet(
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S2)) {
-                        Text(d.name, color = Color.White, style = GlowType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(d.address, color = GlowType.noteColor, style = GlowType.secondary.copy(fontFamily = FontFamily.Monospace))
+                        Text(d.name, color = Color.White, style = AppType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(d.address, color = AppType.noteColor, style = AppType.secondary.copy(fontFamily = FontFamily.Monospace))
                     }
                     Text(
-                        if (selected) stringResource(R.string.you_pair_chosen) else stringResource(R.string.you_pair_rssi, d.rssi),
-                        color = if (selected) Color.White else GlowType.noteColor, style = GlowType.secondary,
+                        if (selected) stringResource(Res.string.you_pair_chosen) else stringResource(Res.string.you_pair_rssi, d.rssi),
+                        color = if (selected) Color.White else AppType.noteColor, style = AppType.secondary,
                     )
                 }
             }
         }
         PageField(
-            address, { address = it.uppercase() }, stringResource(R.string.you_pair_address), placeholder = "C8:0F:10:00:00:00",
+            address, { address = it.uppercase() }, stringResource(Res.string.you_pair_address), placeholder = "C8:0F:10:00:00:00",
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
         )
         PageField(
-            key, { key = it }, stringResource(R.string.you_pair_key), placeholder = stringResource(R.string.you_pair_key_placeholder),
+            key, { key = it }, stringResource(Res.string.you_pair_key), placeholder = stringResource(Res.string.you_pair_key_placeholder),
             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             trailing = {
                 HaloButton(
-                    stringResource(if (showKey) R.string.you_action_hide else R.string.you_action_show), { showKey = !showKey },
+                    stringResource(if (showKey) Res.string.you_action_hide else Res.string.you_action_show), { showKey = !showKey },
                     variant = HaloButtonVariant.Text,
                 )
             },
         )
-        HaloNote(stringResource(R.string.you_pair_manual_note))
+        HaloNote(stringResource(Res.string.you_pair_manual_note))
     }
 }
 

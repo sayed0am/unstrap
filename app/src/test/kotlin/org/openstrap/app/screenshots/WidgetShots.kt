@@ -34,7 +34,7 @@ import org.openstrap.app.widget.StartWidget
 import org.openstrap.app.widget.StepsWidget
 import org.openstrap.app.widget.WidgetSamples
 import org.openstrap.app.widget.WidgetSizes
-import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.ui.drawing.GlowMood
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

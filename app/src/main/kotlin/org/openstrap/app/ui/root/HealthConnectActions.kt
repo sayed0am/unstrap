@@ -22,18 +22,17 @@ import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import org.openstrap.app.R
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.health.HcState
 import org.openstrap.app.health.HealthConnectChecks
 import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.device.BackupCopy
 import org.openstrap.app.ui.device.PickBackup
 import org.openstrap.app.ui.device.SaveBackup
 import org.openstrap.app.ui.device.text
 import org.openstrap.core.catching
 import org.openstrap.ui.device.DeviceViewModel
+import org.openstrap.ui.words.*
 
 /** The device view model's messages, each shown once as a toast. */
 @Composable
@@ -69,9 +68,9 @@ internal class HealthConnectActions(
     val offerCalories: () -> Unit,
 )
 
-internal val HC_UNAVAILABLE: String get() = Strings.app.get(R.string.day_hc_unavailable)
-internal val HC_INSTALL_FIRST: String get() = Strings.app.get(R.string.day_hc_install_first)
-private val HC_NOT_GRANTED: String get() = Strings.app.get(R.string.day_hc_not_granted)
+internal val HC_UNAVAILABLE: String get() = Strings.app.get(Res.string.day_hc_unavailable)
+internal val HC_INSTALL_FIRST: String get() = Strings.app.get(Res.string.day_hc_install_first)
+private val HC_NOT_GRANTED: String get() = Strings.app.get(Res.string.day_hc_not_granted)
 
 /**
  * What a Health Connect action says when Health Connect isn't there: install it first where the Play Store has it

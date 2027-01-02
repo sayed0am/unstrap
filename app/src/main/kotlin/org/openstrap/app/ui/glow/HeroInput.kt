@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppType
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Box
@@ -26,17 +31,16 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * The hero's goal typed in (board HaloReadyEveryKind): tapping the big number opens the number keyboard on it, with
@@ -67,7 +71,7 @@ private const val MAX_FIGURES = 5
 @Composable
 internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tint: Color, input: HeroInput) {
     var typing by rememberSaveable { mutableStateOf(false) }
-    val label = stringResource(R.string.ready_type_goal)
+    val label = stringResource(Res.string.ready_type_goal)
     if (!typing) {
         Box(
             Modifier.fillMaxWidth().pressClickable({ typing = true }, Corner.Inner, onClickLabel = label, role = Role.Button),
@@ -102,7 +106,7 @@ internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tin
             if (focused && !it.isFocused) done()
             focused = it.isFocused
         },
-        textStyle = GlowType.body.copy(color = Color.Transparent),
+        textStyle = AppType.body.copy(color = Color.Transparent),
         cursorBrush = SolidColor(Color.Transparent),
         singleLine = true,
         keyboardOptions = KeyboardOptions(

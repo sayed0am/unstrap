@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -20,8 +21,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
-import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.parts.rememberAnimationsOn
+import org.openstrap.ui.theme.AppIcons
 
 /**
  * A beat in time with [bpm], 0 at rest and 1 at its height, to read while drawing so nothing is composed again for it.
@@ -63,7 +64,7 @@ internal fun BeatingHeart(bpm: Int?, size: Dp, modifier: Modifier = Modifier, fu
     val beat = rememberHeartBeat(bpm)
     Icon(
         if (bpm != null) full else AppIcons.Heart, null,
-        tint = if (bpm != null) Color.White else GlowType.noteColor,
+        tint = if (bpm != null) Color.White else AppType.noteColor,
         modifier = modifier.then(
             Modifier.size(size).graphicsLayer {
                 val s = 1f + HEART_SWELL * beat()

@@ -11,14 +11,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.AppContainer
-import org.openstrap.app.R
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.dailyCalories
 import org.openstrap.app.data.day
@@ -36,16 +35,16 @@ import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
 import org.openstrap.app.ui.glow.GlowScoreDetailScreen
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
 import org.openstrap.app.ui.glow.GlowWorkoutsScreen
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.app.ui.glow.LocalDetailDay
-import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.ui.parts.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.RecoveryResult
@@ -53,6 +52,7 @@ import org.openstrap.core.scores.Weights
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.words.*
 import org.openstrap.ui.workout.OpenedWorkout
 import org.openstrap.ui.workout.WorkoutsViewModel
 
@@ -145,11 +145,11 @@ internal fun DetailHost(
 private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
-        item { HaloPageHeader(stringResource(R.string.glow_workout_untitled), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.glow_workout_untitled), onBack) }
         item {
             Text(
-                stringResource(R.string.glow_workout_deleted),
-                color = Ink.Secondary, style = GlowType.secondary,
+                stringResource(Res.string.glow_workout_deleted),
+                color = Ink.Secondary, style = AppType.secondary,
             )
         }
     }

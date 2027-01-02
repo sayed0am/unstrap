@@ -1,5 +1,23 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.ZoneBar
+import org.openstrap.ui.parts.drawZoneLine
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,27 +46,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * A stretch nobody started that looks like a workout: its row on the Activity tab and on Today (board
@@ -75,12 +92,12 @@ internal fun SuggestionRow(s: WorkoutSuggestions.Suggestion, onSee: () -> Unit, 
     val times = Ranges.times(s.start, s.end)
     val day = dayBefore(s.start)
     HaloRow(
-        stringResource(R.string.glow_workout_suggestion_title),
+        stringResource(Res.string.glow_workout_suggestion_title),
         lead = RowLead.tile(AppIcons.Heartbeat, ZONE_COLORS[s.zone]),
         line = {
             RowLine(
-                if (day == null) stringResource(R.string.glow_workout_suggestion_text, times, s.zone + 1)
-                else stringResource(R.string.glow_workout_suggestion_text_day, day, times, s.zone + 1),
+                if (day == null) stringResource(Res.string.glow_workout_suggestion_text, times, s.zone + 1)
+                else stringResource(Res.string.glow_workout_suggestion_text_day, day, times, s.zone + 1),
             )
         },
         below = {
@@ -88,11 +105,11 @@ internal fun SuggestionRow(s: WorkoutSuggestions.Suggestion, onSee: () -> Unit, 
                 SuggestionLine(s)
                 Row(horizontalArrangement = Arrangement.spacedBy(ButtonSpec.PairGap)) {
                     HaloButton(
-                        stringResource(R.string.glow_workout_suggestion_see), onSee, variant = HaloButtonVariant.Primary,
+                        stringResource(Res.string.glow_workout_suggestion_see), onSee, variant = HaloButtonVariant.Primary,
                         size = HaloButtonSize.Small,
                     )
                     HaloButton(
-                        stringResource(R.string.glow_workout_suggestion_dismiss), onDismiss, variant = HaloButtonVariant.Glass,
+                        stringResource(Res.string.glow_workout_suggestion_dismiss), onDismiss, variant = HaloButtonVariant.Glass,
                         size = HaloButtonSize.Small,
                     )
                 }
@@ -199,10 +216,10 @@ internal fun GlowStretchScreen(
     val series = minuteHr ?: FixedList()
     val overlaps = runsInto(taken, from, to)
     HaloSheet(
-        onBack, stringResource(R.string.glow_workout_suggestion_title), note = dayBefore(stretch.first),
+        onBack, stringResource(Res.string.glow_workout_suggestion_title), note = dayBefore(stretch.first),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel), onBack, stringResource(R.string.glow_save),
+                stringResource(Res.string.glow_cancel), onBack, stringResource(Res.string.glow_save),
                 { sport?.let { onSave(from, to, it) } ?: run { picking = PICKING_TO_SAVE } },
                 rightEnabled = minuteHr != null && !overlaps,
             )
@@ -210,14 +227,16 @@ internal fun GlowStretchScreen(
     ) {
         val inside = series.filter { it.first in from until to }.map { it.second }
         Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(Ranges.times(from, to), color = Color.White, style = GlowType.figure, maxLines = 1)
+            Text(Ranges.times(from, to), color = Color.White, style = AppType.figure, maxLines = 1)
             val minutes = ((to - from) / 60).toInt()
             HaloNote(
-                if (inside.isEmpty()) stringResource(R.string.glow_workout_add_range_length, minutes)
-                else stringResource(R.string.glow_workout_suggestion_figures, minutes, Math.round(inside.average()).toInt(), inside.max()),
+                if (inside.isEmpty()) stringResource(Res.string.glow_workout_add_range_length, minutes)
+                else stringResource(
+                    Res.string.glow_workout_suggestion_figures, minutes, Math.round(inside.average()).toInt(), inside.max(),
+                ),
             )
         }
-        if (minuteHr == null) HaloNote(stringResource(R.string.glow_workout_loading))
+        if (minuteHr == null) HaloNote(stringResource(Res.string.glow_workout_loading))
         if (series.size >= 2) {
             val first = minOf(series.first().first, stretch.first)
             val last = maxOf(series.last().first + 60, stretch.last)
@@ -232,20 +251,20 @@ internal fun GlowStretchScreen(
                 HaloNote(clock(last))
             }
             Text(
-                stringResource(if (overlaps) R.string.glow_workout_add_taken else R.string.glow_workout_suggestion_hint),
-                color = if (overlaps) Ink.Strong else GlowType.noteColor, style = GlowType.secondary,
+                stringResource(if (overlaps) Res.string.glow_workout_add_taken else Res.string.glow_workout_suggestion_hint),
+                color = if (overlaps) Ink.Strong else AppType.noteColor, style = AppType.secondary,
             )
             ZoneShare(remember(series, from, to, maxHr, heartZones) { ZoneSeconds(zoneSecondsIn(series, from, to, maxHr, heartZones)) })
         }
         HaloCard(fill = CardFill.Rows) {
             NavRow(
-                stringResource(R.string.glow_workout_add_sport),
-                sport?.let { Workouts.sportName(it) } ?: stringResource(R.string.glow_workout_suggestion_choose),
+                stringResource(Res.string.glow_workout_add_sport),
+                sport?.let { Workouts.sportName(it) } ?: stringResource(Res.string.glow_workout_suggestion_choose),
                 onClick = { picking = PICKING }, divider = false,
             )
         }
         HaloButton(
-            stringResource(R.string.glow_workout_suggestion_dismiss), onNotWorkout, variant = HaloButtonVariant.Secondary,
+            stringResource(Res.string.glow_workout_suggestion_dismiss), onNotWorkout, variant = HaloButtonVariant.Secondary,
             size = HaloButtonSize.Small, icon = AppIcons.X,
         )
     }
@@ -283,7 +302,7 @@ private fun ZoneShare(seconds: ZoneSeconds) {
         ZoneBar(seconds, ZONE_COLORS, Modifier.fillMaxWidth(), height = Space.S8)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S16)) {
             seconds.forEachIndexed { z, s ->
-                if (s > 0) HaloNote(stringResource(R.string.glow_workout_suggestion_zone, z + 1, workoutClock(s.toLong())))
+                if (s > 0) HaloNote(stringResource(Res.string.glow_workout_suggestion_zone, z + 1, workoutClock(s.toLong())))
             }
         }
     }

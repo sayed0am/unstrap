@@ -1,5 +1,26 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.EdgeNeutral
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconSize
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageColumn
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.InfoButton
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.WorkoutMenu
+import org.openstrap.ui.parts.rowSides
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -17,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,13 +53,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.openstrap.app.R
 import org.openstrap.app.device.CalmDown
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.presentation.EarnedLine
@@ -48,20 +65,20 @@ import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.SummaryRewards
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.Info
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.heroStyle
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.CalmDownLine
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
@@ -74,6 +91,7 @@ import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The summary right after a workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): back, the sport and
@@ -187,31 +205,31 @@ fun GlowWorkoutSummaryScreen(
                 Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HaloIconButton(AppIcons.UploadSimple, stringResource(R.string.glow_share), { sharing = true }, size = HaloIconSize.Main)
+                HaloIconButton(AppIcons.UploadSimple, stringResource(Res.string.glow_share), { sharing = true }, size = HaloIconSize.Main)
                 HaloButton(
-                    stringResource(R.string.glow_done), done, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
+                    stringResource(Res.string.glow_done), done, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
                     size = HaloButtonSize.Main,
                 )
             }
-            else HaloButton(stringResource(R.string.glow_done), done, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, size = HaloButtonSize.Main)
+            else HaloButton(stringResource(Res.string.glow_done), done, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, size = HaloButtonSize.Main)
         }) {
         // Back, the sport and when, with Trim and Delete in the menu at the right (board HaloSummaryMenu). Done is
         // only on the bottom edge, beside Share.
         HaloPageHeader(
-            a?.sportName ?: stringResource(R.string.glow_workout_untitled), done,
+            a?.sportName ?: stringResource(Res.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
             subtitle = a?.let {
                 val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000, midLine = it.name != null)
                 if (it.name != null) namedSubtitle(it, time) else time
             },
             onTitle = if (a?.canName == true) ({ naming = true }) else null,
-            titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
+            titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(Res.string.glow_name_title),
             trailing = trim?.let { t ->
-                { WorkoutMenu(stringResource(R.string.glow_workout_delete_phone), onDelete, onTrim = t.open) }
+                { WorkoutMenu(stringResource(Res.string.glow_workout_delete_phone), onDelete, onTrim = t.open) }
             },
         )
         if (summary == null || a == null || trim == null) {
-            HaloNote(stringResource(R.string.glow_workout_loading))
+            HaloNote(stringResource(Res.string.glow_workout_loading))
             return@HaloPageColumn
         }
         val w = a.workout
@@ -258,7 +276,7 @@ fun GlowWorkoutSummaryScreen(
         WorkoutLoadCard(a, usualLoad) { loadInfo = true }
     }
     if (info) InfoSheet(
-        Info(stringResource(R.string.glow_summary_drop_title), SummaryCopy.DROP_MEANING, emptyList(), "", "", ""),
+        Info(stringResource(Res.string.glow_summary_drop_title), SummaryCopy.DROP_MEANING, emptyList(), "", "", ""),
         MetricColors.heart, null, null,
         onDismiss = { info = false },
     )
@@ -274,11 +292,10 @@ fun GlowWorkoutSummaryScreen(
 
 /** The hero's note: when the workout ran, and how long of that it was paused: "17:42 to 18:14, paused 0:20". */
 @Composable
-@ReadOnlyComposable
 private fun heroTimes(a: WorkoutAnalysis): String {
     val times = Ranges.times(a.shownStart, a.end)
     val paused = a.durationSeconds - a.activeSeconds
-    return if (paused <= 0) times else stringResource(R.string.glow_summary_times_paused, times, workoutClock(paused))
+    return if (paused <= 0) times else stringResource(Res.string.glow_summary_times_paused, times, workoutClock(paused))
 }
 
 /**
@@ -304,29 +321,29 @@ private fun CalmDownHero(summary: PhoneSummary, live: CalmDown?, usualDrop: Int?
     val bpmNow = live?.readings?.lastOrNull()?.takeIf { now <= live.until && now - it.first <= 5 }?.second
     // Lit teal only when the drop beats your usual (workout rules, Colour).
     val beats = usualDrop != null && line.drop != null && line.drop >= usualDrop + SummaryCopy.DROP_BAND
-    val ink = if (beats) DropTealInk else GlowType.noteColor
+    val ink = if (beats) DropTealInk else AppType.noteColor
     val body: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.glow_summary_drop_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
-                InfoButton(stringResource(R.string.glow_summary_drop_about), onInfo)
+                Text(stringResource(Res.string.glow_summary_drop_title), color = Color.White, style = AppType.cardTitle, maxLines = 1)
+                InfoButton(stringResource(Res.string.glow_summary_drop_about), onInfo)
             }
             val shown = readings.filter { it.first in (a.end - BeforeS)..(a.end + WorkoutSession.CALM_S) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                     if (line.drop != null) Row(verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                        Text("${line.drop}", color = Color.White, style = GlowType.figureLarge)
+                        Text("${line.drop}", color = Color.White, style = AppType.figureLarge)
                         Text(
-                            stringResource(R.string.glow_summary_drop_unit), Modifier.padding(bottom = Space.S4),
+                            stringResource(Res.string.glow_summary_drop_unit), Modifier.padding(bottom = Space.S4),
                             color = if (beats) ink else DropTealInk,
-                            style = GlowType.secondary,
+                            style = AppType.secondary,
                         )
                     }
-                    Text(line.text, color = ink, style = GlowType.noteSmall)
+                    Text(line.text, color = ink, style = AppType.noteSmall)
                     if (bpmNow != null) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                        Text("$bpmNow", color = Color.White, style = GlowType.figureInline)
-                        Text(stringResource(R.string.glow_summary_unit_bpm_now), color = ink, style = GlowType.noteSmall)
+                        Text("$bpmNow", color = Color.White, style = AppType.figureInline)
+                        Text(stringResource(Res.string.glow_summary_unit_bpm_now), color = ink, style = AppType.noteSmall)
                     }
                 }
                 if (shown.size >= 2) DropLine(shown, a.end, after = if (beats) Color.White else DropTealInk)
@@ -381,7 +398,7 @@ internal fun RouteMap(summary: PhoneSummary, modifier: Modifier = Modifier) {
     if (!Route.mappable(summary.route)) return
     val line = rememberRouteLine(summary)
     val model = routeMapModel()
-    val open = stringResource(R.string.glow_route_map_open)
+    val open = stringResource(Res.string.glow_route_map_open)
     Box(modifier.fillMaxWidth().height(170.dp).clip(Corner.Inner).background(Greys.Card)) {
         WorkoutMap(line.stretches, routeOnly = false, Modifier.fillMaxSize())
         // The map takes touches itself, so a layer above it catches the tap: the card's map is a preview.
@@ -434,36 +451,37 @@ internal fun SplitsList(summary: PhoneSummary, liveRoute: List<Route.Point>): Bo
     fun dot(bpm: Int?) = bpm?.let { zoneColor(it, maxHr, heartZones) } ?: EdgeNeutral
     when {
         rows.isNotEmpty() || laps.isNotEmpty() -> ListPanel(
-            title = stringResource(if (rows.isNotEmpty()) R.string.glow_summary_splits else R.string.glow_summary_laps),
+            title = stringResource(if (rows.isNotEmpty()) Res.string.glow_summary_splits else Res.string.glow_summary_laps),
             note = if (rows.isNotEmpty()) summary.distanceMeters?.let { Units.distance(it, Units.Precision.Workout) } else "${laps.size}",
         ) {
             rows.forEachIndexed { i, r ->
                 MetricRow(
-                    r.name, dot(r.averageBpm), r.time, r.averageBpm?.let { stringResource(R.string.glow_summary_split_average, it) },
+                    r.name, dot(r.averageBpm), r.time, r.averageBpm?.let { stringResource(Res.string.glow_summary_split_average, it) },
                     divider = i > 0, icon = AppIcons.Heart,
                 )
             }
             if (rows.isNotEmpty() && laps.isNotEmpty()) HaloTitle(
-                stringResource(R.string.glow_summary_laps), Modifier.rowSides().padding(top = Space.S12),
+                stringResource(Res.string.glow_summary_laps), Modifier.rowSides().padding(top = Space.S12),
                 variant = TitleVariant.Group,
             )
             laps.forEachIndexed { i, lap ->
                 MetricRow(
-                    stringResource(R.string.glow_summary_lap, lap.index + 1), dot(lap.averageHeartRate), workoutClock(lap.end - lap.start),
+                    stringResource(Res.string.glow_summary_lap, lap.index + 1),
+                    dot(lap.averageHeartRate), workoutClock(lap.end - lap.start),
                     SummaryCopy.lapLine(lap.meters, lap.averageHeartRate),
                     divider = i > 0, icon = AppIcons.Heart,
                 )
             }
         }
         sets.isNotEmpty() -> ListPanel(
-            title = stringResource(R.string.glow_summary_sets_title),
-            note = pluralStringResource(R.plurals.glow_summary_sets_done, sets.size, sets.size),
+            title = stringResource(Res.string.glow_summary_sets_title),
+            note = pluralStringResource(Res.plurals.glow_summary_sets_done, sets.size, sets.size),
         ) {
             sets.forEachIndexed { i, set ->
                 val end = set.end!!
                 MetricRow(
-                    stringResource(R.string.glow_summary_set, set.index + 1), MetricColors.heart, workoutClock(end - set.start),
-                    set.restEnd?.let { stringResource(R.string.glow_summary_set_rest, workoutClock(it - end)) },
+                    stringResource(Res.string.glow_summary_set, set.index + 1), MetricColors.heart, workoutClock(end - set.start),
+                    set.restEnd?.let { stringResource(Res.string.glow_summary_set_rest, workoutClock(it - end)) },
                     divider = i > 0, icon = Score.Load.rowIcon(),
                 )
             }

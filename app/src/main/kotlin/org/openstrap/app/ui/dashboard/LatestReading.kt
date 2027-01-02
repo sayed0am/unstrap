@@ -1,10 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint
+import org.openstrap.ui.words.*
 
 /**
  * Blood oxygen and stress on Today, All metrics, the Recovery tab and the details opened from them: the day's latest
@@ -66,9 +66,9 @@ internal object LatestReading {
     fun spo2Line(at: Long, window: LongRange?, now: Long, strings: Strings = Strings.app, time: (Long) -> String): String {
         val asleep = isAsleep(at, window)
         return if (isStale(at, now)) {
-            strings.format(if (asleep) R.string.glow_today_spo2_asleep_at else R.string.glow_today_spo2_daytime_at, time(at))
+            strings.format(if (asleep) Res.string.glow_today_spo2_asleep_at else Res.string.glow_today_spo2_daytime_at, time(at))
         } else {
-            strings.get(if (asleep) R.string.glow_today_spo2_asleep else R.string.glow_today_spo2_daytime)
+            strings.get(if (asleep) Res.string.glow_today_spo2_asleep else Res.string.glow_today_spo2_daytime)
         }
     }
 
@@ -87,8 +87,8 @@ internal object LatestReading {
         val level = StressLevel.of(value)
         val stale = isStale(at, now)
         return when {
-            tagged && level == StressLevel.High -> if (stale) strings.format(R.string.glow_today_latest_at, time(at)) else null
-            stale -> strings.format(R.string.glow_today_stress_level_at, level.word(strings), time(at))
+            tagged && level == StressLevel.High -> if (stale) strings.format(Res.string.glow_today_latest_at, time(at)) else null
+            stale -> strings.format(Res.string.glow_today_stress_level_at, level.word(strings), time(at))
             else -> level.word(strings)
         }
     }

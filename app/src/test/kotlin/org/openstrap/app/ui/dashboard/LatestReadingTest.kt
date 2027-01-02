@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.parts.NewsTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

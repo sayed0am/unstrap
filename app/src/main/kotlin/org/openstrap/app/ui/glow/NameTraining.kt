@@ -1,5 +1,11 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.PageField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -7,7 +13,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,16 +22,15 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import org.openstrap.app.R
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * Naming a free training (boards HaloNamedTraining, HaloNameTrainingSheet): a pencil by its title on its summary and
@@ -43,9 +47,8 @@ internal fun namesUsed(workouts: List<WorkoutAnalysis>, current: String?): List<
 
 /** A named training's line under its title: what it was, then [day]: "Free training, Sat 7 Nov". */
 @Composable
-@ReadOnlyComposable
 internal fun namedSubtitle(a: WorkoutAnalysis, day: String): String =
-    stringResource(R.string.glow_name_subtitle, Workouts.sportName(a.workout.sportType), day)
+    stringResource(Res.string.glow_name_subtitle, Workouts.sportName(a.workout.sportType), day)
 
 /** The sheet that names [a]: the name, the names of [workouts] to pick from, and what an empty one does. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -62,10 +65,10 @@ internal fun NameTrainingSheet(
         focus.requestFocus()
     }
     HaloSheet(
-        onDismiss, stringResource(R.string.glow_name_title),
+        onDismiss, stringResource(Res.string.glow_name_title),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel), onDismiss, stringResource(R.string.glow_save),
+                stringResource(Res.string.glow_cancel), onDismiss, stringResource(Res.string.glow_save),
                 { onSave(typed); onDismiss() },
             )
         },
@@ -76,11 +79,11 @@ internal fun NameTrainingSheet(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         )
         if (used.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-            HaloNote(stringResource(R.string.glow_name_used))
+            HaloNote(stringResource(Res.string.glow_name_used))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 used.forEach { name -> HaloChip(name, { typed = name }) }
             }
         }
-        HaloNote(stringResource(R.string.glow_name_empty, Workouts.sportName(a.workout.sportType)))
+        HaloNote(stringResource(Res.string.glow_name_empty, Workouts.sportName(a.workout.sportType)))
     }
 }

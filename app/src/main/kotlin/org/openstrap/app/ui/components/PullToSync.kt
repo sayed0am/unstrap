@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.components
 
-import org.openstrap.app.ui.theme.Space
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
+import org.openstrap.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -26,7 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -56,9 +57,10 @@ import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.device.SyncSkip
 import org.openstrap.core.strap.SyncState
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import kotlin.math.roundToInt
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /** How far the pull has gone (1 = far enough to sync) and whether a sync is running. */
 class PullSyncState(val fraction: () -> Float, val syncing: () -> Boolean)
@@ -82,8 +84,8 @@ fun PullToSync(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = LocalContext.current
-    val syncFailed = stringResource(R.string.day_pull_sync_failed, DATA_ON_STRAP)
-    val notConnected = stringResource(R.string.day_pull_not_connected)
+    val syncFailed = stringResource(Res.string.day_pull_sync_failed, DATA_ON_STRAP)
+    val notConnected = stringResource(Res.string.day_pull_not_connected)
     val haptics = LocalHapticFeedback.current
     val feedback = rememberHaptics()
     var pulled by remember { mutableStateOf(false) }
@@ -166,9 +168,9 @@ fun PullSyncReveal() {
             Spacer(Modifier.width(Space.S8))
             val label = stringResource(
                 when {
-                    syncing -> R.string.day_pull_syncing
-                    ready -> R.string.day_pull_release
-                    else -> R.string.day_pull_pull
+                    syncing -> Res.string.day_pull_syncing
+                    ready -> Res.string.day_pull_release
+                    else -> Res.string.day_pull_pull
                 },
             )
             // One line at a time: the old one fades out before the new one fades in, so "Pull to sync strap" never
@@ -177,7 +179,7 @@ fun PullSyncReveal() {
                 label, transitionSpec = { fadeIn(tween(LABEL_FADE_MS, delayMillis = LABEL_FADE_MS)) togetherWith fadeOut(tween(LABEL_FADE_MS)) },
                 label = "pull label",
             ) {
-                Text(it, style = GlowType.secondary, color = HintInk, maxLines = 1)
+                Text(it, style = AppType.secondary, color = HintInk, maxLines = 1)
             }
         }
     }

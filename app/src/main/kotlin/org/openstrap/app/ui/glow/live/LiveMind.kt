@@ -34,21 +34,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.LineDots
-import org.openstrap.app.ui.glow.PlainLine
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.LineDots
+import org.openstrap.ui.parts.PlainLine
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /** The screen dims this long after the last touch. */
 private const val DIM_AFTER_MS = 10_000L
@@ -112,13 +112,13 @@ internal fun LiveMindScreen(
         LiveFrame(r, color, connected, contentPadding, controls, time = null, quiet = true, tapHint = !compact) {
             LiveHero(color, liveAngle(r)) {
                 HeroTitle(
-                    stringResource(R.string.workout_live_mind_time_title),
-                    length?.let { stringResource(R.string.workout_live_mind_length, it / 60) }, tint,
+                    stringResource(Res.string.workout_live_mind_time_title),
+                    length?.let { stringResource(Res.string.workout_live_mind_length, it / 60) }, tint,
                 )
                 MindNumber({ active.value }, tint, onClock = { clock.value = it })
                 HeroLine(
-                    if (length != null) stringResource(R.string.workout_live_mind_buzz) else
-                        stringResource(R.string.workout_live_mind_open), tint,
+                    if (length != null) stringResource(Res.string.workout_live_mind_buzz) else
+                        stringResource(Res.string.workout_live_mind_open), tint,
                 )
             }
             if (split) return@LiveFrame
@@ -127,18 +127,18 @@ internal fun LiveMindScreen(
             val first = values.firstOrNull { it != null }?.toInt()
             LiveCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.workout_live_heart_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                    Text(stringResource(Res.string.workout_live_heart_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                         modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.workout_live_mind_settling), color = GlowType.noteColor, style = GlowType.noteSmall)
+                    Text(stringResource(Res.string.workout_live_mind_settling), color = AppType.noteColor, style = AppType.noteSmall)
                 }
                 // The heart rate as one thin line edge to edge, with a dot at now: no axis, no numbers.
                 PlainLine(values, color, if (compact) 40.dp else 64.dp, smooth = false, dots = LineDots.Last, stroke = 2.dp)
                 Text(
                     bpm?.let { b ->
-                        first?.minus(b)?.takeIf { it > 0 }?.let { stringResource(R.string.workout_live_mind_heart_down, b, it) }
-                            ?: stringResource(R.string.workout_live_mind_heart, b)
+                        first?.minus(b)?.takeIf { it > 0 }?.let { stringResource(Res.string.workout_live_mind_heart_down, b, it) }
+                            ?: stringResource(Res.string.workout_live_mind_heart, b)
                     } ?: WorkoutCopy.noHeartRate(r.paused, connected),
-                    color = LiveLabelInk, style = GlowType.secondary,
+                    color = LiveLabelInk, style = AppType.secondary,
                 )
             }
         }

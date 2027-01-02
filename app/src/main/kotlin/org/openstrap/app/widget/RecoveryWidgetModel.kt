@@ -5,7 +5,7 @@ import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
@@ -99,14 +99,14 @@ data class RecoveryWidgetModel(
 ) {
     /** What TalkBack reads for the dotted number: "78, Ready". */
     val scoreDescription: String?
-        get() = score?.let { s -> word?.let { Strings.app.format(R.string.system_widget_score_word, s, it) } ?: s }
+        get() = score?.let { s -> word?.let { PhoneStrings.app.format(R.string.system_widget_score_word, s, it) } ?: s }
 
     companion object {
-        val TITLE: String get() = Strings.app.get(R.string.widget_recovery_name)
-        val YESTERDAY: String get() = Strings.app.get(R.string.system_widget_recovery_yesterday)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.widget_recovery_name)
+        val YESTERDAY: String get() = PhoneStrings.app.get(R.string.system_widget_recovery_yesterday)
 
         /** A figure the night didn't give. */
-        val NO_READING: String get() = Strings.app.get(R.string.system_widget_recovery_no_reading)
+        val NO_READING: String get() = PhoneStrings.app.get(R.string.system_widget_recovery_no_reading)
 
         /**
          * The widget for [today], or [yesterday] with "Yesterday" as the note while this morning's score isn't in.
@@ -114,7 +114,7 @@ data class RecoveryWidgetModel(
          * not worked out (or that failed), which wait like a day with no night yet.
          */
         fun from(
-            today: RecoveryDay?, yesterday: RecoveryDay?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+            today: RecoveryDay?, yesterday: RecoveryDay?, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): RecoveryWidgetModel {
             today?.takeIf { it.shown.value != null }
                 ?.let { return scored(it, strings.get(R.string.system_widget_recovery_this_morning), locale, strings) }
@@ -129,7 +129,7 @@ data class RecoveryWidgetModel(
             return RecoveryWidgetModel(null, title, null, null, null, line, null, emptyList(), emptyList())
         }
 
-        private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: Strings): RecoveryWidgetModel {
+        private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: PhoneStrings): RecoveryWidgetModel {
             val week = d.week.takeIf { w -> w.count { it.second != null } >= 2 }.orEmpty().mapIndexed { i, (day, score) ->
                 RecoveryWeekDay(DayWords.weekdayNarrow(day, locale), score, i == d.week.lastIndex)
             }
@@ -150,7 +150,7 @@ data class RecoveryWidgetModel(
         }
 
         /** Resting heart rate "52 bpm", HRV "64 ms", Sleep score "82". */
-        fun figures(d: RecoveryDay, strings: Strings = Strings.app): List<RecoveryFigure> {
+        fun figures(d: RecoveryDay, strings: PhoneStrings = PhoneStrings.app): List<RecoveryFigure> {
             val none = strings.get(R.string.system_widget_recovery_no_reading)
             fun value(v: String, unit: String) = strings.format(R.string.system_widget_recovery_figure, v, unit)
             return listOf(
@@ -187,7 +187,7 @@ object RecoveryLayout {
      */
     fun weekColumn(content: Float, dots: Float, word: String?, fontScale: Float = 1f, days: Int = 7): Float {
         val room = content - dots - WORD_GAP_DP - textWidth(word, WORD_SP, fontScale) - WEEK_GAP_DP
-        val gaps = (days - 1).coerceAtLeast(0) * org.openstrap.app.ui.glow.draw.WeekBarsLook.GAP_DP
+        val gaps = (days - 1).coerceAtLeast(0) * org.openstrap.ui.drawing.WeekBarsLook.GAP_DP
         return ((room - gaps) / days.coerceAtLeast(1)).coerceIn(DOTS_MIN_COLUMN_DP, DOTS_COLUMN_DP)
     }
 
@@ -271,7 +271,7 @@ object RecoveryLayout {
             val d = WidgetDots.fit(score, width - wordW, dot)
             val column = weekColumn(width, WidgetDots.width(score, d), m.word, fontScale, m.week.size.coerceAtLeast(1))
             val week = withWeek && m.week.isNotEmpty() &&
-                rowWidth(m, d, fontScale) + WEEK_GAP_DP + org.openstrap.app.ui.glow.draw.WeekBarsLook.width(m.week.size, column) <= width + 0.01f
+                rowWidth(m, d, fontScale) + WEEK_GAP_DP + org.openstrap.ui.drawing.WeekBarsLook.width(m.week.size, column) <= width + 0.01f
             val row = maxOf(WidgetDots.height(d), WidgetText.line(WORD_SP, fontScale), if (week) weekHeight(fontScale, letters) else 0f)
             return Fit(
                 top, d, m.word != null, Spread.of(top.height, row, if (figures) figuresHeight(fontScale) else null),
@@ -297,7 +297,7 @@ object RecoveryLayout {
         val wordW = m.word?.let { WORD_GAP_DP + textWidth(it, WORD_SP, fontScale) } ?: 0f
         // The week of dots on a row of its own across the card, as wide as the days allow.
         val days = m.week.size.coerceAtLeast(1)
-        val column = ((width - (days - 1) * org.openstrap.app.ui.glow.draw.WeekBarsLook.GAP_DP) / days).coerceAtMost(LARGE_DOTS_COLUMN_DP)
+        val column = ((width - (days - 1) * org.openstrap.ui.drawing.WeekBarsLook.GAP_DP) / days).coerceAtMost(LARGE_DOTS_COLUMN_DP)
         fun at(dot: Float, sp: Float, sentence: Boolean, figures: Boolean, withWeek: Boolean = true, letters: Boolean = true): Fit? {
             val d = WidgetDots.fit(score, width - wordW, dot)
             val lines = if (sentence) m.sentence?.let { WidgetText.wrappedLines(it, sp, width, fontScale) }?.takeIf { it <= SENTENCE_LINES } ?: return null else 0

@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.NormalTrend
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.widget.RecoveryWidgetModel
 import org.openstrap.app.widget.WidgetSamples
 
@@ -24,14 +24,7 @@ internal fun RecoveryTrend(recovery: RecoveryWidgetModel, bandLabel: String, mod
     val band = 60f..80f
     NormalTrend(
         values = values,
-        levels = values.map { v ->
-            when {
-                v == null -> null
-                v > band.endInclusive -> DetailCopy.Level.Above
-                v < band.start -> DetailCopy.Level.Below
-                else -> DetailCopy.Level.Inside
-            }
-        },
+        outside = values.map { it != null && it !in band },
         color = MetricColors.readiness,
         modifier = modifier,
         labels = recovery.week.map { it.letter },

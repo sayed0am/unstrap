@@ -35,8 +35,6 @@
     <string name="system_firmware_wait_for_sync">Wait for the sync to finish first.</string>
     <!-- Fast-charge mode is a strap mode where it only charges. -->
     <string name="system_firmware_fast_charge">Turn off fast-charge mode on the strap first.</string>
-    <!-- Why an update can't start, on the Firmware page and as the install's failure. -->
-    <string name="system_firmware_no_service">This strap can\'t take firmware updates from unstrap.</string>
 
     <!-- Why a command to the strap failed: an alarm, a setting, a restart, find my strap, a workout. -->
     <string name="system_command_not_connected">The strap isn\'t connected.</string>

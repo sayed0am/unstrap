@@ -53,6 +53,9 @@ naming:
     ignoreAnnotated: ['Composable']
 
 style:
+  # The words both phones show are one generated property each (Res.string.x), too many to import one by one.
+  WildcardImport:
+    excludeImports: ['org.openstrap.ui.words.*']
   # D9, D10: magic thresholds and sport ids. Named constants and properties are the fix, so they are allowed.
   MagicNumber:
     active: true

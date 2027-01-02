@@ -18,8 +18,8 @@ import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.device.Straps
 import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.i18n.ResourceStrings
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.AndroidStrings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
@@ -27,11 +27,12 @@ import org.openstrap.core.repositories.RoomDayRepository
 import org.openstrap.core.repositories.RoomWorkoutRepository
 import org.openstrap.core.repositories.WorkoutRepository
 import org.openstrap.core.settings.heartZones
+import org.openstrap.ui.words.*
 
 /** Hand-wired dependencies; small enough not to need a DI framework. */
 class AppContainer(val app: Application) {
-    /** The app's text, first so it is there before anything below writes a notification or a widget. */
-    val strings: Strings = ResourceStrings(app).also { Strings.install(it) }
+    /** The phone's own words, first so they are there before anything below writes a notification or a widget. */
+    val strings: PhoneStrings = AndroidStrings(app).also { PhoneStrings.install(it) }.also { Strings.install(SharedStrings) }
 
     /**
      * The one scope for work that lives as long as the app. With a [SupervisorJob], an exception nobody caught goes to

@@ -1,5 +1,32 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloPageColumn
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSearchField
+import org.openstrap.ui.parts.HaloTile
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalPageColumn
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.TileSize
+import org.openstrap.ui.parts.TileTone
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -32,7 +59,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,8 +73,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -58,21 +82,20 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.presentation.chooseSections
 import org.openstrap.app.presentation.exactName
 import org.openstrap.app.presentation.offered
 import org.openstrap.app.presentation.search
 import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.RecentChip
@@ -81,6 +104,7 @@ import org.openstrap.core.scores.SportGroups
 import org.openstrap.core.scores.SportSection
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /* ---------------------------------------------- Choose ----------------------------------------------- */
 
@@ -154,18 +178,18 @@ private fun ChooseBody(
 ) {
     val header: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            HaloIconButton(AppIcons.X, stringResource(R.string.glow_close), onBack)
+            HaloIconButton(AppIcons.X, stringResource(Res.string.glow_close), onBack)
             Spacer(Modifier.width(Space.S12))
-            Text(stringResource(R.string.glow_choose_title), color = Color.White, style = GlowType.pageTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_choose_title), color = Color.White, style = AppType.pageTitle, maxLines = 1)
         }
     }
     val top: @Composable ColumnScope.() -> Unit = {
         StrapLine(connection, liveHeartRate)
         if (usual != null) UsualRow(usual, { onStartUsual(usual.type) }, { onReady(usual.type) })
         // The search opens a page of its own (board ActivitySearchTyping).
-        SearchEntry(stringResource(R.string.glow_choose_search_all), onSearch, modifier)
+        SearchEntry(stringResource(Res.string.glow_choose_search_all), onSearch, modifier)
         if (recent.isNotEmpty()) {
-            HaloTitle(stringResource(R.string.glow_choose_recent), variant = TitleVariant.Group)
+            HaloTitle(stringResource(Res.string.glow_choose_recent), variant = TitleVariant.Group)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 recent.forEach { chip ->
                     when (chip) {
@@ -180,10 +204,10 @@ private fun ChooseBody(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Unfolded (spec 2.4): the sections in a column of their own beside the strap, usual, search and Recent, each
         // side scrolling by itself.
-        if (maxWidth >= GlowLayout.TwoColumnWidth) CompositionLocalProvider(LocalPageColumn provides GlowLayout.MaxContentWidth) {
+        if (maxWidth >= AppLayout.TwoColumnWidth) CompositionLocalProvider(LocalPageColumn provides AppLayout.MaxContentWidth) {
             HaloPageColumn(contentPadding, scroll = false) {
                 header()
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlowLayout.ColumnGap * 2)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppLayout.ColumnGap * 2)) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(Space.S12), content = top)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -205,20 +229,20 @@ private fun ChooseBody(
 @Composable
 private fun UsualRow(s: ChooseSport, onStart: () -> Unit, onOpen: () -> Unit) {
     val color = sportFamilyColor(s.type)
-    val haptics = org.openstrap.app.ui.components.rememberHaptics()
+    val haptics = org.openstrap.ui.parts.rememberHaptics()
     HaloCard(fill = CardFill.Rows, onClick = onOpen) {
         HaloRow(
             Workouts.sportName(s.type), lead = RowLead.sport(SportIcons.of(s.type), color), divider = false,
             line = {
                 Column {
-                    RowLine(stringResource(R.string.glow_choose_your_usual))
+                    RowLine(stringResource(Res.string.glow_choose_your_usual))
                     if (s.line.isNotEmpty()) RowLine(s.line)
                 }
             },
             trail = {
                 HaloButton(
-                    stringResource(R.string.glow_choose_start),
-                    { haptics.perform(org.openstrap.app.ui.components.HapticEvent.WorkoutStart); onStart() },
+                    stringResource(Res.string.glow_choose_start),
+                    { haptics.perform(org.openstrap.ui.parts.HapticEvent.WorkoutStart); onStart() },
                     variant = HaloButtonVariant.Primary, icon = AppIcons.PlayFill,
                 )
             },
@@ -234,8 +258,8 @@ private fun NowCard(type: Int) {
             Workouts.sportName(type), lead = RowLead.sport(SportIcons.of(type), sportFamilyColor(type)), divider = false,
             line = {
                 Column {
-                    RowLine(stringResource(R.string.glow_choose_now))
-                    RowLine(stringResource(R.string.glow_choose_now_note))
+                    RowLine(stringResource(Res.string.glow_choose_now))
+                    RowLine(stringResource(Res.string.glow_choose_now_note))
                 }
             },
         )
@@ -259,7 +283,7 @@ private fun OutdoorBadge(modifier: Modifier = Modifier) {
         modifier.offset(x = 5.dp, y = (-5).dp).size(26.dp).clip(CircleShape).background(Color.Black).padding(Space.S2)
             .clip(CircleShape).background(Greys.Raised),
         contentAlignment = Alignment.Center,
-    ) { Icon(SportIcons.Location, stringResource(R.string.glow_choose_outdoors), tint = Color.White, modifier = Modifier.size(12.dp)) }
+    ) { Icon(SportIcons.Location, stringResource(Res.string.glow_choose_outdoors), tint = Color.White, modifier = Modifier.size(12.dp)) }
 }
 
 
@@ -300,7 +324,7 @@ internal fun SportTile(
         // hyphen ("Cross-" over "training"), else at a hyphenation point, never between any two letters.
         Text(
             name.replace("-", "-\u200B"), color = Ink.Secondary,
-            style = GlowType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
+            style = AppType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -324,18 +348,18 @@ internal fun SportPicker(
     var query by rememberSaveable { mutableStateOf("") }
     val chosen = Workouts.tileType(selected)
     HaloPageList(contentPadding, variant = PageVariant.Workout) {
-        item { HaloPageHeader(title ?: stringResource(if (selected >= 0) R.string.glow_choose_change_title else
-            R.string.glow_choose_pick_title), onBack) }
+        item { HaloPageHeader(title ?: stringResource(if (selected >= 0) Res.string.glow_choose_change_title else
+            Res.string.glow_choose_pick_title), onBack) }
         if (selected >= 0) item(key = "now") { NowCard(selected) }
         if (top != null) item(key = "top") { top() }
-        item { HaloSearchField(query, stringResource(R.string.glow_choose_search), { query = it }) }
+        item { HaloSearchField(query, stringResource(Res.string.glow_choose_search), { query = it }) }
         if (query.isNotBlank()) {
             item(key = "found") { SearchResults(query, onPick) }
             return@HaloPageList
         }
         if (recent.isNotEmpty()) item(key = "recent") {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                HaloTitle(stringResource(R.string.glow_choose_recent), variant = TitleVariant.Group)
+                HaloTitle(stringResource(Res.string.glow_choose_recent), variant = TitleVariant.Group)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                     recent.forEach { SportChip(it, Workouts.shortName(it)) { onPick(it) } }
@@ -357,8 +381,8 @@ private fun SearchResults(query: String, onPick: (Int) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     if (found.isEmpty()) Text(
-        stringResource(R.string.glow_choose_no_match, query.trim()), color = Ink.Secondary,
-        style = GlowType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
+        stringResource(Res.string.glow_choose_no_match, query.trim()), color = Ink.Secondary,
+        style = AppType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
     )
     else FoundRows(found) { keyboard?.hide(); focus.clearFocus(); onPick(it) }
 }
@@ -367,26 +391,24 @@ private fun SearchResults(query: String, onPick: (Int) -> Unit) {
 
 /** A section's title (board HaloChooseSport): the family, as the boards name it. */
 @Composable
-@ReadOnlyComposable
 private fun groupTitle(group: SportGroup): String = stringResource(when (group) {
-    SportGroup.Distance -> R.string.glow_choose_group_distance
-    SportGroup.IndoorCardio -> R.string.glow_choose_group_indoor
-    SportGroup.StrengthIntervals -> R.string.glow_choose_group_strength
-    SportGroup.MindBody -> R.string.glow_choose_group_mind
-    SportGroup.Games -> R.string.glow_choose_group_games
-    SportGroup.Other -> R.string.glow_choose_group_other
+    SportGroup.Distance -> Res.string.glow_choose_group_distance
+    SportGroup.IndoorCardio -> Res.string.glow_choose_group_indoor
+    SportGroup.StrengthIntervals -> Res.string.glow_choose_group_strength
+    SportGroup.MindBody -> Res.string.glow_choose_group_mind
+    SportGroup.Games -> Res.string.glow_choose_group_games
+    SportGroup.Other -> Res.string.glow_choose_group_other
 })
 
 /** The line under a section's title: what its sports record. */
 @Composable
-@ReadOnlyComposable
 private fun groupNote(group: SportGroup): String = stringResource(when (group) {
-    SportGroup.Distance -> R.string.glow_choose_group_distance_note
-    SportGroup.IndoorCardio -> R.string.glow_choose_group_indoor_note
-    SportGroup.StrengthIntervals -> R.string.glow_choose_group_strength_note
-    SportGroup.MindBody -> R.string.glow_choose_group_mind_note
-    SportGroup.Games -> R.string.glow_choose_group_games_note
-    SportGroup.Other -> R.string.glow_choose_group_other_note
+    SportGroup.Distance -> Res.string.glow_choose_group_distance_note
+    SportGroup.IndoorCardio -> Res.string.glow_choose_group_indoor_note
+    SportGroup.StrengthIntervals -> Res.string.glow_choose_group_strength_note
+    SportGroup.MindBody -> Res.string.glow_choose_group_mind_note
+    SportGroup.Games -> Res.string.glow_choose_group_games_note
+    SportGroup.Other -> Res.string.glow_choose_group_other_note
 })
 
 /** A section's colour: its family's, and the board's grey for Other, which has no family of its own. */
@@ -396,7 +418,7 @@ private fun groupColor(group: SportGroup): Color = when (group) {
     SportGroup.StrengthIntervals -> familyColor(Workouts.Family.Strength)
     SportGroup.MindBody -> familyColor(Workouts.Family.MindBody)
     SportGroup.Games -> familyColor(Workouts.Family.Games)
-    SportGroup.Other -> GlowType.footnoteColor
+    SportGroup.Other -> AppType.footnoteColor
 }
 
 /** A sport's own colour: its family's, or Other's grey. */
@@ -430,13 +452,13 @@ private fun SectionHeader(group: SportGroup, count: Int) {
         Box(Modifier.size(width = 4.dp, height = 28.dp).clip(Corner.Pill).background(groupColor(group)))
         Spacer(Modifier.width(Space.S8))
         Column(Modifier.weight(1f)) {
-            Text(groupTitle(group), color = Color.White, style = GlowType.pageTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(groupNote(group), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(groupTitle(group), color = Color.White, style = AppType.pageTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(groupNote(group), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(Space.S8))
         Text(
-            pluralStringResource(R.plurals.glow_choose_sports_count, count, count), color = GlowType.footnoteColor,
-            style = GlowType.noteSmall,
+            pluralStringResource(Res.plurals.glow_choose_sports_count, count, count), color = AppType.footnoteColor,
+            style = AppType.noteSmall,
         )
     }
 }
@@ -463,7 +485,7 @@ private fun FamilyTile(type: Int, selected: Boolean, modifier: Modifier = Modifi
         // A name wider than the tile breaks after its hyphen ("Cross-" over "training"), never between two letters.
         Text(
             Workouts.shortName(type).replace("-", "-\u200B"), color = Ink.Secondary,
-            style = GlowType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
+            style = AppType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -487,13 +509,13 @@ private fun FoundRows(types: List<Int>, onPick: (Int) -> Unit) = ListPanel {
 @Composable
 private fun SearchEntry(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().height(48.dp).clip(GlowLayout.TileShape).background(Greys.Control)
-            .pressClickable(onClick, GlowLayout.TileShape).semantics { role = Role.Button }.padding(horizontal = Space.S16),
+        modifier.fillMaxWidth().height(48.dp).clip(AppLayout.TileShape).background(Greys.Control)
+            .pressClickable(onClick, AppLayout.TileShape).semantics { role = Role.Button }.padding(horizontal = Space.S16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(SportIcons.Search, null, tint = Ink.Secondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(Space.S8))
-        Text(hint, color = Ink.Secondary, style = GlowType.body, maxLines = 1)
+        Text(hint, color = Ink.Secondary, style = AppType.body, maxLines = 1)
     }
 }
 
@@ -526,21 +548,23 @@ private fun SearchPage(contentPadding: PaddingValues, onPick: (Int) -> Unit, onB
     HaloPageList(contentPadding, variant = PageVariant.Workout) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                HaloIconButton(AppIcons.ArrowLeft, stringResource(R.string.glow_back), onBack)
+                HaloIconButton(AppIcons.ArrowLeft, stringResource(Res.string.glow_back), onBack)
                 Spacer(Modifier.width(Space.S12))
                 Box(Modifier.weight(1f).then(modifier)) {
-                    HaloSearchField(query, stringResource(R.string.glow_choose_search_all), { query = it }, Modifier.focusRequester(focus))
+                    HaloSearchField(
+                        query, stringResource(Res.string.glow_choose_search_all), { query = it }, Modifier.focusRequester(focus),
+                    )
                 }
             }
         }
         item {
             Text(
                 when {
-                    query.isBlank() -> stringResource(R.string.glow_choose_all_sports)
-                    found.isEmpty() -> stringResource(R.string.glow_choose_no_match, query.trim())
-                    else -> pluralStringResource(R.plurals.glow_choose_sports_count, found.size, found.size)
+                    query.isBlank() -> stringResource(Res.string.glow_choose_all_sports)
+                    found.isEmpty() -> stringResource(Res.string.glow_choose_no_match, query.trim())
+                    else -> pluralStringResource(Res.plurals.glow_choose_sports_count, found.size, found.size)
                 },
-                color = Ink.Secondary, style = GlowType.secondary,
+                color = Ink.Secondary, style = AppType.secondary,
                     modifier = Modifier.padding(start = Space.S4),
             )
         }

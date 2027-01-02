@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.drawing.plainNumberPaint
+import org.openstrap.ui.drawing.plainText
+import org.openstrap.ui.drawing.DotLayout
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.dotLayout
 import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue

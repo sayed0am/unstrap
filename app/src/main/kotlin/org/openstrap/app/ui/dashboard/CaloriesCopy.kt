@@ -5,8 +5,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.abs
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.Ranges
@@ -16,6 +14,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The words and sums of Calories (calories spec 4.4 to 4.6): the Activity row, the detail's day and its ranges, where
@@ -29,9 +28,9 @@ internal object CaloriesCopy {
     /** The Activity row's line: "Active, of 450. Total 1,468", or "Active, goal met. Total 2,140". */
     fun rowLine(active: Int, goal: Int, total: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
         if (active >= goal) {
-            strings.format(R.string.day_calories_row_line_met, Units.count(total, locale))
+            strings.format(Res.string.day_calories_row_line_met, Units.count(total, locale))
         } else {
-            strings.format(R.string.day_calories_row_line, Units.count(goal, locale), Units.count(total, locale))
+            strings.format(Res.string.day_calories_row_line, Units.count(goal, locale), Units.count(total, locale))
         }
 
     /** How far toward the goal, 0..1, for the row's ring and the detail's bar. */
@@ -41,26 +40,26 @@ internal object CaloriesCopy {
 
     /** The headline's label on Day. */
     fun dayLabel(today: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (today) R.string.day_calories_day_label_today else R.string.day_calories_day_label)
+        strings.get(if (today) Res.string.day_calories_day_label_today else Res.string.day_calories_day_label)
 
     /** Under the goal bar: "102 to your goal of 450", or "Goal of 450 met". */
     fun toGoal(active: Int, goal: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
         if (active >= goal) {
-            strings.format(R.string.day_calories_to_goal_met, Units.count(goal, locale))
+            strings.format(Res.string.day_calories_to_goal_met, Units.count(goal, locale))
         } else {
-            strings.format(R.string.day_calories_to_goal, Units.count(goal - active, locale), Units.count(goal, locale))
+            strings.format(Res.string.day_calories_to_goal, Units.count(goal - active, locale), Units.count(goal, locale))
         }
 
     /** The busiest hour, for the hourly card's note: "Peak 07:00, 228". Null while every hour is under 1 kcal. */
     fun peak(hourly: List<Float>, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
         val h = hourly.indices.maxByOrNull { hourly[it] } ?: return null
         val v = Math.round(hourly[h])
-        return if (v < 1) null else strings.format(R.string.day_calories_peak, hourClock(h, locale), Units.count(v.toLong(), locale))
+        return if (v < 1) null else strings.format(Res.string.day_calories_peak, hourClock(h, locale), Units.count(v.toLong(), locale))
     }
 
     /** An hour's kcal in the headline while it's picked: "active kcal, 07:00 to 08:00". */
     fun hourLabel(hour: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
-        strings.format(R.string.day_calories_hour_label, Ranges.of(hourClock(hour, locale), hourClock(hour + 1, locale)))
+        strings.format(Res.string.day_calories_hour_label, Ranges.of(hourClock(hour, locale), hourClock(hour + 1, locale)))
 
     /** The start of [hour] on the phone's clock: "07:00", or "7:00 AM". */
     private fun hourClock(hour: Int, locale: Locale) = TimeOfDay.minutes(hour * MINUTES_PER_HOUR, locale = locale)
@@ -86,16 +85,16 @@ internal object CaloriesCopy {
         val rows = shown.mapNotNull { w ->
             val kcal = Workouts.activeKcal(w, bmrPerMinute) ?: return@mapNotNull null
             val at = TimeOfDay.format(w.shownStart, zone, locale = locale)
-            val line = strings.format(R.string.day_calories_source_workout_line, at, minutes(w.activeSeconds))
+            val line = strings.format(Res.string.day_calories_source_workout_line, at, minutes(w.activeSeconds))
             Source(w.sportName, line, kcal, w.workout.start, w.workout.sportType)
         }
         return rows + listOf(
             Source(
-                strings.get(R.string.day_calories_source_walking), walkingLine(day.walkingMinutes, strings),
+                strings.get(Res.string.day_calories_source_walking), walkingLine(day.walkingMinutes, strings),
                 Math.round(day.walkingKcal),
             ),
             Source(
-                strings.get(R.string.day_calories_source_everyday), strings.get(R.string.day_calories_source_everyday_line),
+                strings.get(Res.string.day_calories_source_everyday), strings.get(Res.string.day_calories_source_everyday_line),
                 Math.round(day.everydayKcal.coerceAtLeast(0f)),
             ),
         )
@@ -109,9 +108,9 @@ internal object CaloriesCopy {
     /** The walking row's line, from its minutes at a walking cadence outside workouts. */
     fun walkingLine(minutes: Int, strings: Strings = Strings.app): String =
         if (minutes == 0) {
-            strings.get(R.string.day_calories_walking_none)
+            strings.get(Res.string.day_calories_walking_none)
         } else {
-            strings.plural(R.plurals.day_calories_walking, minutes, minutes)
+            strings.plural(Res.plurals.day_calories_walking, minutes, minutes)
         }
 
     /* ---------------------------------------------- Ranges ---------------------------------------------- */
@@ -168,8 +167,8 @@ internal object CaloriesCopy {
 
     /** The headline's label on a range: "active kcal a day, last 7 days". */
     fun rangeLabel(range: Range, strings: Strings = Strings.app): String = when (range) {
-        Range.Year -> strings.get(R.string.day_calories_range_label_year)
-        else -> strings.plural(R.plurals.day_calories_range_label, range.days, range.days)
+        Range.Year -> strings.get(Res.string.day_calories_range_label_year)
+        else -> strings.plural(Res.plurals.day_calories_range_label, range.days, range.days)
     }
 
     /** The headline's word: "Goal met on 4 of 7 days". Null without days. */
@@ -177,7 +176,7 @@ internal object CaloriesCopy {
         if (s.days == 0) {
             null
         } else {
-            strings.format(R.string.day_calories_goal_days, s.goalMet, strings.plural(R.plurals.day_calories_days, s.days, s.days))
+            strings.format(Res.string.day_calories_goal_days, s.goalMet, strings.plural(Res.plurals.day_calories_days, s.days, s.days))
         }
 
     /** The change's figure: "+42", "−18" with a true minus, "0". */
@@ -190,9 +189,9 @@ internal object CaloriesCopy {
     /** The change's name: "vs the 7 days before", "vs the year before". */
     fun vsLabel(range: Range, strings: Strings = Strings.app): String =
         if (range == Range.Year) {
-            strings.get(R.string.day_calories_vs_year)
+            strings.get(Res.string.day_calories_vs_year)
         } else {
-            strings.plural(R.plurals.day_calories_vs_days, range.days, range.days)
+            strings.plural(Res.plurals.day_calories_vs_days, range.days, range.days)
         }
 
     /**
@@ -201,9 +200,9 @@ internal object CaloriesCopy {
     fun rangeSentence(s: RangeSummary, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
         val busiest = s.busiest ?: return null
         val share = s.workoutShare
-        return if (share != null && share >= 1) strings.format(R.string.day_calories_range_workouts, share)
+        return if (share != null && share >= 1) strings.format(Res.string.day_calories_range_workouts, share)
         else strings.format(
-            R.string.day_calories_range_busiest, DayWords.short(busiest.date, locale),
+            Res.string.day_calories_range_busiest, DayWords.short(busiest.date, locale),
             Units.count(Math.round(busiest.active).toLong(), locale),
         )
     }
@@ -223,10 +222,11 @@ internal object CaloriesCopy {
     ): String? {
         if (dayActive == null || dayActive < workout || workout <= 0) return null
         val id = when (date) {
-            today -> if (fromPhone) R.string.day_calories_in_your_day_phone_today else R.string.day_calories_in_your_day_strap_today
+            today -> if (fromPhone) Res.string.day_calories_in_your_day_phone_today else Res.string.day_calories_in_your_day_strap_today
             today.minusDays(1) ->
-                if (fromPhone) R.string.day_calories_in_your_day_phone_yesterday else R.string.day_calories_in_your_day_strap_yesterday
-            else -> if (fromPhone) R.string.day_calories_in_your_day_phone_that_day else R.string.day_calories_in_your_day_strap_that_day
+                if (fromPhone) Res.string.day_calories_in_your_day_phone_yesterday else Res.string.day_calories_in_your_day_strap_yesterday
+            else -> if (fromPhone) Res.string.day_calories_in_your_day_phone_that_day
+            else Res.string.day_calories_in_your_day_strap_that_day
         }
         return strings.format(id, sport, Units.count(workout, locale), Units.count(dayActive, locale))
     }

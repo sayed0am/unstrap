@@ -1,11 +1,10 @@
 package org.openstrap.app.presentation
 
-import androidx.annotation.StringRes
 import java.time.LocalDate
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.core.today.Moment
+import org.openstrap.ui.words.*
 
 /**
  * The header's title for [date] on Today, by [DayWords]: "Today", "Yesterday", the weekday within the week ("Tuesday"),
@@ -24,14 +23,14 @@ fun todayTitle(
     strings: Strings = Strings.app,
 ): String =
     if (date < today) dayTitle(date, today, locale) else when (moment) {
-        Moment.During -> sportType?.let { sportDoing(it, strings) } ?: strings.get(R.string.core_header_during_workout)
-        Moment.After -> sportType?.let { sportNoun(it, strings) }?.let { strings.format(R.string.core_header_after_sport, it) }
-            ?: strings.get(R.string.core_header_after_workout)
-        Moment.WorkoutWindow -> strings.get(R.string.core_header_workout_window)
-        Moment.Waking -> strings.get(R.string.core_header_waking)
-        Moment.Night -> strings.get(R.string.core_header_night)
-        Moment.Evening -> strings.get(R.string.core_header_evening)
-        Moment.Midday -> strings.get(R.string.core_header_midday)
+        Moment.During -> sportType?.let { sportDoing(it, strings) } ?: strings.get(Res.string.core_header_during_workout)
+        Moment.After -> sportType?.let { sportNoun(it, strings) }?.let { strings.format(Res.string.core_header_after_sport, it) }
+            ?: strings.get(Res.string.core_header_after_workout)
+        Moment.WorkoutWindow -> strings.get(Res.string.core_header_workout_window)
+        Moment.Waking -> strings.get(Res.string.core_header_waking)
+        Moment.Night -> strings.get(Res.string.core_header_night)
+        Moment.Evening -> strings.get(Res.string.core_header_evening)
+        Moment.Midday -> strings.get(Res.string.core_header_midday)
     }
 
 /**
@@ -39,31 +38,31 @@ fun todayTitle(
  * sentence ("You usually run around now.") and the evening list's item ("a run").
  */
 private enum class ShortSport(
-    @StringRes val noun: Int, @StringRes val doing: Int, @StringRes val usually: Int, @StringRes val one: Int,
+    val noun: StringResource, val doing: StringResource, val usually: StringResource, val one: StringResource,
 ) {
     Run(
-        R.string.core_header_sport_run, R.string.core_header_doing_run, R.string.core_today_window_usually_run,
-        R.string.core_today_evening_one_run,
+        Res.string.core_header_sport_run, Res.string.core_header_doing_run, Res.string.core_today_window_usually_run,
+        Res.string.core_today_evening_one_run,
     ),
     Walk(
-        R.string.core_header_sport_walk, R.string.core_header_doing_walk, R.string.core_today_window_usually_walk,
-        R.string.core_today_evening_one_walk,
+        Res.string.core_header_sport_walk, Res.string.core_header_doing_walk, Res.string.core_today_window_usually_walk,
+        Res.string.core_today_evening_one_walk,
     ),
     Ride(
-        R.string.core_header_sport_ride, R.string.core_header_doing_ride, R.string.core_today_window_usually_ride,
-        R.string.core_today_evening_one_ride,
+        Res.string.core_header_sport_ride, Res.string.core_header_doing_ride, Res.string.core_today_window_usually_ride,
+        Res.string.core_today_evening_one_ride,
     ),
     Swim(
-        R.string.core_header_sport_swim, R.string.core_header_doing_swim, R.string.core_today_window_usually_swim,
-        R.string.core_today_evening_one_swim,
+        Res.string.core_header_sport_swim, Res.string.core_header_doing_swim, Res.string.core_today_window_usually_swim,
+        Res.string.core_today_evening_one_swim,
     ),
     Hike(
-        R.string.core_header_sport_hike, R.string.core_header_doing_hike, R.string.core_today_window_usually_hike,
-        R.string.core_today_evening_one_hike,
+        Res.string.core_header_sport_hike, Res.string.core_header_doing_hike, Res.string.core_today_window_usually_hike,
+        Res.string.core_today_evening_one_hike,
     ),
     Row(
-        R.string.core_header_sport_row, R.string.core_header_doing_row, R.string.core_today_window_usually_row,
-        R.string.core_today_evening_one_row,
+        Res.string.core_header_sport_row, Res.string.core_header_doing_row, Res.string.core_today_window_usually_row,
+        Res.string.core_today_evening_one_row,
     ),
 }
 
@@ -84,24 +83,24 @@ internal fun sportNoun(sportType: Int, strings: Strings = Strings.app): String? 
 
 /** The workout window's sentence for [sportType]: "You usually run around now.", or "work out" for any other sport or none. */
 internal fun sportUsually(sportType: Int?, strings: Strings = Strings.app): String =
-    strings.get(sportType?.let(::shortSport)?.usually ?: R.string.core_today_window_usually_workout)
+    strings.get(sportType?.let(::shortSport)?.usually ?: Res.string.core_today_window_usually_workout)
 
 /** The verb of [sportType] for "You usually ___ around now": "run", "work out" for any other sport or none. */
 internal fun sportVerb(sportType: Int?, strings: Strings = Strings.app): String = strings.get(
     when (sportType?.let(::shortSport)) {
-        ShortSport.Run -> R.string.core_today_window_verb_run
-        ShortSport.Walk -> R.string.core_today_window_verb_walk
-        ShortSport.Ride -> R.string.core_today_window_verb_ride
-        ShortSport.Swim -> R.string.core_today_window_verb_swim
-        ShortSport.Hike -> R.string.core_today_window_verb_hike
-        ShortSport.Row -> R.string.core_today_window_verb_row
-        null -> R.string.core_today_window_verb_workout
+        ShortSport.Run -> Res.string.core_today_window_verb_run
+        ShortSport.Walk -> Res.string.core_today_window_verb_walk
+        ShortSport.Ride -> Res.string.core_today_window_verb_ride
+        ShortSport.Swim -> Res.string.core_today_window_verb_swim
+        ShortSport.Hike -> Res.string.core_today_window_verb_hike
+        ShortSport.Row -> Res.string.core_today_window_verb_row
+        null -> Res.string.core_today_window_verb_workout
     },
 )
 
 /** One workout of [sportType] as an item of the evening list: "a run", or "a workout" for any other sport. */
 internal fun sportOne(sportType: Int, strings: Strings = Strings.app): String =
-    strings.get(shortSport(sportType)?.one ?: R.string.core_today_evening_one_workout)
+    strings.get(shortSport(sportType)?.one ?: Res.string.core_today_evening_one_workout)
 
 /** A sport as what you're doing ("Running"), for the header during it; its name where no verb reads well. */
 internal fun sportDoing(sportType: Int, strings: Strings = Strings.app): String =

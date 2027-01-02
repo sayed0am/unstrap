@@ -6,13 +6,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.app.testing.SourceTree
+import org.openstrap.ui.drawing.DotSize
 import androidx.compose.ui.graphics.luminance
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.draw.GlowPalette
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.theme.MetricColors
-import java.io.File
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.drawing.GlowPalette
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * The Halo design system's tokens and card rules (docs/design/halo/components.md, type.md, boards HaloSystem and
@@ -21,13 +21,10 @@ import java.io.File
  * design spec's section numbers, kept where a rule carried over unchanged. Rules that only Halo has are in HaloRulesTest.
  */
 class DesignTokenTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
 
     /** Every Kotlin file under ui/, by its path from ui/, as code only. */
     private val sources: Map<String, List<String>> by lazy {
-        uiRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
-            .associate { it.relativeTo(uiRoot).invariantSeparatorsPath to codeOnly(it.readText()).lines() }
+        SourceTree.screens.mapValues { codeOnly(it.value.readText()).lines() }
     }
 
     /** Each line that matches [pattern], as "path:line  text", skipping the files in [except]. */
@@ -40,10 +37,10 @@ class DesignTokenTest {
     @Test fun `the tokens hold the Halo values`() {
         assertEquals(listOf(2.4f, 3f, 3.6f, 4.5f, 6f, 9f), DotSize.entries.map { it.dot.value })
         DotSize.entries.forEach { assertEquals(it.name, it.dot.value * 0.38f, it.gap.value, 1e-4f) }
-        assertEquals(36.dp, GlowLayout.CardCorner)
-        assertEquals(27.dp, GlowLayout.TileCorner)
-        assertEquals(GlowLayout.CardCorner, GlowStyle(Color.White).radius)
-        assertEquals(12.dp, GlowLayout.RowPadding)
+        assertEquals(36.dp, AppLayout.CardCorner)
+        assertEquals(27.dp, AppLayout.TileCorner)
+        assertEquals(AppLayout.CardCorner, GlowStyle(Color.White).radius)
+        assertEquals(12.dp, AppLayout.RowPadding)
         assertEquals(Color(0xFFF66C28), MetricColors.charge)
         assertEquals(Color(0xFFA274F2), MetricColors.evening)
         assertEquals(Color(0xFFFFD23F), MetricColors.calories)
@@ -65,9 +62,9 @@ class DesignTokenTest {
             assertTrue("$ink body luminance $body", body <= GlowPalette.MID_MAX_LUMINANCE + 1e-3f)
             assertTrue("$ink white on body ${1.05f / (body + 0.05f)}", 1.05f / (body + 0.05f) >= 4.5f)
         }
-        assertEquals(0.08f, GlowLayout.HairlineAlpha, 1e-6f)
-        assertEquals(0.06f, GlowLayout.DividerAlpha, 1e-6f)
-        assertEquals(0.12f, GlowLayout.CardEdgeAlpha, 1e-6f)
+        assertEquals(0.08f, AppLayout.HairlineAlpha, 1e-6f)
+        assertEquals(0.06f, AppLayout.DividerAlpha, 1e-6f)
+        assertEquals(0.12f, AppLayout.CardEdgeAlpha, 1e-6f)
     }
 
     /** Plan section 1 (drop: dotted charts outside HaloCharts) and board HaloCharts: lines, grids and panels are solid. */
@@ -104,7 +101,7 @@ class DesignTokenTest {
             Regex("""\bText\(""").findAll(code).forEach { m ->
                 val args = balanced(code, m.range.last)
                 val line = code.substring(0, m.range.first).count { it == '\n' } + 1
-                if ("GlowType.cardTitle" in args && !Regex("""\bmaxLines\s*=\s*[12]\b""").containsMatchIn(args)) found += "$path:$line  Text(${args.trim().take(80)})"
+                if ("AppType.cardTitle" in args && !Regex("""\bmaxLines\s*=\s*[12]\b""").containsMatchIn(args)) found += "$path:$line  Text(${args.trim().take(80)})"
             }
         }
         if (found.isNotEmpty()) fail("A card title is one line, at most two (spec 2.3):\n" + found.joinToString("\n"))
@@ -174,7 +171,7 @@ class DesignTokenTest {
 
     /** Type scale (type.md): the old DotSize steps stay for the widgets, and a call never sets a dot size of its own. */
     @Test fun `every dot-matrix number takes one of the dot sizes`() {
-        assertTrue("found no source under ${uiRoot.absolutePath}", sources.size > 50)
+        assertTrue("found only ${sources.size} sources", sources.size > 50)
         val found = mutableListOf<String>()
         sources.forEach { (path, lines) ->
             val code = lines.joinToString("\n")
@@ -192,16 +189,16 @@ class DesignTokenTest {
     @Test fun `a hero's light and a lit panel are each built in one place`() {
         // The summary, the past workout and the heart rate drop light by effortGlow, Ready's heart and the max heart
         // rate's hero draw drawCardLight in CardLight.kt (component consolidation, 2026-11-04). The share cards light a whole image, not a panel.
-        val found = find(Regex("""lightAngle\s*=\s*LightAngle\.Below,\s*lightLevel"""), except = setOf("glow/CardLight.kt")) +
-            find(Regex("""\bdrawCardLight\("""), except = setOf("glow/CardLight.kt", "glow/ShareCards.kt"))
+        val found = find(Regex("""lightAngle\s*=\s*LightAngle\.Below,\s*lightLevel"""), except = setOf("parts/CardLight.kt")) +
+            find(Regex("""\bdrawCardLight\("""), except = setOf("parts/CardLight.kt", "glow/ShareCards.kt"))
         if (found.isNotEmpty()) fail("Use effortGlow and drawCardLight:\n" + found.joinToString("\n"))
     }
 
-    /** Plan section 1, squircle corners: anything card-sized is a card, a panel or a sheet, and takes [GlowLayout.CardShape]. */
-    @Test fun `cards take their corners from GlowLayout`() {
+    /** Plan section 1, squircle corners: anything card-sized is a card, a panel or a sheet, and takes [AppLayout.CardShape]. */
+    @Test fun `cards take their corners from AppLayout`() {
         val found = mutableListOf<String>()
         sources.forEach { (path, lines) ->
-            if (path == "glow/GlowLayout.kt") return@forEach
+            if (path == "theme/AppLayout.kt") return@forEach
             val code = lines.joinToString("\n")
             Regex("""\b(RoundedCornerShape|CornerRadius)\(""").findAll(code).forEach { m ->
                 val args = balanced(code, m.range.last)
@@ -212,21 +209,21 @@ class DesignTokenTest {
         }
         // A style's own corner (GlowStyle(radius = 36.dp)); a circle's radius in a draw call is drawn in px.
         found += find(Regex("""\bradius\s*=\s*\d+(\.\d+)?\.dp\b(?!\.toPx)"""))
-        if (found.isNotEmpty()) fail("Card corners are GlowLayout.CardCorner (spec 2.4):\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("Card corners are AppLayout.CardCorner (spec 2.4):\n" + found.joinToString("\n"))
         val stale = cornerAllowed.filter { (path, line) ->
             sources[path]?.getOrNull(line - 1)?.let { Regex("""(RoundedCornerShape|CornerRadius)\(""").containsMatchIn(it) } != true
         }
         assertTrue("corner allowlist entries that no longer match: $stale", stale.isEmpty())
     }
 
-    /** Type scale (type.md): sizes come from the GlowType roles. The allowlist only shrinks. */
+    /** Type scale (type.md): sizes come from the AppType roles. The allowlist only shrinks. */
     @Test fun `type sizes come from the type roles`() {
         val counts = sources.mapValues { (_, lines) -> lines.count { Regex("""\bfontSize\s*=""").containsMatchIn(it) } }
             .filterValues { it > 0 }
         val over = counts.filter { (path, n) -> path !in typeHomes && n > (typeNotMigrated[path] ?: 0) }
         if (over.isNotEmpty()) {
             fail(
-                "Text takes its size from a GlowType role (spec 2.3), not a fontSize of its own:\n" +
+                "Text takes its size from an AppType role (spec 2.3), not a fontSize of its own:\n" +
                     over.keys.flatMap { p -> find(Regex("""\bfontSize\s*=""")).filter { it.startsWith("$p:") } }.joinToString("\n"),
             )
         }
@@ -237,17 +234,20 @@ class DesignTokenTest {
 
     /** Type scale (type.md) and plan section 3: no Material type or controls on the Halo screens. */
     @Test fun `the Halo screens and the app's frame take no type or colour from Material`() {
-        // Material's roles are another product's type (spec 2.3). The theme glue in components/Glass.kt and the
+        // Material's roles are another product's type (spec 2.3). The theme glue in parts/Glass.kt and the
         // colorScheme.background blacks behind whole screens stay.
-        val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "components/Insights.kt")
+        val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "parts/NavBar.kt")
         val found = find(
             Regex("""MaterialTheme\.(typography|colorScheme)|\b(IconButton|TextButton|Surface)\(|material3\.Surface\b"""),
-            except = sources.keys.filterNot { (it.startsWith("glow/") || it in frame) && it !in materialNotMigrated }.toSet(),
+            except = sources.keys.filterNot { (SHARED.any(it::startsWith) || it in frame) && it != "parts/Glass.kt" && it !in materialNotMigrated }.toSet(),
         )
-        if (found.isNotEmpty()) fail("Text takes a GlowType role, controls come from PageParts (spec 2.3, 2.4):\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("Text takes an AppType role, controls come from PageParts (spec 2.3, 2.4):\n" + found.joinToString("\n"))
     }
 
     private companion object {
+        /** Where the screens and the parts they share are. */
+        val SHARED = listOf("glow/", "parts/", "pictures/", "drawing/")
+
         /** Glow files still on Material type. Empty since the charts moved ScaleLabel onto ScaleLabels. */
         val materialNotMigrated = emptySet<String>()
 
@@ -257,21 +257,21 @@ class DesignTokenTest {
         /** Card-sized corners on things that aren't cards, by file and line, each with why. */
         val cornerAllowed = setOf(
             // Corner.Menu: a menu is not a card, and its boards (HaloSummaryMenu, HaloTodayHold) draw a plain round 24.
-            "theme/Scale.kt" to 61,
+            "theme/Scale.kt" to 59,
         )
 
         /** Files whose card titles may still wrap, until their step makes them one line. Empty since step 8. */
         val titleNotMigrated = emptySet<String>()
 
         /** Where type sizes are defined. */
-        val typeHomes = setOf("glow/GlowType.kt", "theme/Theme.kt")
+        val typeHomes = setOf("theme/AppType.kt", "theme/Theme.kt")
 
         /**
-         * Files still setting their own type sizes, with how many, until their step moves them to the GlowType roles
+         * Files still setting their own type sizes, with how many, until their step moves them to the AppType roles
          * (audit section 4). The list shrinks with each step and never grows.
          */
         val typeNotMigrated = mapOf(
-            "glow/GlowCharts.kt" to 3,
+            "parts/ChartParts.kt" to 3,
         )
     }
 }

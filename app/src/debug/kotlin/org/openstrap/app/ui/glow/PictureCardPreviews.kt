@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.DotMatrixText
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -11,9 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.widget.WidgetSamples
 
 /** [PictureCard] usual and rimmed. */
@@ -22,11 +26,11 @@ import org.openstrap.app.widget.WidgetSamples
 internal fun PictureCardPreview() {
     val steps = WidgetSamples.steps(PreviewDay, previewLocale())
     PreviewPage {
-        Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
                 CardText(say("Resting heart rate", "نبض الراحة"), "52", say("Usual", "معتاد"))
             }
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
                 CardText(
                     title = say("Skin temperature", "حرارة الجلد"),
                     value = "34.6",
@@ -35,19 +39,19 @@ internal fun PictureCardPreview() {
                 )
             }
         }
-        Spacer(Modifier.height(GlowGrid.Gap))
-        Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
+        Spacer(Modifier.height(CardGrid.Gap))
+        Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
                 CardText("HRV", "41", say("Below your normal", "أقل من معدلك"), MetricColors.hrv)
             }
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) { CardText(steps.title, steps.stepsText, steps.share) }
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) { CardText(steps.title, steps.stepsText, steps.share) }
         }
-        Spacer(Modifier.height(GlowGrid.Gap))
-        Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
+        Spacer(Modifier.height(CardGrid.Gap))
+        Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
                 CardText(say("Heart rate", "نبض القلب"), "71", say("Now", "الآن"))
             }
-            HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
+            HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
                 CardText(say("Last night", "الليلة الماضية"), "7:58", say("Asleep", "نوم"))
             }
         }
@@ -57,13 +61,13 @@ internal fun PictureCardPreview() {
 /** A card's title at the top, its number and status at the foot, as Today's cards lay them out. */
 @Composable
 private fun ColumnScope.CardText(title: String, value: String, status: String, valueColor: Color = Color.White) {
-    Text(title, color = Color.White, style = GlowType.cardTitle)
+    Text(title, color = Color.White, style = AppType.cardTitle)
     Spacer(Modifier.weight(1f))
     DotMatrixText(value, dot = DotSize.Edge, color = valueColor)
     Text(
         status,
         color = Ink.Secondary,
-        style = GlowType.secondary,
+        style = AppType.secondary,
         modifier = Modifier.padding(top = 6.dp),
     )
 }

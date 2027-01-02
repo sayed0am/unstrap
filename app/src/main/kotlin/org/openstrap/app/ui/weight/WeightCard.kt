@@ -18,24 +18,24 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.WeightCardFacts
 import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.CardStatus
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.NumberWithUnit
-import org.openstrap.app.ui.glow.gridSize
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.parts.CardStatus
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.NumberWithUnit
+import org.openstrap.ui.parts.gridSize
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.ui.weight.WeighIns
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.datetime.toJavaLocalDate
+import org.openstrap.ui.words.*
 
 /**
  * Weight on Today (board HaloWeightCard): the weight in force on [day] and when it was taken, how far it moved in the 30
@@ -50,17 +50,17 @@ internal fun WeightCard(
     val facts = remember(data, day, zone) { WeightCardFacts.of(data.entries, day, zone) }
     HaloCard(modifier.fillMaxWidth().gridSize(CardSize.Wide), onClick = onClick) {
         Column {
-            HaloTitle(stringResource(R.string.weight_title), note = facts?.let { copy.taken(it.now) })
+            HaloTitle(stringResource(Res.string.weight_title), note = facts?.let { copy.taken(it.now) })
             if (facts == null) {
                 Text(
-                    stringResource(R.string.weight_none), Modifier.padding(top = Space.S12), color = Color.White, style = GlowType.figure,
+                    stringResource(Res.string.weight_none), Modifier.padding(top = Space.S12), color = Color.White, style = AppType.figure,
                 )
-                CardStatus(stringResource(R.string.weight_card_none), Space.S8, 2)
+                CardStatus(stringResource(Res.string.weight_card_none), Space.S8, 2)
             } else Row(Modifier.padding(top = Space.S12), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     NumberWithUnit(copy.dots(facts.now.kg), copy.unit)
                     CardStatus(
-                        facts.since?.let { copy.cardLine(it, facts.now) } ?: stringResource(R.string.weight_card_first), Space.S8, 2,
+                        facts.since?.let { copy.cardLine(it, facts.now) } ?: stringResource(Res.string.weight_card_first), Space.S8, 2,
                     )
                 }
                 if (facts.line.size > 1) WeightLine(facts, Modifier.padding(start = Space.S12).width(132.dp).height(64.dp))

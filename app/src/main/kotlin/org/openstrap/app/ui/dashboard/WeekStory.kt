@@ -3,11 +3,10 @@ package org.openstrap.app.ui.dashboard
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.SleepHistory
+import org.openstrap.ui.words.*
 
 /*
  * The week story (spec 4.2), opened from Your week on Today: last week day by day, from what the app keeps.
@@ -46,9 +45,9 @@ internal object WeekStory {
 
     /** A day's row under its steps: "42 active minutes, run, 7 h 40 asleep". Null when the day has nothing else. */
     fun dayLine(d: Day, strings: Strings = Strings.app): String? = listOfNotNull(
-        d.activeMinutes?.takeIf { it > 0 }?.let { strings.plural(R.plurals.day_week_active_minutes, it, it) },
+        d.activeMinutes?.takeIf { it > 0 }?.let { strings.plural(Res.plurals.day_week_active_minutes, it, it) },
         d.workouts.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.lowercase() },
-        d.asleepSeconds?.let { strings.format(R.string.day_week_asleep, Units.duration(it)) },
+        d.asleepSeconds?.let { strings.format(Res.string.day_week_asleep, Units.duration(it)) },
     ).joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { null }
 
     /** "Busiest on Thursday, 12,400 steps." Null with fewer than two days of steps, where there's nothing to pick. */
@@ -58,25 +57,25 @@ internal object WeekStory {
         val top = withSteps.maxBy { it.steps!! }
         val day = top.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
         val steps = requireNotNull(top.steps)
-        return strings.plural(R.plurals.day_week_busiest, steps, Units.count(steps, locale), day)
+        return strings.plural(Res.plurals.day_week_busiest, steps, Units.count(steps, locale), day)
     }
 
     /** Workouts against the week before: "3 workouts, 1 more than the week before." Null without a week before. */
     fun workoutsChange(now: Int, before: Int?, strings: Strings = Strings.app): String? {
         before ?: return null
         return when {
-            now == 0 && before == 0 -> strings.get(R.string.day_week_workouts_none)
-            now == before -> strings.plural(R.plurals.day_week_workouts_same, now, now)
-            now > before -> strings.plural(R.plurals.day_week_workouts_more, now, now, now - before)
-            else -> strings.plural(R.plurals.day_week_workouts_fewer, now, now, before - now)
+            now == 0 && before == 0 -> strings.get(Res.string.day_week_workouts_none)
+            now == before -> strings.plural(Res.plurals.day_week_workouts_same, now, now)
+            now > before -> strings.plural(Res.plurals.day_week_workouts_more, now, now, now - before)
+            else -> strings.plural(Res.plurals.day_week_workouts_fewer, now, now, before - now)
         }
     }
 
     /** The steps against the week before, from [TodayCopy.stepsPercent]: "Steps up 12% on the week before." */
     fun stepsChange(percent: Int, strings: Strings = Strings.app): String = when {
-        percent == 0 -> strings.get(R.string.day_week_steps_steady)
-        percent > 0 -> strings.format(R.string.day_week_steps_up, percent)
-        else -> strings.format(R.string.day_week_steps_down, -percent)
+        percent == 0 -> strings.get(Res.string.day_week_steps_steady)
+        percent > 0 -> strings.format(Res.string.day_week_steps_up, percent)
+        else -> strings.format(Res.string.day_week_steps_down, -percent)
     }
 
     /**
@@ -100,7 +99,7 @@ internal object WeekStory {
         val end = week.endInclusive
         val month = { d: LocalDate -> d.month.getDisplayName(TextStyle.SHORT, locale) }
         val from = if (start.month == end.month) "${start.dayOfMonth}" else "${start.dayOfMonth} ${month(start)}"
-        return strings.format(R.string.day_week_label, Ranges.of(from, "${end.dayOfMonth} ${month(end)}"))
+        return strings.format(Res.string.day_week_label, Ranges.of(from, "${end.dayOfMonth} ${month(end)}"))
     }
 
     /** One row of Day by day: a day, or a run of days with nothing recorded folded into one ("Monday to Thursday"). */
@@ -117,7 +116,7 @@ internal object WeekStory {
             if (d.steps != null || line != null) { rows += Row(name(d), d.steps, line); i++; continue }
             var j = i
             while (j + 1 < days.size && days[j + 1].steps == null && dayLine(days[j + 1], strings) == null) j++
-            rows += Row(if (j == i) name(d) else Ranges.of(name(d), name(days[j])), null, strings.get(R.string.day_week_nothing))
+            rows += Row(if (j == i) name(d) else Ranges.of(name(d), name(days[j])), null, strings.get(Res.string.day_week_nothing))
             i = j + 1
         }
         return rows

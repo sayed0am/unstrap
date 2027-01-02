@@ -6,9 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.glow.PageSpec
-import org.openstrap.app.ui.theme.ControlSurface
-import java.io.File
+import org.openstrap.app.testing.SourceTree
+import org.openstrap.ui.theme.PageSpec
+import org.openstrap.ui.theme.ControlSurface
 
 /**
  * The details' rules (docs/design/halo/detail-rules.md sections 1 to 3, boards HaloDetailRecovery, HaloDetailSteps and
@@ -17,13 +17,10 @@ import java.io.File
  * HaloRulesTest.
  */
 class DetailRulesTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
 
     /** Every Kotlin file under ui/, by its path from ui/, with comments blanked. */
     private val sources: Map<String, String> by lazy {
-        uiRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
-            .associate { it.relativeTo(uiRoot).invariantSeparatorsPath to withoutComments(it.readText()) }
+        SourceTree.screens.mapValues { withoutComments(it.value.readText()) }
     }
 
     private fun lineOf(code: String, at: Int) = code.substring(0, at).count { it == '\n' } + 1
@@ -68,7 +65,7 @@ class DetailRulesTest {
     /** Detail rules section 1.2 and settings rules B1: back is the 44 squircle from PageHeader, never a page's own arrow. */
     @Test fun `every page has the one page header`() {
         // Spec 3.4: the round back button and the page title, from PageHeader. No bare arrow of a page's own.
-        val found = sources.filterKeys { it != "glow/HaloPage.kt" && it !in HEADER_NOT_MIGRATED }.flatMap { (path, code) ->
+        val found = sources.filterKeys { it != "parts/HaloPage.kt" && it !in HEADER_NOT_MIGRATED }.flatMap { (path, code) ->
             Regex("""\bAppIcons\.ArrowLeft\b""").findAll(code).map { "$path:${lineOf(code, it.range.first)}" }.toList()
         }
         if (found.isNotEmpty()) fail("A page's way back is PageHeader's back button (spec 3.4):\n" + found.joinToString("\n"))
@@ -81,7 +78,7 @@ class DetailRulesTest {
         // Audit step 7: no coloured switch in a detail header, and no type of a detail's own (spec 2.3, 6.2).
         val found = (DETAILS + "glow/InfoSheet.kt").flatMap { path ->
             val code = sources.getValue(path)
-            Regex("""\bGlowSwitch\(|\bSwitch\(|\bfontSize\s*=|MaterialTheme\.typography\.(?!labelLarge)""").findAll(code)
+            Regex("""\bAppSwitch\(|\bSwitch\(|\bfontSize\s*=|MaterialTheme\.typography\.(?!labelLarge)""").findAll(code)
                 .map { "$path:${lineOf(code, it.range.first)}  ${it.value}" }.toList()
         }
         if (found.isNotEmpty()) fail("Details take their controls and type from the design system:\n" + found.joinToString("\n"))

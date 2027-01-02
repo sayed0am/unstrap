@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.Pane
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.parts.Pane
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard
 
@@ -97,7 +97,7 @@ fun TodaySlot.lookOr(moment: Moment?, live: Boolean = false): CardLook = look ?:
 
 /**
  * Where each slot goes on a wide screen: the hero and strips span both columns, the rows between take turns (a Small
- * pair stays together), as [org.openstrap.app.ui.glow.GlowScreenList] lays them out. With [smallsAcross] (columns too
+ * pair stays together), as [org.openstrap.ui.parts.ScreenList] lays them out. With [smallsAcross] (columns too
  * narrow for Smalls) a Small pair spans both columns.
  */
 fun todayPanes(slots: List<TodaySlot>, smallsAcross: Boolean = false): List<Pane> = alternatingPanes(slots.map { it.size }, smallsAcross)
@@ -131,7 +131,7 @@ private fun TodaySlot.movable() =
 private fun rowStarts(slots: List<TodaySlot>): Set<Int> {
     var at = 0
     return buildSet {
-        org.openstrap.app.ui.glow.packGrid(slots.map { it.size to it }).forEach { add(at); at += it.items().size }
+        org.openstrap.ui.theme.packGrid(slots.map { it.size to it }).forEach { add(at); at += it.items().size }
         add(at)
     }
 }

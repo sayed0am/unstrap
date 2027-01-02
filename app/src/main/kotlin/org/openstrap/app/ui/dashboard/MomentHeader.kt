@@ -1,8 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.theme.Space
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -40,11 +39,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import org.openstrap.app.ui.components.growClick
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.parts.growClick
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /** How far a swipe on the header has to travel to change the day. */
 private val SwipeDistance = 56.dp
@@ -83,9 +83,9 @@ fun MomentHeader(
                 growClick(onOpenYou).let { g ->
                     HaloIconButton(
                         AppIcons.User,
-                        stringResource(if (updateWaiting) R.string.day_header_you_update else R.string.day_header_you),
+                        stringResource(if (updateWaiting) Res.string.day_header_you_update else Res.string.day_header_you),
                         g.onClick, g.modifier,
-                        clickLabel = stringResource(R.string.day_header_open_you), dot = updateWaiting,
+                        clickLabel = stringResource(Res.string.day_header_open_you), dot = updateWaiting,
                     )
                 }
             },
@@ -94,8 +94,8 @@ fun MomentHeader(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onOpenAllMetrics != null) {
                         HaloIconButton(
-                            AppIcons.ChartBar, stringResource(R.string.day_header_all_metrics), onOpenAllMetrics,
-                            clickLabel = stringResource(R.string.day_header_open_all_metrics),
+                            AppIcons.ChartBar, stringResource(Res.string.day_header_all_metrics), onOpenAllMetrics,
+                            clickLabel = stringResource(Res.string.day_header_open_all_metrics),
                         )
                         Spacer(Modifier.width(Space.S8))
                     }
@@ -118,7 +118,7 @@ private fun CentredRow(
     overhang: androidx.compose.ui.unit.Dp, start: @Composable () -> Unit, centre: @Composable () -> Unit, end: @Composable () -> Unit,
 ) {
     Layout(
-        listOf(start, centre, end), Modifier.fillMaxWidth().height(org.openstrap.app.ui.glow.PageSpec.TabHeaderHeight),
+        listOf(start, centre, end), Modifier.fillMaxWidth().height(org.openstrap.ui.theme.PageSpec.TabHeaderHeight),
     ) { (s, c, e), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val sp = s.first().measure(loose)
@@ -149,9 +149,9 @@ private fun DaySwitcher(
     val prev by rememberUpdatedState(onPrev)
     val next by rememberUpdatedState(onNext)
     val canNext by rememberUpdatedState(hasNext)
-    val description = stringResource(R.string.day_header_day_description, title, dateLine(date))
+    val description = stringResource(Res.string.day_header_day_description, title, dateLine(date))
     Row(
-        modifier.height(org.openstrap.app.ui.glow.PageSpec.TabHeaderHeight)
+        modifier.height(org.openstrap.ui.theme.PageSpec.TabHeaderHeight)
             .pointerInput(threshold) {
                 detectHorizontalDragGestures(
                     onDragStart = { dragging = true },
@@ -174,18 +174,18 @@ private fun DaySwitcher(
         Peek(peekDay(date.minusDays(1)))
         Column(
             Modifier.padding(horizontal = Space.S16).widthIn(max = 200.dp).clip(CircleShape)
-                .clickable(onClickLabel = stringResource(R.string.day_header_pick_day), onClick = onPick)
+                .clickable(onClickLabel = stringResource(Res.string.day_header_pick_day), onClick = onPick)
                 .padding(horizontal = Space.S8, vertical = Space.S4)
                 .semantics { contentDescription = description },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
-                title, color = Ink.Secondary, style = GlowType.moment,
+                title, color = Ink.Secondary, style = AppType.moment,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
             Text(
-                dateLine(date), color = Color.White, style = GlowType.headerDate,
+                dateLine(date), color = Color.White, style = AppType.headerDate,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -195,7 +195,7 @@ private fun DaySwitcher(
 
 @Composable
 private fun Peek(text: String) {
-    Text(text, Modifier.width(PeekWidth), color = Ink.Tertiary, style = GlowType.body, maxLines = 1, softWrap = false)
+    Text(text, Modifier.width(PeekWidth), color = Ink.Tertiary, style = AppType.body, maxLines = 1, softWrap = false)
 }
 
 // The avatar's surface when not glass; the header's buttons are the tab bar's glass ([RoundIconButton] glass).

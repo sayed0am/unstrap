@@ -7,8 +7,8 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.i18n.ResourceStrings
-import org.openstrap.app.testing.FileStrings
+import org.openstrap.app.i18n.AndroidStrings
+import org.openstrap.app.testing.PhoneFileStrings
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -23,14 +23,14 @@ class UpdateStringsTest {
     private val r220 = Release("v2.2.0", listOf(2, 2, 0), "", Instant.parse("2026-10-25T13:38:41Z"), "https://example.com", apk, null)
 
     @Test fun `a size follows the language's decimal mark, no longer always a point`() {
-        assertEquals("20.3 MB", UpdateCopy.megabytes(20_264_590, FileStrings(Locale.US)))
-        assertEquals("20,3 MB", UpdateCopy.megabytes(20_264_590, FileStrings(Locale.GERMANY)))
-        assertEquals("Download and install, 20,3 MB", UpdateCopy.install(r220, Install.Idle, recording = false, FileStrings(Locale.GERMANY)))
+        assertEquals("20.3 MB", UpdateCopy.megabytes(20_264_590, PhoneFileStrings(Locale.US)))
+        assertEquals("20,3 MB", UpdateCopy.megabytes(20_264_590, PhoneFileStrings(Locale.GERMANY)))
+        assertEquals("Download and install, 20,3 MB", UpdateCopy.install(r220, Install.Idle, recording = false, PhoneFileStrings(Locale.GERMANY)))
     }
 
     @Test @Config(qualifiers = "de-rDE")
     fun `the app's own strings format in the phone's language too`() {
-        val strings = ResourceStrings(ApplicationProvider.getApplicationContext())
+        val strings = AndroidStrings(ApplicationProvider.getApplicationContext())
         assertEquals("Downloading, 1,5 MB", UpdateCopy.install(r220, Install.Downloading("v2.2.0", 1_500_000, 0), recording = false, strings))
     }
 

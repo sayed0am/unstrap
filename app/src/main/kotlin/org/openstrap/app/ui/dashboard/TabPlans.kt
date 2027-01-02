@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.Pane
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.parts.Pane
 
 /*
  * The cards of the Recovery, Sleep and Activity tabs, in order, each with its look and the column it takes on a wide

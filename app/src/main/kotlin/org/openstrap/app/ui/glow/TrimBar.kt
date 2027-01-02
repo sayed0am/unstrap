@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -26,21 +31,20 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.ui.words.*
 
 /** The trim frame's sides, the handles. The strip is inset by as much so either side can reach its end. */
 internal val TrimSide = 12.dp
@@ -284,7 +288,7 @@ internal fun HaloTrimSheet(trim: WorkoutTrim) {
     if (!trim.isOpen) return
     val summary = trim.summary
     val note = SummaryCopy.trimRecorded(clock(summary.recordedStart), clock(summary.recordedEnd))
-    HaloSheet(trim.close, stringResource(R.string.glow_workout_trim_title), note = note) {
+    HaloSheet(trim.close, stringResource(Res.string.glow_workout_trim_title), note = note) {
         HaloTrimContent(summary, onSave = { from, to -> trim.close(); trim.save(from, to) }, onCancel = trim.close)
     }
 }
@@ -308,7 +312,7 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         Text(
             SummaryCopy.trimHeader(clock(from), clock(to), to - from), color = Color.White,
-            style = GlowType.sentence,
+            style = AppType.sentence,
         )
         // Recorded is all it can reach for now: the core and the reach are one, so the bar only trims.
         TrimBar(
@@ -316,11 +320,11 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
             colorOf = { v -> WorkoutRecorder.liveZone(v.toInt(), a.maxHeartRate, heartZones)?.let { ZONE_COLORS[it] } },
             onChange = { f, t -> from = f; to = t },
         )
-        Text(SummaryCopy.TRIM_HINT, color = GlowType.noteColor, style = GlowType.secondary)
+        Text(SummaryCopy.TRIM_HINT, color = AppType.noteColor, style = AppType.secondary)
         ButtonPair(
-            stringResource(R.string.glow_cancel),
+            stringResource(Res.string.glow_cancel),
             onCancel,
-            stringResource(R.string.glow_save),
+            stringResource(Res.string.glow_save),
             { onSave(from, to) },
         )
     }

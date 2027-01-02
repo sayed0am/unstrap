@@ -4,13 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.ui.alarms.ROW_VALUE_MAX
 import org.openstrap.app.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.device.StrapGlow
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapChoice
 import org.openstrap.ui.alarms.AlarmsUiState
-import java.io.File
 
 /**
  * The settings pages (rewards-settings-rules.md part B, boards HaloProfile, HaloQuietHoursSheet and the Strap boards:
@@ -19,20 +19,18 @@ import java.io.File
  * fails with file and line.
  */
 class PageRulesTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
 
     /** The page files, by their path from ui/. */
     private val pages = listOf(
         "alarms/AlarmsScreen.kt", "alarms/PhoneAlertsScreen.kt", "alarms/AppBuzzScreen.kt", "alarms/AppBuzzSheet.kt",
         "alarms/BedtimeBuzzScreen.kt",
         "device/DeviceScreen.kt", "device/GoalsSheet.kt", "device/ProfileScreen.kt", "device/YouPage.kt", "firmware/FirmwareScreen.kt", "glow/EditTodaySheet.kt",
-        "glow/PageParts.kt", "zepp/ZeppSignIn.kt",
+        "parts/PageParts.kt", "zepp/ZeppSignIn.kt",
         "weight/WeightPage.kt", "weight/WeightSheets.kt", "weight/WeightWheels.kt",
     )
 
     private fun scan(pattern: Regex): List<String> = pages.flatMap { path ->
-        val file = File(uiRoot, path)
+        val file = SourceTree.screens.getValue(path)
         assertTrue("missing $path", file.isFile)
         codeOnly(file.readText()).lines().mapIndexedNotNull { i, line ->
             if (pattern.containsMatchIn(line)) "$path:${i + 1}  ${line.trim()}" else null
@@ -50,10 +48,10 @@ class PageRulesTest {
         if (found.isNotEmpty()) fail("Pages are built from HaloButton, PageField, HaloSheet and the rest (spec 3.4):\n" + found.joinToString("\n"))
     }
 
-    /** Type scale (type.md): page text uses a GlowType role. */
-    @Test fun `pages take their type from GlowType`() {
-        val found = scan(Regex("""MaterialTheme\.(typography|colorScheme)|\bfontSize\s*=|GlowType\.(label|title|headline)\b"""))
-        if (found.isNotEmpty()) fail("Page text uses a GlowType role and the page's colours (spec 2.3):\n" + found.joinToString("\n"))
+    /** Type scale (type.md): page text uses an AppType role. */
+    @Test fun `pages take their type from AppType`() {
+        val found = scan(Regex("""MaterialTheme\.(typography|colorScheme)|\bfontSize\s*=|AppType\.(label|title|headline)\b"""))
+        if (found.isNotEmpty()) fail("Page text uses an AppType role and the page's colours (spec 2.3):\n" + found.joinToString("\n"))
     }
 
     /** Settings rules B3, value row and nav row: the value under or beside the name stays one line. */
@@ -70,10 +68,10 @@ class PageRulesTest {
     @Test fun `Profile asks for sex in a labelled picker sheet, not bare symbols`() {
         // Audit section 5: two unlabelled round icons beside Age read as a bulb and a magnifier. Words, in a sheet
         // (HaloProfile board: Sex is a value row that opens Female and Male as segments, with Cancel and Save).
-        val profile = File(uiRoot, "device/ProfileScreen.kt").readText()
+        val profile = SourceTree.screens.getValue("device/ProfileScreen.kt").readText()
         assertTrue("no round sex buttons", "SexToggle" !in profile && "GenderFemale" !in profile && "GenderMale" !in profile)
-        // The words are in res/values (i18n), so the segments read them from there.
-        val segments = Regex("""SegmentSheet\(\s*stringResource\(R\.string\.you_profile_row_sex\),\s*listOf\(stringResource\(R\.string\.you_profile_sex_female\), stringResource\(R\.string\.you_profile_sex_male\)\)""")
+        // The words are in :ui's resources, so the segments read them from there.
+        val segments = Regex("""SegmentSheet\(\s*stringResource\(Res\.string\.you_profile_row_sex\),\s*listOf\(stringResource\(Res\.string\.you_profile_sex_female\), stringResource\(Res\.string\.you_profile_sex_male\)\)""")
         assertTrue("Female and Male as segments", segments.containsMatchIn(profile))
     }
 

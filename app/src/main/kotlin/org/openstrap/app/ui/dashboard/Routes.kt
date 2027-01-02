@@ -1,13 +1,12 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.Saver
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.presentation.Metric
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.settings.Goals
+import org.openstrap.ui.words.*
 
 /**
  * A detail in the metric template with no per-day series behind it, unlike a [Metric]'s: Recovery keeps only its last
@@ -20,12 +19,12 @@ import org.openstrap.core.settings.Goals
  * what the screens say. Energy was `Charge` and Calories was `Energy`, and they keep those names there, so a stack
  * saved before the rename still opens the same detail and a saved "Energy" only ever means Calories.
  */
-enum class Score(@StringRes val titleRes: Int, private val savedAs: String? = null) {
-    Recovery(R.string.day_score_recovery), Energy(R.string.day_score_energy, savedAs = "Charge"),
-    Sleep(R.string.day_score_sleep), Regularity(R.string.day_score_regularity), Naps(R.string.day_score_naps),
-    HeartPoints(R.string.day_score_heart_points), ActiveMinutes(R.string.day_score_active_minutes), Load(R.string.day_score_load),
-    Vo2Max(R.string.day_score_vo2max), Recover(R.string.day_score_recover), Calories(R.string.day_score_calories, savedAs = "Energy"),
-    Distance(R.string.day_score_distance),
+enum class Score(val titleRes: StringResource, private val savedAs: String? = null) {
+    Recovery(Res.string.day_score_recovery), Energy(Res.string.day_score_energy, savedAs = "Charge"),
+    Sleep(Res.string.day_score_sleep), Regularity(Res.string.day_score_regularity), Naps(Res.string.day_score_naps),
+    HeartPoints(Res.string.day_score_heart_points), ActiveMinutes(Res.string.day_score_active_minutes), Load(Res.string.day_score_load),
+    Vo2Max(Res.string.day_score_vo2max), Recover(Res.string.day_score_recover), Calories(Res.string.day_score_calories, savedAs = "Energy"),
+    Distance(Res.string.day_score_distance),
     ;
 
     /** The detail's title, in the app's language. */

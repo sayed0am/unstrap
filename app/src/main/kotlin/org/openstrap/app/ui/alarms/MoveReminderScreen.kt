@@ -8,37 +8,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.MetricColors
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.MoveReminder
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.AlarmsViewModel
+import org.openstrap.ui.words.*
 
 /** The Strap page's value for the move reminder: "Off", or "On, 08:00 to 21:00". */
 internal fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
-    if (r.on) strings.format(R.string.you_move_summary, quietClock(r.from), quietClock(r.to)) else strings.get(R.string.you_value_off)
+    if (r.on) strings.format(Res.string.you_move_summary, quietClock(r.from), quietClock(r.to)) else strings.get(Res.string.you_value_off)
 
 /** The four times of the reminder, each with its sheet's title and note, and how a new one goes in. */
-private enum class MoveTime(val title: Int, val note: Int) {
-    From(R.string.you_move_from_title, R.string.you_move_hours_note),
-    To(R.string.you_move_to_title, R.string.you_move_hours_note),
-    BreakFrom(R.string.you_move_break_from_title, R.string.you_move_break_note),
-    BreakTo(R.string.you_move_break_to_title, R.string.you_move_break_note);
+private enum class MoveTime(val title: StringResource, val note: StringResource) {
+    From(Res.string.you_move_from_title, Res.string.you_move_hours_note),
+    To(Res.string.you_move_to_title, Res.string.you_move_hours_note),
+    BreakFrom(Res.string.you_move_break_from_title, Res.string.you_move_break_note),
+    BreakTo(Res.string.you_move_break_to_title, Res.string.you_move_break_note);
 
     fun of(r: MoveReminder): Int = when (this) {
         From -> r.from
@@ -89,27 +89,27 @@ internal fun MoveReminderScreen(
     val reminder = state.health?.moveReminder
     val enabled = connected && !state.busy
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_strap_row_move), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_strap_row_move), onBack) }
         if (reminder == null) {
-            if (state.busy) item { HaloCard { HaloNote(stringResource(R.string.you_alarms_reading)) } }
+            if (state.busy) item { HaloCard { HaloNote(stringResource(Res.string.you_alarms_reading)) } }
             else state.healthError?.let { item {
-                HaloBanner(BannerKind.Warn, it.text(), action = stringResource(R.string.you_alarms_try_again), onAction = onRetry)
+                HaloBanner(BannerKind.Warn, it.text(), action = stringResource(Res.string.you_alarms_try_again), onAction = onRetry)
             } }
             return@HaloPageList
         }
         item {
-            PageGroup(footnote = stringResource(R.string.you_move_footnote)) {
+            PageGroup(footnote = stringResource(Res.string.you_move_footnote)) {
                 SwitchRow(
-                    stringResource(R.string.you_strap_row_move), stringResource(R.string.you_move_note), reminder.on,
+                    stringResource(Res.string.you_strap_row_move), stringResource(Res.string.you_move_note), reminder.on,
                     { on -> onChange { it.copy(on = on) } }, divider = false, enabled = enabled,
                 )
                 if (reminder.on) {
                     NavRow(
-                        stringResource(R.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From },
+                        stringResource(Res.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From },
                         enabled = enabled,
                     )
                     NavRow(
-                        stringResource(R.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To },
+                        stringResource(Res.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To },
                         enabled = enabled,
                     )
                 }
@@ -117,18 +117,18 @@ internal fun MoveReminderScreen(
         }
         val midday = reminder.midday
         if (reminder.on && midday != null) item {
-            PageGroup(heading = stringResource(R.string.you_move_break)) {
+            PageGroup(heading = stringResource(Res.string.you_move_break)) {
                 SwitchRow(
-                    stringResource(R.string.you_move_midday), stringResource(R.string.you_move_break_note), midday.on,
+                    stringResource(Res.string.you_move_midday), stringResource(Res.string.you_move_break_note), midday.on,
                     { on -> onChange { it.copy(midday = it.midday?.copy(on = on)) } }, divider = false, enabled = enabled,
                 )
                 if (midday.on) {
                     NavRow(
-                        stringResource(R.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom },
+                        stringResource(Res.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom },
                         enabled = enabled,
                     )
                     NavRow(
-                        stringResource(R.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo },
+                        stringResource(Res.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo },
                         enabled = enabled,
                     )
                 }

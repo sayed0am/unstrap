@@ -1,13 +1,13 @@
 package org.openstrap.app.screenshots
 
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
-import org.openstrap.app.R
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HeaderVariant
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HeaderVariant
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.words.*
 
 /**
  * Pins the page header ([HaloPageHeader]) as a detail page shows it: back at the left, the title with its switcher
@@ -33,7 +33,7 @@ class HeaderShots : ScreenshotTest() {
         // The detail's own variant, over its wash, as the detail template builds it; the (i) is a flat circle over the wash.
         HaloPageHeader(title, onBack = {}, variant = HeaderVariant.Detail, onTitle = {}) {
             if (info) HaloIconButton(
-                AppIcons.Info, stringResource(R.string.glow_metrics_about, title), {}, variant = HaloIconVariant.OverWash,
+                AppIcons.Info, stringResource(Res.string.glow_metrics_about, title), {}, variant = HaloIconVariant.OverWash,
             )
         }
     }

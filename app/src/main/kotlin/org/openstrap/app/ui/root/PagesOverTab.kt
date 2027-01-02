@@ -42,12 +42,10 @@ import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
-import org.openstrap.app.R
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.appLabel
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.AlarmsScreen
@@ -56,13 +54,13 @@ import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.alarms.bedtimeSummary
-import org.openstrap.app.ui.components.GrowFromButton
-import org.openstrap.app.ui.components.GrowProgress
-import org.openstrap.app.ui.components.ListDetail
-import org.openstrap.app.ui.components.NavRailWidth
-import org.openstrap.app.ui.components.OledSurfaces
-import org.openstrap.app.ui.components.PushContent
-import org.openstrap.app.ui.components.SidePaneWidth
+import org.openstrap.ui.parts.GrowFromButton
+import org.openstrap.ui.parts.GrowProgress
+import org.openstrap.ui.parts.ListDetail
+import org.openstrap.ui.parts.NavRailWidth
+import org.openstrap.ui.parts.OledSurfaces
+import org.openstrap.ui.parts.PushContent
+import org.openstrap.ui.parts.SidePaneWidth
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.device.AppShortcutsPage
 import org.openstrap.app.ui.device.AppearancePage
@@ -84,9 +82,9 @@ import org.openstrap.app.ui.device.openHealthConnect
 import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.weight.WeightActions
 import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.app.ui.workout.sportFamilyColor
@@ -99,6 +97,7 @@ import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.words.*
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -200,7 +199,7 @@ private fun OverPages(
             ListDetail(
                 pages.drop(1), isOpen = { it.isNotEmpty() }, keys = { s -> s.map { it.name } },
                 minWidth = SidePaneWidth,
-                closedMaxWidth = GlowLayout.PageMaxWidth,
+                closedMaxWidth = AppLayout.PageMaxWidth,
                 detail = { stack -> page(stack.lastOrNull(), null) },
             ) { page(root, pages) }
         } else {
@@ -531,7 +530,7 @@ private fun UpdatesPageHost(container: AppContainer, rootVm: AppRootViewModel, p
         when {
             release == null -> Unit
             updater.canInstall() -> updater.install(release)
-            else -> Toast.makeText(context, R.string.update_install_not_allowed, Toast.LENGTH_LONG).show()
+            else -> Toast.makeText(context, Strings.app.get(Res.string.update_install_not_allowed), Toast.LENGTH_LONG).show()
         }
     }
     // Back from Android's confirm screen with nothing installing, the page doesn't stay on Installing.
@@ -568,7 +567,7 @@ private val isTestApp = BuildConfig.APPLICATION_ID.endsWith(".dev") || BuildConf
 /** A shortcut's row on the App icon shortcuts page: a sport's name, icon and colour on [sides], or Sync now's. */
 private fun shortcutLook(id: String, sides: Map<Int, Boolean>): ShortcutLook {
     val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
-        ?: return ShortcutLook(Strings.app.get(R.string.you_strap_sync_now), AppIcons.Refresh04, null)
+        ?: return ShortcutLook(Strings.app.get(Res.string.you_strap_sync_now), AppIcons.Refresh04, null)
     return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
 }
 

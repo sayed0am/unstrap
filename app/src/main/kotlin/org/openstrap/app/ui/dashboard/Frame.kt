@@ -3,14 +3,13 @@ package org.openstrap.app.ui.dashboard
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.StrapBands
-import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.ui.drawing.LightAngle
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncState
 import org.openstrap.core.today.Moment
+import org.openstrap.ui.words.*
 
 /*
  * The frame around every tab (spec 3): what the header says about the day and the strap, and how the tabs answer
@@ -99,20 +98,20 @@ fun strapChip(
 ): StrapChip {
     if (!paired || connection == ConnectionState.NotPaired) {
         return StrapChip(
-            strings.get(R.string.day_chip_not_paired), StrapChip.Dot.Unpaired, strings.get(R.string.day_chip_not_paired_description),
+            strings.get(Res.string.day_chip_not_paired), StrapChip.Dot.Unpaired, strings.get(Res.string.day_chip_not_paired_description),
         )
     }
     val connecting = {
-        StrapChip(strings.get(R.string.day_chip_connecting), StrapChip.Dot.Quiet, strings.get(R.string.day_chip_connecting_description))
+        StrapChip(strings.get(Res.string.day_chip_connecting), StrapChip.Dot.Quiet, strings.get(Res.string.day_chip_connecting_description))
     }
     if (connection !is ConnectionState.Connected && sinceStart < STARTUP_GRACE_S) return connecting()
     val ago = lastSeen?.let { now - it }
     val unseen = if (ago != null) {
         val text = agoText(ago, strings)
-        StrapChip(text, StrapChip.Dot.Warn, strings.format(R.string.day_chip_last_seen_description, text))
+        StrapChip(text, StrapChip.Dot.Warn, strings.format(Res.string.day_chip_last_seen_description, text))
     } else {
         StrapChip(
-            strings.get(R.string.day_chip_not_connected), StrapChip.Dot.Warn, strings.get(R.string.day_chip_not_connected_description),
+            strings.get(Res.string.day_chip_not_connected), StrapChip.Dot.Warn, strings.get(Res.string.day_chip_not_connected_description),
         )
     }
     return when (connection) {
@@ -120,23 +119,23 @@ fun strapChip(
             val battery = connection.batteryPercent
             when {
                 connection.charging && battery != null -> StrapChip(
-                    strings.format(R.string.day_chip_charging, battery), StrapChip.Dot.Charging,
-                    strings.plural(R.plurals.day_chip_charging_description, battery, battery), battery,
+                    strings.format(Res.string.day_chip_charging, battery), StrapChip.Dot.Charging,
+                    strings.plural(Res.plurals.day_chip_charging_description, battery, battery), battery,
                 )
                 sync is SyncState.Failed -> StrapChip(
-                    strings.get(R.string.day_chip_not_synced), StrapChip.Dot.Unsynced,
-                    strings.get(R.string.day_chip_not_synced_description),
+                    strings.get(Res.string.day_chip_not_synced), StrapChip.Dot.Unsynced,
+                    strings.get(Res.string.day_chip_not_synced_description),
                 )
                 battery == null -> StrapChip(
-                    strings.get(R.string.day_chip_connected), StrapChip.Dot.Fine, strings.get(R.string.day_chip_connected_description),
+                    strings.get(Res.string.day_chip_connected), StrapChip.Dot.Fine, strings.get(Res.string.day_chip_connected_description),
                 )
                 StrapBands.lowBattery(battery, connection.charging) -> StrapChip(
-                    strings.format(R.string.day_chip_battery, battery), StrapChip.Dot.Low,
-                    strings.plural(R.plurals.day_chip_battery_low_description, battery, battery), battery,
+                    strings.format(Res.string.day_chip_battery, battery), StrapChip.Dot.Low,
+                    strings.plural(Res.plurals.day_chip_battery_low_description, battery, battery), battery,
                 )
                 else -> StrapChip(
-                    strings.format(R.string.day_chip_battery, battery), StrapChip.Dot.Fine,
-                    strings.plural(R.plurals.day_chip_battery_description, battery, battery), battery,
+                    strings.format(Res.string.day_chip_battery, battery), StrapChip.Dot.Fine,
+                    strings.plural(Res.plurals.day_chip_battery_description, battery, battery), battery,
                 )
             }.copy(busy = sync is SyncState.Running)
         }
@@ -151,10 +150,10 @@ fun strapChip(
 fun agoText(seconds: Long, strings: Strings = Strings.app): String {
     val minutes = seconds.coerceAtLeast(0) / 60
     return when {
-        minutes < 1 -> strings.get(R.string.day_ago_now)
-        minutes < 60 -> strings.format(R.string.day_ago_minutes, minutes)
-        minutes < 24 * 60 -> strings.format(R.string.day_ago_hours, minutes / 60)
-        else -> (minutes / (24 * 60)).toInt().let { strings.plural(R.plurals.day_ago_days, it, it) }
+        minutes < 1 -> strings.get(Res.string.day_ago_now)
+        minutes < 60 -> strings.format(Res.string.day_ago_minutes, minutes)
+        minutes < 24 * 60 -> strings.format(Res.string.day_ago_hours, minutes / 60)
+        else -> (minutes / (24 * 60)).toInt().let { strings.plural(Res.plurals.day_ago_days, it, it) }
     }
 }
 

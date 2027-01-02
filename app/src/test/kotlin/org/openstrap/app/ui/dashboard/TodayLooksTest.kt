@@ -5,10 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.GridRow
-import org.openstrap.app.ui.glow.Pane
-import org.openstrap.app.ui.glow.packGrid
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GridRow
+import org.openstrap.ui.parts.Pane
+import org.openstrap.ui.theme.packGrid
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayCard.Activity

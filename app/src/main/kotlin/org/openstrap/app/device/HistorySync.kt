@@ -3,7 +3,7 @@ package org.openstrap.app.device
 import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout
@@ -34,7 +34,7 @@ class HistorySync internal constructor(
 
     /** Syncs everything, or only the strap's own codes in [only] (an on-demand sync after a data-available push). */
     suspend fun run(only: Set<Int>? = null) {
-        state.value = SyncState.Running(Strings.app.get(R.string.system_sync_preparing))
+        state.value = SyncState.Running(PhoneStrings.app.get(R.string.system_sync_preparing))
         // catching gives back a CancellationException only once the sync is cancelled: a timeout is one too, and fails it.
         try {
             catching { sync(only) }.onFailure { e ->
@@ -42,14 +42,14 @@ class HistorySync internal constructor(
                 // A wrapped system error's message is just its class name (android.os.DeadObjectException), not for
                 // the card. Whatever a call on a dropped link threw (a missing characteristic, a closed op), the cause
                 // is the link.
-                val reason = if (!strap.connected.value) Strings.app.get(R.string.system_sync_link_dropped)
+                val reason = if (!strap.connected.value) PhoneStrings.app.get(R.string.system_sync_link_dropped)
                 else e.message?.takeUnless { e.cause != null && it == e.cause.toString() }
-                state.value = SyncState.Failed(reason ?: Strings.app.get(R.string.system_sync_failed))
+                state.value = SyncState.Failed(reason ?: PhoneStrings.app.get(R.string.system_sync_failed))
             }
         } finally {
             // A cancelled sync, or anything else that got past the catches, must not stay Running: auto sync skips
             // while it is, and the notification would show progress for good.
-            if (state.value is SyncState.Running) state.value = SyncState.Failed(Strings.app.get(R.string.system_sync_stopped))
+            if (state.value is SyncState.Running) state.value = SyncState.Failed(PhoneStrings.app.get(R.string.system_sync_stopped))
         }
     }
 
@@ -70,13 +70,13 @@ class HistorySync internal constructor(
             .onFailure { log("deleted sleep: $it") }
         state.value = when (result) {
             HistoryResult.Complete -> SyncState.Done(System.currentTimeMillis() / 1000)
-            is HistoryResult.Partial -> SyncState.Failed(Strings.app.get(R.string.system_sync_failed))
-            HistoryResult.FastCharging -> SyncState.Failed(Strings.app.get(R.string.system_sync_fast_charge))
+            is HistoryResult.Partial -> SyncState.Failed(PhoneStrings.app.get(R.string.system_sync_failed))
+            HistoryResult.FastCharging -> SyncState.Failed(PhoneStrings.app.get(R.string.system_sync_fast_charge))
         }
     }
 
     private fun running(step: HistoryStep) = SyncState.Running(
-        Strings.app.format(R.string.system_sync_step, syncKindName(step.kind), step.number, step.of),
+        PhoneStrings.app.format(R.string.system_sync_step, syncKindName(step.kind), step.number, step.of),
         (step.number - 1).toFloat() / step.of,
     )
 
@@ -127,7 +127,7 @@ class HistorySync internal constructor(
 
 /** The kind of data a sync step fetches, as "Syncing heart rate (3/12)" names it. */
 @Suppress("CyclomaticComplexMethod")
-internal fun syncKindName(kind: HistoryKind, strings: Strings = Strings.app): String = strings.get(
+internal fun syncKindName(kind: HistoryKind, strings: PhoneStrings = PhoneStrings.app): String = strings.get(
     when (kind) {
         HistoryKind.ACTIVITY -> R.string.system_sync_kind_activity
         HistoryKind.SLEEP -> R.string.system_sync_kind_sleep

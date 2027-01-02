@@ -27,13 +27,13 @@ import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.hourlySteps
 import org.openstrap.app.data.of
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawStepsHourDots
 import org.openstrap.app.ui.glow.draw.drawWeekRingsDotted
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Summaries
 

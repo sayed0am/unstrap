@@ -20,10 +20,10 @@ import androidx.compose.ui.util.lerp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.glow.ChipSpec
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.rememberAnimationsOn
+import org.openstrap.ui.parts.ChipSpec
+import org.openstrap.ui.theme.Space
 
 /**
  * The strap's state as a dot in colour with a soft glow that swells and settles ([strapDotLook]), on and on while it is

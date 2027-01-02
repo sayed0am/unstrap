@@ -30,10 +30,10 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.ui.glow.draw.drawGhostLine
 import org.openstrap.app.ui.glow.draw.drawStageStrip
-import org.openstrap.app.ui.glow.draw.ghostLineGeometry
+import org.openstrap.ui.drawing.ghostLineGeometry
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.SportIcons
 
 /**
  * The Moment widget (widgets spec 3.1): what matters now, following the day as Today's hero does, from the same

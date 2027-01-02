@@ -21,7 +21,7 @@ import org.openstrap.app.R
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.GattDfuLink
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao
@@ -62,6 +62,7 @@ import org.openstrap.protocol.services.SportSession
 import org.openstrap.protocol.services.UserProfile as StrapUserProfile
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
+import org.openstrap.ui.words.*
 
 /**
  * Owns the connection to the strap: GATT, the channel session and everything built on it. The connection's life is
@@ -715,19 +716,21 @@ class StrapManager(
     override suspend fun installFirmware(file: ByteArray, type: Int, onProgress: (DfuProgress) -> Unit) {
         val client = connections.gatt
         if (client == null || connection.value !is ConnectionState.Connected) {
-            throw DfuException(-1, Strings.app.get(R.string.system_command_not_connected))
+            throw DfuException(-1, PhoneStrings.app.get(R.string.system_command_not_connected))
         }
         // Claimed first, so a sync can't start between the check below and the claim: startSync gives way to it.
-        if (!firmwareUpdating.compareAndSet(false, true)) throw DfuException(-1, Strings.app.get(R.string.system_firmware_already_running))
+        if (!firmwareUpdating.compareAndSet(false, true)) throw DfuException(
+            -1, PhoneStrings.app.get(R.string.system_firmware_already_running),
+        )
         // Given back on a refusal, and when the caller is cancelled during the fast-charge query.
         var claimed = false
         try {
             if (sync.value is SyncState.Running || syncs.isSyncing) {
-                throw DfuException(-1, Strings.app.get(R.string.system_firmware_wait_for_sync))
+                throw DfuException(-1, PhoneStrings.app.get(R.string.system_firmware_wait_for_sync))
             }
             val s = connections.session
             if (s != null && s.services.has(Endpoints.SETTINGS) && commands.fastRechargeOn(s) == true) {
-                throw DfuException(-1, Strings.app.get(R.string.system_firmware_fast_charge))
+                throw DfuException(-1, PhoneStrings.app.get(R.string.system_firmware_fast_charge))
             }
             claimed = true
         } finally {
@@ -743,7 +746,7 @@ class StrapManager(
                 // Zepp asks for high connection priority only for a firmware transfer (`f4c`), never on a normal link.
                 client.requestHighPriority()
                 val link = GattDfuLink(client)
-                if (!link.available) throw DfuException(-1, Strings.app.get(R.string.system_firmware_no_service))
+                if (!link.available) throw DfuException(-1, Strings.app.get(Res.string.system_firmware_no_service))
                 // Bigger ATT packets make the transfer several times faster. Refused, it falls back to 20-byte writes.
                 catching { client.requestMtu(247) }.onFailure { log("dfu: mtu request failed: $it") }
                 log("dfu: ${file.size} bytes, type ${"%02x".format(type)}, crc ${"%08x".format(crc32(file))}, att mtu ${client.mtu}")

@@ -27,31 +27,32 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.GoalCopy
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloRow
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.HaloStepper
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.StepperNumber
-import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.StepperSize
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.CalorieGoal
 import org.openstrap.core.settings.Goals
+import org.openstrap.ui.words.*
 
 /**
  * Steps, calories, sleep and active hours to aim for each day, and workouts a week, in a sheet over the You page (board
@@ -67,15 +68,15 @@ fun GoalsSheet(goals: Goals, onSave: (Goals) -> Unit, onDismiss: () -> Unit, sug
     var sleep by rememberSaveable { mutableIntStateOf(goals.sleepMinutes) }
     var active by rememberSaveable { mutableIntStateOf(goals.activeHours) }
     var workouts by rememberSaveable { mutableIntStateOf(goals.workoutsPerWeek) }
-    val hourUnit = stringResource(R.string.you_unit_h)
+    val hourUnit = stringResource(Res.string.you_unit_h)
 
     HaloSheet(
-        onDismiss, stringResource(R.string.you_goals_title),
+        onDismiss, stringResource(Res.string.you_goals_title),
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel),
+                stringResource(Res.string.you_action_cancel),
                 onDismiss,
-                stringResource(R.string.you_action_save),
+                stringResource(Res.string.you_action_save),
                 {
                         onSave(
                             goals.copy(
@@ -88,33 +89,33 @@ fun GoalsSheet(goals: Goals, onSave: (Goals) -> Unit, onDismiss: () -> Unit, sug
     ) {
         HaloCard(fill = CardFill.Rows) {
             GoalRow(
-                stringResource(R.string.you_goals_steps_label), Units.count(steps.toLong()), null, Goals.STEPS, steps,
+                stringResource(Res.string.you_goals_steps_label), Units.count(steps.toLong()), null, Goals.STEPS, steps,
                 { steps = it }, { (steps + it * STEPS_STEP).coerceIn(Goals.STEPS) }, { t -> digits(t) }, { it.toString() },
                 divider = false,
             )
             GoalRow(
-                stringResource(R.string.you_goals_calories_label), Units.count(calories.toLong()),
-                stringResource(R.string.glow_goals_unit_kcal), Goals.CALORIES, calories, { calories = it },
+                stringResource(Res.string.you_goals_calories_label), Units.count(calories.toLong()),
+                stringResource(Res.string.glow_goals_unit_kcal), Goals.CALORIES, calories, { calories = it },
                 { CalorieGoal.step(calories, it * Goals.CALORIES_STEP) }, { t -> CalorieGoal.parse(t) }, { it.toString() },
-                lowerLabel = R.string.you_goals_calories_lower, raiseLabel = R.string.you_goals_calories_raise,
-                typeLabel = R.string.you_goals_calories_type,
+                lowerLabel = Res.string.you_goals_calories_lower, raiseLabel = Res.string.you_goals_calories_raise,
+                typeLabel = Res.string.you_goals_calories_type,
             ) { Suggestion(suggestedCalories, calories) { calories = it } }
             GoalRow(
-                stringResource(R.string.you_goals_sleep_label), sleepText(sleep, hourUnit), null, Goals.SLEEP_MINUTES, sleep,
+                stringResource(Res.string.you_goals_sleep_label), sleepText(sleep, hourUnit), null, Goals.SLEEP_MINUTES, sleep,
                 { sleep = it }, { (sleep + it * SLEEP_STEP).coerceIn(Goals.SLEEP_MINUTES) }, ::parseSleep, ::sleepEdit,
                 rangeNote = Goals.SLEEP_MINUTES.first / MINUTES_PER_HOUR..Goals.SLEEP_MINUTES.last / MINUTES_PER_HOUR,
             )
             GoalRow(
-                stringResource(R.string.you_goals_active_label), "$active", stringResource(R.string.you_goals_active_unit),
+                stringResource(Res.string.you_goals_active_label), "$active", stringResource(Res.string.you_goals_active_unit),
                 Goals.ACTIVE_HOURS, active, { active = it }, { (active + it).coerceIn(Goals.ACTIVE_HOURS) },
                 { t -> digits(t) }, { it.toString() },
-            ) { HaloNote(stringResource(R.string.you_goals_active_note), variant = NoteVariant.Footnote) }
+            ) { HaloNote(stringResource(Res.string.you_goals_active_note), variant = NoteVariant.Footnote) }
             GoalRow(
-                stringResource(R.string.you_goals_workouts_label), "$workouts", stringResource(R.string.glow_goals_per_week),
+                stringResource(Res.string.you_goals_workouts_label), "$workouts", stringResource(Res.string.glow_goals_per_week),
                 Goals.WORKOUTS_PER_WEEK, workouts, { workouts = it }, { (workouts + it).coerceIn(Goals.WORKOUTS_PER_WEEK) },
                 { t -> digits(t) }, { it.toString() },
-                lowerLabel = R.string.you_goals_workouts_fewer, raiseLabel = R.string.you_goals_workouts_more,
-            ) { HaloNote(stringResource(R.string.you_goals_workouts_note), variant = NoteVariant.Footnote) }
+                lowerLabel = Res.string.you_goals_workouts_fewer, raiseLabel = Res.string.you_goals_workouts_more,
+            ) { HaloNote(stringResource(Res.string.you_goals_workouts_note), variant = NoteVariant.Footnote) }
         }
     }
 }
@@ -155,11 +156,11 @@ private fun Suggestion(suggested: Int?, value: Int, use: (Int) -> Unit) {
     if (suggested == null) return
     val count = Units.count(suggested.toLong())
     if (suggested == value) {
-        HaloNote(stringResource(R.string.you_goals_suggested_matched, count), variant = NoteVariant.Footnote)
+        HaloNote(stringResource(Res.string.you_goals_suggested_matched, count), variant = NoteVariant.Footnote)
     } else {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
-            Box(Modifier.weight(1f)) { HaloNote(stringResource(R.string.you_goals_suggested, count), variant = NoteVariant.Footnote) }
-            HaloButton(stringResource(R.string.you_goals_use), { use(suggested) }, size = HaloButtonSize.Small)
+            Box(Modifier.weight(1f)) { HaloNote(stringResource(Res.string.you_goals_suggested, count), variant = NoteVariant.Footnote) }
+            HaloButton(stringResource(Res.string.you_goals_use), { use(suggested) }, size = HaloButtonSize.Small)
         }
     }
 }
@@ -184,9 +185,9 @@ private fun GoalRow(
     edit: (Int) -> String,
     divider: Boolean = true,
     rangeNote: IntRange = range,
-    lowerLabel: Int = R.string.glow_goals_lower,
-    raiseLabel: Int = R.string.glow_goals_raise,
-    typeLabel: Int = R.string.glow_goals_type,
+    lowerLabel: StringResource = Res.string.glow_goals_lower,
+    raiseLabel: StringResource = Res.string.glow_goals_raise,
+    typeLabel: StringResource = Res.string.glow_goals_type,
     extra: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     var typing by remember { mutableStateOf(false) }

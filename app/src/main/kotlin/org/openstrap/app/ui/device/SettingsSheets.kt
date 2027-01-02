@@ -2,13 +2,14 @@
 
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloStepper
-import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.glow.StepperNumber
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.Space
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.StepperSize
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,14 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.ChoiceRow
-import org.openstrap.app.ui.glow.GlowSegments
-import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.ChoiceRow
+import org.openstrap.ui.parts.SegmentPicker
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.words.*
 
 /*
  * The picker sheets of the settings pages (HaloProfileAgeSheet, HaloQuietHoursSheet and HaloSleepGoalSheet boards, rules B4):
@@ -69,12 +69,12 @@ internal fun StepperSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(value) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(value) },
             )
         },
     ) {
         HaloStepper(
-            stringResource(R.string.you_sheet_less), stringResource(R.string.you_sheet_more),
+            stringResource(Res.string.you_sheet_less), stringResource(Res.string.you_sheet_more),
             { value = (value - step).coerceIn(range) }, { value = (value + step).coerceIn(range) },
             modifier.fillMaxWidth().padding(vertical = Space.S8),
             lessEnabled = value > range.first, moreEnabled = value < range.last,
@@ -101,12 +101,12 @@ internal fun SegmentSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
                 rightEnabled = picked in options.indices,
             )
         },
     ) {
-        Box(Modifier.padding(vertical = Space.S8)) { GlowSegments(options, picked, { picked = it }) }
+        Box(Modifier.padding(vertical = Space.S8)) { SegmentPicker(options, picked, { picked = it }) }
         if (note != null) HaloNote(note)
         SheetClear(clearLabel, onClear)
     }
@@ -129,7 +129,7 @@ internal fun RadioSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
                 rightEnabled = picked in options.indices,
             )
         },

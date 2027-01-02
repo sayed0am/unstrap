@@ -1,18 +1,19 @@
 package org.openstrap.app.ui.alarms
 
-import androidx.compose.ui.res.pluralStringResource
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.TitleVariant
-import org.openstrap.app.ui.theme.Space
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,17 +26,14 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.HaloConfirmSheet
-import org.openstrap.app.ui.glow.ItemRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.HaloConfirmSheet
+import org.openstrap.ui.parts.ItemRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapAlarm
 import org.openstrap.core.strap.StrapChoice
@@ -43,34 +41,35 @@ import org.openstrap.ui.alarms.AlarmsRead
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import java.time.LocalTime
+import org.openstrap.ui.words.*
 
 /** The days of the week, short, Monday first: "Mon", for an alarm on chosen days. */
 internal val DAY_NAMES = listOf(
-    R.string.you_alarms_day_mon, R.string.you_alarms_day_tue, R.string.you_alarms_day_wed, R.string.you_alarms_day_thu,
-    R.string.you_alarms_day_fri, R.string.you_alarms_day_sat, R.string.you_alarms_day_sun,
+    Res.string.you_alarms_day_mon, Res.string.you_alarms_day_tue, Res.string.you_alarms_day_wed, Res.string.you_alarms_day_thu,
+    Res.string.you_alarms_day_fri, Res.string.you_alarms_day_sat, Res.string.you_alarms_day_sun,
 )
 
 /** The days of the week as one letter, Monday first, on the alarm sheet's chips. */
 internal val DAY_LETTERS = listOf(
-    R.string.you_alarms_letter_mon, R.string.you_alarms_letter_tue, R.string.you_alarms_letter_wed, R.string.you_alarms_letter_thu,
-    R.string.you_alarms_letter_fri, R.string.you_alarms_letter_sat, R.string.you_alarms_letter_sun,
+    Res.string.you_alarms_letter_mon, Res.string.you_alarms_letter_tue, Res.string.you_alarms_letter_wed, Res.string.you_alarms_letter_thu,
+    Res.string.you_alarms_letter_fri, Res.string.you_alarms_letter_sat, Res.string.you_alarms_letter_sun,
 )
 
 /** "Once", "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri". */
 fun daysLabel(days: Int, strings: Strings = Strings.app): String = when (days) {
-    0 -> strings.get(R.string.you_alarms_days_once)
-    StrapAlarm.EVERY_DAY -> strings.get(R.string.you_alarms_days_every_day)
-    StrapAlarm.WEEKDAYS -> strings.get(R.string.you_alarms_days_weekdays)
-    StrapAlarm.WEEKEND -> strings.get(R.string.you_alarms_days_weekends)
-    StrapAlarm.WORKDAYS -> strings.get(R.string.you_alarms_days_workdays)
+    0 -> strings.get(Res.string.you_alarms_days_once)
+    StrapAlarm.EVERY_DAY -> strings.get(Res.string.you_alarms_days_every_day)
+    StrapAlarm.WEEKDAYS -> strings.get(Res.string.you_alarms_days_weekdays)
+    StrapAlarm.WEEKEND -> strings.get(Res.string.you_alarms_days_weekends)
+    StrapAlarm.WORKDAYS -> strings.get(Res.string.you_alarms_days_workdays)
     else -> DAY_NAMES.filterIndexed { i, _ -> days and (1 shl i) != 0 }.joinToString(", ") { strings.get(it) }
 }
 
 /** How often the strap measures heart rate, as its menu says it. */
 internal fun intervalLabel(v: Int, strings: Strings = Strings.app) = when (v) {
-    0 -> strings.get(R.string.you_value_off)
-    HealthSettings.CONTINUOUS -> strings.get(R.string.you_alarms_interval_continuous)
-    else -> strings.format(R.string.you_alarms_interval_every, v)
+    0 -> strings.get(Res.string.you_value_off)
+    HealthSettings.CONTINUOUS -> strings.get(Res.string.you_alarms_interval_continuous)
+    else -> strings.format(Res.string.you_alarms_interval_every, v)
 }
 
 /**
@@ -81,14 +80,14 @@ fun alarmsSummary(state: AlarmsUiState, strings: Strings = Strings.app): String?
     if (state.most == null) return null
     val on = state.alarms.filter { it.enabled }
     val first = on.firstOrNull()
-        ?: return strings.get(if (state.alarms.isEmpty()) R.string.you_alarms_summary_none else R.string.you_alarms_summary_all_off)
+        ?: return strings.get(if (state.alarms.isEmpty()) Res.string.you_alarms_summary_none else Res.string.you_alarms_summary_all_off)
     val text = strings.format(
-        R.string.you_alarms_summary_first,
+        Res.string.you_alarms_summary_first,
         TimeOfDay.format(LocalTime.of(first.hour, first.minute)),
         daysLabel(first.days, strings),
     )
     val more = on.size - 1
-    return if (more > 0) strings.plural(R.plurals.you_alarms_summary_more, more, more, text) else text
+    return if (more > 0) strings.plural(Res.plurals.you_alarms_summary_more, more, more, text) else text
 }
 
 /**
@@ -104,12 +103,12 @@ fun healthAlertsSummary(state: AlarmsUiState, strings: Strings = Strings.app): S
     val oxygen = on(g.lowBloodOxygen)?.takeIf { state.oxygenAlertAvailable }
     val heart = high != null || low != null
     return when {
-        heart && oxygen != null -> strings.get(R.string.you_health_summary_both)
-        high != null && low != null -> strings.format(R.string.you_health_summary_over_under, high, low)
-        high != null -> strings.format(R.string.you_health_summary_over, high)
-        low != null -> strings.format(R.string.you_health_summary_under, low)
-        oxygen != null -> strings.format(R.string.you_health_summary_oxygen, oxygen)
-        else -> strings.get(R.string.you_value_off)
+        heart && oxygen != null -> strings.get(Res.string.you_health_summary_both)
+        high != null && low != null -> strings.format(Res.string.you_health_summary_over_under, high, low)
+        high != null -> strings.format(Res.string.you_health_summary_over, high)
+        low != null -> strings.format(Res.string.you_health_summary_under, low)
+        oxygen != null -> strings.format(Res.string.you_health_summary_oxygen, oxygen)
+        else -> strings.get(Res.string.you_value_off)
     }
 }
 
@@ -132,8 +131,8 @@ fun AlarmsScreen(
     var confirmDeleteAll by remember { mutableStateOf(false) }
     if (confirmDeleteAll) {
         HaloConfirmSheet(
-            stringResource(R.string.you_alarms_delete_all_title), stringResource(R.string.you_alarms_delete_all_text),
-            confirm = stringResource(R.string.you_alarms_delete_all), onConfirm = { vm.deleteAll(); confirmDeleteAll = false },
+            stringResource(Res.string.you_alarms_delete_all_title), stringResource(Res.string.you_alarms_delete_all_text),
+            confirm = stringResource(Res.string.you_alarms_delete_all), onConfirm = { vm.deleteAll(); confirmDeleteAll = false },
             onDismiss = { confirmDeleteAll = false }, destructive = true,
         )
     }
@@ -165,15 +164,15 @@ fun AlarmsScreen(
         }
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_alarms_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_alarms_title), onBack) }
         (state.error ?: state.alarmsError)?.let { problem -> item {
             HaloBanner(
                 BannerKind.Warn, problem.text(),
-                action = stringResource(R.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
+                action = stringResource(Res.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
             )
         } }
         if (state.loading) {
-            item { HaloCard { HaloNote(stringResource(R.string.you_alarms_reading)) } }
+            item { HaloCard { HaloNote(stringResource(Res.string.you_alarms_reading)) } }
         } else if (state.read is AlarmsRead.Loaded) item {
             // Never read, the alarms are unknown, not empty, so the error above is all there is to show of them.
             AlarmsPanel(state, onToggle = vm::setEnabled, onEdit = { editing = it to false }, onAdd = {
@@ -182,9 +181,9 @@ fun AlarmsScreen(
         }
         // The phone sends this one, so it's here whether or not the strap's alarms could be read.
         item {
-            PageGroup(heading = stringResource(R.string.you_bedtime_group)) {
+            PageGroup(heading = stringResource(Res.string.you_bedtime_group)) {
                 NavRow(
-                    stringResource(R.string.you_bedtime_title), bedtime, below = true, icon = AppIcons.Moon, divider = false,
+                    stringResource(Res.string.you_bedtime_title), bedtime, below = true, icon = AppIcons.Moon, divider = false,
                     onClick = onBedtime,
                 )
             }
@@ -193,7 +192,8 @@ fun AlarmsScreen(
         if (state.read is AlarmsRead.Loaded && state.alarms.size > 1) item {
             PageGroup {
                 ActionRow(
-                    stringResource(R.string.you_alarms_delete_all), { confirmDeleteAll = true }, icon = AppIcons.Trash, destructive = true,
+                    stringResource(Res.string.you_alarms_delete_all), { confirmDeleteAll = true }, icon =
+                        AppIcons.Trash, destructive = true,
                     enabled = !state.busy, divider = false,
                 )
             }
@@ -206,15 +206,15 @@ fun AlarmsScreen(
 fun HealthAlertsScreen(vm: AlarmsViewModel, state: AlarmsUiState, contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_health_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_health_title), onBack) }
         (state.error ?: state.healthError)?.let { problem -> item {
             HaloBanner(
                 BannerKind.Warn, problem.text(),
-                action = stringResource(R.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
+                action = stringResource(Res.string.you_alarms_try_again), onAction = { if (!state.busy) vm.refresh() },
             )
         } }
         if (state.loading) {
-            item { HaloCard { HaloNote(stringResource(R.string.you_alarms_reading)) } }
+            item { HaloCard { HaloNote(stringResource(Res.string.you_alarms_reading)) } }
             return@HaloPageList
         }
         state.health?.let { item { HeartAlertsPanel(state, vm) } }
@@ -232,25 +232,25 @@ private fun AlarmsPanel(
     Column(verticalArrangement = Arrangement.spacedBy(Space.S24)) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
             val count = state.most?.let {
-                pluralStringResource(R.plurals.you_alarms_panel_count, it, state.alarms.size, it)
+                pluralStringResource(Res.plurals.you_alarms_panel_count, it, state.alarms.size, it)
             }
-            HaloTitle(count ?: stringResource(R.string.you_alarms_on_strap), variant = TitleVariant.Group)
-            if (state.alarms.isEmpty()) HaloNote(stringResource(R.string.you_alarms_none))
+            HaloTitle(count ?: stringResource(Res.string.you_alarms_on_strap), variant = TitleVariant.Group)
+            if (state.alarms.isEmpty()) HaloNote(stringResource(Res.string.you_alarms_none))
             else HaloCard(fill = CardFill.Rows) {
                 state.alarms.forEachIndexed { i, a ->
                     val (digits, marker) = dotClock(a.hour, a.minute)
                     ItemRow(
                         listOfNotNull(digits, marker).joinToString(" "), daysLabel(a.days), divider = i > 0,
                         onClick = if (state.busy) null else ({ onEdit(a) }),
-                        trailing = { org.openstrap.app.ui.glow.GlowSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
+                        trailing = { org.openstrap.ui.parts.AppSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
                     )
                 }
             }
             // Zepp's tip for this strap (alarm_stuttgart_close_tips).
-            HaloNote(stringResource(R.string.you_alarms_tip), variant = NoteVariant.Footnote)
+            HaloNote(stringResource(Res.string.you_alarms_tip), variant = NoteVariant.Footnote)
         }
         if (state.canAdd) HaloCard(fill = CardFill.Rows) {
-            ActionRow(stringResource(R.string.you_alarms_add), onAdd, icon = AppIcons.Plus, enabled = !state.busy, divider = false)
+            ActionRow(stringResource(Res.string.you_alarms_add), onAdd, icon = AppIcons.Plus, enabled = !state.busy, divider = false)
         }
     }
 }

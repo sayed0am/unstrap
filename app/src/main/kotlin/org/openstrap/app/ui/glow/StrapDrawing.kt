@@ -2,7 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.Greys
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -23,8 +23,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /*
  * The strap as a line drawing, shared by the Strap page's card, Today's pairing stage and the header's strap pill.

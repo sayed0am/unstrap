@@ -23,11 +23,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.testing.ComposeRules
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.SettingsStore
@@ -35,6 +34,7 @@ import org.openstrap.core.today.BedtimePlan
 import org.openstrap.core.today.NextBuzz
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.alarms.ShownBuzz
+import org.openstrap.ui.words.*
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config

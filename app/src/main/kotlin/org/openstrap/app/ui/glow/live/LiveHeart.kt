@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,26 +29,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.*
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /* -------------------------------------------- Live screen -------------------------------------------- */
 
@@ -176,7 +178,7 @@ internal fun KmSplitLine(
     }
     if (line != null || keepRoom) Text(
         line?.text.orEmpty(), color = color,
-            style = if (center) MediumBody.copy(fontFeatureSettings = "tnum") else GlowType.secondary.copy(fontFeatureSettings = "tnum"),
+            style = if (center) MediumBody.copy(fontFeatureSettings = "tnum") else AppType.secondary.copy(fontFeatureSettings = "tnum"),
         modifier = Modifier.fillMaxWidth(), textAlign = if (center) TextAlign.Center else TextAlign.Start,
     )
 }
@@ -201,16 +203,16 @@ internal fun WorkoutHeartCard(
     val tint = heroTint(color)
     LiveHero(color, liveAngle(r), modifier.fillMaxSize()) {
         HeroTitle(
-            stringResource(R.string.workout_live_heart_title),
-            bpm?.let { stringResource(R.string.workout_live_heart_of_max, it * 100 / r.maxHeartRate) }, tint,
+            stringResource(Res.string.workout_live_heart_title),
+            bpm?.let { stringResource(Res.string.workout_live_heart_of_max, it * 100 / r.maxHeartRate) }, tint,
         )
         if (bpm != null) Row(verticalAlignment = Alignment.Bottom) {
             HaloBigNumber(
-                "$bpm", BigNumber.Live, Modifier.weight(1f), unit = stringResource(R.string.workout_live_unit_bpm), unitColor = tint,
+                "$bpm", BigNumber.Live, Modifier.weight(1f), unit = stringResource(Res.string.workout_live_unit_bpm), unitColor = tint,
             )
             zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, Modifier.padding(bottom = Space.S8), large = true) }
         }
-        else Text(WorkoutCopy.noHeartRate(r.paused, connected), color = Color.White, style = GlowType.sentence)
+        else Text(WorkoutCopy.noHeartRate(r.paused, connected), color = Color.White, style = AppType.sentence)
         if (zone != null) {
             val (name, _) = WorkoutCopy.zoneTitle(zone)
             HeroLine("$name, ${zoneRange(zone, r.maxHeartRate)}", tint)
@@ -239,7 +241,7 @@ fun GlowWorkoutGlance(
     kcal: WorkoutRecorder.Kcal? = null,
 ) {
     val connected = connection is ConnectionState.Connected
-    Box(modifier.background(Color.Black).statusBarsPadding().padding(horizontal = GlowLayout.Gutter, vertical = Space.S12)) {
+    Box(modifier.background(Color.Black).statusBarsPadding().padding(horizontal = AppLayout.Gutter, vertical = Space.S12)) {
         WorkoutHeartCard(r, liveHeartRate, zoneSeconds, connected, Modifier.fillMaxSize())
     }
 }
@@ -248,7 +250,7 @@ fun GlowWorkoutGlance(
 @Composable
 internal fun TimeTargetNote(active: () -> Long, seconds: Long) {
     val minutes = seconds / 60
-    HaloNote(stringResource(R.string.workout_live_time_target, workoutClock(active()), minutes))
+    HaloNote(stringResource(Res.string.workout_live_time_target, workoutClock(active()), minutes))
 }
 
 /** How many seconds [bucketRecent] averages into a point. */

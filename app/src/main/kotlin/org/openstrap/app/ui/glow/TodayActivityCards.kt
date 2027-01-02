@@ -1,5 +1,15 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.EdgeValue
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.HeroReading
+import org.openstrap.ui.parts.TitleTag
+import org.openstrap.ui.parts.TodayPictureCard
+import org.openstrap.ui.parts.ZoneBar
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -7,25 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.drawHourDots
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.drawHourDots
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.GoalFacts
+import org.openstrap.ui.words.*
 
 /*
  * Today's activity cards: steps and the workout just done.
@@ -54,11 +61,12 @@ internal fun ActivityCard(
     // only the goal share under it, one line like Heart rate's beside it; the pace waits on the Wide and the page.
     val small = size == PictureSize.Small
     TodayPictureCard(
-        stringResource(R.string.glow_today_steps_title), size, Units.count(state.steps, Units.DOT_LOCALE),
-        if (small) null else stringResource(R.string.glow_today_steps), goalTag(GoalMetric.Steps, facts ?: GoalFacts(state.steps, goal)),
+        stringResource(Res.string.glow_today_steps_title), size, Units.count(state.steps, Units.DOT_LOCALE),
+        if (small) null else stringResource(Res.string.glow_today_steps), goalTag(GoalMetric.Steps, facts ?: GoalFacts(state.steps, goal)),
         if (small) org.openstrap.app.presentation.ActivityCopy.goalShare(state.steps, goal)
         else org.openstrap.app.presentation.ActivityCopy.activityLine(state.steps, goal, pace, isToday),
-        modifier, note = stringResource(R.string.glow_today_steps_goal, Units.count(goal)), onClick = onClick, marker = upTo, titleTag = tag,
+        modifier, note = stringResource(Res.string.glow_today_steps_goal, Units.count(goal)), onClick = onClick, marker = upTo,
+        titleTag = tag,
         picture = if (state.steps <= 0) null else { m -> HourBars(state.hourlySteps, MetricColors.steps, m) },
     )
 }
@@ -80,7 +88,7 @@ internal fun WorkoutCard(w: org.openstrap.core.scores.WorkoutAnalysis, onClick: 
         HaloTitle(w.sportName, note = Ranges.times(w.shownStart, w.end))
         val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
         EdgeValue(
-            Units.length(w.activeSeconds, Units.DOT_LOCALE), stringResource(R.string.glow_today_workout_long),
+            Units.length(w.activeSeconds, Units.DOT_LOCALE), stringResource(Res.string.glow_today_workout_long),
             workoutLine(w.workout.averageHeartRate, mostly?.let { it + 1 }),
         )
         // Zone bar (chart kit): how the time was spent.
@@ -102,8 +110,8 @@ internal fun AfterWorkoutBody(w: org.openstrap.core.scores.WorkoutAnalysis) = Co
     HeroReading(
         metres?.let { Units.major(it, Units.Precision.Day, Units.DOT_LOCALE) } ?: Units.length(active, Units.DOT_LOCALE),
         listOfNotNull(
-            if (metres != null) Units.majorUnit() else stringResource(R.string.glow_today_after_active_time),
-            if (metres != null) stringResource(R.string.glow_today_after_active, Units.duration(active)) else null,
+            if (metres != null) Units.majorUnit() else stringResource(Res.string.glow_today_after_active_time),
+            if (metres != null) stringResource(Res.string.glow_today_after_active, Units.duration(active)) else null,
             // A side line is one fact of at most 20 characters: the zones are in the bar under it.
             workoutLine(w.workout.averageHeartRate, if (w.workout.averageHeartRate != null) null else mostly?.let { it + 1 }),
         ),
@@ -111,7 +119,7 @@ internal fun AfterWorkoutBody(w: org.openstrap.core.scores.WorkoutAnalysis) = Co
     Spacer(Modifier.height(Space.S12))
     ZoneBar(w.zoneSeconds, org.openstrap.app.ui.workout.ZONE_COLORS, Modifier)
     Text(
-        stringResource(R.string.glow_today_after_zones), color = Ink.Secondary, style = GlowType.secondary,
+        stringResource(Res.string.glow_today_after_zones), color = Ink.Secondary, style = AppType.secondary,
         modifier = Modifier.padding(top = Space.S8), maxLines = 1,
     )
 }
@@ -120,10 +128,9 @@ private const val MIN_KM_METRES = 1000f
 
 /** The workout card's line: its average heart rate and the zone it mostly sat in, either alone, or null with neither. */
 @Composable
-@ReadOnlyComposable
 private fun workoutLine(average: Int?, zone: Int?): String? = when {
-    average != null && zone != null -> stringResource(R.string.glow_today_workout_average_zone, average, zone)
-    average != null -> stringResource(R.string.glow_today_workout_average, average)
-    zone != null -> stringResource(R.string.glow_today_workout_zone, zone)
+    average != null && zone != null -> stringResource(Res.string.glow_today_workout_average_zone, average, zone)
+    average != null -> stringResource(Res.string.glow_today_workout_average, average)
+    zone != null -> stringResource(Res.string.glow_today_workout_zone, zone)
     else -> null
 }

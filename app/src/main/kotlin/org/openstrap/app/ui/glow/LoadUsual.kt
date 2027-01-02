@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,29 +16,26 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutLoadBand
+import org.openstrap.ui.words.*
 
 /*
  * The Load panel of a summary and a past workout (boards HaloSummaryRun, HaloPastWorkout): Load against your usual, time to
@@ -69,24 +70,24 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
     val load = a.workout.trainingLoad
     val status = loadOffStatus(load?.toFloat(), usual, endOfDay = true)
     val range = LoadUsual.of(usual)
-    val usualTag = stringResource(R.string.glow_summary_load_tag_usual).takeIf { load != null && usual != null }
+    val usualTag = stringResource(Res.string.glow_summary_load_tag_usual).takeIf { load != null && usual != null }
     val tag = offTag(OffWords.Usual, status)?.text ?: usualTag
     HaloCard(onClick = onInfo) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    SummaryCopy.loadTitle(a.workout.sportType), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                    SummaryCopy.loadTitle(a.workout.sportType), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (onInfo != null) Icon(
-                    AppIcons.TapCaret, stringResource(R.string.glow_summary_load_about), Modifier.padding(start = Space.S8).size(14.dp),
+                    AppIcons.TapCaret, stringResource(Res.string.glow_summary_load_about), Modifier.padding(start = Space.S8).size(14.dp),
                     tint = Ink.Tertiary,
                 )
             }
             if (tag != null) Text(
                 tag, Modifier.padding(start = Space.S12).background(Greys.Control, CircleShape).padding(horizontal = Space.S8,
                     vertical = Space.S2),
-                color = SoftInk, style = GlowType.caption, maxLines = 1,
+                color = SoftInk, style = AppType.caption, maxLines = 1,
             )
         }
         if (load != null) {
@@ -95,18 +96,18 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
             val unit = recover?.unit
             HaloFigures(
                 listOfNotNull(
-                    "$load" to (range?.let { stringResource(R.string.glow_summary_load_usual, it.words()) }
-                        ?: stringResource(R.string.workout_summary_load_label)),
-                    if (recover != null) number to stringResource(R.string.glow_summary_recover_label) else null,
+                    "$load" to (range?.let { stringResource(Res.string.glow_summary_load_usual, it.words()) }
+                        ?: stringResource(Res.string.workout_summary_load_label)),
+                    if (recover != null) number to stringResource(Res.string.glow_summary_recover_label) else null,
                 ),
                 units = listOf(null, unit),
             )
             LoadBar(load.toFloat(), range)
-        } else Text(stringResource(R.string.glow_summary_load_none), color = GlowType.noteColor, style = GlowType.secondary)
+        } else Text(stringResource(Res.string.glow_summary_load_none), color = AppType.noteColor, style = AppType.secondary)
         SummaryCopy.carriedOver(a.recoveryMinutes, a.ownRecoveryMinutes, a.workout.sportType)?.let {
-            Text(it, color = GlowType.noteColor, style = GlowType.noteSmall)
+            Text(it, color = AppType.noteColor, style = AppType.noteSmall)
         }
-        drop?.let { Text(it, color = GlowType.noteColor, style = GlowType.noteSmall) }
+        drop?.let { Text(it, color = AppType.noteColor, style = AppType.noteSmall) }
     }
 }
 

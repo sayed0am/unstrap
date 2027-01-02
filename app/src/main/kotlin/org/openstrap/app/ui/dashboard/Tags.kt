@@ -1,11 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.compose.runtime.Immutable
+import org.openstrap.ui.parts.NewsTag
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.GoalFacts
+import org.openstrap.ui.words.*
 
 /*
  * News tags (spec 2.5, Tags): a filled pill next to a number that says what's new about it. A goal tag when a goal is
@@ -23,10 +22,6 @@ enum class OffStatus { Usual, Above, Below;
         fun of(sign: Int): OffStatus = when { sign > 0 -> Above; sign < 0 -> Below; else -> Usual }
     }
 }
-
-/** A tag's words and whether it's about a goal (true) or a value off your normal. */
-@Immutable
-data class NewsTag(val text: String, val goal: Boolean)
 
 /** The goal ladder, highest first (spec 2.5, Goal tags). */
 enum class GoalRung { PersonalBest, BestThisMonth, DoubleGoal, PastGoal, InARow, GoalMet }
@@ -71,12 +66,12 @@ fun goalTag(
     locale: Locale = Locale.getDefault(), past: (Int) -> String = { Units.count(it, locale) },
 ): NewsTag? = goalRung(metric, facts, easeOff)?.let { rung ->
     val text = when (rung) {
-        GoalRung.PersonalBest -> strings.get(R.string.glow_tag_personal_best)
-        GoalRung.BestThisMonth -> strings.get(R.string.glow_tag_best_month)
-        GoalRung.DoubleGoal -> strings.get(R.string.glow_tag_double_goal)
-        GoalRung.PastGoal -> strings.format(R.string.glow_tag_past_goal, past(facts.value - facts.goal))
-        GoalRung.InARow -> strings.plural(R.plurals.glow_tag_in_a_row, facts.streak, facts.streak)
-        GoalRung.GoalMet -> strings.get(R.string.glow_tag_goal_met)
+        GoalRung.PersonalBest -> strings.get(Res.string.glow_tag_personal_best)
+        GoalRung.BestThisMonth -> strings.get(Res.string.glow_tag_best_month)
+        GoalRung.DoubleGoal -> strings.get(Res.string.glow_tag_double_goal)
+        GoalRung.PastGoal -> strings.format(Res.string.glow_tag_past_goal, past(facts.value - facts.goal))
+        GoalRung.InARow -> strings.plural(Res.plurals.glow_tag_in_a_row, facts.streak, facts.streak)
+        GoalRung.GoalMet -> strings.get(Res.string.glow_tag_goal_met)
     }
     NewsTag(text, goal = true)
 }
@@ -113,15 +108,15 @@ fun offTag(words: OffWords, status: OffStatus, strings: Strings = Strings.app): 
     val above = status == OffStatus.Above
     val id = when {
         !status.off -> return null
-        words == OffWords.LowOnly -> if (above) return null else R.string.glow_tag_below_normal
-        words == OffWords.MoreOnly -> if (above) R.string.glow_tag_more_than_usual else return null
+        words == OffWords.LowOnly -> if (above) return null else Res.string.glow_tag_below_normal
+        words == OffWords.MoreOnly -> if (above) Res.string.glow_tag_more_than_usual else return null
         else -> when (words) {
-            OffWords.Normal -> if (above) R.string.glow_tag_above_normal else R.string.glow_tag_below_normal
-            OffWords.Usual -> if (above) R.string.glow_tag_above_usual else R.string.glow_tag_below_usual
-            OffWords.Length -> if (above) R.string.glow_tag_long else R.string.glow_tag_short
-            OffWords.Timing -> if (above) R.string.glow_tag_later else R.string.glow_tag_earlier
-            OffWords.Age -> if (above) R.string.glow_tag_older else R.string.glow_tag_younger
-            OffWords.Trend -> if (above) R.string.glow_tag_up else R.string.glow_tag_down
+            OffWords.Normal -> if (above) Res.string.glow_tag_above_normal else Res.string.glow_tag_below_normal
+            OffWords.Usual -> if (above) Res.string.glow_tag_above_usual else Res.string.glow_tag_below_usual
+            OffWords.Length -> if (above) Res.string.glow_tag_long else Res.string.glow_tag_short
+            OffWords.Timing -> if (above) Res.string.glow_tag_later else Res.string.glow_tag_earlier
+            OffWords.Age -> if (above) Res.string.glow_tag_older else Res.string.glow_tag_younger
+            OffWords.Trend -> if (above) Res.string.glow_tag_up else Res.string.glow_tag_down
             OffWords.LowOnly, OffWords.MoreOnly -> error("handled above")
         }
     }

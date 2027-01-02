@@ -4,33 +4,33 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.BigNumberSpec
-import org.openstrap.app.ui.glow.ChipSize
-import org.openstrap.app.ui.glow.FIGURE_PART
-import org.openstrap.app.ui.glow.ONLY_DIGITS
-import org.openstrap.app.ui.glow.draw.DotFont
-import org.openstrap.app.ui.glow.ChipSpec
-import org.openstrap.app.ui.glow.ChipVariant
-import org.openstrap.app.ui.glow.FigureSpec
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.NoteSpec
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.ProgressSpec
-import org.openstrap.app.ui.glow.SegmentSize
-import org.openstrap.app.ui.glow.SegmentSpec
-import org.openstrap.app.ui.glow.SheetSpec
-import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.glow.StepperSpec
-import org.openstrap.app.ui.glow.TagSpec
-import org.openstrap.app.ui.glow.TagVariant
-import org.openstrap.app.ui.glow.TileSize
-import org.openstrap.app.ui.glow.TileSpec
-import org.openstrap.app.ui.glow.TokenSize
+import org.openstrap.ui.parts.BigNumberSpec
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.FIGURE_PART
+import org.openstrap.ui.parts.ONLY_DIGITS
+import org.openstrap.ui.drawing.DotFont
+import org.openstrap.ui.parts.ChipSpec
+import org.openstrap.ui.parts.ChipVariant
+import org.openstrap.ui.parts.FigureSpec
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.NoteSpec
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.ProgressSpec
+import org.openstrap.ui.parts.SegmentSize
+import org.openstrap.ui.parts.SegmentSpec
+import org.openstrap.ui.parts.SheetSpec
+import org.openstrap.ui.parts.StepperSize
+import org.openstrap.ui.parts.StepperSpec
+import org.openstrap.ui.parts.TagSpec
+import org.openstrap.ui.parts.TagVariant
+import org.openstrap.ui.parts.TileSize
+import org.openstrap.ui.parts.TileSpec
+import org.openstrap.ui.parts.TokenSize
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.stepUp
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.stepUp
 
 /**
  * The small parts (docs/design/halo/components.md): chips, tags, segments,
@@ -46,7 +46,7 @@ class HaloSmallPartsTest {
         assertEquals(Space.S12, ChipSpec.SideLead)
         assertEquals(14f, ChipSpec.Label.fontSize.value)
         assertEquals(listOf("Outline", "Filled", "Choice"), ChipVariant.entries.map { it.name })
-        val chip = ui.code("glow/HaloChip.kt").substringAfter("internal fun HaloChip(").substringBefore("/** The tag's")
+        val chip = ui.code("parts/HaloChip.kt").substringAfter("fun HaloChip(").substringBefore("/** The tag's")
         assertTrue("picked is the Picked grey with the one ring", "OnSurface.picked" in chip && "ChipSpec.Ring, Color.White" in chip)
         assertTrue("a chip's fill steps up from its surface", "OnSurface.control" in chip)
     }
@@ -55,7 +55,7 @@ class HaloSmallPartsTest {
         assertEquals(22.dp, TagSpec.Height)
         assertEquals(Space.S8, TagSpec.Side)
         assertEquals(11f, TagSpec.Label.fontSize.value)
-        assertEquals(GlowType.tag, TagSpec.Label)
+        assertEquals(AppType.tag, TagSpec.Label)
         assertEquals(listOf("Filled", "Outline", "Text", "Marker", "Quiet", "Status"), TagVariant.entries.map { it.name })
     }
 
@@ -64,7 +64,7 @@ class HaloSmallPartsTest {
         assertEquals(Space.S4, SegmentSpec.Pad)
         val detail = ui.code("glow/DetailTemplate.kt")
         assertTrue("the detail's range is Compact 36", "size = SegmentSize.Compact" in detail)
-        assertEquals("one segmented control", 1, ui.find(Regex("""fun GlowSegments\(""")).size)
+        assertEquals("one segmented control", 1, ui.find(Regex("""fun SegmentPicker\(""")).size)
     }
 
     @Test fun `a stepper's buttons are 44, its number 44 on a sheet and 26 in a row`() {
@@ -72,7 +72,7 @@ class HaloSmallPartsTest {
         assertEquals(44f, StepperSize.Sheet.number.fontSize.value)
         assertEquals(26f, StepperSize.Row.number.fontSize.value)
         assertEquals(104.dp, StepperSpec.RowNumberWidth)
-        val buttons = ui.code("glow/HaloStepper.kt")
+        val buttons = ui.code("parts/HaloStepper.kt")
         assertTrue("minus and plus are HaloIconButton", Regex("""HaloIconButton\(AppIcons\.(Minus|Plus)""").findAll(buttons).count() == 2)
     }
 
@@ -92,7 +92,7 @@ class HaloSmallPartsTest {
         assertEquals(1.dp, FigureSpec.Rule)
         assertEquals(Space.S16, FigureSpec.RuleGap)
         assertEquals(3, FigureSpec.COLUMNS)
-        assertTrue("the rule steps up from its surface", "OnSurface.line" in ui.code("glow/HaloFigures.kt"))
+        assertTrue("the rule steps up from its surface", "OnSurface.line" in ui.code("parts/HaloFigures.kt"))
     }
 
     @Test fun `progress is a 6 bar, segments 6 high 4 apart, a ring 2_5 in a row`() {
@@ -100,7 +100,7 @@ class HaloSmallPartsTest {
         assertEquals(6.dp, ProgressSpec.SegmentHeight)
         assertEquals(Space.S4, ProgressSpec.SegmentGap)
         assertEquals(2.5.dp, ProgressSpec.RowRingStroke)
-        val bar = ui.code("glow/HaloProgress.kt").substringAfter("internal fun HaloProgress(").substringBefore("\n}\n")
+        val bar = ui.code("parts/HaloProgress.kt").substringAfter("fun HaloProgress(").substringBefore("\n}\n")
         assertTrue("the track steps up from its surface", "OnSurface.line" in bar)
     }
 
@@ -108,7 +108,7 @@ class HaloSmallPartsTest {
         assertEquals(listOf(32.dp, 44.dp, 64.dp), TileSize.entries.map { it.size })
         assertEquals(listOf(16.dp, 20.dp, 24.dp), TileSize.entries.map { it.glyph })
         assertEquals(0.16f, TileSpec.INK_TINT, 1e-6f)
-        val tile = ui.code("glow/HaloProgress.kt").substringAfter("internal fun HaloTile(")
+        val tile = ui.code("parts/HaloProgress.kt").substringAfter("fun HaloTile(")
         assertTrue("always a circle", "Corner.Pill" in tile)
     }
 
@@ -137,11 +137,11 @@ class HaloSmallPartsTest {
         assertEquals(Greys.Control, stepUp(Greys.Raised, 1))
         assertEquals(Greys.Picked, stepUp(Greys.Control, 1))
         assertEquals(Greys.Picked, stepUp(Greys.Picked, 1))
-        val card = ui.code("glow/HaloCard.kt")
+        val card = ui.code("parts/HaloCard.kt")
         assertTrue("a grey card is one step above its surface and becomes the surface", "OnSurface.panel" in card && "LocalSurface provides" in card)
-        assertTrue("the sheet provides its fill as the surface", "LocalSurface provides SheetSpec.Fill" in ui.code("components/Glass.kt"))
-        assertTrue("a row's divider steps up", "OnSurface.line" in ui.code("glow/HaloRow.kt"))
-        assertTrue("segments' track steps up", "OnSurface.track" in ui.code("glow/HaloChip.kt"))
+        assertTrue("the sheet provides its fill as the surface", "LocalSurface provides SheetSpec.Fill" in ui.code("parts/Glass.kt"))
+        assertTrue("a row's divider steps up", "OnSurface.line" in ui.code("parts/HaloRow.kt"))
+        assertTrue("segments' track steps up", "OnSurface.track" in ui.code("parts/HaloChip.kt"))
     }
 
     @Test fun `the old small parts are gone`() {
@@ -156,8 +156,8 @@ class HaloSmallPartsTest {
         assertTrue("These were folded into the small parts:\n" + found.joinToString("\n"), found.isEmpty())
         val used = old.flatMap { name -> ui.find(Regex("""(?<![\w.])$name\(""")) }
         assertTrue("Still called:\n" + used.joinToString("\n"), used.isEmpty())
-        val dots = ui.find(Regex("""(?<![\w.])BigNumberText\("""), setOf("glow/ShareCards.kt", "glow/HaloBigNumber.kt"))
-            .filterNot { it.startsWith("glow/GlowType.kt:") && "fun BigNumberText" in it }
+        val dots = ui.find(Regex("""(?<![\w.])BigNumberText\("""), setOf("glow/ShareCards.kt", "parts/HaloBigNumber.kt"))
+            .filterNot { it.startsWith("parts/BigNumber.kt:") && "fun BigNumberText" in it }
         assertTrue("Only HaloBigNumber and the share pictures draw BigNumberText:\n" + dots.joinToString("\n"), dots.isEmpty())
     }
 

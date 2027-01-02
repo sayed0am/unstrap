@@ -15,28 +15,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.HealthConnectAuto
 import org.openstrap.core.settings.WeightRead
+import org.openstrap.ui.words.*
 
 /**
  * The Health Connect page, from the You page: auto sync and its switch (on asks for the permissions first), then a
@@ -66,42 +65,44 @@ fun HealthConnectPage(
 ) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_hc_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_hc_title), onBack) }
         if (availability == HcAvailability.INSTALLABLE) item { InstallPanel(onInstall) }
         item {
             val now = System.currentTimeMillis() / 1000
             val line = healthConnectLine(auto, now, java.time.ZoneId.systemDefault(), availability = availability)
-            val note = if (offersSkinTemperature) R.string.you_hc_optional_skin_note else R.string.you_hc_calories_note
+            val note = if (offersSkinTemperature) Res.string.you_hc_optional_skin_note else Res.string.you_hc_calories_note
             PageGroup(footnote = if (caloriesMissing) stringResource(note) else null) {
-                SwitchRow(stringResource(R.string.you_hc_auto), line, auto.on, onAuto, divider = false)
+                SwitchRow(stringResource(Res.string.you_hc_auto), line, auto.on, onAuto, divider = false)
             }
         }
         if (caloriesMissing) item {
             PageGroup {
-                val offer = if (offersSkinTemperature) R.string.you_hc_optional_skin_offer else R.string.you_hc_calories_offer
+                val offer = if (offersSkinTemperature) Res.string.you_hc_optional_skin_offer else Res.string.you_hc_calories_offer
                 ActionRow(stringResource(offer), onOfferCalories, icon = AppIcons.Plus, divider = false)
             }
         }
         item {
             val now = System.currentTimeMillis() / 1000
-            PageGroup(footnote = stringResource(if (weight.stopped) R.string.you_hc_weight_stopped_note else R.string.you_hc_weight_note)) {
+            PageGroup(
+                footnote = stringResource(if (weight.stopped) Res.string.you_hc_weight_stopped_note else Res.string.you_hc_weight_note),
+            ) {
                 SwitchRow(
-                    stringResource(R.string.you_hc_weight), healthConnectWeightLine(weight, now, java.time.ZoneId.systemDefault()),
+                    stringResource(Res.string.you_hc_weight), healthConnectWeightLine(weight, now, java.time.ZoneId.systemDefault()),
                     weight.on, onWeight, divider = false,
                 )
             }
         }
         // Copy now and Restore do something now, so they are action rows (HaloHealthConnect board, rules B3).
         item {
-            PageGroup(footnote = stringResource(R.string.you_hc_actions_note)) {
-                ActionRow(stringResource(R.string.you_hc_copy_now), onCopyNow, icon = AppIcons.Heartbeat, divider = false)
-                ActionRow(stringResource(R.string.you_action_restore), onRestore, icon = AppIcons.ArrowCounterClockwise)
+            PageGroup(footnote = stringResource(Res.string.you_hc_actions_note)) {
+                ActionRow(stringResource(Res.string.you_hc_copy_now), onCopyNow, icon = AppIcons.Heartbeat, divider = false)
+                ActionRow(stringResource(Res.string.you_action_restore), onRestore, icon = AppIcons.ArrowCounterClockwise)
             }
         }
         item {
             PageGroup {
                 NavRow(
-                    stringResource(R.string.you_hc_open), stringResource(R.string.you_hc_open_note), onClick = onOpen, below = true,
+                    stringResource(Res.string.you_hc_open), stringResource(Res.string.you_hc_open_note), onClick = onOpen, below = true,
                     divider = false, icon = AppIcons.SlidersHorizontal,
                 )
             }
@@ -114,11 +115,11 @@ fun healthConnectWeightLine(
     weight: WeightRead, now: Long, zone: java.time.ZoneId, locale: java.util.Locale = java.util.Locale.getDefault(),
     strings: Strings = Strings.app,
 ): String = when {
-    weight.stopped -> strings.get(R.string.you_hc_weight_stopped)
-    !weight.on -> strings.get(R.string.you_hc_weight_off)
+    weight.stopped -> strings.get(Res.string.you_hc_weight_stopped)
+    !weight.on -> strings.get(Res.string.you_hc_weight_off)
     else -> weight.lastRead?.let {
-        strings.format(R.string.you_hc_weight_last, DayWords.whenDone(it, now, zone, locale = locale, strings = strings))
-    } ?: strings.get(R.string.you_hc_weight_on)
+        strings.format(Res.string.you_hc_weight_last, DayWords.whenDone(it, now, zone, locale = locale, strings = strings))
+    } ?: strings.get(Res.string.you_hc_weight_on)
 }
 
 /**
@@ -128,9 +129,9 @@ fun healthConnectWeightLine(
 @Composable
 private fun InstallPanel(onInstall: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-        HaloNote(stringResource(R.string.you_hc_install_note))
+        HaloNote(stringResource(Res.string.you_hc_install_note))
         HaloButton(
-            stringResource(R.string.you_hc_install), onInstall, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary,
+            stringResource(Res.string.you_hc_install), onInstall, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary,
             icon = AppIcons.DownloadSimple,
         )
     }
@@ -153,10 +154,10 @@ fun openHealthConnect(context: Context): Boolean {
 }
 
 /** Why the install button is there, the page's note. Named as the constant it was, which the tests read. */
-internal val HC_INSTALL_NOTE: String get() = Strings.app.get(R.string.you_hc_install_note)
+internal val HC_INSTALL_NOTE: String get() = Strings.app.get(Res.string.you_hc_install_note)
 
 /** The toast when no app store opened Health Connect's page. A getter, so it reads the app's language when shown. */
-internal val HC_STORE_FAILED: String get() = Strings.app.get(R.string.you_hc_store_failed)
+internal val HC_STORE_FAILED: String get() = Strings.app.get(Res.string.you_hc_store_failed)
 
 /** Health Connect's app on Android 12 and 13, the one the Play Store installs. */
 private const val HC_PACKAGE = "com.google.android.apps.healthdata"

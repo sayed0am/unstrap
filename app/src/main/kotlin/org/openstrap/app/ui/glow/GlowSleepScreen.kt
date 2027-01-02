@@ -1,5 +1,30 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.drawing.StageStretch
+import org.openstrap.ui.parts.CardNumber
+import org.openstrap.ui.parts.CardStatus
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.ScreenList
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.HeroReading
+import org.openstrap.ui.parts.HeroSentence
+import org.openstrap.ui.parts.Legend
+import org.openstrap.ui.parts.LegendLayout
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalGlowMood
+import org.openstrap.ui.parts.LocalGlowPaused
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.Segment
+import org.openstrap.ui.parts.SegmentBar
+import org.openstrap.ui.parts.gridSize
+import org.openstrap.ui.parts.layout
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,15 +46,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
@@ -42,7 +64,7 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.ui.dashboard.NewsTag
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCard
@@ -56,26 +78,27 @@ import org.openstrap.app.ui.dashboard.nightVitals
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.sleepCards
 import org.openstrap.app.ui.dashboard.sleepWeek
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.StageBarLook
-import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.ui.glow.draw.stageTotals
-import org.openstrap.app.ui.glow.pictures.BedWakeBars
-import org.openstrap.app.ui.glow.pictures.Nap
-import org.openstrap.app.ui.glow.pictures.NapDay
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.StageBarLook
+import org.openstrap.ui.drawing.stageColor
+import org.openstrap.ui.drawing.stageTotals
+import org.openstrap.ui.pictures.BedWakeBars
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.NapDay
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.WeekOfDots
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.presentation.StageSpan
+import org.openstrap.ui.words.*
 
 /*
  * The Sleep tab (spec 5.2): "how did I sleep, and is it trending right". The night glows with its stages, the
@@ -106,7 +129,7 @@ fun GlowSleepScreen(
     var breathingInfo by rememberSaveable { mutableStateOf(false) }
     // The Sleep tab is always at night (spec 2.6): calm glow, light from below only.
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }, LocalGlowMood provides GlowMood.Night) {
-        GlowScreenList(contentPadding, list) {
+        ScreenList(contentPadding, list) {
             full { header() }
             // With naps and a breathing summary the two are a Small pair; alone, either is a Wide, which grows past its
             // height when a tag and a large font need more room, as every grid card does.
@@ -137,7 +160,7 @@ fun GlowSleepScreen(
 /* ------------------------------------------------------------------------------------------------ */
 
 /** Sleep glows midnight blue, lit from below at 0.85 (board HaloSleep), the same hero as Today's night. */
-internal val SleepGlow = org.openstrap.app.ui.glow.draw.heroStyle(MetricColors.sleepDeep, LightAngle.Below, rim = 0.85f)
+internal val SleepGlow = org.openstrap.ui.drawing.heroStyle(MetricColors.sleepDeep, LightAngle.Below, rim = 0.85f)
 
 /**
  * The night (spec 5.2, the sleep hero): how long, against the rest of the week, then the score in dots with its word
@@ -153,7 +176,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
     val isToday = state.javaDate == LocalDate.now()
     HaloCard(Modifier.fillMaxWidth().gridSize(CardSize.Wide), tone = CardTone.lit(SleepGlow), onClick = onOpen) {
         Column {
-            HaloTitle(stringResource(R.string.glow_sleep_last_night), note = session?.let { TabCopy.nightTimes(it.start, it.end) })
+            HaloTitle(stringResource(Res.string.glow_sleep_last_night), note = session?.let { TabCopy.nightTimes(it.start, it.end) })
             if (session == null) {
                 // Nothing said until the night has loaded, so a cold start doesn't open on "No sleep recorded".
                 val deleted = state.deletedSleep
@@ -163,8 +186,8 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                 if (state.loaded && deleted != null) {
                     Spacer(Modifier.height(Space.S20))
                     HaloButton(
-                        stringResource(R.string.glow_sleep_restore), { onRestore(deleted.strap) },
-                        icon = org.openstrap.app.ui.theme.AppIcons.ArrowCounterClockwise,
+                        stringResource(Res.string.glow_sleep_restore), { onRestore(deleted.strap) },
+                        icon = org.openstrap.ui.theme.AppIcons.ArrowCounterClockwise,
                     )
                 }
                 return@Column
@@ -178,7 +201,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                 score?.toString(),
                 listOfNotNull(
                     TabCopy.sleepScoreLine(score).let {
-                        if (state.sleepScoreAdjusted) stringResource(R.string.glow_sleep_score_adjusted, it) else it
+                        if (state.sleepScoreAdjusted) stringResource(Res.string.glow_sleep_score_adjusted, it) else it
                     },
                     TabCopy.woke(session.wakeCount),
                 ),
@@ -222,7 +245,6 @@ internal fun GlowSleepStages(spans: List<StageSpan>, height: Dp, compact: Boolea
     val byRow = rows.entries.associate { it.value to (SLEEP_NAMES[it.key] ?: "") }
     val names = (0 until rows.size).map { byRow[it] ?: "" }
     val stages = remember(spans) { sleepHypnogramStages(spans) }
-    val resources = LocalResources.current
     fun at(f: Float) = clock(start + ((end - start) * f).toLong())
     // Compact, as on Today's Last night card, the rows are too close for their names and the card's title has the times.
     val colors = SleepRowColors
@@ -232,7 +254,7 @@ internal fun GlowSleepStages(spans: List<StageSpan>, height: Dp, compact: Boolea
         kept = kept?.let { (it.first - start).toFloat() / (end - start)..(it.last - start).toFloat() / (end - start) },
     ) { st ->
         val mins = (((end - start) * (st.to - st.from)) / 60).toInt().coerceAtLeast(1)
-        resources.getString(R.string.glow_sleep_stage_span, names[st.row], Ranges.of(at(st.from), at(st.to)), mins)
+        Strings.app.format(Res.string.glow_sleep_stage_span, names[st.row], Ranges.of(at(st.from), at(st.to)), mins)
     }
 }
 
@@ -240,12 +262,12 @@ internal fun GlowSleepStages(spans: List<StageSpan>, height: Dp, compact: Boolea
  * A night's stage [spans] as hypnogram stages: rows Awake (0) to Deep ([DayViewModel.SLEEP_STAGE_ROWS]), times as
  * fractions of the night. The Sleep tab's, Today's and the Sleep widget's hypnogram.
  */
-internal fun sleepHypnogramStages(spans: List<StageSpan>): List<GlowStage> {
+internal fun sleepHypnogramStages(spans: List<StageSpan>): List<StageStretch> {
     if (spans.isEmpty()) return emptyList()
     val start = spans.minOf { it.start }
     val end = spans.maxOf { it.end }.coerceAtLeast(start + 1)
     val rows = DayViewModel.SLEEP_STAGE_ROWS
-    return spans.map { GlowStage((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }
+    return spans.map { StageStretch((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }
 }
 
 /** Each hypnogram row's stage colour, Awake at the top, Deep at the foot. */
@@ -257,7 +279,7 @@ internal val SleepRowColors: List<Color> = DayViewModel.SLEEP_STAGE_ROWS.let { r
 @Composable
 private fun VitalsList(state: DayUiState, firstNights: Boolean, onOpen: (Metric) -> Unit) {
     // No "against your normal" note: blood oxygen reads as a night average, so not every row compares (as Body signals).
-    ListPanel(title = stringResource(R.string.glow_sleep_vitals_title)) {
+    ListPanel(title = stringResource(Res.string.glow_sleep_vitals_title)) {
         nightVitals(state, firstNights).forEachIndexed { i, v ->
             val tag = org.openstrap.app.ui.dashboard.bodyTag(v.metric, v.direction)
             MetricRow(
@@ -285,12 +307,12 @@ private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firs
     val week = w?.let { bedWakeWeek(it, zone) }
     val tag = if (w == null) null else offTag(OffWords.Timing, bedtimeOffStatus(state, zone))
     HaloCard(size = HaloCardSize.Wide, onClick = onOpen) {
-        HaloTitle(stringResource(R.string.glow_sleep_regularity_title), note = stringResource(R.string.glow_sleep_last_7_nights))
+        HaloTitle(stringResource(Res.string.glow_sleep_regularity_title), note = stringResource(Res.string.glow_sleep_last_7_nights))
         // Waiting for the first night it keeps its shape with the dim dash (spec 4.3).
         val sri = reg?.sri?.roundToInt()?.toString()
         if (sri != null || (firstNights && w == null)) CardNumber(sri, null, tag, Modifier.padding(top = Space.S12))
         val status = when {
-            w == null -> if (firstNights) AFTER_FIRST_NIGHT else stringResource(R.string.glow_sleep_regularity_none)
+            w == null -> if (firstNights) AFTER_FIRST_NIGHT else stringResource(Res.string.glow_sleep_regularity_none)
             tag != null -> null
             else -> TabCopy.regularity(reg)
         }
@@ -305,7 +327,7 @@ private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firs
             Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
                 w.nights.forEach { n ->
                     Text(
-                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = GlowType.caption,
+                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = AppType.caption,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Clip,
                     )
                 }
@@ -334,9 +356,9 @@ private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: 
     val usual = rec?.disturbancesUsual?.let { it.low..it.high }
     val tag = if (b == null) null else offTag(OffWords.MoreOnly, breathingOffStatus(rec))
     SleepPictureCard(
-        stringResource(R.string.glow_sleep_breathing_title), onInfo, modifier = modifier,
-        value = b?.let { dotFormat("%.1f", it.perHour) }, unit = stringResource(R.string.glow_sleep_an_hour), tag = tag,
-        status = if (b == null) stringResource(R.string.glow_sleep_after_a_night) else TabCopy.breathingShort(b),
+        stringResource(Res.string.glow_sleep_breathing_title), onInfo, modifier = modifier,
+        value = b?.let { dotFormat("%.1f", it.perHour) }, unit = stringResource(Res.string.glow_sleep_an_hour), tag = tag,
+        status = if (b == null) stringResource(Res.string.glow_sleep_after_a_night) else TabCopy.breathingShort(b),
         picture = if (values.none { it != null }) null else ({ m -> WeekOfDots(values, usual, MetricColors.sleepLight, size, m) }),
         pictureHeight = BreathingDotsHeight.takeIf { size == PictureSize.Wide },
     )

@@ -37,8 +37,8 @@ import org.openstrap.app.testing.SettingsStrap
 import org.openstrap.app.testing.alarmsViewModel
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.ui.alarms.MoveReminderScreen
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.device.DeviceScreen
 import org.openstrap.core.phone.Restored
 import org.openstrap.core.repositories.BackupRepository

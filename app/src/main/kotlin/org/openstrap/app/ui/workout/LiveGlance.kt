@@ -13,10 +13,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -29,6 +27,7 @@ import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /**
  * What a [LiveGlance] is lit in (workout-rules.md, Colour): [Zone], [Work] and [Mind] in the sport's own colour, so a
@@ -230,7 +229,7 @@ internal fun strengthMoment(
     val load = r.exercise?.let { e ->
         r.sets.lastOrNull { it.reps != null && it.exercise.equals(e, ignoreCase = true) }
             ?.let { s ->
-                strings.format(R.string.workout_glance_load, s.reps ?: 0, org.openstrap.core.scores.Strength.kgText(s.weightKg ?: 0f))
+                strings.format(Res.string.workout_glance_load, s.reps ?: 0, org.openstrap.core.scores.Strength.kgText(s.weightKg ?: 0f))
             }
     }
     return StrengthMoment(
@@ -297,54 +296,55 @@ object Glance {
         val figure = if (distance) i.distanceMeters?.let { kmFigure(it) } ?: "0.00" else bpm?.toString()
         val unit = when {
             distance -> Units.majorUnit(strings)
-            figure != null -> strings.get(R.string.workout_glance_unit_bpm)
+            figure != null -> strings.get(Res.string.workout_glance_unit_bpm)
             else -> null
         }
         val progress = progress(i)
         val (goal, toGo) = goalLine(i, strings)
-        val activeKcal = i.activeKcal?.toInt()?.toString() to strings.get(R.string.workout_glance_figure_active_kcal)
+        val activeKcal = i.activeKcal?.toInt()?.toString() to strings.get(Res.string.workout_glance_figure_active_kcal)
         val figures = if (distance) listOf(
-            Pace.clock(i.pace) to strings.get(Units.res(R.string.workout_glance_figure_pace, R.string.workout_glance_figure_pace_mi)),
+            Pace.clock(i.pace) to strings.get(Units.res(Res.string.workout_glance_figure_pace, Res.string.workout_glance_figure_pace_mi)),
             bpm?.toString() to bpmLabel(zone, strings),
             activeKcal,
         ) else listOfNotNull(
             i.distanceMeters?.takeIf { it >= Units.SHOWN_FROM_METERS }?.let {
                 Units.major(it, Units.Precision.Workout) to distanceLabel(i, strings)
             },
-            i.averageBpm?.toString() to strings.get(R.string.workout_glance_figure_average_bpm),
+            i.averageBpm?.toString() to strings.get(Res.string.workout_glance_figure_average_bpm),
             activeKcal,
         )
         val base = LiveGlance(
-            figure, unit, "", null, progress, GlanceTint.Zone, zone, GlanceAction.Pause, strings.get(R.string.workout_glance_pause),
+            figure, unit, "", null, progress, GlanceTint.Zone, zone, GlanceAction.Pause, strings.get(Res.string.workout_glance_pause),
             goal = goal, toGo = toGo, figures = figures, split = splitLine(i, strings), clock = clock, sport = i.sportType,
         )
         i.stoppedSince?.let { since ->
             val minutes = ((i.now - since) / 60).coerceAtLeast(1)
             return base.copy(
-                line1 = strings.get(R.string.workout_glance_still_going),
+                line1 = strings.get(Res.string.workout_glance_still_going),
                 line2 = if (i.inCar) {
-                    strings.get(R.string.workout_glance_in_car)
+                    strings.get(Res.string.workout_glance_in_car)
                 } else {
-                    strings.format(R.string.workout_glance_no_movement, minutes)
+                    strings.format(Res.string.workout_glance_no_movement, minutes)
                 },
-                tint = GlanceTint.Asking, action = GlanceAction.KeepGoing, actionLabel = strings.get(R.string.workout_glance_keep_going),
-                second = GlanceAction.End, secondLabel = strings.get(R.string.workout_glance_end),
+                tint = GlanceTint.Asking, action = GlanceAction.KeepGoing, actionLabel = strings.get(Res.string.workout_glance_keep_going),
+                second = GlanceAction.End, secondLabel = strings.get(Res.string.workout_glance_end),
             )
         }
         i.pausedAt?.let { at ->
             val done = strings.format(
-                R.string.workout_glance_paused_so_far, sport,
+                Res.string.workout_glance_paused_so_far, sport,
                 if (distance && i.distanceMeters != null) kmWithUnit(i.distanceMeters, strings = strings) else clock,
             )
             return base.copy(
-                line1 = strings.format(R.string.workout_glance_paused_for, Units.workoutClock((i.now - at).coerceAtLeast(0))), line2 = done,
+                line1 =
+                    strings.format(Res.string.workout_glance_paused_for, Units.workoutClock((i.now - at).coerceAtLeast(0))), line2 = done,
                 tint = GlanceTint.Paused, zone = null, action = GlanceAction.Resume,
-                actionLabel = strings.get(R.string.workout_glance_resume),
+                actionLabel = strings.get(Res.string.workout_glance_resume),
             )
         }
         val state = when {
             !i.connected -> WorkoutWords.STRAP_GONE
-            bpm == null -> strings.get(R.string.workout_glance_waiting)
+            bpm == null -> strings.get(Res.string.workout_glance_waiting)
             else -> null
         }
         i.strength?.let { s -> return strength(base, s, bpm, i, strings) }
@@ -354,9 +354,9 @@ object Glance {
         if (distance) {
             val first = listOfNotNull(kmWithUnit(i.distanceMeters ?: 0f, strings = strings), Pace.text(i.pace)).joinToString(", ")
             val second = listOfNotNull(
-                clock, toGoShort(i, strings) ?: state ?: zone?.let { strings.format(R.string.workout_glance_zone_lower, it + 1) },
+                clock, toGoShort(i, strings) ?: state ?: zone?.let { strings.format(Res.string.workout_glance_zone_lower, it + 1) },
             ).joinToString(", ")
-            return base.copy(line1 = first, line2 = second, bpm = bpm, actionLabel = strings.get(R.string.workout_glance_pause))
+            return base.copy(line1 = first, line2 = second, bpm = bpm, actionLabel = strings.get(Res.string.workout_glance_pause))
         }
         val zoneLine = zone?.let { WorkoutCopy.zoneLine(it) }
         return base.copy(
@@ -368,20 +368,20 @@ object Glance {
     /** The distance figure's label: "km" or "mi", "from steps" when the strap's steps measured it. */
     private fun distanceLabel(i: GlanceInput, strings: Strings): String = strings.get(
         if (i.distanceFromSteps) {
-            Units.res(R.string.workout_glance_figure_km_from_steps, R.string.workout_glance_figure_mi_from_steps)
+            Units.res(Res.string.workout_glance_figure_km_from_steps, Res.string.workout_glance_figure_mi_from_steps)
         } else {
-            Units.res(R.string.workout_glance_figure_km, R.string.workout_glance_figure_mi)
+            Units.res(Res.string.workout_glance_figure_km, Res.string.workout_glance_figure_mi)
         },
     )
 
     /** A bpm figure's label: "bpm". The zone is the hero's chip, not words in a label (workout-rules.md, Colour). */
     @Suppress("UNUSED_PARAMETER")
-    private fun bpmLabel(zone: Int?, strings: Strings): String = strings.get(R.string.workout_glance_figure_bpm)
+    private fun bpmLabel(zone: Int?, strings: Strings): String = strings.get(Res.string.workout_glance_figure_bpm)
 
     /** "142 bpm", and "142 bpm, down 20" once the heart rate has come down since the work ended. */
     private fun heart(bpm: Int, drop: Int?, strings: Strings): String =
-        drop?.takeIf { it > 0 }?.let { strings.format(R.string.workout_glance_bpm_down, bpm, it) }
-            ?: strings.format(R.string.workout_glance_bpm, bpm)
+        drop?.takeIf { it > 0 }?.let { strings.format(Res.string.workout_glance_bpm_down, bpm, it) }
+            ?: strings.format(Res.string.workout_glance_bpm, bpm)
 
     /**
      * Strength's moments (spec 2.10's table): in a set, the set's clock with Set done; resting, the rest left draining
@@ -390,27 +390,27 @@ object Glance {
     private fun strength(base: LiveGlance, s: StrengthMoment, bpm: Int?, i: GlanceInput, strings: Strings): LiveGlance {
         val figures = listOf(
             bpm?.toString() to bpmLabel(base.zone, strings),
-            s.done.toString() to strings.plural(R.plurals.workout_glance_figure_sets_done, s.done),
-            i.activeKcal?.toInt()?.toString() to strings.get(R.string.workout_glance_figure_active_kcal),
+            s.done.toString() to strings.plural(Res.plurals.workout_glance_figure_sets_done, s.done),
+            i.activeKcal?.toInt()?.toString() to strings.get(Res.string.workout_glance_figure_active_kcal),
         )
         val what = s.exercise?.lowercase()?.let { e -> listOfNotNull(e, s.nextLoad).joinToString(" ") }
-        val next = what?.let { strings.format(R.string.workout_glance_next_set_what, s.setNumber, it) }
-            ?: strings.format(R.string.workout_glance_set, s.setNumber)
-        val bpmText = bpm?.let { strings.format(R.string.workout_glance_bpm, it) }
+        val next = what?.let { strings.format(Res.string.workout_glance_next_set_what, s.setNumber, it) }
+            ?: strings.format(Res.string.workout_glance_set, s.setNumber)
+        val bpmText = bpm?.let { strings.format(Res.string.workout_glance_bpm, it) }
         val start = base.copy(
-            action = GlanceAction.StartSet, actionLabel = strings.format(R.string.workout_glance_start_set, s.setNumber),
-            shortLabel = strings.format(R.string.workout_glance_set, s.setNumber),
+            action = GlanceAction.StartSet, actionLabel = strings.format(Res.string.workout_glance_start_set, s.setNumber),
+            shortLabel = strings.format(Res.string.workout_glance_set, s.setNumber),
             figures = figures, progress = null, goal = null, toGo = null,
         )
         return when {
             s.inSet -> {
                 val time = Units.workoutClock(s.setSeconds)
                 base.copy(
-                    figure = Units.workoutClock(s.setSeconds, Units.DOT_LOCALE), unit = strings.get(R.string.workout_glance_unit_in_set),
-                    line1 = s.setsTarget?.let { strings.format(R.string.workout_glance_set_of_time, s.setNumber, it, time) }
-                        ?: strings.format(R.string.workout_glance_set_time, s.setNumber, time),
+                    figure = Units.workoutClock(s.setSeconds, Units.DOT_LOCALE), unit = strings.get(Res.string.workout_glance_unit_in_set),
+                    line1 = s.setsTarget?.let { strings.format(Res.string.workout_glance_set_of_time, s.setNumber, it, time) }
+                        ?: strings.format(Res.string.workout_glance_set_time, s.setNumber, time),
                     line2 = listOfNotNull(s.exercise, bpmText).joinToString(", ").ifEmpty { null },
-                    action = GlanceAction.SetDone, actionLabel = strings.get(R.string.workout_glance_set_done),
+                    action = GlanceAction.SetDone, actionLabel = strings.get(Res.string.workout_glance_set_done),
                     figures = figures, progress = null, goal = null, toGo = null,
                 )
             }
@@ -419,20 +419,20 @@ object Glance {
                 val heart = bpm?.let { heart(it, s.drop, strings) }
                 start.copy(
                     figure = Units.workoutClock(s.restLeft.coerceAtLeast(0), Units.DOT_LOCALE),
-                    unit = strings.get(R.string.workout_glance_unit_left),
+                    unit = strings.get(Res.string.workout_glance_unit_left),
                     tint = GlanceTint.Rest,
-                    line1 = strings.format(R.string.workout_glance_rest_left, left),
-                    line2 = listOfNotNull(heart, strings.format(R.string.workout_glance_set_next_lower, s.setNumber)).joinToString(", "),
+                    line1 = strings.format(Res.string.workout_glance_rest_left, left),
+                    line2 = listOfNotNull(heart, strings.format(Res.string.workout_glance_set_next_lower, s.setNumber)).joinToString(", "),
                     progress = s.restTotal?.takeIf { it > 0 }?.let { GlanceProgress((s.restLeft.toFloat() / it).coerceIn(0f, 1f), drain = true) },
                     goal = restGoal(s, bpm, strings),
-                    second = GlanceAction.AddRest, secondLabel = strings.get(R.string.workout_glance_add_rest_30), next = next,
+                    second = GlanceAction.AddRest, secondLabel = strings.get(Res.string.workout_glance_add_rest_30), next = next,
                 )
             }
             else -> start.copy(
                 line1 = when {
-                    s.done == 0 -> strings.get(R.string.workout_glance_ready_for_set_1)
-                    s.setsTarget != null -> strings.format(R.string.workout_glance_rest_over_of, s.setNumber, s.setsTarget)
-                    else -> strings.format(R.string.workout_glance_rest_over, s.setNumber)
+                    s.done == 0 -> strings.get(Res.string.workout_glance_ready_for_set_1)
+                    s.setsTarget != null -> strings.format(Res.string.workout_glance_rest_over_of, s.setNumber, s.setsTarget)
+                    else -> strings.format(Res.string.workout_glance_rest_over, s.setNumber)
                 },
                 line2 = listOfNotNull(s.exercise, bpmText).joinToString(", ").ifEmpty { null },
                 next = next,
@@ -443,11 +443,11 @@ object Glance {
     /** The hero's line under the rest's bar: "122 bpm, down 20. Ends sooner once you stay under 110."; null with neither. */
     private fun restGoal(s: StrengthMoment, bpm: Int?, strings: Strings): String? {
         val heart = bpm?.let { b ->
-            s.drop?.takeIf { it > 0 }?.let { strings.format(R.string.workout_glance_rest_bpm_down_sentence, b, it) }
-                ?: strings.format(R.string.workout_glance_rest_bpm_sentence, b)
+            s.drop?.takeIf { it > 0 }?.let { strings.format(Res.string.workout_glance_rest_bpm_down_sentence, b, it) }
+                ?: strings.format(Res.string.workout_glance_rest_bpm_sentence, b)
         }
-        val sooner = s.restBelow?.let { strings.format(R.string.workout_glance_rest_ends_sooner, it) }
-        return (if (heart != null && sooner != null) strings.format(R.string.workout_glance_join, heart, sooner) else heart ?: sooner)
+        val sooner = s.restBelow?.let { strings.format(Res.string.workout_glance_rest_ends_sooner, it) }
+        return (if (heart != null && sooner != null) strings.format(Res.string.workout_glance_join, heart, sooner) else heart ?: sooner)
             ?.replaceFirstChar { it.uppercase() }
     }
 
@@ -460,8 +460,9 @@ object Glance {
         val sport = Workouts.sportName(i.sportType)
         return base.copy(
             figure = "${i.activeSeconds / 60}",
-            unit = length?.let { strings.format(R.string.workout_glance_unit_min_of, it) } ?: strings.get(R.string.workout_glance_unit_min),
-            line1 = length?.let { strings.format(R.string.workout_glance_mind_of, sport, base.clock, it) } ?: "$sport, ${base.clock}",
+            unit = length?.let { strings.format(Res.string.workout_glance_unit_min_of, it) }
+                ?: strings.get(Res.string.workout_glance_unit_min),
+            line1 = length?.let { strings.format(Res.string.workout_glance_mind_of, sport, base.clock, it) } ?: "$sport, ${base.clock}",
             line2 = null, tint = GlanceTint.Mind, zone = null, bpm = null, goal = null, toGo = null, figures = emptyList(),
         )
     }
@@ -471,12 +472,14 @@ object Glance {
      * time left and Start the next period. Free play has no periods: the sport and its time.
      */
     private fun game(base: LiveGlance, m: IntervalMoment?, bpm: Int?, i: GlanceInput, strings: Strings): LiveGlance {
-        val zone = base.zone?.let { strings.format(R.string.workout_glance_zone, it + 1) }
-        val effort = i.effort?.let { strings.format(R.string.workout_glance_effort_lower, it) }
+        val zone = base.zone?.let { strings.format(Res.string.workout_glance_zone, it + 1) }
+        val effort = i.effort?.let { strings.format(Res.string.workout_glance_effort_lower, it) }
         val figures = listOf(
             bpm?.toString() to bpmLabel(base.zone, strings),
-            i.effort?.let { strings.format(R.string.workout_glance_effort_of_5, it) } to strings.get(R.string.workout_glance_figure_effort),
-            i.activeKcal?.toInt()?.toString() to strings.get(R.string.workout_glance_figure_active_kcal),
+            i.effort?.let { strings.format(
+                Res.string.workout_glance_effort_of_5, it,
+            ) } to strings.get(Res.string.workout_glance_figure_effort),
+            i.activeKcal?.toInt()?.toString() to strings.get(Res.string.workout_glance_figure_active_kcal),
         )
         val heart = listOfNotNull(zone, effort).joinToString(", ").ifEmpty { null }
         val game = base.copy(figures = figures, goal = null, toGo = null, progress = null, bpm = bpm, line2 = heart)
@@ -496,14 +499,14 @@ object Glance {
             is org.openstrap.core.scores.Phase.Rest -> {
                 val left = Units.workoutClock(m.left ?: 0)
                 game.copy(
-                    figure = Units.workoutClock(m.left ?: 0, Units.DOT_LOCALE), unit = strings.get(R.string.workout_glance_unit_left),
+                    figure = Units.workoutClock(m.left ?: 0, Units.DOT_LOCALE), unit = strings.get(Res.string.workout_glance_unit_left),
                     tint = GlanceTint.Rest,
-                    line1 = strings.format(R.string.workout_glance_break_left, StartCopy.breakName(m.rounds, strings), left),
-                    action = GlanceAction.Skip, actionLabel = strings.format(R.string.workout_glance_start_period, period.lowercase()),
-                    shortLabel = strings.get(R.string.workout_glance_start),
+                    line1 = strings.format(Res.string.workout_glance_break_left, StartCopy.breakName(m.rounds, strings), left),
+                    action = GlanceAction.Skip, actionLabel = strings.format(Res.string.workout_glance_start_period, period.lowercase()),
+                    shortLabel = strings.get(Res.string.workout_glance_start),
                 )
             }
-            else -> game.copy(line1 = strings.format(R.string.workout_glance_full_time, base.clock))
+            else -> game.copy(line1 = strings.format(Res.string.workout_glance_full_time, base.clock))
         }
     }
 
@@ -514,7 +517,7 @@ object Glance {
     private fun interval(base: LiveGlance, m: IntervalMoment, bpm: Int?, i: GlanceInput, strings: Strings): LiveGlance {
         if (m.periodLength != null) return game(base, m, bpm, i, strings)
         val start = base.copy(goal = null, toGo = null, progress = null)
-        val bpmText = bpm?.let { strings.format(R.string.workout_glance_bpm, it) }
+        val bpmText = bpm?.let { strings.format(Res.string.workout_glance_bpm, it) }
         return when (m.phase) {
             is org.openstrap.core.scores.Phase.Work -> {
                 val figure = m.metersLeft?.let { "${it.toInt()}" } ?: m.left?.toString()
@@ -522,41 +525,42 @@ object Glance {
                     figure = figure,
                     unit = strings.get(
                         when {
-                            m.metersLeft != null -> R.string.workout_glance_unit_m_to_go
-                            m.everyMinute -> R.string.workout_glance_unit_s_left_minute
-                            else -> R.string.workout_glance_unit_s_left
+                            m.metersLeft != null -> Res.string.workout_glance_unit_m_to_go
+                            m.everyMinute -> Res.string.workout_glance_unit_s_left_minute
+                            else -> Res.string.workout_glance_unit_s_left
                         },
                     ),
                     tint = GlanceTint.Work,
                     line1 = strings.format(
-                        if (m.reps) R.string.workout_glance_work_rep else R.string.workout_glance_work_round, m.round, m.rounds,
+                        if (m.reps) Res.string.workout_glance_work_rep else Res.string.workout_glance_work_round, m.round, m.rounds,
                     ),
                     line2 = listOfNotNull(
-                        m.nextRest?.let { strings.format(R.string.workout_glance_then_rest, StartCopy.restText(it, strings)) }
-                            ?: strings.get(R.string.workout_glance_last_one).takeIf { m.round == m.rounds },
+                        m.nextRest?.let { strings.format(Res.string.workout_glance_then_rest, StartCopy.restText(it, strings)) }
+                            ?: strings.get(Res.string.workout_glance_last_one).takeIf { m.round == m.rounds },
                         bpmText,
                     ).joinToString(", ").ifEmpty { null },
                     bpm = bpm,
                     action = if (m.everyMinute) GlanceAction.Skip else GlanceAction.Pause,
-                    actionLabel = strings.get(if (m.everyMinute) R.string.workout_glance_done else R.string.workout_glance_pause),
+                    actionLabel = strings.get(if (m.everyMinute) Res.string.workout_glance_done else Res.string.workout_glance_pause),
                 )
             }
             is org.openstrap.core.scores.Phase.Rest -> start.copy(
-                figure = m.left?.toString(), unit = strings.get(R.string.workout_glance_unit_s_rest), tint = GlanceTint.Rest,
+                figure = m.left?.toString(), unit = strings.get(Res.string.workout_glance_unit_s_rest), tint = GlanceTint.Rest,
                 line1 = strings.format(
-                    if (m.reps) R.string.workout_glance_rest_rep_next else R.string.workout_glance_rest_round_next, m.round,
+                    if (m.reps) Res.string.workout_glance_rest_rep_next else Res.string.workout_glance_rest_round_next, m.round,
                 ),
                 line2 = bpm?.let { heart(it, m.drop, strings) },
-                action = GlanceAction.Skip, actionLabel = strings.get(R.string.workout_glance_skip_rest),
-                second = GlanceAction.AddRest, secondLabel = strings.get(R.string.workout_glance_add_rest_10),
+                action = GlanceAction.Skip, actionLabel = strings.get(Res.string.workout_glance_skip_rest),
+                second = GlanceAction.AddRest, secondLabel = strings.get(Res.string.workout_glance_add_rest_10),
             )
             org.openstrap.core.scores.Phase.WarmUp -> start.copy(
-                line1 = strings.format(R.string.workout_glance_warming_up, base.clock), line2 = bpmText, action = GlanceAction.Skip,
-                actionLabel = strings.get(R.string.workout_glance_start_rounds), bpm = null,
+                line1 = strings.format(Res.string.workout_glance_warming_up, base.clock), line2 = bpmText, action = GlanceAction.Skip,
+                actionLabel = strings.get(Res.string.workout_glance_start_rounds), bpm = null,
             )
             org.openstrap.core.scores.Phase.Done -> start.copy(
                 line1 = strings.plural(
-                    if (m.reps) R.plurals.workout_glance_all_reps_done else R.plurals.workout_glance_all_rounds_done, m.rounds, m.rounds,
+                    if (m.reps) Res.plurals.workout_glance_all_reps_done
+                    else Res.plurals.workout_glance_all_rounds_done, m.rounds, m.rounds,
                 ),
                 line2 = listOfNotNull(base.clock, bpmText).joinToString(", "), bpm = bpm,
             )
@@ -567,11 +571,11 @@ object Glance {
     fun splitLine(i: GlanceInput, strings: Strings = Strings.app): Pair<String, String?>? {
         val s = i.lastSplit ?: return null
         val fastest = i.fastestSplit?.takeIf { it != s.index }?.let {
-            strings.format(Units.res(R.string.workout_glance_fastest_was, R.string.workout_glance_fastest_was_mile), it + 1)
+            strings.format(Units.res(Res.string.workout_glance_fastest_was, Res.string.workout_glance_fastest_was_mile), it + 1)
         }
-            ?: strings.get(R.string.workout_glance_fastest_this).takeIf { s.index > 0 }
-        val avg = i.lastSplitBpm?.let { strings.format(R.string.workout_glance_split_average, it) }
-        val line = (if (avg != null && fastest != null) strings.format(R.string.workout_glance_join, avg, fastest) else avg ?: fastest)
+            ?: strings.get(Res.string.workout_glance_fastest_this).takeIf { s.index > 0 }
+        val avg = i.lastSplitBpm?.let { strings.format(Res.string.workout_glance_split_average, it) }
+        val line = (if (avg != null && fastest != null) strings.format(Res.string.workout_glance_join, avg, fastest) else avg ?: fastest)
             ?.replaceFirstChar { it.uppercase() }
         return WorkoutWords.split(s.index, s.seconds) to line
     }
@@ -592,10 +596,10 @@ object Glance {
             is WorkoutTarget.Time -> t.label
             is WorkoutTarget.Kcal -> t.label
             is WorkoutTarget.Zones ->
-                return strings.format(R.string.workout_glance_target, t.label.lowercase()) to null
+                return strings.format(Res.string.workout_glance_target, t.label.lowercase()) to null
         }
-        val goal = strings.format(R.string.workout_glance_goal, label)
-        if ((progress(i)?.fraction ?: 0f) >= 1f) return goal to strings.get(R.string.workout_glance_reached)
+        val goal = strings.format(Res.string.workout_glance_goal, label)
+        if ((progress(i)?.fraction ?: 0f) >= 1f) return goal to strings.get(Res.string.workout_glance_reached)
         val left = when (t) {
             is WorkoutTarget.Distance -> {
                 val pace = i.pace ?: i.averagePace
@@ -603,9 +607,9 @@ object Glance {
                 pace?.let { p ->
                     val seconds = meters / 1000.0 * p
                     if (seconds < 60) {
-                        strings.get(R.string.workout_glance_about_under_a_minute)
+                        strings.get(Res.string.workout_glance_about_under_a_minute)
                     } else {
-                        strings.format(R.string.workout_glance_about_minutes_to_go, ceil(seconds / 60).toInt())
+                        strings.format(Res.string.workout_glance_about_minutes_to_go, ceil(seconds / 60).toInt())
                     }
                 }
             }
@@ -620,7 +624,7 @@ object Glance {
         if ((progress(i)?.fraction ?: 0f) >= 1f) return null
         return when (val t = i.target) {
             is WorkoutTarget.Distance ->
-                strings.format(R.string.workout_glance_to_go, kmWithUnit(t.meters - (i.distanceMeters ?: 0f), strings = strings))
+                strings.format(Res.string.workout_glance_to_go, kmWithUnit(t.meters - (i.distanceMeters ?: 0f), strings = strings))
             is WorkoutTarget.Time -> minutesToGo((t.seconds - i.activeSeconds).toDouble(), strings)
             is WorkoutTarget.Kcal -> kcalToGo(t, i, strings)
             else -> null
@@ -629,14 +633,14 @@ object Glance {
 
     /** "120 kcal to go". */
     private fun kcalToGo(t: WorkoutTarget.Kcal, i: GlanceInput, strings: Strings): String =
-        strings.format(R.string.workout_glance_kcal_to_go, (t.kcal - (i.activeKcal ?: 0f)).toInt().coerceAtLeast(0))
+        strings.format(Res.string.workout_glance_kcal_to_go, (t.kcal - (i.activeKcal ?: 0f)).toInt().coerceAtLeast(0))
 
     /** "4 min to go", rounded up; "Under a minute to go". */
     private fun minutesToGo(seconds: Double, strings: Strings): String =
         if (seconds < 60) {
-            strings.get(R.string.workout_glance_under_a_minute)
+            strings.get(Res.string.workout_glance_under_a_minute)
         } else {
-            strings.format(R.string.workout_glance_minutes_to_go, ceil(seconds / 60).toInt())
+            strings.format(Res.string.workout_glance_minutes_to_go, ceil(seconds / 60).toInt())
         }
 
     /** "4.32" kilometres or miles, as the figure in the dot font, so always with a dot and ASCII digits. */

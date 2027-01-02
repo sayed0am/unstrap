@@ -8,7 +8,7 @@ import org.junit.Before
 import org.junit.Test
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
 import org.openstrap.app.ui.glow.live.LocalLiveClock
 import org.openstrap.app.ui.workout.ZoneSeconds

@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.drawing.heroStyle
+import org.openstrap.ui.theme.Ink
 import org.openstrap.app.ui.workout.PausedGrey
 import org.openstrap.app.ui.workout.colorFamily
 import org.openstrap.app.ui.workout.sportFamilyColor
@@ -63,11 +63,11 @@ internal fun LiveHero(color: Color, angle: Float, modifier: Modifier = Modifier,
 @Suppress("UnusedParameter")
 internal fun HeroTitle(title: String, note: String?, tint: Color, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, style = GlowType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(title, color = Color.White, style = AppType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
         // The title takes the free width, so the note or [trailing] sits flush with the card's right edge.
         if (trailing != null) trailing()
-        else if (note != null) Text(note, color = GlowType.noteInk, style = GlowType.secondary, maxLines = 1)
+        else if (note != null) Text(note, color = AppType.noteInk, style = AppType.secondary, maxLines = 1)
     }
 }
 
@@ -78,10 +78,10 @@ internal fun HeroTitle(title: String, note: String?, tint: Color, trailing: (@Co
 @Composable
 @Suppress("UnusedParameter")
 internal fun HeroLine(text: String, tint: Color) =
-    Text(text, color = GlowType.noteInk, style = GlowType.secondary)
+    Text(text, color = AppType.noteInk, style = AppType.secondary)
 
-/** The sport's own card on a live screen: a grey [org.openstrap.app.ui.glow.HaloCard] (kept as a name: 20 call sites). */
+/** The sport's own card on a live screen: a grey [org.openstrap.ui.parts.HaloCard] (kept as a name: 20 call sites). */
 @androidx.compose.runtime.NonRestartableComposable
 @Composable
 internal fun LiveCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    org.openstrap.app.ui.glow.HaloCard(modifier, content = content)
+    org.openstrap.ui.parts.HaloCard(modifier, content = content)

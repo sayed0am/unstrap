@@ -2,10 +2,16 @@
 
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.StepperSize
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.openstrap.ui.words.*
 
 /*
  * Ready's second settings and switches (board HaloReadyEveryKind): what the hero's ruler doesn't set goes in a plain
@@ -25,7 +31,7 @@ internal fun ReadySettings(settings: List<StepSetting>) {
                 s.name, titleLines = 2, divider = i > 0,
                 trail = {
                     HaloStepper(
-                        stringResource(R.string.ready_less, s.name), stringResource(R.string.ready_more, s.name),
+                        stringResource(Res.string.ready_less, s.name), stringResource(Res.string.ready_more, s.name),
                         { s.onLess?.invoke() }, { s.onMore?.invoke() }, size = StepperSize.Row,
                         lessEnabled = s.onLess != null, moreEnabled = s.onMore != null,
                     ) { StepperNumber(s.value, null, size = StepperSize.Row) }

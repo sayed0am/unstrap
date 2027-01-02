@@ -8,7 +8,7 @@ Families: Funnel Display for titles, sentences and figures, Funnel Sans for the 
 300 to 700 and Sans 400 to 700, so the boards' 300, 400, 500 and 600 need no font change. The one big number is DotSpec,
 not the boards' Doto.
 
-| Role | Family, weight | Size on line | Colour | GlowType |
+| Role | Family, weight | Size on line | Colour | AppType |
 |---|---|---|---|---|
 | Top bar and sheet header title | Display 600 | 17 | white | pageTitle (was 400, 24 on 28) |
 | Header date | Display 600 | 20 | white | headerDate (was 500) |
@@ -36,7 +36,7 @@ not the boards' Doto.
 
 ## The one big number
 
-`BigNumberText(text, BigNumber.X)` in GlowType.kt draws DotSpec dots sized to the board's Doto size. The matrix is 9.28
+`BigNumberText(text, BigNumber.X)` in BigNumber.kt draws DotSpec dots sized to the board's Doto size. The matrix is 9.28
 dots tall and a Doto digit is about 0.7 em tall (an estimate, no Doto file is in the repo), so dot = 0.7 x Doto / 9.28.
 
 | BigNumber | Doto | Dot | Screens |

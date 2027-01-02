@@ -64,7 +64,7 @@ New features start off, or hidden, unless the issue agreed otherwise. Something 
 ## Words
 
 - Follow [text-rules.md](docs/design/halo/text-rules.md).
-- Every new string goes in `values`, `values-es` and `values-zh-rCN`. Say in the PR that the Spanish and Chinese need a native check.
+- Every new string goes in `ui/src/commonMain/composeResources`, in `values`, `values-es` and `values-b+zh+Hans`. A place for a value is `%1$s` or `%1$d`, nothing else. Words only Android shows (notifications, widgets) go in the app's own `res`. Say in the PR that the Spanish and Chinese need a native check.
 - No English hardcoded in Kotlin. The tests catch most of it.
 
 ## Checks

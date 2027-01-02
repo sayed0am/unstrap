@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -17,8 +16,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import kotlin.math.roundToLong
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.words.*
+
+/** Room either side of a range chart, so its handles sit whole inside it. */
+internal val HandleInset = 14.dp
 
 /** How wide each handle is to a screen reader, whatever it looks like. */
 private val HandleTouch = 48.dp
@@ -35,11 +38,11 @@ private const val STEP_S = 60L
 internal fun RangeHandles(first: Long, last: Long, from: Long, to: Long, onChange: (Long, Long) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
         val plot = maxWidth - HandleInset * 2
-        val earlier = stringResource(R.string.glow_workout_handle_earlier)
-        val later = stringResource(R.string.glow_workout_handle_later)
+        val earlier = stringResource(Res.string.glow_workout_handle_earlier)
+        val later = stringResource(Res.string.glow_workout_handle_later)
         for (start in listOf(true, false)) {
             val time = if (start) from else to
-            val name = stringResource(if (start) R.string.glow_workout_handle_start else R.string.glow_workout_handle_end)
+            val name = stringResource(if (start) Res.string.glow_workout_handle_start else Res.string.glow_workout_handle_end)
             // False when it can't go further, which a screen reader says.
             val move = { seconds: Long ->
                 val moved = moveHandle(from, to, start, seconds, first, last)

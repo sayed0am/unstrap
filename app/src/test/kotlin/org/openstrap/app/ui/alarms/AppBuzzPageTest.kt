@@ -33,8 +33,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.core.phone.BuzzAlerts
 import org.openstrap.core.phone.PhoneApps
 import org.openstrap.core.settings.AppBuzz

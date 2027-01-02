@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -37,27 +36,28 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import org.openstrap.app.R
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.RowLead
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.RowLead
 import org.openstrap.app.ui.glow.SportPicker
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.AppShortcuts
 import kotlin.math.roundToInt
+import org.openstrap.ui.words.*
 
 /**
  * The App icon shortcuts page (issue #102), under You, App: the shortcuts in the menu the app icon opens on a long
@@ -100,11 +100,11 @@ private fun AppShortcutsContent(
                 picking = false
             },
             onBack = { picking = false },
-            title = stringResource(R.string.app_shortcuts_add),
+            title = stringResource(Res.string.app_shortcuts_add),
             top = {
                 if (AppShortcuts.SYNC_NOW !in shortcuts) PageGroup {
                     NavRow(
-                        stringResource(R.string.you_strap_sync_now), icon = AppIcons.Refresh04, divider = false,
+                        stringResource(Res.string.you_strap_sync_now), icon = AppIcons.Refresh04, divider = false,
                         onClick = { onChange(AppShortcuts.add(shortcuts, AppShortcuts.SYNC_NOW)); picking = false },
                     )
                 }
@@ -113,21 +113,21 @@ private fun AppShortcutsContent(
         return
     }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.app_shortcuts_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.app_shortcuts_title), onBack) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                HaloNote(stringResource(R.string.app_shortcuts_count, shortcuts.size, AppShortcuts.MAX))
+                HaloNote(stringResource(Res.string.app_shortcuts_count, shortcuts.size, AppShortcuts.MAX))
                 if (shortcuts.isNotEmpty()) ShortcutRows(list, look, onChange)
                 HaloNote(
-                    stringResource(if (shortcuts.isEmpty()) R.string.app_shortcuts_empty else R.string.app_shortcuts_note),
+                    stringResource(if (shortcuts.isEmpty()) Res.string.app_shortcuts_empty else Res.string.app_shortcuts_note),
                     variant = NoteVariant.Footnote,
                 )
             }
         }
         item {
             if (AppShortcuts.canAdd(shortcuts)) PageGroup {
-                ActionRow(stringResource(R.string.app_shortcuts_add), onClick = { picking = true }, icon = AppIcons.Plus, divider = false)
-            } else HaloNote(stringResource(R.string.app_shortcuts_full), variant = NoteVariant.Footnote)
+                ActionRow(stringResource(Res.string.app_shortcuts_add), onClick = { picking = true }, icon = AppIcons.Plus, divider = false)
+            } else HaloNote(stringResource(Res.string.app_shortcuts_full), variant = NoteVariant.Footnote)
         }
     }
 }
@@ -151,9 +151,9 @@ private fun ShortcutRows(list: ShortcutList, look: (String) -> ShortcutLook, onC
     fun move(from: Int, to: Int) = change(AppShortcuts.move(order, from, to))
     val shift = if (rowHeight > 0) (offset / rowHeight).roundToInt() else 0
     val target = (dragged + shift).coerceIn(0, (shortcuts.size - 1).coerceAtLeast(0))
-    val drag = stringResource(R.string.glow_today_drag)
-    val up = stringResource(R.string.glow_today_move_up)
-    val down = stringResource(R.string.glow_today_move_down)
+    val drag = stringResource(Res.string.glow_today_drag)
+    val up = stringResource(Res.string.glow_today_move_up)
+    val down = stringResource(Res.string.glow_today_move_down)
     HaloCard(fill = CardFill.Rows) {
         Column {
             shortcuts.forEachIndexed { i, id ->
@@ -202,7 +202,7 @@ private fun ShortcutRows(list: ShortcutList, look: (String) -> ShortcutLook, onC
                         Icon(AppIcons.DragDots, null, Modifier.size(Space.S16), tint = Ink.Tertiary)
                     }
                     Box(Modifier.weight(1f)) {
-                        val remove = stringResource(R.string.app_shortcuts_remove, shown.name)
+                        val remove = stringResource(Res.string.app_shortcuts_remove, shown.name)
                         HaloRow(
                             shown.name, lead = RowLead.tile(shown.icon, shown.color), divider = i > 0,
                             trail = {

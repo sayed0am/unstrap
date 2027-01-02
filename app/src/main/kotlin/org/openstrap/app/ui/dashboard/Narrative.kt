@@ -1,9 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.annotation.StringRes
 import kotlin.math.abs
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.presentation.SleepBands
 import org.openstrap.app.presentation.Units
@@ -11,6 +9,7 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.continuityScore
 import org.openstrap.core.scores.durationScore
+import org.openstrap.ui.words.*
 
 /**
  * Plain-language headlines and ratings for the dashboard. The thresholds are general sleep and activity
@@ -19,11 +18,11 @@ import org.openstrap.core.scores.durationScore
  */
 object Narrative {
     /** A rating's word. No colour of its own: a value off your normal takes its metric's ink (spec 2.2). */
-    enum class Rating(@StringRes private val labelRes: Int) {
-        OPTIMAL(R.string.day_rating_very_good),
-        GOOD(R.string.day_rating_good),
-        FAIR(R.string.day_rating_fair),
-        LOW(R.string.day_rating_low),
+    enum class Rating(private val labelRes: StringResource) {
+        OPTIMAL(Res.string.day_rating_very_good),
+        GOOD(Res.string.day_rating_good),
+        FAIR(Res.string.day_rating_fair),
+        LOW(Res.string.day_rating_low),
         ;
 
         /** The word, in the app's language. */
@@ -56,12 +55,12 @@ object Narrative {
         val broken = (session.awakeMinutes ?: 0) >= BROKEN_AWAKE_MINUTES
         return strings.get(
             when {
-                short && broken -> R.string.day_sleep_headline_short_broken
-                short -> R.string.day_sleep_headline_short
-                broken -> R.string.day_sleep_headline_broken
-                score >= SleepBands.GREAT_FROM -> R.string.day_sleep_headline_solid
-                score >= SleepBands.GOOD_FROM -> R.string.day_sleep_headline_good
-                else -> R.string.day_sleep_headline_okay
+                short && broken -> Res.string.day_sleep_headline_short_broken
+                short -> Res.string.day_sleep_headline_short
+                broken -> Res.string.day_sleep_headline_broken
+                score >= SleepBands.GREAT_FROM -> Res.string.day_sleep_headline_solid
+                score >= SleepBands.GOOD_FROM -> Res.string.day_sleep_headline_good
+                else -> Res.string.day_sleep_headline_okay
             },
         )
     }
@@ -88,11 +87,11 @@ object Narrative {
         val asleepMin = (asleepSeconds / 60).toInt()
         val duration = org.openstrap.core.scores.Recovery.durationScore(asleepMin, needMinutes)
         val need = Units.duration(needMinutes * 60L)
-        val total = strings.format(R.string.day_sleep_factor_asleep_detail, Units.duration(asleepSeconds), need)
+        val total = strings.format(Res.string.day_sleep_factor_asleep_detail, Units.duration(asleepSeconds), need)
         add(Contributor(TOTAL_SLEEP, totalSleepRating(asleepMin, duration), asleepMin / needMinutes.toFloat(), total))
         if (wasoMinutes != null && asleepMin > 0) {
             val c = org.openstrap.core.scores.Recovery.continuityScore(wasoMinutes)
-            val awake = strings.format(R.string.day_sleep_factor_awake_detail, Units.duration(wasoMinutes * 60L))
+            val awake = strings.format(Res.string.day_sleep_factor_awake_detail, Units.duration(wasoMinutes * 60L))
             add(Contributor(CONTINUITY, ratingFor(Math.round(c)), c / 100f, awake))
         }
     }
@@ -134,13 +133,13 @@ object Narrative {
         val left = org.openstrap.core.scores.Recovery.MIN_STRESS_DAYS - t.days
         return when {
             calm != null -> strings.format(
-                R.string.day_stress_counts_from_calm, t.value, org.openstrap.core.scores.Recovery.STRESS_MARGIN, calm,
-                strings.plural(R.plurals.day_stress_last_days, t.days, t.days),
+                Res.string.day_stress_counts_from_calm, t.value, org.openstrap.core.scores.Recovery.STRESS_MARGIN, calm,
+                strings.plural(Res.plurals.day_stress_last_days, t.days, t.days),
             )
             left > 0 -> strings.format(
-                R.string.day_stress_counts_for_now, t.value, strings.plural(R.plurals.day_stress_more_days, left, left),
+                Res.string.day_stress_counts_for_now, t.value, strings.plural(Res.plurals.day_stress_more_days, left, left),
             )
-            else -> strings.format(R.string.day_stress_counts_until, t.value)
+            else -> strings.format(Res.string.day_stress_counts_until, t.value)
         }
     }
 }

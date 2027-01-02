@@ -18,7 +18,6 @@
     <string name="system_firmware_already_running">Ya hay una actualización en curso.</string>
     <string name="system_firmware_wait_for_sync">Espera primero a que termine la sincronización.</string>
     <string name="system_firmware_fast_charge">Desactiva primero el modo de carga rápida en la banda.</string>
-    <string name="system_firmware_no_service">Esta banda no puede recibir actualizaciones de firmware de unstrap.</string>
     <string name="system_command_not_connected">La banda no está conectada.</string>
     <string name="system_command_firmware_updating">Espera a que termine la actualización de firmware.</string>
     <string name="system_command_no_answer">La banda no respondió.</string>

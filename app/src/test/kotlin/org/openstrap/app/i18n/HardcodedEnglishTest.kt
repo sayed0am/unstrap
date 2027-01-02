@@ -10,7 +10,7 @@ import org.openstrap.app.testing.SourceTree
 
 /**
  * No new English in Kotlin: user-facing text lives in res/values/strings_<area>.xml, so it can be translated.
- * Scans every string literal under app/src/main/kotlin with the lexer the
+ * Scans every string literal of the app and of :ui with the lexer the
  * punctuation test uses, and fails on one that reads as English in a file that isn't on [ALLOWED]. It also fails on a
  * listed file that has none left, so each wave takes off the files it moved and the list only shrinks.
  *
@@ -19,13 +19,12 @@ import org.openstrap.app.testing.SourceTree
  */
 class HardcodedEnglishTest {
     @Test fun `user-facing English stays in the files that still have it`() {
-        val files = SourceTree.kotlin.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
+        val files = SourceTree.files
         assertTrue("found only ${files.size} sources under ${SourceTree.kotlin}", files.size > 100)
         val found = mutableListOf<String>()
         val withEnglish = mutableSetOf<String>()
         val used = mutableSetOf<Pair<String, String>>()
-        for (f in files) {
-            val path = f.relativeTo(SourceTree.kotlin).invariantSeparatorsPath
+        for ((path, f) in files) {
             for (lit in KotlinLiterals(f.readText()).scan()) {
                 if (lit.hidden || !EnglishText.isText(lit)) continue
                 val key = path to lit.call.substringAfterLast('.')
@@ -116,9 +115,13 @@ class HardcodedEnglishTest {
             ("ui/dashboard/Routes.kt" to "Energy") to "The name a saved detail stack knows Energy by, never shown",
             ("ui/dashboard/SyncStates.kt" to "Failed") to "The debug strap preview's sync failure reason, never shown",
             ("health/HealthConnectExporter.kt" to "Device") to "The strap's maker and model as Health Connect records them",
-            ("ui/glow/draw/GlowStyle.kt" to "listOf") to "Names of the glow presets, kept for tuning and never shown",
+            ("ui/drawing/GlowStyle.kt" to "listOf") to "Names of the glow presets, kept for tuning and never shown",
             ("zepp/ZeppCloud.kt" to "") to "The strap's product name, saved as a new strap's name, the same in every language",
             ("ui/zepp/ZeppSignIn.kt" to "mapOf") to "Sign-in providers' brand names, the same in every language",
+            ("ui/device/DeviceViewModel.kt" to "failed") to "What failed, for the diagnostics log",
+            ("ui/device/DeviceViewModel.kt" to "refused") to "What the strap refused, for the diagnostics log",
+            ("ui/firmware/FirmwareViewModel.kt" to "failed") to "What failed, for the diagnostics log",
+            ("ui/root/AppRootViewModel.kt" to "write") to "The setting that wasn't saved, for the diagnostics log",
             ("ui/device/PageRowKeys.kt" to "") to "The page host's keys for the You and Strap rows, matched and never shown",
             ("ui/zepp/ZeppSignIn.kt" to "diagnostics") to "The device list's failure for the diagnostics log",
             ("ui/theme/AppIcons.kt" to "line") to "Icon names, the ImageVector's own name",
@@ -149,7 +152,7 @@ internal object EnglishText {
     /** Calls whose string arguments no user reads: annotations, SQL, patterns, keys, HTTP headers and the logs. */
     private val QUIET = setOf(
         "Suppress", "SuppressLint", "Preview", "Deprecated", "Query", "RawQuery", "ColumnInfo", "execSQL", "rawQuery",
-        "testTag", "Regex", "toRegex", "ofPattern", "of", "log", "setRequestProperty", "launchForBroadcast",
+        "testTag", "Regex", "toRegex", "ofPattern", "of", "log", "logWarning", "setRequestProperty", "launchForBroadcast",
     )
 
     private val label = Regex("""\blabel\s*=\s*$""")

@@ -3,22 +3,20 @@ package org.openstrap.app.ui.glow.live
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloButtonVariant
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Games
@@ -26,6 +24,7 @@ import org.openstrap.core.scores.Phase
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /**
  * Games and sports (workouts spec 2.7, board HaloLivePadelA), made for the phone in a bag: the heart rate in dots with
@@ -66,9 +65,9 @@ internal fun LiveGameScreen(
     val effort = Games.effort(zoneSeconds.toIntArray())
     val hard = remember(readings.size / 10, heartZones) { Games.hardEfforts(readings, r.maxHeartRate, heartZones) }
     val activeKcal = kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null)
-    val hardEfforts = hard.toString() to stringResource(R.string.workout_live_figure_hard_efforts)
-    val figures = listOf(stats?.average?.toString() to stringResource(R.string.workout_live_figure_avg_bpm), activeKcal, hardEfforts)
-    val peak = stats?.max?.toString() to stringResource(R.string.workout_live_figure_peak_bpm)
+    val hardEfforts = hard.toString() to stringResource(Res.string.workout_live_figure_hard_efforts)
+    val figures = listOf(stats?.average?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm), activeKcal, hardEfforts)
+    val peak = stats?.max?.toString() to stringResource(Res.string.workout_live_figure_peak_bpm)
     val inBreak = periods != null && phase is Phase.Rest
     LiveFrame(
         r, color, connected, contentPadding, controls, time = { active.value },
@@ -91,15 +90,15 @@ internal fun LiveGameScreen(
                 giveWay(), chart = { LiveHeartChart(heartLine, r.workout.start, { now.value }, bpm, r.maxHeartRate) },
             ) {
                 LiveZoneRow(
-                    effort?.let { stringResource(R.string.workout_live_effort_of, it) }
-                        ?: stringResource(R.string.workout_live_effort_none),
+                    effort?.let { stringResource(Res.string.workout_live_effort_of, it) }
+                        ?: stringResource(Res.string.workout_live_effort_none),
                     bpm, r.maxHeartRate, connected, zoneSeconds,
                 )
             }
             LiveFigures(figures)
         }
         if (periods != null && phase is Phase.Rest) HaloButton(
-            stringResource(R.string.workout_live_game_start_period, StartCopy.periodName(phase.round + 1, periods.rounds).lowercase()),
+            stringResource(Res.string.workout_live_game_start_period, StartCopy.periodName(phase.round + 1, periods.rounds).lowercase()),
             onHalfTime, Modifier.fillMaxWidth(), HaloButtonVariant.Primary, HaloButtonSize.Main, icon = AppIcons.PlayFill,
         )
     }
@@ -115,10 +114,10 @@ private fun PeriodLine(r: WorkoutState.Recording, periods: Structure.Periods, ph
                 phase.start)).coerceAtLeast(0))
         is Phase.Rest -> StartCopy.breakName(periods.rounds) to
             stringResource(
-                R.string.workout_live_game_break_left,
+                Res.string.workout_live_game_break_left,
                 workoutClock((phase.endsAt - WorkoutRecorder.activeSeconds(r.workout, now())).coerceAtLeast(0)),
             )
-        else -> stringResource(R.string.workout_live_game_full_time) to workoutClock(active())
+        else -> stringResource(Res.string.workout_live_game_full_time) to workoutClock(active())
     }
     HeroLine("$title, $clock", tint)
 }

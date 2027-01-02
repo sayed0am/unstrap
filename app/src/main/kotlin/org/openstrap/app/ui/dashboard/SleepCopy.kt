@@ -4,13 +4,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.day
 import org.openstrap.app.data.dayStat
 import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.normal
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
@@ -26,6 +24,7 @@ import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint
+import org.openstrap.ui.words.*
 
 /*
  * The numbers and words of the Sleep tab's details (spec 5.2 and 6.1): the night-scoped vitals, the Sleep score, Sleep
@@ -82,7 +81,7 @@ internal object SleepCopy {
     fun learning(state: DayUiState, metric: Metric, strings: Strings = Strings.app): String? {
         if (nightNormal(state, metric) != null) return null
         val nights = nightNormalNights(state, metric).coerceAtMost(History.MIN_NORMAL_DAYS)
-        return strings.plural(R.plurals.day_sleep_vital_learning, History.MIN_NORMAL_DAYS, nights, History.MIN_NORMAL_DAYS)
+        return strings.plural(Res.plurals.day_sleep_vital_learning, History.MIN_NORMAL_DAYS, nights, History.MIN_NORMAL_DAYS)
     }
 
     /** The night's value of [metric], the one its night vital row shows. */
@@ -144,10 +143,10 @@ internal object SleepCopy {
     fun nightLabel(metric: Metric, range: Range, strings: Strings = Strings.app): String {
         val nightly = dailyIsNightly(metric)
         val id = when (range) {
-            Range.Day -> R.string.day_sleep_night_label_day
-            Range.Week -> R.string.day_sleep_night_label_week
-            Range.Month -> if (nightly) R.string.day_sleep_night_label_month_nights else R.string.day_sleep_night_label_month_days
-            Range.Year -> if (nightly) R.string.day_sleep_night_label_year_nights else R.string.day_sleep_night_label_year_days
+            Range.Day -> Res.string.day_sleep_night_label_day
+            Range.Week -> Res.string.day_sleep_night_label_week
+            Range.Month -> if (nightly) Res.string.day_sleep_night_label_month_nights else Res.string.day_sleep_night_label_month_days
+            Range.Year -> if (nightly) Res.string.day_sleep_night_label_year_nights else Res.string.day_sleep_night_label_year_days
         }
         return strings.format(id, metric.unit)
     }
@@ -155,20 +154,22 @@ internal object SleepCopy {
     /** Under the state word when the night has no value of a vital. */
     fun nightNoValue(hasSleep: Boolean, today: Boolean, strings: Strings = Strings.app): Pair<String, String> =
         if (!hasSleep) {
-            strings.get(R.string.day_sleep_no_sleep) to
-                strings.get(if (today) R.string.day_sleep_none_last_night else R.string.day_sleep_none_that_night)
+            strings.get(Res.string.day_sleep_no_sleep) to
+                strings.get(if (today) Res.string.day_sleep_none_last_night else Res.string.day_sleep_none_that_night)
         } else {
-            strings.get(R.string.day_sleep_no_reading) to
-                strings.get(if (today) R.string.day_sleep_not_measured_last_night else R.string.day_sleep_not_measured_that_night)
+            strings.get(Res.string.day_sleep_no_reading) to
+                strings.get(if (today) Res.string.day_sleep_not_measured_last_night else Res.string.day_sleep_not_measured_that_night)
         }
 
     /** The night's heart rate sentence: "Lowest 48 bpm at 03:10 last night, 55 on average while asleep." */
     fun nightHeart(lowest: Int?, at: String?, average: Int, today: Boolean, strings: Strings = Strings.app): String =
         if (lowest != null && at != null) {
-            val id = if (today) R.string.day_sleep_heart_lowest_last_night else R.string.day_sleep_heart_lowest_that_night
+            val id = if (today) Res.string.day_sleep_heart_lowest_last_night else Res.string.day_sleep_heart_lowest_that_night
             strings.format(id, lowest, at, average)
         } else {
-            strings.format(if (today) R.string.day_sleep_heart_average_last_night else R.string.day_sleep_heart_average_that_night, average)
+            strings.format(
+                if (today) Res.string.day_sleep_heart_average_last_night else Res.string.day_sleep_heart_average_that_night, average,
+            )
         }
 
     /**
@@ -179,8 +180,8 @@ internal object SleepCopy {
         val known = values.filterNotNull()
         return when (known.size) {
             0 -> null
-            1 -> strings.get(R.string.day_sleep_heart_week_one)
-            else -> strings.format(R.string.day_sleep_heart_week, Math.round(known.average()), known.min(), known.max())
+            1 -> strings.get(Res.string.day_sleep_heart_week_one)
+            else -> strings.format(Res.string.day_sleep_heart_week, Math.round(known.average()), known.min(), known.max())
         }
     }
 
@@ -188,21 +189,21 @@ internal object SleepCopy {
 
     /** The label under the score. */
     fun scoreLabel(today: Boolean, adjusted: Boolean = false, strings: Strings = Strings.app): String {
-        val label = strings.get(if (today) R.string.day_sleep_score_label_last_night else R.string.day_sleep_score_label_that_night)
-        return if (adjusted) strings.format(R.string.day_sleep_score_label_adjusted, label) else label
+        val label = strings.get(if (today) Res.string.day_sleep_score_label_last_night else Res.string.day_sleep_score_label_that_night)
+        return if (adjusted) strings.format(Res.string.day_sleep_score_label_adjusted, label) else label
     }
 
     /** The Sleep score's state with no score: no sleep at all, or a night the strap didn't score. */
     fun noScore(hasSleep: Boolean, today: Boolean, strings: Strings = Strings.app): Pair<String, String> = when {
-        !hasSleep -> strings.get(R.string.day_sleep_no_sleep) to
-            strings.get(if (today) R.string.day_sleep_none_last_night else R.string.day_sleep_none_that_night)
-        else -> strings.get(R.string.day_sleep_no_score) to
-            strings.get(if (today) R.string.day_sleep_no_score_last_night else R.string.day_sleep_no_score_that_night)
+        !hasSleep -> strings.get(Res.string.day_sleep_no_sleep) to
+            strings.get(if (today) Res.string.day_sleep_none_last_night else Res.string.day_sleep_none_that_night)
+        else -> strings.get(Res.string.day_sleep_no_score) to
+            strings.get(if (today) Res.string.day_sleep_no_score_last_night else Res.string.day_sleep_no_score_that_night)
     }
 
     /** The night's sentence: what pulled it down or lifted it, then how long ("Short night. 5 h 50 asleep."). */
     fun night(headline: String?, asleepSeconds: Long, others: List<Long>, strings: Strings = Strings.app): String =
-        listOfNotNull(headline?.let { strings.format(R.string.day_sleep_headline_sentence, it) }, TabCopy.night(asleepSeconds, others))
+        listOfNotNull(headline?.let { strings.format(Res.string.day_sleep_headline_sentence, it) }, TabCopy.night(asleepSeconds, others))
             .joinToString(" ")
 
     /** The week's average against your goal, to the minute, as it's shown. Null while the week has too few nights. */
@@ -212,24 +213,24 @@ internal object SleepCopy {
         val goal = week.goalSeconds / SECONDS_PER_MINUTE
         return strings.get(
             when {
-                minutes > goal -> R.string.day_sleep_week_above_goal
-                minutes < goal -> R.string.day_sleep_week_below_goal
-                else -> R.string.day_sleep_week_at_goal
+                minutes > goal -> Res.string.day_sleep_week_above_goal
+                minutes < goal -> Res.string.day_sleep_week_below_goal
+                else -> Res.string.day_sleep_week_at_goal
             },
         )
     }
 
     /** What a screen reader says for a night's column: "Tuesday, 7 h 12 min asleep", or "Tuesday, no sleep". */
     fun weekNight(day: String, asleep: Long?, strings: Strings = Strings.app): String {
-        asleep ?: return strings.format(R.string.glow_sleep_week_night_none, day)
+        asleep ?: return strings.format(Res.string.glow_sleep_week_night_none, day)
         val minutes = asleep / SECONDS_PER_MINUTE
-        val spoken = strings.format(R.string.glow_sleep_week_spoken, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
-        return strings.format(R.string.glow_sleep_week_night_asleep, day, spoken)
+        val spoken = strings.format(Res.string.glow_sleep_week_spoken, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+        return strings.format(Res.string.glow_sleep_week_night_asleep, day, spoken)
     }
 
     /** One night of the week against your goal, while its column is touched. */
     fun nightAgainstGoal(asleep: Long, goal: Long, strings: Strings = Strings.app): String =
-        strings.get(if (asleep >= goal) R.string.day_sleep_week_night_reached else R.string.day_sleep_week_below_goal)
+        strings.get(if (asleep >= goal) Res.string.day_sleep_week_night_reached else Res.string.day_sleep_week_below_goal)
 
     /**
      * The week's sentence: how many nights reached your goal, then the night shown when it was the shortest or longest.
@@ -238,13 +239,13 @@ internal object SleepCopy {
     fun weekHours(week: SleepHours, today: Boolean, strings: Strings = Strings.app): String? {
         if (!week.compares) return null
         val goal = when (week.reached) {
-            0 -> strings.get(R.string.day_sleep_week_none_reached)
-            week.count -> strings.get(R.string.day_sleep_week_all_reached)
-            else -> strings.plural(R.plurals.day_sleep_week_reached, week.reached, week.reached, week.count)
+            0 -> strings.get(Res.string.day_sleep_week_none_reached)
+            week.count -> strings.get(Res.string.day_sleep_week_all_reached)
+            else -> strings.plural(Res.plurals.day_sleep_week_reached, week.reached, week.reached, week.count)
         }
         val last = when {
-            week.lastIsShortest -> if (today) R.string.day_sleep_week_last_shortest else R.string.day_sleep_week_that_shortest
-            week.lastIsLongest -> if (today) R.string.day_sleep_week_last_longest else R.string.day_sleep_week_that_longest
+            week.lastIsShortest -> if (today) Res.string.day_sleep_week_last_shortest else Res.string.day_sleep_week_that_shortest
+            week.lastIsLongest -> if (today) Res.string.day_sleep_week_last_longest else Res.string.day_sleep_week_that_longest
             else -> null
         }
         return listOfNotNull(goal, last?.let(strings::get)).joinToString(" ")
@@ -267,49 +268,49 @@ internal object SleepCopy {
         contributors.map { c ->
             val total = c.label == Narrative.TOTAL_SLEEP
             val detail = if (total) {
-                strings.format(R.string.day_sleep_factor_asleep_detail, Units.duration(asleepSeconds), Units.duration(needMinutes * 60L))
+                strings.format(Res.string.day_sleep_factor_asleep_detail, Units.duration(asleepSeconds), Units.duration(needMinutes * 60L))
             } else {
-                strings.format(R.string.day_sleep_factor_awake_detail, Units.duration((wasoMinutes ?: 0) * 60L))
+                strings.format(Res.string.day_sleep_factor_awake_detail, Units.duration((wasoMinutes ?: 0) * 60L))
             }
-            val name = strings.get(if (total) R.string.day_sleep_factor_time_asleep else R.string.day_sleep_factor_staying_asleep)
+            val name = strings.get(if (total) Res.string.day_sleep_factor_time_asleep else Res.string.day_sleep_factor_staying_asleep)
             Factor(name, detail, factorWord(c.rating, strings), c.fraction, c.rating != Narrative.Rating.GOOD)
         }
 
     /** A factor's word, by its rating against sleep guidance. */
     fun factorWord(rating: Narrative.Rating, strings: Strings = Strings.app): String = strings.get(
         when (rating) {
-            Narrative.Rating.OPTIMAL -> R.string.day_sleep_factor_helping
-            Narrative.Rating.GOOD -> R.string.day_sleep_factor_good
-            Narrative.Rating.FAIR -> R.string.day_sleep_factor_fair
-            Narrative.Rating.LOW -> R.string.day_sleep_factor_low
+            Narrative.Rating.OPTIMAL -> Res.string.day_sleep_factor_helping
+            Narrative.Rating.GOOD -> Res.string.day_sleep_factor_good
+            Narrative.Rating.FAIR -> Res.string.day_sleep_factor_fair
+            Narrative.Rating.LOW -> Res.string.day_sleep_factor_low
         },
     )
 
     /** The bedtime and wake figures' labels. */
-    val FELL_ASLEEP: String get() = Strings.app.get(R.string.day_sleep_fell_asleep)
-    val WOKE: String get() = Strings.app.get(R.string.day_sleep_woke)
-    val ASLEEP: String get() = Strings.app.get(R.string.day_sleep_asleep)
+    val FELL_ASLEEP: String get() = Strings.app.get(Res.string.day_sleep_fell_asleep)
+    val WOKE: String get() = Strings.app.get(Res.string.day_sleep_woke)
+    val ASLEEP: String get() = Strings.app.get(Res.string.day_sleep_asleep)
 
     /* --------------------------------------------- Regularity ------------------------------------------- */
 
     /** The label under the regularity number. */
-    val REGULARITY_LABEL: String get() = Strings.app.get(R.string.day_sleep_regularity_label)
+    val REGULARITY_LABEL: String get() = Strings.app.get(Res.string.day_sleep_regularity_label)
 
     /** Regularity's state with no number: still learning, with what it needs or how the bedtimes moved. */
     fun regularityState(reg: SleepRegularity.Result?, strings: Strings = Strings.app): Pair<String, String> =
-        strings.get(R.string.day_sleep_regularity_learning) to TabCopy.regularity(reg)
+        strings.get(Res.string.day_sleep_regularity_learning) to TabCopy.regularity(reg)
 
     /** The week's sentence, by its band, or by how much the middle of your sleep moved while the full measure waits. */
     fun regularity(reg: SleepRegularity.Result?, strings: Strings = Strings.app): String {
         val band = reg?.band
         val sd = reg?.midpointSdMinutes
         return when {
-            band == SleepRegularity.Band.VeryRegular -> strings.get(R.string.day_sleep_regularity_very_regular)
-            band == SleepRegularity.Band.Regular -> strings.get(R.string.day_sleep_regularity_regular)
-            band == SleepRegularity.Band.Fair -> strings.get(R.string.day_sleep_regularity_fair)
-            band == SleepRegularity.Band.Irregular -> strings.get(R.string.day_sleep_regularity_irregular)
-            sd != null -> strings.format(R.string.day_sleep_regularity_midpoint, Units.duration(sd.roundToInt() * 60L))
-            else -> strings.get(R.string.day_sleep_regularity_needs)
+            band == SleepRegularity.Band.VeryRegular -> strings.get(Res.string.day_sleep_regularity_very_regular)
+            band == SleepRegularity.Band.Regular -> strings.get(Res.string.day_sleep_regularity_regular)
+            band == SleepRegularity.Band.Fair -> strings.get(Res.string.day_sleep_regularity_fair)
+            band == SleepRegularity.Band.Irregular -> strings.get(Res.string.day_sleep_regularity_irregular)
+            sd != null -> strings.format(Res.string.day_sleep_regularity_midpoint, Units.duration(sd.roundToInt() * 60L))
+            else -> strings.get(Res.string.day_sleep_regularity_needs)
         }
     }
 
@@ -321,19 +322,21 @@ internal object SleepCopy {
         val bed = clock(bedMinutes)
         val wake = clock(wakeMinutes)
         if (usualBed == null) {
-            return strings.format(if (today) R.string.day_sleep_bedtime_last_night else R.string.day_sleep_bedtime_that_night, bed, wake)
+            return strings.format(
+                if (today) Res.string.day_sleep_bedtime_last_night else Res.string.day_sleep_bedtime_that_night, bed, wake,
+            )
         }
         val diff = Math.floorMod(bedMinutes - usualBed + 12 * 60, 24 * 60) - 12 * 60
         return when {
             abs(diff) < USUAL_MINUTES -> strings.format(
-                if (today) R.string.day_sleep_bedtime_last_night_usual else R.string.day_sleep_bedtime_that_night_usual, bed, wake,
+                if (today) Res.string.day_sleep_bedtime_last_night_usual else Res.string.day_sleep_bedtime_that_night_usual, bed, wake,
             )
             diff > 0 -> strings.format(
-                if (today) R.string.day_sleep_bedtime_last_night_later else R.string.day_sleep_bedtime_that_night_later,
+                if (today) Res.string.day_sleep_bedtime_last_night_later else Res.string.day_sleep_bedtime_that_night_later,
                 bed, wake, Units.duration(diff * 60L),
             )
             else -> strings.format(
-                if (today) R.string.day_sleep_bedtime_last_night_earlier else R.string.day_sleep_bedtime_that_night_earlier,
+                if (today) Res.string.day_sleep_bedtime_last_night_earlier else Res.string.day_sleep_bedtime_that_night_earlier,
                 bed, wake, Units.duration(-diff * 60L),
             )
         }
@@ -344,7 +347,7 @@ internal object SleepCopy {
 
     /** The night shown, without a sleep. */
     fun noNight(today: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (today) R.string.day_sleep_no_night_last_night else R.string.day_sleep_no_night_that_night)
+        strings.get(if (today) Res.string.day_sleep_no_night_last_night else Res.string.day_sleep_no_night_that_night)
 
     private fun clock(m: Int) = TimeOfDay.minutes(m)
 
@@ -352,18 +355,18 @@ internal object SleepCopy {
 
     /** The label under the time napped. */
     fun napsLabel(today: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (today) R.string.day_sleep_naps_label_today else R.string.day_sleep_naps_label_that_day)
+        strings.get(if (today) Res.string.day_sleep_naps_label_today else Res.string.day_sleep_naps_label_that_day)
 
     /** The naps detail's state with none. */
     fun noNaps(today: Boolean, strings: Strings = Strings.app): Pair<String, String> =
-        strings.get(R.string.day_sleep_no_naps) to
-            strings.get(if (today) R.string.day_sleep_no_naps_today else R.string.day_sleep_no_naps_that_day)
+        strings.get(Res.string.day_sleep_no_naps) to
+            strings.get(if (today) Res.string.day_sleep_no_naps_today else Res.string.day_sleep_no_naps_that_day)
 
     /** The day's naps in a sentence: "One nap, 45 min." or "Two naps, 1 h 10 in all." */
     fun naps(count: Int, totalSeconds: Long, strings: Strings = Strings.app): String =
-        if (count == 1) strings.format(R.string.day_sleep_naps_one, Units.duration(totalSeconds))
+        if (count == 1) strings.format(Res.string.day_sleep_naps_one, Units.duration(totalSeconds))
         else strings.format(
-            R.string.day_sleep_naps_many, DetailCopy.count(count, NAP).replaceFirstChar { it.uppercase() }, Units.duration(totalSeconds),
+            Res.string.day_sleep_naps_many, DetailCopy.count(count, NAP).replaceFirstChar { it.uppercase() }, Units.duration(totalSeconds),
         )
 
     /** The unit [DetailCopy.count] spells the day's naps with ("two naps"). */
@@ -371,23 +374,23 @@ internal object SleepCopy {
 
     /** Under a nap's heart rate line. */
     fun napHeart(lowest: Int, average: Int, strings: Strings = Strings.app): String =
-        strings.format(R.string.day_sleep_nap_heart, lowest, average)
+        strings.format(Res.string.day_sleep_nap_heart, lowest, average)
 
     /** A nap the strap recorded without stages. */
-    val NAP_NO_STAGES: String get() = Strings.app.get(R.string.day_sleep_nap_no_stages)
+    val NAP_NO_STAGES: String get() = Strings.app.get(Res.string.day_sleep_nap_no_stages)
 
     /* --------------------------------------- Adjust times (edit spec 4.2) ------------------------------- */
 
     /** The times sheet's title. */
     fun timesTitle(nap: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (nap) R.string.day_sleep_times_title_nap else R.string.day_sleep_times_title_night)
+        strings.get(if (nap) Res.string.day_sleep_times_title_nap else Res.string.day_sleep_times_title_night)
 
     /** Under the sheet's title. */
     fun strapSaw(from: String, to: String, strings: Strings = Strings.app): String =
-        strings.format(R.string.day_sleep_strap_saw, Ranges.of(from, to))
+        strings.format(Res.string.day_sleep_strap_saw, Ranges.of(from, to))
 
     /** How to read the sheet's heart rate. */
-    val TIMES_HINT: String get() = Strings.app.get(R.string.day_sleep_times_hint)
+    val TIMES_HINT: String get() = Strings.app.get(Res.string.day_sleep_times_hint)
 
     /**
      * Above the sheet's bar: the times and how long they span. A night's says "in bed", since the page above gives the
@@ -395,7 +398,8 @@ internal object SleepCopy {
      */
     fun trimLine(nap: Boolean, from: String, to: String, seconds: Long, strings: Strings = Strings.app): String =
         strings.format(
-            if (nap) R.string.day_sleep_trim_line_nap else R.string.day_sleep_trim_line_night, Ranges.of(from, to), Units.duration(seconds),
+            if (nap) Res.string.day_sleep_trim_line_nap
+            else Res.string.day_sleep_trim_line_night, Ranges.of(from, to), Units.duration(seconds),
         )
 
     /**
@@ -406,59 +410,60 @@ internal object SleepCopy {
     fun stagesCover(start: Long, end: Long, strapStart: Long, strapEnd: Long, strings: Strings = Strings.app): String? {
         if (start >= strapStart && end <= strapEnd) return null
         val seen = minOf(end, strapEnd) - maxOf(start, strapStart)
-        return if (seen <= 0) null else strings.format(R.string.day_sleep_stages_cover, Units.duration(seen))
+        return if (seen <= 0) null else strings.format(Res.string.day_sleep_stages_cover, Units.duration(seen))
     }
 
     /** On a detail whose sleep or nap has the user's times. */
     fun yourTimes(from: String, to: String, strings: Strings = Strings.app): String =
-        strings.format(R.string.day_sleep_your_times, strapSaw(from, to, strings))
+        strings.format(Res.string.day_sleep_your_times, strapSaw(from, to, strings))
 
     /** The score's info sheet, when the strap's score was moved for the user's times ([org.openstrap.core.scores.SleepEdits.anchored]). */
-    val SCORE_FROM_YOUR_TIMES: String get() = Strings.app.get(R.string.day_sleep_score_from_your_times)
+    val SCORE_FROM_YOUR_TIMES: String get() = Strings.app.get(Res.string.day_sleep_score_from_your_times)
 
     /* ------------------------------------------ Delete (edit spec 4.3) ---------------------------------- */
 
     /** The delete sheet's question. */
     fun deleteTitle(nap: Boolean, today: Boolean, strings: Strings = Strings.app): String = strings.get(
         when {
-            nap -> R.string.day_sleep_delete_title_nap
-            today -> R.string.day_sleep_delete_title_last_night
-            else -> R.string.day_sleep_delete_title_that_night
+            nap -> Res.string.day_sleep_delete_title_nap
+            today -> Res.string.day_sleep_delete_title_last_night
+            else -> Res.string.day_sleep_delete_title_that_night
         },
     )
 
     /** What a delete does, after the times. */
-    val DELETE_WHAT: String get() = Strings.app.get(R.string.day_sleep_delete_what)
+    val DELETE_WHAT: String get() = Strings.app.get(Res.string.day_sleep_delete_what)
 
     /** Where to undo it later. */
-    val DELETE_RESTORE: String get() = Strings.app.get(R.string.day_sleep_delete_restore)
+    val DELETE_RESTORE: String get() = Strings.app.get(Res.string.day_sleep_delete_restore)
 
     /** The snackbar after a delete, with Undo. */
     fun deleted(nap: Boolean, today: Boolean, start: String, strings: Strings = Strings.app): String = when {
-        nap -> strings.format(R.string.day_sleep_deleted_nap, start)
-        today -> strings.get(R.string.day_sleep_deleted_last_night)
-        else -> strings.get(R.string.day_sleep_deleted_that_night)
+        nap -> strings.format(Res.string.day_sleep_deleted_nap, start)
+        today -> strings.get(Res.string.day_sleep_deleted_last_night)
+        else -> strings.get(Res.string.day_sleep_deleted_that_night)
     }
 
     /** The card in a deleted night's place. */
-    val NO_SLEEP_TITLE: String get() = Strings.app.get(R.string.day_sleep_no_sleep_title)
+    val NO_SLEEP_TITLE: String get() = Strings.app.get(Res.string.day_sleep_no_sleep_title)
 
     fun deletedNight(from: String, to: String, today: Boolean, strings: Strings = Strings.app): String =
         strings.format(
-            if (today) R.string.day_sleep_deleted_night_last_night else R.string.day_sleep_deleted_night_that_night, Ranges.of(from, to),
+            if (today) Res.string.day_sleep_deleted_night_last_night
+            else Res.string.day_sleep_deleted_night_that_night, Ranges.of(from, to),
         )
 
     /** The headline's label on a deleted night. */
     fun noScoreDeleted(today: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (today) R.string.day_sleep_deleted_label_last_night else R.string.day_sleep_deleted_label_that_night)
+        strings.get(if (today) Res.string.day_sleep_deleted_label_last_night else Res.string.day_sleep_deleted_label_that_night)
 
     /* ---------------------------------- Deleted sleep page (edit spec 4.4) ------------------------------ */
 
-    val DELETED_INTRO: String get() = Strings.app.get(R.string.day_sleep_deleted_intro)
-    val DELETED_FOOT: String get() = Strings.app.get(R.string.day_sleep_deleted_foot)
+    val DELETED_INTRO: String get() = Strings.app.get(Res.string.day_sleep_deleted_intro)
+    val DELETED_FOOT: String get() = Strings.app.get(Res.string.day_sleep_deleted_foot)
 
     /** The Deleted sleep page once nothing is left in it. */
-    val DELETED_NONE: String get() = Strings.app.get(R.string.day_sleep_deleted_none)
+    val DELETED_NONE: String get() = Strings.app.get(Res.string.day_sleep_deleted_none)
 
     /**
      * The day a deleted entry is named by, from its times as they were shown (the user's when they moved it): a night by
@@ -469,15 +474,15 @@ internal object SleepCopy {
 
     /** A deleted entry's name: "Night of Wed 29 Oct" or "Nap, Thu 30 Oct". */
     fun deletedName(nap: Boolean, day: String, strings: Strings = Strings.app): String =
-        strings.format(if (nap) R.string.day_sleep_deleted_name_nap else R.string.day_sleep_deleted_name_night, day)
+        strings.format(if (nap) Res.string.day_sleep_deleted_name_nap else Res.string.day_sleep_deleted_name_night, day)
 
     /** Under it, on two lines so neither wraps beside Restore: "23:20 to 07:21", then "6 days left". */
     fun deletedLine(from: String, to: String, daysLeft: Int, strings: Strings = Strings.app): String =
-        strings.plural(R.plurals.day_sleep_deleted_line, daysLeft, daysLeft, Ranges.of(from, to))
+        strings.plural(Res.plurals.day_sleep_deleted_line, daysLeft, daysLeft, Ranges.of(from, to))
 
     /** Under a nap whose heart rate stayed as when sitting still (edit spec 4.5). */
-    fun stillNap(bpm: Int, strings: Strings = Strings.app): String = strings.format(R.string.day_sleep_still_nap, bpm)
+    fun stillNap(bpm: Int, strings: Strings = Strings.app): String = strings.format(Res.string.day_sleep_still_nap, bpm)
 
     /** The You page's row value. */
-    fun deletedCount(n: Int, strings: Strings = Strings.app): String = strings.plural(R.plurals.day_sleep_deleted_count, n, n)
+    fun deletedCount(n: Int, strings: Strings = Strings.app): String = strings.plural(Res.plurals.day_sleep_deleted_count, n, n)
 }

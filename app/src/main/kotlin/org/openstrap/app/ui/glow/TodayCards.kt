@@ -1,5 +1,15 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.WidePictureHeight
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,24 +22,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toKotlinDayOfWeek
 import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.WeekRings
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.WeekRings
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.words.*
 
 /*
  * The pieces Today is built from (spec 4.2): the hero's parts, strips, edge cards and lists. Each card has one home
@@ -68,8 +76,8 @@ internal fun WeekCard(
     val atGoal = week.days.count { (_, steps) -> steps != null && goal > 0 && steps >= goal }
     HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(
-            stringResource(R.string.glow_today_week_title),
-            note = pluralStringResource(R.plurals.glow_today_week_at_goal, week.days.size, atGoal, week.days.size),
+            stringResource(Res.string.glow_today_week_title),
+            note = pluralStringResource(Res.plurals.glow_today_week_at_goal, week.days.size, atGoal, week.days.size),
         )
         Spacer(Modifier.height(Space.S12))
         WeekRings(
@@ -80,8 +88,8 @@ internal fun WeekCard(
             week.days.forEach { (day, _) ->
                 Text(
                     day.dayOfWeek.toJavaDayOfWeek().getDisplayName(java.time.format.TextStyle.NARROW, locale),
-                    Modifier.weight(1f), color = if (day == state.date) Color.White else GlowType.footnoteColor,
-                    style = GlowType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
+                    Modifier.weight(1f), color = if (day == state.date) Color.White else AppType.footnoteColor,
+                    style = AppType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                 )
             }
         }
@@ -122,7 +130,7 @@ internal sealed interface BodyValue {
 internal fun BodyList(
     title: String, rows: List<BodyRow>, waiting: String, onOpenMetric: (Metric) -> Unit, modifier: Modifier = Modifier, upTo: String? = null,
 ) {
-    ListPanel(modifier, title = title, note = stringResource(R.string.glow_today_against_normal), marker = upTo) {
+    ListPanel(modifier, title = title, note = stringResource(Res.string.glow_today_against_normal), marker = upTo) {
         rows.forEachIndexed { i, r ->
             val source = r.source
             val direction = if (source is BodyValue.Latest) null else org.openstrap.core.scores.History.status(r.value, r.normal)
@@ -135,8 +143,8 @@ internal fun BodyList(
                     source is BodyValue.Latest -> source.line
                     r.normal == null && r.learning != null -> r.learning
                     source == BodyValue.Estimated ->
-                        if (tag != null) stringResource(R.string.glow_today_estimated)
-                        else stringResource(R.string.glow_today_body_estimated, TodayCopy.normalWord(direction))
+                        if (tag != null) stringResource(Res.string.glow_today_estimated)
+                        else stringResource(Res.string.glow_today_body_estimated, TodayCopy.normalWord(direction))
                     tag != null -> null
                     else -> TodayCopy.normalWord(direction)
                 },

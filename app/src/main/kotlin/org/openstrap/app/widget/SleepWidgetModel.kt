@@ -4,14 +4,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.weekOthers
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.stageTotals
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.stageTotals
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.SleepHistory
@@ -92,15 +92,15 @@ data class SleepWidgetModel(
     /** What TalkBack reads for the dotted number: "Sleep score 82, good". */
     val scoreDescription: String?
         get() = score?.let { s ->
-            word?.let { Strings.app.format(R.string.system_widget_sleep_score_word, s, it.lowercase()) }
-                ?: Strings.app.format(R.string.system_widget_sleep_score, s)
+            word?.let { PhoneStrings.app.format(R.string.system_widget_sleep_score_word, s, it.lowercase()) }
+                ?: PhoneStrings.app.format(R.string.system_widget_sleep_score, s)
         }
 
     /** The Large's right of the score row: how often you woke, else time asleep. */
     val largeRight: String? get() = woke ?: asleep
 
     companion object {
-        val TITLE: String get() = Strings.app.get(R.string.system_widget_sleep_title)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.system_widget_sleep_title)
 
         /**
          * The widget for [today]'s night, or [yesterday]'s with "Earlier night" as the note while this morning's
@@ -109,7 +109,7 @@ data class SleepWidgetModel(
          */
         fun from(
             today: SleepWidgetNight?, yesterday: SleepWidgetNight?, firstNight: Boolean, napsToday: Boolean,
-            zone: ZoneId = ZoneId.systemDefault(), deleted: Boolean = false, strings: Strings = Strings.app,
+            zone: ZoneId = ZoneId.systemDefault(), deleted: Boolean = false, strings: PhoneStrings = PhoneStrings.app,
         ): SleepWidgetModel {
             today?.let { return night(it, stale = false, zone, strings) }
             yesterday?.let { return night(it, stale = true, zone, strings) }
@@ -128,7 +128,7 @@ data class SleepWidgetModel(
             }
         }
 
-        private fun night(n: SleepWidgetNight, stale: Boolean, zone: ZoneId, strings: Strings): SleepWidgetModel {
+        private fun night(n: SleepWidgetNight, stale: Boolean, zone: ZoneId, strings: PhoneStrings): SleepWidgetModel {
             val s = n.session
             val score = s.score
             // Stage totals as text, never dots (spec 2.3): a stage under a minute leaves its segment and legend out.

@@ -1,10 +1,11 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloFigures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,14 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.data.normal
 import org.openstrap.app.data.summary
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -37,11 +35,12 @@ import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg
 import org.openstrap.app.ui.dashboard.colorOf
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
 import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.words.*
 
 /**
  * A metric's detail (spec 6.1) in the [DetailTemplate]: the day's value and its readings, or a week, month or year of
@@ -158,12 +157,12 @@ fun GlowMetricDetailScreen(
         // Every Signal, Vital and Count reading says its status word and when it was taken (rules 3).
         dayValue != null && metric == Metric.HeartRate -> DetailHeadline(
             metric.format(dayValue, Units.DOT_LOCALE), "",
-            stringResource(if (dayValue < CALM_BELOW_BPM) R.string.glow_detail_hr_calm else R.string.glow_detail_hr_raised),
+            stringResource(if (dayValue < CALM_BELOW_BPM) Res.string.glow_detail_hr_calm else Res.string.glow_detail_hr_raised),
             metric.unit,
             context = if (live != null) {
-                stringResource(R.string.glow_detail_live)
+                stringResource(Res.string.glow_detail_live)
             } else {
-                dataAt?.let { stringResource(R.string.core_today_heart_at, clock(it)) }.orEmpty()
+                dataAt?.let { stringResource(Res.string.core_today_heart_at, clock(it)) }.orEmpty()
             },
         )
         dayValue != null && metric == Metric.Spo2 -> DetailHeadline(
@@ -172,35 +171,35 @@ fun GlowMetricDetailScreen(
         )
         dayValue != null && metric == Metric.Stress -> DetailHeadline(
             metric.format(dayValue, Units.DOT_LOCALE), "", StressLevel.of(dayValue).word(Strings.app), null,
-            context = LatestReading.of(metric, state)?.let { stringResource(R.string.core_today_heart_at, clock(it.x)) }.orEmpty(),
+            context = LatestReading.of(metric, state)?.let { stringResource(Res.string.core_today_heart_at, clock(it.x)) }.orEmpty(),
         )
         dayValue != null && metric == Metric.RestingHr -> DetailHeadline(
             metric.format(dayValue, Units.DOT_LOCALE), "", word, metric.unit,
             context = stringResource(
                 when {
-                    state.restingEstimated && isToday -> R.string.glow_detail_last_night_estimated
-                    state.restingEstimated -> R.string.glow_detail_that_night_estimated
-                    isToday -> R.string.core_detail_none_last_night
-                    else -> R.string.core_detail_none_that_night
+                    state.restingEstimated && isToday -> Res.string.glow_detail_last_night_estimated
+                    state.restingEstimated -> Res.string.glow_detail_that_night_estimated
+                    isToday -> Res.string.core_detail_none_last_night
+                    else -> Res.string.core_detail_none_that_night
                 },
             ),
         )
         dayValue != null && metric == Metric.Steps -> DetailHeadline(
             metric.format(dayValue, Units.DOT_LOCALE), "",
             stringResource(
-                if (dayValue >= goal) R.string.glow_detail_steps_goal_reached else R.string.glow_detail_steps_below_goal,
+                if (dayValue >= goal) Res.string.glow_detail_steps_goal_reached else Res.string.glow_detail_steps_below_goal,
             ),
             metric.unit,
-            context = if (isToday) dataAt?.let { stringResource(R.string.glow_detail_steps_so_far_to, clock(it)) }
-                ?: stringResource(R.string.core_detail_none_so_far_today) else stringResource(R.string.core_detail_none_that_day),
+            context = if (isToday) dataAt?.let { stringResource(Res.string.glow_detail_steps_so_far_to, clock(it)) }
+                ?: stringResource(Res.string.core_detail_none_so_far_today) else stringResource(Res.string.core_detail_none_that_day),
         )
         value != null -> DetailHeadline(metric.format(value, Units.DOT_LOCALE), label, word)
         night && range == Range.Day -> SleepCopy.nightNoValue(state.sleep != null, isToday).let { (w, why) -> DetailHeadline.none(w, why) }
         night && range == Range.Week ->
-            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_metrics_last_7_nights))
+            DetailHeadline.none(stringResource(Res.string.glow_no_reading_yet), stringResource(Res.string.glow_metrics_last_7_nights))
         range != Range.Day && stats == null ->
-            DetailHeadline.none(stringResource(R.string.glow_loading), DetailCopy.noValue(metric, range, isToday))
-        else -> DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), DetailCopy.noValue(metric, range, isToday))
+            DetailHeadline.none(stringResource(Res.string.glow_loading), DetailCopy.noValue(metric, range, isToday))
+        else -> DetailHeadline.none(stringResource(Res.string.glow_no_reading_yet), DetailCopy.noValue(metric, range, isToday))
     }
     // A count's best day and daily average over the days loaded: the last 30, or the range's own.
     val countDays = remember(stats, range, dataEnd, metric) {
@@ -225,18 +224,18 @@ fun GlowMetricDetailScreen(
         } else if (night && r == Range.Week) {
             val values = nightWeek.map { it.second }
             if (values.all { it == null }) {
-                DetailEmpty(stringResource(R.string.glow_metrics_none_last_7_nights))
+                DetailEmpty(stringResource(Res.string.glow_metrics_none_last_7_nights))
             } else {
                 Column(Modifier.padding(top = Space.S8)) {
                     DetailColumns(
                         values, color, nightWeek.map { DayWords.weekdayShort(it.first) },
                         baseline = nightNormal?.mean, band = nightNormal?.let { it.low..it.high },
-                        bandLabel = stringResource(R.string.glow_detail_your_normal), format = { metric.format(it) },
+                        bandLabel = stringResource(Res.string.glow_detail_your_normal), format = { metric.format(it) },
                         onScrub = { i ->
                             scrub = i?.let { nightWeek[it] }?.let { (d, v) ->
                                 v?.let {
                                     val word = DetailCopy.statusWord(History.status(it, nightNormal))
-                                    val unitAndDay = Strings.app.format(R.string.glow_metrics_unit_day, metric.unit, DayWords.short(d))
+                                    val unitAndDay = Strings.app.format(Res.string.glow_metrics_unit_day, metric.unit, DayWords.short(d))
                                     DetailHeadline(metric.format(it, Units.DOT_LOCALE), unitAndDay, word)
                                 }
                             }
@@ -249,8 +248,8 @@ fun GlowMetricDetailScreen(
         } else {
             val inRange = stats
             when {
-                inRange == null -> DetailEmpty(stringResource(R.string.glow_loading))
-                inRange.none { it.day in rStart..dataEnd } -> DetailEmpty(stringResource(R.string.glow_metrics_none_in_range))
+                inRange == null -> DetailEmpty(stringResource(Res.string.glow_loading))
+                inRange.none { it.day in rStart..dataEnd } -> DetailEmpty(stringResource(Res.string.glow_metrics_none_in_range))
                 else -> {
                     val stepsGoal = goal.takeIf { metric == Metric.Steps }
                     HistoryChart(metric, r, inRange, normal, rStart, dataEnd, color, nightly, stepsGoal) { scrub = it }
@@ -266,7 +265,7 @@ fun GlowMetricDetailScreen(
         ranges = Range.entries, range = range, onRange = { rangeIndex = it.ordinal }, scrubbed = { scrub },
         // A count's goal: a solid bar with its mark, and "of 8,000" (board HaloDetailSteps). Laid out with no steps too.
         heroBelow = if (goalBar) {
-            { DetailGoalBar((value ?: 0f) / goal, color, stringResource(R.string.glow_detail_of_goal, Units.count(goal))) }
+            { DetailGoalBar((value ?: 0f) / goal, color, stringResource(Res.string.glow_detail_of_goal, Units.count(goal))) }
         } else null,
     ) {
         item { RangeCrossfade(range, picture) }
@@ -294,7 +293,7 @@ fun GlowMetricDetailScreen(
                 metric == Metric.HeartRate -> state.heartRateRange?.let { (low, high) -> DetailCopy.heartDay(low, high, isToday) }
                 // A count's sentence is about its goal, which the bar shows, not a repeat of the status word.
                 metric == Metric.Steps -> Strings.app.format(
-                    if (value >= goal) R.string.glow_detail_steps_done else R.string.glow_detail_steps_to_go,
+                    if (value >= goal) Res.string.glow_detail_steps_done else Res.string.glow_detail_steps_to_go,
                     Units.count(Math.round(goal - value).coerceAtLeast(0)),
                 )
                 else -> DetailCopy.day(dayStatus, org.openstrap.app.presentation.daySource(metric), isToday, normalDays)
@@ -349,12 +348,11 @@ fun GlowMetricDetailScreen(
  * would say the opposite ([LatestReading.spo2Line] says it by the one reading).
  */
 @Composable
-@ReadOnlyComposable
 private fun spo2Context(state: DayUiState, at: Long): String {
     val window = LatestReading.sleepWindow(state)
     val asleep = state.spo2.count { LatestReading.isAsleep(it.x, window) }
     val mostly = asleep * 2 > state.spo2.size && asleep < state.spo2.size
-    return if (mostly) stringResource(R.string.glow_metrics_spo2_mostly_asleep, clock(at))
+    return if (mostly) stringResource(Res.string.glow_metrics_spo2_mostly_asleep, clock(at))
     else LatestReading.spo2Line(at, window, Long.MAX_VALUE / 2, Strings.app, ::clock)
 }
 
@@ -367,7 +365,6 @@ private fun spo2Context(state: DayUiState, at: Long): String {
  */
 // The night values arrive whole with each update and never change in place.
 @Composable
-@ReadOnlyComposable
 private fun detailFigures(
     metric: Metric, night: Boolean, range: Range, state: DayUiState, summary: History.Summary?, nightValues: List<Float?>,
     normal: History.Normal?, value: Float?, weekAverage: Float?, nightly: Boolean, goal: Int, countDays: List<DayStat>,
@@ -379,25 +376,25 @@ private fun detailFigures(
         metric in SIGNALS -> {
             val (low, avg, high) = signalTrio(metric, night, range == Range.Day, state, summary, nightValues)
             listOf(
-                show(low) to stringResource(R.string.glow_detail_low),
-                show(avg) to stringResource(R.string.glow_detail_average),
-                show(high) to stringResource(R.string.glow_detail_high),
+                show(low) to stringResource(Res.string.glow_detail_low),
+                show(avg) to stringResource(Res.string.glow_detail_average),
+                show(high) to stringResource(Res.string.glow_detail_high),
             )
         }
         metric == Metric.Steps -> listOf(
-            show(goal.toFloat()) to stringResource(R.string.glow_detail_goal),
-            show(countDays.maxOfOrNull { it.value }) to stringResource(R.string.glow_detail_best_day),
+            show(goal.toFloat()) to stringResource(Res.string.glow_detail_goal),
+            show(countDays.maxOfOrNull { it.value }) to stringResource(Res.string.glow_detail_best_day),
             show(countDays.takeIf { it.isNotEmpty() }?.map { it.value }?.average()?.toFloat()) to
-                stringResource(R.string.glow_detail_daily_average),
+                stringResource(Res.string.glow_detail_daily_average),
         )
         else -> {
             val last7 = if (night) nightValues.filterNotNull().takeIf { it.isNotEmpty() }?.average()?.toFloat() else weekAverage
             val vs = vsNormal(value, normal?.mean)
             listOf(
-                show(normal?.mean) to stringResource(R.string.glow_detail_your_normal),
+                show(normal?.mean) to stringResource(Res.string.glow_detail_your_normal),
                 show(last7) to
-                    stringResource(if (nightly) R.string.glow_detail_seven_night_average else R.string.glow_detail_seven_day_average),
-                vs?.let { signedFigure(it, ::show) } to stringResource(R.string.glow_detail_vs_normal),
+                    stringResource(if (nightly) Res.string.glow_detail_seven_night_average else Res.string.glow_detail_seven_day_average),
+                vs?.let { signedFigure(it, ::show) } to stringResource(Res.string.glow_detail_vs_normal),
             )
         }
     }

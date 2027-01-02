@@ -4,22 +4,22 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.BannerSpec
-import org.openstrap.app.ui.glow.CardSpec
-import org.openstrap.app.ui.glow.CardTuning
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloCardSize
-import org.openstrap.app.ui.glow.PageSpec
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.TitleSpec
-import org.openstrap.app.ui.glow.TitleVariant
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Inset
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.BannerSpec
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.CardTuning
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.theme.PageSpec
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.TitleSpec
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Inset
+import org.openstrap.ui.theme.Space
 
 /**
  * The card, the title, the banner and the page frame (docs/design/halo/components.md): their
@@ -33,8 +33,8 @@ class HaloCardTest {
         assertEquals(36f, CardSpec.CORNER_PERCENT)
         assertEquals(64.dp, CardSpec.CornerCap)
         assertEquals(65, CardSpec.SMOOTHING)
-        assertEquals(GlowLayout.SMOOTHING, CardTuning.SMOOTHING)
-        assertEquals(CardTuning.shape, GlowLayout.CardShape)
+        assertEquals(AppLayout.SMOOTHING, CardTuning.SMOOTHING)
+        assertEquals(CardTuning.shape, AppLayout.CardShape)
         assertEquals(CardTuning.shape, Corner.Card)
         assertTrue("no second smoothing", ui.find(Regex("""\bsmoothing\s*=\s*55\b|SOLID_SMOOTHING|\bsolidShape\b|\blitShape\b""")).isEmpty())
     }
@@ -50,29 +50,29 @@ class HaloCardTest {
     @Test fun `a Small is 200, a Wide 160, a strip 64, and the grid takes them from the card`() {
         assertEquals(listOf(200.dp, 160.dp, 64.dp, null), HaloCardSize.entries.map { it.height })
         assertEquals(listOf("Small", "Wide", "Strip", "Free"), HaloCardSize.entries.map { it.name })
-        assertEquals(CardSpec.StripHeight, GlowGrid.StripHeight)
-        assertEquals(CardSpec.SmallHeight, GlowGrid.SmallHeight)
-        assertEquals(CardSpec.WideHeight, GlowGrid.UnitHeight)
+        assertEquals(CardSpec.StripHeight, CardGrid.StripHeight)
+        assertEquals(CardSpec.SmallHeight, CardGrid.SmallHeight)
+        assertEquals(CardSpec.WideHeight, CardGrid.UnitHeight)
         assertEquals(CardSpec.inset(64f * 0.36f).value, CardSpec.StripInset.value, 1e-3f)
     }
 
     @Test fun `the card is drawn once, its light hosted not redrawn`() {
-        val card = ui.code("glow/HaloCard.kt").substringAfter("internal fun HaloCard(")
+        val card = ui.code("parts/HaloCard.kt").substringAfter("fun HaloCard(")
         assertTrue("one shape for grey and outline", "CardTuning.shape" in card)
         assertTrue("the grey fill one step above its surface and the outline ring", "OnSurface.panel" in card && "CardSpec.OutlineWidth" in card)
         assertTrue("padding by the card rule", "cornerPadding { CardTuning.corner }" in card)
         assertTrue("rows take the list inset", "LocalRowInset provides Inset.list" in card)
         assertTrue("a lit card is LitSurface", "LitSurface(" in card)
         assertTrue("a tapped card grows into what it opens", "cardOpening(onClick, shape)" in card && "pressClickable(" in card)
-        val calls = ui.find(Regex("""\bLitSurface\(""")).filter { !it.startsWith("glow/HaloCard.kt:") && !it.startsWith("glow/GlowCard.kt:") }
+        val calls = ui.find(Regex("""\bLitSurface\(""")).filter { !it.startsWith("parts/HaloCard.kt:") && !it.startsWith("parts/LitSurface.kt:") }
         assertTrue("Only HaloCard draws a lit card:\n" + calls.joinToString("\n"), calls.isEmpty())
     }
 
     @Test fun `a title is 15, 16 on a hero, its note 13, 12 from it or 2 under it`() {
-        assertEquals(GlowType.cardTitle, TitleSpec.Text)
+        assertEquals(AppType.cardTitle, TitleSpec.Text)
         assertEquals(15f, TitleSpec.Text.fontSize.value)
         assertEquals(16f, TitleSpec.Hero.fontSize.value)
-        assertEquals(GlowType.heroTitle, TitleSpec.Hero)
+        assertEquals(AppType.heroTitle, TitleSpec.Hero)
         assertEquals(13f, TitleSpec.Note.fontSize.value)
         assertEquals(13f, TitleSpec.Group.fontSize.value)
         assertEquals(Space.S12, TitleSpec.NoteGap)
@@ -89,15 +89,15 @@ class HaloCardTest {
         assertEquals(15f, BannerSpec.Title.fontSize.value)
         assertEquals(13f, BannerSpec.Note.fontSize.value)
         assertEquals(listOf("Good", "Warn", "Problem", "Info"), BannerKind.entries.map { it.name })
-        assertTrue("a banner is a HaloCard", "HaloCard(modifier" in ui.code("glow/HaloBanner.kt"))
+        assertTrue("a banner is a HaloCard", "HaloCard(modifier" in ui.code("parts/HaloBanner.kt"))
     }
 
     @Test fun `a page is 16 from the edges with its family's gap`() {
         assertEquals(16.dp, PageSpec.Gutter)
-        assertEquals(GlowLayout.Gutter, PageSpec.Gutter)
+        assertEquals(AppLayout.Gutter, PageSpec.Gutter)
         assertEquals(listOf(12.dp, 16.dp, 24.dp, 12.dp), PageVariant.entries.map { it.gap })
         assertEquals(listOf("Tab", "Detail", "Settings", "Workout"), PageVariant.entries.map { it.name })
-        val page = ui.code("glow/HaloPage.kt")
+        val page = ui.code("parts/HaloPage.kt")
         assertTrue("the gap is the variant's", Regex("""spacedBy\(variant\.gap\)""").findAll(page).count() == 2)
     }
 
@@ -116,7 +116,7 @@ class HaloCardTest {
         val old = listOf(
             "GlowCard", "PictureCard", "QuietPanel", "LitPanel", "OutlineCard", "PagePanel", "PageTextPanel", "PageRows",
             "GlowHeader", "CardTitle", "TitleRow", "EdgeTitle", "CardHead", "DetailHeading", "SectionHead", "SectionLabel",
-            "StripLine", "WorkoutDayHeader", "StatusBanner", "ErrorPanel", "InfoLine", "ScreenList", "WorkoutPage", "PageHeader",
+            "StripLine", "WorkoutDayHeader", "StatusBanner", "ErrorPanel", "InfoLine", "WorkoutPage", "PageHeader",
             "DetailNav", "solidCard",
         )
         val found = old.flatMap { name -> ui.find(Regex("""\b(fun|val)\s+(\w+\.)?$name\b""")) }

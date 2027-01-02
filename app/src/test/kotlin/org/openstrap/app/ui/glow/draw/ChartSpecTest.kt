@@ -1,11 +1,19 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.drawing.PathOp
+import org.openstrap.ui.drawing.ghostLineGeometry
+import org.openstrap.ui.drawing.hypnogramGeometry
+import org.openstrap.ui.drawing.lineChartGeometry
+import org.openstrap.ui.drawing.pillBar
+import org.openstrap.ui.drawing.smoothOps
+import org.openstrap.ui.drawing.stageBarSegments
+import org.openstrap.ui.drawing.stageTotals
 import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.GlowStage
+import org.openstrap.ui.drawing.StageStretch
 import org.openstrap.core.db.SleepStage
 
 /** The charts' shared geometry (widgets spec 6.2): what the cards and a widget's chart bitmaps both draw. */
@@ -15,7 +23,7 @@ class ChartSpecTest {
     @Test fun `hypnogram bands are as long as their minutes`() {
         // A 400 minute night: 100 deep, 200 light, 60 REM, 40 awake.
         val stages = listOf(
-            GlowStage(0f, 0.25f, 3), GlowStage(0.25f, 0.75f, 2), GlowStage(0.75f, 0.9f, 1), GlowStage(0.9f, 1f, 0),
+            StageStretch(0f, 0.25f, 3), StageStretch(0.25f, 0.75f, 2), StageStretch(0.75f, 0.9f, 1), StageStretch(0.9f, 1f, 0),
         )
         val g = hypnogramGeometry(stages.shuffled(java.util.Random(3)), rows = 4, width = 318f * density, height = 96f * density, density = density, nameWidth = 0f, axis = false)!!
         val total = 318f * density
@@ -31,12 +39,12 @@ class ChartSpecTest {
     }
 
     @Test fun `a stage too short to see is still as wide as it is high`() {
-        val g = hypnogramGeometry(listOf(GlowStage(0f, 0.001f, 0)), 4, 300f, 100f, 1f, 0f, false)!!
+        val g = hypnogramGeometry(listOf(StageStretch(0f, 0.001f, 0)), 4, 300f, 100f, 1f, 0f, false)!!
         assertEquals(g.bands[0].size.height, g.bands[0].size.width, 1e-6f)
     }
 
     @Test fun `names and times take room off the plot`() {
-        val g = hypnogramGeometry(listOf(GlowStage(0f, 1f, 0)), 4, 300f * density, 130f * density, density, 46f * density, axis = true)!!
+        val g = hypnogramGeometry(listOf(StageStretch(0f, 1f, 0)), 4, 300f * density, 130f * density, density, 46f * density, axis = true)!!
         assertEquals(46f * density, g.gridX0, 0f)
         assertEquals(46f * density, g.bands[0].topLeft.x, 1e-3f)
         assertEquals((130f - 18f) * density, g.plotBottom, 1e-3f)

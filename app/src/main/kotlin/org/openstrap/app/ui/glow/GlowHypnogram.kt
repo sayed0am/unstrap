@@ -1,5 +1,12 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.drawing.StageStretch
+import org.openstrap.ui.parts.axis
+import org.openstrap.ui.parts.guide
+import org.openstrap.ui.parts.measureAll
+import org.openstrap.ui.parts.nothing
+import org.openstrap.ui.parts.readout
+import org.openstrap.ui.parts.text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,11 +30,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.components.scrub
-import org.openstrap.app.ui.glow.draw.hypnogramGeometry
-import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.ui.parts.scrub
+import org.openstrap.ui.drawing.hypnogramGeometry
+import org.openstrap.ui.drawing.stageColor
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /*
  * The hypnogram and the stage strip: a night of sleep as stages.
@@ -43,7 +50,7 @@ private const val STAGE_RUN_DP = 8f
  * run in the stage's colour ([NightStages.join]), so the lengths of the stages read straight off the bars.
  */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageRuns(
-    g: org.openstrap.app.ui.glow.draw.HypnogramGeometry,
+    g: org.openstrap.ui.drawing.HypnogramGeometry,
     rowColors: List<Color>,
     trackX: Float,
 ) {
@@ -62,16 +69,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageRuns(
     }
 }
 
-/** A stretch of sleep on a [GlowHypnogram]: start and end as fractions of the night, and its row. */
-data class GlowStage(val from: Float, val to: Float, val row: Int)
-
 /**
  * Sleep stages as solid bands in the stage colours ([rowColors]) on rows (row 0 at the top, e.g. Awake), each row a
  * track the runs fill.
  */
 @Composable
 fun GlowHypnogram(
-    stages: List<GlowStage>,
+    stages: List<StageStretch>,
     rowNames: List<String>,
     /** Each row's stage colour: every stage is a solid band in its colour with nothing joining them (the sleep hero, spec 2.7). */
     rowColors: List<Color>,
@@ -83,13 +87,13 @@ fun GlowHypnogram(
     /** The part kept, as fractions of the chart: what's either side is dimmed (a sleep whose times the user moved). */
     kept: ClosedFloatingPointRange<Float>? = null,
     /** Text for the touch readout on a stage; null turns scrubbing off. */
-    describe: ((GlowStage) -> String)? = null,
+    describe: ((StageStretch) -> String)? = null,
 ) {
     val m = rememberTextMeasurer()
     var touchX by remember { mutableStateOf<Float?>(null) }
     var width by remember { mutableStateOf(0f) }
     val nameWidth = with(androidx.compose.ui.platform.LocalDensity.current) { if (showNames) 46.dp.toPx() else 0f }
-    val haptics = org.openstrap.app.ui.components.rememberHaptics()
+    val haptics = org.openstrap.ui.parts.rememberHaptics()
     var lastStage by remember { mutableStateOf<Int?>(null) }
     Spacer(
         modifier.fillMaxWidth().height(height).onSizeChanged { width = it.width.toFloat() }.let {
@@ -100,7 +104,7 @@ fun GlowHypnogram(
                     val f = (tx - nameWidth) / (width - nameWidth)
                     stages.indexOfFirst { f >= it.from && f <= it.to }.takeIf { it >= 0 }
                 }
-                if (stage != null && lastStage != null && stage != lastStage) haptics.perform(org.openstrap.app.ui.components.HapticEvent.ScrubStep)
+                if (stage != null && lastStage != null && stage != lastStage) haptics.perform(org.openstrap.ui.parts.HapticEvent.ScrubStep)
                 lastStage = if (x == null) null else stage ?: lastStage
             } else it
         }.drawWithCache {
@@ -154,7 +158,7 @@ fun GlowHypnogram(
 fun StageStrip(spans: List<StageSpan>, modifier: Modifier = Modifier, height: Dp = 6.dp) {
     Canvas(modifier.fillMaxWidth().height(height)) {
         // The same geometry a widget's strip is drawn from (widgets spec 6.2).
-        org.openstrap.app.ui.glow.draw.stageStripSegments(spans, size.width, size.height).forEach { s ->
+        org.openstrap.ui.drawing.stageStripSegments(spans, size.width, size.height).forEach { s ->
             drawLine(stageColor(s.stage), Offset(s.x0, size.height / 2), Offset(s.x1, size.height / 2), size.height, StrokeCap.Round)
         }
     }

@@ -1,5 +1,20 @@
 package org.openstrap.app.ui.glow.pictures
 
+import org.openstrap.ui.pictures.BedWake
+import org.openstrap.ui.pictures.DIAL_RANGE
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.USUAL_BAND_MINUTES
+import org.openstrap.ui.pictures.bedWakeSpan
+import org.openstrap.ui.pictures.dialAngle
+import org.openstrap.ui.pictures.dialFit
+import org.openstrap.ui.pictures.dialPoint
+import org.openstrap.ui.pictures.dialRange
+import org.openstrap.ui.pictures.lineScale
+import org.openstrap.ui.pictures.napPlaces
+import org.openstrap.ui.pictures.offNights
+import org.openstrap.ui.pictures.sinceNoon
+import org.openstrap.ui.pictures.stressAlpha
+import org.openstrap.ui.pictures.stripStretches
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -8,7 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.ui.presentation.StageSpan
 import java.io.File
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 
 /** The line pictures' geometry and (spec 2.7). */
 class LinePicturesTest {
@@ -75,15 +90,15 @@ class LinePicturesTest {
     }
 
     @Test fun nightsNeverWrapAtMidnight() {
-        assertEquals(11 * 60 + 30 to 19 * 60, sinceNoon(BedWake(LocalTime.of(23, 30), LocalTime.of(7, 0))))
-        assertEquals(12 * 60 + 30 to 18 * 60, sinceNoon(BedWake(LocalTime.of(0, 30), LocalTime.of(6, 0))))
+        assertEquals(11 * 60 + 30 to 19 * 60, sinceNoon(BedWake(LocalTime(23, 30), LocalTime(7, 0))))
+        assertEquals(12 * 60 + 30 to 18 * 60, sinceNoon(BedWake(LocalTime(0, 30), LocalTime(6, 0))))
         // A late wake past noon still sits after bed.
-        val (b, w) = sinceNoon(BedWake(LocalTime.of(4, 0), LocalTime.of(12, 30)))
+        val (b, w) = sinceNoon(BedWake(LocalTime(4, 0), LocalTime(12, 30)))
         assertTrue(w > b)
     }
 
-    private val usual = BedWake(LocalTime.of(23, 0), LocalTime.of(7, 0))
-    private fun night(bh: Int, bm: Int, wh: Int, wm: Int) = BedWake(LocalTime.of(bh, bm), LocalTime.of(wh, wm))
+    private val usual = BedWake(LocalTime(23, 0), LocalTime(7, 0))
+    private fun night(bh: Int, bm: Int, wh: Int, wm: Int) = BedWake(LocalTime(bh, bm), LocalTime(wh, wm))
 
     @Test fun offNightsAreOutsideTheBandEitherWay() {
         val week = listOf(
@@ -120,7 +135,7 @@ class LinePicturesTest {
     }
 
     @Test fun nothingIsDashedOrDotted() {
-        val src = File("src/main/kotlin/org/openstrap/app/ui/glow/pictures/LinePictures.kt")
+        val src = File("src/main/kotlin/org/openstrap/app/ui/pictures/LinePictures.kt")
         assertNotNull(src)
         if (src.exists()) assertFalse(src.readText().contains("dashPathEffect"))
     }

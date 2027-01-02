@@ -4,7 +4,7 @@ import org.openstrap.app.R
 import org.openstrap.app.ble.GattException
 import org.openstrap.app.ble.GattTimeoutException
 import org.openstrap.app.ble.GattUnusableException
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.protocol.ProtocolException
 import org.openstrap.protocol.ProtocolTimeoutException
 import org.openstrap.core.strap.LoginRefusedException
@@ -15,7 +15,7 @@ import org.openstrap.protocol.auth.AuthException
  * the log only (audit E6).
  */
 object ConnectErrors {
-    fun reason(e: Throwable, strings: Strings = Strings.app): String = strings.get(
+    fun reason(e: Throwable, strings: PhoneStrings = PhoneStrings.app): String = strings.get(
         when {
             e.isPermission() -> R.string.system_connect_permission
             e is GattUnusableException -> R.string.system_connect_bad_address

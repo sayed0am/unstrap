@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.theme.OpenStrapTheme
 import java.time.LocalDate
 import java.util.Locale
 

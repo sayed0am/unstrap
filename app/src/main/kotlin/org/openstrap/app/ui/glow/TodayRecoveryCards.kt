@@ -1,5 +1,24 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.EdgeValue
+import org.openstrap.ui.parts.FigureWord
+import org.openstrap.ui.parts.GhostLine
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.TitleTag
+import org.openstrap.ui.parts.TodayPictureCard
+import org.openstrap.ui.parts.gridSize
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,37 +30,33 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.RECOVERY_FAILED
 import org.openstrap.ui.dashboard.RecoveryFailure
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.pictures.EnergyRuler
-import org.openstrap.app.ui.glow.pictures.LevelFill
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.pictures.EnergyRuler
+import org.openstrap.ui.pictures.LevelFill
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.WeekOfDots
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.ui.words.*
 
 /*
  * Today's recovery cards: Recovery, Load, To recover and Charge.
@@ -66,15 +81,15 @@ internal fun RecoveryEarlierCard(
     /** What a Small without a score or a reason says in a number's place: the card is waiting ([waitingWord]). */
     waitingWord: String = "",
 ) {
-    val title = stringResource(R.string.glow_today_recovery_title)
+    val title = stringResource(Res.string.glow_today_recovery_title)
     if (failure != null) {
         // A Small has no room for Try again: it says it failed and opens Recovery, where Try again is.
         if (size == PictureSize.Small) TodayPictureCard(
             title, size, null, null, null, null, modifier, onClick = onClick, dash = false,
-            word = stringResource(R.string.glow_today_word_unavailable),
+            word = stringResource(Res.string.glow_today_word_unavailable),
         )
         else HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
-            HaloTitle(title, note = stringResource(R.string.glow_today_this_morning))
+            HaloTitle(title, note = stringResource(Res.string.glow_today_this_morning))
             RecoveryFailed(failure, onRetry)
         }
         return
@@ -103,7 +118,7 @@ internal fun RecoveryEarlierCard(
         offTag(OffWords.Usual, off).takeIf { !shown.estimate },
         if (small) { if (shown.value != null) shown.word else smallLine } else phrase,
         word = word,
-        modifier = modifier, note = stringResource(R.string.glow_today_this_morning),
+        modifier = modifier, note = stringResource(Res.string.glow_today_this_morning),
         onClick = onClick,
         picture = if (week.none { it != null }) null else { m -> WeekOfDots(week, usual, MetricColors.readiness, size, m) },
     )
@@ -111,50 +126,46 @@ internal fun RecoveryEarlierCard(
 
 /** What a Small without a score says in a number's place: the state as a word, or [waitingWord] while it is only waiting. */
 @Composable
-@ReadOnlyComposable
 private fun noScoreWord(noScore: TodayCopy.NoScore?, waitingWord: String): String = when (noScore) {
-    is TodayCopy.NoScore.Learning -> stringResource(R.string.glow_today_word_learning)
-    TodayCopy.NoScore.NoHeartData -> stringResource(R.string.glow_today_word_no_score)
+    is TodayCopy.NoScore.Learning -> stringResource(Res.string.glow_today_word_learning)
+    TodayCopy.NoScore.NoHeartData -> stringResource(Res.string.glow_today_word_no_score)
     null -> waitingWord
 }
 
 /** The count a Small without a score says under its word, or null when it has no reason to give. */
 @Composable
-@ReadOnlyComposable
 private fun noScoreSmallLine(noScore: TodayCopy.NoScore?): String? = when (noScore) {
     is TodayCopy.NoScore.Learning ->
-        pluralStringResource(R.plurals.core_today_no_score_learning_small, noScore.of, noScore.nights, noScore.of)
-    TodayCopy.NoScore.NoHeartData -> stringResource(R.string.glow_today_few_readings)
+        pluralStringResource(Res.plurals.core_today_no_score_learning_small, noScore.of, noScore.nights, noScore.of)
+    TodayCopy.NoScore.NoHeartData -> stringResource(Res.string.glow_today_few_readings)
     null -> null
 }
 
 /** A Wide's status phrase: what the score means for the day, or why there isn't one. */
 @Composable
-@ReadOnlyComposable
 private fun recoveryPhrase(
     shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.core.scores.RecoveryResult?,
 ): String = when {
-    shown.estimate -> noScorePhrase(noScore) ?: stringResource(R.string.core_today_own_score_not_ready_phrase)
+    shown.estimate -> noScorePhrase(noScore) ?: stringResource(Res.string.core_today_own_score_not_ready_phrase)
     shown.value != null -> stringResource(meaningPhrase(shown.value, recovery?.readiness?.strainAlert == true))
     else -> noScorePhrase(noScore) ?: shown.line
 }
 
 /** Why there is no Recovery score, as a phrase for a Wide's status ("Learning, 5 of 7 nights"). */
 @Composable
-@ReadOnlyComposable
 private fun noScorePhrase(why: TodayCopy.NoScore?): String? = when (why) {
-    is TodayCopy.NoScore.Learning -> pluralStringResource(R.plurals.core_today_no_score_learning_phrase, why.of, why.nights, why.of)
-    TodayCopy.NoScore.NoHeartData -> stringResource(R.string.core_today_no_score_heart_phrase)
+    is TodayCopy.NoScore.Learning -> pluralStringResource(Res.plurals.core_today_no_score_learning_phrase, why.of, why.nights, why.of)
+    TodayCopy.NoScore.NoHeartData -> stringResource(Res.string.core_today_no_score_heart_phrase)
     null -> null
 }
 
 /** What a Recovery score means for the day, as a phrase, by the same bands as [TodayCopy.recoveryMeaning]. */
-private fun meaningPhrase(score: Int, alert: Boolean): Int = when {
-    alert -> R.string.core_today_meaning_alert_phrase
-    score >= org.openstrap.app.presentation.RecoveryBands.READY_FOR_MORE_FROM -> R.string.core_today_meaning_ready_for_more_phrase
-    score >= org.openstrap.app.presentation.RecoveryBands.READY_FROM -> R.string.core_today_meaning_ready_phrase
-    score >= org.openstrap.app.presentation.RecoveryBands.MODERATE_FROM -> R.string.core_today_meaning_moderate_phrase
-    else -> R.string.core_today_meaning_low_phrase
+private fun meaningPhrase(score: Int, alert: Boolean): StringResource = when {
+    alert -> Res.string.core_today_meaning_alert_phrase
+    score >= org.openstrap.app.presentation.RecoveryBands.READY_FOR_MORE_FROM -> Res.string.core_today_meaning_ready_for_more_phrase
+    score >= org.openstrap.app.presentation.RecoveryBands.READY_FROM -> Res.string.core_today_meaning_ready_phrase
+    score >= org.openstrap.app.presentation.RecoveryBands.MODERATE_FROM -> Res.string.core_today_meaning_moderate_phrase
+    else -> Res.string.core_today_meaning_low_phrase
 }
 
 /**
@@ -207,7 +218,7 @@ internal fun LoadCard(
     val off = org.openstrap.app.ui.dashboard.loadOffStatus(load, usual, endOfDay)
     val band = org.openstrap.app.presentation.LoadBands.usualRange(usual)
     TodayPictureCard(
-        stringResource(R.string.glow_today_load), size, load?.roundToInt()?.toString(), null, offTag(OffWords.Usual, off),
+        stringResource(Res.string.glow_today_load), size, load?.roundToInt()?.toString(), null, offTag(OffWords.Usual, off),
         status.takeIf { load != null || word == null || size != PictureSize.Small },
         modifier, onClick = onClick,
         word = word,
@@ -228,10 +239,10 @@ internal fun RecoverCard(
     val text = left?.let { TodayCopy.recoverShort(it, now, zone) }
     val share = recoverShare(workout?.recoveryMinutes, left)
     TodayPictureCard(
-        stringResource(R.string.glow_today_to_recover), size, text?.first, stringResource(R.string.glow_today_hours_unit), null,
-        if (text == null && size == PictureSize.Small) null else text?.second ?: stringResource(R.string.glow_today_recover_no_estimate),
+        stringResource(Res.string.glow_today_to_recover), size, text?.first, stringResource(Res.string.glow_today_hours_unit), null,
+        if (text == null && size == PictureSize.Small) null else text?.second ?: stringResource(Res.string.glow_today_recover_no_estimate),
         modifier, onClick = onClick, dash = false,
-        word = if (text == null) stringResource(R.string.glow_today_word_no_estimate) else null,
+        word = if (text == null) stringResource(Res.string.glow_today_word_no_estimate) else null,
         // Energy's ruler: 16 dots in Recovery's teal up to the white mark where you are, the rest still to go.
         picture = if (left == null) null else { m ->
             EnergyRuler(share * 100f, MetricColors.readiness, m.height(24.dp), dots = RECOVER_DOTS, track = Ink.Disabled)
@@ -254,9 +265,9 @@ internal fun recoverShare(recoveryMinutes: Int?, left: Long?): Float {
 @Composable
 internal fun RecoveryFailed(failure: RecoveryFailure, onRetry: () -> Unit) {
     failure.yesterday?.let { y ->
-        Column(Modifier.alpha(FAILED_ALPHA)) { EdgeValue(y.toString(), stringResource(R.string.glow_today_yesterday), null) }
+        Column(Modifier.alpha(FAILED_ALPHA)) { EdgeValue(y.toString(), stringResource(Res.string.glow_today_yesterday), null) }
     }
-    Text(RECOVERY_FAILED, color = Ink.Strong, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8))
+    Text(RECOVERY_FAILED, color = Ink.Strong, style = AppType.secondary, modifier = Modifier.padding(top = Space.S8))
     HaloButton(TRY_AGAIN, onRetry, Modifier.padding(top = Space.S12), size = HaloButtonSize.Card, variant = HaloButtonVariant.Glass)
 }
 
@@ -287,7 +298,7 @@ internal fun ChargeWideCard(
             onClick = onClick,
         ) {
             Column {
-                HaloTitle(stringResource(R.string.glow_today_energy_title), marker = upTo, tag = tag)
+                HaloTitle(stringResource(Res.string.glow_today_energy_title), marker = upTo, tag = tag)
                 if (soFar == null || soFar.count { it != null } < 2) EdgeValue(now?.toString(), null, status, Ink.Strong, dot = DotSize.Second)
                 else Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) { EdgeValue(now?.toString(), null, status, Ink.Strong, dot = DotSize.Second) }
@@ -298,7 +309,7 @@ internal fun ChargeWideCard(
         }
     } else if (small) HaloCard(modifier, onClick = onClick, verticalArrangement = Arrangement.Top) {
         // Energy as a Small (board HaloTodayNight): the figure, what happens to it, the ruler at the foot.
-        HaloTitle(stringResource(R.string.glow_today_energy_title), marker = upTo, tag = tag)
+        HaloTitle(stringResource(Res.string.glow_today_energy_title), marker = upTo, tag = tag)
         // The ruler under the title and the number at the foot, where every Small's number sits. The card is as tall as
         // its neighbour, so the one flexible space between them takes what's left and nothing is pushed out of it.
         if (now != null) EnergyRuler(
@@ -310,8 +321,8 @@ internal fun ChargeWideCard(
     } else HaloCard(modifier, onClick = onClick, verticalArrangement = Arrangement.Top) {
         // Energy as a plain Wide (boards HaloTodayEvening, HaloTodayAfter): the figure and its line, the ruler beside.
         HaloTitle(
-            stringResource(R.string.glow_today_energy_title),
-            note = atWake?.let { stringResource(R.string.glow_today_energy_waking, it) }, marker = upTo, tag = tag,
+            stringResource(Res.string.glow_today_energy_title),
+            note = atWake?.let { stringResource(Res.string.glow_today_energy_waking, it) }, marker = upTo, tag = tag,
         )
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) { EdgeValue(now?.toString(), null, status) }

@@ -1,13 +1,12 @@
 package org.openstrap.app.presentation
 
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /**
  * What the ongoing workout notification shows (spec 6.3, patterns D4): the black card with the time, bpm in the zone
@@ -50,7 +49,7 @@ object NotificationCopy {
     fun recovery(r: RecoveryResult): Int? = TodayCopy.recoveryShown(r.readiness, r.strapScore, "").value
 
     /** The question while End waits for a second tap. A getter, so it follows the app's language. */
-    val END_QUESTION: String get() = Strings.app.get(R.string.core_notif_end_question)
+    val END_QUESTION: String get() = Strings.app.get(Res.string.core_notif_end_question)
 
     /**
      * The card for a workout recording now. [bpm] is the live reading while the strap is [connected]. [distanceMeters]
@@ -65,15 +64,15 @@ object NotificationCopy {
         val reading = bpm.takeIf { connected && !paused }
         val zone = WorkoutRecorder.liveZone(reading, maxHr, zones)
         val slot = when {
-            paused -> strings.get(R.string.core_notif_paused)
+            paused -> strings.get(Res.string.core_notif_paused)
             !connected -> WorkoutWords.STRAP_GONE
-            reading == null -> strings.get(R.string.core_notif_waiting)
-            else -> strings.format(R.string.core_notif_bpm, reading)
+            reading == null -> strings.get(Res.string.core_notif_waiting)
+            else -> strings.format(Res.string.core_notif_bpm, reading)
         }
         val zoneLine = when {
-            confirming -> strings.get(R.string.core_notif_end_question)
+            confirming -> strings.get(Res.string.core_notif_end_question)
             paused -> null
-            !connected -> strings.get(R.string.core_notif_still_recording)
+            !connected -> strings.get(Res.string.core_notif_still_recording)
             else -> zone?.let(WorkoutWords::zoneLine)
         }
         val detail = when {
@@ -81,10 +80,10 @@ object NotificationCopy {
             paused -> null
             target is WorkoutTarget.Zones -> {
                 val inTarget = zoneSeconds.withIndex().filter { it.index in target.low..target.high }.sumOf { it.value }
-                strings.format(R.string.core_notif_minutes_in_target, inTarget / 60, target.label)
+                strings.format(Res.string.core_notif_minutes_in_target, inTarget / 60, target.label)
             }
-            target is WorkoutTarget.Time -> strings.format(R.string.core_notif_goal, target.label)
-            target is WorkoutTarget.Kcal -> strings.format(R.string.core_notif_goal, target.label)
+            target is WorkoutTarget.Time -> strings.format(Res.string.core_notif_goal, target.label)
+            target is WorkoutTarget.Kcal -> strings.format(Res.string.core_notif_goal, target.label)
             zone != null -> WorkoutWords.zoneTime(zoneSeconds.getOrElse(zone) { 0 })
             else -> null
         }

@@ -1,5 +1,13 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.CardOverride
+import org.openstrap.ui.parts.ScreenBlocks
+import org.openstrap.ui.parts.LocalCardOverride
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.GridRow
+import org.openstrap.ui.theme.LocalSmallTile
+import org.openstrap.ui.theme.packGrid
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,8 +44,8 @@ internal fun CardLook.cardOverride(): CardOverride = when (tier) {
  * by [draw] under the edge its look fixes. [draw] gets the modifier that sizes a Small or a Tall in its row; a
  * full-width card is as high as its content. The row holding [focus] is the one the list scrolls to when asked.
  */
-internal fun <C> GlowBlocks.tabCards(slots: List<TabSlot<C>>, focus: C? = null, draw: @Composable (C, Modifier) -> Unit) {
-    // On columns too narrow for Smalls, a row of them spans both columns ([GlowBlocks.smallsAcross]).
+internal fun <C> ScreenBlocks.tabCards(slots: List<TabSlot<C>>, focus: C? = null, draw: @Composable (C, Modifier) -> Unit) {
+    // On columns too narrow for Smalls, a row of them spans both columns ([ScreenBlocks.smallsAcross]).
     val panes = org.openstrap.app.ui.dashboard.tabPanes(slots, smallsAcross)
     packGrid(slots.indices.map { slots[it].size to it }).forEach { row ->
         val pane = panes[row.items().first()]
@@ -49,7 +57,7 @@ internal fun <C> GlowBlocks.tabCards(slots: List<TabSlot<C>>, focus: C? = null, 
             }
         }
         // Keyed on its cards, so a card keeps its saved state when one is added or hidden above it (audit K5).
-        add(pane, GlowBlocks.cardsKey(row.items().map { "${slots[it].card}" }), block)
+        add(pane, ScreenBlocks.cardsKey(row.items().map { "${slots[it].card}" }), block)
     }
 }
 
@@ -61,18 +69,18 @@ internal fun <C> GlowBlocks.tabCards(slots: List<TabSlot<C>>, focus: C? = null, 
 internal fun <T> GridRowBlock(row: GridRow<T>, draw: @Composable (T, Modifier) -> Unit) {
     when (row) {
         is GridRow.Full -> draw(row.item, Modifier.fillMaxWidth())
-        is GridRow.Pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
+        is GridRow.Pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
             CompositionLocalProvider(LocalSmallTile provides true) {
-                draw(row.left, Modifier.weight(1f).height(GlowGrid.SmallHeight))
-                draw(row.right, Modifier.weight(1f).height(GlowGrid.SmallHeight))
+                draw(row.left, Modifier.weight(1f).height(CardGrid.SmallHeight))
+                draw(row.right, Modifier.weight(1f).height(CardGrid.SmallHeight))
             }
         }
-        is GridRow.TallPair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            draw(row.tall, Modifier.weight(1f).height(GlowGrid.height(CardSize.Tall)!!))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
+        is GridRow.TallPair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+            draw(row.tall, Modifier.weight(1f).height(CardGrid.height(CardSize.Tall)!!))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
                 CompositionLocalProvider(LocalSmallTile provides true) {
-                    draw(row.top, Modifier.fillMaxWidth().height(GlowGrid.StackedHeight))
-                    draw(row.bottom, Modifier.fillMaxWidth().height(GlowGrid.StackedHeight))
+                    draw(row.top, Modifier.fillMaxWidth().height(CardGrid.StackedHeight))
+                    draw(row.bottom, Modifier.fillMaxWidth().height(CardGrid.StackedHeight))
                 }
             }
         }

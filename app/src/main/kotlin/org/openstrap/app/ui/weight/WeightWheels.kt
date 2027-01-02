@@ -14,16 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.ui.alarms.NumberWheels
 import org.openstrap.app.ui.alarms.Wheel
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /** The weights to pick from, both ends inside the 25 to 300 kg the log takes (55 lb is just under). */
 private val WEIGHT_KG = 25..300
@@ -75,15 +75,15 @@ internal fun rememberWeightPick(initial: Float?, imperial: Boolean): WeightPick 
  */
 @Composable
 internal fun WeightWheels(pick: WeightPick, imperial: Boolean) {
-    val wholeName = stringResource(R.string.you_profile_weight_whole)
-    val tenthsName = stringResource(R.string.you_profile_weight_tenths)
-    NumberWheels(stringResource(if (imperial) R.string.you_profile_unit_lb else R.string.you_profile_unit_kg)) {
+    val wholeName = stringResource(Res.string.you_profile_weight_whole)
+    val tenthsName = stringResource(Res.string.you_profile_weight_tenths)
+    NumberWheels(stringResource(if (imperial) Res.string.you_profile_unit_lb else Res.string.you_profile_unit_kg)) {
         val (wholeWidth, tenthsWidth) = with(LocalDensity.current) { WholeWheelWidth.toDp() to TenthsWheelWidth.toDp() }
         Wheel(
             pick.range.toList(), pick.whole, { pick.whole = it }, { it.toString() },
             Modifier.width(wholeWidth).semantics { contentDescription = wholeName }, Alignment.End,
         )
-        Text(Units.decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = GlowType.wheelChosen)
+        Text(Units.decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = AppType.wheelChosen)
         Wheel(
             (0 until TENTHS).toList(), pick.tenths, { pick.tenths = it }, { it.toString() },
             Modifier.width(tenthsWidth).semantics { contentDescription = tenthsName }, Alignment.Start,

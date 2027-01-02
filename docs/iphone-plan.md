@@ -24,7 +24,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | `core/` | Scores, models, the database, settings, repositories, and what the app asks of any strap | Nothing else of ours |
 | `protocol/` | The Helio Strap. It moves to `straps/helio/` later. | `core` |
 | `straps/<name>/` | Every other strap | `core` |
-| `ui/` | View models, and later the screens, theme, words and fonts | `core` |
+| `ui/` | View models, the theme, fonts and words, the shared parts, and later the screens | `core` |
 | `app/` | What only Android has: services, notifications, Bluetooth, Health Connect, widgets | Everything |
 | `iphone/` | What only the iPhone has. For now it is a test app. | Everything |
 
@@ -39,8 +39,8 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | Test | A night with a real iPhone and a real strap | Done, it passed twice |
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
 | 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
-| 4 | Repositories to `core`, view models to `ui` | Repositories done, view models started |
-| 5 | Screens, words and fonts to `ui` | After step 4 |
+| 4 | Repositories to `core`, view models to `ui` | Done ([#170](https://github.com/sayed0am/unstrap/pull/170)) |
+| 5 | Theme, words, shared parts and screens to `ui` | The base first, then the screens |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
 Say in the issue which step you're taking before you start, so two people don't do the same one.
@@ -103,11 +103,15 @@ This is people's real history, and it can't be downloaded again.
 
 ## Step 5: screens
 
-- The first pull request moves the theme and the fonts to `ui/`. The screens follow one package at a time.
+It comes in three pull requests: the base, the screens, and the workout map, which is the only file that uses a map library made for Android.
+
 - The screenshot tests keep running on Android and their pictures don't change. A changed picture means the move changed the look.
-- Spanish and Simplified Chinese move together with English.
-- Words that Android reads outside the screens, such as in notifications and widgets, stay in `app/`.
-- The workout map is the only file that uses a map library made for Android. It comes last.
+- The theme and the fonts are in `org.openstrap.ui.theme`. Both phones read the same two font files, in `ui/src/androidMain/res/font`.
+- The words are in `ui/src/commonMain/composeResources`, in English, Spanish and Simplified Chinese. A screen reads them with `stringResource(Res.string.x)`, other code with `Strings.app`. Compose fills in only `%1$s` and `%1$d`, so write a number with decimals with `Strings.app.number` first. `SharedStringsTest` checks all three languages.
+- Words that Android reads outside the screens, such as in notifications and widgets, stay in `app/`, behind `PhoneStrings`.
+- The cards, buttons, rows, sheets and charts are in `org.openstrap.ui.parts`, what they draw with is in `drawing`, and the small pictures on cards are in `pictures`. A screen that moves uses them as they are.
+- What a part needs from the phone itself is a small `expect` function with an Android and an iPhone side, such as in `PhoneCanvas.kt`. `PartsOnIphoneTest` checks those by their pixels.
+- A name loses its `Glow` when its file moves and a plain name fits, in a commit of its own. `Halo` names stay, and so does `Glow` where it means the light.
 
 ## Step 6: the iPhone app
 

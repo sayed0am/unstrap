@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.StringResource
+import org.openstrap.ui.parts.text
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,13 +21,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.R
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.ui.words.*
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -41,7 +43,7 @@ class RouteMapPageTest {
 
     private val app get() = ApplicationProvider.getApplicationContext<android.app.Application>()
 
-    private fun text(id: Int, vararg args: Any) = app.getString(id, *args)
+    private fun text(id: StringResource, vararg args: Any) = Strings.app.format(id, *args)
 
     /** A 3 m/s run east along the equator, a fix a second, [seconds] long: 2.4 km makes two whole kilometres and a part. */
     private fun summary(seconds: Int = 800): PhoneSummary {
@@ -66,37 +68,37 @@ class RouteMapPageTest {
 
     @Test fun `the route card's map opens the page for its workout`() {
         show { RouteMap(summary()) }
-        rules.compose.onNodeWithContentDescription(text(R.string.glow_route_map_open)).performClick()
+        rules.compose.onNodeWithContentDescription(text(Res.string.glow_route_map_open)).performClick()
         assertTrue(model.isOpen(start))
     }
 
     @Test fun `close closes it`() {
         model.open(start)
         page()
-        rules.compose.onNodeWithContentDescription(text(R.string.glow_close)).performClick()
+        rules.compose.onNodeWithContentDescription(text(Res.string.glow_close)).performClick()
         assertFalse(model.isOpen(start))
     }
 
     @Test fun `route only switches on and back`() {
         page()
-        rules.compose.onNodeWithContentDescription(text(R.string.workout_live_map_route_only)).performClick()
+        rules.compose.onNodeWithContentDescription(text(Res.string.workout_live_map_route_only)).performClick()
         assertTrue(model.routeOnly)
-        rules.compose.onNodeWithContentDescription(text(R.string.workout_live_map_show_map)).performClick()
+        rules.compose.onNodeWithContentDescription(text(Res.string.workout_live_map_show_map)).performClick()
         assertFalse(model.routeOnly)
     }
 
     @Test fun `fit route shows only after the map was panned`() {
         page()
-        rules.compose.onAllNodesWithText(text(R.string.glow_route_map_fit)).assertCountEquals(0)
+        rules.compose.onAllNodesWithText(text(Res.string.glow_route_map_fit)).assertCountEquals(0)
     }
 
     @Test fun `picking a kilometre says it, and picking it again shows the whole route`() {
         page()
-        rules.compose.onNodeWithText(text(R.string.glow_route_map_pick_hint)).assertExists()
+        rules.compose.onNodeWithText(text(Res.string.glow_route_map_pick_hint)).assertExists()
         rules.compose.onNodeWithText("Km 2", substring = true).performClick()
-        rules.compose.onNodeWithText(text(R.string.glow_route_map_unpick_hint)).assertExists()
+        rules.compose.onNodeWithText(text(Res.string.glow_route_map_unpick_hint)).assertExists()
         rules.compose.onAllNodesWithText("Km 2 in", substring = true).assertCountEquals(1)
         rules.compose.onNodeWithText("Km 2", substring = false, useUnmergedTree = true).performClick()
-        rules.compose.onNodeWithText(text(R.string.glow_route_map_pick_hint)).assertExists()
+        rules.compose.onNodeWithText(text(Res.string.glow_route_map_pick_hint)).assertExists()
     }
 }

@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -39,10 +40,10 @@ import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.drawing.stageColor
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.repositories.SleepNight
 import org.openstrap.core.scores.SleepHistory
@@ -76,7 +77,7 @@ internal fun DetailStages(spans: List<StageSpan>, modifier: Modifier = Modifier,
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         order.forEach { stage ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Text(SLEEP_NAMES[stage].orEmpty(), Modifier.width(nameWidth), color = DetailAxisInk, style = GlowType.caption, maxLines = 1)
+                Text(SLEEP_NAMES[stage].orEmpty(), Modifier.width(nameWidth), color = DetailAxisInk, style = AppType.caption, maxLines = 1)
                 Canvas(Modifier.weight(1f).height(8.dp)) {
                     drawRoundRect(StageTrack, Offset.Zero, size, CornerRadius(4.dp.toPx()))
                     joined.filter { it.stage == stage || (stage == SleepStage.LIGHT && it.stage !in rows) }.forEach { sp ->
@@ -93,7 +94,7 @@ internal fun DetailStages(spans: List<StageSpan>, modifier: Modifier = Modifier,
         }
         Row(Modifier.fillMaxWidth().padding(start = nameWidth + Space.S8), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf(start, start + (end - start) / 2, end).forEach { t ->
-                Text(clock(t), color = DetailAxisInk, style = GlowType.caption)
+                Text(clock(t), color = DetailAxisInk, style = AppType.caption)
             }
         }
     }
@@ -129,7 +130,7 @@ internal fun DetailStageShares(b: Summaries.SleepBreakdown, modifier: Modifier =
                         Box(Modifier.size(8.dp).background(stageColor(st), CircleShape))
                         Text(
                             SLEEP_NAMES[st].orEmpty() + " " + Units.duration(b.byStage[st] ?: 0L),
-                            color = Ink.Strong, style = GlowType.secondary, maxLines = 1,
+                            color = Ink.Strong, style = AppType.secondary, maxLines = 1,
                         )
                     }
                 }
@@ -185,7 +186,7 @@ internal fun DetailSleepWindows(
             if (at == null || clockMin == null) return@forEach
             val band = 14.dp.toPx()
             drawRect(Ink.Faint, Offset(0f, yOf(at) - band / 2), Size(plotRight, band))
-            val label = m.measure(org.openstrap.app.presentation.TimeOfDay.minutes(clockMin), GlowType.caption.copy(color = DetailAxisInk))
+            val label = m.measure(org.openstrap.app.presentation.TimeOfDay.minutes(clockMin), AppType.caption.copy(color = DetailAxisInk))
             drawText(label, topLeft = Offset(size.width - label.size.width, yOf(at) - label.size.height / 2f))
         }
         val width = (slot * 0.55f).coerceAtMost(30.dp.toPx())
@@ -193,7 +194,7 @@ internal fun DetailSleepWindows(
             val cx = slot * i + slot / 2
             val on = if (selected != null) n.day == selected else i == week.lastIndex
             val name = DayWords.weekdayNarrow(n.day)
-            val label = m.measure(name, GlowType.caption.copy(color = if (on) Color.White else DetailAxisInk))
+            val label = m.measure(name, AppType.caption.copy(color = if (on) Color.White else DetailAxisInk))
             drawText(label, topLeft = Offset(cx - label.size.width / 2, chartBottom + 6.dp.toPx()))
             val span = spans[i] ?: return@forEachIndexed
             val y0 = yOf(span.first)

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.drawing.StageStretch
 import org.openstrap.app.presentation.SECONDS_PER_MINUTE
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.ui.dashboard.DayUiState
@@ -43,7 +44,7 @@ internal object NightStages {
     }
 
     /** [stages] as hypnogram stages with the runs of one row joined, the times as fractions of the night. */
-    fun joinStages(stages: List<GlowStage>): List<GlowStage> = stages.sortedBy { it.from }.fold(emptyList()) { acc, st ->
+    fun joinStages(stages: List<StageStretch>): List<StageStretch> = stages.sortedBy { it.from }.fold(emptyList()) { acc, st ->
         val last = acc.lastOrNull { it.row == st.row }
         // A run joins the one before it in its own row when nothing else came between them.
         if (last != null && acc.last() === last && st.from <= last.to + JOIN_GAP) acc.dropLast(1) + last.copy(to = maxOf(last.to, st.to))

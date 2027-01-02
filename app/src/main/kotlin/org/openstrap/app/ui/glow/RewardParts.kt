@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.ChipSpec
+import org.openstrap.ui.parts.RewardLime
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,9 +23,9 @@ import java.time.ZoneId
 import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.data.goalAt
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
 
@@ -70,7 +73,7 @@ internal fun DayPills(days: List<Pair<String, Boolean>>, today: Int?, modifier: 
                         .background(if (on) ink else OnSurface.control)
                         .let { if (i == today) it.border(ChipSpec.Ring, Color.White, Corner.Pill) else it },
                 )
-                Text(letter, color = if (i == today) Color.White else GlowType.noteColor, style = GlowType.caption, maxLines = 1)
+                Text(letter, color = if (i == today) Color.White else AppType.noteColor, style = AppType.caption, maxLines = 1)
             }
         }
     }

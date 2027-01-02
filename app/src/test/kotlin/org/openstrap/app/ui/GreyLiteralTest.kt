@@ -2,15 +2,14 @@ package org.openstrap.app.ui
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
+import org.openstrap.app.testing.SourceTree
 
 /** The grey ladder lives in ui/theme/Surfaces.kt: no other file writes a dark neutral grey as `Color(0xFFxxxxxx)`. */
 class GreyLiteralTest {
-    private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin")).first { it.isDirectory }
     private val grey = Regex("""Color\(0x[Ff][Ff]([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})""")
 
     @Test fun `no dark neutral grey is written outside the theme`() {
-        val found = root.walkTopDown().filter { it.isFile && it.extension == "kt" }
+        val found = SourceTree.files.values.asSequence()
             .filter { !it.invariantSeparatorsPath.contains("/ui/theme/") }
             .flatMap { f ->
                 f.readLines().mapIndexedNotNull { i, line ->

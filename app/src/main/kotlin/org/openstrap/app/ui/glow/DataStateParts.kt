@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.EdgeNeutral
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -40,8 +41,8 @@ import org.openstrap.app.ui.dashboard.PARTIAL_DAY_ROWS
 import org.openstrap.app.ui.dashboard.PairStep
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.partialLine
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /*
  * The pieces of the data states (spec 4.3): the pairing stage on Today's hero, and the partial day sheet a card's

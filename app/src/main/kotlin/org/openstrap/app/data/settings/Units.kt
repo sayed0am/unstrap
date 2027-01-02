@@ -1,12 +1,11 @@
 package org.openstrap.app.data.settings
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.settings.UserProfile.Companion.CM_PER_INCH
 import org.openstrap.core.settings.UserProfile.Companion.KG_PER_LB
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.roundToInt
+import org.openstrap.ui.words.*
 
 /** Body measurement conversions. The profile is stored metric; imperial is only for entry and display. */
 object Units {
@@ -33,13 +32,13 @@ object Units {
     fun formatWeight(kg: Float, imperial: Boolean, strings: Strings = Strings.app): String {
         val t = tenths(if (imperial) kgToLb(kg) else kg)
         val number = if (t % TENTHS == 0) "${t / TENTHS}" else "${t / TENTHS}${decimalMark()}${t % TENTHS}"
-        return strings.format(if (imperial) R.string.core_unit_lb else R.string.core_unit_kg, number)
+        return strings.format(if (imperial) Res.string.core_unit_lb else Res.string.core_unit_kg, number)
     }
 
     fun formatHeight(cm: Int, imperial: Boolean, strings: Strings = Strings.app): String =
         if (imperial) {
-            cmToFeetInches(cm).let { (ft, inch) -> strings.format(R.string.core_unit_feet_inches, ft, inch) }
+            cmToFeetInches(cm).let { (ft, inch) -> strings.format(Res.string.core_unit_feet_inches, ft, inch) }
         } else {
-            strings.format(R.string.core_unit_cm, cm)
+            strings.format(Res.string.core_unit_cm, cm)
         }
 }

@@ -1,15 +1,14 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.glow.ChipSpec
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.parts.ChipSpec
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
-import org.openstrap.app.ui.components.Motion
+import org.openstrap.ui.parts.Motion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -33,8 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,10 +46,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.theme.AppIcons
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -58,8 +57,9 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.words.*
 
 /**
  * What the date header's calendar needs: the days that have data, and where a picked day goes. Immutable, so a header
@@ -91,15 +91,15 @@ fun DayCalendarSheet(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
-                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), color = Color.White, style = GlowType.cardTitle,
+                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), color = Color.White, style = AppType.cardTitle,
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 HaloIconButton(
-                    AppIcons.CaretLeft, stringResource(R.string.day_calendar_previous_month), { month = month.minusMonths(1) },
+                    AppIcons.CaretLeft, stringResource(Res.string.day_calendar_previous_month), { month = month.minusMonths(1) },
                     enabled = month > first,
                 )
                 HaloIconButton(
-                    AppIcons.CaretRight, stringResource(R.string.day_calendar_next_month), { month = month.plusMonths(1) },
+                    AppIcons.CaretRight, stringResource(Res.string.day_calendar_next_month), { month = month.plusMonths(1) },
                     enabled = month < last,
                 )
             }
@@ -112,7 +112,7 @@ fun DayCalendarSheet(
                         firstDay.plus(i.toLong()).getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2).uppercase(),
                         Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally),
                         color = Ink.Secondary,
-                        style = GlowType.caption,
+                        style = AppType.caption,
                     )
                 }
             }
@@ -134,16 +134,16 @@ fun DayCalendarSheet(
                 if (since == null) {
                     Box(Modifier.size(12.dp).background(Greys.Control, CircleShape))
                     Spacer(Modifier.width(Space.S8))
-                    Text(stringResource(R.string.day_calendar_has_data), style = GlowType.secondary, color = LegendInk)
+                    Text(stringResource(Res.string.day_calendar_has_data), style = AppType.secondary, color = LegendInk)
                     Spacer(Modifier.width(Space.S12))
                 }
                 Box(Modifier.size(6.dp).background(TodayDot, CircleShape))
                 Spacer(Modifier.width(Space.S8))
-                Text(stringResource(R.string.day_calendar_today), style = GlowType.secondary, color = LegendInk)
+                Text(stringResource(Res.string.day_calendar_today), style = AppType.secondary, color = LegendInk)
                 Spacer(Modifier.weight(1f))
                 if (selected != today) {
                     HaloButton(
-                        stringResource(R.string.day_calendar_go_to_today), { onPick(today); onDismiss() }, icon = AppIcons.CalendarBlank,
+                        stringResource(Res.string.day_calendar_go_to_today), { onPick(today); onDismiss() }, icon = AppIcons.CalendarBlank,
                         size = HaloButtonSize.Small,
                     )
                 }
@@ -209,7 +209,7 @@ private fun DayCell(date: LocalDate, selected: Boolean, today: Boolean, enabled:
     ) {
         Text(
             date.dayOfMonth.toString(),
-            style = GlowType.body.copy(fontFeatureSettings = "tnum"),
+            style = AppType.body.copy(fontFeatureSettings = "tnum"),
             color = text,
             textAlign = TextAlign.Center,
         )

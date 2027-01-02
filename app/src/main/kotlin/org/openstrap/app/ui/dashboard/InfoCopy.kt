@@ -1,8 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Ranges
@@ -15,6 +13,7 @@ import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepRegularity
+import org.openstrap.ui.words.*
 
 /*
  * What every detail's info sheet says (spec 6.2): a bold one-line meaning, the scale its value is read on, and three
@@ -46,17 +45,17 @@ object InfoCopy {
     val REGULARITY_SCALE: List<String> get() = SleepRegularity.Band.entries.map { it.label }
 
     private fun normalScale(strings: Strings = Strings.app) = listOf(
-        strings.get(R.string.day_info_scale_normal_below),
-        strings.get(R.string.day_info_scale_normal_usual),
-        strings.get(R.string.day_info_scale_normal_above),
+        strings.get(Res.string.day_info_scale_normal_below),
+        strings.get(Res.string.day_info_scale_normal_usual),
+        strings.get(Res.string.day_info_scale_normal_above),
     )
 
     /** Charge's bands, low to high. */
     fun chargeWords(strings: Strings = Strings.app): List<String> = listOf(
-        strings.get(R.string.day_info_scale_charge_low),
-        strings.get(R.string.day_info_scale_charge_some),
-        strings.get(R.string.day_info_scale_charge_good),
-        strings.get(R.string.day_info_scale_charge_full),
+        strings.get(Res.string.day_info_scale_charge_low),
+        strings.get(Res.string.day_info_scale_charge_some),
+        strings.get(Res.string.day_info_scale_charge_good),
+        strings.get(Res.string.day_info_scale_charge_full),
     )
 
     /** Which bar of [SLEEP_SCALE] a Sleep score is in. */
@@ -82,129 +81,130 @@ object InfoCopy {
         normal: History.Normal?, days: Int, format: (Float) -> String, unit: String, nightly: Boolean, strings: Strings = Strings.app,
     ): String {
         if (normal == null) {
-            val waiting = if (nightly) R.plurals.day_info_normal_waiting_nights else R.plurals.day_info_normal_waiting_days
+            val waiting = if (nightly) Res.plurals.day_info_normal_waiting_nights else Res.plurals.day_info_normal_waiting_days
             return strings.plural(waiting, History.MIN_NORMAL_DAYS, History.MIN_NORMAL_DAYS, days.coerceAtMost(History.MIN_NORMAL_DAYS))
         }
         val u = if (unit.isEmpty()) "" else if (unit.startsWith("%") || unit.startsWith("°")) unit else " $unit"
         val range = Ranges.of(format(normal.low), format(normal.high)) + u
-        val line = if (nightly) R.plurals.day_info_normal_line_nights else R.plurals.day_info_normal_line_days
+        val line = if (nightly) Res.plurals.day_info_normal_line_nights else Res.plurals.day_info_normal_line_days
         return strings.plural(line, normal.days, normal.days, range)
     }
 
     /** The line under Recovery's and Charge's scales. */
-    val HERE: String get() = Strings.app.get(R.string.day_info_here)
+    val HERE: String get() = Strings.app.get(Res.string.day_info_here)
 
     /** A sheet from its strings, the scale as given. */
     private fun info(
-        strings: Strings, @StringRes name: Int, @StringRes meaning: Int, scale: List<String>,
-        @StringRes how: Int, @StringRes moves: Int, @StringRes off: Int,
+        strings: Strings, name: StringResource, meaning: StringResource, scale: List<String>,
+        how: StringResource, moves: StringResource, off: StringResource,
     ) = Info(strings.get(name), strings.get(meaning), scale, how = strings.get(how), moves = strings.get(moves), off = strings.get(off))
 
     fun of(metric: Metric, strings: Strings = Strings.app): Info = when (metric) {
         Metric.HeartRate -> info(
-            strings, R.string.day_info_heart_rate_name, R.string.day_info_heart_rate_meaning, normalScale(strings),
-            R.string.day_info_heart_rate_how, R.string.day_info_heart_rate_moves, R.string.day_info_heart_rate_off,
+            strings, Res.string.day_info_heart_rate_name, Res.string.day_info_heart_rate_meaning, normalScale(strings),
+            Res.string.day_info_heart_rate_how, Res.string.day_info_heart_rate_moves, Res.string.day_info_heart_rate_off,
         )
         Metric.RestingHr -> info(
-            strings, R.string.day_info_resting_hr_name, R.string.day_info_resting_hr_meaning, normalScale(strings),
-            R.string.day_info_resting_hr_how, R.string.day_info_resting_hr_moves, R.string.day_info_resting_hr_off,
+            strings, Res.string.day_info_resting_hr_name, Res.string.day_info_resting_hr_meaning, normalScale(strings),
+            Res.string.day_info_resting_hr_how, Res.string.day_info_resting_hr_moves, Res.string.day_info_resting_hr_off,
         )
         Metric.Hrv -> info(
-            strings, R.string.day_info_hrv_name, R.string.day_info_hrv_meaning, normalScale(strings),
-            R.string.day_info_hrv_how, R.string.day_info_hrv_moves, R.string.day_info_hrv_off,
+            strings, Res.string.day_info_hrv_name, Res.string.day_info_hrv_meaning, normalScale(strings),
+            Res.string.day_info_hrv_how, Res.string.day_info_hrv_moves, Res.string.day_info_hrv_off,
         )
         Metric.Spo2 -> Info(
-            strings.get(R.string.day_info_spo2_name), strings.format(R.string.day_info_spo2_meaning), normalScale(strings),
-            how = strings.get(R.string.day_info_spo2_how), moves = strings.get(R.string.day_info_spo2_moves),
-            off = strings.get(R.string.day_info_spo2_off),
+            strings.get(Res.string.day_info_spo2_name), strings.format(Res.string.day_info_spo2_meaning), normalScale(strings),
+            how = strings.get(Res.string.day_info_spo2_how), moves = strings.get(Res.string.day_info_spo2_moves),
+            off = strings.get(Res.string.day_info_spo2_off),
         )
         Metric.Stress -> info(
-            strings, R.string.day_info_stress_name, R.string.day_info_stress_meaning, normalScale(strings),
-            R.string.day_info_stress_how, R.string.day_info_stress_moves, R.string.day_info_stress_off,
+            strings, Res.string.day_info_stress_name, Res.string.day_info_stress_meaning, normalScale(strings),
+            Res.string.day_info_stress_how, Res.string.day_info_stress_moves, Res.string.day_info_stress_off,
         )
         Metric.SkinTemperature -> info(
-            strings, R.string.day_info_skin_temp_name, R.string.day_info_skin_temp_meaning, normalScale(strings),
-            R.string.day_info_skin_temp_how, R.string.day_info_skin_temp_moves, R.string.day_info_skin_temp_off,
+            strings, Res.string.day_info_skin_temp_name, Res.string.day_info_skin_temp_meaning, normalScale(strings),
+            Res.string.day_info_skin_temp_how, Res.string.day_info_skin_temp_moves, Res.string.day_info_skin_temp_off,
         )
         Metric.Breathing -> info(
-            strings, R.string.day_info_breathing_name, R.string.day_info_breathing_meaning, normalScale(strings),
-            R.string.day_info_breathing_how, R.string.day_info_breathing_moves, R.string.day_info_breathing_off,
+            strings, Res.string.day_info_breathing_name, Res.string.day_info_breathing_meaning, normalScale(strings),
+            Res.string.day_info_breathing_how, Res.string.day_info_breathing_moves, Res.string.day_info_breathing_off,
         )
         Metric.Steps -> info(
-            strings, R.string.day_info_steps_name, R.string.day_info_steps_meaning, normalScale(strings),
-            R.string.day_info_steps_how, R.string.day_info_steps_moves, R.string.day_info_steps_off,
+            strings, Res.string.day_info_steps_name, Res.string.day_info_steps_meaning, normalScale(strings),
+            Res.string.day_info_steps_how, Res.string.day_info_steps_moves, Res.string.day_info_steps_off,
         )
     }
 
     fun of(score: Score, strings: Strings = Strings.app): Info = when (score) {
         Score.Recovery -> Info(
-            score.title(strings), strings.get(R.string.day_info_recovery_meaning), RECOVERY_SCALE,
-            how = strings.get(R.string.day_info_recovery_how),
-            moves = strings.get(R.string.day_info_recovery_moves),
-            off = strings.plural(R.plurals.day_info_recovery_off, Recovery.SCORED_NIGHTS, Recovery.SCORED_NIGHTS, Recovery.SETTLED_NIGHTS),
+            score.title(strings), strings.get(Res.string.day_info_recovery_meaning), RECOVERY_SCALE,
+            how = strings.get(Res.string.day_info_recovery_how),
+            moves = strings.get(Res.string.day_info_recovery_moves),
+            off =
+                strings.plural(Res.plurals.day_info_recovery_off, Recovery.SCORED_NIGHTS, Recovery.SCORED_NIGHTS, Recovery.SETTLED_NIGHTS),
         )
         Score.Energy -> info(
-            strings, score.titleRes, R.string.day_info_energy_meaning, chargeWords(strings),
-            R.string.day_info_energy_how, R.string.day_info_energy_moves, R.string.day_info_energy_off,
+            strings, score.titleRes, Res.string.day_info_energy_meaning, chargeWords(strings),
+            Res.string.day_info_energy_how, Res.string.day_info_energy_moves, Res.string.day_info_energy_off,
         )
         Score.Sleep -> info(
-            strings, score.titleRes, R.string.day_info_sleep_meaning, SLEEP_SCALE,
-            R.string.day_info_sleep_how, R.string.day_info_sleep_moves, R.string.day_info_sleep_off,
+            strings, score.titleRes, Res.string.day_info_sleep_meaning, SLEEP_SCALE,
+            Res.string.day_info_sleep_how, Res.string.day_info_sleep_moves, Res.string.day_info_sleep_off,
         )
         Score.Regularity -> Info(
-            score.title(strings), strings.get(R.string.day_info_regularity_meaning), REGULARITY_SCALE,
-            how = strings.format(R.string.day_info_regularity_how, SleepRegularity.MIN_VALID_PAIRS / 60),
-            moves = strings.get(R.string.day_info_regularity_moves),
-            off = strings.get(R.string.day_info_regularity_off),
+            score.title(strings), strings.get(Res.string.day_info_regularity_meaning), REGULARITY_SCALE,
+            how = strings.format(Res.string.day_info_regularity_how, SleepRegularity.MIN_VALID_PAIRS / 60),
+            moves = strings.get(Res.string.day_info_regularity_moves),
+            off = strings.get(Res.string.day_info_regularity_off),
         )
         Score.Naps -> info(
-            strings, score.titleRes, R.string.day_info_naps_meaning, emptyList(),
-            R.string.day_info_naps_how, R.string.day_info_naps_moves, R.string.day_info_naps_off,
+            strings, score.titleRes, Res.string.day_info_naps_meaning, emptyList(),
+            Res.string.day_info_naps_how, Res.string.day_info_naps_moves, Res.string.day_info_naps_off,
         )
         // The Activity tab's (spec 5.3). The method notes that sat on the old Activity panels (Paluch, Mifflin-St Jeor,
         // Jurca, FRIEND, acute:chronic, the strap's weekly EPOC range, training effect) live here now.
         Score.HeartPoints -> Info(
-            score.title(strings), strings.format(R.string.day_info_heart_points_meaning, ActivityCopy.HEART_POINTS_TARGET), emptyList(),
-            how = strings.get(R.string.day_info_heart_points_how),
-            moves = strings.format(R.string.day_info_heart_points_moves, ActivityCopy.HEART_POINTS_TARGET),
-            off = strings.get(R.string.day_info_heart_points_off),
+            score.title(strings), strings.format(Res.string.day_info_heart_points_meaning, ActivityCopy.HEART_POINTS_TARGET), emptyList(),
+            how = strings.get(Res.string.day_info_heart_points_how),
+            moves = strings.format(Res.string.day_info_heart_points_moves, ActivityCopy.HEART_POINTS_TARGET),
+            off = strings.get(Res.string.day_info_heart_points_off),
         )
         Score.ActiveMinutes -> Info(
-            score.title(strings), strings.format(R.string.day_info_active_minutes_meaning, Activity.MVPA_WEEKLY_TARGET), emptyList(),
+            score.title(strings), strings.format(Res.string.day_info_active_minutes_meaning, Activity.MVPA_WEEKLY_TARGET), emptyList(),
             how = strings.format(
-                R.string.day_info_active_minutes_how, Activity.MODERATE_CADENCE, Activity.VIGOROUS_CADENCE,
+                Res.string.day_info_active_minutes_how, Activity.MODERATE_CADENCE, Activity.VIGOROUS_CADENCE,
                 Activity.CADENCE_RUN_MINUTES, Activity.HR_RUN_MINUTES, (Activity.HR_MODERATE_HRR * PERCENT).toInt(),
                 (Activity.HR_VIGOROUS_HRR * PERCENT).toInt(),
             ),
-            moves = strings.get(R.string.day_info_active_minutes_moves),
-            off = strings.get(R.string.day_info_active_minutes_off),
+            moves = strings.get(Res.string.day_info_active_minutes_moves),
+            off = strings.get(Res.string.day_info_active_minutes_off),
         )
         Score.Load -> Info(
-            score.title(strings), strings.get(R.string.day_info_load_meaning), ActivityCopy.LOAD_SCALE,
-            how = strings.format(R.string.day_info_load_how),
-            moves = strings.get(R.string.day_info_load_moves),
-            off = strings.get(R.string.day_info_load_off),
+            score.title(strings), strings.get(Res.string.day_info_load_meaning), ActivityCopy.LOAD_SCALE,
+            how = strings.format(Res.string.day_info_load_how),
+            moves = strings.get(Res.string.day_info_load_moves),
+            off = strings.get(Res.string.day_info_load_off),
         )
         Score.Vo2Max -> info(
-            strings, score.titleRes, R.string.day_info_vo2max_meaning, emptyList(),
-            R.string.day_info_vo2max_how, R.string.day_info_vo2max_moves, R.string.day_info_vo2max_off,
+            strings, score.titleRes, Res.string.day_info_vo2max_meaning, emptyList(),
+            Res.string.day_info_vo2max_how, Res.string.day_info_vo2max_moves, Res.string.day_info_vo2max_off,
         )
         Score.Recover -> info(
-            strings, score.titleRes, R.string.day_info_recover_meaning, emptyList(),
-            R.string.day_info_recover_how, R.string.day_info_recover_moves, R.string.day_info_recover_off,
+            strings, score.titleRes, Res.string.day_info_recover_meaning, emptyList(),
+            Res.string.day_info_recover_how, Res.string.day_info_recover_moves, Res.string.day_info_recover_off,
         )
         Score.Calories -> info(
-            strings, score.titleRes, R.string.day_info_calories_meaning, emptyList(),
-            R.string.day_info_calories_how, R.string.day_info_calories_moves, R.string.day_info_calories_off,
+            strings, score.titleRes, Res.string.day_info_calories_meaning, emptyList(),
+            Res.string.day_info_calories_how, Res.string.day_info_calories_moves, Res.string.day_info_calories_off,
         )
         Score.Distance -> Info(
-            score.title(strings), strings.get(R.string.day_info_distance_meaning), emptyList(),
+            score.title(strings), strings.get(Res.string.day_info_distance_meaning), emptyList(),
             how = strings.format(
-                R.string.day_info_distance_how, (Activity.WALK_STEP_FRACTION * PERCENT).roundToIntString(),
+                Res.string.day_info_distance_how, (Activity.WALK_STEP_FRACTION * PERCENT).roundToIntString(),
                 (Activity.RUN_STEP_FRACTION * PERCENT).roundToIntString(),
             ),
-            moves = strings.get(R.string.day_info_distance_moves),
-            off = strings.get(R.string.day_info_distance_off),
+            moves = strings.get(Res.string.day_info_distance_moves),
+            off = strings.get(Res.string.day_info_distance_off),
         )
     }
 
@@ -214,7 +214,7 @@ object InfoCopy {
 
     /** What's particular about today's active minutes: how many came from heart rate. */
     fun activeNotes(fromHeartRate: Int, today: Boolean, strings: Strings = Strings.app): List<String> = listOfNotNull(
-        strings.format(if (today) R.string.day_info_active_note_today else R.string.day_info_active_note_that_day, fromHeartRate)
+        strings.format(if (today) Res.string.day_info_active_note_today else Res.string.day_info_active_note_that_day, fromHeartRate)
             .takeIf { fromHeartRate > 0 },
     )
 
@@ -222,10 +222,10 @@ object InfoCopy {
     fun loadNotes(restingHr: Float, maxHr: Float, maxTested: Boolean, acwr: Float?, strings: Strings = Strings.app): List<String> =
         listOfNotNull(
             strings.format(
-                if (maxTested) R.string.day_info_load_note_between_tested else R.string.day_info_load_note_between,
+                if (maxTested) Res.string.day_info_load_note_between_tested else Res.string.day_info_load_note_between,
                 restingHr.toInt(), maxHr.toInt(),
             ),
-            acwr?.let { strings.format(R.string.day_info_load_note_acwr, it) },
+            acwr?.let { strings.format(Res.string.day_info_load_note_acwr, strings.number(it.toDouble(), 2)) },
         )
 
     /** What's particular about the VO2 max estimate: the resting heart rate used, fitness age, or why it's withheld. */
@@ -235,25 +235,25 @@ object InfoCopy {
         strings: Strings = Strings.app,
     ): List<String> = buildList {
         estimate?.let { e ->
-            add(strings.format(R.string.day_info_vo2_note_resting, e.restingHr.toInt()))
+            add(strings.format(Res.string.day_info_vo2_note_resting, e.restingHr.toInt()))
             e.fitnessAge?.let { a ->
                 e.sex?.let {
                     val man = it == org.openstrap.core.settings.UserProfile.Sex.Male
-                    val id = if (man) R.string.day_info_vo2_note_age_man else R.string.day_info_vo2_note_age_woman
+                    val id = if (man) Res.string.day_info_vo2_note_age_man else Res.string.day_info_vo2_note_age_woman
                     add(strings.format(id, a.first, a.last))
                 }
             }
         }
-        withheld?.let { add(strings.format(R.string.day_info_vo2_note_withheld, Vo2maxCopy.reason(it))) }
+        withheld?.let { add(strings.format(Res.string.day_info_vo2_note_withheld, Vo2maxCopy.reason(it))) }
     }
 
     /** What's particular about the day's calories: part of the day worn, an unusual total, minutes from heart rate. */
     fun caloriesNotes(e: org.openstrap.core.scores.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
         e ?: return@buildList
-        if (e.partial) add(strings.format(R.string.day_info_calories_note_partial, Units.duration(e.minutesWithData * 60L)))
-        if (e.palImplausible) add(strings.get(R.string.day_info_calories_note_unusual))
+        if (e.partial) add(strings.format(Res.string.day_info_calories_note_partial, Units.duration(e.minutesWithData * 60L)))
+        if (e.palImplausible) add(strings.get(Res.string.day_info_calories_note_unusual))
         if (e.hrAssistedMinutes > 0) {
-            add(strings.plural(R.plurals.day_info_calories_note_heart_rate, e.hrAssistedMinutes, e.hrAssistedMinutes))
+            add(strings.plural(Res.plurals.day_info_calories_note_heart_rate, e.hrAssistedMinutes, e.hrAssistedMinutes))
         }
     }
 
@@ -263,10 +263,10 @@ object InfoCopy {
 
     private fun nightHow(metric: Metric, strings: Strings): String = strings.get(
         when (metric) {
-            Metric.HeartRate -> R.string.day_info_night_heart_rate
-            Metric.Spo2 -> R.string.day_info_night_spo2
-            Metric.Breathing -> R.string.day_info_night_breathing
-            else -> R.string.day_info_night_other
+            Metric.HeartRate -> Res.string.day_info_night_heart_rate
+            Metric.Spo2 -> Res.string.day_info_night_spo2
+            Metric.Breathing -> Res.string.day_info_night_breathing
+            else -> Res.string.day_info_night_other
         },
     )
 
@@ -275,19 +275,19 @@ object InfoCopy {
 
     /** [BREATHING_DISTURBANCES] in [strings]. */
     fun breathingDisturbances(strings: Strings = Strings.app): Info = Info(
-        strings.get(R.string.day_info_disturbances_name),
-        strings.get(R.string.day_info_disturbances_meaning),
+        strings.get(Res.string.day_info_disturbances_name),
+        strings.get(Res.string.day_info_disturbances_meaning),
         emptyList(),
-        how = strings.format(R.string.day_info_disturbances_how, Recovery.SCORED_NIGHTS),
-        moves = strings.get(R.string.day_info_disturbances_moves),
-        off = strings.format(R.string.day_info_disturbances_off, org.openstrap.app.presentation.BodySignalsCopy.DISCLAIMER),
+        how = strings.format(Res.string.day_info_disturbances_how, Recovery.SCORED_NIGHTS),
+        moves = strings.get(Res.string.day_info_disturbances_moves),
+        off = strings.format(Res.string.day_info_disturbances_off, org.openstrap.app.presentation.BodySignalsCopy.DISCLAIMER),
     )
 
     /** Habit Age's bands, against your age: [habitAgeBar] says which one you're in. */
     private fun habitAgeScale(strings: Strings = Strings.app) = listOf(
-        strings.get(R.string.day_info_scale_habit_younger),
-        strings.get(R.string.day_info_scale_habit_same),
-        strings.get(R.string.day_info_scale_habit_older),
+        strings.get(Res.string.day_info_scale_habit_younger),
+        strings.get(Res.string.day_info_scale_habit_same),
+        strings.get(Res.string.day_info_scale_habit_older),
     )
 
     /** Which bar of [habitAgeScale] an estimate [years] younger than your age is in. */
@@ -302,8 +302,8 @@ object InfoCopy {
 
     /** [HABIT_AGE] in [strings]. */
     fun habitAge(strings: Strings = Strings.app): Info = info(
-        strings, R.string.day_info_habit_age_name, R.string.day_info_habit_age_meaning, habitAgeScale(strings),
-        R.string.day_info_habit_age_how, R.string.day_info_habit_age_moves, R.string.day_info_habit_age_off,
+        strings, Res.string.day_info_habit_age_name, Res.string.day_info_habit_age_meaning, habitAgeScale(strings),
+        Res.string.day_info_habit_age_how, Res.string.day_info_habit_age_moves, Res.string.day_info_habit_age_off,
     )
 
     /** The week story's sheet: what each day's numbers are and how far back the comparisons reach. */
@@ -311,20 +311,20 @@ object InfoCopy {
 
     /** [WEEK] in [strings]. */
     fun week(strings: Strings = Strings.app): Info = info(
-        strings, R.string.day_info_week_name, R.string.day_info_week_meaning, emptyList(),
-        R.string.day_info_week_how, R.string.day_info_week_moves, R.string.day_info_week_off,
+        strings, Res.string.day_info_week_name, Res.string.day_info_week_meaning, emptyList(),
+        Res.string.day_info_week_how, Res.string.day_info_week_moves, Res.string.day_info_week_off,
     )
 
     /** Under the breathing disturbances sheet's title: the night against your usual, or how far the usual has got. */
     fun breathingLine(b: Recovery.BreathingDisturbances, today: Boolean, strings: Strings = Strings.app): String {
-        val nightId = if (today) R.string.day_info_disturbances_last_night else R.string.day_info_disturbances_that_night
-        val night = strings.format(nightId, b.perHour)
+        val nightId = if (today) Res.string.day_info_disturbances_last_night else Res.string.day_info_disturbances_that_night
+        val night = strings.format(nightId, strings.number(b.perHour.toDouble(), 1))
         val then = when (val usual = b.usual) {
             null -> strings.plural(
-                R.plurals.day_info_disturbances_learning, Recovery.SCORED_NIGHTS,
+                Res.plurals.day_info_disturbances_learning, Recovery.SCORED_NIGHTS,
                 b.nights.coerceAtMost(Recovery.SCORED_NIGHTS), Recovery.SCORED_NIGHTS,
             )
-            else -> strings.format(R.string.day_info_disturbances_usual, usual)
+            else -> strings.format(Res.string.day_info_disturbances_usual, strings.number(usual.toDouble(), 1))
         }
         return "$night $then"
     }
@@ -333,29 +333,29 @@ object InfoCopy {
     fun regularityNotes(reg: SleepRegularity.Result?, strings: Strings = Strings.app): List<String> = buildList {
         reg ?: return@buildList
         val hours = reg.validPairs / 60
-        if (reg.sri != null) add(strings.format(R.string.day_info_regularity_note_compares, hours))
+        if (reg.sri != null) add(strings.format(Res.string.day_info_regularity_note_compares, hours))
         else {
-            add(strings.format(R.string.day_info_regularity_note_needs, hours, SleepRegularity.MIN_VALID_PAIRS / 60))
+            add(strings.format(Res.string.day_info_regularity_note_needs, hours, SleepRegularity.MIN_VALID_PAIRS / 60))
             reg.midpointSdMinutes?.let {
-                add(strings.format(R.string.day_info_regularity_note_midpoint, Units.duration(Math.round(it) * 60L)))
+                add(strings.format(Res.string.day_info_regularity_note_midpoint, Units.duration(Math.round(it) * 60L)))
             }
         }
     }
 
     /** What's particular about the night's Sleep score: the sleep need the guidance measures against. */
     fun sleepNotes(needMinutes: Int, strings: Strings = Strings.app): List<String> =
-        listOf(strings.format(R.string.day_info_sleep_note_need, Units.duration(needMinutes * 60L)))
+        listOf(strings.format(Res.string.day_info_sleep_note_need, Units.duration(needMinutes * 60L)))
 
     /**
      * What's particular about today's Recovery, for its info sheet: the strap's own score beside ours, and anything that
      * made tonight's reading less sure. Each is a sentence; none when there's nothing to say.
      */
     fun recoveryNotes(ready: Recovery.Readiness?, strapScore: Int?, strings: Strings = Strings.app): List<String> = buildList {
-        if (strapScore != null) add(strings.format(R.string.day_info_recovery_note_strap, strapScore))
+        if (strapScore != null) add(strings.format(Res.string.day_info_recovery_note_strap, strapScore))
         ready ?: return@buildList
-        if (ready.capped) add(strings.get(R.string.day_info_recovery_note_capped))
-        ready.fallbackHrv?.let { add(strings.format(R.string.day_info_recovery_note_hrv, Math.round(it))) }
-        ready.fallbackRestingHr?.let { add(strings.format(R.string.day_info_recovery_note_resting_hr, it.toInt())) }
-        if (ready.hrvWeekThin) add(strings.format(R.string.day_info_recovery_note_week_thin, ready.hrvWeekNights))
+        if (ready.capped) add(strings.get(Res.string.day_info_recovery_note_capped))
+        ready.fallbackHrv?.let { add(strings.format(Res.string.day_info_recovery_note_hrv, Math.round(it))) }
+        ready.fallbackRestingHr?.let { add(strings.format(Res.string.day_info_recovery_note_resting_hr, it.toInt())) }
+        if (ready.hrvWeekThin) add(strings.format(Res.string.day_info_recovery_note_week_thin, ready.hrvWeekNights))
     }
 }

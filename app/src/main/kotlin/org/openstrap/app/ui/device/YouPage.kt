@@ -4,20 +4,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.BuildConfig
-import org.openstrap.app.R
 import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.BackupState
@@ -25,20 +23,21 @@ import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.HealthConnectAuto
 import org.openstrap.core.settings.UserProfile
 import java.util.concurrent.TimeUnit.MINUTES
+import org.openstrap.ui.words.*
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
 fun goalsLine(goals: Goals, locale: java.util.Locale = java.util.Locale.getDefault(), strings: Strings = Strings.app): String =
     strings.format(
-        R.string.you_goals_line,
-        strings.plural(R.plurals.you_goals_steps, goals.steps, Units.count(goals.steps.toLong(), locale)),
-        strings.format(R.string.you_goals_active_kcal, Units.count(goals.calories.toLong(), locale)),
-        strings.plural(R.plurals.you_goals_active_hours, goals.activeHours, goals.activeHours),
+        Res.string.you_goals_line,
+        strings.plural(Res.plurals.you_goals_steps, goals.steps, Units.count(goals.steps.toLong(), locale)),
+        strings.format(Res.string.you_goals_active_kcal, Units.count(goals.calories.toLong(), locale)),
+        strings.plural(Res.plurals.you_goals_active_hours, goals.activeHours, goals.activeHours),
     )
 
 /** The Sleep goal row's value, with the sleep need Recovery uses beside it: "7 h 30, sleep need 8 h". */
 fun sleepGoalLine(goals: Goals, needMinutes: Int, strings: Strings = Strings.app): String =
     strings.format(
-        R.string.you_sleep_goal_line,
+        Res.string.you_sleep_goal_line,
         Units.duration(MINUTES.toSeconds(goals.sleepMinutes.toLong())),
         Units.duration(MINUTES.toSeconds(needMinutes.toLong())),
     )
@@ -58,15 +57,15 @@ fun healthConnectLine(
 ): String {
     if (!auto.on) return strings.get(
         when (auto.stopped) {
-            HealthConnectAuto.Stopped.PERMISSIONS -> R.string.you_hc_line_stopped_permissions
+            HealthConnectAuto.Stopped.PERMISSIONS -> Res.string.you_hc_line_stopped_permissions
             HealthConnectAuto.Stopped.UNAVAILABLE ->
-                if (availability == HcAvailability.INSTALLABLE) R.string.you_hc_line_stopped_install
-                else R.string.you_hc_line_stopped_unavailable
-            null -> R.string.you_hc_line_off
+                if (availability == HcAvailability.INSTALLABLE) Res.string.you_hc_line_stopped_install
+                else Res.string.you_hc_line_stopped_unavailable
+            null -> Res.string.you_hc_line_off
         },
     )
-    val last = auto.lastSynced ?: return strings.get(R.string.you_hc_line_on)
-    return strings.format(R.string.you_hc_line_last, Stamp.of(last, now, zone, locale = locale))
+    val last = auto.lastSynced ?: return strings.get(Res.string.you_hc_line_on)
+    return strings.format(Res.string.you_hc_line_last, Stamp.of(last, now, zone, locale = locale))
 }
 
 /** The You page's Health Connect row: on and when it last wrote, off, or stopped and why, in a few words. */
@@ -80,13 +79,13 @@ fun healthConnectSummary(
 ): String =
     when {
         auto.on && auto.lastSynced != null -> healthConnectLine(auto, now, zone, locale, strings = strings)
-        auto.on -> strings.get(R.string.you_value_on)
-        auto.stopped == HealthConnectAuto.Stopped.PERMISSIONS -> strings.get(R.string.you_hc_summary_stopped_permissions)
+        auto.on -> strings.get(Res.string.you_value_on)
+        auto.stopped == HealthConnectAuto.Stopped.PERMISSIONS -> strings.get(Res.string.you_hc_summary_stopped_permissions)
         auto.stopped == HealthConnectAuto.Stopped.UNAVAILABLE -> strings.get(
-            if (availability == HcAvailability.INSTALLABLE) R.string.you_hc_summary_stopped_install
-            else R.string.you_hc_summary_stopped_unavailable,
+            if (availability == HcAvailability.INSTALLABLE) Res.string.you_hc_summary_stopped_install
+            else Res.string.you_hc_summary_stopped_unavailable,
         )
-        else -> strings.get(R.string.you_value_off)
+        else -> strings.get(Res.string.you_value_off)
     }
 
 /**
@@ -147,94 +146,96 @@ fun YouPage(
 ) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_title), onBack) }
         item {
-            PageGroup(heading = stringResource(R.string.you_section_about_you)) {
+            PageGroup(heading = stringResource(Res.string.you_section_about_you)) {
                 NavRow(
-                    stringResource(R.string.you_row_profile), profile.summary(), onClick = onProfile, below = true, divider = false,
+                    stringResource(Res.string.you_row_profile), profile.summary(), onClick = onProfile, below = true, divider = false,
                     icon = AppIcons.User,
                     selected = selected == PageRowKeys.PROFILE,
                 )
                 NavRow(
-                    stringResource(R.string.weight_title), weightLine.orEmpty(), onClick = onWeight, below = true, icon = AppIcons.Scale,
+                    stringResource(Res.string.weight_title), weightLine.orEmpty(), onClick = onWeight, below = true, icon = AppIcons.Scale,
                     selected = selected == PageRowKeys.WEIGHT,
                 )
                 NavRow(
                     org.openstrap.app.ui.workout.HeartZonesCopy.TITLE, org.openstrap.app.ui.workout.HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEART_ZONES,
                 )
-                NavRow(stringResource(R.string.you_row_goals), goalsLine(goals), onClick = onGoals, below = true, icon = AppIcons.Target)
+                NavRow(stringResource(Res.string.you_row_goals), goalsLine(goals), onClick = onGoals, below = true, icon = AppIcons.Target)
                 NavRow(
-                    stringResource(R.string.you_row_sleep_goal), sleepGoalLine(goals, sleepNeedMinutes), onClick = onSleepGoal,
+                    stringResource(Res.string.you_row_sleep_goal), sleepGoalLine(goals, sleepNeedMinutes), onClick = onSleepGoal,
                     below = true, icon = AppIcons.Moon,
                 )
                 NavRow(
-                    stringResource(R.string.you_row_goals_and_bests),
-                    pluralStringResource(R.plurals.you_goals_and_bests_line, goals.workoutsPerWeek, goals.workoutsPerWeek),
+                    stringResource(Res.string.you_row_goals_and_bests),
+                    pluralStringResource(Res.plurals.you_goals_and_bests_line, goals.workoutsPerWeek, goals.workoutsPerWeek),
                     onClick = onGoalsAndBests,
                     below = true, icon = AppIcons.FlagCheckered, selected = selected == PageRowKeys.GOALS_AND_BESTS,
                 )
                 NavRow(
-                    stringResource(R.string.ask_end_page_title), AskToEndCopy.youLine(askToEnd), onClick = onWorkouts,
+                    stringResource(Res.string.ask_end_page_title), AskToEndCopy.youLine(askToEnd), onClick = onWorkouts,
                     below = true, icon = AppIcons.PersonSimpleRun, selected = selected == PageRowKeys.WORKOUTS,
                 )
             }
         }
         item {
-            PageGroup(heading = stringResource(R.string.you_section_your_data), footnote = stringResource(R.string.you_data_footnote)) {
+            PageGroup(heading = stringResource(Res.string.you_section_your_data), footnote = stringResource(Res.string.you_data_footnote)) {
                 // Read again whenever either changes, so "today" and "yesterday" follow the last one.
                 val now = remember(healthConnectAuto, backup) { System.currentTimeMillis() / 1000 }
                 val zone = java.time.ZoneId.systemDefault()
                 NavRow(
-                    stringResource(R.string.you_row_health_connect),
+                    stringResource(Res.string.you_row_health_connect),
                     healthConnectSummary(healthConnectAuto, now, zone, availability = healthConnectAvailability), onClick = onHealthConnect,
                     below = true, divider = false,
                     icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEALTH_CONNECT,
                 )
                 NavRow(
-                    stringResource(R.string.you_row_backup), BackupCopy.summary(backup, now, zone), onClick = onBackup, below = true,
+                    stringResource(Res.string.you_row_backup), BackupCopy.summary(backup, now, zone), onClick = onBackup, below = true,
                     icon = AppIcons.ShieldCheck, selected = selected == PageRowKeys.BACKUP,
                 )
                 if (deletedSleep > 0) NavRow(
-                    stringResource(R.string.you_row_deleted_sleep), org.openstrap.app.ui.dashboard.SleepCopy.deletedCount(deletedSleep),
+                    stringResource(Res.string.you_row_deleted_sleep), org.openstrap.app.ui.dashboard.SleepCopy.deletedCount(deletedSleep),
                     onClick = onDeletedSleep, below = true,
                     icon = AppIcons.Trash, selected = selected == PageRowKeys.DELETED_SLEEP,
                 )
             }
         }
         item {
-            PageGroup(heading = stringResource(R.string.you_section_app)) {
+            PageGroup(heading = stringResource(Res.string.you_section_app)) {
                 val now = remember(updates) { System.currentTimeMillis() / 1000 }
                 NavRow(
-                    stringResource(R.string.you_row_appearance),
-                    stringResource(if (plainNumbers) R.string.you_row_plain_numbers else R.string.you_appearance_dot_numbers),
+                    stringResource(Res.string.you_row_appearance),
+                    stringResource(if (plainNumbers) Res.string.you_row_plain_numbers else Res.string.you_appearance_dot_numbers),
                     onClick = onAppearance, below = true, divider = false,
                     icon = AppIcons.SlidersHorizontal, selected = selected == PageRowKeys.APPEARANCE,
                 )
                 NavRow(
-                    stringResource(R.string.app_shortcuts_title),
-                    stringResource(R.string.app_shortcuts_count, appShortcutCount, AppShortcuts.MAX), onClick = onAppShortcuts,
+                    stringResource(Res.string.app_shortcuts_title),
+                    stringResource(Res.string.app_shortcuts_count, appShortcutCount, AppShortcuts.MAX), onClick = onAppShortcuts,
                     below = true, icon = AppIcons.Lightning, selected = selected == PageRowKeys.APP_SHORTCUTS,
                 )
                 NavRow(
-                    stringResource(R.string.you_row_updates), UpdateCopy.summary(updates, installedVersion, now), onClick = onUpdates,
+                    stringResource(Res.string.you_row_updates), UpdateCopy.summary(updates, installedVersion, now), onClick = onUpdates,
                     below = true,
                     icon = AppIcons.ArrowCircleUp, selected = selected == PageRowKeys.UPDATES, dot = updateWaiting,
                 )
                 NavRow(
-                    stringResource(R.string.you_row_diagnostics), pluralStringResource(R.plurals.you_diagnostics_line, logLines, logLines),
+                    stringResource(Res.string.you_row_diagnostics),
+                    pluralStringResource(Res.plurals.you_diagnostics_line, logLines, logLines),
                     onClick = onDiagnostics, below = true, icon = AppIcons.Bug, selected = selected == PageRowKeys.DIAGNOSTICS,
                 )
                 if (onSampleData != null) NavRow(
-                    stringResource(R.string.you_row_sample_data), stringResource(R.string.you_row_sample_data_note), onClick = onSampleData,
+                    stringResource(Res.string.you_row_sample_data), stringResource(Res.string.you_row_sample_data_note), onClick =
+                        onSampleData,
                     below = true,
                     icon = AppIcons.Flask,
                 )
             }
         }
         item {
-            PageGroup(heading = stringResource(R.string.you_section_about)) {
-                NavRow(stringResource(R.string.you_row_version), stringResource(R.string.you_version_value, BuildConfig.VERSION_NAME),
+            PageGroup(heading = stringResource(Res.string.you_section_about)) {
+                NavRow(stringResource(Res.string.you_row_version), stringResource(Res.string.you_version_value, BuildConfig.VERSION_NAME),
                     divider = false)
             }
         }

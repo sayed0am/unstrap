@@ -6,8 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
@@ -21,6 +20,7 @@ import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * What each kind of workout's summary says under its hero (workouts spec 2.8): the fastest split, sets per exercise
@@ -52,18 +52,19 @@ object FamilySummary {
         use24Hour: Boolean = org.openstrap.app.presentation.ClockSetting.use24Hour, strings: Strings = Strings.app,
         midLine: Boolean = false,
     ): String {
-        fun word(res: Int, clock: String) = strings.format(res, clock).let { if (midLine) it.replaceFirstChar(Char::lowercase) else it }
+        fun word(res: StringResource, clock: String) =
+            strings.format(res, clock).let { if (midLine) it.replaceFirstChar(Char::lowercase) else it }
         val t = Instant.ofEpochSecond(start).atZone(zone)
         val clock = TimeOfDay.format(start, zone, use24Hour, locale)
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         return when (t.toLocalDate()) {
             today -> when (t.hour) {
-                in 4..11 -> word(R.string.workout_summary_when_morning, clock)
-                in 17..23 -> word(R.string.workout_summary_when_evening, clock)
-                else -> word(R.string.workout_summary_when_today, clock)
+                in 4..11 -> word(Res.string.workout_summary_when_morning, clock)
+                in 17..23 -> word(Res.string.workout_summary_when_evening, clock)
+                else -> word(Res.string.workout_summary_when_today, clock)
             }
-            today.minusDays(1) -> word(R.string.workout_summary_when_yesterday, clock)
-            else -> strings.format(R.string.workout_summary_when_day, DayWords.relative(t.toLocalDate(), today, locale), clock)
+            today.minusDays(1) -> word(Res.string.workout_summary_when_yesterday, clock)
+            else -> strings.format(Res.string.workout_summary_when_day, DayWords.relative(t.toLocalDate(), today, locale), clock)
         }
     }
 
@@ -88,11 +89,11 @@ object FamilySummary {
                 val reps = s.reps
                 val kg = s.weightKg
                 val text = if (reps != null && kg != null) {
-                    strings.format(R.string.workout_summary_set_reps_kg, reps, Strength.kgText(kg))
+                    strings.format(Res.string.workout_summary_set_reps_kg, reps, Strength.kgText(kg))
                 } else if (reps != null) {
-                    strings.plural(R.plurals.workout_summary_set_reps, reps, reps)
+                    strings.plural(Res.plurals.workout_summary_set_reps, reps, reps)
                 } else if (logged) {
-                    strings.get(R.string.workout_summary_set_skipped)
+                    strings.get(Res.string.workout_summary_set_skipped)
                 } else {
                     Units.length(s.end!! - s.start)
                 }
@@ -122,10 +123,10 @@ object FamilySummary {
         val time = clockOrSeconds(seconds)
         val diff = before?.minus(seconds)
         return when {
-            diff == null -> strings.format(R.string.workout_summary_rest, below, time)
-            diff > 3 -> strings.format(R.string.workout_summary_rest_faster, below, time, clockOrSeconds(diff))
-            diff < -3 -> strings.format(R.string.workout_summary_rest_slower, below, time, clockOrSeconds(-diff))
-            else -> strings.format(R.string.workout_summary_rest_same, below, time)
+            diff == null -> strings.format(Res.string.workout_summary_rest, below, time)
+            diff > 3 -> strings.format(Res.string.workout_summary_rest_faster, below, time, clockOrSeconds(diff))
+            diff < -3 -> strings.format(Res.string.workout_summary_rest_slower, below, time, clockOrSeconds(-diff))
+            else -> strings.format(Res.string.workout_summary_rest_same, below, time)
         }
     }
 
@@ -149,18 +150,18 @@ object FamilySummary {
      */
     fun roundsLine(lines: List<RoundLine>, restSeconds: Long?, strings: Strings = Strings.app): String? {
         val drops = lines.mapNotNull { it.drop }
-        val hardest = hardestRound(lines)?.let { lines[it] }?.let { strings.format(R.string.workout_summary_rounds_hardest, it.number) }
+        val hardest = hardestRound(lines)?.let { lines[it] }?.let { strings.format(Res.string.workout_summary_rounds_hardest, it.number) }
         // Nothing came down on average: no sentence, rather than "0 bpm" read as a measurement.
         val recovered = drops.takeIf { it.isNotEmpty() && Math.round(it.average()) > 0 }?.let {
             val avg = Math.round(it.average()).toInt()
             if (restSeconds != null) {
-                strings.format(R.string.workout_summary_rounds_recovered, avg, clockOrSeconds(restSeconds))
+                strings.format(Res.string.workout_summary_rounds_recovered, avg, clockOrSeconds(restSeconds))
             } else {
-                strings.format(R.string.workout_summary_rounds_recovered_each, avg)
+                strings.format(Res.string.workout_summary_rounds_recovered_each, avg)
             }
         }
         return if (recovered != null && hardest != null) {
-            strings.format(R.string.workout_sentences, recovered, hardest)
+            strings.format(Res.string.workout_sentences, recovered, hardest)
         } else {
             recovered ?: hardest
         }
@@ -225,9 +226,9 @@ object FamilySummary {
     /** "Your heart settled from 96 to 66.", or when it didn't come down, "Your heart held near 72." */
     fun settledLine(from: Int, to: Int, strings: Strings = Strings.app): String =
         if (settledDrop(from, to) != null) {
-            strings.format(R.string.workout_summary_settled, from, to)
+            strings.format(Res.string.workout_summary_settled, from, to)
         } else {
-            strings.format(R.string.workout_summary_held, to)
+            strings.format(Res.string.workout_summary_held, to)
         }
 
     /**
@@ -267,9 +268,9 @@ object FamilySummary {
         val fadeFrom = blocks.indices.drop(1).firstOrNull { i -> blocks.drop(i).all { (_, avg) -> avg != null && avg <= low } }
         val last = blocks.lastOrNull()?.second
         return when {
-            fadeFrom != null -> strings.format(R.string.workout_summary_game_faded, (blocks[fadeFrom].first - start) / 60)
-            last != null && last >= firstHalf * (100 + FADE_PCT) / 100 -> strings.get(R.string.workout_summary_game_stronger)
-            else -> strings.get(R.string.workout_summary_game_kept_up)
+            fadeFrom != null -> strings.format(Res.string.workout_summary_game_faded, (blocks[fadeFrom].first - start) / 60)
+            last != null && last >= firstHalf * (100 + FADE_PCT) / 100 -> strings.get(Res.string.workout_summary_game_stronger)
+            else -> strings.get(Res.string.workout_summary_game_kept_up)
         }
     }
 
@@ -296,9 +297,9 @@ object FamilySummary {
      */
     fun weekGoalLine(count: Int, goal: Int, strings: Strings = Strings.app): String {
         return if (count >= goal) {
-            strings.plural(R.plurals.workout_summary_week_goal_met, count, count)
+            strings.plural(Res.plurals.workout_summary_week_goal_met, count, count)
         } else {
-            strings.plural(R.plurals.workout_summary_week_goal_more, count, count, goal - count)
+            strings.plural(Res.plurals.workout_summary_week_goal_more, count, count, goal - count)
         }
     }
 
@@ -311,7 +312,7 @@ object FamilySummary {
     /** "Mostly zone 3": the zone with the most time, or null with none. */
     fun mostlyZone(zones: List<Int>, strings: Strings = Strings.app): String? =
         zones.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }
-            ?.let { strings.format(R.string.workout_summary_mostly_zone, it.index + 1) }
+            ?.let { strings.format(Res.string.workout_summary_mostly_zone, it.index + 1) }
 
     /** Another workout of the same sport counts as like this one within this share of its active time. */
     const val SIMILAR_SHARE = 0.25
@@ -334,9 +335,9 @@ object FamilySummary {
         val day = Instant.ofEpochSecond(last.workout.start).atZone(zone).format(DateTimeFormatter.ofPattern("EEEE", locale))
         val diff = mine - last.workout.averageHeartRate!!
         return when {
-            diff <= -3 -> strings.format(R.string.workout_summary_versus_lower, -diff, day)
-            diff >= 3 -> strings.format(R.string.workout_summary_versus_higher, diff, day)
-            else -> strings.format(R.string.workout_summary_versus_same, day)
+            diff <= -3 -> strings.format(Res.string.workout_summary_versus_lower, -diff, day)
+            diff >= 3 -> strings.format(Res.string.workout_summary_versus_higher, diff, day)
+            else -> strings.format(Res.string.workout_summary_versus_same, day)
         }
     }
 

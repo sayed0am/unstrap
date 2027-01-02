@@ -1,6 +1,6 @@
 # Components
 
-The shared parts every unstrap screen is built from, and the rules they follow. The code is in `app/src/main/kotlin/org/openstrap/app/ui/glow/`. Use a part from here before you draw a new one. Exact measurements live in each part's `Spec` object, so change them there.
+The shared parts every unstrap screen is built from, and the rules they follow. The code is in `ui/src/commonMain/kotlin/org/openstrap/ui/parts/`. Use a part from here before you draw a new one. Exact measurements live in each part's `Spec` object, so change them there.
 
 ## The look
 
@@ -46,7 +46,7 @@ From `Corner` in `ui/theme/Scale.kt`:
 | `HaloButton`, `HaloIconButton`, `ButtonPair` | Every tap | A variant and a size. One `Primary` on a screen |
 | `HaloFigures` | Up to three numbers side by side | Each value over its label |
 | `HaloBigNumber` | The one big number of a screen | |
-| `HaloChip`, `HaloTag`, `GlowSegments` | Small labels | A chip is tappable, a tag only says something, segments pick one of a few |
+| `HaloChip`, `HaloTag`, `SegmentPicker` | Small labels | A chip is tappable, a tag only says something, segments pick one of a few |
 | `HaloStepper` | A number between minus and plus | Large in a sheet, small in a row |
 | `HaloSheet` | Bottom sheets | A title, an optional note, content, and one button or a pair |
 | `HaloBanner` | News | Only when there is news, with at most one action |

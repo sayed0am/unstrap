@@ -2,6 +2,19 @@
 
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloIconSize
+import org.openstrap.ui.parts.HaloIconSurface
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.LocalPageColumn
+import org.openstrap.ui.parts.layout
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -35,7 +48,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -52,7 +64,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -62,34 +73,34 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.sportNoun
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.*
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageColumn
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HeaderVariant
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageColumn
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HeaderVariant
 import org.openstrap.app.ui.glow.SideTag
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /** What every live screen can do to the workout, passed down as one. */
 @androidx.compose.runtime.Immutable
@@ -151,7 +162,7 @@ internal fun LiveFrame(
     BackHandler(onBack = controls.onMinimize)
     val landscape = LocalLiveLandscape.current
     // On its side the screen keeps a wider column than a page's, so the content and the controls fit side by side.
-    CompositionLocalProvider(LocalPageColumn provides if (landscape) GlowLayout.MaxContentWidth else LocalPageColumn.current) {
+    CompositionLocalProvider(LocalPageColumn provides if (landscape) AppLayout.MaxContentWidth else LocalPageColumn.current) {
         HaloPageColumn(contentPadding, scroll = false) {
             LiveTopBar(r, connected, controls, title, time, status, battery, quiet)
             if (landscape) {
@@ -269,7 +280,7 @@ private fun ColumnScope.FrameControls(
         pauseWhite: Boolean,
 ) {
     // One controls row on every screen, paused too: Resume takes Pause's place as the white tap (board HaloLivePaused).
-    if (quiet && tapHint && !r.paused) ControlsHint(stringResource(R.string.workout_live_tap_to_light), alpha = 1f)
+    if (quiet && tapHint && !r.paused) ControlsHint(stringResource(Res.string.workout_live_tap_to_light), alpha = 1f)
     // 8 under the row on top of the page's 16, so the row stands 24 from the bottom, where [LiveBottomBar] puts it: a
     // padding rather than a spacer, which the page's gap would push a further 12.
     ControlsRow(r, controls, lap, true, Modifier.align(Alignment.CenterHorizontally).padding(bottom = Space.S8), pauseWhite)
@@ -278,7 +289,7 @@ private fun ColumnScope.FrameControls(
 /** A line under the controls saying how to use them, centred. Quieter on the dimmed mind screen ([alpha]). */
 @Composable
 private fun ControlsHint(text: String, alpha: Float = 1f) = Text(
-    text, color = HintInk.copy(alpha = alpha), style = GlowType.noteSmall,
+    text, color = HintInk.copy(alpha = alpha), style = AppType.noteSmall,
     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
 )
 
@@ -294,7 +305,7 @@ internal fun ControlsRow(
 ) {
     // At most a thumb's reach wide, so on a wide screen (an unfolded or half-folded phone) Lap and End stay by Pause.
     Row(modifier.widthIn(max = 420.dp).fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        val pauseLabel = stringResource(if (r.paused) R.string.workout_live_resume else R.string.workout_live_pause)
+        val pauseLabel = stringResource(if (r.paused) Res.string.workout_live_resume else Res.string.workout_live_pause)
         Box(Modifier.width(72.dp).height(88.dp), contentAlignment = Alignment.Center) { if (lap != null) lap() }
         Spacer(Modifier.weight(1f))
         // The label of Pause is its description only; the boards put no word under the white circle.
@@ -306,7 +317,7 @@ internal fun ControlsRow(
         Spacer(Modifier.weight(1f))
         // The label may be wider than the button at a large font: it centres on it and runs over the gutter, never cut.
         Box(Modifier.width(72.dp), contentAlignment = Alignment.TopCenter) {
-            Labelled(stringResource(R.string.workout_live_hold_to_end), labelled) { HoldToEnd(controls.onEnd) }
+            Labelled(stringResource(Res.string.workout_live_hold_to_end), labelled) { HoldToEnd(controls.onEnd) }
         }
     }
 }
@@ -318,7 +329,7 @@ private fun Labelled(label: String, show: Boolean, button: @Composable () -> Uni
         // The side buttons are 60 tall, centred on Pause's 88 so the row reads as one line.
         Box(Modifier.height(88.dp), contentAlignment = Alignment.Center) { button() }
         if (show) Text(
-            label, color = LiveLabelInk, style = GlowType.noteSmall, maxLines = 1, softWrap = false,
+            label, color = LiveLabelInk, style = AppType.noteSmall, maxLines = 1, softWrap = false,
             modifier = Modifier.wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
         )
     }
@@ -327,7 +338,7 @@ private fun Labelled(label: String, show: Boolean, button: @Composable () -> Uni
 /** The controls row's left button: Lap, which marks a lap, or Skip ([skip]), a 60 squircle with its label under it. */
 @Composable
 internal fun LapButton(onLap: () -> Unit, label: Boolean = false, skip: Boolean = false) {
-    val text = stringResource(if (skip) R.string.workout_live_skip else R.string.workout_live_lap)
+    val text = stringResource(if (skip) Res.string.workout_live_skip else Res.string.workout_live_lap)
     SideAction(text, if (skip) AppIcons.SkipFill else SportIcons.Lap, onLap, label)
 }
 
@@ -347,8 +358,8 @@ private val HintInk = Ink.Disabled
 private fun TotalTime(time: () -> Long, paused: Boolean) {
     val clock = workoutClock(time())
     Text(
-        if (paused) stringResource(R.string.workout_live_total_paused, clock) else clock, color = GlowType.noteColor,
-        style = GlowType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1,
+        if (paused) stringResource(Res.string.workout_live_total_paused, clock) else clock, color = AppType.noteColor,
+        style = AppType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1,
     )
 }
 
@@ -365,13 +376,13 @@ internal fun LiveTopBar(
     val color = liveColor(r)
     HaloPageHeader(
         variant = HeaderVariant.Workout,
-        start = { HaloIconButton(AppIcons.CaretDown, stringResource(R.string.workout_live_minimize), controls.onMinimize) },
+        start = { HaloIconButton(AppIcons.CaretDown, stringResource(Res.string.workout_live_minimize), controls.onMinimize) },
         centre = { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Box(Modifier.size(8.dp).background(color, CircleShape))
                 Text(
                     title ?: Workouts.sportName(r.workout.sportType), color = color,
-                    style = GlowType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = AppType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 // Where it's done, beside the one name (board HaloRunNaming): Indoor on a treadmill or a bike indoors.
@@ -385,11 +396,11 @@ internal fun LiveTopBar(
             if (!connected) StrapLostChip()
             val strap = when {
                 !connected -> null
-                battery != null -> stringResource(R.string.workout_live_status_strap_battery, battery)
-                else -> stringResource(R.string.workout_live_status_strap)
+                battery != null -> stringResource(Res.string.workout_live_status_strap_battery, battery)
+                else -> stringResource(Res.string.workout_live_status_strap)
             }
-            strap?.let { Text(it, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
-            if (!r.paused) status.forEach { (text, _) -> Text(text, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
+            strap?.let { Text(it, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1) }
+            if (!r.paused) status.forEach { (text, _) -> Text(text, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1) }
         }
     }
 }
@@ -397,7 +408,7 @@ internal fun LiveTopBar(
 /** The strap lost, top right (status-rules.md, 2): an amber chip with a dashed battery and no number. */
 @Composable
 private fun StrapLostChip() {
-    val described = stringResource(R.string.workout_live_strap_lost)
+    val described = stringResource(Res.string.workout_live_strap_lost)
     val amber = MetricColors.warn
     Box(
         Modifier.height(26.dp).clip(CircleShape).background(amber.copy(alpha = 0.14f)).padding(horizontal = Space.S8)
@@ -426,14 +437,14 @@ internal fun LiveBottomBar(
         if (r.endFailed) NotSavedNotice(controls.onEnd)
         r.endPrompt?.let { at -> StoppedPrompt(r, at, controls.onEndAtPrompt, controls.onKeepGoing) }
         val at = position()
-        val view = stringResource(R.string.workout_live_view_of, kotlin.math.round(at).toInt() + 1, count)
+        val view = stringResource(Res.string.workout_live_view_of, kotlin.math.round(at).toInt() + 1, count)
         Box(Modifier.fillMaxWidth().semantics { contentDescription = view }) {
             PageDots(kotlin.math.round(at).toInt(), count, at, onPage)
         }
         ControlsRow(r, controls, lap, labelled = true, Modifier.align(Alignment.CenterHorizontally))
     }
     if (LocalLiveLandscape.current) {
-        val end = contentPadding.calculateEndPadding(androidx.compose.ui.platform.LocalLayoutDirection.current) + GlowLayout.Gutter
+        val end = contentPadding.calculateEndPadding(androidx.compose.ui.platform.LocalLayoutDirection.current) + AppLayout.Gutter
         // Centred in the height, scrolling only when the stopped prompt makes it taller than the screen.
         ScrollPane(
             modifier.fillMaxHeight().statusBarsPadding()
@@ -444,8 +455,8 @@ internal fun LiveBottomBar(
         return
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = org.openstrap.app.ui.glow.GlowLayout.pageSide(maxWidth, org.openstrap.app.ui.glow.LocalPageColumn.current,
-            org.openstrap.app.ui.glow.GlowLayout.Gutter)
+        val side = org.openstrap.ui.theme.AppLayout.pageSide(maxWidth, org.openstrap.ui.parts.LocalPageColumn.current,
+            org.openstrap.ui.theme.AppLayout.Gutter)
         Column(
             Modifier.fillMaxWidth().padding(bottom = contentPadding.calculateBottomPadding())
                 .onSizeChanged { onHeight(with(density) { it.height.toDp() }) }
@@ -464,7 +475,7 @@ internal fun LiveBottomBar(
 internal fun PageDots(current: Int, count: Int, position: Float? = null, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         repeat(count) { i ->
-            val described = stringResource(R.string.workout_live_view_dot, i + 1, count)
+            val described = stringResource(Res.string.workout_live_view_dot, i + 1, count)
             Box(
                 // 48 dp square to tap, laid out as tall as before so the live screens keep their height: the 10 dp above
                 // and below reach into the bottom bar's 14 dp gaps, never over the controls.
@@ -503,11 +514,11 @@ internal fun liveSpeed(speed: String?): String? = speed?.let { it + " " + Units.
 @Composable
 internal fun NotSavedNotice(onTryAgain: () -> Unit) {
     HaloBanner(
-        BannerKind.Problem, stringResource(R.string.workout_live_not_saved_title),
-        note = stringResource(R.string.workout_live_not_saved_note),
+        BannerKind.Problem, stringResource(Res.string.workout_live_not_saved_title),
+        note = stringResource(Res.string.workout_live_not_saved_note),
     ) {
         HaloButton(
-            stringResource(R.string.workout_live_try_again), onTryAgain, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
+            stringResource(Res.string.workout_live_try_again), onTryAgain, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
         )
     }
 }
@@ -515,16 +526,16 @@ internal fun NotSavedNotice(onTryAgain: () -> Unit) {
 /** "Looks like you've stopped": end where the wearer stopped, or keep going. The strap has buzzed already. */
 @Composable
 internal fun StoppedPrompt(r: WorkoutState.Recording, at: Long, onEnd: () -> Unit, onKeep: () -> Unit) {
-    val sport = sportNoun(r.workout.sportType) ?: stringResource(R.string.glow_today_workout_noun)
+    val sport = sportNoun(r.workout.sportType) ?: stringResource(Res.string.glow_today_workout_noun)
     HaloBanner(
-        BannerKind.Info, stringResource(if (r.inCar) R.string.workout_live_stopped_car_title else R.string.workout_live_stopped_title),
+        BannerKind.Info, stringResource(if (r.inCar) Res.string.workout_live_stopped_car_title else Res.string.workout_live_stopped_title),
         note = stringResource(
-            if (r.inCar) R.string.workout_live_stopped_car_note else R.string.workout_live_stopped_note, clock(at),
+            if (r.inCar) Res.string.workout_live_stopped_car_note else Res.string.workout_live_stopped_note, clock(at),
             sport,
         ),
     ) {
         ButtonPair(
-            stringResource(R.string.workout_live_keep_going), onKeep, stringResource(R.string.workout_live_stopped_end_at, clock(at)),
+            stringResource(Res.string.workout_live_keep_going), onKeep, stringResource(Res.string.workout_live_stopped_end_at, clock(at)),
             onEnd,
         )
     }
@@ -538,7 +549,7 @@ internal fun StoppedPrompt(r: WorkoutState.Recording, at: Long, onEnd: () -> Uni
 internal fun HoldToEnd(onEnd: () -> Unit) {
     val progress = remember { Animatable(0f) }
     val haptics = rememberHaptics()
-    val described = stringResource(R.string.workout_live_hold_to_end_description)
+    val described = stringResource(Res.string.workout_live_hold_to_end_description)
     // A 60 icon button's circle, with the hold's own press handling and ring in place of a tap.
     HaloIconSurface(
         Modifier
@@ -611,13 +622,13 @@ internal fun LitHeartPill(bpm: Int?, maxHr: Int?, paused: Boolean, connected: Bo
         horizontalArrangement = Arrangement.spacedBy(Space.S8),
     ) {
         if (bpm == null) {
-            Text(WorkoutCopy.noHeartRate(paused, connected), color = GlowType.noteColor, style = GlowType.secondary)
+            Text(WorkoutCopy.noHeartRate(paused, connected), color = AppType.noteColor, style = AppType.secondary)
             return@Row
         }
         BeatingHeart(bpm, IconSize.GlyphS, full = AppIcons.Heartbeat)
-        Text("$bpm", color = Color.White, style = GlowType.figureInline)
+        Text("$bpm", color = Color.White, style = AppType.figureInline)
         val zone = maxHr?.let { WorkoutRecorder.liveZone(bpm, it, heartZones) }
-        Text(stringResource(R.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+        Text(stringResource(Res.string.workout_live_unit_bpm), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
         zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, large = true) }
     }
 }

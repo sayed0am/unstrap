@@ -1,15 +1,14 @@
 package org.openstrap.app.ui
 
-import org.openstrap.app.ui.glow.HaloTile
-import org.openstrap.app.ui.theme.OnSurface
-
+import org.openstrap.ui.parts.HaloTile
+import org.openstrap.ui.theme.OnSurface
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.RowSpec
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.RowSpec
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Space
 
 /**
  * The one row (docs/design/halo/components.md): its measurements come from the scale, and the old row
@@ -43,8 +42,8 @@ class HaloRowTest {
     }
 
     @Test fun `the row's frame is written once, in HaloRow, from RowSpec`() {
-        val row = ui.code("glow/HaloRow.kt")
-        val body = row.substringAfter("internal fun HaloRow(").substringBefore("/** The title with what shares")
+        val row = ui.code("parts/HaloRow.kt")
+        val body = row.substringAfter("fun HaloRow(").substringBefore("/** The title with what shares")
         assertTrue("min height from RowSpec", "RowSpec.MinHeightTall" in body && "RowSpec.MinHeight" in body)
         assertTrue("vertical padding from RowSpec.Pad", "RowSpec.Pad" in body)
         assertTrue("sides from LocalRowInset", "LocalRowInset.current" in body && "horizontal = inset" in body)
@@ -66,9 +65,9 @@ class HaloRowTest {
         val gives = Regex("""LocalRowInset provides (\S+)""")
         val provided = ui.sources.flatMap { (path, lines) -> gives.findAll(lines.joinToString("\n")).map { path to it.groupValues[1] } }
         // Every card of rows is HaloCard's CardFill.Rows, which gives its rows Inset.list: the one place it is provided.
-        val lists = provided.filter { it.first == "glow/HaloCard.kt" }
+        val lists = provided.filter { it.first == "parts/HaloCard.kt" }
         assertEquals(1, lists.size)
-        assertTrue("only HaloCard gives rows their inset:\n$provided", provided.all { it.first == "glow/HaloCard.kt" || it.first == "glow/HaloRow.kt" })
+        assertTrue("only HaloCard gives rows their inset:\n$provided", provided.all { it.first == "parts/HaloCard.kt" || it.first == "parts/HaloRow.kt" })
         assertTrue(lists.toString(), lists.all { it.second.trimEnd(')') == "Inset.list" || it.second.trimEnd(')') == "inset" })
     }
 }

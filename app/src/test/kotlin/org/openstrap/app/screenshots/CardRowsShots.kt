@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.junit.Test
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.MetricRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 
 /**
  * Pins the card of rows ([HaloCard] with [CardFill.Rows]), titled and untitled: the rows run edge to edge with their

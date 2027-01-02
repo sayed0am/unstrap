@@ -2,6 +2,14 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.parts.topHairline
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -58,14 +66,15 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.components.rememberScrubHaptics
-import org.openstrap.app.ui.components.scrub
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.rememberAnimationsOn
+import org.openstrap.ui.parts.rememberScrubHaptics
+import org.openstrap.ui.parts.scrub
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * A card's own picture on the page it opens (spec 2.7, "Each metric draws its own picture"): the page draws the same
@@ -75,7 +84,7 @@ import org.openstrap.app.ui.theme.Space
  *
  * Below it, the detail's own parts (boards HaloDetailRules, HaloDetailHeart, HaloDetailRecovery, HaloDetailSteps):
  * the plain panel and its rows, the thin gauge, and the charts a detail draws with no card and no dots. They are
- * private copies of what GlowCharts and GlowList draw for cards, so those stay as the tabs use them.
+ * private copies of what the shared charts and lists draw for cards, so those stay as the tabs use them.
  */
 
 /** The card's [picture] across the page, [height] tall, under the headline and above the rest of the day. */
@@ -87,7 +96,7 @@ internal fun DetailPicture(modifier: Modifier = Modifier, height: Dp = DetailPic
 internal val DetailPictureHeight = 64.dp
 
 /** Heart points and active minutes share this lime (rules, metric colours), apart from Steps' own. */
-internal val ActivityLime = org.openstrap.app.ui.theme.MetricColors.activityLime
+internal val ActivityLime = org.openstrap.ui.theme.MetricColors.activityLime
 
 /** How tall a detail's chart stands, whatever its data: an empty one keeps it too ([DetailEmpty]), so nothing below moves. */
 internal val DetailChartHeight = 200.dp
@@ -122,10 +131,10 @@ private const val GUTTER_LABEL_EDGE = 2
 private const val GUTTER_RING = 8
 
 /** A chart's axis text (boards: 11 px #6E7480). */
-private val DetailAxisText = GlowType.caption.copy(color = DetailAxisInk)
+private val DetailAxisText = AppType.caption.copy(color = DetailAxisInk)
 
 /** A column's value above it (boards: 12 px #9AA0AA). */
-private val DetailValueText = GlowType.noteSmall.copy(color = GlowType.noteColor)
+private val DetailValueText = AppType.noteSmall.copy(color = AppType.noteColor)
 
 /** How far a status word's tint is from the metric colour toward white (boards: 42%). */
 private const val STATUS_TINT = 0.42f
@@ -549,7 +558,7 @@ internal fun DetailColumns(
             val fill = if (i == on) Ink.Primary else color.copy(alpha = alpha)
             drawRoundRect(fill, Offset(x, if (y0 > y1) y1 else top), Size(barW, h), CornerRadius(radius))
             if (valueLabels && few) {
-                val r = m.measure(label(v), DetailValueText.copy(color = if (i == on) Color.White else GlowType.noteColor))
+                val r = m.measure(label(v), DetailValueText.copy(color = if (i == on) Color.White else AppType.noteColor))
                 val gap = 2.dp.toPx()
                 // A label the goal line would run through stands on the line instead.
                 val line = goal?.let { plot.y(it) }?.takeIf { it < top && it > top - r.size.height - 2 * gap }
@@ -575,7 +584,7 @@ internal fun DetailRanges(
 ) {
     val known = days.filterNotNull()
     if (known.isEmpty()) {
-        DetailEmpty(androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_metrics_none_in_range))
+        DetailEmpty(org.jetbrains.compose.resources.stringResource(Res.string.glow_metrics_none_in_range))
         return
     }
     val (scale, ticks) = remember(days) { niceScale(known.minOf { it.min }, known.maxOf { it.max }) }
@@ -638,15 +647,15 @@ internal fun DetailDrivers(
                 verticalArrangement = Arrangement.spacedBy(Space.S8),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    Text(d.name, Modifier.weight(1f), color = Color.White, style = GlowType.body, maxLines = 1)
+                    Text(d.name, Modifier.weight(1f), color = Color.White, style = AppType.body, maxLines = 1)
                     Spacer(Modifier.width(Space.S12))
-                    if (d.reading != null) Text(d.reading, color = Color.White, style = GlowType.body, maxLines = 1)
+                    if (d.reading != null) Text(d.reading, color = Color.White, style = AppType.body, maxLines = 1)
                     // A long note would be measured first and squeeze the name, so it goes on its own line under it.
                     if (d.note != null && !longNote) Text(
-                        (if (d.reading != null) " " else "") + d.note, color = GlowType.noteColor, style = GlowType.secondary, maxLines = 1,
+                        (if (d.reading != null) " " else "") + d.note, color = AppType.noteColor, style = AppType.secondary, maxLines = 1,
                     )
                 }
-                if (d.note != null && longNote) Text(d.note, color = GlowType.noteColor, style = GlowType.secondary)
+                if (d.note != null && longNote) Text(d.note, color = AppType.noteColor, style = AppType.secondary)
                 Canvas(Modifier.fillMaxWidth().padding(end = DetailGutter).height(10.dp)) {
                     drawRoundRect(Greys.Raised, Offset(0f, 3.dp.toPx()), Size(size.width, 4.dp.toPx()), CornerRadius(2.dp.toPx()))
                     val mid = size.width / 2f
@@ -663,7 +672,7 @@ internal fun DetailDrivers(
             }
         }
         Row(Modifier.fillMaxWidth().padding(end = DetailGutter)) {
-            val style = GlowType.caption.copy(color = DetailAxisInk)
+            val style = AppType.caption.copy(color = DetailAxisInk)
             Text(labels.first, Modifier.weight(1f), style = style, color = DetailAxisInk)
             Text(labels.second, style = style, color = DetailAxisInk)
             Text(
@@ -692,7 +701,7 @@ internal fun DetailGoalBar(share: Float, color: Color, goalText: String, modifie
             if (w > 0f) drawRoundRect(color, Offset(0f, y), Size(w, 6.dp.toPx()), CornerRadius(3.dp.toPx()))
             drawRoundRect(Color.White, Offset(goalAt - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), 14.dp.toPx()), CornerRadius(2.dp.toPx()))
         }
-        Text(goalText, color = Ink.Secondary, style = GlowType.secondary)
+        Text(goalText, color = Ink.Secondary, style = AppType.secondary)
     }
 }
 
@@ -701,11 +710,10 @@ private const val GOAL_MARK = 0.8f
 
 /** The three marks under a score's drivers: Worse, Your normal, Better. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun scaleWords(): Triple<String, String, String> = Triple(
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_worse),
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_your_normal),
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_better),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_worse),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_your_normal),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_better),
 )
 
 /**

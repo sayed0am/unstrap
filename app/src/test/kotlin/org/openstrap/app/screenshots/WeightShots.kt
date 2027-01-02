@@ -11,13 +11,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
-import org.openstrap.app.i18n.ResourceStrings
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.weight.DeleteWeighInSheet
 import org.openstrap.app.ui.weight.ImportedWeighInSheet
 import org.openstrap.app.ui.weight.WeighInSheet
@@ -26,6 +23,7 @@ import org.openstrap.app.ui.weight.WeightCard
 import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.core.db.WeighIn
 import org.openstrap.ui.weight.WeighIns
+import org.openstrap.ui.words.*
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -51,7 +49,7 @@ class WeightShots : ScreenshotTest() {
     /** The copy's own texts in the picture's language too: [Strings.app] is the English double in tests. */
     private fun translated(shot: () -> Unit) {
         val before = Strings.app
-        Strings.install(ResourceStrings(ApplicationProvider.getApplicationContext()))
+        Strings.install(SharedStrings)
         try {
             shot()
         } finally {

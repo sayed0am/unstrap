@@ -6,11 +6,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.app.ui.glow.LeafPreviews
 import org.openstrap.app.ui.glow.PreviewPage
 import org.openstrap.app.ui.glow.say
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncState
 
@@ -48,7 +48,7 @@ internal fun PairStepPreview() {
 /** A step's line, as the pairing panel writes it under the title. */
 @Composable
 private fun StepLine(text: String) {
-    Text(text, style = GlowType.secondary, color = Ink.Secondary)
+    Text(text, style = AppType.secondary, color = Ink.Secondary)
 }
 
 /** The battery the connected strap shows. */

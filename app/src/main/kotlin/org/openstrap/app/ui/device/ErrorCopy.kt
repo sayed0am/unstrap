@@ -1,16 +1,15 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.R
 import org.openstrap.app.ble.GattTimeoutException
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.firmware.FirmwareCloudException
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.zepp.ZeppCloudException
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.protocol.firmware.DfuException
 import java.io.IOException
 import java.util.zip.ZipException
+import org.openstrap.ui.words.*
 
 /**
  * What a failed action says, as [BackupCopy.failure] does for backups. An exception's own text is shown only when it
@@ -22,40 +21,40 @@ object ErrorCopy {
     /** A strap command that failed: the strap's own reason when it gave one, else [fallback]. */
     fun strap(e: Throwable, fallback: String, strings: Strings = Strings.app): String = when (e) {
         is StrapCommandException -> e.message ?: fallback
-        is GattTimeoutException -> strings.get(R.string.you_error_no_answer)
+        is GattTimeoutException -> strings.get(Res.string.you_error_no_answer)
         else -> fallback
     }
 
     /** Save a copy failed while writing the zip to the place the user picked. */
     fun saveCopy(e: Throwable, strings: Strings = Strings.app): String {
         val reason = when (BackupFiles.classify(e)) {
-            BackupFailure.NoSpace -> R.string.you_backup_failure_no_space
-            BackupFailure.PermissionLost -> R.string.you_error_save_copy_permission
-            BackupFailure.FolderGone -> R.string.you_error_save_copy_gone
-            BackupFailure.CantWrite, BackupFailure.Other -> R.string.you_error_save_copy_other
+            BackupFailure.NoSpace -> Res.string.you_backup_failure_no_space
+            BackupFailure.PermissionLost -> Res.string.you_error_save_copy_permission
+            BackupFailure.FolderGone -> Res.string.you_error_save_copy_gone
+            BackupFailure.CantWrite, BackupFailure.Other -> Res.string.you_error_save_copy_other
         }
-        return strings.format(R.string.you_error_save_copy, strings.get(reason))
+        return strings.format(Res.string.you_error_save_copy, strings.get(reason))
     }
 
     /** Restore failed while reading the zip the user picked. */
     fun restoreCopy(e: Throwable, strings: Strings = Strings.app): String {
         val reason = when {
             // CsvImporter says a zip without OpenStrap tables is not an export, and a broken zip can't be read at all.
-            e is ZipException || e is IllegalArgumentException -> R.string.you_error_restore_not_copy
-            e is SecurityException || e is java.io.FileNotFoundException -> R.string.you_error_restore_cant_open
-            else -> R.string.you_error_try_again
+            e is ZipException || e is IllegalArgumentException -> Res.string.you_error_restore_not_copy
+            e is SecurityException || e is java.io.FileNotFoundException -> Res.string.you_error_restore_cant_open
+            else -> Res.string.you_error_try_again
         }
-        return strings.format(R.string.you_error_restore_copy, strings.get(reason))
+        return strings.format(Res.string.you_error_restore_copy, strings.get(reason))
     }
 
     /** A Health Connect read or write that failed. [what] says which, "Couldn't write to Health Connect". */
     fun healthConnect(what: String, e: Throwable, strings: Strings = Strings.app): String {
         val reason = when (e) {
-            is SecurityException -> R.string.you_error_hc_permission
-            is IOException, is android.os.RemoteException -> R.string.you_error_hc_no_answer
-            else -> R.string.you_error_try_again
+            is SecurityException -> Res.string.you_error_hc_permission
+            is IOException, is android.os.RemoteException -> Res.string.you_error_hc_no_answer
+            else -> Res.string.you_error_try_again
         }
-        return strings.format(R.string.you_error_hc, what, strings.get(reason))
+        return strings.format(Res.string.you_error_hc, what, strings.get(reason))
     }
 
     /**
@@ -65,9 +64,9 @@ object ErrorCopy {
      */
     fun zepp(e: Throwable, strings: Strings = Strings.app): String = strings.get(
         when {
-            e is ZeppCloudException && e.rejected -> R.string.you_error_zepp_rejected
-            e is ZeppCloudException -> R.string.you_error_zepp_server
-            else -> R.string.you_error_zepp_network
+            e is ZeppCloudException && e.rejected -> Res.string.you_error_zepp_rejected
+            e is ZeppCloudException -> Res.string.you_error_zepp_server
+            else -> Res.string.you_error_zepp_network
         },
     )
 
@@ -81,15 +80,15 @@ object ErrorCopy {
         is ZeppCloudException -> zepp(e, strings)
         is FirmwareCloudException -> strings.get(
             when (e.kind) {
-                FirmwareCloudException.Kind.Rejected -> R.string.you_error_firmware_rejected
-                FirmwareCloudException.Kind.Server -> R.string.you_error_firmware_server
-                FirmwareCloudException.Kind.Download -> R.string.you_error_firmware_download
-                FirmwareCloudException.Kind.Damaged -> R.string.you_error_firmware_damaged
+                FirmwareCloudException.Kind.Rejected -> Res.string.you_error_firmware_rejected
+                FirmwareCloudException.Kind.Server -> Res.string.you_error_firmware_server
+                FirmwareCloudException.Kind.Download -> Res.string.you_error_firmware_download
+                FirmwareCloudException.Kind.Damaged -> Res.string.you_error_firmware_damaged
             },
         )
         is DfuException, is StrapCommandException -> e.message ?: fallback
-        is GattTimeoutException -> strings.get(R.string.you_error_no_answer)
-        is IOException -> strings.get(R.string.you_error_firmware_network)
+        is GattTimeoutException -> strings.get(Res.string.you_error_no_answer)
+        is IOException -> strings.get(Res.string.you_error_firmware_network)
         else -> fallback
     }
 }

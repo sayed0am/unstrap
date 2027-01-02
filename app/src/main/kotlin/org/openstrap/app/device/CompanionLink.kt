@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.phone.BackgroundLink
 import org.openstrap.core.settings.SettingsStore
 
@@ -85,11 +85,11 @@ class CompanionLink(private val context: Context, private val settings: Settings
     fun associate(activity: Activity, address: String, launch: (IntentSender) -> Unit, onError: (String) -> Unit) {
         // A failure is real: the offer is kept off, and the battery setting stands in for it ([declinedForGood]).
         val fail = { message: String -> declinedForGood(); onError(message) }
-        if (cdm == null) return fail(Strings.app.get(R.string.system_companion_unsupported))
+        if (cdm == null) return fail(PhoneStrings.app.get(R.string.system_companion_unsupported))
         // The activity's own manager: before Android 13 associate() casts the manager's context to an Activity, and
         // one from the application context crashes the app (seen on Android 11).
         val cdm = activity.getSystemService(CompanionDeviceManager::class.java)
-            ?: return fail(Strings.app.get(R.string.system_companion_unsupported))
+            ?: return fail(PhoneStrings.app.get(R.string.system_companion_unsupported))
         // The strap is a BLE device; the classic filter also matches it once Android knows it from a connection.
         val request = AssociationRequest.Builder()
             .addDeviceFilter(BluetoothLeDeviceFilter.Builder().setScanFilter(ScanFilter.Builder().setDeviceAddress(address).build()).build())
@@ -110,8 +110,8 @@ class CompanionLink(private val context: Context, private val settings: Settings
 
             override fun onFailure(error: CharSequence?) {
                 Log.w(TAG, "association failed: $error")
-                val reason = error ?: Strings.app.get(R.string.system_companion_no_reason)
-                fail(Strings.app.format(R.string.system_companion_not_found, reason))
+                val reason = error ?: PhoneStrings.app.get(R.string.system_companion_no_reason)
+                fail(PhoneStrings.app.format(R.string.system_companion_not_found, reason))
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) cdm.associate(request, activity.mainExecutor, callback)

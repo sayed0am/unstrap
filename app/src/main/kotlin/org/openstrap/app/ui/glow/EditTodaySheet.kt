@@ -1,5 +1,18 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.ChipVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.TitleVariant
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -36,16 +48,16 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import org.openstrap.app.R
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.label
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayEdits
 import kotlin.math.roundToInt
+import org.openstrap.ui.words.*
 
 /**
  * Edit Today (board HaloEditToday): the pinned cards first, each with a handle to drag them into order, then the rest,
@@ -57,22 +69,22 @@ import kotlin.math.roundToInt
 internal fun EditTodaySheet(edits: TodayEdits, onSave: (TodayEdits) -> Unit, onDismiss: () -> Unit) {
     var e by rememberSaveable(stateSaver = TodayEditsSaver) { mutableStateOf(edits) }
     HaloSheet(
-        onDismiss, stringResource(R.string.glow_today_edit), note = stringResource(R.string.glow_today_edit_note),
+        onDismiss, stringResource(Res.string.glow_today_edit), note = stringResource(Res.string.glow_today_edit_note),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel),
+                stringResource(Res.string.glow_cancel),
                 onDismiss,
-                stringResource(R.string.glow_done),
+                stringResource(Res.string.glow_done),
                 { onSave(e) },
             )
         },
     ) {
         if (e.pinned.isNotEmpty()) {
-            HaloTitle(stringResource(R.string.glow_today_edit_pinned), variant = TitleVariant.Group)
+            HaloTitle(stringResource(Res.string.glow_today_edit_pinned), variant = TitleVariant.Group)
             PinnedCards(e.pinned, onMove = { from, to -> e = e.movePin(from, to) }, onUnpin = { e = e.togglePin(it) })
         }
         val rest = TodayCard.entries.filter { it.editable && it !in e.pinned }
-        if (e.pinned.isNotEmpty()) HaloTitle(stringResource(R.string.glow_today_edit_rest), variant = TitleVariant.Group)
+        if (e.pinned.isNotEmpty()) HaloTitle(stringResource(Res.string.glow_today_edit_rest), variant = TitleVariant.Group)
         HaloCard(fill = CardFill.Rows) {
             rest.forEachIndexed { i, card ->
                 val shown = !e.hides(card)
@@ -87,7 +99,7 @@ internal fun EditTodaySheet(edits: TodayEdits, onSave: (TodayEdits) -> Unit, onD
                             horizontalArrangement = Arrangement.spacedBy(Space.S8),
                         ) {
                             if (card.pinnable) HaloChip(
-                                stringResource(R.string.glow_today_edit_pin), { e = e.togglePin(card) },
+                                stringResource(Res.string.glow_today_edit_pin), { e = e.togglePin(card) },
                                 variant = ChipVariant.Choice, selected = false, enabled = e.canPin(card),
                             )
                             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -117,9 +129,9 @@ private fun PinnedCards(pinned: List<TodayCard>, onMove: (Int, Int) -> Unit, onU
     // How many rows the dragged one has passed, so the others make room as it goes.
     val shift = if (rowHeight > 0) (offset / rowHeight).roundToInt() else 0
     val target = (dragged + shift).coerceIn(0, (pinned.size - 1).coerceAtLeast(0))
-    val drag = stringResource(R.string.glow_today_drag)
-    val up = stringResource(R.string.glow_today_move_up)
-    val down = stringResource(R.string.glow_today_move_down)
+    val drag = stringResource(Res.string.glow_today_drag)
+    val up = stringResource(Res.string.glow_today_move_up)
+    val down = stringResource(Res.string.glow_today_move_down)
     HaloCard(fill = CardFill.Rows) {
         Column {
             pinned.forEachIndexed { i, card ->
@@ -169,7 +181,7 @@ private fun PinnedCards(pinned: List<TodayCard>, onMove: (Int, Int) -> Unit, onU
                     Box(Modifier.weight(1f)) {
                         NavRow(card.label, divider = i > 0) {
                             HaloChip(
-                                stringResource(R.string.glow_today_edit_pinned), { onUnpin(card) },
+                                stringResource(Res.string.glow_today_edit_pinned), { onUnpin(card) },
                                 variant = ChipVariant.Choice, selected = true,
                             )
                         }

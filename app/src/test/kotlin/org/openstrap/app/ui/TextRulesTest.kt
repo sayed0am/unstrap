@@ -4,11 +4,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.FileStrings
+import org.openstrap.app.testing.englishTexts
 import java.io.File
+import org.openstrap.ui.words.*
 
 /**
  * The text rules (docs/design/halo/text-rules.md, board HaloTextRules) that a string's own text can show, checked over
- * every English string in res/values. CopyPunctuationTest already bans the interpunct, semicolon and em dash.
+ * every English string of :ui and of the app. CopyPunctuationTest already bans the interpunct, semicolon and em dash.
  *
  * - T4: no ellipsis, no doubled full stop, no exclamation mark, no "Tap to" (say what the tap does).
  * - T5: counts say "5 of 7", never "5/7".
@@ -16,19 +18,17 @@ import java.io.File
  * - T2: figure labels fit a third of a row (12 characters) and end with nothing.
  */
 class TextRulesTest {
-    private val values = FileStrings(folders = listOf(FileStrings.MAIN_VALUES))
+    private val words = FileStrings()
 
     /** Every string and plural item, by name. */
-    private val texts: List<Pair<String, String>> =
-        values.strings.map { (name, text) -> name to text } +
-            values.plurals.flatMap { (name, items) -> items.map { (quantity, text) -> "$name/$quantity" to text } }
+    private val texts: List<Pair<String, String>> = englishTexts()
 
     private fun failIfAny(rule: String, found: List<String>) {
         if (found.isNotEmpty()) fail("$rule (docs/design/halo/text-rules.md):\n" + found.joinToString("\n"))
     }
 
     @Test fun `no ellipsis, doubled stop, exclamation mark or tap instruction`() {
-        assertTrue("found no strings in res/values", texts.size > 1000)
+        assertTrue("found no strings", texts.size > 1000)
         val found = texts.filter { (_, t) ->
             '…' in t || "..." in t || DOUBLE_STOP.containsMatchIn(t) || '!' in t || t.contains("Tap to", ignoreCase = true)
         }.filter { (n, _) -> n !in ALLOWED }.map { (n, t) -> "$n  $t" }
@@ -47,7 +47,7 @@ class TextRulesTest {
 
     @Test fun `the app doesn't name itself in statuses, notes and score lines`() {
         val found = STATUS_FILES.flatMap { file ->
-            names(file).mapNotNull { n -> values.strings[n]?.takeIf { APP_NAME.containsMatchIn(it) }?.let { "$file: $n  $it" } }
+            names(file).mapNotNull { n -> words.strings[n]?.takeIf { APP_NAME.containsMatchIn(it) }?.let { "$file: $n  $it" } }
         }
         failIfAny("T6: no \"unstrap\" in a status, note or score line", found)
     }
@@ -59,9 +59,9 @@ class TextRulesTest {
         failIfAny("T2: a figure label is at most $FIGURE_LABEL_BUDGET characters, with no full stop", found)
     }
 
-    /** The string names declared in one res/values file. */
+    /** The string names declared in one file of the shared words. */
     private fun names(file: String): List<String> {
-        val f = File(FileStrings.MAIN_VALUES, file)
+        val f = File(FileStrings.ENGLISH, file)
         assertTrue("missing $f", f.isFile)
         return NAME.findAll(f.readText()).map { it.groupValues[1] }.toList()
     }
