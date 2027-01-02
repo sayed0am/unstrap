@@ -1,8 +1,8 @@
 package org.openstrap.app.data.db
 
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -22,8 +22,7 @@ import org.openstrap.core.db.StressSample
 import org.openstrap.core.db.WeighIn
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 
 /**
  * The whole migration chain (audit test 2): a database from every exported version opens at the current one, which
@@ -62,7 +61,7 @@ class MigrationChainTest {
             execSQL("INSERT INTO hrv (timestamp, milliseconds) VALUES (3120, 48)")
             execSQL("INSERT INTO resting_hr (day, bpm) VALUES (86400, 55)")
         }
-        val dao = harness.open(file, ZoneOffset.UTC).healthDao()
+        val dao = harness.open(file, TimeZone.UTC).healthDao()
         assertEquals(listOf(HeartRateSample(1000, 61, 0)), dao.heartRateOnce(0, 5000))
         assertEquals(listOf(ActivityMinute(1020, 12, 30, 1, 64)), dao.activityOnce(0, 5000))
         // A session from before days were kept has day 0, and isn't a nap.
@@ -72,7 +71,7 @@ class MigrationChainTest {
         assertEquals(listOf(StressSample(3060, 33)), dao.stressOnce(0, 5000))
         assertEquals(listOf(HrvSample(3120, 48)), dao.hrvOnce(0, 5000))
         // A day key from then (the local midnight of 2 January 1970 in UTC) becomes that date.
-        assertEquals(listOf(RestingHeartRate(LocalDate.of(1970, 1, 2).toKotlinLocalDate(), 55)), dao.restingHrOnce(LocalDate.EPOCH.toKotlinLocalDate(), LocalDate.of(1970, 1, 3).toKotlinLocalDate()))
+        assertEquals(listOf(RestingHeartRate(LocalDate(1970, 1, 2), 55)), dao.restingHrOnce(LocalDate(1970, 1, 1), LocalDate(1970, 1, 3)))
         assertEquals(setOf(0L, 8L), dao.hoursWithData(0, 100_000).first().toSet())
     }
 

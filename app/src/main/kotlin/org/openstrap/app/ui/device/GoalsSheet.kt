@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.rounded
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +34,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.GoalCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.parts.ButtonPair
@@ -145,7 +146,7 @@ private fun parseSleep(text: String): Int? {
         ':' in t -> t.split(':').let { (h, m) ->
             h.toIntOrNull()?.let { hh -> m.toIntOrNull()?.takeIf { it < MINUTES_PER_HOUR }?.let { hh * MINUTES_PER_HOUR + it } }
         }
-        '.' in t || ',' in t -> t.replace(',', '.').toDoubleOrNull()?.let { Math.round(it * MINUTES_PER_HOUR).toInt() }
+        '.' in t || ',' in t -> t.replace(',', '.').toDoubleOrNull()?.let { rounded(it * MINUTES_PER_HOUR).toInt() }
         else -> t.toIntOrNull()?.let { it * MINUTES_PER_HOUR }
     }
 }

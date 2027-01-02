@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.weight
 
+import kotlinx.datetime.TimeZone
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -19,8 +20,7 @@ import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.core.db.WeighIn
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 
 /** The weight is picked to a tenth (#122), and saving without scrolling keeps it to the gram, and its time to the second. */
 @RunWith(RobolectricTestRunner::class)
@@ -33,13 +33,13 @@ class WeighInSheetTest {
 
     /** Friday 13 November 2026, 07:31:09 UTC. */
     private val now = 1_794_555_069L
-    private val copy = WeightCopy(false, LocalDate.of(2026, 11, 13), ZoneOffset.UTC, use24Hour = true)
+    private val copy = WeightCopy(false, LocalDate(2026, 11, 13), TimeZone.UTC, use24Hour = true)
 
     private fun open(kg: Float?, imperial: Boolean = false, entry: WeighIn? = null, clock: Long = now) {
         val host = GlassHost()
         compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {
-                WeighInSheet(entry, kg, imperial, copy, { t, w -> savedAt = t; saved = w }, {}, zone = ZoneOffset.UTC, clock = { clock })
+                WeighInSheet(entry, kg, imperial, copy, { t, w -> savedAt = t; saved = w }, {}, zone = TimeZone.UTC, clock = { clock })
                 host.layers.forEach { layer -> key(layer) { layer.content.value() } }
             }
         }

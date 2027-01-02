@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.presentation.EarnedLine
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutSet
@@ -48,10 +48,10 @@ class ShareCardsTest {
         assertTrue("north is up", fitted.first().y > fitted.last().y)
     }
 
-    private fun summary(seconds: Long, sport: Int, bpm: Int? = null, sets: List<AppWorkoutSet> = emptyList()): PhoneSummary {
+    private fun summary(seconds: Long, sport: Int, bpm: Int? = null, sets: List<AppWorkoutSet> = emptyList()): WorkoutSummaryData {
         val w = AppWorkout(start, start + seconds, sport, averageHeartRate = bpm)
         val hr = if (bpm == null) emptyList() else (0L until seconds step 5).map { AppWorkoutHeartRate(start, start + it, bpm, false) }
-        return PhoneSummary(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null, sets = sets)
+        return WorkoutSummaryData(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null, sets = sets)
     }
 
     @Test fun `a strength card lists each exercise's sets and top weight, and its time and sets as figures`() {
@@ -87,7 +87,7 @@ class ShareCardsTest {
         val w = AppWorkout(start, start + 1800, 74, averageHeartRate = 80)
         val hr = (0L..1800L step 5).map { AppWorkoutHeartRate(start, start + it, (96 - it * 30 / 1800).toInt(), false) }
         val recorded = hr.map { org.openstrap.core.db.WorkoutHeartRate(start, it.timestamp, it.bpm) }
-        val calm = PhoneSummary(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
+        val calm = WorkoutSummaryData(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
         val readings = recorded.map { it.timestamp to it.bpm }
         assertEquals(readings, org.openstrap.app.ui.workout.FamilySummary.readings(calm))
         val (from, to) = org.openstrap.app.ui.workout.FamilySummary.settled(readings, start, start + 1800)!!
@@ -95,7 +95,7 @@ class ShareCardsTest {
         assertEquals(listOf("$from", "$to"), card.stats.map { it.value })
         assertEquals("Your heart settled from $from to $to.", summaryHero(Workouts.Family.MindBody, calm, null).sentence)
 
-        val played = PhoneSummary(WorkoutRecorder.analyse(w.copy(epoc = 130f), hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
+        val played = WorkoutSummaryData(WorkoutRecorder.analyse(w.copy(epoc = 130f), hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
         val game = storyCard(Workouts.Family.Games, played, summaryHero(Workouts.Family.Games, played, 100f), emptyList()) as StoryCard.Game
         assertEquals(listOf("130" to "Load", "96" to "Peak bpm"), game.stats.take(2).map { it.value to it.label })
     }

@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.HaloCard
@@ -130,7 +132,7 @@ internal fun profileReminder(missing: List<Healthspan.ProfileGap>, strings: Stri
 )
 
 /** The local date of [epoch] (a local midnight). */
-private fun dateOf(epoch: Long) = java.time.Instant.ofEpochSecond(epoch).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+private fun dateOf(epoch: Long) = Days.date(epoch, phoneZone())
 
 /**
  * Habit Age, one design wherever it shows (Recovery's foot, Today when there's a new estimate, the top of its page):

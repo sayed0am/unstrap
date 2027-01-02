@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.workout
 
-import java.util.Locale
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -123,7 +125,7 @@ object SummaryCopy {
     /** [recoverSpan] in parts, for a figure with its unit beside it: "14 h" is [number] 14, [unit] "h". */
     fun recoverFigure(minutes: Int?, strings: Strings = Strings.app): RecoverFigure? {
         val m = minutes?.takeIf { it > 0 } ?: return null
-        val hours = Math.round(m / 60.0)
+        val hours = rounded(m / 60.0)
         val text =
             if (m < 90) strings.format(Res.string.workout_summary_minutes, m) else strings.format(Res.string.workout_summary_hours, hours)
         return RecoverFigure(text, if (m < 90) m else hours.toInt(), text.split(" ", limit = 2).getOrNull(1))
@@ -134,7 +136,7 @@ object SummaryCopy {
      * 142 bpm. Paused 4 min." Null when there's none of them.
      */
     fun workoutLine(
-        meters: Float?, fromSteps: Boolean, averageBpm: Int?, pausedSeconds: Long, locale: Locale = Locale.getDefault(),
+        meters: Float?, fromSteps: Boolean, averageBpm: Int?, pausedSeconds: Long, locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String? {
         val distance = meters?.let { Units.distance(it, Units.Precision.Workout, fromSteps, locale) }
@@ -158,7 +160,7 @@ object SummaryCopy {
      * time (a gap fill brought it over) is just "reached". Null for no target or another kind.
      */
     fun targetLine(
-        target: String?, reachedSeconds: Long?, activeKcal: Int?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        target: String?, reachedSeconds: Long?, activeKcal: Int?, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String? {
         val k = WorkoutTarget.parse(target) as? WorkoutTarget.Kcal ?: return null
         val goal = Units.count(k.kcal, locale)
@@ -172,7 +174,7 @@ object SummaryCopy {
     }
 
     /** A lap's line on the list: "1.02 km, average 150 bpm"; null with neither. */
-    fun lapLine(meters: Double?, averageBpm: Int?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
+    fun lapLine(meters: Double?, averageBpm: Int?, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? {
         val distance = meters?.let { Units.distance(it.toFloat(), Units.Precision.Workout, locale = locale) }
         return when {
             distance != null && averageBpm != null -> strings.format(Res.string.workout_summary_lap_distance_average, distance, averageBpm)
@@ -193,7 +195,7 @@ object SummaryCopy {
     fun trimHeader(from: String, to: String, seconds: Long): String = "${Ranges.of(from, to)}, ${Units.length(seconds)}"
 
     /** The last part's distance, down to "0 m" where the smoothed total leaves next to nothing. */
-    private fun lastPart(meters: Float, locale: Locale, strings: Strings): String =
+    private fun lastPart(meters: Float, locale: PhoneLocale, strings: Strings): String =
         Units.distance(meters, Units.Precision.Workout, locale = locale) ?: Units.minorText(meters, locale, strings)
 
     /** A last stretch shorter than this isn't worth a row. */
@@ -208,7 +210,7 @@ object SummaryCopy {
      */
     fun splitRows(
         splits: List<Route.Split>, readings: List<Pair<Long, Int>>, firstT: Long?, totalMeters: Float? = null,
-        locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): List<SplitRow> =
         splits.mapIndexedNotNull { i, sp ->
             val whole = sp.meters >= Units.splitMeters

@@ -1,6 +1,6 @@
 package org.openstrap.app.device
 
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import org.openstrap.core.catching
 import org.openstrap.core.db.DeletedWorkout
@@ -46,14 +46,14 @@ internal class RoomHistoryKeeper(
         val deleted = dao.deletedWorkoutsAll().any { it.start == summary.trackId }
         val discarded = !deleted && discardedPhoneWorkout(workoutRow(summary))
         if (deleted) {
-            log("history workout ${Instant.ofEpochSecond(summary.trackId)}: deleted in OpenStrap, skipped")
+            log("history workout ${Instant.fromEpochSeconds(summary.trackId)}: deleted in OpenStrap, skipped")
         } else if (discarded) {
             // The strap's copy of a phone workout discarded before it synced: deleted like one deleted here.
-            log("history workout ${Instant.ofEpochSecond(summary.trackId)}: over a discarded workout, skipped")
+            log("history workout ${Instant.fromEpochSeconds(summary.trackId)}: over a discarded workout, skipped")
             dao.insertDeletedWorkouts(listOf(DeletedWorkout(summary.trackId, null, now)))
         } else if (summary.timestamp in MIN_VALID_EPOCH..now + FUTURE_SLACK) {
             log(
-                "history workout ${Instant.ofEpochSecond(summary.trackId)}: type ${summary.sportType}, " +
+                "history workout ${Instant.fromEpochSeconds(summary.trackId)}: type ${summary.sportType}, " +
                     "subtype ${summary.subtype}, ${detail?.heartRate?.size ?: 0} HR samples",
             )
             val storedBefore = dao.workout(summary.trackId).first() != null

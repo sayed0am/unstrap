@@ -1,7 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import java.time.LocalDate
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,9 +31,9 @@ class DetailFiguresTest {
     }
 
     @Test fun rangeStatsAlignsDaysWithGaps() {
-        val start = LocalDate.of(2026, 11, 7)
-        val end = LocalDate.of(2026, 11, 13)
-        val stats = listOf(DayStat(LocalDate.of(2026, 11, 9).toKotlinLocalDate(), 70f, 50f, 120f, 100))
+        val start = LocalDate(2026, 11, 7)
+        val end = LocalDate(2026, 11, 13)
+        val stats = listOf(DayStat(LocalDate(2026, 11, 9), 70f, 50f, 120f, 100))
         val days = rangeStats(Range.Week, stats, start, end)
         assertEquals(7, days.size)
         assertEquals(50f, days[2]!!.min, 0f)

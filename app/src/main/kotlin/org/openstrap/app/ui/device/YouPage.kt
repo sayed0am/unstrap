@@ -1,11 +1,15 @@
 package org.openstrap.app.ui.device
 
+import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.presentation.Stamp
@@ -26,7 +30,7 @@ import java.util.concurrent.TimeUnit.MINUTES
 import org.openstrap.ui.words.*
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
-fun goalsLine(goals: Goals, locale: java.util.Locale = java.util.Locale.getDefault(), strings: Strings = Strings.app): String =
+fun goalsLine(goals: Goals, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
     strings.format(
         Res.string.you_goals_line,
         strings.plural(Res.plurals.you_goals_steps, goals.steps, Units.count(goals.steps.toLong(), locale)),
@@ -50,8 +54,8 @@ fun sleepGoalLine(goals: Goals, needMinutes: Int, strings: Strings = Strings.app
 fun healthConnectLine(
     auto: HealthConnectAuto,
     now: Long,
-    zone: java.time.ZoneId,
-    locale: java.util.Locale = java.util.Locale.getDefault(),
+    zone: TimeZone,
+    locale: PhoneLocale = phoneLocale(),
     availability: HcAvailability = HcAvailability.AVAILABLE,
     strings: Strings = Strings.app,
 ): String {
@@ -72,8 +76,8 @@ fun healthConnectLine(
 fun healthConnectSummary(
     auto: HealthConnectAuto,
     now: Long,
-    zone: java.time.ZoneId,
-    locale: java.util.Locale = java.util.Locale.getDefault(),
+    zone: TimeZone,
+    locale: PhoneLocale = phoneLocale(),
     availability: HcAvailability = HcAvailability.AVAILABLE,
     strings: Strings = Strings.app,
 ): String =
@@ -183,7 +187,7 @@ fun YouPage(
             PageGroup(heading = stringResource(Res.string.you_section_your_data), footnote = stringResource(Res.string.you_data_footnote)) {
                 // Read again whenever either changes, so "today" and "yesterday" follow the last one.
                 val now = remember(healthConnectAuto, backup) { System.currentTimeMillis() / 1000 }
-                val zone = java.time.ZoneId.systemDefault()
+                val zone = phoneZone()
                 NavRow(
                     stringResource(Res.string.you_row_health_connect),
                     healthConnectSummary(healthConnectAuto, now, zone, availability = healthConnectAvailability), onClick = onHealthConnect,

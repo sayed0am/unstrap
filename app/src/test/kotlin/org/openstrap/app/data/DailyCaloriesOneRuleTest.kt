@@ -1,11 +1,10 @@
 package org.openstrap.app.data
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.phoneZone
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -38,7 +37,7 @@ class DailyCaloriesOneRuleTest {
     private lateinit var db: OpenStrapDatabase
 
     /** A day in the year before today's, so the age, and with it max HR as of that day, differs from today's. */
-    private val day = LocalDate.of(2025, 12, 30)
+    private val day = LocalDate(2025, 12, 30)
     private val clock = FixedClock(Instant.parse("2026-01-02T12:00:00Z"))
     private val you = profile(birthYear = 1990)
 
@@ -47,7 +46,7 @@ class DailyCaloriesOneRuleTest {
         // Two hours of raised heart rate with few steps: minutes the heart rate branch counts on their share of the
         // reserve, below its 6 MET cap, so max HR moves their kcal.
         runBlocking {
-            val from = DayWindow.of(day).from + 9 * 3600
+            val from = DayWindow.of(day, phoneZone()).from + 9 * 3600
             db.healthDao().insertActivity((0 until 120).map { ActivityMinute(from + it * 60L, 5, 10, 1, 120) })
             db.healthDao().insertHeartRate((0 until 120).map { HeartRateSample(from + it * 60L, 120) })
         }
@@ -56,7 +55,7 @@ class DailyCaloriesOneRuleTest {
     @After fun tearDown() = db.close()
 
     private suspend fun stored(d: LocalDate): Float {
-        return checkNotNull(db.healthDao().dailyCaloriesOnce(d.toKotlinLocalDate(), d.toKotlinLocalDate()).singleOrNull()) { "no row for $d" }.totalKcal
+        return checkNotNull(db.healthDao().dailyCaloriesOnce(d, d).singleOrNull()) { "no row for $d" }.totalKcal
     }
 
     @Test fun `a past day's page shows what the sync wrote for it`() = runBlocking {
@@ -70,8 +69,8 @@ class DailyCaloriesOneRuleTest {
     }
 
     @Test fun `today's page and the rows written after it agree`() = runBlocking {
-        val today = LocalDate.of(2026, 1, 2)
-        val from = DayWindow.of(today).from + 6 * 3600
+        val today = LocalDate(2026, 1, 2)
+        val from = DayWindow.of(today, phoneZone()).from + 6 * 3600
         db.healthDao().insertActivity((0 until 60).map { ActivityMinute(from + it * 60L, 5, 10, 1, 120) })
         db.healthDao().insertHeartRate((0 until 60).map { HeartRateSample(from + it * 60L, 120) })
 

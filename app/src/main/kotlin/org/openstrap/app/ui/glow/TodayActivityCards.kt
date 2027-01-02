@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.clockNow
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.EdgeValue
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
@@ -24,7 +27,6 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.goalTag
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.pictures.drawHourDots
 import org.openstrap.ui.theme.Ink
@@ -53,8 +55,8 @@ internal fun ActivityCard(
     facts: GoalFacts? = null,
 ) {
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps
-    val isToday = state.javaDate == java.time.LocalDate.now()
-    val now = java.time.LocalTime.now()
+    val isToday = state.date == today()
+    val now = clockNow()
     val pace = org.openstrap.app.presentation.ActivityCopy.paceOf(state.steps, usual, isToday, now.hour, now.minute)
     // A Small is half a row: a count in the thousands leaves no room for "steps" beside it, and the unit dropping to a
     // line of its own squeezed the bars to a sliver. The title already says Steps, so a Small has the number alone and
@@ -83,7 +85,7 @@ private fun HourBars(hourly: List<Float>, ink: Color, modifier: Modifier = Modif
 
 /** The workout just done, after it: how long it was, the average heart rate and the zone it mostly sat in. Lit from the left, about earlier. */
 @Composable
-internal fun WorkoutCard(w: org.openstrap.core.scores.WorkoutAnalysis, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WorkoutCard(w: WorkoutAnalysis, onClick: () -> Unit, modifier: Modifier = Modifier) {
     HaloCard(modifier, size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(w.sportName, note = Ranges.times(w.shownStart, w.end))
         val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
@@ -101,7 +103,7 @@ internal fun WorkoutCard(w: org.openstrap.core.scores.WorkoutAnalysis, onClick: 
  * number, the length and the average heart rate beside it, and the time in zones as a bar under.
  */
 @Composable
-internal fun AfterWorkoutBody(w: org.openstrap.core.scores.WorkoutAnalysis) = Column {
+internal fun AfterWorkoutBody(w: WorkoutAnalysis) = Column {
     val metres = w.distanceMeters?.takeIf { it >= MIN_KM_METRES }
     val mostly = w.zoneSeconds.withIndex().filter { it.value > 0 }.maxByOrNull { it.value }?.index
     val active = w.activeSeconds.coerceAtLeast(0)

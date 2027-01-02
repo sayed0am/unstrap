@@ -6,7 +6,7 @@ import org.openstrap.ui.device.DeviceViewModel
 import org.openstrap.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What applying a request asks of the app beyond where it is. */
 internal class NavRequestHooks(

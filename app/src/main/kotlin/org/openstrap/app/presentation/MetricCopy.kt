@@ -1,7 +1,10 @@
 package org.openstrap.app.presentation
 
-import java.util.Locale
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.decimalNumber
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.ui.words.*
 
@@ -32,18 +35,18 @@ enum class Metric(private val titleId: StringResource, private val unitId: Strin
      * [v] as this metric shows it: "13,860" steps, "36.5" °C, in [locale]'s digits and marks. A figure drawn in the dot
      * font passes [Units.DOT_LOCALE], since the font has only ASCII digits and a comma would read as a thousands mark.
      */
-    fun format(v: Float, locale: Locale = Locale.getDefault()): String =
-        if (this == Steps) Units.count(Math.round(v).toLong(), locale) else String.format(locale, "%.${decimals}f", v)
+    fun format(v: Float, locale: PhoneLocale = phoneLocale()): String =
+        if (this == Steps) Units.count(rounded(v).toLong(), locale) else decimalNumber(v, decimals, locale)
 
     /** [v] with its unit, wherever a value stands outside a labelled figure: "60 bpm", "57 ms", "98%", "799 steps". */
-    fun formatWithUnit(v: Float, locale: Locale = Locale.getDefault()): String = when (unit) {
+    fun formatWithUnit(v: Float, locale: PhoneLocale = phoneLocale()): String = when (unit) {
         "" -> format(v, locale)
         "%" -> format(v, locale) + unit
         else -> "${format(v, locale)} $unit"
     }
 
     /** A change from your normal, signed with a true minus (spec 2.3): "+0.2", "−0.3"; no sign is lost to rounding. */
-    fun formatChange(d: Float, locale: Locale = Locale.getDefault()): String {
+    fun formatChange(d: Float, locale: PhoneLocale = phoneLocale()): String {
         val shown = format(kotlin.math.abs(d), locale)
         return (if (d < 0 && shown.any { it in '1'..'9' }) "\u2212" else "+") + shown
     }

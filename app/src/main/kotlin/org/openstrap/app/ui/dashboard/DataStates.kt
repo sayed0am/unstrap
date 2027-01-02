@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.Recovery
@@ -58,7 +58,7 @@ const val PAIRED_HOLD_MS = 3_000L
 val FIRST_SCORE: String get() = Strings.app.get(Res.string.day_first_score)
 
 /** The day remembered for scores from before the app kept a first score, so the marker never shows for them. */
-val BEFORE_FIRST_SCORE: LocalDate = LocalDate.of(1970, 1, 1)
+val BEFORE_FIRST_SCORE: LocalDate = LocalDate(1970, 1, 1)
 
 /** Whether the Recovery hero marks [date]'s score as the first (E4), and the day to remember for it, if any. */
 data class FirstScore(val show: Boolean, val remember: LocalDate? = null)

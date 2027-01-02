@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
+import org.openstrap.core.scores.clockTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.core.strap.ConnectionState
@@ -27,10 +27,10 @@ const val STALE_AFTER_S = 3 * 3600L
 const val STUCK_AFTER_S = 3 * 3600L
 
 /** The morning for the stuck rule starts when the night moment ends (spec 4.1). */
-val MORNING_START: LocalTime = LocalTime.of(4, 0)
+val MORNING_START: LocalTime = LocalTime(4, 0)
 
 /** And ends at noon, where the rest of Today stops calling it the morning. */
-val MORNING_END: LocalTime = LocalTime.NOON
+val MORNING_END: LocalTime = LocalTime(12, 0)
 
 /**
  * Whether syncing has stopped: the last sync failed, or the strap isn't connected so nothing can sync. A sync
@@ -44,7 +44,7 @@ fun syncStopped(paired: Boolean, connection: ConnectionState, sync: SyncState): 
  * today, while syncing has [stopped], and once that reading is [staleAfter] seconds old or more. Null otherwise.
  */
 fun upToMarker(
-    newest: Long?, now: Long, stopped: Boolean, isToday: Boolean, zone: ZoneId,
+    newest: Long?, now: Long, stopped: Boolean, isToday: Boolean, zone: TimeZone,
     staleAfter: Long = STALE_AFTER_S, use24Hour: Boolean = ClockSetting.use24Hour, strings: Strings = Strings.app,
 ): String? =
     if (!isToday || !stopped || newest == null || now - newest < staleAfter) null
@@ -54,10 +54,10 @@ fun upToMarker(
  * Whether a failing sync takes Today's hero (spec 4.3): on today, still failing [STUCK_AFTER_S] after the first
  * failure ([failingSince], null while syncing works), or failing in the morning while last night isn't in yet.
  */
-fun syncStuck(isToday: Boolean, hasLastNight: Boolean, failingSince: Long?, now: Long, zone: ZoneId): Boolean {
+fun syncStuck(isToday: Boolean, hasLastNight: Boolean, failingSince: Long?, now: Long, zone: TimeZone): Boolean {
     if (!isToday || failingSince == null) return false
     if (now - failingSince >= STUCK_AFTER_S) return true
-    val time = Instant.ofEpochSecond(now).atZone(zone).toLocalTime()
+    val time = clockTime(now, zone)
     return !hasLastNight && time >= MORNING_START && time < MORNING_END
 }
 
@@ -83,7 +83,7 @@ fun stuckCopy(hasLastNight: Boolean, upTo: String?, strings: Strings = Strings.a
     }
 
 /** "Last tried 07:42", for the stuck hero; null when no attempt was seen. */
-fun lastTried(record: SyncRecord, zone: ZoneId, use24Hour: Boolean = ClockSetting.use24Hour, strings: Strings = Strings.app): String? =
+fun lastTried(record: SyncRecord, zone: TimeZone, use24Hour: Boolean = ClockSetting.use24Hour, strings: Strings = Strings.app): String? =
     record.lastAttempt?.let { strings.format(Res.string.day_last_tried, TimeOfDay.format(it, zone, use24Hour)) }
 
 /** Recovery couldn't be worked out (spec 4.3, E5): yesterday's score stays, dimmed, with this line and [TRY_AGAIN]. */

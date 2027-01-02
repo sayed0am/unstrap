@@ -1,14 +1,23 @@
 package org.openstrap.app.presentation
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
-import java.util.Locale
+import org.openstrap.core.scores.History
+import kotlinx.datetime.DayOfWeek
+import org.openstrap.ui.presentation.firstDay
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.daysUntil
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlin.math.abs
-import org.openstrap.app.data.Weeks
+import org.openstrap.core.scores.Weeks
 import org.openstrap.core.scores.Recovery
 import org.openstrap.ui.words.*
 
@@ -18,7 +27,7 @@ import org.openstrap.ui.words.*
  * res/values/strings_core_today.xml.
  */
 object TodayCopy {
-    /** A value against your normal, from [org.openstrap.core.scores.History.status]: null is no normal yet. */
+    /** A value against your normal, from [History.status]: null is no normal yet. */
     fun normalWord(direction: Int?, strings: Strings = Strings.app): String = strings.get(
         when {
             direction == null -> Res.string.core_today_normal_learning
@@ -185,10 +194,8 @@ object TodayCopy {
         strings.format(Res.string.core_today_window_around, TimeOfDay.format(usual))
 
     /** "Last run 2 days ago": [lastStart] is when the last workout of the sport began, [now] both in epoch seconds. */
-    fun windowLast(sportType: Int?, lastStart: Long, now: Long, zone: ZoneId, strings: Strings = Strings.app): String {
-        val days = ChronoUnit.DAYS.between(
-            Instant.ofEpochSecond(lastStart).atZone(zone).toLocalDate(), Instant.ofEpochSecond(now).atZone(zone).toLocalDate(),
-        ).toInt().coerceAtLeast(0)
+    fun windowLast(sportType: Int?, lastStart: Long, now: Long, zone: TimeZone, strings: Strings = Strings.app): String {
+        val days = Days.date(lastStart, zone).daysUntil(Days.date(now, zone)).coerceAtLeast(0)
         val ago = when (days) {
             0 -> strings.get(Res.string.core_day_today_in_sentence)
             1 -> strings.get(Res.string.core_day_yesterday_in_sentence)
@@ -291,7 +298,7 @@ object TodayCopy {
      * the app's hero, which shows the count in dots under the sentence; the widget keeps the count.
      */
     fun evening(
-        workouts: List<Int>, steps: Int, stepGoal: Int, load: LoadBand?, locale: Locale = Locale.getDefault(), stepCount: Boolean = true,
+        workouts: List<Int>, steps: Int, stepGoal: Int, load: LoadBand?, locale: PhoneLocale = phoneLocale(), stepCount: Boolean = true,
         strings: Strings = Strings.app,
         /** How the day is read; the workouts all count and it is the evening unless said. */
         read: DayRead = DayRead(workouts.size),
@@ -350,7 +357,7 @@ object TodayCopy {
         return if (minutes <= 0) null else strings.format(Res.string.core_today_bedtime_in, Units.duration(minutes * 60L))
     }
 
-    private fun afterNoon(t: LocalTime): Int = Math.floorMod(t.toSecondOfDay() / 60 - 720, 1440)
+    private fun afterNoon(t: LocalTime): Int = (t.toSecondOfDay() / 60 - 720).mod(1440)
 
     /** Seconds still to recover from a workout that ended at [end] and needs [minutes], at [now]. */
     fun recoverLeft(end: Long, minutes: Int, now: Long): Long = (end + minutes * 60L - now).coerceAtLeast(0)
@@ -360,20 +367,22 @@ object TodayCopy {
      * 20:30". Recovered has no number, only the word (null value).
      */
     fun recoverText(
-        left: Long, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        left: Long, now: Long, zone: TimeZone, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): Pair<String?, String> = recover(left, now, zone, locale, short = false, strings)
 
     /**
      * When you're ready, written whole either way, so each language words both forms: with the hours left as the
      * status of [recoverText] ("Hours left, ready by 20:30"), or alone as [recoverShort] says it ("Ready by 20:30").
      */
-    private fun recover(left: Long, now: Long, zone: ZoneId, locale: Locale, short: Boolean, strings: Strings): Pair<String?, String> {
+    private fun recover(
+        left: Long, now: Long, zone: TimeZone, locale: PhoneLocale, short: Boolean, strings: Strings,
+    ): Pair<String?, String> {
         if (left <= 0) return null to strings.get(Res.string.core_today_recovered)
         val hours = (left + 3599) / 3600
-        val ready = Instant.ofEpochSecond(now + left).atZone(zone)
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+        val ready = Instant.fromEpochSeconds(now + left).toLocalDateTime(zone)
+        val today = Days.date(now, zone)
         val n = hours.toInt()
-        val status = when (ready.toLocalDate()) {
+        val status = when (ready.date) {
             today -> TimeOfDay.format(now + left, zone, locale = locale).let {
                 if (short) {
                     strings.format(Res.string.core_today_recover_short_by, it)
@@ -386,7 +395,7 @@ object TodayCopy {
             } else {
                 strings.plural(Res.plurals.core_today_recover_tomorrow, n)
             }
-            else -> ready.dayOfWeek.getDisplayName(TextStyle.FULL, locale).let {
+            else -> ready.dayOfWeek.written(NameLength.Full, locale).let {
                 if (short) {
                     strings.format(Res.string.core_today_recover_short_day, it)
                 } else {
@@ -401,11 +410,11 @@ object TodayCopy {
     val WEEK_FIRST: String get() = weekFirst()
 
     /** [WEEK_FIRST] in [locale]: "Week on week comparisons start next Monday." */
-    fun weekFirst(locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
-        strings.format(Res.string.core_today_week_first, Weeks.firstDay(locale).getDisplayName(TextStyle.FULL, locale))
+    fun weekFirst(locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
+        strings.format(Res.string.core_today_week_first, locale.firstDay().written(NameLength.Full, locale))
 
     /** [date]'s own week, the phone's first day to its last: the week Your week shows, on its card and its page. */
-    fun thisWeek(date: LocalDate, firstDay: java.time.DayOfWeek = Weeks.firstDay()): ClosedRange<LocalDate> {
+    fun thisWeek(date: LocalDate, firstDay: DayOfWeek = Weeks.firstDay()): ClosedRange<LocalDate> {
         val start = Weeks.start(date, firstDay)
         return start..Weeks.end(start, firstDay)
     }
@@ -413,7 +422,7 @@ object TodayCopy {
     /** The week's steps against the week before, in whole percent (12 up, -3 down, 0 the same); null without both. */
     fun stepsPercent(now: Double?, before: Double?): Int? {
         if (now == null || before == null || before <= 0) return null
-        val pct = Math.round((now - before) / before * 100).toInt()
+        val pct = rounded((now - before) / before * 100).toInt()
         return pct
     }
 
@@ -441,8 +450,8 @@ object TodayCopy {
      * Time to recover as a Small says it: the hours as the value and when you're ready as the word. "14" and "Ready
      * tomorrow", "2" and "Ready by 20:30". Recovered has no number, only the word.
      */
-    fun recoverShort(left: Long, now: Long, zone: ZoneId, strings: Strings = Strings.app): Pair<String?, String> =
-        recover(left, now, zone, Locale.getDefault(), short = true, strings)
+    fun recoverShort(left: Long, now: Long, zone: TimeZone, strings: Strings = Strings.app): Pair<String?, String> =
+        recover(left, now, zone, phoneLocale(), short = true, strings)
 
     /** How to read the heart rate line, with [band] when your resting range is drawn behind it. */
     fun heartLineNote(band: Boolean, strings: Strings = Strings.app): String =

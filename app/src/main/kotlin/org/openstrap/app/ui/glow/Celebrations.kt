@@ -2,6 +2,9 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.parts.CardFill
@@ -51,17 +54,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import org.openstrap.app.data.Weeks
+import org.openstrap.core.scores.Weeks
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.short
 import org.openstrap.app.presentation.title
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.core.scores.Rewards
-import java.time.format.TextStyle as DayStyle
 import org.openstrap.ui.words.*
 
 /*
@@ -189,7 +189,7 @@ fun GoalMomentScreen(
     val firstDay = remember { Weeks.firstDay() }
     // Only as the moment opens, like the summary's days: it is shown once, for the week just played.
     @Suppress("ForbiddenMethodCall/uiClock")
-    val today = remember { LocalDate.now() }
+    val today = remember { today() }
     val days = remember(weekStarts) { FamilySummary.weekDays(weekStarts, today, firstDay) }
     MomentPage(contentPadding, onClose = onContinue, bottom = { MomentButtons(null, onContinue) }) {
         Box(Modifier.momentGlow(RewardLime)) {
@@ -197,12 +197,12 @@ fun GoalMomentScreen(
                 count, goal, TokenSize.Moment.size, pluralStringResource(Res.plurals.glow_goals_count_of_goal, goal, count, goal),
             )
         }
-        HaloBigNumber(dotFormat("%d/%d", count, goal), BigNumber.Feature, Modifier.padding(top = Space.S4))
+        HaloBigNumber("$count/$goal", BigNumber.Feature, Modifier.padding(top = Space.S4))
         MomentName(stringResource(Res.string.glow_celebrate_goal_met))
         MomentLine(RewardsCopy.momentLine(inARow), RewardLime)
         val locale = LocalConfiguration.current.locales[0]
         DayPills(
-            days.map { (d, on) -> d.dayOfWeek.getDisplayName(DayStyle.NARROW, locale) to on },
+            days.map { (d, on) -> d.dayOfWeek.written(NameLength.Narrow, locale) to on },
             today = days.indexOfFirst { it.first == today }.takeIf { it >= 0 },
             modifier = Modifier.padding(start = Space.S8, end = Space.S8, top = Space.S12),
         )

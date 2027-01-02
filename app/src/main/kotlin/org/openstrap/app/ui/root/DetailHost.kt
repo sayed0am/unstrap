@@ -3,6 +3,8 @@
 
 package org.openstrap.app.ui.root
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.phoneZone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Text
@@ -12,24 +14,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.flowOf
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.AppContainer
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.dailyCalories
-import org.openstrap.app.data.day
-import org.openstrap.app.data.on
+import org.openstrap.core.scores.Days
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.dashboard.select
-import org.openstrap.app.ui.dashboard.weekThrough
 import org.openstrap.app.ui.glow.ActivityDetailContext
 import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
@@ -94,7 +87,7 @@ internal fun DetailHost(
             recoveryFailure = shown.recoveryFailure,
         )
     }
-    CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.javaDate, shown.pending)) { when (detail) {
+    CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.date, shown.pending)) { when (detail) {
         // A night signal's detail is always the night's, as its rows read it (SleepCopy.NIGHT_SIGNALS). Blood oxygen's
         // is the night's only when the Sleep or Recovery tab opened it, so it comes with its own scope.
         is Detail.OfMetric -> GlowMetricDetailScreen(
@@ -115,7 +108,7 @@ internal fun DetailHost(
             val weighIns by container.weightLog.entries.collectAsStateWithLifecycle(emptyList())
             // The weight you had that day, as the day's Calories have it.
             val then = remember(profile, weighIns, detail.start) {
-                val zone = ZoneId.systemDefault()
+                val zone = phoneZone()
                 Weights.on(weighIns, Days.date(detail.start, zone), zone)?.let { profile.copy(weightKg = it.kg) } ?: profile
             }
             val found = (opened as? OpenedWorkout.Found)?.analysis?.takeIf { it.workout.start == detail.start }
@@ -179,11 +172,11 @@ private fun WorkoutDetail(
     }.collectAsStateWithLifecycle(null)
     val usualDrop by produceState<Int?>(null, start, fromPhone) { value = start?.takeIf { !fromPhone }?.let { workoutsVm.usualDrop(it) } }
     // The workout's day: its active kcal as just worked out when it's the day shown, else as stored.
-    val date = a?.let { Instant.ofEpochSecond(it.shownStart).atZone(ZoneId.systemDefault()).toLocalDate() }
+    val date = a?.let { Days.date(it.shownStart, phoneZone()) }
     val stored by remember(date, days) {
         date?.let { d -> days.dailyCalories(d, d) } ?: flowOf(emptyMap())
     }.collectAsStateWithLifecycle(emptyMap())
-    val dayActive = recovery?.takeIf { it.day == date }?.calories?.activeKcal ?: date?.let { stored[it]?.activeKcal }
+    val dayActive = recovery?.takeIf { it.date == date }?.calories?.activeKcal ?: date?.let { stored[it]?.activeKcal }
     GlowWorkoutDetailScreen(
         a, summary, workouts, usualDrop, contentPadding, onBack,
         onDelete = if (fromPhone) onDelete else ({ start?.let(workoutsVm::deleteStrapWorkout); onBack() }),

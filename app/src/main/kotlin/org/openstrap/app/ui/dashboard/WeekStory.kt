@@ -1,8 +1,13 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
+import org.openstrap.app.presentation.DayWords
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.SleepHistory
@@ -37,7 +42,7 @@ internal object WeekStory {
     }.toList()
 
     fun totals(days: List<Day>): Totals = Totals(
-        stepsADay = days.mapNotNull { it.steps }.takeIf { it.isNotEmpty() }?.average()?.let(Math::round)?.toInt(),
+        stepsADay = days.mapNotNull { it.steps }.takeIf { it.isNotEmpty() }?.average()?.let(::rounded)?.toInt(),
         activeMinutes = days.mapNotNull { it.activeMinutes }.takeIf { it.isNotEmpty() }?.sum(),
         workouts = days.sumOf { it.workouts.size },
         asleepANight = SleepHistory.averageAsleep(days.mapNotNull { it.asleepSeconds }),
@@ -51,11 +56,11 @@ internal object WeekStory {
     ).joinToString(", ").replaceFirstChar { it.uppercase() }.ifEmpty { null }
 
     /** "Busiest on Thursday, 12,400 steps." Null with fewer than two days of steps, where there's nothing to pick. */
-    fun busiest(days: List<Day>, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
+    fun busiest(days: List<Day>, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? {
         val withSteps = days.filter { it.steps != null }
         if (withSteps.size < 2) return null
         val top = withSteps.maxBy { it.steps!! }
-        val day = top.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        val day = top.date.dayOfWeek.written(NameLength.Full, locale)
         val steps = requireNotNull(top.steps)
         return strings.plural(Res.plurals.day_week_busiest, steps, Units.count(steps, locale), day)
     }
@@ -83,7 +88,7 @@ internal object WeekStory {
      * that week is kept. [stepsPercent] is [TodayCopy.stepsPercent]'s (12 for 12% up).
      */
     fun sentence(
-        days: List<Day>, stepsPercent: Int?, workoutsBefore: Int?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        days: List<Day>, stepsPercent: Int?, workoutsBefore: Int?, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String? {
         val parts = listOfNotNull(
             busiest(days, locale, strings),
@@ -94,20 +99,20 @@ internal object WeekStory {
     }
 
     /** The headline's label: "steps a day, 12 to 18 Oct". */
-    fun label(week: ClosedRange<LocalDate>, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun label(week: ClosedRange<LocalDate>, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         val start = week.start
         val end = week.endInclusive
-        val month = { d: LocalDate -> d.month.getDisplayName(TextStyle.SHORT, locale) }
-        val from = if (start.month == end.month) "${start.dayOfMonth}" else "${start.dayOfMonth} ${month(start)}"
-        return strings.format(Res.string.day_week_label, Ranges.of(from, "${end.dayOfMonth} ${month(end)}"))
+        val month = { d: LocalDate -> DayWords.monthShort(d, locale) }
+        val from = if (start.month == end.month) "${start.day}" else "${start.day} ${month(start)}"
+        return strings.format(Res.string.day_week_label, Ranges.of(from, "${end.day} ${month(end)}"))
     }
 
     /** One row of Day by day: a day, or a run of days with nothing recorded folded into one ("Monday to Thursday"). */
     data class Row(val title: String, val steps: Int?, val line: String?)
 
     /** [days] as rows, so a week that started late doesn't list its empty days one by one. */
-    fun rows(days: List<Day>, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): List<Row> {
-        fun name(d: Day) = d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+    fun rows(days: List<Day>, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): List<Row> {
+        fun name(d: Day) = d.date.dayOfWeek.written(NameLength.Full, locale)
         val rows = mutableListOf<Row>()
         var i = 0
         while (i < days.size) {

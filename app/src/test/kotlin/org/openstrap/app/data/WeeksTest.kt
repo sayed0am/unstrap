@@ -1,11 +1,14 @@
 package org.openstrap.app.data
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.ui.presentation.firstDay
+import kotlinx.datetime.toKotlinDayOfWeek
+import org.openstrap.core.scores.Weeks
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import java.time.temporal.WeekFields
 import java.util.Locale
-import kotlinx.datetime.toJavaDayOfWeek
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -24,18 +27,17 @@ class WeeksTest(private val locale: Locale) {
         @JvmStatic @Parameterized.Parameters(name = "{0}")
         fun locales() = localeParameters()
 
-        private val DST_START = LocalDate.of(2026, 3, 29)
-        private val DST_END = LocalDate.of(2026, 10, 25)
+        private val DST_START = LocalDate(2026, 3, 29)
+        private val DST_END = LocalDate(2026, 10, 25)
     }
 
     @get:Rule val localeRule = LocaleRule(locale)
-    @get:Rule val zoneRule = ZoneRule(ZoneId.of("Europe/Berlin"))
+    @get:Rule val zoneRule = ZoneRule(TimeZone.of("Europe/Berlin"))
 
     @Test
     fun firstDayIsTheLocales() {
-        assertEquals(WeekFields.of(locale).firstDayOfWeek, Weeks.firstDay())
-        assertEquals(Weeks.firstDay(locale), Weeks.firstDay())
-        assertEquals(Weeks.firstDay(), org.openstrap.core.scores.Weeks.firstDay().toJavaDayOfWeek())
+        assertEquals(WeekFields.of(locale).firstDayOfWeek.toKotlinDayOfWeek(), Weeks.firstDay())
+        assertEquals(locale.firstDay(), Weeks.firstDay())
         when (locale.toLanguageTag()) {
             "de-DE" -> assertEquals(DayOfWeek.MONDAY, Weeks.firstDay())
             "en-US" -> assertEquals(DayOfWeek.SUNDAY, Weeks.firstDay())
@@ -44,10 +46,10 @@ class WeeksTest(private val locale: Locale) {
 
     @Test
     fun theWeekHoldsTheDay() {
-        for (date in listOf(DST_START, DST_END, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))) {
+        for (date in listOf(DST_START, DST_END, LocalDate(2026, 1, 1), LocalDate(2026, 12, 31))) {
             val start = Weeks.start(date)
             assertEquals(Weeks.firstDay(), start.dayOfWeek)
-            assertTrue(!start.isAfter(date) && date.isBefore(start.plusDays(7)))
+            assertTrue(start <= date && date < start.plusDays(7))
             assertEquals(start.plusDays(6), Weeks.end(date))
             val days = Weeks.days(date)
             assertEquals(7, days.size)
@@ -60,11 +62,11 @@ class WeeksTest(private val locale: Locale) {
     fun clockChangeSundays() {
         // Both are Sundays: the first day of a US week, the last of a German one.
         assertEquals(DST_START, Weeks.start(DST_START, DayOfWeek.SUNDAY))
-        assertEquals(LocalDate.of(2026, 3, 23), Weeks.start(DST_START, DayOfWeek.MONDAY))
+        assertEquals(LocalDate(2026, 3, 23), Weeks.start(DST_START, DayOfWeek.MONDAY))
         assertEquals(DST_END, Weeks.end(DST_END, DayOfWeek.MONDAY))
-        assertEquals(LocalDate.of(2026, 10, 31), Weeks.end(DST_END, DayOfWeek.SUNDAY))
+        assertEquals(LocalDate(2026, 10, 31), Weeks.end(DST_END, DayOfWeek.SUNDAY))
         if (locale.toLanguageTag() == "en-US") assertEquals(DST_START, Weeks.start(DST_START))
-        if (locale.toLanguageTag() == "de-DE") assertEquals(LocalDate.of(2026, 3, 23), Weeks.start(DST_START))
+        if (locale.toLanguageTag() == "de-DE") assertEquals(LocalDate(2026, 3, 23), Weeks.start(DST_START))
     }
 
     @Test

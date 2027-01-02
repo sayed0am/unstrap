@@ -2,6 +2,15 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.clockNumber
+import kotlin.time.Clock
+import org.openstrap.core.scores.clockTime
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.ContributorRow
@@ -46,14 +55,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.TextStyle
-import java.util.Locale
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import org.openstrap.app.data.day
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Range
@@ -63,7 +68,7 @@ import org.openstrap.app.presentation.SleepEditCopy
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.dotFormat
+import org.openstrap.app.presentation.dotDecimal
 import org.openstrap.app.presentation.label
 import org.openstrap.ui.parts.pressClickable
 import org.openstrap.app.ui.dashboard.DailyHistory
@@ -74,7 +79,6 @@ import org.openstrap.app.ui.dashboard.Narrative
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.SleepHours
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.sleepHours
 import org.openstrap.app.ui.dashboard.sleepWeek
 import org.openstrap.ui.pictures.Nap
@@ -107,13 +111,13 @@ import org.openstrap.ui.words.*
 /** The days of the strip with a main sleep: the nights the day loads, and later days with breathing rate (measured in sleep). */
 @Composable
 private fun sleepDays(state: DayUiState, history: DailyHistory): Set<LocalDate> {
-    val today = LocalDate.now()
+    val today = today()
     // The loaded nights are sleep as shown (a deleted night has none); breathing only fills in days past them. The day
     // shown goes by its own night, as the page says it, so a dot never stands beside "No sleep recorded".
-    val loaded = state.nights.map { it.day }.toSet()
-    val days = state.nights.filter { it.session != null }.map { it.day }.toSet() +
-        stripDaysWithData(DailyMetric.Breathing, state.javaDate, today, history).filter { it !in loaded }
-    return if (state.loaded && state.sleep == null) days - state.javaDate else days
+    val loaded = state.nights.map { it.date }.toSet()
+    val days = state.nights.filter { it.session != null }.map { it.date }.toSet() +
+        stripDaysWithData(DailyMetric.Breathing, state.date, today, history).filter { it !in loaded }
+    return if (state.loaded && state.sleep == null) days - state.date else days
 }
 
 private const val SECONDS_PER_MIN = 60L
@@ -151,13 +155,13 @@ internal fun SleepScoreDetail(
     val score = session?.score
     val color = MetricColors.sleepDeep
     // Saveable, so turning the phone doesn't close the sheet being used.
-    var adjusting by rememberSaveable(state.javaDate) { mutableStateOf(false) }
-    var deleting by rememberSaveable(state.javaDate) { mutableStateOf(false) }
+    var adjusting by rememberSaveable(state.date) { mutableStateOf(false) }
+    var deleting by rememberSaveable(state.date) { mutableStateOf(false) }
     // The strap's session just asked to be deleted, and once the day shows it gone, the same session while its Undo
     // shows. Both are for this day only, so Undo never names another day, and Undo is never offered for a delete that
     // didn't happen.
-    var pendingDelete by remember(state.javaDate) { mutableStateOf<SleepSession?>(null) }
-    var undo by remember(state.javaDate) { mutableStateOf<SleepSession?>(null) }
+    var pendingDelete by remember(state.date) { mutableStateOf<SleepSession?>(null) }
+    var undo by remember(state.date) { mutableStateOf<SleepSession?>(null) }
     SideEffect {
         val gone = pendingDelete ?: return@SideEffect
         if (session == null) { undo = gone; pendingDelete = null }
@@ -166,10 +170,10 @@ internal fun SleepScoreDetail(
     val ranges = listOf(Range.Day, Range.Week)
     var rangeIndex by rememberSaveable { mutableIntStateOf(0) }
     val range = ranges[rangeIndex.coerceIn(ranges.indices)]
-    var scrub by remember(range, state.javaDate) { mutableStateOf<DetailHeadline?>(null) }
+    var scrub by remember(range, state.date) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
-    val today = LocalDate.now()
-    val isToday = state.javaDate == today
+    val today = today()
+    val isToday = state.date == today
 
     val week = sleepHours(state, LocalGoals.current.sleepSeconds)
 
@@ -197,12 +201,12 @@ internal fun SleepScoreDetail(
         DetailTemplate(
             Score.Sleep.title, color, siblings(Detail.OfScore(Score.Sleep), onSwitch), onInfo = { info = true }, onBack = onBack,
             contentPadding = contentPadding, headline = headline,
-            strip = DetailCopy.strip(state.javaDate, today, sleepDays(state, history)), onDay = onSelectDay,
+            strip = DetailCopy.strip(state.date, today, sleepDays(state, history)), onDay = onSelectDay,
             ranges = ranges, range = range, onRange = { rangeIndex = ranges.indexOf(it) },
             // The horizon arc (chart kit, spec 2.7) holds the night's score, centred, the number under its crest. A
             // scrub takes its place in the hero alone, so the rest of the detail stays put (audit K4).
             heroValue = if (range == Range.Day && score != null) {
-                { DetailGauge(score / 100f, color, key = Score.Sleep) { DetailScoreNumber(score, state.javaDate) } }
+                { DetailGauge(score / 100f, color, key = Score.Sleep) { DetailScoreNumber(score, state.date) } }
             } else null,
             scrubbed = { scrub },
         ) {
@@ -252,7 +256,7 @@ internal fun SleepScoreDetail(
                     if (state.loaded) item { DetailEmpty(TabCopy.noNight(state.naps.isNotEmpty(), isToday)) }
                 } else {
                     item {
-                        val others = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).filter { it.day != state.javaDate }
+                        val others = state.nights.takeLast(SleepHistory.WEEK_NIGHTS).filter { it.date != state.date }
                             .mapNotNull { it.asleepSeconds }
                         Column {
                             DetailSentence(SleepCopy.night(Narrative.sleepHeadline(session, asleep), asleep, others))
@@ -340,7 +344,7 @@ private fun SleepHoursChart(week: SleepHours, color: Color, onOpen: (LocalDate) 
             // "8:02" over a column: "8 h 02" is too wide for one in some languages.
             label = { h ->
                 val minutes = (h * SECONDS_PER_HOUR / SECONDS_PER_MIN).roundToInt()
-                String.format(Locale.getDefault(), "%d:%02d", minutes / 60, minutes % 60)
+                clockNumber(phoneLocale(), minutes / 60, minutes % 60)
             },
             onScrub = { i ->
                 onScrub(
@@ -352,7 +356,7 @@ private fun SleepHoursChart(week: SleepHours, color: Color, onOpen: (LocalDate) 
             onOpen = { i -> onOpen(week.nights[i].first) },
             columnDescription = { i ->
                 val (day, asleep) = week.nights[i]
-                SleepCopy.weekNight(day.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), asleep)
+                SleepCopy.weekNight(day.dayOfWeek.written(NameLength.Full), asleep)
             },
         )
     }
@@ -493,8 +497,8 @@ private fun NightLines(state: DayUiState, window: LongRange, onScrub: (DetailHea
                 // The lowest stored reading and the night's average, as the Sleep tab says them; not the line's 5-minute averages.
                 stringResource(
                     Res.string.glow_sleep_heart_note,
-                    SleepCopy.lowestHeart(state)?.y?.let(Math::round) ?: Math.round(hr.minOf { it.y }),
-                    SleepCopy.averageHeart(state) ?: Math.round(hr.map { it.y }.average()).toInt(),
+                    SleepCopy.lowestHeart(state)?.y?.let(::rounded) ?: rounded(hr.minOf { it.y }),
+                    SleepCopy.averageHeart(state) ?: rounded(hr.map { it.y }.average()).toInt(),
                 ),
                 scrubbed = hrAt,
             )
@@ -523,7 +527,7 @@ private fun ScrubLine(
         onScrub = { i ->
             val headline = i?.let { values[it] }?.let { v ->
                 val at = Strings.app.format(Res.string.glow_sleep_scrub_at, unit, clock(window.first + i * step))
-                DetailHeadline(dotFormat("%.${decimals}f", v), at, null)
+                DetailHeadline(dotDecimal(v, decimals), at, null)
             }
             onScrub(headline)
         },
@@ -545,13 +549,13 @@ internal fun RegularityDetail(
     val sri = reg?.sri
     val band = reg?.band
     val color = MetricColors.sleepDeep
-    val zone = ZoneId.systemDefault()
-    val today = LocalDate.now()
-    val isToday = state.javaDate == today
+    val zone = phoneZone()
+    val today = today()
+    val isToday = state.date == today
     var info by rememberSaveable { mutableStateOf(false) }
     val w = sleepWeek(state, reg, zone)
     val headline = when {
-        sri != null && band != null -> DetailHeadline(Math.round(sri).toString(), SleepCopy.REGULARITY_LABEL, band.label)
+        sri != null && band != null -> DetailHeadline(rounded(sri).toString(), SleepCopy.REGULARITY_LABEL, band.label)
         w == null ->
             DetailHeadline.none(stringResource(Res.string.glow_sleep_no_sleep), stringResource(Res.string.glow_sleep_in_last_7_nights))
         else -> SleepCopy.regularityState(reg).let { (word, why) -> DetailHeadline.none(word, why) }
@@ -561,13 +565,13 @@ internal fun RegularityDetail(
     DetailTemplate(
         Score.Regularity.title, color, siblings(Detail.OfScore(Score.Regularity), onSwitch), onInfo = { info = true }, onBack = onBack,
         contentPadding = contentPadding, headline = headline,
-        strip = DetailCopy.strip(state.javaDate, today, sleepDays(state, history)), onDay = onSelectDay,
+        strip = DetailCopy.strip(state.date, today, sleepDays(state, history)), onDay = onSelectDay,
         ranges = listOf(Range.Week), range = Range.Week, onRange = {},
     ) {
         item {
             if (w == null) DetailEmpty(stringResource(Res.string.glow_sleep_none_week))
             else Column(Modifier.padding(top = Space.S8)) {
-                DetailSleepWindows(w.nights, w.usual, zone, selected = state.javaDate, onNight = onSelectDay, height = 200.dp)
+                DetailSleepWindows(w.nights, w.usual, zone, selected = state.date, onNight = onSelectDay, height = 200.dp)
                 val night = state.sleep
                 val u = w.usual
                 HaloNote(
@@ -594,7 +598,7 @@ internal fun RegularityDetail(
     )
 }
 
-private fun minutesOf(epoch: Long, zone: ZoneId): Int = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime().let { it.hour * 60 + it.minute }
+private fun minutesOf(epoch: Long, zone: TimeZone): Int = clockTime(epoch, zone).let { it.hour * 60 + it.minute }
 
 /* ------------------------------------------------- Naps --------------------------------------------- */
 
@@ -610,21 +614,21 @@ internal fun NapsDetail(
 ) {
     val naps = state.naps.sortedBy { it.start }
     // The nap whose times are being adjusted, or that's being deleted, by its start as shown.
-    var adjusting by rememberSaveable(state.javaDate) { mutableStateOf<Long?>(null) }
-    var deleting by rememberSaveable(state.javaDate) { mutableStateOf<Long?>(null) }
+    var adjusting by rememberSaveable(state.date) { mutableStateOf<Long?>(null) }
+    var deleting by rememberSaveable(state.date) { mutableStateOf<Long?>(null) }
     // As in the Sleep score: the nap asked to be deleted with its start as shown, then, once the day no longer has it,
     // the same while its Undo shows. For this day only.
-    var pendingDelete by remember(state.javaDate) { mutableStateOf<Pair<SleepSession, Long>?>(null) }
-    var undo by remember(state.javaDate) { mutableStateOf<Pair<SleepSession, Long>?>(null) }
+    var pendingDelete by remember(state.date) { mutableStateOf<Pair<SleepSession, Long>?>(null) }
+    var undo by remember(state.date) { mutableStateOf<Pair<SleepSession, Long>?>(null) }
     SideEffect {
         val gone = pendingDelete ?: return@SideEffect
         if (state.napsAsDetected[gone.second] == null) { undo = gone; pendingDelete = null }
     }
     val total = naps.sumOf { it.end - it.start }
     val color = MetricColors.sleepDeep
-    val today = LocalDate.now()
-    val isToday = state.javaDate == today
-    var scrub by remember(state.javaDate) { mutableStateOf<DetailHeadline?>(null) }
+    val today = today()
+    val isToday = state.date == today
+    var scrub by remember(state.date) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     val headline = if (naps.isEmpty()) SleepCopy.noNaps(isToday).let { (word, why) -> DetailHeadline.none(word, why) }
     else DetailHeadline(clockDuration(total), SleepCopy.napsLabel(isToday), null)
@@ -634,12 +638,12 @@ internal fun NapsDetail(
         DetailTemplate(
             Score.Naps.title, color, siblings(Detail.OfScore(Score.Naps), onSwitch), onInfo = { info = true }, onBack = onBack,
             contentPadding = contentPadding, headline = headline,
-            strip = DetailCopy.strip(state.javaDate, today, if (naps.isEmpty()) emptySet() else setOf(state.javaDate)), onDay = onSelectDay,
+            strip = DetailCopy.strip(state.date, today, if (naps.isEmpty()) emptySet() else setOf(state.date)), onDay = onSelectDay,
             ranges = listOf(Range.Day), range = Range.Day, onRange = {}, scrubbed = { scrub },
             // The Naps card's picture: the day as a hairline with each nap as its stage strip at its time.
             heroPicture = if (naps.isNotEmpty()) {
                 {
-                    val span = org.openstrap.app.ui.dashboard.napDaySpan(state.javaDate, naps, java.time.ZoneId.systemDefault())
+                    val span = org.openstrap.app.ui.dashboard.napDaySpan(state.date, naps, phoneZone())
                     val pictured = naps.map { Nap(it.start, it.end, state.napStages[it.start].orEmpty()) }
                     DetailPicture(height = 28.dp) { m -> NapDay(pictured, span.first, span.last, color, PictureSize.Wide, m) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -752,7 +756,7 @@ private fun SleepTimesSheet(
     shown: SleepSession, detected: SleepSession, heartRate: List<ChartPoint>, others: List<SleepSession>,
     onSave: (Long, Long) -> Unit, onDismiss: () -> Unit,
 ) {
-    val now = remember { Instant.now().epochSecond }
+    val now = remember { Clock.System.now().epochSeconds }
     HaloSheet(onDismiss, SleepCopy.timesTitle(detected.nap), note = SleepCopy.strapSaw(clock(detected.start), clock(detected.end))) {
         SleepTrim(shown, detected, heartRate, others, now, onSave, onDismiss)
     }
@@ -772,7 +776,7 @@ internal fun SleepTrim(
     shown: SleepSession, detected: SleepSession, heartRate: List<ChartPoint>, others: List<SleepSession>, now: Long,
     onSave: (Long, Long) -> Unit, onCancel: () -> Unit,
 ) {
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     // The handles outlive a rotation and a fold while the sheet stays open (audit K7), until the sleep's times change.
     var start by rememberSaveable(detected.start, shown.start, shown.end) { mutableLongStateOf(shown.start) }
     var end by rememberSaveable(detected.start, shown.start, shown.end) { mutableLongStateOf(shown.end) }
@@ -822,7 +826,7 @@ private fun SleepRelated(current: Score, state: DayUiState, r: RecoveryResult?, 
     val rows = buildList<@Composable (Boolean) -> Unit> {
         if (current != Score.Sleep) add { divider -> SleepScoreRow(state, divider, onOpen) }
         if (current != Score.Regularity) add { divider ->
-            val sri = reg?.sri?.let { Math.round(it).toString() }
+            val sri = reg?.sri?.let { rounded(it).toString() }
             ScoreRow(Score.Regularity, MetricColors.sleepDeep, sri, TabCopy.regularity(reg), divider, onOpen)
         }
         if (current != Score.Naps) add { divider ->

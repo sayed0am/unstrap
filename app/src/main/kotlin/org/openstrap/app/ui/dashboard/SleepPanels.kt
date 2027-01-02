@@ -1,14 +1,15 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.core.repositories.SleepNight
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.clockTime
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.phoneZone
 import androidx.compose.ui.graphics.Color
-import java.time.Instant
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.toKotlinLocalTime
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import kotlin.math.roundToInt
-import org.openstrap.app.data.day
-import org.openstrap.app.data.usualTimes
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -106,7 +107,7 @@ internal class SleepWeek(
 
 /** The last seven nights' facts, or null when none of them has sleep. [regularity] comes from the selected day's recovery. */
 internal fun sleepWeek(
-    state: DayUiState, regularity: SleepRegularity.Result?, zone: ZoneId = ZoneId.systemDefault(),
+    state: DayUiState, regularity: SleepRegularity.Result?, zone: TimeZone = phoneZone(),
 ): SleepWeek? {
     val week = state.nights.takeLast(SleepHistory.WEEK_NIGHTS)
     val slept = week.filter { it.session != null }
@@ -114,7 +115,7 @@ internal fun sleepWeek(
     return SleepWeek(
         nights = week,
         slept = slept.size,
-        usual = SleepHistory.usualTimes(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.javaDate, zone),
+        usual = SleepHistory.usualTimes(state.nights.mapNotNull { n -> n.session?.let { n.date to it } }.toMap(), state.date, zone),
         regularity = regularity,
     )
 }
@@ -156,13 +157,13 @@ internal class SleepHours(val nights: List<Pair<LocalDate, Long?>>, val goalSeco
 internal fun sleepHours(state: DayUiState, goalSeconds: Long): SleepHours? {
     // The night shown goes by the day's own figures, so Day and Week say the same length and score for it.
     fun asleep(n: SleepNight) =
-        (if (n.day == state.javaDate) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
-    fun score(n: SleepNight) = if (n.day == state.javaDate) state.sleep?.score else n.session?.score
+        (if (n.date == state.date) state.asleepSeconds else n.asleepSeconds)?.let { it / MINUTE_SECONDS * MINUTE_SECONDS }
+    fun score(n: SleepNight) = if (n.date == state.date) state.sleep?.score else n.session?.score
     val week = state.nights.takeLast(SleepHistory.WEEK_NIGHTS)
     if (week.all { asleep(it) == null }) return null
     val before = state.nights.dropLast(SleepHistory.WEEK_NIGHTS).takeLast(SleepHistory.WEEK_NIGHTS).mapNotNull(::asleep)
     return SleepHours(
-        week.map { it.day to asleep(it) }, goalSeconds,
+        week.map { it.date to asleep(it) }, goalSeconds,
         weekBefore = SleepHistory.averageAsleep(before),
         averageScore = week.mapNotNull(::score).takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
     )
@@ -175,8 +176,8 @@ private const val MINUTE_SECONDS = 60L
  * night's falling asleep and waking as clock times, null for a night with no sleep, oldest first, and your usual
  * times ([SleepWeek.usual]) the same way, null while there are none.
  */
-internal fun bedWakeWeek(week: SleepWeek, zone: ZoneId): Pair<List<BedWake?>, BedWake?> {
-    fun at(epoch: Long) = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime().toKotlinLocalTime()
+internal fun bedWakeWeek(week: SleepWeek, zone: TimeZone): Pair<List<BedWake?>, BedWake?> {
+    fun at(epoch: Long) = clockTime(epoch, zone)
     fun clock(minutes: Int) = SleepHistory.clockMinutes(minutes).let { LocalTime(it / 60, it % 60) }
     val nights = week.nights.map { n -> n.session?.let { BedWake(at(it.start), at(it.end)) } }
     val usual = week.usual?.let { BedWake(clock(it.bedtime), clock(it.wake)) }
@@ -191,13 +192,13 @@ internal const val NAP_DAY_TO_HOUR = 22
  * The span of [date] the naps picture covers, in epoch seconds: [NAP_DAY_FROM_HOUR] to [NAP_DAY_TO_HOUR], stretched to
  * the hour so a nap outside it still fits.
  */
-internal fun napDaySpan(date: java.time.LocalDate, naps: List<org.openstrap.core.db.SleepSession>, zone: ZoneId): LongRange {
-    val from = date.atTime(NAP_DAY_FROM_HOUR, 0).atZone(zone).toEpochSecond()
-    val to = date.atTime(NAP_DAY_TO_HOUR, 0).atZone(zone).toEpochSecond()
+internal fun napDaySpan(date: LocalDate, naps: List<org.openstrap.core.db.SleepSession>, zone: TimeZone): LongRange {
+    val from = date.atTime(NAP_DAY_FROM_HOUR, 0).epochSeconds(zone)
+    val to = date.atTime(NAP_DAY_TO_HOUR, 0).epochSeconds(zone)
     val hour = 3600L
-    val start = minOf(from, naps.minOfOrNull { Math.floorDiv(it.start, hour) * hour } ?: from)
-    val end = maxOf(to, naps.maxOfOrNull { Math.floorDiv(it.end + hour - 1, hour) * hour } ?: to)
+    val start = minOf(from, naps.minOfOrNull { it.start.floorDiv(hour) * hour } ?: from)
+    val end = maxOf(to, naps.maxOfOrNull { (it.end + hour - 1).floorDiv(hour) * hour } ?: to)
     return start..end
 }
 
-private fun clockOf(epochSeconds: Long): String = TimeOfDay.format(epochSeconds, ZoneId.systemDefault())
+private fun clockOf(epochSeconds: Long): String = TimeOfDay.format(epochSeconds, phoneZone())

@@ -1,5 +1,6 @@
 package org.openstrap.app.maps
 
+import org.openstrap.core.scores.rounded
 import android.util.Log
 import kotlin.math.cos
 import kotlinx.coroutines.CoroutineDispatcher
@@ -74,7 +75,7 @@ class RouteSnapper(
         val roads = tiles.roads(xs, ys).flatMap { (at, layer) -> roadsOf(layer, at.first, at.second, frame) }
         val graph = RoadGraph.build(roads, Corridor(track.map { frame.east(it.lon) to frame.north(it.lat) }, CORRIDOR_M))
         return RoadMatcher.match(graph, frame, track)?.also { m ->
-            log("route along roads: ${graph.edges} road pieces near it, ${Math.round(m.onRoads * PERCENT)} % of it on them")
+            log("route along roads: ${graph.edges} road pieces near it, ${rounded(m.onRoads * PERCENT)} % of it on them")
         }
     }
 

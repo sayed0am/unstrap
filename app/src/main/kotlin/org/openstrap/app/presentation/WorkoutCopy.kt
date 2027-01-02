@@ -1,6 +1,8 @@
 package org.openstrap.app.presentation
 
-import java.util.Locale
+import org.openstrap.core.scores.Strength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
@@ -78,7 +80,7 @@ object WorkoutCopy {
 
     /** What a set lifted: "10 × 60 kg", "10 reps", or nothing without the log. */
     fun setLoad(s: org.openstrap.core.db.AppWorkoutSet, strings: Strings = Strings.app): String = s.reps?.let { r ->
-        s.weightKg?.let { strings.format(Res.string.core_workout_set_weight, r, org.openstrap.core.scores.Strength.kgText(it)) }
+        s.weightKg?.let { strings.format(Res.string.core_workout_set_weight, r, Strength.kgText(it)) }
             ?: strings.plural(Res.plurals.core_workout_set_reps, r, r)
     }.orEmpty()
 
@@ -187,7 +189,7 @@ object WorkoutCopy {
 
     /** The same toward a distance goal, in the goal's unit: "2.15 of 5 km", "640 of 800 m". */
     fun distanceProgress(
-        meters: Float?, target: WorkoutTarget.Distance, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        meters: Float?, target: WorkoutTarget.Distance, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String {
         val m = meters ?: 0f
         val done = if (!Units.isMajor(target.meters.toFloat())) Units.minor(m, locale) else Units.major(m, Units.Precision.Workout, locale)

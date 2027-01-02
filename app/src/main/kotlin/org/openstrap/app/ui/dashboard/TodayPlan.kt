@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.LocalDate
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard

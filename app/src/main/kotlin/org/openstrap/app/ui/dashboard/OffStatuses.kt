@@ -1,8 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.ZoneId
-import org.openstrap.app.data.minutesAfterNoon
-import org.openstrap.app.data.normal
+import org.openstrap.core.scores.phoneZone
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.core.scores.Healthspan
@@ -38,7 +37,7 @@ fun loadOffStatus(load: Float?, usual: Float?, endOfDay: Boolean = true): OffSta
 fun recoveryOffStatus(r: RecoveryResult?): OffStatus = offStatus(r?.readiness?.score?.toFloat(), r?.readinessUsual)
 
 /** Last night's bedtime against [DayUiState.bedtimeNormal]: Above is Later, Below is Earlier. */
-fun bedtimeOffStatus(state: DayUiState, zone: ZoneId = ZoneId.systemDefault()): OffStatus =
+fun bedtimeOffStatus(state: DayUiState, zone: TimeZone = phoneZone()): OffStatus =
     offStatus(state.sleep?.let { SleepHistory.minutesAfterNoon(it.start, zone).toFloat() }, state.bedtimeNormal)
 
 /** Last night's breathing disturbances against their usual band ([RecoveryResult.disturbancesUsual]). Only Above is news. */

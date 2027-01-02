@@ -3,7 +3,7 @@ package org.openstrap.app.update
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
+import kotlin.time.Instant
 
 /** A file attached to a release. [sha256] is GitHub's digest of it, lowercase hex, when GitHub gives one. */
 data class ReleaseAsset(val name: String, val url: String, val size: Long, val sha256: String?)

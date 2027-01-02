@@ -1,10 +1,10 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.scores.minusDays
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -13,7 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayKey
+import org.openstrap.core.scores.DayKey
 import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.restoreInto
 import org.openstrap.core.backup.CsvExporter
@@ -46,7 +46,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -56,7 +56,7 @@ import java.util.zip.ZipOutputStream
 @Config(sdk = [35])
 class CsvRestoreTest {
     private val day = 1792195200L // 2026-10-17T00:00Z
-    private val date = LocalDate.of(2026, 10, 17)
+    private val date = LocalDate(2026, 10, 17)
     private val week = 7 * 86_400L
 
     private lateinit var old: OpenStrapDatabase
@@ -268,7 +268,7 @@ class CsvRestoreTest {
     }
 
     @Test fun `daily energy and a phone workout's kcal target come back, before the phone's own days`() = runTest {
-        fun energy(d: LocalDate, total: Float) = DailyCaloriesRow(d.toKotlinLocalDate(), DayKey.of(d) + 86_399, total, 450f, 1650f, 1440, false, 120f, 200f, List(24) { "%.1f".format(java.util.Locale.ROOT, it * 1.5f) }.joinToString(","))
+        fun energy(d: LocalDate, total: Float) = DailyCaloriesRow(d, DayKey.of(d) + 86_399, total, 450f, 1650f, 1440, false, 120f, 200f, List(24) { "%.1f".format(java.util.Locale.ROOT, it * 1.5f) }.joinToString(","))
         old.healthDao().insertDailyCalories(listOf(energy(date.minusDays(2), 2100f), energy(date.minusDays(1), 2200f), energy(date, 2300f)))
         val w = AppWorkout(day - 86_400 + 17 * 3600, day - 86_400 + 18 * 3600, 1, target = "k:300", activeKcal = 320f, totalKcal = 410f, targetReachedAt = day - 86_400 + 17 * 3600 + 2900)
         old.healthDao().insertAppWorkouts(listOf(w))
@@ -277,7 +277,7 @@ class CsvRestoreTest {
         restore(backup(old))
         assertEquals(listOf(2100f, 2200f, 999f), phone.healthDao().dailyCaloriesAll().map { it.totalKcal })
         assertEquals(old.healthDao().dailyCaloriesAll().dropLast(1), phone.healthDao().dailyCaloriesAll().dropLast(1))
-        assertEquals(24, phone.healthDao().dailyCaloriesOnce(date.minusDays(1).toKotlinLocalDate(), date.minusDays(1).toKotlinLocalDate()).single().hourlyKcal.size)
+        assertEquals(24, phone.healthDao().dailyCaloriesOnce(date.minusDays(1), date.minusDays(1)).single().hourlyKcal.size)
         assertEquals(listOf(w), phone.healthDao().appWorkoutsAll())
     }
     @Test fun `badges, past weeks, saved workouts, exercises and rounds come back, once`() = runTest {
@@ -310,7 +310,7 @@ class CsvRestoreTest {
         fillOldPhone()
         val d = old.healthDao()
         d.insertStress((0 until 30).map { StressSample(day - (30 - it) * 86_400L + 12 * 3600, 30 + it) })
-        d.insertCheckIns((0 until 30).map { CheckInRow(date.minusDays(30L - it).toKotlinLocalDate(), 3, day - (30 - it) * 86_400L + 8 * 3600) })
+        d.insertCheckIns((0 until 30).map { CheckInRow(date.minusDays(30L - it), 3, day - (30 - it) * 86_400L + 8 * 3600) })
         val first = d.workouts().first().minBy { it.start }
         val effectEnd = first.end + 60
         d.insertSportEffects(listOf(SportEffectRow(effectEnd, 600, null, null, null, null, null, null, null)))
@@ -365,9 +365,9 @@ class CsvRestoreTest {
 
     @Test fun `a day tag or alert the phone lacks comes back beside the one it has at that time`() = runTest {
         val alertAt = day - 86_400 + 15 * 3600
-        old.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(2).toKotlinLocalDate(), "alcohol"), DayTagRow(date.minusDays(1).toKotlinLocalDate(), "alcohol"), DayTagRow(date.minusDays(1).toKotlinLocalDate(), "late_meal")))
+        old.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(2), "alcohol"), DayTagRow(date.minusDays(1), "alcohol"), DayTagRow(date.minusDays(1), "late_meal")))
         old.healthDao().insertHealthAlerts(listOf(HealthAlertRow(alertAt, 1, 140), HealthAlertRow(alertAt, 2, 80)))
-        phone.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(1).toKotlinLocalDate(), "alcohol")))
+        phone.healthDao().insertDayTags(listOf(DayTagRow(date.minusDays(1), "alcohol")))
         phone.healthDao().insertHealthAlerts(listOf(HealthAlertRow(alertAt, 1, 150)))
         val zip = backup(old)
         val result = restore(zip)

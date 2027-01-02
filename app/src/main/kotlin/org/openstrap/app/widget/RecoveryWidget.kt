@@ -1,5 +1,6 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.today
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -19,11 +20,9 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
-import java.time.LocalDate
 import org.openstrap.app.R
 import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.bedtime
 import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawWeekDots
@@ -39,7 +38,7 @@ import org.openstrap.ui.theme.MetricColors
 class RecoveryWidget : LoadingWidget<RecoveryWidget.Shown>(WidgetKind.Recovery) {
     override fun shown(data: WidgetData, context: Context): Shown = load(data)
 
-    override fun sample(): Shown = Shown(WidgetSamples.recovery(LocalDate.now()), GlowMood.Day)
+    override fun sample(): Shown = Shown(WidgetSamples.recovery(today()), GlowMood.Day)
 
     @Composable
     override fun Content(data: Shown) = RecoveryContent(data)
@@ -55,7 +54,7 @@ class RecoveryWidget : LoadingWidget<RecoveryWidget.Shown>(WidgetKind.Recovery) 
         internal fun load(data: WidgetData): Shown {
             val read = checkNotNull(data.recovery) { "not read for Recovery" }
             val model = RecoveryWidgetModel.from(read.today, read.yesterday)
-            return Shown(model, widgetMood(data, read.today?.let { read.todayResult?.bedtime }))
+            return Shown(model, widgetMood(data, read.today?.let { read.todayResult?.usualBedtime }))
         }
     }
 }

@@ -40,7 +40,7 @@ import org.openstrap.core.strap.StrapChoice
 import org.openstrap.ui.alarms.AlarmsRead
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.AlarmsViewModel
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import org.openstrap.ui.words.*
 
 /** The days of the week, short, Monday first: "Mon", for an alarm on chosen days. */
@@ -83,7 +83,7 @@ fun alarmsSummary(state: AlarmsUiState, strings: Strings = Strings.app): String?
         ?: return strings.get(if (state.alarms.isEmpty()) Res.string.you_alarms_summary_none else Res.string.you_alarms_summary_all_off)
     val text = strings.format(
         Res.string.you_alarms_summary_first,
-        TimeOfDay.format(LocalTime.of(first.hour, first.minute)),
+        TimeOfDay.format(LocalTime(first.hour, first.minute)),
         daysLabel(first.days, strings),
     )
     val more = on.size - 1

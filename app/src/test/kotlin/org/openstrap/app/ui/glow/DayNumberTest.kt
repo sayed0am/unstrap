@@ -1,11 +1,12 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.plusDays
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,7 +77,7 @@ class DayNumberTest {
     }
 
     private companion object {
-        val DAY: LocalDate = LocalDate.of(2026, 11, 2)
+        val DAY: LocalDate = LocalDate(2026, 11, 2)
         const val START = 2500f
         const val END = 4500f
         /** Enough frames for the count to finish: 600 ms at 16 ms a frame, and some. */

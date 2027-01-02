@@ -1,5 +1,7 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,10 +11,10 @@ import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupKeep
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 class BackupFilesTest {
-    private val day = LocalDate.of(2026, 10, 29)
+    private val day = LocalDate(2026, 10, 29)
 
     @Test fun `a backup is named by its day, and its temp name is never one`() {
         assertEquals("unstrap-backup-2026-10-29.zip", BackupFiles.name(day))

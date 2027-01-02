@@ -1,13 +1,16 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.phoneZone
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -41,9 +44,9 @@ class RoomDayRepositoryTest {
     @get:Rule val zone = ZoneRule()
 
     private lateinit var db: OpenStrapDatabase
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
 
-    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).toEpochSecond(ZoneOffset.UTC)
+    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).epochSeconds(TimeZone.UTC)
 
     /** Last night's sleep, a shorter one after it the same night, the night before's, and today's nap. */
     private val main = SleepSession(at(date.minusDays(1), 23), at(date, 7), score = 80)
@@ -79,7 +82,7 @@ class RoomDayRepositoryTest {
 
     @Test fun `the main sleep follows the same rule as the widgets`() {
         val d = day()
-        assertEquals(SleepHistory.mainSleep(listOf(main, short, before, nap), SleepHistory.endingOn(date)), d.sleep.main)
+        assertEquals(SleepHistory.mainSleep(listOf(main, short, before, nap), SleepHistory.endingOn(date, phoneZone())), d.sleep.main)
     }
 
     @Test fun `a deleted main sleep gives way to the next, and with none left the longest deleted is offered back`() = runBlocking {
@@ -95,7 +98,7 @@ class RoomDayRepositoryTest {
     @Test fun `the nights run the fortnight to the day shown`() {
         val d = day()
         assertEquals(SleepHistory.NIGHTS, d.nights.size)
-        assertEquals(date, d.nights.last().day)
+        assertEquals(date, d.nights.last().date)
         assertEquals(main, d.nights.last().session)
         assertEquals(60f, d.nights.last().hrv)
         assertEquals(listOf(60), d.sleepHrv.map { it.milliseconds })
@@ -109,7 +112,7 @@ class RoomDayRepositoryTest {
             db.healthDao().insertSpo2(listOf(Spo2Sample(at(oldest.minusDays(1), 23, 30), 95)))
         }
         val d = day { n -> n.nights.first().spo2 != null }
-        assertEquals(oldest, d.nights.first().day)
+        assertEquals(oldest, d.nights.first().date)
         assertEquals(95f, d.nights.first().spo2)
     }
 
@@ -119,10 +122,10 @@ class RoomDayRepositoryTest {
             val dao = db.healthDao()
             // Enough readings on both days for an estimate of 70, but the strap sent its own for yesterday only.
             for (d in listOf(yesterday, date)) dao.insertHeartRate((0 until 8 * 60).map { HeartRateSample(at(d, 10) + it * 60L, 70) })
-            dao.insertRestingHr(listOf(RestingHeartRate(yesterday.toKotlinLocalDate(), 52)))
+            dao.insertRestingHr(listOf(RestingHeartRate(yesterday, 52)))
         }
         val d = day { it.restingTrend.last().value != null && it.restingTrend[5].value != null }
-        assertEquals(listOf(DayValue(yesterday.toKotlinLocalDate(), 52f), DayValue(date.toKotlinLocalDate(), 70f)), d.restingTrend.takeLast(2))
+        assertEquals(listOf(DayValue(yesterday, 52f), DayValue(date, 70f)), d.restingTrend.takeLast(2))
         assertEquals(listOf(false, true), d.restingEstimated.takeLast(2))
     }
 

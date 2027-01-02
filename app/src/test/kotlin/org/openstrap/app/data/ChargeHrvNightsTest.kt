@@ -1,8 +1,12 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -29,14 +33,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChargeHrvNightsTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
     private val nights = 20
 
-    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime.of(h, m)).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime(h, m)).epochSeconds(zone)
 
     /**
      * The first point of the day's Charge and tonight's HRV contributor, with tonight's HRV at [tonightHrv] and every

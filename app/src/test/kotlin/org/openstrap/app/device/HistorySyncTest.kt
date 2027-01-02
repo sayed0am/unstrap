@@ -1,5 +1,14 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.scores.DayKey
+import kotlinx.datetime.atTime
+import kotlinx.datetime.number
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -37,10 +46,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
-import java.time.temporal.ChronoUnit
+import kotlin.time.Instant
 
 /**
  * A strap with no channel endpoints that speaks the device side of GDSP over HUAMI(0004) and (0005) (04 §1): it answers the version query with
@@ -101,9 +107,9 @@ private class SimulatedStrap : BluetoothLink {
                 val chunk = held.filter { it.first >= since }.ifEmpty { if (wraps) held.sortedBy { it.first } else emptyList() }
                     .take(perChunk[type] ?: 2)
                 pending = chunk.fold(ByteArray(0)) { acc, r -> acc + r.second }
-                val header = Instant.ofEpochSecond(chunk.firstOrNull()?.first ?: since).atZone(ZoneOffset.UTC)
+                val header = Instant.fromEpochSeconds(chunk.firstOrNull()?.first ?: since).toLocalDateTime(TimeZone.UTC)
                 val w = ByteWriter().u8(0x10).u8(1).u8(1).u32(pending.size.toLong())
-                    .u16(header.year).u8(header.monthValue).u8(header.dayOfMonth).u8(header.hour).u8(header.minute).u8(header.second).u8(0)
+                    .u16(header.year).u8(header.month.number).u8(header.day).u8(header.hour).u8(header.minute).u8(header.second).u8(0)
                 control(w.u8(0).toByteArray())
             }
             FetchCodec.OP_TRANSFER -> {
@@ -142,7 +148,7 @@ class HistorySyncTest {
     private val cursors = MemoryCursors()
     private val state = MutableStateFlow<SyncState>(SyncState.Idle)
     private val log = mutableListOf<String>()
-    private val zone = ZoneId.systemDefault()
+    private val zone = phoneZone()
 
     /** Ten hours ago, on a whole minute: inside the first sync's two day lookback. */
     private val base = (System.currentTimeMillis() / 1000 - 10 * 3600) / 60 * 60
@@ -174,7 +180,7 @@ class HistorySyncTest {
     }
 
     /** The stored key of the day [ts] falls on here: its date's UTC midnight. */
-    private fun dayKey(ts: Long) = org.openstrap.app.data.DayKey.of(Instant.ofEpochSecond(ts).atZone(zone).toLocalDate())
+    private fun dayKey(ts: Long) = DayKey.of(Days.date(ts, zone))
 
     private fun key(t: HistoryDataType) = "gdsp_${t.code}"
 
@@ -320,7 +326,7 @@ class HistorySyncTest {
         seedStrap()
         fun night(ts: Long) = ts to ByteWriter().u32(ts).u32(ts).u8(1).toByteArray().copyOf(594)
         val type = HistoryDataType.SLEEP_RESULT.code
-        val today = org.openstrap.app.data.Days.start(now, zone)
+        val today = Days.start(now, zone)
         // The record dated ahead comes first, as on the strap of issue 113, then the rest, and then the buffer again.
         strap.records[type] = listOf(night(now + 15 * day), night(today), night(today - 20 * day))
         strap.wraps = true
@@ -383,7 +389,7 @@ class HistorySyncTest {
 
     /** Two days ago at the start of the half day it is now, where Zepp starts a type with no cursor. */
     private fun twoDaysBack(): Long =
-        Instant.ofEpochSecond(now).atZone(zone).minusDays(2).let { it.withHour(it.hour / 12 * 12) }.truncatedTo(ChronoUnit.HOURS).toEpochSecond()
+        Instant.fromEpochSeconds(now).toLocalDateTime(zone).let { it.date.minusDays(2).atTime(it.hour / 12 * 12, 0).epochSeconds(zone) }
 
     @Test fun `a type with no cursor starts two days back at the half day, as Zepp`() = runTest {
         // Forget strap cleared the cursors, and the strap was away for longer than two days.
@@ -408,12 +414,12 @@ class HistorySyncTest {
         val saved = java.util.TimeZone.getDefault()
         java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Kathmandu"))
         try {
-            val kathmandu = ZoneId.of("Asia/Kathmandu")
+            val kathmandu = TimeZone.of("Asia/Kathmandu")
             cursors.values[key(HistoryDataType.RESTING_HEART_RATE)] = base
             strap.records[HistoryDataType.RESTING_HEART_RATE.code] = emptyList()
             runSync()
             val start = strap.starts.first { it.first == HistoryDataType.RESTING_HEART_RATE.code }.second
-            assertEquals(Instant.ofEpochSecond(base).atZone(kathmandu).toLocalDate().atStartOfDay(kathmandu).toEpochSecond(), start)
+            assertEquals(Days.start(Days.date(base, kathmandu), kathmandu), start)
         } finally {
             java.util.TimeZone.setDefault(saved)
         }
@@ -423,7 +429,7 @@ class HistorySyncTest {
         cursors.values[key(HistoryDataType.SLEEP_RESULT)] = base
         strap.records[HistoryDataType.SLEEP_RESULT.code] = emptyList()
         runSync()
-        assertEquals(org.openstrap.app.data.Days.start(base, zone), strap.starts.first { it.first == HistoryDataType.SLEEP_RESULT.code }.second)
+        assertEquals(Days.start(base, zone), strap.starts.first { it.first == HistoryDataType.SLEEP_RESULT.code }.second)
 
         strap.starts.clear()
         cursors.values[key(HistoryDataType.SLEEP_RESULT)] = now - 60 * day
@@ -438,7 +444,7 @@ class HistorySyncTest {
         strap.records[HistoryDataType.ACTIVITY.code] = emptyList()
         strap.records[HistoryDataType.DAILY_MAX_EXERCISE_HR.code] = listOf(base to ByteWriter().u32(base).u8(0).u8(150).toByteArray())
         runSync()
-        assertEquals(org.openstrap.app.data.Days.start(base, zone), strap.starts.first { it.first == HistoryDataType.DAILY_MAX_EXERCISE_HR.code }.second)
+        assertEquals(Days.start(base, zone), strap.starts.first { it.first == HistoryDataType.DAILY_MAX_EXERCISE_HR.code }.second)
         assertEquals(base - 5 * day, cursors.values[key(HistoryDataType.DAILY_MAX_EXERCISE_HR)])
     }
 

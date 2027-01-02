@@ -3,7 +3,7 @@ package org.openstrap.app.ui.glow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.scores.HeartZones
@@ -14,10 +14,10 @@ import org.openstrap.core.scores.Workouts
 class SummaryHeroTest {
     private val start = 1_792_000_000L
 
-    private fun summary(seconds: Long, sport: Int, bpm: Int? = null): PhoneSummary {
+    private fun summary(seconds: Long, sport: Int, bpm: Int? = null): WorkoutSummaryData {
         val w = AppWorkout(start, start + seconds, sport, averageHeartRate = bpm)
         val hr = if (bpm == null) emptyList() else (0L until seconds step 5).map { AppWorkoutHeartRate(start, start + it, bpm, false) }
-        return PhoneSummary(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null)
+        return WorkoutSummaryData(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null)
     }
 
     @Test

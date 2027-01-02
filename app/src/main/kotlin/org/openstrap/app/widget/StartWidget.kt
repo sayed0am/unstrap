@@ -1,5 +1,9 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Phase
+import kotlin.time.Clock
+import org.openstrap.core.scores.phoneZone
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -37,8 +41,6 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.unit.ColorProvider
-import java.time.Instant
-import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
@@ -73,10 +75,10 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
 
     /** The debug gallery's sample, Moment's recording card too. */
     internal fun sampleShown(): Shown {
-        val idle = WidgetSamples.start(Instant.now(), ZoneId.systemDefault())
+        val idle = WidgetSamples.start(Clock.System.now(), phoneZone())
         // The debug gallery's recording sample: a walk 24 minutes in at 112 bpm, zone 2.
         val model = if (WidgetRefresh.recordingOverride) {
-            idle.copy(recording = WidgetSamples.recording(Instant.now(), ZoneId.systemDefault()))
+            idle.copy(recording = WidgetSamples.recording(Clock.System.now(), phoneZone()))
         } else idle
         return Shown(model, GlowMood.Day)
     }
@@ -98,11 +100,11 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
             val recording = (read.state as? WorkoutState.Recording)?.let { r ->
                 val w = r.workout
                 val bpm = read.bpm.takeIf { !r.paused }
-                val now = data.now.epochSecond
+                val now = data.now.epochSeconds
                 StartRecordingInput(
                     w.sportType, w.start, WorkoutRecorder.activeSeconds(w, now), r.paused,
                     bpm = bpm, zone = WorkoutRecorder.liveZone(bpm, r.maxHeartRate, read.zones),
-                    resting = r.resting || r.phase(now) is org.openstrap.core.scores.Phase.Rest,
+                    resting = r.resting || r.phase(now) is Phase.Rest,
                     asking = r.endPrompt != null,
                     figures = recordingFigures(r, WorkoutRecorder.activeSeconds(w, now), read.live),
                 )
@@ -125,7 +127,7 @@ internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: Liv
     val all = when {
         r.strength -> listOf(
             r.setsCounted.toString() to s.get(Res.string.workout_live_figure_sets),
-            org.openstrap.core.scores.Strength.kgLifted(r.sets)?.let { org.openstrap.core.scores.Strength.kgText(it) } to
+            Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to
                 s.get(Res.string.workout_live_figure_kg_lifted),
             kcal,
         )

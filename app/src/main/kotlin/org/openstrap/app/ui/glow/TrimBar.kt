@@ -38,7 +38,7 @@ import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
@@ -85,8 +85,8 @@ internal object Trim {
      */
     fun snap(time: Long, step: Long, keep: List<Long> = emptyList()): Long {
         if (step <= 1) return time
-        val snapped = Math.floorDiv(time + step / 2, step) * step
-        return keep.firstOrNull { Math.floorDiv(it, step) * step == snapped } ?: snapped
+        val snapped = (time + step / 2).floorDiv(step) * step
+        return keep.firstOrNull { it.floorDiv(step) * step == snapped } ?: snapped
     }
 
     /**
@@ -148,10 +148,10 @@ internal object Trim {
     }
 
     private fun floor(time: Long, step: Long) =
-        if (step <= 1 || time == Long.MIN_VALUE || time == Long.MAX_VALUE) time else Math.floorDiv(time, step) * step
+        if (step <= 1 || time == Long.MIN_VALUE || time == Long.MAX_VALUE) time else time.floorDiv(step) * step
 
     private fun ceil(time: Long, step: Long) =
-        if (step <= 1 || time == Long.MIN_VALUE || time == Long.MAX_VALUE) time else -Math.floorDiv(-time, step) * step
+        if (step <= 1 || time == Long.MIN_VALUE || time == Long.MAX_VALUE) time else -(-time).floorDiv(step) * step
 }
 
 /**
@@ -295,7 +295,7 @@ internal fun HaloTrimSheet(trim: WorkoutTrim) {
 
 /** What the sheet holds: the kept times, the [TrimBar] with its zone colours, the hint and the two buttons. */
 @Composable
-internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit, onCancel: () -> Unit) {
+internal fun HaloTrimContent(summary: WorkoutSummaryData, onSave: (Long, Long) -> Unit, onCancel: () -> Unit) {
     val heartZones = LocalHeartZones.current
     val a = summary.analysis
     val first = summary.recordedStart

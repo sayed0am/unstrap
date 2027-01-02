@@ -1,11 +1,15 @@
 package org.openstrap.app.update
 
-import org.openstrap.app.R
+import kotlin.time.Instant
+import kotlinx.datetime.toLocalDateTime
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.app.R
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.DayWords
-import java.time.ZoneId
-import java.util.Locale
+import kotlinx.datetime.TimeZone
 
 /**
  * The words of updates on the You and Updates pages and in their notifications. Here rather than in ui, so the update
@@ -18,8 +22,8 @@ object UpdateCopy {
         state: UpdateState,
         installed: String,
         now: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault(),
+        zone: TimeZone = phoneZone(),
+        locale: PhoneLocale = phoneLocale(),
         strings: PhoneStrings = PhoneStrings.app,
     ): String {
         val newest = Releases.newer(state.releases, installed).firstOrNull()
@@ -33,8 +37,8 @@ object UpdateCopy {
     fun checkStatus(
         state: UpdateState,
         now: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault(),
+        zone: TimeZone = phoneZone(),
+        locale: PhoneLocale = phoneLocale(),
         strings: PhoneStrings = PhoneStrings.app,
     ): String {
         if (state.check == Check.Checking) return strings.get(R.string.update_check_checking)
@@ -54,8 +58,8 @@ object UpdateCopy {
         state: UpdateState,
         installed: String,
         now: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault(),
+        zone: TimeZone = phoneZone(),
+        locale: PhoneLocale = phoneLocale(),
         strings: PhoneStrings = PhoneStrings.app,
     ): String = strings.format(R.string.you_updates_footnote, checkStatus(state, now, zone, locale, strings), installed)
 
@@ -101,8 +105,8 @@ object UpdateCopy {
         strings.format(R.string.update_megabytes, bytes / 1_000_000.0)
 
     /** When a release came out, beside its version over its notes: "25 Oct 2026". */
-    fun date(publishedAt: java.time.Instant, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
-        DayWords.dayMonthYear(publishedAt.atZone(zone).toLocalDate(), locale)
+    fun date(publishedAt: Instant, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale()): String =
+        DayWords.dayMonthYear(publishedAt.toLocalDateTime(zone).date, locale)
 
     /** A new release's notification title. */
     fun availableTitle(release: Release, strings: PhoneStrings = PhoneStrings.app): String =

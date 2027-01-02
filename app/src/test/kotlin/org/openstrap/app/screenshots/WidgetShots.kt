@@ -1,5 +1,8 @@
 package org.openstrap.app.screenshots
 
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
 import android.app.Application
 import android.content.Context
 import android.appwidget.AppWidgetProviderInfo
@@ -35,10 +38,8 @@ import org.openstrap.app.widget.StepsWidget
 import org.openstrap.app.widget.WidgetSamples
 import org.openstrap.app.widget.WidgetSizes
 import org.openstrap.ui.drawing.GlowMood
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -130,9 +131,9 @@ class WidgetShots {
 
     private companion object {
         /** The sample day is fixed (the widgets' own preview uses today's date, which would move the week's pictures). */
-        val DAY: LocalDate = LocalDate.of(2026, 11, 13)
-        val ZONE: ZoneId = ZoneOffset.UTC
-        val NOW: Instant = DAY.atTime(13, 0).toInstant(ZoneOffset.UTC)
+        val DAY: LocalDate = LocalDate(2026, 11, 13)
+        val ZONE: TimeZone = TimeZone.UTC
+        val NOW: Instant = DAY.atTime(13, 0).toInstant(TimeZone.UTC)
         val LOCALE: Locale = Locale.US
         val SIZES = listOf("small" to WidgetSizes.Small, "wide" to WidgetSizes.Wide, "large" to WidgetSizes.Large)
     }

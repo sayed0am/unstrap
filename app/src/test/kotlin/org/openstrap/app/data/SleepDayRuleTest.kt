@@ -1,7 +1,12 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -10,7 +15,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,7 +47,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SleepDayRuleTest {
-    private val zone: ZoneId = ZoneId.of("Asia/Kathmandu")
+    private val zone: TimeZone = TimeZone.of("Asia/Kathmandu")
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -53,9 +57,9 @@ class SleepDayRuleTest {
 
     @After fun close() = db.close()
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
 
-    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).epochSeconds(zone)
 
     private fun day(d: LocalDate): DayData = runBlocking {
         withTimeout(10_000) { RoomDayRepository(health, LiveSteps()).day(d, isToday = false).first() }
@@ -82,7 +86,7 @@ class SleepDayRuleTest {
         // The strap saw 21:00 to 23:45 and gave it that day. The user says it ran to 02:30.
         val strap = SleepSession(at(date.minusDays(1), 21), at(date.minusDays(1), 23, 45), DayKey.of(date.minusDays(1)), score = 60)
         dao.insertSleepSessions(listOf(strap))
-        dao.insertStrapReadiness(listOf(StrapReadinessRow(date.minusDays(1).toKotlinLocalDate(), 1, 70, null, null, null, null, sleepHrv = 77, sleepRestingHr = 51, algorithmVersion = "t")))
+        dao.insertStrapReadiness(listOf(StrapReadinessRow(date.minusDays(1), 1, 70, null, null, null, null, sleepHrv = 77, sleepRestingHr = 51, algorithmVersion = "t")))
         assertEquals(strap.end, compute(date.minusDays(1)).tonight?.end)
 
         val moved = at(date, 2, 30)
@@ -134,15 +138,15 @@ class SleepDayRuleTest {
 
     @Test
     fun `on the days the clocks change a night belongs to the day it ended`() {
-        val berlin = ZoneId.of("Europe/Berlin")
-        val autumn = LocalDate.of(2026, 10, 25)
-        fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).atZone(berlin).toEpochSecond()
+        val berlin = TimeZone.of("Europe/Berlin")
+        val autumn = LocalDate(2026, 10, 25)
+        fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).epochSeconds(berlin)
         // 25 hours that day: 23:30 is still in it, and 00:10 the next morning is not.
         val late = SleepSession(at(autumn, 15), at(autumn, 23, 30))
         val next = SleepSession(at(autumn, 22), at(autumn.plusDays(1), 0, 10))
         assertEquals(autumn, SleepHistory.nightOf(late, berlin))
         assertEquals(autumn.plusDays(1), SleepHistory.nightOf(next, berlin))
-        val spring = LocalDate.of(2026, 3, 29)
+        val spring = LocalDate(2026, 3, 29)
         val short = SleepSession(at(spring.minusDays(1), 23), at(spring, 7))
         assertEquals(mapOf(spring to short), SleepHistory.mainSleeps(listOf(short), berlin))
     }

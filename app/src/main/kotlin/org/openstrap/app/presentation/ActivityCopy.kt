@@ -1,8 +1,13 @@
 package org.openstrap.app.presentation
 
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
+import org.openstrap.core.scores.LongRun
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.UsualSteps
 import org.openstrap.ui.words.*
@@ -61,7 +66,7 @@ internal object ActivityCopy {
     }
 
     /** An hour's steps in the headline while it's tapped: "steps, 09:00 to 10:00". */
-    fun hourLabel(hour: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun hourLabel(hour: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         fun clock(h: Int) = TimeOfDay.minutes(h * MINUTES_PER_HOUR, locale = locale)
         return strings.format(Res.string.core_activity_hour_label, clock(hour), clock(hour + 1))
     }
@@ -81,9 +86,9 @@ internal object ActivityCopy {
     }
 
     /** What drops off tomorrow: the oldest day's points. Null when that day earned none. */
-    fun dropsOff(oldest: LocalDate, points: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
+    fun dropsOff(oldest: LocalDate, points: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? {
         if (points <= 0) return null
-        val day = oldest.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        val day = oldest.dayOfWeek.written(NameLength.Full, locale)
         return strings.plural(Res.plurals.core_activity_points_drop_off, points, points, day)
     }
 
@@ -159,7 +164,7 @@ internal object ActivityCopy {
 
     /** The band's label: "Your usual, 30 to 50". */
     fun usualBandLabel(band: ClosedFloatingPointRange<Float>, strings: Strings = Strings.app): String =
-        strings.format(Res.string.core_activity_usual_band, Math.round(band.start), Math.round(band.endInclusive))
+        strings.format(Res.string.core_activity_usual_band, rounded(band.start), rounded(band.endInclusive))
 
     /**
      * The day's sentence: how it sits among your recent days ([percentile], the share of the last 90 days' loads at or
@@ -177,8 +182,8 @@ internal object ActivityCopy {
         )
     }
 
-    /** A run much longer than the month's longest ([org.openstrap.core.scores.Recovery.longRun]), in a sentence. */
-    fun longRun(run: org.openstrap.core.scores.LongRun, today: Boolean, strings: Strings = Strings.app): String = strings.format(
+    /** A run much longer than the month's longest ([Recovery.longRun]), in a sentence. */
+    fun longRun(run: LongRun, today: Boolean, strings: Strings = Strings.app): String = strings.format(
         if (today) Res.string.core_activity_load_long_run_today else Res.string.core_activity_load_long_run_day, run.percentLonger,
     )
 
@@ -228,7 +233,7 @@ internal object ActivityCopy {
      * "Tuesday at 18:30", "Tue 13 Oct at 18:30".
      */
     fun ended(
-        date: LocalDate, clock: String, today: LocalDate, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        date: LocalDate, clock: String, today: LocalDate, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String =
         strings.format(Res.string.core_activity_ended, DayWords.inSentence(date, today, locale), clock)
 

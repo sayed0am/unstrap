@@ -6,11 +6,11 @@ import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.phone.Restored
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupState
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 
 class BackupCopyTest {
-    private val utc = ZoneId.of("UTC")
+    private val utc = TimeZone.of("UTC")
     private val now = 1792195200L + 20 * 3600 // 2026-10-17T20:00Z
     private val on = BackupState("content://tree", "Drive backups", null, null, null)
 

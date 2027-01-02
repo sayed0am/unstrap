@@ -1,6 +1,7 @@
 package org.openstrap.app.presentation
 
-import java.util.Locale
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.words.*
 
 /**
@@ -62,7 +63,7 @@ object WorkoutWords {
      * A finished kilometre or mile, [index] from 0: "Km 3 in 5:42", "Mile 3 in 8:40". The live screens and the summary
      * all name one this way.
      */
-    fun split(index: Int, seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun split(index: Int, seconds: Long, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(
             Units.res(Res.string.core_workout_split, Res.string.core_workout_split_mile), index + 1, Units.workoutClock(seconds, locale),
         )

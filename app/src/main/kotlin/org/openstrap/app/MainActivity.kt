@@ -1,5 +1,6 @@
 package org.openstrap.app
 
+import org.openstrap.core.scores.today
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -39,11 +40,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import dev.chrisbanes.haze.rememberHazeState
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.openstrap.app.data.daily
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.WorkoutState
@@ -63,8 +63,6 @@ import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.dashboard.Reselect
 import org.openstrap.app.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.ui.dashboard.StrapPreview
-import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.dashboard.select
 import org.openstrap.app.ui.dashboard.syncStopped
 import org.openstrap.app.ui.glow.LiveHeroHooks
 import org.openstrap.app.ui.glow.LocalHideTabBar
@@ -228,7 +226,7 @@ class MainActivity : ComponentActivity() {
             navRequests.send(NavRequest.OpenUpdates)
         }
         intent.getStringExtra(EXTRA_OPEN_METRIC)?.let { route ->
-            val day = intent.getStringExtra(EXTRA_METRIC_DAY)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+            val day = intent.getStringExtra(EXTRA_METRIC_DAY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             intent.removeExtra(EXTRA_OPEN_METRIC)
             intent.removeExtra(EXTRA_METRIC_DAY)
             navRequests.send(NavRequest.OpenDetail(route, day))
@@ -441,7 +439,7 @@ private fun AppRoot(
             firmwareInstalling = firmwareInstalling,
             firmwareClosed = firmwareVm::reset,
             selectDay = dayVm::select,
-            today = { dayVm.select(LocalDate.now()) },
+            today = { dayVm.select(today()) },
             strapOpened = { growFrom = growOrigin.take() },
             showWorkout = { container.workout.minimized.value = false },
         ),
@@ -465,8 +463,8 @@ private fun AppRoot(
     // to the tab before, then to Today. On Today looking at a past day, back first returns to today. Only Today's back
     // leaves the app.
     val subScreenOpen = nav.stack(nav.current).isNotEmpty() || nav.pages.isNotEmpty()
-    val now = LocalDate.now()
-    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.javaDate != now)) {
+    val now = today()
+    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.date != now)) {
         if (nav.back(firmwareInstalling(), running != null) == BackResult.AtHome) dayVm.select(now)
     }
     // Back handlers on tabs that aren't showing (they stay composed, stacks and all) answer to a dispatcher nobody

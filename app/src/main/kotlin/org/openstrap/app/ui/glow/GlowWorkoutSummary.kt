@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.EdgeNeutral
 import org.openstrap.ui.parts.HaloButton
@@ -81,7 +82,7 @@ import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.CalmDownLine
 import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.WorkoutDetailCopy
@@ -125,7 +126,7 @@ private const val BeforeS = 60L
  */
 @Composable
 fun GlowWorkoutSummaryScreen(
-    summary: PhoneSummary?,
+    summary: WorkoutSummaryData?,
     calmDown: CalmDown?,
     liveRoute: List<Route.Point>,
     workouts: List<WorkoutAnalysis>,
@@ -305,7 +306,7 @@ private fun heroTimes(a: WorkoutAnalysis): String {
  * readings arrive. The heart rate now shows under them while it's live.
  */
 @Composable
-private fun CalmDownHero(summary: PhoneSummary, live: CalmDown?, usualDrop: Int?, onInfo: () -> Unit) {
+private fun CalmDownHero(summary: WorkoutSummaryData, live: CalmDown?, usualDrop: Int?, onInfo: () -> Unit) {
     val a = summary.analysis
     val now by produceState(System.currentTimeMillis() / 1000, live?.until) {
         // Ticks only while the calm down is still live, for the line and the minute.
@@ -394,7 +395,7 @@ private fun DropLine(readings: List<Pair<Long, Int>>, end: Long, after: Color, m
  * nothing without a route that goes somewhere. A tap opens the route map page ([RouteMapPage]).
  */
 @Composable
-internal fun RouteMap(summary: PhoneSummary, modifier: Modifier = Modifier) {
+internal fun RouteMap(summary: WorkoutSummaryData, modifier: Modifier = Modifier) {
     if (!Route.mappable(summary.route)) return
     val line = rememberRouteLine(summary)
     val model = routeMapModel()
@@ -416,7 +417,7 @@ internal fun RouteMap(summary: PhoneSummary, modifier: Modifier = Modifier) {
 internal fun ZonesList(zones: ZoneSeconds, maxHr: Int) = HaloCard { ZonesBlock(zones, maxHr) }
 
 /** The kilometres of [summary]'s route with their times, for a run's splits ([SplitsList], the run card). */
-internal fun splitRowsOf(summary: PhoneSummary, liveRoute: List<Route.Point>): List<SplitRow> {
+internal fun splitRowsOf(summary: WorkoutSummaryData, liveRoute: List<Route.Point>): List<SplitRow> {
     val a = summary.analysis
     val route = summary.route.ifEmpty { liveRoute.filter { it.t in a.shownStart..a.end } }
     return SummaryCopy.splitRows(
@@ -428,7 +429,7 @@ internal fun splitRowsOf(summary: PhoneSummary, liveRoute: List<Route.Point>): L
  * [summary]'s laps worth listing beside its [rows] (splits): none when there is only one lap, and none when the laps cut
  * the route where the splits do, which would list the same distances twice. Only manual laps show beside splits.
  */
-internal fun manualLaps(summary: PhoneSummary, rows: List<SplitRow>): List<org.openstrap.core.scores.WorkoutRecorder.Lap> {
+internal fun manualLaps(summary: WorkoutSummaryData, rows: List<SplitRow>): List<WorkoutRecorder.Lap> {
     val laps = summary.laps.takeIf { it.size > 1 }.orEmpty()
     val same = rows.isNotEmpty() && laps.size == rows.size &&
         laps.indices.all { kotlin.math.abs((laps[it].end - laps[it].start) - rows[it].seconds) <= 1 }
@@ -440,7 +441,7 @@ internal fun manualLaps(summary: PhoneSummary, rows: List<SplitRow>): List<org.o
  * Nothing without any of them. Returns whether it showed anything.
  */
 @Composable
-internal fun SplitsList(summary: PhoneSummary, liveRoute: List<Route.Point>): Boolean {
+internal fun SplitsList(summary: WorkoutSummaryData, liveRoute: List<Route.Point>): Boolean {
     val heartZones = LocalHeartZones.current
     val a = summary.analysis
     val maxHr = a.maxHeartRate

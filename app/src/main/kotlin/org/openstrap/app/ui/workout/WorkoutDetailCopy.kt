@@ -1,10 +1,15 @@
 package org.openstrap.app.ui.workout
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.decimalNumber
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PLAIN_LOCALE
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.presentation.Units
@@ -115,10 +120,10 @@ object WorkoutDetailCopy {
      * "yesterday" when [midLine], after other words.
      */
     fun day(
-        start: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        start: Long, today: LocalDate, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(),
         midLine: Boolean = false,
     ): String {
-        val date = Instant.ofEpochSecond(start).atZone(zone).toLocalDate()
+        val date = Days.date(start, zone)
         return if (midLine) DayWords.inSentence(date, today, locale) else DayWords.relative(date, today, locale)
     }
 
@@ -129,7 +134,7 @@ object WorkoutDetailCopy {
      */
     fun facts(
         meters: Float?, fromSteps: Boolean, pausedSeconds: Long, steps: Int?, calories: Int?, activeKcal: Int? = null,
-        locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): List<WorkoutFact> =
         listOfNotNull(
             meters?.takeIf { it >= Units.SHOWN_FROM_METERS }?.let { m ->
@@ -184,7 +189,7 @@ object WorkoutDetailCopy {
      * got there without a time, or "Not reached, 212 of 300" from [activeKcal]. Null for no target or another kind.
      */
     fun targetFact(
-        target: String?, reachedSeconds: Long?, activeKcal: Int?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        target: String?, reachedSeconds: Long?, activeKcal: Int?, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): WorkoutFact? {
         val k = WorkoutTarget.parse(target) as? WorkoutTarget.Kcal ?: return null
         val status = when {
@@ -233,7 +238,7 @@ object WorkoutDetailCopy {
         else -> 4
     }
 
-    private fun one(x: Float) = String.format(Locale.ROOT, "%.1f", x)
+    private fun one(x: Float) = decimalNumber(x, 1, PLAIN_LOCALE)
 
     /**
      * The strap's own records of a phone workout, in the sheet: one's figures, or each of several by its start, so a
@@ -280,7 +285,7 @@ object WorkoutDetailCopy {
         val rows = listOfNotNull(
             load?.let { l ->
                 strings.get(Res.string.workout_detail_row_load) to (
-                    usualLoad?.let { strings.format(Res.string.workout_detail_load_text_usual, l, Math.round(it)) }
+                    usualLoad?.let { strings.format(Res.string.workout_detail_load_text_usual, l, rounded(it)) }
                         ?: strings.format(Res.string.workout_detail_load_text, l)
                     )
             },
@@ -307,7 +312,7 @@ object WorkoutDetailCopy {
                 strings.get(Res.string.workout_detail_row_drop) to sentences(meaning, value, strings)
             },
             vo2max?.let {
-                strings.get(Res.string.workout_detail_row_vo2max) to strings.format(Res.string.workout_detail_vo2max_text, Math.round(it))
+                strings.get(Res.string.workout_detail_row_vo2max) to strings.format(Res.string.workout_detail_vo2max_text, rounded(it))
             },
             strings.get(Res.string.workout_detail_row_where) to strings.get(
                 when {

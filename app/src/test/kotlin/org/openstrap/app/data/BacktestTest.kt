@@ -1,9 +1,11 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -27,15 +29,15 @@ import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** The backtest harness against a real database: one row per day, with the strap's score, check-in and tags beside ours. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class BacktestTest {
-    private val zone = ZoneId.of("UTC")
-    private val first = LocalDate.of(2026, 9, 1)
+    private val zone = TimeZone.of("UTC")
+    private val first = LocalDate(2026, 9, 1)
     private lateinit var db: OpenStrapDatabase
 
     @Before fun open() {
@@ -47,7 +49,7 @@ class BacktestTest {
     private suspend fun fill(nights: Int) {
         val d = db.healthDao()
         for (n in 0 until nights) {
-            val morning = first.plusDays(n.toLong()).atStartOfDay(zone).toEpochSecond()
+            val morning = Days.start(first.plusDays(n.toLong()), zone)
             val start = morning - 3600
             val end = morning + 7 * 3600
             d.insertSleepSessions(listOf(SleepSession(start, end, morning, score = 80, deepMinutes = 90, lightMinutes = 270, remMinutes = 100, awakeMinutes = 20)))
@@ -61,17 +63,17 @@ class BacktestTest {
         fill(20)
         val d = db.healthDao()
         val day10 = first.plusDays(10)
-        val at10 = day10.atStartOfDay(zone).toEpochSecond()
+        val at10 = Days.start(day10, zone)
         // Day 11's score is one Zepp's phone code wrote back to the strap.
         val day11 = day10.plusDays(1)
         d.insertStrapReadiness(
             listOf(
-                StrapReadinessRow(day10.toKotlinLocalDate(), at10, 88, 80, 75, 100, 100, 50, 54, "4.3"),
-                StrapReadinessRow(day11.toKotlinLocalDate(), at10 + 86_400, 84, 80, 75, 100, 100, 50, 54, "4.4"),
+                StrapReadinessRow(day10, at10, 88, 80, 75, 100, 100, 50, 54, "4.3"),
+                StrapReadinessRow(day11, at10 + 86_400, 84, 80, 75, 100, 100, 50, 54, "4.4"),
             ),
         )
-        d.insertCheckIns(listOf(CheckInRow(day10.toKotlinLocalDate(), 4, at10)))
-        d.insertDayTags(listOf(DayTagRow(day10.toKotlinLocalDate(), "alcohol"), DayTagRow(day10.toKotlinLocalDate(), "travel")))
+        d.insertCheckIns(listOf(CheckInRow(day10, 4, at10)))
+        d.insertDayTags(listOf(DayTagRow(day10, "alcohol"), DayTagRow(day10, "travel")))
 
         val rows = Backtest(d, zone).run(first, first.plusDays(19), UserProfile(birthYear = 1990, sex = UserProfile.Sex.Male))
         assertEquals(20, rows.size)
@@ -140,9 +142,9 @@ class BacktestTest {
         val dao = target.healthDao()
         val sleeps = dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2)
         assumeTrue("no sleep in the database", sleeps.isNotEmpty())
-        val z = ZoneId.systemDefault()
-        val from = java.time.Instant.ofEpochSecond(sleeps.first().end).atZone(z).toLocalDate()
-        val to = java.time.Instant.ofEpochSecond(sleeps.last().end).atZone(z).toLocalDate()
+        val z = phoneZone()
+        val from = Days.date(sleeps.first().end, z)
+        val to = Days.date(sleeps.last().end, z)
         val rows = Backtest(dao, z).run(from, to, profile)
         val out = File(System.getProperty("openstrap.backtestOut")?.takeIf { it.isNotBlank() } ?: "build/backtest.csv")
         out.absoluteFile.parentFile?.mkdirs()

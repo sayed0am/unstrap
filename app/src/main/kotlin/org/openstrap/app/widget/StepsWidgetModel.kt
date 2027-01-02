@@ -1,11 +1,13 @@
 package org.openstrap.app.widget
 
-import java.text.DecimalFormatSymbols
-import java.time.LocalDate
-import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.data.Weeks
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.ui.presentation.firstDay
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import java.text.DecimalFormatSymbols
+import kotlinx.datetime.LocalDate
+import org.openstrap.app.R
+import org.openstrap.core.scores.Weeks
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
@@ -94,7 +96,7 @@ data class StepsWidgetModel(
          */
         fun from(
             today: LocalDate, steps: Int, hourly: List<Float>, hour: Int, goal: Int, past: Map<LocalDate, Int>,
-            locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
+            locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app,
         ): StepsWidgetModel {
             val line = Summaries.runningSteps(hourly, hour)
             val week = week(today, steps, goal, past, locale)
@@ -133,7 +135,7 @@ data class StepsWidgetModel(
          * "11k") and none from 100,000 ("100k"). ASCII digits for the dot font, and [locale]'s decimal mark when it's a
          * comma ("12,3k" in German), which the font has too.
          */
-        fun short(steps: Int, locale: Locale = Locale.getDefault()): String {
+        fun short(steps: Int, locale: PhoneLocale = phoneLocale()): String {
             val tenth = steps % THOUSAND / HUNDRED
             return when {
                 steps < SHORT_FROM -> Units.count(steps.toLong(), Units.DOT_LOCALE)
@@ -146,7 +148,7 @@ data class StepsWidgetModel(
         }
 
         /** "1,568 to go", or "Goal met" from the goal on. */
-        fun toGo(steps: Int, goal: Int, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app): String =
+        fun toGo(steps: Int, goal: Int, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app): String =
             if (steps >= goal) strings.get(R.string.system_widget_steps_goal_met)
             else strings.format(R.string.system_widget_steps_to_go, Units.count((goal - steps).toLong(), locale))
 
@@ -155,8 +157,8 @@ data class StepsWidgetModel(
             strings.format(R.string.system_widget_steps_week, met, strings.plural(R.plurals.system_widget_steps_days, of, of))
 
         /** The days of [today]'s week, from [locale]'s first day ([Weeks]), each as it stands against [goal]. */
-        fun week(today: LocalDate, steps: Int, goal: Int, past: Map<LocalDate, Int>, locale: Locale): List<StepsWeekDay> =
-            Weeks.days(today, Weeks.firstDay(locale)).map { d ->
+        fun week(today: LocalDate, steps: Int, goal: Int, past: Map<LocalDate, Int>, locale: PhoneLocale): List<StepsWeekDay> =
+            Weeks.days(today, locale.firstDay()).map { d ->
                 val letter = DayWords.weekdayNarrow(d, locale)
                 when {
                     d > today -> StepsWeekDay(d, letter, null, StepsDay.ToCome)

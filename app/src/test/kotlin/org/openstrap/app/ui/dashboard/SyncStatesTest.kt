@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDateTime
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,8 +16,8 @@ import org.openstrap.core.strap.SyncState
 
 /** Sync and strap states (spec 4.3): when syncing has stopped, the Up to marker, the stuck hero and the debug previews. */
 class SyncStatesTest {
-    private val zone: ZoneId = ZoneOffset.UTC
-    private fun at(hour: Int, minute: Int = 0) = LocalDateTime.of(2026, 10, 24, hour, minute).toEpochSecond(ZoneOffset.UTC)
+    private val zone: TimeZone = TimeZone.UTC
+    private fun at(hour: Int, minute: Int = 0) = LocalDateTime(2026, 10, 24, hour, minute).epochSeconds(TimeZone.UTC)
     private val connected = ConnectionState.Connected(80, null)
 
     @Test fun `clock times follow the 24 or 12 hour setting`() {

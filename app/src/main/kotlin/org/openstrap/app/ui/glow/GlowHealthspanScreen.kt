@@ -2,6 +2,11 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.daysUntil
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.HaloRow
 import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.RowLead
@@ -55,8 +60,8 @@ private const val BAR_FULL_YEARS = 1.5f
 /** "Updated Sunday, next in 5 days", from the Sunday the estimate was made; a week old or more says only that it's weekly. */
 @Composable
 private fun updatedText(asOf: Long): String {
-    val made = java.time.Instant.ofEpochSecond(asOf).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-    val next = 7 - java.time.temporal.ChronoUnit.DAYS.between(made, java.time.LocalDate.now()).toInt().coerceIn(0, 7)
+    val made = Days.date(asOf, phoneZone())
+    val next = 7 - made.daysUntil(today()).coerceIn(0, 7)
     return when (next) {
         7 -> stringResource(Res.string.glow_healthspan_updated_today)
         1 -> stringResource(Res.string.glow_healthspan_updated_tomorrow)
@@ -82,11 +87,11 @@ fun GlowHealthspanScreen(state: Healthspan.Outcome?, contentPadding: PaddingValu
         r != null -> null
         needsProfile -> profileReminder(state.missing)
         first != null -> TabCopy.firstEstimate(
-            java.time.Instant.ofEpochSecond(first).atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+            Days.date(first, phoneZone()),
         )
         else -> withheld?.reason
     }
-    val shown = r?.estimate?.let { Math.round(it) } ?: state?.age
+    val shown = r?.estimate?.let { rounded(it) } ?: state?.age
     val line = r?.let { TabCopy.habitAgeLine(it.estimate, state.lastWeek, it.low, it.high) }
     val years = stringResource(Res.string.glow_healthspan_years)
     val headline = when {
@@ -113,7 +118,7 @@ fun GlowHealthspanScreen(state: Healthspan.Outcome?, contentPadding: PaddingValu
         }
     }
     if (info) {
-        val here = r?.let { InfoCopy.habitAgeBar(it.age - Math.round(it.estimate)) }
+        val here = r?.let { InfoCopy.habitAgeBar(it.age - rounded(it.estimate)) }
         InfoSheet(InfoCopy.HABIT_AGE, color, here, here?.let { InfoCopy.HERE }, onDismiss = { info = false })
     }
 }

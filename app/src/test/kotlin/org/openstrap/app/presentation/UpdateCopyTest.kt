@@ -8,13 +8,13 @@ import org.openstrap.app.update.InstallFailure
 import org.openstrap.app.update.Release
 import org.openstrap.app.update.ReleaseAsset
 import org.openstrap.app.update.UpdateState
-import java.time.Instant
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 import org.openstrap.app.update.UpdateCopy
 
 class UpdateCopyTest {
-    private val utc = ZoneId.of("UTC")
+    private val utc = TimeZone.of("UTC")
     private val now = 1792195200L + 20 * 3600 // 2026-10-17T20:00Z
     private val apk = ReleaseAsset("OpenStrap-v2.2.0.apk", "https://example.com/a.apk", 20_264_590, "abc")
     private val r220 = Release("v2.2.0", listOf(2, 2, 0), "Notes", Instant.parse("2026-10-25T13:38:41Z"), "https://example.com", apk, null)

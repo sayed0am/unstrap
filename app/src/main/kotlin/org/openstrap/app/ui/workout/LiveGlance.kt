@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.workout
 
-import java.util.Locale
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Games
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.Phase
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +50,7 @@ enum class GlanceAction { Pause, Resume, KeepGoing, End, Open, SetDone, StartSet
  * heart rate's [drop] since the work ended. [everyMinute] work ends on Done.
  */
 data class IntervalMoment(
-    val phase: org.openstrap.core.scores.Phase,
+    val phase: Phase,
     val round: Int,
     val rounds: Int,
     val left: Long? = null,
@@ -147,7 +152,7 @@ data class GlanceInput(
     val fastestSplit: Int? = null,
     val strength: StrengthMoment? = null,
     val interval: IntervalMoment? = null,
-    /** A game's effort so far, 1 to 5 ([org.openstrap.core.scores.Games.effort]). */
+    /** A game's effort so far, 1 to 5 ([Games.effort]). */
     val effort: Int? = null,
     /** Average heart rate so far, for an indoor workout's figures. */
     val averageBpm: Int? = null,
@@ -211,7 +216,7 @@ private fun glanceTicks(
                 lastSplit = last, lastSplitBpm = lastBpm, fastestSplit = whole.minByOrNull { it.pace }?.index,
                 strength = if (r.strength) strengthMoment(r, now, bpm, session.history.value) else null,
                 interval = intervalMoment(r, now, bpm, WorkoutCopy.readings(session.history.value, session.recent.value), route),
-                effort = org.openstrap.core.scores.Games.effort(session.zoneSeconds.value.toIntArray()),
+                effort = Games.effort(session.zoneSeconds.value.toIntArray()),
             ),
         )
     }.distinctUntilChanged()
@@ -225,18 +230,18 @@ internal fun strengthMoment(
     val last = r.sets.lastOrNull()
     val done = r.sets.count { it.end != null }
     val ended = last?.end
-    val atEnd = ended?.let { Workouts.heartRateAt(history, it) ?: org.openstrap.core.scores.Strength.peak(history, it - 5, it) }
+    val atEnd = ended?.let { Workouts.heartRateAt(history, it) ?: Strength.peak(history, it - 5, it) }
     val load = r.exercise?.let { e ->
         r.sets.lastOrNull { it.reps != null && it.exercise.equals(e, ignoreCase = true) }
             ?.let { s ->
-                strings.format(Res.string.workout_glance_load, s.reps ?: 0, org.openstrap.core.scores.Strength.kgText(s.weightKg ?: 0f))
+                strings.format(Res.string.workout_glance_load, s.reps ?: 0, Strength.kgText(s.weightKg ?: 0f))
             }
     }
     return StrengthMoment(
         inSet = r.inSet, setNumber = if (r.inSet) r.sets.size else r.sets.size + 1, setsTarget = r.workout.setsTarget, done = done,
         setSeconds = if (r.inSet && last != null) (now - last.start).coerceAtLeast(0) else 0,
         restLeft = r.restUntil?.let { it - now }, restTotal = r.restUntil?.let { u -> ended?.let { u - it } },
-        restBelow = org.openstrap.core.scores.Strength.Rest.parse(r.workout.rest)?.belowBpm,
+        restBelow = Strength.Rest.parse(r.workout.rest)?.belowBpm,
         drop = if (atEnd != null && bpm != null && r.resting) atEnd - bpm else null,
         exercise = r.exercise, nextLoad = load,
     )
@@ -251,36 +256,36 @@ internal fun intervalMoment(r: WorkoutState.Recording, now: Long, bpm: Int?, rea
     val p = r.phase(now) ?: return null
     val active = WorkoutRecorder.activeSeconds(r.workout, now)
     val rest = when (s) {
-        is org.openstrap.core.scores.Structure.Timed -> s.rest
-        is org.openstrap.core.scores.Structure.Reps -> s.rest
-        is org.openstrap.core.scores.Structure.EveryMinute -> null
-        is org.openstrap.core.scores.Structure.Periods -> s.rest
+        is Structure.Timed -> s.rest
+        is Structure.Reps -> s.rest
+        is Structure.EveryMinute -> null
+        is Structure.Periods -> s.rest
     }
     return when (p) {
-        is org.openstrap.core.scores.Phase.Work -> {
-            val meters = (s as? org.openstrap.core.scores.Structure.Reps)?.meters?.let { goal ->
+        is Phase.Work -> {
+            val meters = (s as? Structure.Reps)?.meters?.let { goal ->
                 val ran = route.filter { it.t >= p.start }.takeIf { it.size > 1 }?.let { Route.distance(it, r.workout.pauseRanges).toFloat() } ?: 0f
                 (goal - ran).coerceAtLeast(0f)
             }
-            val minuteLeft = (s as? org.openstrap.core.scores.Structure.EveryMinute)?.let {
+            val minuteLeft = (s as? Structure.EveryMinute)?.let {
                 WorkoutRecorder.activeSeconds(r.workout, p.start) + it.period - active
             }
             IntervalMoment(
                 p, p.round + 1, s.rounds, left = (p.endsAt?.let { it - active } ?: minuteLeft)?.coerceAtLeast(0), metersLeft = meters,
-                nextRest = rest.takeIf { p.round + 1 < s.rounds }, everyMinute = s is org.openstrap.core.scores.Structure.EveryMinute,
-                periodLength = (s as? org.openstrap.core.scores.Structure.Periods)?.length,
-                reps = s is org.openstrap.core.scores.Structure.Reps,
+                nextRest = rest.takeIf { p.round + 1 < s.rounds }, everyMinute = s is Structure.EveryMinute,
+                periodLength = (s as? Structure.Periods)?.length,
+                reps = s is Structure.Reps,
             )
         }
-        is org.openstrap.core.scores.Phase.Rest -> {
+        is Phase.Rest -> {
             val atEnd = Workouts.heartRateAt(readings, p.start)
             IntervalMoment(
                 p, p.round + 2, s.rounds, left = (p.endsAt - active).coerceAtLeast(0),
-                drop = if (atEnd != null && bpm != null) atEnd - bpm else null, reps = s is org.openstrap.core.scores.Structure.Reps,
+                drop = if (atEnd != null && bpm != null) atEnd - bpm else null, reps = s is Structure.Reps,
             )
         }
-        org.openstrap.core.scores.Phase.WarmUp -> IntervalMoment(p, 1, s.rounds)
-        org.openstrap.core.scores.Phase.Done -> IntervalMoment(p, s.rounds, s.rounds)
+        Phase.WarmUp -> IntervalMoment(p, 1, s.rounds)
+        Phase.Done -> IntervalMoment(p, s.rounds, s.rounds)
     }
 }
 
@@ -486,7 +491,7 @@ object Glance {
         if (m == null || m.periodLength == null) return game.copy(line1 = "${Workouts.sportName(i.sportType)}, ${base.clock}")
         val period = StartCopy.periodName(m.round - 1, m.rounds, strings)
         return when (m.phase) {
-            is org.openstrap.core.scores.Phase.Work -> {
+            is Phase.Work -> {
                 val inPeriodS = (m.periodLength - (m.left ?: 0)).coerceAtLeast(0)
                 val inPeriod = Units.workoutClock(inPeriodS)
                 game.copy(
@@ -496,7 +501,7 @@ object Glance {
                     action = GlanceAction.Skip, actionLabel = StartCopy.breakName(m.rounds, strings),
                 )
             }
-            is org.openstrap.core.scores.Phase.Rest -> {
+            is Phase.Rest -> {
                 val left = Units.workoutClock(m.left ?: 0)
                 game.copy(
                     figure = Units.workoutClock(m.left ?: 0, Units.DOT_LOCALE), unit = strings.get(Res.string.workout_glance_unit_left),
@@ -519,7 +524,7 @@ object Glance {
         val start = base.copy(goal = null, toGo = null, progress = null)
         val bpmText = bpm?.let { strings.format(Res.string.workout_glance_bpm, it) }
         return when (m.phase) {
-            is org.openstrap.core.scores.Phase.Work -> {
+            is Phase.Work -> {
                 val figure = m.metersLeft?.let { "${it.toInt()}" } ?: m.left?.toString()
                 start.copy(
                     figure = figure,
@@ -544,7 +549,7 @@ object Glance {
                     actionLabel = strings.get(if (m.everyMinute) Res.string.workout_glance_done else Res.string.workout_glance_pause),
                 )
             }
-            is org.openstrap.core.scores.Phase.Rest -> start.copy(
+            is Phase.Rest -> start.copy(
                 figure = m.left?.toString(), unit = strings.get(Res.string.workout_glance_unit_s_rest), tint = GlanceTint.Rest,
                 line1 = strings.format(
                     if (m.reps) Res.string.workout_glance_rest_rep_next else Res.string.workout_glance_rest_round_next, m.round,
@@ -553,11 +558,11 @@ object Glance {
                 action = GlanceAction.Skip, actionLabel = strings.get(Res.string.workout_glance_skip_rest),
                 second = GlanceAction.AddRest, secondLabel = strings.get(Res.string.workout_glance_add_rest_10),
             )
-            org.openstrap.core.scores.Phase.WarmUp -> start.copy(
+            Phase.WarmUp -> start.copy(
                 line1 = strings.format(Res.string.workout_glance_warming_up, base.clock), line2 = bpmText, action = GlanceAction.Skip,
                 actionLabel = strings.get(Res.string.workout_glance_start_rounds), bpm = null,
             )
-            org.openstrap.core.scores.Phase.Done -> start.copy(
+            Phase.Done -> start.copy(
                 line1 = strings.plural(
                     if (m.reps) Res.plurals.workout_glance_all_reps_done
                     else Res.plurals.workout_glance_all_rounds_done, m.rounds, m.rounds,
@@ -647,7 +652,7 @@ object Glance {
     fun kmFigure(meters: Float): String = Units.major(meters, Units.Precision.Workout, Units.DOT_LOCALE)
 
     /** "4.32 km", or "680 m" under one ("0.26 mi", "528 ft" in miles), down to "0 m" where a line needs a figure. */
-    fun kmWithUnit(meters: Float, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun kmWithUnit(meters: Float, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         Units.distance(meters, Units.Precision.Workout, locale = locale)
             ?: Units.minorText(meters.coerceAtLeast(0f), locale, strings)
 }

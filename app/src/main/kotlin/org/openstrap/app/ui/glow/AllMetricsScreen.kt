@@ -2,6 +2,14 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.Workouts
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.rounded
+import kotlin.time.Clock
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.HaloSearchField
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.HaloSheetVariant
@@ -18,7 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -28,7 +36,6 @@ import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
@@ -76,18 +83,18 @@ data class IndexGroup(val title: String, val rows: List<IndexRow>)
  * What the Recovery row says under its name: the learning state while the baselines fill, as on the Recovery card
  * ("Learning, 5 of 7 nights"); otherwise that it's the day's score, or null when there's nothing to say.
  */
-internal fun recoveryStatus(r: org.openstrap.core.scores.Recovery.Readiness?, strings: Strings = Strings.app): String? = when {
+internal fun recoveryStatus(r: Recovery.Readiness?, strings: Strings = Strings.app): String? = when {
     r == null -> null
-    r.score != null && r.phase == org.openstrap.core.scores.Recovery.Phase.Learning ->
+    r.score != null && r.phase == Recovery.Phase.Learning ->
         strings.plural(
-            Res.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
-            r.baselineNights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
+            Res.plurals.glow_metrics_learning_nights, Recovery.SETTLED_NIGHTS,
+            r.baselineNights, Recovery.SETTLED_NIGHTS,
         )
     r.score != null -> strings.get(Res.string.glow_metrics_score_for_day)
-    r.withheld && r.phase == org.openstrap.core.scores.Recovery.Phase.Withheld ->
+    r.withheld && r.phase == Recovery.Phase.Withheld ->
         strings.plural(
-            Res.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
-            r.baselineNights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
+            Res.plurals.glow_metrics_learning_nights, Recovery.SCORED_NIGHTS,
+            r.baselineNights, Recovery.SCORED_NIGHTS,
         )
     else -> null
 }
@@ -113,21 +120,21 @@ fun metricIndex(
     recovery: RecoveryResult?,
     healthspan: Healthspan.Outcome?,
     workouts: List<WorkoutAnalysis>,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = today(),
     /** The strap's own Recovery for the day, shown as its estimate while OpenStrap's score is withheld, as on Today. */
     strapScore: Int? = null,
     /** The time as epoch seconds, which says whether a latest reading is old enough to show when it was taken. */
-    now: Long = java.time.Instant.now().epochSecond,
+    now: Long = Clock.System.now().epochSeconds,
     strings: Strings = Strings.app,
 ): List<IndexGroup> {
     val rec = recovery
     val (habitValue, habitStatus) = habitAgeRow(healthspan, strings)
-    val lastWeek = state.javaDate.minusDays(6)..state.javaDate
+    val lastWeek = state.date.minusDays(6)..state.date
     // The 7 days up to the day shown, not Your week's Monday to Sunday, so the row says so. The strap's own
     // "Activity" records aren't workouts, as on Today and Your week.
     val week = workouts.count { a ->
-        a.workout.sportType != org.openstrap.core.scores.Workouts.GENERIC_ACTIVITY &&
-            java.time.Instant.ofEpochSecond(a.workout.start).atZone(java.time.ZoneId.systemDefault()).toLocalDate() in lastWeek
+        a.workout.sportType != Workouts.GENERIC_ACTIVITY &&
+            Days.date(a.workout.start, phoneZone()) in lastWeek
     }
     return listOf(
         IndexGroup(
@@ -145,7 +152,7 @@ fun metricIndex(
                 row(
                     strings.get(Res.string.glow_metrics_energy), MetricColors.charge,
                     rec?.charge?.takeIf { it.anchored }?.latest?.let(::chargeShown)?.toString(),
-                    strings.get(if (state.javaDate == today) Res.string.glow_metrics_latest else Res.string.glow_metrics_end_of_day),
+                    strings.get(if (state.date == today) Res.string.glow_metrics_latest else Res.string.glow_metrics_end_of_day),
                     IndexTarget.Home(HomeTab.Recovery, charge = true),
                     waiting = org.openstrap.app.presentation.AFTER_FIRST_NIGHT.takeIf { rec?.charge?.anchored == false },
                 ),
@@ -174,16 +181,16 @@ fun metricIndex(
                 ),
                 // Heart points is the 7 day total its Activity card shows; Active kcal is the day's estimate and opens Calories.
                 row(
-                    Score.HeartPoints.title(strings), MetricColors.heart, state.pai?.total?.let { Math.round(it).toString() },
+                    Score.HeartPoints.title(strings), MetricColors.heart, state.pai?.total?.let { rounded(it).toString() },
                     strings.get(Res.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.HeartPoints)),
                 ),
                 row(
                     strings.get(Res.string.glow_metrics_active_kcal), MetricColors.calories,
-                    rec?.calories?.activeKcal?.let { Units.count(Math.round(it)) },
+                    rec?.calories?.activeKcal?.let { Units.count(rounded(it)) },
                     strings.get(Res.string.glow_metrics_for_the_day_estimated), IndexTarget.Open(Detail.OfScore(Score.Calories)),
                 ),
                 row(
-                    Score.Load.title(strings), MetricColors.load, rec?.load?.let { Math.round(it).toString() },
+                    Score.Load.title(strings), MetricColors.load, rec?.load?.let { rounded(it).toString() },
                     strings.get(Res.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.Load)),
                 ),
             ),

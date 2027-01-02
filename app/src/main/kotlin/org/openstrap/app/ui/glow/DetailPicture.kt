@@ -2,6 +2,8 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.scores.rounded
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloTitle
@@ -382,7 +384,7 @@ internal fun DetailLineChart(
     shadeLabel: String? = null,
     spread: List<ClosedFloatingPointRange<Float>?>? = null,
     hourBands: Boolean = false,
-    format: (Float) -> String = { Math.round(it).toString() },
+    format: (Float) -> String = { rounded(it).toString() },
     onScrub: ((Int?) -> Unit)? = null,
 ) {
     val known = values.filterNotNull()
@@ -460,7 +462,7 @@ private const val HOURS_IN_DAY = 24
 /** The reading nearest a share [f] across a line's width, gaps skipped. */
 private fun nearestKnown(values: List<Float?>, f: Float): Int? {
     if (values.isEmpty()) return null
-    val near = (f * (values.size - 1)).let { Math.round(it) }.coerceIn(0, values.size - 1)
+    val near = (f * (values.size - 1)).let { rounded(it) }.coerceIn(0, values.size - 1)
     return (0..values.size).asSequence().flatMap { d -> sequenceOf(near - d, near + d) }
         .firstOrNull { it in values.indices && values[it] != null && abs(it - near) <= values.size / SCRUB_REACH + 1 }
 }
@@ -490,7 +492,7 @@ internal fun DetailColumns(
     goal: Float? = null,
     fixed: ClosedFloatingPointRange<Float>? = null,
     valueLabels: Boolean = false,
-    format: (Float) -> String = { Math.round(it).toString() },
+    format: (Float) -> String = { rounded(it).toString() },
     label: (Float) -> String = format,
     step: Float? = null,
     onScrub: ((Int?) -> Unit)? = null,
@@ -575,11 +577,11 @@ internal fun DetailColumns(
  */
 @Composable
 internal fun DetailRanges(
-    days: List<org.openstrap.core.scores.DayStat?>,
+    days: List<DayStat?>,
     color: Color,
     xLabels: List<String>,
     modifier: Modifier = Modifier,
-    format: (Float) -> String = { Math.round(it).toString() },
+    format: (Float) -> String = { rounded(it).toString() },
     onScrub: ((Int?) -> Unit)? = null,
 ) {
     val known = days.filterNotNull()

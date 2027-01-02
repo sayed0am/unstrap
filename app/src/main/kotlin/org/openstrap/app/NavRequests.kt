@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Something outside the screens asks the app to show: a notification, a widget, the tile or a launcher shortcut. The

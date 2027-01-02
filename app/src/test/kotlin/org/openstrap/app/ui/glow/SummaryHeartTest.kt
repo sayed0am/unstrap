@@ -15,7 +15,7 @@ import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.SummaryWorkouts
 import org.openstrap.app.testing.ZoneRule
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -29,10 +29,10 @@ class SummaryHeartTest {
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(ZoneRule()).around(compose)
 
-    private val shown = mutableStateOf<PhoneSummary?>(null)
+    private val shown = mutableStateOf<WorkoutSummaryData?>(null)
     private val past = mutableStateOf(false)
 
-    private fun start(first: PhoneSummary) {
+    private fun start(first: WorkoutSummaryData) {
         shown.value = first
         compose.compose.setContent {
             val s = shown.value ?: return@setContent
@@ -62,7 +62,7 @@ class SummaryHeartTest {
         return zones
     }
 
-    private fun same(first: PhoneSummary) {
+    private fun same(first: WorkoutSummaryData) {
         start(first)
         val after = card()
         assertEquals(5, after.size)

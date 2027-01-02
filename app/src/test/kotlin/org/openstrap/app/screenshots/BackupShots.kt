@@ -1,5 +1,10 @@
 package org.openstrap.app.screenshots
 
+import kotlinx.datetime.LocalTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,16 +28,13 @@ import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.LocalDateTime
 
 /** Pins the Backup page with How often and Keep, and their sheets (#95). */
 class BackupShots : ScreenshotTest() {
-    private val done = LocalDateTime.of(LocalDate.now(), java.time.LocalTime.MIDNIGHT).atZone(ZoneId.systemDefault()).toEpochSecond()
+    private val done = LocalDateTime(today(), LocalTime(0, 0)).epochSeconds(phoneZone())
     private val state = BackupState("content://tree", "Documents/unstrap", done, null, null, BackupEvery.SYNC, BackupKeep.LAST_30)
-    private val names = (1L..30).map { BackupFiles.name(LocalDate.now().minusDays(it)) }
+    private val names = (1L..30).map { BackupFiles.name(today().minusDays(it)) }
 
     private fun page(name: String, open: String? = null, pick: String? = null) {
         val host = GlassHost()
@@ -52,7 +54,7 @@ class BackupShots : ScreenshotTest() {
         ) {
             CompositionLocalProvider(LocalGlassHost provides host) {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
-                    BackupPage(state, false, BackupFolder(names, LocalDate.now().toKotlinLocalDate()), PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+                    BackupPage(state, false, BackupFolder(names, today()), PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                     host.layers.forEach { layer -> key(layer) { layer.content.value() } }
                 }
             }

@@ -1,5 +1,9 @@
 package org.openstrap.app.health
 
+import org.openstrap.core.scores.SleepSource
+import org.openstrap.core.scores.Workouts
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinTimeZone
 import android.content.Context
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
@@ -37,10 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Days
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
 import org.openstrap.app.presentation.exactName
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HealthDao
@@ -291,8 +293,8 @@ class HealthConnectExporter(
      * record. After a change of zone the id is new, and [dropMovedRestingHr] takes out the old one.
      */
     internal suspend fun restingHr(from: Long, to: Long, zone: ZoneId): List<RestingHeartRateRecord> =
-        dao.restingHrOnce(Days.date(from, zone).toKotlinLocalDate(), Days.date(to, zone).toKotlinLocalDate()).map { r ->
-            val midnight = DayKey.legacyMidnight(r.day.toJavaLocalDate(), zone)
+        dao.restingHrOnce(Days.date(from, zone.toKotlinTimeZone()), Days.date(to, zone.toKotlinTimeZone())).map { r ->
+            val midnight = Days.start(r.day, zone.toKotlinTimeZone())
             RestingHeartRateRecord(
                 time = Instant.ofEpochSecond(midnight), zoneOffset = zone.rules.getOffset(Instant.ofEpochSecond(midnight)),
                 beatsPerMinute = r.bpm.toLong(),
@@ -332,7 +334,7 @@ class HealthConnectExporter(
         val records = mutableListOf<Record>()
         // Every night [sleepRange] reaches (from a day before [from]) is written again, so a night ending
         // just before the range isn't taken out of Health Connect and left out.
-        val sleep = org.openstrap.core.scores.SleepSource(dao)
+        val sleep = SleepSource(dao)
         for (r in sleep.resolvedOnce(from - 86_400, to)) {
             // A sleep goes with the user's own times; its record id stays the strap's start, so it replaces the old one.
             // A deleted one isn't written, so the delete below takes it out of Health Connect.
@@ -404,15 +406,16 @@ class HealthConnectExporter(
         val total = HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class) in granted
         if (!active && !total) return emptyList<Record>() to emptyList()
         val zone = ZoneId.systemDefault()
-        val (a, b) = CalorieRecords.days(from, to, zone)
-        val rows = CalorieRecords.dates(a to b, zone)
-            .let { dao.dailyCaloriesOnce(it.start.toKotlinLocalDate(), it.endInclusive.toKotlinLocalDate()) }
+        val days = zone.toKotlinTimeZone()
+        val (a, b) = CalorieRecords.days(from, to, days)
+        val rows = CalorieRecords.dates(a to b, days)
+            .let { dao.dailyCaloriesOnce(it.start, it.endInclusive) }
         val range = TimeRangeFilter.between(Instant.ofEpochSecond(a), Instant.ofEpochSecond(minOf(b, now)))
         val records = mutableListOf<Record>()
         val replaced = mutableListOf<Pair<KClass<out Record>, TimeRangeFilter>>()
         if (active) {
             replaced += ActiveCaloriesBurnedRecord::class to range
-            records += CalorieRecords.activeHours(rows, zone, now).map {
+            records += CalorieRecords.activeHours(rows, days, now).map {
                 ActiveCaloriesBurnedRecord(
                     startTime = Instant.ofEpochSecond(it.start), startZoneOffset = offset(it.start),
                     endTime = Instant.ofEpochSecond(it.end), endZoneOffset = offset(it.end),
@@ -422,7 +425,7 @@ class HealthConnectExporter(
         }
         if (total) {
             replaced += TotalCaloriesBurnedRecord::class to range
-            records += CalorieRecords.dayTotals(rows, zone, now).map {
+            records += CalorieRecords.dayTotals(rows, days, now).map {
                 TotalCaloriesBurnedRecord(
                     startTime = Instant.ofEpochSecond(it.start), startZoneOffset = offset(it.start),
                     endTime = Instant.ofEpochSecond(it.end), endZoneOffset = offset(it.end),
@@ -508,7 +511,7 @@ class HealthConnectExporter(
     internal suspend fun skinTemperature(from: Long, to: Long, now: Long): List<Record> {
         val first = from - 86_400
         val window = Recovery.BASELINE_NIGHTS * 86_400L
-        val resolved = org.openstrap.core.scores.SleepSource(dao).resolvedOnce(first - window, to)
+        val resolved = SleepSource(dao).resolvedOnce(first - window, to)
         // Oldest first, so the nights before one are already in [earlier] with their averages.
         val earlier = mutableListOf<Pair<Long, Float>>()
         val records = mutableListOf<Record>()
@@ -583,7 +586,7 @@ class HealthConnectExporter(
                 startTime = Instant.ofEpochSecond(w.start), startZoneOffset = offset(w.start),
                 endTime = Instant.ofEpochSecond(w.end), endZoneOffset = offset(w.end),
                 exerciseType = exerciseType(w.sportType),
-                title = org.openstrap.core.scores.Workouts.exactName(w.sportType),
+                title = Workouts.exactName(w.sportType),
                 metadata = meta("strapworkout:${w.start}"),
             )
         }
@@ -598,7 +601,7 @@ class HealthConnectExporter(
                 startTime = Instant.ofEpochSecond(w.from), startZoneOffset = offset(w.from),
                 endTime = Instant.ofEpochSecond(end), endZoneOffset = offset(end),
                 exerciseType = exerciseType(w.sportType),
-                title = w.name ?: org.openstrap.core.scores.Workouts.exactName(w.sportType),
+                title = w.name ?: Workouts.exactName(w.sportType),
                 metadata = meta("workout:${w.start}"),
             )
             val meters = w.distanceMeters?.takeIf { !w.distanceFromSteps && it > 0 } ?: continue
@@ -644,7 +647,7 @@ class HealthConnectExporter(
         if (records.isEmpty()) return records
         val from = records.minOf { it.startTime.epochSecond } - SleepImport.REACH_SECONDS
         val to = records.maxOf { it.endTime.epochSecond } + SleepImport.REACH_SECONDS
-        val phone = SleepImport(org.openstrap.core.scores.SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
+        val phone = SleepImport(SleepSource(dao).resolvedOnce(from, to), dao.sleepEditsOnce())
         return records.filterNot {
             phone.leavesOut(it.startTime.epochSecond, it.endTime.epochSecond, SleepImport.strapStart(it.metadata.clientRecordId))
         }
@@ -681,7 +684,7 @@ class HealthConnectExporter(
             val nap = end - start < 3 * 3600
             // The record's own offset, where the sleep happened, else the phone's zone.
             val at = if (nap) start else end
-            val day = (if (nap) r.startZoneOffset else r.endZoneOffset)?.let { DayKey.dayOf(at, it) } ?: DayKey.dayOf(at, zone)
+            val day = (if (nap) r.startZoneOffset else r.endZoneOffset).let { dayOf(at, it ?: zone) }
             val stages = r.stages.map {
                 SleepStage(
                     it.startTime.epochSecond, it.endTime.epochSecond, start,
@@ -716,8 +719,8 @@ class HealthConnectExporter(
         // OpenStrap's own records sit at a local midnight with that zone's offset, so their own offset gives the date.
         val rhr = of(RestingHeartRateRecord::class).map {
             val t = it.time.epochSecond
-            val day = it.zoneOffset?.let { o -> DayKey.dayOf(t, o) } ?: DayKey.dayOf(t, zone)
-            RestingHeartRate(day.toKotlinLocalDate(), it.beatsPerMinute.toInt())
+            val day = dayOf(t, it.zoneOffset ?: zone)
+            RestingHeartRate(day, it.beatsPerMinute.toInt())
         }
         dao.insertRestingHrIfMissing(rhr); n += rhr.size
         return n
@@ -905,6 +908,9 @@ private val SPO2_KEPT = 80..100
 
 /** The start of a strap workout session's clientRecordId. */
 private const val STRAP_WORKOUT_PREFIX = "openstrap:strapworkout:"
+
+/** The day [epoch] falls on at [zone], or where it happened when that is its own offset. */
+private fun dayOf(epoch: Long, zone: ZoneId): LocalDate = Days.date(epoch, zone.toKotlinTimeZone())
 
 /** A resting heart rate record's date where it was written, by its own offset, or null without one. */
 private fun dateOf(r: RestingHeartRateRecord): java.time.LocalDate? = r.zoneOffset?.let { r.time.atOffset(it).toLocalDate() }

@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.Workouts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,11 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.parts.BigNumber
@@ -107,7 +108,7 @@ internal fun LiveIntervalsScreen(
             LivePaused(r, liveHeartRate.takeIf { connected }, readings, roundFigures(r, kcal), pausedDetail(r, now.value))
         },
         fill = true,
-        title = listOfNotNull(org.openstrap.core.scores.Workouts.sportName(r.workout.sportType), plan).joinToString(", "),
+        title = listOfNotNull(Workouts.sportName(r.workout.sportType), plan).joinToString(", "),
         // A rest has no heart block to say the strap is lost.
         strapNote = split || phase is Phase.Rest,
     ) {
@@ -144,7 +145,7 @@ internal fun LiveIntervalsScreen(
 @Composable
 private fun phaseLap(r: WorkoutState.Recording, phase: Phase, onSkip: () -> Unit, onAddRest: () -> Unit): (@Composable () -> Unit)? {
     if (r.paused) return null
-    val done = phase is Phase.Work && r.structure is org.openstrap.core.scores.Structure.EveryMinute
+    val done = phase is Phase.Work && r.structure is Structure.EveryMinute
     return when (phase) {
         is Phase.Work -> {
             val label = stringResource(if (done) Res.string.workout_live_done_button else Res.string.workout_live_skip)
@@ -190,7 +191,7 @@ private fun PhaseHero(m: IntervalMoment, color: Color, angle: Float, bpm: Int?, 
         val (title, note) = phaseTitle(m)
         HeroTitle(title, note, tint)
         RoundBar(m)
-        val seconds = m.left?.let { dotFormat("%d", it) }
+        val seconds = m.left?.let { "$it" }
         if (seconds != null) HaloBigNumber(seconds, BigNumber.Live, unit = stringResource(secondsUnit(m)), unitColor = tint)
         HeroLine(phaseLine(m, bpm), tint)
         if (m.phase is Phase.Rest) HaloButton(

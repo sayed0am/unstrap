@@ -3,6 +3,8 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,8 +33,6 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.device.WorkoutSession
@@ -61,7 +61,6 @@ import org.openstrap.app.ui.workout.GlanceAction
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.workout.dayMinuteHeartRate
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WorkoutPlan
@@ -362,12 +361,12 @@ private fun ChooseOverlay(
     val context = LocalContext.current
     val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
     val (_, sides) = pickerSports(workoutsVm, rootVm)
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     val mine = remember(workouts) { workouts.filter { it.startedByYou }.sortedByDescending { it.workout.start } }
     val sports = remember(mine) {
         WorkoutSetup.choose(mine.map { it.workout.sportType to it.workout.start }, System.currentTimeMillis() / MS_PER_S)
     }
-    val today = LocalDate.now(zone)
+    val today = today(zone)
     val usual = sports.usual?.let { type ->
         val last = mine.firstOrNull { Workouts.tileType(it.workout.sportType) == type }
         ChooseSport(type, last?.let { StartCopy.lastTime(it, today, zone) }.orEmpty())
@@ -409,8 +408,8 @@ private fun ReadyOverlay(
     val lastOne = remember(workouts, key) {
         workouts.filter { it.startedByYou && Workouts.tileType(it.workout.sportType) == key }.maxByOrNull { it.workout.start }
     }
-    val zone = ZoneId.systemDefault()
-    val last = remember(lastOne) { lastOne?.let { readyLast(it, LocalDate.now(zone), zone) } }
+    val zone = phoneZone()
+    val last = remember(lastOne) { lastOne?.let { readyLast(it, today(zone), zone) } }
     val lastPace = remember(lastOne) { lastOne?.let { Pace.of(it.distanceMeters, it.activeSeconds) } }
     GlowWorkoutReadyScreen(
         sport, ready?.picking == true, hooks.connection, hooks.live, padding,

@@ -1,8 +1,11 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.Recovery
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.minusDays
 import org.openstrap.ui.parts.nothing
 import org.openstrap.ui.parts.text
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -13,7 +16,6 @@ import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.sleepNight
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.SleepNight
 import org.openstrap.ui.dashboard.DayUiState
@@ -60,7 +62,7 @@ class AllMetricsTest {
             spo2 = listOf(ChartPoint(0, 90f), ChartPoint(60, 92f)),
             skinTemperature = listOf(ChartPoint(0, 31.4f), ChartPoint(60, 31.6f)),
             sleep = sleep,
-            nights = listOf(sleepNight(empty.javaDate, sleep, spo2 = 97f, skinTemperature = 36.5f)),
+            nights = listOf(sleepNight(empty.date, sleep, spo2 = 97f, skinTemperature = 36.5f)),
         )
         val rows = metricIndex(day, null, null, emptyList(), now = 120).flatMap { it.rows }.associateBy { it.target }
         assertEquals("13,860", rows.getValue(IndexTarget.Open(Detail.OfMetric(Metric.Steps))).value)
@@ -103,9 +105,9 @@ class AllMetricsTest {
     @Test fun `skin temperature leads with its level, its change from your normal under it once there is one`() {
         val sleep = SleepSession(start = 0, end = 8 * 3600)
         // Eight nights at 35.9 and 36.1 by turns: a normal of 36.0.
-        val before = (1L..8L).map { sleepNight(empty.javaDate.minusDays(it), SleepSession(0, 1), skinTemperature = if (it % 2 == 0L) 35.9f else 36.1f) }
+        val before = (1L..8L).map { sleepNight(empty.date.minusDays(it), SleepSession(0, 1), skinTemperature = if (it % 2 == 0L) 35.9f else 36.1f) }
         fun row(nights: List<SleepNight>) = metricIndex(
-            empty.copy(sleep = sleep, nights = nights + sleepNight(empty.javaDate, sleep, skinTemperature = 36.5f)), null, null, emptyList(),
+            empty.copy(sleep = sleep, nights = nights + sleepNight(empty.date, sleep, skinTemperature = 36.5f)), null, null, emptyList(),
         ).flatMap { it.rows }.first { it.target == open(Metric.SkinTemperature) }
         // Before there's a normal, the night's average says so.
         assertEquals("36.5", row(emptyList()).value)
@@ -116,19 +118,19 @@ class AllMetricsTest {
     }
 
     private fun readiness(score: Int?, nights: Int, withheld: Boolean = false) =
-        org.openstrap.core.scores.Recovery.Readiness(score, emptyList(), nights, false, emptyList(), false, withheld = withheld)
+        Recovery.Readiness(score, emptyList(), nights, false, emptyList(), false, withheld = withheld)
 
     @Test fun `Recovery while learning says how far along it is`() {
-        val n = org.openstrap.core.scores.Recovery.SCORED_NIGHTS
+        val n = Recovery.SCORED_NIGHTS
         assertEquals("Learning, 2 of $n nights", recoveryStatus(readiness(null, 2, withheld = true)))
         assertEquals("Score for the day", recoveryStatus(readiness(80, 60)))
         assertEquals(null, recoveryStatus(null))
     }
 
     @Test fun `Charge is the latest today and the end of day before, workouts the last 7 days`() {
-        val today = java.time.LocalDate.of(2026, 10, 23)
-        fun status(date: java.time.LocalDate, name: String) =
-            metricIndex(empty.copy(date = date.toKotlinLocalDate()), null, null, emptyList(), today).flatMap { it.rows }.first { it.name == name }
+        val today = LocalDate(2026, 10, 23)
+        fun status(date: LocalDate, name: String) =
+            metricIndex(empty.copy(date = date), null, null, emptyList(), today).flatMap { it.rows }.first { it.name == name }
         // Without a value the row says so; the status words are checked through a day that has none of either.
         assertEquals(NO_VALUE, status(today, "Energy").status)
         assertEquals("Last 7 days", status(today, "Workouts").status)
@@ -155,8 +157,8 @@ class AllMetricsTest {
     }
 
     @Test fun `Habit Age shows what its page shows`() {
-        val learning = org.openstrap.core.scores.Healthspan.Outcome(
-            null, org.openstrap.core.scores.Healthspan.Withheld.Learning, age = 30,
+        val learning = Healthspan.Outcome(
+            null, Healthspan.Withheld.Learning, age = 30,
         )
         assertEquals("30" to "Starting point", habitAgeRow(learning))
         assertEquals(null to "No estimate yet", habitAgeRow(null))

@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.rounded
+import kotlin.time.Clock
 import org.openstrap.ui.parts.MetricRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
@@ -17,7 +20,6 @@ import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.colorOf
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Activity
@@ -33,7 +35,7 @@ import org.openstrap.ui.words.*
 // The scores come from the metric's fixed definition and never change in place, so a stable list type wouldn't skip more often.
 @Composable
 internal fun RelatedList(
-    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?,
+    related: List<Metric>, scores: List<Score>, state: DayUiState, recovery: RecoveryResult?,
     history: DailyHistory, onOpen: (Detail) -> Unit, night: Boolean = false,
 ) {
     // A night's Sleep score leads, unless the metric lists it among its own related scores, where it takes its place.
@@ -66,12 +68,12 @@ internal fun ScoreRow(score: Score, color: Color, value: String?, word: String, 
 /** One of Steps' Activity neighbours as a related row, with the value and line the Activity tab gives it. */
 @Composable
 private fun ActivityScoreRow(
-    score: Score, state: DayUiState, recovery: org.openstrap.core.scores.RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
+    score: Score, state: DayUiState, recovery: RecoveryResult?, divider: Boolean, onOpen: (Detail) -> Unit,
 ) {
     val a = recovery?.activity
     when (score) {
         Score.HeartPoints -> {
-            val points = state.pai?.total?.let(Math::round)
+            val points = state.pai?.total?.let(::rounded)
             ScoreRow(
                 score, ActivityLime, points?.toString(),
                 points?.let {
@@ -132,7 +134,7 @@ internal fun SleepScoreRow(state: DayUiState, divider: Boolean, onOpen: (Detail)
  */
 @Composable
 internal fun RecoveryScoreRow(
-    ready: org.openstrap.core.scores.Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
+    ready: Recovery.Readiness?, divider: Boolean, onOpen: (Detail) -> Unit, strapScore: Int? = null,
 ) {
     val shown = org.openstrap.app.presentation.TodayCopy.recoveryShown(ready, strapScore, NO_VALUE)
     ScoreRow(
@@ -154,7 +156,7 @@ internal fun RelatedMetricRow(
     val night = m in SleepCopy.NIGHT_SIGNALS || (m == Metric.Spo2 && nightScoped)
     // Blood oxygen and stress on a day-scoped page are their latest reading, which has no normal to be read against.
     val latest = m in LatestReading.METRICS && !night
-    val dayNormal = rememberNormal(m, state.javaDate, history)
+    val dayNormal = rememberNormal(m, state.date, history)
     val normal = if (night) SleepCopy.nightNormal(state, m) else dayNormal
     val v = if (night) SleepCopy.nightValue(state, m) else dayValue(m, state)
     // The heart rate moves all day, so it has no word against a normal; nor has a latest reading.
@@ -171,7 +173,7 @@ internal fun RelatedMetricRow(
             // A night signal whose normal is still forming says so, with the count, as on every tab.
             night && normal == null -> SleepCopy.learning(state, m)
             // The time shows once the reading is an hour old or more.
-            latest -> latestLine(m, state, java.time.Instant.now().epochSecond, tagged = tag != null, time = ::clock)
+            latest -> latestLine(m, state, Clock.System.now().epochSeconds, tagged = tag != null, time = ::clock)
             // The tag already says which way it is off.
             tag != null -> null
             else -> DetailCopy.statusWord(status)

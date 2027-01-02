@@ -1,15 +1,15 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.scores.plusDays
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Days
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
@@ -24,10 +24,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.TimeZone
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import java.util.TimeZone as JavaTimeZone
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -42,11 +42,11 @@ import java.util.zip.ZipOutputStream
 class CsvDayKeyTest {
     @get:Rule val zoneRule = ZoneRule()
 
-    private val dubai = ZoneId.of("Asia/Dubai")
-    private val newYork = ZoneId.of("America/New_York")
-    private val auckland = ZoneId.of("Pacific/Auckland")
-    private val london = ZoneId.of("Europe/London")
-    private val d = LocalDate.of(2026, 1, 15)
+    private val dubai = TimeZone.of("Asia/Dubai")
+    private val newYork = TimeZone.of("America/New_York")
+    private val auckland = TimeZone.of("Pacific/Auckland")
+    private val london = TimeZone.of("Europe/London")
+    private val d = LocalDate(2026, 1, 15)
 
     private lateinit var old: OpenStrapDatabase
     private lateinit var phone: OpenStrapDatabase
@@ -54,7 +54,7 @@ class CsvDayKeyTest {
     @Before fun open() { old = inMemoryDb(); phone = inMemoryDb() }
     @After fun close() { old.close(); phone.close() }
 
-    private fun inZone(zone: ZoneId) = TimeZone.setDefault(TimeZone.getTimeZone(zone))
+    private fun inZone(zone: TimeZone) = JavaTimeZone.setDefault(JavaTimeZone.getTimeZone(zone.id))
 
     private fun zip(files: Map<String, String>) = ByteArrayOutputStream().also { out ->
         ZipOutputStream(out).use { z -> files.forEach { (name, text) -> z.putNextEntry(ZipEntry(name)); z.write(text.toByteArray()); z.closeEntry() } }
@@ -67,8 +67,8 @@ class CsvDayKeyTest {
 
     private suspend fun restore(zip: ByteArray) = restoreInto(phone, zip.inputStream())
 
-    private fun midnight(date: LocalDate, zone: ZoneId) = Days.start(date, zone)
-    private fun iso(epoch: Long) = Instant.ofEpochSecond(epoch).toString()
+    private fun midnight(date: LocalDate, zone: TimeZone) = Days.start(date, zone)
+    private fun iso(epoch: Long) = Instant.fromEpochSeconds(epoch).toString()
 
     @Test fun `a 2_2_2 backup made in Dubai restores in New York on its dates`() = runTest {
         val m = midnight(d, dubai)
@@ -89,9 +89,9 @@ class CsvDayKeyTest {
         val result = restore(zip)
         assertEquals(0, result.skipped)
         val dao = phone.healthDao()
-        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 52), RestingHeartRate(d.plusDays(1).toKotlinLocalDate(), 54)), dao.restingHrAll().sortedBy { it.day })
-        assertEquals(listOf(CheckInRow(d.toKotlinLocalDate(), 4, m + 3600)), dao.checkInsAll())
-        assertEquals(listOf(DayTagRow(d.toKotlinLocalDate(), "alcohol")), dao.dayTagsAll())
+        assertEquals(listOf(RestingHeartRate(d, 52), RestingHeartRate(d.plusDays(1), 54)), dao.restingHrAll().sortedBy { it.day })
+        assertEquals(listOf(CheckInRow(d, 4, m + 3600)), dao.checkInsAll())
+        assertEquals(listOf(DayTagRow(d, "alcohol")), dao.dayTagsAll())
         assertEquals(DayKey.of(d), dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2).single().day)
     }
 
@@ -115,19 +115,19 @@ class CsvDayKeyTest {
         val result = restore(zip)
         assertEquals(0, result.skipped)
         val dao = phone.healthDao()
-        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 50)), dao.restingHrAll())
+        assertEquals(listOf(RestingHeartRate(d, 50)), dao.restingHrAll())
         assertEquals(181, dao.dailyMaxHrAll().single().bpm)
-        assertEquals(listOf(CheckInRow(d.toKotlinLocalDate(), 2, 500)), dao.checkInsAll())
-        assertEquals(setOf(DayTagRow(d.toKotlinLocalDate(), "alcohol"), DayTagRow(d.toKotlinLocalDate(), "travel")), dao.dayTagsAll().toSet())
+        assertEquals(listOf(CheckInRow(d, 2, 500)), dao.checkInsAll())
+        assertEquals(setOf(DayTagRow(d, "alcohol"), DayTagRow(d, "travel")), dao.dayTagsAll().toSet())
     }
 
     @Test fun `a backup made in Auckland restores in New York on exactly its dates`() = runTest {
         // 18 hours apart in January: an old key alone would come back a day early.
         val o = old.healthDao()
-        o.insertRestingHr(listOf(RestingHeartRate(d.toKotlinLocalDate(), 55), RestingHeartRate(d.plusDays(1).toKotlinLocalDate(), 57)))
-        o.insertCheckIns(listOf(CheckInRow(d.toKotlinLocalDate(), 3, 1000)))
-        o.insertDayTags(listOf(DayTagRow(d.toKotlinLocalDate(), "late_meal")))
-        o.insertDailyCalories(listOf(DailyCaloriesRow(d.toKotlinLocalDate(), 2000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, List(24) { "1.5" }.joinToString(","))))
+        o.insertRestingHr(listOf(RestingHeartRate(d, 55), RestingHeartRate(d.plusDays(1), 57)))
+        o.insertCheckIns(listOf(CheckInRow(d, 3, 1000)))
+        o.insertDayTags(listOf(DayTagRow(d, "late_meal")))
+        o.insertDailyCalories(listOf(DailyCaloriesRow(d, 2000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, List(24) { "1.5" }.joinToString(","))))
         o.insertSleepSessions(listOf(SleepSession(midnight(d, auckland) - 3 * 3600, midnight(d, auckland) + 7 * 3600, DayKey.of(d), score = 70)))
         inZone(auckland)
         val zip = backupOf(o)

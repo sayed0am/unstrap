@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.today
 import org.openstrap.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -38,7 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.openstrap.ui.parts.growClick
 import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloIconButton
@@ -72,7 +75,7 @@ fun MomentHeader(
 ) {
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
     if (calendarOpen) DayCalendarSheet(date, picker.available, picker.onPick, onDismiss = { calendarOpen = false })
-    val today = LocalDate.now()
+    val today = today()
     val hasNext = date < today
     Column(Modifier.fillMaxWidth()) {
         // With no day after this one, the room kept for its peek is empty and may tuck under the right side.

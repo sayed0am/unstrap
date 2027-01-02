@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.CardTone
@@ -81,7 +83,6 @@ import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.bodyOffStatus
 import org.openstrap.app.ui.dashboard.bodyTag
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.recoveryCards
 import org.openstrap.ui.drawing.DotSize
@@ -158,7 +159,7 @@ fun GlowRecoveryScreen(
     // Built once, so the cards given it can skip (audit K11).
     val partialTag = remember { TitleTag(PARTIAL_DAY) { partialInfo = true } }
     val partial = partialTag.takeIf { wear?.partial == true }
-    val isToday = state.javaDate == java.time.LocalDate.now()
+    val isToday = state.date == today()
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         ScreenList(contentPadding, list, focus = showCharge, onFocused = onChargeShown) {
             add(Pane.Full, ScreenBlocks.HEADER) { header() }
@@ -338,7 +339,7 @@ private fun DriversList(ready: Recovery.Readiness?, resting: DetailCopy.DriverFi
  */
 @Composable
 internal fun rememberDriverFigures(state: DayUiState, history: org.openstrap.app.ui.dashboard.DailyHistory?): DetailCopy.DriverFigures {
-    val normal = rememberNormal(Metric.RestingHr, state.javaDate, history)
+    val normal = rememberNormal(Metric.RestingHr, state.date, history)
     return DetailCopy.DriverFigures(state.restingHeartRate, normal?.mean, state.asleepSeconds)
 }
 
@@ -533,7 +534,7 @@ private fun rememberSignals(state: DayUiState): Signals {
         // The row's number is the latest reading; its word is that reading's level, and only a High one is tagged.
         val stressLatest = LatestReading.stress(state)
         val stressTag = stressLatest?.let { LatestReading.stressTag(StressLevel.of(it.y)) }
-        val now = java.time.Instant.now().epochSecond
+        val now = Clock.System.now().epochSeconds
         Signals(
             listOf(
                 // Night signals: last night's against the nights before, as the Sleep tab and their details read them.

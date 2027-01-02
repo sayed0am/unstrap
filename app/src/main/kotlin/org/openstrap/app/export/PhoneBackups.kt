@@ -6,7 +6,6 @@ import java.io.FileNotFoundException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.toKotlinLocalDate
 import okio.buffer
 import okio.sink
 import okio.source
@@ -36,7 +35,7 @@ class PhoneBackups(
     override suspend fun chooseFolder(place: String): Boolean = auto.chooseFolder(place.toUri())
     override suspend fun setEvery(every: BackupEvery) = auto.setEvery(every)
     override suspend fun folder(): BackupFolder =
-        auto.folderFiles().let { (names, today) -> BackupFolder(names, today.toKotlinLocalDate()) }
+        auto.folderFiles().let { (names, today) -> BackupFolder(names, today) }
     override suspend fun turnOff() = auto.turnOff()
     override suspend fun backUpNow() = auto.runNow()
 }

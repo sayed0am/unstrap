@@ -1,18 +1,19 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.core.settings.HealthConnectAuto
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 
 /** The You page's auto sync row: on and when it last wrote, off, or stopped and why. */
 class HealthConnectLineTest {
-    private val zone = ZoneId.of("Europe/London")
-    private val now = ZonedDateTime.of(2026, 10, 29, 18, 5, 0, 0, zone).toEpochSecond()
-    private fun at(day: Int, h: Int, m: Int) = ZonedDateTime.of(2026, 10, day, h, m, 0, 0, zone).toEpochSecond()
+    private val zone = TimeZone.of("Europe/London")
+    private val now = LocalDateTime(2026, 10, 29, 18, 5).epochSeconds(zone)
+    private fun at(day: Int, h: Int, m: Int) = LocalDateTime(2026, 10, day, h, m).epochSeconds(zone)
     private fun line(auto: HealthConnectAuto) = healthConnectLine(auto, now, zone, Locale.UK)
 
     @Test fun `off by default`() {

@@ -1,8 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.ui.drawing.LightAngle
@@ -30,14 +32,14 @@ fun heroLightAngle(moment: Moment): Float = when (moment) {
 }
 
 /** The day under the header's title: "Thu 23 Oct". */
-fun dateLine(date: LocalDate, locale: Locale = Locale.getDefault()): String = DayWords.short(date, locale)
+fun dateLine(date: LocalDate, locale: PhoneLocale = phoneLocale()): String = DayWords.short(date, locale)
 
 /** A neighbouring day's short name, peeking in beside the title: "Wed". */
-fun peekDay(date: LocalDate, locale: Locale = Locale.getDefault()): String =
-    date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+fun peekDay(date: LocalDate, locale: PhoneLocale = phoneLocale()): String =
+    date.dayOfWeek.written(NameLength.Short, locale)
 
 /** A day under a week's columns, two letters: "We". */
-fun trendLabel(date: LocalDate, locale: Locale = Locale.getDefault()): String = peekDay(date, locale).take(2)
+fun trendLabel(date: LocalDate, locale: PhoneLocale = phoneLocale()): String = peekDay(date, locale).take(2)
 
 /**
  * What the strap chip in the header shows: a [dot] and a few words, never a bare dot: the battery when it is known, else

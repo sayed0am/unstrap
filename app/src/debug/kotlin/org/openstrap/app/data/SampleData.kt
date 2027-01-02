@@ -1,6 +1,10 @@
 package org.openstrap.app.data
 
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample
@@ -10,8 +14,6 @@ import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Spo2Sample
 import org.openstrap.core.db.StressSample
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -21,13 +23,13 @@ object SampleData {
     const val AVAILABLE = true
 
     suspend fun load(dao: HealthDao) {
-        val zone = ZoneId.systemDefault()
+        val zone = phoneZone()
         val rnd = Random(42)
-        val today = LocalDate.now()
+        val today = today()
         val nowEpoch = System.currentTimeMillis() / 1000
         for (d in 6 downTo 0) {
             val date = today.minusDays(d.toLong())
-            val dayStart = date.atStartOfDay(zone).toEpochSecond()
+            val dayStart = Days.start(date, zone)
             val resting = 52 + rnd.nextInt(-3, 4)
 
             // Sleep: ~23:15 the previous night to ~07:00, cycling light/deep/REM with brief wakes.
@@ -52,7 +54,7 @@ object SampleData {
             }
             // The day's night replaces what is there, as a sync does, under the strap's day key.
             dao.replaceSleepDay(
-                date.toKotlinLocalDate(), nap = false,
+                date, nap = false,
                 sessions = listOf(SleepSession(sleepStart, sleepEnd, day = DayKey.of(date))), stages = stages,
             )
 
@@ -89,7 +91,7 @@ object SampleData {
             dao.insertStress(stress)
             dao.insertSpo2(spo2)
             dao.insertHrv((0 until 6).map { HrvSample(sleepStart + it * 3600L + 1800, 48 + rnd.nextInt(-12, 15)) })
-            dao.insertRestingHr(listOf(RestingHeartRate(date.toKotlinLocalDate(), resting)))
+            dao.insertRestingHr(listOf(RestingHeartRate(date, resting)))
         }
     }
 }

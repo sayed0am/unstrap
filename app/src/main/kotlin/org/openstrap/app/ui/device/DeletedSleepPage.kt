@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.phoneZone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -7,8 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import java.time.ZoneId
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.dashboard.SleepCopy
@@ -36,7 +36,7 @@ fun DeletedSleepPage(
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     val now = System.currentTimeMillis() / 1000
     fun clock(t: Long) = TimeOfDay.format(t, zone)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {

@@ -1,12 +1,15 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.asTimeZone
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.phoneZone
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,8 +42,8 @@ class WeightLogTest {
     private val settings = SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { file })
     private val db = inMemoryDb()
     private val dao = db.healthDao()
-    private val zone = ZoneId.systemDefault()
-    private val now = LocalDate.of(2026, 11, 13).atTime(7, 31).atZone(zone).toEpochSecond()
+    private val zone = phoneZone()
+    private val now = LocalDate(2026, 11, 13).atTime(7, 31).epochSeconds(zone)
     private val log = WeightLog(dao, settings, scope) { now * 1000 }
 
     @After fun close() {
@@ -48,8 +51,8 @@ class WeightLogTest {
         db.close()
     }
 
-    private fun day(d: Int) = LocalDate.of(2026, 11, d)
-    private fun at(d: Int, hour: Int = 7) = day(d).atTime(hour, 0).atZone(zone).toEpochSecond()
+    private fun day(d: Int) = LocalDate(2026, 11, d)
+    private fun at(d: Int, hour: Int = 7) = day(d).atTime(hour, 0).epochSeconds(zone)
     private fun entry(id: String, d: Int, kg: Float, hour: Int = 7) = WeighIn(id, at(d, hour), kg)
 
     private suspend fun entries() = log.entries.first()
@@ -63,7 +66,7 @@ class WeightLogTest {
     }
 
     @Test fun `the days a change moves are the ones between its neighbours`() {
-        fun epoch(d: Int) = day(d).toEpochDay()
+        fun epoch(d: Int) = day(d).toEpochDays()
         val a = entry("a", 5, 80f)
         val b = entry("b", 9, 79f)
         val c = entry("c", 11, 78f)
@@ -142,9 +145,9 @@ class WeightLogTest {
     }
 
     @Test fun `days are the phone's own, so 23 30 in Dubai is still that day`() {
-        val dubai = ZoneOffset.ofHours(4)
-        val late = WeighIn("a", day(9).atTime(23, 30).toEpochSecond(dubai), 80f)
-        val early = WeighIn("b", day(10).atTime(0, 30).toEpochSecond(dubai), 79f)
+        val dubai = UtcOffset(hours = 4).asTimeZone()
+        val late = WeighIn("a", day(9).atTime(23, 30).epochSeconds(dubai), 80f)
+        val early = WeighIn("b", day(10).atTime(0, 30).epochSeconds(dubai), 79f)
         assertEquals("a", Weights.on(listOf(early, late), day(9), dubai)?.id)
         assertEquals("b", Weights.on(listOf(early, late), day(10), dubai)?.id)
     }

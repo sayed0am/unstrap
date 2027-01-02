@@ -1,7 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
-import kotlin.math.abs
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.rounded
+import kotlin.math.abs
 import org.openstrap.app.presentation.RecoveryBands
 import org.openstrap.app.presentation.SleepBands
 import org.openstrap.app.presentation.Units
@@ -39,7 +40,7 @@ object Narrative {
     /** Under 6 h asleep: the bottom of Zepp's duration bands (codemap 06 §4.2), and 56 on [Recovery.durationScore]. */
     const val SHORT_NIGHT_MINUTES = 6 * 60
 
-    /** Awake after falling asleep from here on: where [org.openstrap.core.scores.Recovery.continuityScore] starts taking points off. */
+    /** Awake after falling asleep from here on: where [Recovery.continuityScore] starts taking points off. */
     const val BROKEN_AWAKE_MINUTES = 30
 
     /**
@@ -80,19 +81,19 @@ object Narrative {
     fun sleepContributors(
         session: SleepSession,
         asleepSeconds: Long,
-        needMinutes: Int = org.openstrap.core.scores.Recovery.SLEEP_NEED_MINUTES,
+        needMinutes: Int = Recovery.SLEEP_NEED_MINUTES,
         wasoMinutes: Int? = null,
         strings: Strings = Strings.app,
     ): List<Contributor> = buildList {
         val asleepMin = (asleepSeconds / 60).toInt()
-        val duration = org.openstrap.core.scores.Recovery.durationScore(asleepMin, needMinutes)
+        val duration = Recovery.durationScore(asleepMin, needMinutes)
         val need = Units.duration(needMinutes * 60L)
         val total = strings.format(Res.string.day_sleep_factor_asleep_detail, Units.duration(asleepSeconds), need)
         add(Contributor(TOTAL_SLEEP, totalSleepRating(asleepMin, duration), asleepMin / needMinutes.toFloat(), total))
         if (wasoMinutes != null && asleepMin > 0) {
-            val c = org.openstrap.core.scores.Recovery.continuityScore(wasoMinutes)
+            val c = Recovery.continuityScore(wasoMinutes)
             val awake = strings.format(Res.string.day_sleep_factor_awake_detail, Units.duration(wasoMinutes * 60L))
-            add(Contributor(CONTINUITY, ratingFor(Math.round(c)), c / 100f, awake))
+            add(Contributor(CONTINUITY, ratingFor(rounded(c)), c / 100f, awake))
         }
     }
 
@@ -103,7 +104,7 @@ object Narrative {
     private fun totalSleepRating(asleepMinutes: Int, durationScore: Float): Rating = when {
         asleepMinutes > OVERSLEEP_ATTENTION_MINUTES -> Rating.LOW
         asleepMinutes > OVERSLEEP_FAIR_MINUTES -> Rating.FAIR
-        else -> ratingFor(Math.round(durationScore))
+        else -> ratingFor(rounded(durationScore))
     }
 
     const val OVERSLEEP_FAIR_MINUTES = 570
@@ -128,12 +129,12 @@ object Narrative {
     fun chargeHeadline(charge: Int, strings: Strings = Strings.app): String = InfoCopy.chargeWords(strings)[InfoCopy.chargeBar(charge)]
 
     /** Where stress starts counting, and why: the user's calm level, or how long until there is one. */
-    fun stressThreshold(t: org.openstrap.core.scores.Recovery.StressThreshold, strings: Strings = Strings.app): String {
+    fun stressThreshold(t: Recovery.StressThreshold, strings: Strings = Strings.app): String {
         val calm = t.calmLevel
-        val left = org.openstrap.core.scores.Recovery.MIN_STRESS_DAYS - t.days
+        val left = Recovery.MIN_STRESS_DAYS - t.days
         return when {
             calm != null -> strings.format(
-                Res.string.day_stress_counts_from_calm, t.value, org.openstrap.core.scores.Recovery.STRESS_MARGIN, calm,
+                Res.string.day_stress_counts_from_calm, t.value, Recovery.STRESS_MARGIN, calm,
                 strings.plural(Res.plurals.day_stress_last_days, t.days, t.days),
             )
             left > 0 -> strings.format(

@@ -1,6 +1,15 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.Summaries
+import org.openstrap.core.scores.Healthspan
+import org.openstrap.core.scores.WorkoutSuggestions
+import kotlin.time.Clock
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.clockNow
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.parts.CardOverride
 import org.openstrap.ui.parts.CardTone
@@ -66,11 +75,10 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import org.openstrap.app.data.usualWorkoutTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TabCopy
@@ -104,11 +112,9 @@ import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.applyEdits
 import org.openstrap.app.ui.dashboard.habitAgeNew
 import org.openstrap.app.ui.dashboard.items
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.lastTried
 import org.openstrap.app.ui.dashboard.lookOr
 import org.openstrap.app.ui.dashboard.pairSentence
-import org.openstrap.app.ui.dashboard.stepsFacts
 import org.openstrap.app.ui.dashboard.stuckCopy
 import org.openstrap.app.ui.dashboard.syncStuck
 import org.openstrap.app.ui.dashboard.todayCards
@@ -177,7 +183,7 @@ fun GlowTodayScreen(
     /** Opens the profile, for the Habit Age card's reminder to add a birth year or sex. */
     onOpenProfile: () -> Unit = {},
     /** The weekly Habit Age estimate, or why it's withheld; null hides the card. */
-    healthspan: org.openstrap.core.scores.Healthspan.Outcome? = null,
+    healthspan: Healthspan.Outcome? = null,
     /** The Sunday of the last Habit Age estimate opened, so Today stops offering it ([habitAgeNew]). */
     habitAgeSeenAsOf: LocalDate? = null,
     /** Per-day history for Your week; null leaves its steps out. */
@@ -186,13 +192,13 @@ fun GlowTodayScreen(
     edits: TodayEdits = TodayEdits(),
     onEditsChange: (TodayEdits) -> Unit = {},
     /** The strap's own Readiness for the day, shown as "Strap's estimate" while OpenStrap's score is withheld. */
-    /** The strap's own score for the day's night ([org.openstrap.core.scores.RecoveryResult.strapScore]). */
+    /** The strap's own score for the day's night ([RecoveryResult.strapScore]). */
     strapScore: Int? = null,
     /** The morning check-in (1-5), asked on the waking moment. */
     checkIn: Int? = null,
     onCheckIn: (Int?) -> Unit = {},
     /** A stretch nobody started, offered for saving; null hides the strip. */
-    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
+    suggestion: WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     /** Opens the ready screen for a sport, as Activity's start card does. */
@@ -240,17 +246,17 @@ fun GlowTodayScreen(
     // Built once, so the cards given it can skip (audit K11).
     val partialTag = remember { TitleTag(PARTIAL_DAY) { partialInfo = true } }
 
-    val zone = ZoneId.systemDefault()
-    val now = Instant.now()
-    val isToday = state.javaDate == now.atZone(zone).toLocalDate()
+    val zone = phoneZone()
+    val now = Clock.System.now()
+    val isToday = state.date == now.toLocalDateTime(zone).date
     org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
     val rec = recovery
     val lastWorkout = workouts.maxByOrNull { it.end }
     val ctx = TodayContext(
-        state, rec, liveHeartRate, workouts, lastWorkout, isToday, now.epochSecond, zone, moment,
-        restingRange = rememberNormal(Metric.RestingHr, state.javaDate, history),
+        state, rec, liveHeartRate, workouts, lastWorkout, isToday, now.epochSeconds, zone, moment,
+        restingRange = rememberNormal(Metric.RestingHr, state.date, history),
         firstNights = rec != null && !rec.charge.anchored,
-        stuck = strap.paired && syncStuck(isToday, state.asleepSeconds != null, strap.record.failingSince, now.epochSecond, zone),
+        stuck = strap.paired && syncStuck(isToday, state.asleepSeconds != null, strap.record.failingSince, now.epochSeconds, zone),
         strapScore = strapScore,
         stopped = strap.stopped, staleAfter = strap.staleAfter,
         recoveryFailure = recoveryFailure?.takeIf { rec == null },
@@ -269,15 +275,15 @@ fun GlowTodayScreen(
         bare = ctx.bare,
         weight = weight != null && !edits.hides(TodayCard.Weight),
         healthspan = healthspan?.result?.let { r ->
-            val asOf = Instant.ofEpochSecond(r.asOf).atZone(zone).toLocalDate()
-            habitAgeNew(asOf, habitAgeSeenAsOf == asOf, state.javaDate, now.atZone(zone).toLocalDate())
+            val asOf = Days.date(r.asOf, zone)
+            habitAgeNew(asOf, habitAgeSeenAsOf == asOf, state.date, now.toLocalDateTime(zone).date)
         } == true,
     )
     // Before the first estimate Habit Age never shows on Today, pinned or not.
     val unavailable = if (healthspan?.result == null) setOf(TodayCard.HabitAge) else emptySet()
     val stepsGoal = LocalGoals.current.steps
-    val stepsFacts = activity?.stepsFacts(state.javaDate, state.steps, stepsGoal)
-    val morning = LocalTime.now().hour < 12
+    val stepsFacts = activity?.stepsFacts(state.date, state.steps, stepsGoal)
+    val morning = clockNow().hour < 12
     val live = liveHeartRate != null
     // The moment the cards are laid out for, with no moment yet resolved as todayCards does.
     val looksFor = moment ?: if (morning) Moment.Waking else Moment.Midday
@@ -355,7 +361,7 @@ fun GlowTodayScreen(
                                                 icon = AppIcons.SlidersHorizontal, size = HaloButtonSize.Card,
                                             )
                                         }
-                                        TodayCard.Weight -> weight?.let { WeightCard(it, state.javaDate, onOpenWeight) }
+                                        TodayCard.Weight -> weight?.let { WeightCard(it, state.date, onOpenWeight) }
                                         else -> TodayRow(slot, ctx, healthspan, history, checkIn, onCheckIn, onOpenMetric,
                                             onOpenWorkout, onOpenHealthspan, onOpenProfile, suggestion,
                                             onSaveSuggestion, onDismissSuggestion, onOpen, usualSteps, onRetryRecovery,
@@ -387,10 +393,10 @@ private data class TodayContext(
     val lastWorkout: WorkoutAnalysis?,
     val isToday: Boolean,
     val now: Long,
-    val zone: ZoneId,
+    val zone: TimeZone,
     val moment: Moment?,
     /** Your normal resting heart rate, drawn as the resting range behind heart rate lines; null until known. */
-    val restingRange: org.openstrap.core.scores.History.Normal?,
+    val restingRange: History.Normal?,
     /** Before the strap has seen a night: cards keep their shape with a dash (spec 4.3). */
     val firstNights: Boolean,
     /** Last night is still on the strap (spec 4.3). */
@@ -476,7 +482,7 @@ private data class TodayContext(
     /** Your usual workout time, as the workout window finds it ([org.openstrap.core.today.MomentResolver.usualWorkoutTime]). */
     val usualTime: LocalTime?
         get() = org.openstrap.core.today.MomentResolver.usualWorkoutTime(
-            workouts.filter { it.startedByYou }.map { it.workout.start }, Instant.ofEpochSecond(now), zone,
+            workouts.filter { it.startedByYou }.map { it.workout.start }, Instant.fromEpochSeconds(now), zone,
         )
 
     /** Your usual sport: the one you start most, over the same 28 days as your usual workout time. */
@@ -531,7 +537,7 @@ private fun Hero(
             Moment.Midday -> HeroKind.Midday
             Moment.Evening, Moment.Night -> HeroKind.Evening
             Moment.Waking -> HeroKind.Waking
-            null -> if (LocalTime.now().hour < 12 || !ctx.isToday) HeroKind.Waking else HeroKind.Midday
+            null -> if (clockNow().hour < 12 || !ctx.isToday) HeroKind.Waking else HeroKind.Midday
         }
     }.let {
         // No sleep last night: nothing for Recovery to score, so Charge leads from waking on (spec 4.3). Only once
@@ -619,7 +625,7 @@ private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
                     noSleep -> if (ctx.state.deletedSleep != null) TodayCopy.deletedNight(ctx.isToday) else TodayCopy.NO_SLEEP
                     else -> TodayCopy.charge(
                         now, c?.let { TabCopy.drainedAmount(it.drainedExercise + it.drainedStress + it.drainedLiving).toInt() },
-                        c?.anchored == true, LocalTime.now().hour,
+                        c?.anchored == true, clockNow().hour,
                     )
                 },
             )
@@ -753,7 +759,7 @@ private fun EveningHero(ctx: TodayContext, lightAngle: Float?, bedtime: LocalTim
     HaloCard(modifier, tone = CardTone.lit(if (night) style else style.copy(bodyLightness = EVENING_BODY)), onClick = onOpen) {
         Column {
             HaloTitle(
-                stringResource(Res.string.glow_today_title), note = TodayCopy.bedtimeIn(LocalTime.now(), bedtime),
+                stringResource(Res.string.glow_today_title), note = TodayCopy.bedtimeIn(clockNow(), bedtime),
                 marker = ctx.mark(ctx.newest), tag = ctx.partial,
             )
             // A day with nothing recorded isn't judged: no verdict on zero steps.
@@ -899,10 +905,10 @@ private fun StuckHero(ctx: TodayContext, strap: TodayStrap, onSyncNow: () -> Uni
 
 @Composable
 private fun TodayRow(
-    slot: TodaySlot, ctx: TodayContext, healthspan: org.openstrap.core.scores.Healthspan.Outcome?, history: DailyHistory?,
+    slot: TodaySlot, ctx: TodayContext, healthspan: Healthspan.Outcome?, history: DailyHistory?,
     checkIn: Int?, onCheckIn: (Int?) -> Unit, onOpenMetric: (Metric) -> Unit,
     onOpenWorkout: (Long) -> Unit, onOpenHealthspan: () -> Unit, onOpenProfile: () -> Unit,
-    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
+    suggestion: WorkoutSuggestions.Suggestion?, onSaveSuggestion: () -> Unit, onDismissSuggestion: () -> Unit,
     onOpen: (org.openstrap.app.ui.dashboard.Detail) -> Unit, usualSteps: List<Float>?, onRetryRecovery: () -> Unit,
     /** The size a Small takes in its row. */
     modifier: Modifier = Modifier,
@@ -915,7 +921,7 @@ private fun TodayRow(
     // Each card draws its picture at the size its slot gives it (spec 4.2): a Small small, the rest wide.
     val size = pictureSize(slot.size)
     // Your normal over 30 days, as the Recovery tab's body signals measure against, so both say the same.
-    @Composable fun normal(m: Metric) = rememberNormal(m, s.javaDate, history)
+    @Composable fun normal(m: Metric) = rememberNormal(m, s.date, history)
     val openScore = { score: org.openstrap.app.ui.dashboard.Score -> onOpen(org.openstrap.app.ui.dashboard.Detail.OfScore(score)) }
     // Last night opens the Sleep score's detail, as the Sleep tab's hero does (spec 3.3).
     val onOpenSleep = { openScore(org.openstrap.app.ui.dashboard.Score.Sleep) }
@@ -1031,7 +1037,7 @@ private fun TodayRow(
 /** The day's Charge in quarter hours across [day], up to [now]; the quarters still to come are null. */
 internal fun chargeSoFar(points: List<Recovery.ChargePoint>, day: LongRange, now: Long): List<Float?> {
     val step = 15 * 60L
-    return org.openstrap.core.scores.Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
+    return Summaries.evenly(points.filter { it.t <= now }, day, step, { it.t }, { it.value })
 }
 
 /** How far the other cards fade while one is held, and how much the held one grows (board HaloTodayHold). */

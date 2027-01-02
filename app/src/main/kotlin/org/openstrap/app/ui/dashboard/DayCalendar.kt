@@ -1,6 +1,16 @@
 package org.openstrap.app.ui.dashboard
 
+import androidx.compose.runtime.saveable.Saver
+import kotlinx.datetime.onDay
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.plusMonth
+import kotlinx.datetime.minusMonth
+import kotlinx.datetime.yearMonth
+import kotlinx.datetime.YearMonth
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
@@ -50,13 +60,9 @@ import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import java.util.Locale
-import org.openstrap.app.data.Weeks
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.Weeks
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.words.*
@@ -80,26 +86,26 @@ private val TodayDot = MetricColors.heart
 fun DayCalendarSheet(
     selected: LocalDate, available: Set<LocalDate>, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit, since: LocalDate? = null,
 ) {
-    val today = LocalDate.now()
-    val first = YearMonth.from((since ?: available.minOrNull())?.coerceAtMost(today) ?: today)
-    val last = YearMonth.from(today)
+    val today = today()
+    val first = ((since ?: available.minOrNull())?.coerceAtMost(today) ?: today).yearMonth
+    val last = today.yearMonth
     // Opened on another day, the calendar opens on that day's month (audit K8).
-    var month by rememberSaveable(selected) { mutableStateOf(YearMonth.from(selected)) }
+    var month by rememberSaveable(selected, stateSaver = MonthSaver) { mutableStateOf(selected.yearMonth) }
 
     // Glass over the blurred page, in the app's overlay. The month heads the sheet, between its arrows.
     HaloSheet(onDismiss) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
-                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), color = Color.White, style = AppType.cardTitle,
+                    month.firstDay.written("MMMM yyyy"), color = Color.White, style = AppType.cardTitle,
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 HaloIconButton(
-                    AppIcons.CaretLeft, stringResource(Res.string.day_calendar_previous_month), { month = month.minusMonths(1) },
+                    AppIcons.CaretLeft, stringResource(Res.string.day_calendar_previous_month), { month = month.minusMonth() },
                     enabled = month > first,
                 )
                 HaloIconButton(
-                    AppIcons.CaretRight, stringResource(Res.string.day_calendar_next_month), { month = month.plusMonths(1) },
+                    AppIcons.CaretRight, stringResource(Res.string.day_calendar_next_month), { month = month.plusMonth() },
                     enabled = month < last,
                 )
             }
@@ -109,7 +115,7 @@ fun DayCalendarSheet(
             Row(Modifier.fillMaxWidth()) {
                 for (i in 0 until 7) {
                     Text(
-                        firstDay.plus(i.toLong()).getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2).uppercase(),
+                        DayOfWeek((firstDay.isoDayNumber - 1 + i) % 7 + 1).written(NameLength.Short).take(2).uppercase(),
                         Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally),
                         color = Ink.Secondary,
                         style = AppType.caption,
@@ -156,6 +162,9 @@ fun DayCalendarSheet(
 /** The legend's words, quieter than the days. */
 private val LegendInk = Ink.Secondary
 
+/** A month kept as the number of its first day. */
+private val MonthSaver = Saver<YearMonth, Long>({ it.firstDay.toEpochDays() }, { LocalDate.fromEpochDays(it).yearMonth })
+
 @Composable
 private fun MonthGrid(
     month: YearMonth,
@@ -165,16 +174,16 @@ private fun MonthGrid(
     open: (LocalDate) -> Boolean,
     onPick: (LocalDate) -> Unit,
 ) {
-    val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + 7) % 7
-    val cells = lead + month.lengthOfMonth()
+    val lead = (month.firstDay.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
+    val cells = lead + month.numberOfDays
     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
         for (week in 0 until (cells + 6) / 7) {
             Row(Modifier.fillMaxWidth()) {
                 for (col in 0 until 7) {
                     val dayNumber = week * 7 + col - lead + 1
                     Box(Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
-                        if (dayNumber in 1..month.lengthOfMonth()) {
-                            val date = month.atDay(dayNumber)
+                        if (dayNumber in 1..month.numberOfDays) {
+                            val date = month.onDay(dayNumber)
                             DayCell(date, date == selected, date == today, date <= today && (open(date) || date == today), onPick)
                         }
                     }
@@ -208,7 +217,7 @@ private fun DayCell(date: LocalDate, selected: Boolean, today: Boolean, enabled:
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            date.dayOfMonth.toString(),
+            date.day.toString(),
             style = AppType.body.copy(fontFeatureSettings = "tnum"),
             color = text,
             textAlign = TextAlign.Center,

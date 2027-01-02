@@ -66,7 +66,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Range
 import org.openstrap.ui.parts.LocalCardsGrow
@@ -356,7 +356,7 @@ private fun WeekStrip(days: List<DetailCopy.StripDay>, onDay: (LocalDate) -> Uni
                 verticalArrangement = Arrangement.spacedBy(Space.S4, Alignment.CenterVertically),
             ) {
                 Text(d.label, color = ink.copy(alpha = 0.7f), style = AppType.caption, maxLines = 1)
-                Text(d.date.dayOfMonth.toString(), color = ink, style = AppType.cardTitle, maxLines = 1)
+                Text(d.date.day.toString(), color = ink, style = AppType.cardTitle, maxLines = 1)
                 Box(Modifier.size(12.dp, 3.dp).background(bar, CircleShape))
             }
         }

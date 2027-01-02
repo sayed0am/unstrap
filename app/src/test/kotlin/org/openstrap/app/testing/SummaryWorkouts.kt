@@ -2,7 +2,7 @@ package org.openstrap.app.testing
 
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
@@ -22,7 +22,7 @@ object SummaryWorkouts {
      * [sport] recorded on the phone for [SECONDS]; [heart] off for no heart rate at all, [pausedFor] seconds paused,
      * [keptFor] its end trimmed to that long, [halves] a game's two halves.
      */
-    fun of(sport: Int, heart: Boolean = true, pausedFor: Long = 0, keptFor: Long? = null, halves: Boolean = false): PhoneSummary {
+    fun of(sport: Int, heart: Boolean = true, pausedFor: Long = 0, keptFor: Long? = null, halves: Boolean = false): WorkoutSummaryData {
         val end = START + (keptFor ?: SECONDS)
         val pauses = if (pausedFor > 0) "${START + 600}-${START + 600 + pausedFor}" else ""
         val readings = if (!heart) emptyList() else (0L..SECONDS step 5).map { t ->
@@ -38,7 +38,7 @@ object SummaryWorkouts {
         val rounds = if (!halves) emptyList() else listOf(
             AppWorkoutRound(START, 0, START, START + 900), AppWorkoutRound(START, 1, START + 960, end),
         )
-        return PhoneSummary(
+        return WorkoutSummaryData(
             WorkoutRecorder.analyse(w, readings, MAX_HR, HeartZones.STANDARD),
             shown.map { WorkoutHeartRate(START, it.timestamp, it.bpm) }, START, START + SECONDS, null,
             structure = if (halves) Structure.Periods(2, 900, 60) else null, rounds = rounds,

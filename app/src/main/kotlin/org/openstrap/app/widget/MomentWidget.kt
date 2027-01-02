@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -54,7 +56,7 @@ class MomentWidget : LoadingWidget<MomentWidget.Shown>(WidgetKind.Moment) {
     }
 
     override fun sample(): Shown {
-        val model = java.time.ZoneId.systemDefault().let { WidgetSamples.moment(java.time.LocalDate.now(it), it) }
+        val model = phoneZone().let { WidgetSamples.moment(today(it), it) }
         return Shown(model, StartWidget().sampleShown().takeIf { WidgetRefresh.recordingOverride })
     }
 

@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.scores.clockNow
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -17,7 +18,6 @@ import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
-import java.time.LocalTime
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -344,7 +344,7 @@ class PhoneAlerts(
         scope.launch { catching { strap.buzz(play.millis) }.onFailure { log("notification buzz not played: $it") } }
     }
 
-    private fun quietNow(): Boolean = LocalTime.now().let { quiet.covers(it.hour * 60 + it.minute) }
+    private fun quietNow(): Boolean = clockNow().let { quiet.covers(it.hour * 60 + it.minute) }
 
     /** Called by [StrapNotificationListener]: a calling app's notification going away ends its ringing. */
     fun onNotificationRemoved(key: String) = ringEnded(key)

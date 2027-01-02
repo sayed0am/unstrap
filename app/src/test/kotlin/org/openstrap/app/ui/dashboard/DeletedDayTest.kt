@@ -1,7 +1,11 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.db.SleepEdit
@@ -10,10 +14,10 @@ import org.openstrap.core.scores.SleepEdits
 
 /** Deleted sleep names an entry by its times as shown (n-days follow-up 11), the user's when they moved it. */
 class DeletedDayTest {
-    private val zone = ZoneId.of("Asia/Kathmandu")
-    private val day = LocalDate.of(2026, 1, 15)
+    private val zone = TimeZone.of("Asia/Kathmandu")
+    private val day = LocalDate(2026, 1, 15)
 
-    private fun at(d: LocalDate, h: Int) = d.atTime(h, 0).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, h: Int) = d.atTime(h, 0).epochSeconds(zone)
 
     @Test fun `a moved night is named by the evening before the day it was shown on`() {
         val strap = SleepSession(at(day.minusDays(1), 23), at(day, 7))

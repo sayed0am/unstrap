@@ -2,6 +2,9 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.FactRow
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloFigures
@@ -52,9 +55,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Ranges
@@ -72,7 +72,7 @@ import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.EffectFigures
 import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.WorkoutDetailCopy
 import org.openstrap.app.ui.workout.WorkoutFact
 import org.openstrap.app.ui.workout.ZoneSeconds
@@ -97,7 +97,7 @@ import org.openstrap.ui.words.*
 @Composable
 fun GlowWorkoutDetailScreen(
     a: WorkoutAnalysis?,
-    summary: PhoneSummary?,
+    summary: WorkoutSummaryData?,
     workouts: List<WorkoutAnalysis>,
     usualDrop: Int?,
     contentPadding: PaddingValues,
@@ -134,7 +134,7 @@ fun GlowWorkoutDetailScreen(
                 // The day and times under the name, as a phone workout's page has them.
                 val day = shown?.let {
                     stringResource(
-                        Res.string.glow_workout_day_times, WorkoutDetailCopy.day(it.shownStart, LocalDate.now()),
+                        Res.string.glow_workout_day_times, WorkoutDetailCopy.day(it.shownStart, today()),
                         Ranges.times(it.shownStart, it.end),
                     )
                 }
@@ -170,9 +170,9 @@ fun GlowWorkoutDetailScreen(
             if (facts.isNotEmpty()) item { WorkoutFacts(facts, null, shown) }
             if (zones.sum() > 0) item { ZonesList(remember(zones) { ZoneSeconds(zones) }, shown.maxHeartRate) }
             // The workout's share of its day, right under its kcal (calories spec 4.2).
-            val today = LocalDate.now()
+            val today = today()
             val inDay = activeKcal?.let { k ->
-                val date = Instant.ofEpochSecond(shown.shownStart).atZone(ZoneId.systemDefault()).toLocalDate()
+                val date = Days.date(shown.shownStart, phoneZone())
                 CaloriesCopy.inYourDay(WorkoutDetailCopy.sport(w.sportType), k, dayActiveKcal?.roundToInt(), date, today, false)
             }
             if (inDay != null) item { InYourDayCard(inDay, onOpenDay) }
@@ -192,7 +192,7 @@ fun GlowWorkoutDetailScreen(
  */
 @Composable
 private fun PastSummary(
-    summary: PhoneSummary,
+    summary: WorkoutSummaryData,
     workouts: List<WorkoutAnalysis>,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
@@ -233,7 +233,7 @@ private fun PastSummary(
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         HaloPageList(contentPadding, variant = PageVariant.Tab, state = list) {
             item {
-                val today = LocalDate.now()
+                val today = today()
                 val day = WorkoutDetailCopy.day(a.shownStart, today)
                 HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType),
                     subtitle = if (a.name != null) namedSubtitle(a, WorkoutDetailCopy.day(a.shownStart, today, midLine = true))
@@ -274,9 +274,9 @@ private fun PastSummary(
                     val rest = facts.filter { it.kind !in said }
                     if (rest.isNotEmpty() || map) WorkoutFacts(rest, summary.takeIf { map }, null)
                     val inDay = Workouts.activeKcal(a, null)?.let { k ->
-                        val date = Instant.ofEpochSecond(a.shownStart).atZone(ZoneId.systemDefault()).toLocalDate()
+                        val date = Days.date(a.shownStart, phoneZone())
                         val sport = WorkoutDetailCopy.sport(w.sportType)
-                        CaloriesCopy.inYourDay(sport, k, dayActiveKcal?.roundToInt(), date, LocalDate.now(), true)
+                        CaloriesCopy.inYourDay(sport, k, dayActiveKcal?.roundToInt(), date, today(), true)
                     }
                     if (inDay != null) InYourDayCard(inDay, onOpenDay)
                     val drop = WorkoutDetailCopy.dropLine(a.recovery60, a.recoveryIsMeaningful, null)
@@ -314,7 +314,7 @@ private fun InYourDayCard(text: String, onOpen: (() -> Unit)?) {
  * rows on a solid card, and the map under them when the route was kept.
  */
 @Composable
-private fun WorkoutFacts(facts: List<WorkoutFact>, summary: PhoneSummary?, workout: WorkoutAnalysis?) {
+private fun WorkoutFacts(facts: List<WorkoutFact>, summary: WorkoutSummaryData?, workout: WorkoutAnalysis?) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         if (workout != null) {
             val distance = facts.firstOrNull { it.kind == WorkoutFact.Kind.Distance }
@@ -353,7 +353,7 @@ internal fun EffectInfo(a: WorkoutAnalysis, usual: Float?, strap: List<WorkoutAn
         strap = strap.map { s ->
             EffectFigures(
                 s.workout.aerobicTrainingEffect, s.workout.anaerobicTrainingEffect, s.workout.trainingLoad, s.recoveryMinutes,
-                from = TimeOfDay.format(s.workout.start, ZoneId.systemDefault()),
+                from = TimeOfDay.format(s.workout.start, phoneZone()),
             )
         },
         effectFromStrap = fromStrap, ownRecoveryMinutes = a.ownRecoveryMinutes, sportType = w.sportType,
@@ -371,10 +371,10 @@ internal fun EffectInfo(a: WorkoutAnalysis, usual: Float?, strap: List<WorkoutAn
 @Composable
 fun GlowWorkoutsScreen(workouts: List<WorkoutAnalysis>, contentPadding: PaddingValues, onOpen: (Long) -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     val usual = remember(workouts) { Workouts.usualLoad(workouts.map { it.workout.trainingLoad }) }
-    val days = remember(workouts) { workouts.groupBy { Instant.ofEpochSecond(it.workout.start).atZone(zone).toLocalDate() }.toList() }
-    val today = LocalDate.now()
+    val days = remember(workouts) { workouts.groupBy { Days.date(it.workout.start, zone) }.toList() }
+    val today = today()
     HaloPageList(contentPadding, variant = PageVariant.Tab) {
         item {
             HaloPageHeader(
@@ -395,7 +395,7 @@ fun GlowWorkoutsScreen(workouts: List<WorkoutAnalysis>, contentPadding: PaddingV
             return@HaloPageList
         }
         days.forEachIndexed { i, (date, day) ->
-            item(key = date.toEpochDay()) {
+            item(key = date.toEpochDays()) {
                 ListSegment(first = i == 0, last = i == days.lastIndex) {
                     HaloTitle(TabCopy.workoutDay(date, today), Modifier.rowSides().padding(top = Space.S12), variant = TitleVariant.Group)
                     day.forEachIndexed { j, a -> WorkoutRow(a, usual, divider = j > 0) { onOpen(a.workout.start) } }

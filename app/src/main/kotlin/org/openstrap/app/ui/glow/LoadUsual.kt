@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.rounded
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloFigures
 import org.openstrap.ui.theme.AppType
@@ -49,7 +50,7 @@ import org.openstrap.ui.words.*
 internal class LoadUsual(val low: Float, val high: Float) {
     /** The usual as words: "100", or "80 to 120" for a range. */
     fun words(): String =
-        if (Math.round(low) == Math.round(high)) "${Math.round(low)}" else Ranges.numbers(Math.round(low), Math.round(high))
+        if (rounded(low) == rounded(high)) "${rounded(low)}" else Ranges.numbers(rounded(low), rounded(high))
 
     companion object {
         /** The usual workout Load as the two edges the boards print, "80 to 120" ([WorkoutLoadBand]). */

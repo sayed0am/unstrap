@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,7 +26,7 @@ class TabCopyTest {
     // The expected numbers are written the English way, and the German test below sets its own.
     @get:Rule val locale = LocaleRule(Locale.US)
 
-    private fun c(f: Factor, score: Int) = Contributor(f, score, org.openstrap.core.scores.Recovery.Detail.Asleep(0))
+    private fun c(f: Factor, score: Int) = Contributor(f, score, Recovery.Detail.Asleep(0))
 
     @Test fun `recovery against yesterday`() {
         assertEquals("+3 vs yesterday", TabCopy.vsYesterday(78, 75))
@@ -184,8 +189,8 @@ class TabCopyTest {
         assertEquals(TabCopy.HabitAgeLine("Same as last week", moved = false), TabCopy.habitAgeLine(29.2f, 28.9f, 27, 31))
         assertEquals(TabCopy.HabitAgeLine("Likely 27 to 31", moved = false), TabCopy.habitAgeLine(29.2f, null, 27, 31))
         val uk = java.util.Locale.UK
-        assertEquals("Updated Sun 18 Oct", TabCopy.habitAgeUpdated(java.time.LocalDate.of(2026, 10, 18), uk))
-        assertEquals("First estimate Sunday 22 Nov", TabCopy.firstEstimate(java.time.LocalDate.of(2026, 11, 22), uk))
+        assertEquals("Updated Sun 18 Oct", TabCopy.habitAgeUpdated(LocalDate(2026, 10, 18), uk))
+        assertEquals("First estimate Sunday 22 Nov", TabCopy.firstEstimate(LocalDate(2026, 11, 22), uk))
         assertEquals("27 to 31", TabCopy.ageRange(27, 31))
         assertEquals("You, 34", TabCopy.yourAge(34))
     }
@@ -235,19 +240,19 @@ class TabCopyTest {
     }
 
     @Test fun `workout days read as today, yesterday, the weekday, then the date`() {
-        val today = java.time.LocalDate.of(2026, 10, 23)
+        val today = LocalDate(2026, 10, 23)
         val uk = java.util.Locale.UK
         assertEquals("Today", TabCopy.workoutDay(today, today, uk))
         assertEquals("Yesterday", TabCopy.workoutDay(today.minusDays(1), today, uk))
         assertEquals("Wednesday", TabCopy.workoutDay(today.minusDays(2), today, uk))
         assertEquals("Fri 16 Oct", TabCopy.workoutDay(today.minusDays(7), today, uk))
-        assertEquals("Sat 27 Dec 2025", TabCopy.workoutDay(java.time.LocalDate.of(2025, 12, 27), today, uk))
+        assertEquals("Sat 27 Dec 2025", TabCopy.workoutDay(LocalDate(2025, 12, 27), today, uk))
     }
 
     @Test fun `workout copy never uses the banned punctuation`() {
         val lines = listOf(
             TabCopy.AUTO_DETECTED, TabCopy.workoutFact(TabCopy.SportFact.Run, 5200f, false, 1685, null, 152)!!,
-            TabCopy.workoutLine("14 sets", "07:10"), TabCopy.workoutDay(java.time.LocalDate.of(2026, 10, 21), java.time.LocalDate.of(2026, 10, 23)),
+            TabCopy.workoutLine("14 sets", "07:10"), TabCopy.workoutDay(LocalDate(2026, 10, 21), LocalDate(2026, 10, 23)),
         )
         lines.forEach { l -> listOf("·", ";", "—").forEach { assertFalse("$l has $it", l.contains(it)) } }
     }
@@ -264,9 +269,9 @@ class TabCopyTest {
     }
 
     @Test fun `the night's times and usual times follow the phone's clock`() {
-        val zone = java.time.ZoneOffset.UTC
-        val start = java.time.LocalDateTime.of(2026, 10, 22, 22, 58).toEpochSecond(zone)
-        val end = java.time.LocalDateTime.of(2026, 10, 23, 6, 56).toEpochSecond(zone)
+        val zone = TimeZone.UTC
+        val start = LocalDateTime(2026, 10, 22, 22, 58).epochSeconds(zone)
+        val end = LocalDateTime(2026, 10, 23, 6, 56).epochSeconds(zone)
         val was = ClockSetting.use24Hour
         try {
             ClockSetting.use24Hour = true

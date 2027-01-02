@@ -1,11 +1,10 @@
 package org.openstrap.app.widget
 
-import java.time.LocalDate
-import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.data.day
-import org.openstrap.app.data.trend
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
+import org.openstrap.app.R
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
@@ -49,14 +48,14 @@ data class RecoveryDay(
             val score = ready.score
             val night = r.tonight
             return RecoveryDay(
-                date = r.day,
+                date = r.date,
                 shown = TodayCopy.recoveryShown(ready, strapScore, TabCopy.RECOVERY_WAITING),
                 sentence = score?.let { TodayCopy.recoveryMeaning(it, ready.strainAlert) },
                 firstNights = !r.charge.anchored,
                 restingHr = night?.validRestingHr ?: ready.fallbackRestingHr,
                 hrv = night?.hrv?.takeIf { night.hrvLn != null } ?: ready.fallbackHrv,
                 sleep = ready.contributors.firstOrNull { it.factor == Recovery.Factor.Sleep }?.score ?: night?.strapScore,
-                week = r.trend,
+                week = r.readinessTrend,
                 // Above or Below your usual, the rule Today's Recovery card lights its rim by (recoveryOffStatus).
                 off = score != null && History.status(score.toFloat(), r.readinessUsual).let { it != null && it != 0 },
                 usual = r.readinessUsual?.let { it.low..it.high },
@@ -114,7 +113,7 @@ data class RecoveryWidgetModel(
          * not worked out (or that failed), which wait like a day with no night yet.
          */
         fun from(
-            today: RecoveryDay?, yesterday: RecoveryDay?, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
+            today: RecoveryDay?, yesterday: RecoveryDay?, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app,
         ): RecoveryWidgetModel {
             today?.takeIf { it.shown.value != null }
                 ?.let { return scored(it, strings.get(R.string.system_widget_recovery_this_morning), locale, strings) }
@@ -129,7 +128,7 @@ data class RecoveryWidgetModel(
             return RecoveryWidgetModel(null, title, null, null, null, line, null, emptyList(), emptyList())
         }
 
-        private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: PhoneStrings): RecoveryWidgetModel {
+        private fun scored(d: RecoveryDay, note: String, locale: PhoneLocale, strings: PhoneStrings): RecoveryWidgetModel {
             val week = d.week.takeIf { w -> w.count { it.second != null } >= 2 }.orEmpty().mapIndexed { i, (day, score) ->
                 RecoveryWeekDay(DayWords.weekdayNarrow(day, locale), score, i == d.week.lastIndex)
             }

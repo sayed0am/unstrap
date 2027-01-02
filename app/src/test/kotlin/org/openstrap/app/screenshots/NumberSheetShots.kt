@@ -1,5 +1,7 @@
 package org.openstrap.app.screenshots
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,8 +41,8 @@ class NumberSheetShots : ScreenshotTest() {
     @Composable
     private fun LogSheet(imperial: Boolean) {
         val now = 1_794_555_060L
-        val zone = java.time.ZoneOffset.UTC
-        val copy = WeightCopy(imperial, java.time.LocalDate.of(2026, 11, 13), zone, use24Hour = true)
+        val zone = TimeZone.UTC
+        val copy = WeightCopy(imperial, LocalDate(2026, 11, 13), zone, use24Hour = true)
         WeighInSheet(null, 78.4f, imperial, copy, { _, _ -> }, {}, zone = zone, clock = { now })
     }
 

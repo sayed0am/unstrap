@@ -1,10 +1,14 @@
 package org.openstrap.app.presentation
 
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.ui.words.*
@@ -327,7 +331,7 @@ internal object DetailCopy {
     private fun yearSpan(weeks: Int, strings: Strings): String {
         val n = weeks.coerceAtLeast(1)
         if (weeks <= WEEKS_AS_WEEKS) return strings.plural(Res.plurals.core_detail_year_span_weeks, n, n)
-        val months = Math.round(weeks / WEEKS_PER_MONTH).coerceIn(2, MONTHS_IN_YEAR)
+        val months = rounded(weeks / WEEKS_PER_MONTH).coerceIn(2, MONTHS_IN_YEAR)
         return strings.plural(Res.plurals.core_detail_year_span_months, months, months)
     }
 
@@ -342,7 +346,7 @@ internal object DetailCopy {
         return when (known.size) {
             0 -> null
             1 -> strings.get(Res.string.core_detail_score_week_one)
-            else -> strings.format(Res.string.core_detail_score_week, Math.round(known.average()), known.min(), known.max())
+            else -> strings.format(Res.string.core_detail_score_week, rounded(known.average()), known.min(), known.max())
         }
     }
 
@@ -363,14 +367,14 @@ internal object DetailCopy {
      * "6 of 7 nights"), a night without the heart data a score needs, or waiting for the night.
      */
     fun recoveryState(
-        ready: org.openstrap.core.scores.Recovery.Readiness?, today: Boolean, strings: Strings = Strings.app,
+        ready: Recovery.Readiness?, today: Boolean, strings: Strings = Strings.app,
     ): Pair<String, String> = when {
         ready == null -> strings.get(Res.string.core_detail_recovery_waiting) to
             strings.get(if (today) Res.string.core_detail_recovery_for_last_night else Res.string.core_detail_recovery_no_sleep)
-        ready.phase == org.openstrap.core.scores.Recovery.Phase.Withheld -> strings.get(Res.string.core_detail_recovery_learning) to
+        ready.phase == Recovery.Phase.Withheld -> strings.get(Res.string.core_detail_recovery_learning) to
             strings.plural(
-                Res.plurals.core_detail_recovery_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
-                ready.baselineNights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
+                Res.plurals.core_detail_recovery_nights, Recovery.SCORED_NIGHTS,
+                ready.baselineNights, Recovery.SCORED_NIGHTS,
             )
         ready.withheld ->
             strings.get(Res.string.core_detail_recovery_no_score) to strings.get(Res.string.core_detail_recovery_no_heart_data)
@@ -389,8 +393,8 @@ internal object DetailCopy {
     private fun detailOf(c: Recovery.Contributor, figures: DriverFigures?): Recovery.Detail {
         val d = c.detail
         val asleep = figures?.asleepSeconds
-        return if (d is org.openstrap.core.scores.Recovery.Detail.Asleep && asleep != null) {
-            org.openstrap.core.scores.Recovery.Detail.Asleep((asleep / SECONDS_PER_MINUTE).toInt())
+        return if (d is Recovery.Detail.Asleep && asleep != null) {
+            Recovery.Detail.Asleep((asleep / SECONDS_PER_MINUTE).toInt())
         } else d
     }
 
@@ -400,18 +404,18 @@ internal object DetailCopy {
      * there are some. Null when there is nothing to say.
      */
     fun driverReading(
-        c: org.openstrap.core.scores.Recovery.Contributor, figures: DriverFigures? = null, strings: Strings = Strings.app,
+        c: Recovery.Contributor, figures: DriverFigures? = null, strings: Strings = Strings.app,
     ): String? {
         val d = detailOf(c, figures)
         val bpm = figures?.restingBpm
         val line = when {
-            d is org.openstrap.core.scores.Recovery.Detail.Hrv && d.percentVsUsual > -100 ->
-                strings.format(Res.string.glow_recovery_driver_hrv, d.ms, Math.round(d.ms / (1f + d.percentVsUsual / 100f)))
-            d is org.openstrap.core.scores.Recovery.Detail.RestingHr && bpm != null -> figures.restingNormal?.let {
-                strings.format(Res.string.glow_recovery_driver_resting, bpm, Math.round(it))
+            d is Recovery.Detail.Hrv && d.percentVsUsual > -100 ->
+                strings.format(Res.string.glow_recovery_driver_hrv, d.ms, rounded(d.ms / (1f + d.percentVsUsual / 100f)))
+            d is Recovery.Detail.RestingHr && bpm != null -> figures.restingNormal?.let {
+                strings.format(Res.string.glow_recovery_driver_resting, bpm, rounded(it))
             } ?: strings.format(Res.string.glow_recovery_driver_resting_alone, bpm)
-            d is org.openstrap.core.scores.Recovery.Detail.RestingHr ->
-                strings.format(Res.string.glow_recovery_driver_resting, d.bpm, Math.round(d.bpm - d.vsUsual))
+            d is Recovery.Detail.RestingHr ->
+                strings.format(Res.string.glow_recovery_driver_resting, d.bpm, rounded(d.bpm - d.vsUsual))
             else -> RecoveryCopy.detail(d, strings = strings)
         }
         return line.takeIf { it.isNotBlank() }
@@ -423,16 +427,16 @@ internal object DetailCopy {
      * length against 8 hours. Resting heart rate and sleep read the day's [figures] when there are some. A driver with no
      * such reading falls back to its score.
      */
-    fun driverPlace(c: org.openstrap.core.scores.Recovery.Contributor, figures: DriverFigures? = null): Float {
+    fun driverPlace(c: Recovery.Contributor, figures: DriverFigures? = null): Float {
         val d = detailOf(c, figures)
         val bpm = figures?.restingBpm
         val normal = figures?.restingNormal
         val place = when (d) {
-            is org.openstrap.core.scores.Recovery.Detail.Hrv -> 0.5f + d.percentVsUsual / (2f * HRV_SPAN_PERCENT)
-            is org.openstrap.core.scores.Recovery.Detail.RestingHr if bpm != null && normal != null ->
+            is Recovery.Detail.Hrv -> 0.5f + d.percentVsUsual / (2f * HRV_SPAN_PERCENT)
+            is Recovery.Detail.RestingHr if bpm != null && normal != null ->
                 0.5f - (bpm - normal) / (2f * RESTING_SPAN_BPM)
-            is org.openstrap.core.scores.Recovery.Detail.RestingHr -> 0.5f - d.vsUsual / (2f * RESTING_SPAN_BPM)
-            is org.openstrap.core.scores.Recovery.Detail.Asleep -> d.minutes / (2f * SLEEP_NEED_MINUTES)
+            is Recovery.Detail.RestingHr -> 0.5f - d.vsUsual / (2f * RESTING_SPAN_BPM)
+            is Recovery.Detail.Asleep -> d.minutes / (2f * SLEEP_NEED_MINUTES)
             else -> c.score / 100f
         }
         return place.coerceIn(0f, 1f)
@@ -449,10 +453,10 @@ internal object DetailCopy {
      * The seven days under a detail's value. It ends today while the day shown is in the last week, so tapping back
      * through the week keeps the strip still; an older day ends its own strip.
      */
-    fun strip(selected: LocalDate, today: LocalDate, withData: Set<LocalDate>, locale: Locale = Locale.getDefault()): List<StripDay> {
-        val end = if (!selected.isAfter(today) && selected >= today.minusDays(6)) today else selected
+    fun strip(selected: LocalDate, today: LocalDate, withData: Set<LocalDate>, locale: PhoneLocale = phoneLocale()): List<StripDay> {
+        val end = if (selected <= today && selected >= today.minusDays(6)) today else selected
         return (6 downTo 0).map { end.minusDays(it.toLong()) }.map { d ->
-            StripDay(d, d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), d in withData, d == selected)
+            StripDay(d, d.dayOfWeek.written(NameLength.Short, locale), d in withData, d == selected)
         }
     }
 }

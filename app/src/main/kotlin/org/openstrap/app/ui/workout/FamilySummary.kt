@@ -1,12 +1,23 @@
 package org.openstrap.app.ui.workout
 
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.scores.Structure
+import kotlinx.datetime.isoDayNumber
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.minusDays
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.DayOfWeek
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
@@ -48,23 +59,23 @@ object FamilySummary {
      * [midLine] is for after other words on the line: "this evening, 19:05"; a weekday keeps its capital.
      */
     fun whenLine(
-        start: Long, now: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        start: Long, now: Long, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(),
         use24Hour: Boolean = org.openstrap.app.presentation.ClockSetting.use24Hour, strings: Strings = Strings.app,
         midLine: Boolean = false,
     ): String {
         fun word(res: StringResource, clock: String) =
             strings.format(res, clock).let { if (midLine) it.replaceFirstChar(Char::lowercase) else it }
-        val t = Instant.ofEpochSecond(start).atZone(zone)
+        val t = Instant.fromEpochSeconds(start).toLocalDateTime(zone)
         val clock = TimeOfDay.format(start, zone, use24Hour, locale)
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
-        return when (t.toLocalDate()) {
+        val today = Days.date(now, zone)
+        return when (t.date) {
             today -> when (t.hour) {
                 in 4..11 -> word(Res.string.workout_summary_when_morning, clock)
                 in 17..23 -> word(Res.string.workout_summary_when_evening, clock)
                 else -> word(Res.string.workout_summary_when_today, clock)
             }
             today.minusDays(1) -> word(Res.string.workout_summary_when_yesterday, clock)
-            else -> strings.format(Res.string.workout_summary_when_day, DayWords.relative(t.toLocalDate(), today, locale), clock)
+            else -> strings.format(Res.string.workout_summary_when_day, DayWords.relative(t.date, today, locale), clock)
         }
     }
 
@@ -152,8 +163,8 @@ object FamilySummary {
         val drops = lines.mapNotNull { it.drop }
         val hardest = hardestRound(lines)?.let { lines[it] }?.let { strings.format(Res.string.workout_summary_rounds_hardest, it.number) }
         // Nothing came down on average: no sentence, rather than "0 bpm" read as a measurement.
-        val recovered = drops.takeIf { it.isNotEmpty() && Math.round(it.average()) > 0 }?.let {
-            val avg = Math.round(it.average()).toInt()
+        val recovered = drops.takeIf { it.isNotEmpty() && rounded(it.average()) > 0 }?.let {
+            val avg = rounded(it.average()).toInt()
             if (restSeconds != null) {
                 strings.format(Res.string.workout_summary_rounds_recovered, avg, clockOrSeconds(restSeconds))
             } else {
@@ -198,7 +209,7 @@ object FamilySummary {
      * [summary]'s heart rate over its shown range, as (epoch seconds, bpm): what its hero, its sections and its share
      * card all read.
      */
-    fun readings(summary: PhoneSummary): List<Pair<Long, Int>> {
+    fun readings(summary: WorkoutSummaryData): List<Pair<Long, Int>> {
         val a = summary.analysis
         return summary.recorded.filter { it.timestamp in a.shownStart..a.end }.map { it.timestamp to it.bpm }
     }
@@ -305,7 +316,7 @@ object FamilySummary {
 
     /** Whether a kcal [target] was reached: at [reachedSeconds], or by the [activeKcal] at the end. */
     fun targetReached(target: String?, reachedSeconds: Long?, activeKcal: Int?): Boolean {
-        val k = org.openstrap.core.scores.WorkoutTarget.parse(target) as? org.openstrap.core.scores.WorkoutTarget.Kcal ?: return false
+        val k = WorkoutTarget.parse(target) as? WorkoutTarget.Kcal ?: return false
         return reachedSeconds != null || (activeKcal != null && activeKcal >= k.kcal)
     }
 
@@ -323,7 +334,7 @@ object FamilySummary {
      * Null without one.
      */
     fun versusLast(
-        a: WorkoutAnalysis, others: List<WorkoutAnalysis>, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        a: WorkoutAnalysis, others: List<WorkoutAnalysis>, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String? {
         val mine = a.workout.averageHeartRate ?: return null
@@ -332,7 +343,7 @@ object FamilySummary {
             it.workout.start < a.workout.start && it.workout.sportType == a.workout.sportType && it.workout.averageHeartRate != null &&
                 kotlin.math.abs(it.activeSeconds - active) <= active * SIMILAR_SHARE
         }.maxByOrNull { it.workout.start } ?: return null
-        val day = Instant.ofEpochSecond(last.workout.start).atZone(zone).format(DateTimeFormatter.ofPattern("EEEE", locale))
+        val day = Days.date(last.workout.start, zone).dayOfWeek.written(NameLength.Full, locale)
         val diff = mine - last.workout.averageHeartRate!!
         return when {
             diff <= -3 -> strings.format(Res.string.workout_summary_versus_lower, -diff, day)
@@ -342,9 +353,9 @@ object FamilySummary {
     }
 
     /** The days of the week of [today] (from [firstDay]) and whether each had one of [starts], in order. */
-    fun weekDays(starts: List<Long>, today: LocalDate, firstDay: DayOfWeek, zone: ZoneId = ZoneId.systemDefault()): List<Pair<LocalDate, Boolean>> {
-        val first = today.minusDays(((today.dayOfWeek.value - firstDay.value + 7) % 7).toLong())
-        val days = starts.map { Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }.toSet()
+    fun weekDays(starts: List<Long>, today: LocalDate, firstDay: DayOfWeek, zone: TimeZone = phoneZone()): List<Pair<LocalDate, Boolean>> {
+        val first = today.minusDays(((today.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7).toLong())
+        val days = starts.map { Days.date(it, zone) }.toSet()
         return (0L until 7L).map { first.plusDays(it).let { d -> d to (d in days) } }
     }
 
@@ -352,8 +363,8 @@ object FamilySummary {
     fun gpsDistance(meters: Float?, fromSteps: Boolean): Float? = meters?.takeIf { !fromSteps && it > 0f }
 
     /** The family a summary takes for [sportType] with its [structure]: rounds make any sport's summary an intervals one. */
-    fun familyOf(sportType: Int, structure: org.openstrap.core.scores.Structure?): Workouts.Family = when (structure) {
-        is org.openstrap.core.scores.Structure.Periods -> Workouts.Family.Games
+    fun familyOf(sportType: Int, structure: Structure?): Workouts.Family = when (structure) {
+        is Structure.Periods -> Workouts.Family.Games
         null -> Workouts.family(sportType)
         else -> Workouts.Family.Intervals
     }

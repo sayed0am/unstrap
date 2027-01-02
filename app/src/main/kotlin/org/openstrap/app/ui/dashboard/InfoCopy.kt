@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.core.scores.Vo2max
+import org.openstrap.core.scores.rounded
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Ranges
@@ -230,8 +233,8 @@ object InfoCopy {
 
     /** What's particular about the VO2 max estimate: the resting heart rate used, fitness age, or why it's withheld. */
     fun vo2Notes(
-        estimate: org.openstrap.core.scores.Vo2max.Estimate?,
-        withheld: org.openstrap.core.scores.Vo2max.Withheld?,
+        estimate: Vo2max.Estimate?,
+        withheld: Vo2max.Withheld?,
         strings: Strings = Strings.app,
     ): List<String> = buildList {
         estimate?.let { e ->
@@ -248,7 +251,7 @@ object InfoCopy {
     }
 
     /** What's particular about the day's calories: part of the day worn, an unusual total, minutes from heart rate. */
-    fun caloriesNotes(e: org.openstrap.core.scores.EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
+    fun caloriesNotes(e: EnergyExpenditure.Day?, strings: Strings = Strings.app): List<String> = buildList {
         e ?: return@buildList
         if (e.partial) add(strings.format(Res.string.day_info_calories_note_partial, Units.duration(e.minutesWithData * 60L)))
         if (e.palImplausible) add(strings.get(Res.string.day_info_calories_note_unusual))
@@ -337,7 +340,7 @@ object InfoCopy {
         else {
             add(strings.format(Res.string.day_info_regularity_note_needs, hours, SleepRegularity.MIN_VALID_PAIRS / 60))
             reg.midpointSdMinutes?.let {
-                add(strings.format(Res.string.day_info_regularity_note_midpoint, Units.duration(Math.round(it) * 60L)))
+                add(strings.format(Res.string.day_info_regularity_note_midpoint, Units.duration(rounded(it) * 60L)))
             }
         }
     }
@@ -354,7 +357,7 @@ object InfoCopy {
         if (strapScore != null) add(strings.format(Res.string.day_info_recovery_note_strap, strapScore))
         ready ?: return@buildList
         if (ready.capped) add(strings.get(Res.string.day_info_recovery_note_capped))
-        ready.fallbackHrv?.let { add(strings.format(Res.string.day_info_recovery_note_hrv, Math.round(it))) }
+        ready.fallbackHrv?.let { add(strings.format(Res.string.day_info_recovery_note_hrv, rounded(it))) }
         ready.fallbackRestingHr?.let { add(strings.format(Res.string.day_info_recovery_note_resting_hr, it.toInt())) }
         if (ready.hrvWeekThin) add(strings.format(Res.string.day_info_recovery_note_week_thin, ready.hrvWeekNights))
     }

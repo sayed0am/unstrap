@@ -2,6 +2,13 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.rounded
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
@@ -46,11 +53,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
-import org.openstrap.app.data.inARow
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.RewardsCopy
@@ -60,8 +64,6 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.settings.Goals
-import java.time.format.TextStyle as DayStyle
-import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.ui.words.*
 
 /*
@@ -71,10 +73,10 @@ import org.openstrap.ui.words.*
  */
 
 /** The days of [first]'s week, each a letter and whether a workout in [view] counted on it. */
-private fun weekDots(view: RewardsView, first: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Pair<String, Boolean>> {
-    val days = view.counted.map { Instant.ofEpochSecond(it.shownStart).atZone(zone).toLocalDate() }.toSet()
+private fun weekDots(view: RewardsView, first: LocalDate, zone: TimeZone = phoneZone()): List<Pair<String, Boolean>> {
+    val days = view.counted.map { Days.date(it.shownStart, zone) }.toSet()
     return (0L until 7L).map { i ->
-        first.plusDays(i).let { d -> d.dayOfWeek.getDisplayName(DayStyle.NARROW, Locale.getDefault()) to (d in days) }
+        first.plusDays(i).let { d -> d.dayOfWeek.written(NameLength.Narrow) to (d in days) }
     }
 }
 
@@ -109,16 +111,16 @@ private const val MIN_WEEK_METERS = 100f
  * chips for the weeks in a row and the week's first best.
  */
 private fun weekStory(view: RewardsView, first: LocalDate, strings: Strings = Strings.app): StoryCard.Week {
-    val week = view.week(first.toKotlinLocalDate())
+    val week = view.week(first)
     val count = week?.count ?: 0
     val goal = week?.goal ?: view.goal
-    val zone = ZoneId.systemDefault()
-    val from = first.atStartOfDay(zone).toEpochSecond()
-    val to = first.plusDays(7).atStartOfDay(zone).toEpochSecond()
+    val zone = phoneZone()
+    val from = Days.start(first, zone)
+    val to = Days.start(first.plusDays(7), zone)
     val mine = view.all.filter { it.startedByYou && it.shownStart in from until to }
     val seconds = mine.sumOf { it.activeSeconds }
     val meters = mine.sumOf { (it.meters ?: 0f).toDouble() }.toFloat()
-    val kcal = Math.round(mine.mapNotNull { it.activeKcal }.sum())
+    val kcal = rounded(mine.mapNotNull { it.activeKcal }.sum())
     val totals = if (mine.isEmpty()) emptyList() else listOfNotNull(
         StoryStat(Units.clockDuration(seconds), null, strings.get(Res.string.glow_goals_hours)),
         meters.takeIf { it >= MIN_WEEK_METERS }?.let {
@@ -320,7 +322,7 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item { HaloPageHeader(stringResource(Res.string.glow_goals_recap_title), onBack, subtitle = RewardsCopy.weekRange(first)) }
         if (view == null) return@HaloPageList
-        val week = view.week(first.toKotlinLocalDate())
+        val week = view.week(first)
         val count = week?.count ?: 0
         val goal = week?.goal ?: view.goal
         val met = week?.met == true
@@ -342,13 +344,13 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
                     good = met && run > 0,
                 )
                 val days = weekDots(view, first)
-                val today = LocalDate.now()
+                val today = today()
                 DayPills(days, today = (0 until 7).firstOrNull { first.plusDays(it.toLong()) == today })
             }
         }
-        val zone = ZoneId.systemDefault()
-        val from = first.atStartOfDay(zone).toEpochSecond()
-        val to = first.plusDays(7).atStartOfDay(zone).toEpochSecond()
+        val zone = phoneZone()
+        val from = Days.start(first, zone)
+        val to = Days.start(first.plusDays(7), zone)
         val highlights = view.bests.filter { it.date in from until to }
         if (highlights.isNotEmpty()) item {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SECTION_GAP)) {
@@ -373,7 +375,7 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
                     listOf(
                         Units.clockDuration(seconds) to stringResource(Res.string.glow_goals_hours),
                         Units.major(meters, Units.Precision.Day) to stringResource(Res.string.glow_goals_distance),
-                        Units.count(Math.round(kcal)) to stringResource(Res.string.glow_goals_active_kcal),
+                        Units.count(rounded(kcal)) to stringResource(Res.string.glow_goals_active_kcal),
                     ),
                     units = listOf(null, Units.majorUnit(), null),
                 )

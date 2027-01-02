@@ -1,6 +1,7 @@
 package org.openstrap.app.presentation
 
-import java.util.Locale
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutRecorder
@@ -59,7 +60,7 @@ object NotificationCopy {
     fun card(
         sport: String, activeSeconds: Long, paused: Boolean, connected: Boolean, bpm: Int?, maxHr: Int, zones: HeartZones, gps: Boolean,
         distanceMeters: Float?, distanceFromSteps: Boolean, target: WorkoutTarget?, zoneSeconds: List<Int>, confirming: Boolean,
-        activeKcal: Float? = null, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        activeKcal: Float? = null, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): WorkoutCard {
         val reading = bpm.takeIf { connected && !paused }
         val zone = WorkoutRecorder.liveZone(reading, maxHr, zones)

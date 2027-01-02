@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -256,7 +259,7 @@ class TodayPlanTest {
     }
 
     @Test fun `habit age is on Today only while its estimate is new, or pinned once there is one`() {
-        val sunday = java.time.LocalDate.of(2026, 10, 18)
+        val sunday = LocalDate(2026, 10, 18)
         assertTrue(habitAgeNew(sunday, seen = false, date = sunday, today = sunday))
         assertTrue(habitAgeNew(sunday, seen = false, date = sunday.plusDays(1), today = sunday.plusDays(1)))
         assertFalse(habitAgeNew(sunday, seen = false, date = sunday.plusDays(2), today = sunday.plusDays(2)))

@@ -1,9 +1,10 @@
 package org.openstrap.app.presentation
 
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import java.util.Locale
+import kotlinx.datetime.daysUntil
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.TimeZone
 import org.openstrap.ui.words.*
 
 /**
@@ -12,15 +13,15 @@ import org.openstrap.ui.words.*
  */
 object Stamp {
     fun of(
-        epoch: Long, now: Long, zone: ZoneId, use24Hour: Boolean = ClockSetting.use24Hour, locale: Locale = Locale.getDefault(),
+        epoch: Long, now: Long, zone: TimeZone, use24Hour: Boolean = ClockSetting.use24Hour, locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String {
         val clock = TimeOfDay.format(epoch, zone, use24Hour, locale)
-        val date = Instant.ofEpochSecond(epoch).atZone(zone).toLocalDate()
-        val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+        val date = Days.date(epoch, zone)
+        val today = Days.date(now, zone)
         return when {
             date == today -> clock
-            ChronoUnit.DAYS.between(date, today) == 1L -> strings.format(Res.string.you_stamp_yesterday, clock)
+            date.daysUntil(today) == 1 -> strings.format(Res.string.you_stamp_yesterday, clock)
             date.year == today.year -> strings.format(Res.string.you_stamp_dated, DayWords.short(date, locale), clock)
             else -> strings.format(Res.string.you_stamp_dated, DayWords.dayMonthYear(date, locale), clock)
         }

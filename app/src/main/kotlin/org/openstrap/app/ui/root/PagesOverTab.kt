@@ -5,6 +5,7 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.phoneZone
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,9 +37,6 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import java.time.ZoneId
-import kotlinx.datetime.toJavaDayOfWeek
-import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
@@ -266,11 +264,11 @@ private fun DataPage(
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
         }
         Page.GoalsAndBests, Page.AllBadges, Page.WeeklyRecap ->
-            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay.toJavaDayOfWeek(), padding, open, close)
+            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
-            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today?.toJavaLocalDate(),
+            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today,
         )
         Page.Weight -> {
             val context = LocalContext.current
@@ -372,7 +370,7 @@ private fun YouPageHost(
         profile, goals, Recovery.sleepNeed(profile.age(), profile.sleepNeedMinutes), log.size, padding,
         onProfile = { open(Page.Profile) },
         weightLine = weighIns?.let {
-            WeightCopy(it.imperial, it.today.toJavaLocalDate(), ZoneId.systemDefault()).youLine(it.entries.firstOrNull())
+            WeightCopy(it.imperial, it.today, phoneZone()).youLine(it.entries.firstOrNull())
         },
         onWeight = { open(Page.Weight) },
         maxHeartRate = youMaxHr,

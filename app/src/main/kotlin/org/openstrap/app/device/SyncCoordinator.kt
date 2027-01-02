@@ -1,5 +1,16 @@
 package org.openstrap.app.device
 
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.WorkoutEffectEngine
+import org.openstrap.core.scores.DailyCaloriesHistory
+import org.openstrap.core.scores.BodySignals
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.WorkoutEffect
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.DayWindow
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelAndJoin
@@ -14,9 +25,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.openstrap.app.R
-import org.openstrap.app.data.compute
-import org.openstrap.app.data.of
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.WorkoutHeartRateCheck
@@ -287,7 +295,7 @@ internal class SyncCoordinator(
         val done = WorkoutHeartRateRepair(dao, log = log) { settings.profile.first() }.run(all)
         for (w in done.right) {
             catching {
-                org.openstrap.core.scores.DailyCaloriesHistory(dao)
+                DailyCaloriesHistory(dao)
                     .updateDays(w.start, w.recordedEnd ?: w.end ?: w.start, settings.profile.first())
             }.onFailure { log("daily energy not refreshed: $it") }
             workoutsCorrected.tryEmit(w.start)
@@ -298,55 +306,55 @@ internal class SyncCoordinator(
 
     /**
      * After a sync, pushes the body-signal alert for this morning once, when the state machine is in Alert
-     * ([org.openstrap.core.scores.BodySignals]). Watch stays in the app.
+     * ([BodySignals]). Watch stays in the app.
      */
     // Each return is a reason not to push.
     @Suppress("ReturnCount")
     private suspend fun notifyBodySignals() {
-        val today = java.time.LocalDate.now()
-        val day = org.openstrap.core.scores.DayWindow.of(today).from
+        val today = today()
+        val day = DayWindow.of(today, phoneZone()).from
         // By date, so after a flight west the same morning doesn't push again.
-        val pushDay = org.openstrap.app.data.DayKey.of(today)
+        val pushDay = DayKey.of(today)
         if ((settings.lastSync(BODY_SIGNALS_PUSHED) ?: 0L) >= pushDay) return
-        val r = org.openstrap.core.scores.RecoveryEngine(dao).compute(today, settings.profile.first())
+        val r = RecoveryEngine(dao).compute(today, settings.profile.first())
         val body = r.readiness.bodySignals ?: return
-        if (body.day != day || body.state != org.openstrap.core.scores.BodySignals.State.Alert) return
+        if (body.day != day || body.state != BodySignals.State.Alert) return
         notifiers.healthAlerts.showBodySignals(body.families, body.nightsOff)
         settings.setLastSync(BODY_SIGNALS_PUSHED, pushDay)
     }
 
     /**
-     * Once per change of [org.openstrap.core.scores.WorkoutEffect.MODEL], works out every phone workout's effect again,
+     * Once per change of [WorkoutEffect.MODEL], works out every phone workout's effect again,
      * so a workout saved under the old model shows the new one's Load. The strap's own figures, where it kept a
-     * record, still win ([org.openstrap.core.scores.WorkoutEffectEngine.strapEffect]).
+     * record, still win ([WorkoutEffectEngine.strapEffect]).
      */
     private suspend fun updateEffectModel() {
-        val model = org.openstrap.core.scores.WorkoutEffect.MODEL.toLong()
+        val model = WorkoutEffect.MODEL.toLong()
         if (settings.lastSync(EFFECT_MODEL) == model) return
-        val n = org.openstrap.core.scores.WorkoutEffectEngine(dao).recomputeAll(settings.profile.first(), WorkoutSession.LOCK)
+        val n = WorkoutEffectEngine(dao).recomputeAll(settings.profile.first(), WorkoutSession.LOCK)
         settings.setLastSync(EFFECT_MODEL, model)
         log("workout effect: model $model, $n workouts again")
     }
 
     /**
-     * After a sync, keeps each day's calories row ([org.openstrap.core.scores.DailyCaloriesHistory]): the first time every day
+     * After a sync, keeps each day's calories row ([DailyCaloriesHistory]): the first time every day
      * with data, then the recent days, and all of them again when the profile or rule they were worked out with has changed.
      */
     private suspend fun updateDailyCalories() {
         // The weight kept before there was a log is in it from here on, and the days are known by the key without one.
-        org.openstrap.core.scores.WeightLog.begin(dao, settings)
+        WeightLog.begin(dao, settings)
         val profile = settings.profile.first()
-        val key = org.openstrap.core.scores.DailyCaloriesHistory.profileKey(profile)
-        val changed = settings.lastSync(org.openstrap.core.scores.DailyCaloriesHistory.PROFILE_KEY) != key
-        val model = org.openstrap.core.scores.DailyCaloriesHistory.MODEL.toLong()
-        val history = org.openstrap.core.scores.DailyCaloriesHistory(dao)
+        val key = DailyCaloriesHistory.profileKey(profile)
+        val changed = settings.lastSync(DailyCaloriesHistory.PROFILE_KEY) != key
+        val model = DailyCaloriesHistory.MODEL.toLong()
+        val history = DailyCaloriesHistory(dao)
         // What a weigh-in's rewrite left undone goes first, as it takes the phone workouts with it.
         history.rewriteOwed(settings)
         // Read before the rows are written: a restore that lands meanwhile asks for them all again, and that stays asked.
-        val seen = settings.lastSync(org.openstrap.core.scores.DailyCaloriesHistory.MODEL_KEY)
+        val seen = settings.lastSync(DailyCaloriesHistory.MODEL_KEY)
         val written = history.update(profile, profileChanged = changed, modelChanged = seen != model)
-        settings.setLastSync(org.openstrap.core.scores.DailyCaloriesHistory.PROFILE_KEY, key)
-        if (!org.openstrap.core.scores.DailyCaloriesHistory.saveModel(settings, seen)) log("daily energy: asked to write again meanwhile")
+        settings.setLastSync(DailyCaloriesHistory.PROFILE_KEY, key)
+        if (!DailyCaloriesHistory.saveModel(settings, seen)) log("daily energy: asked to write again meanwhile")
         if (written > 0) log("daily energy: $written days")
     }
 
@@ -385,7 +393,7 @@ internal class SyncCoordinator(
          * kept its local midnight under another key, so the upgrade morning can push once more at most.
          */
         const val BODY_SIGNALS_PUSHED = "body_signals_push_day"
-        /** The [org.openstrap.core.scores.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
+        /** The [WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
     }
 }

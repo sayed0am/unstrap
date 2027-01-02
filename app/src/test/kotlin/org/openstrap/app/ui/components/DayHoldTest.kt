@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.components
 
+import org.openstrap.core.scores.plusDays
 import org.openstrap.ui.parts.DAY_HOLD_MS
 import org.openstrap.ui.parts.DayHold
 import org.openstrap.ui.parts.rememberDayHold
@@ -17,7 +18,7 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** A day switch keeps the last day up, dimmed, for a moment only, then the new day's placeholder. */
 @RunWith(RobolectricTestRunner::class)
@@ -25,7 +26,7 @@ import java.time.LocalDate
 class DayHoldTest {
     @get:Rule val rules = ComposeRules()
 
-    private val monday = LocalDate.of(2026, 11, 9)
+    private val monday = LocalDate(2026, 11, 9)
     private val tuesday = monday.plusDays(1)
 
     private var value by mutableStateOf<String?>("monday")

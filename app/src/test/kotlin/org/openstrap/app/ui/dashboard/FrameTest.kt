@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +20,7 @@ import org.openstrap.ui.dashboard.DayUiState
 
 /** The header's day labels, the strap chip's words and the tab rules (spec 3.1 to 3.3). */
 class FrameTest {
-    private val today = LocalDate.of(2026, 10, 23) // a Friday
+    private val today = LocalDate(2026, 10, 23) // a Friday
     private val uk = Locale.UK
 
     @Test fun `title says today, yesterday, the weekday within the week, then the date`() {
@@ -29,7 +30,7 @@ class FrameTest {
         assertEquals("Saturday", dayTitle(today.minusDays(6), today, uk))
         // A week back would read as today's weekday, so it takes its date, with the year from an earlier one.
         assertEquals("Fri 16 Oct", dayTitle(today.minusDays(7), today, uk))
-        assertEquals("Wed 31 Dec 2025", dayTitle(LocalDate.of(2025, 12, 31), today, uk))
+        assertEquals("Wed 31 Dec 2025", dayTitle(LocalDate(2025, 12, 31), today, uk))
         assertEquals("Fri 16 Oct", dateLine(today.minusDays(7), uk))
     }
 

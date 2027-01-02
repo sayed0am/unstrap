@@ -1,8 +1,11 @@
 package org.openstrap.app.ui.workout
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,11 +20,11 @@ class FamilySummaryTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
     @get:org.junit.Rule val localeRule = org.openstrap.app.testing.LocaleRule()
 
-    private val utc = ZoneOffset.UTC
+    private val utc = TimeZone.UTC
 
     @Test
     fun whenLineNamesThePartOfTheDay() {
-        val day = LocalDate.of(2026, 10, 30).atStartOfDay(utc).toEpochSecond()
+        val day = Days.start(LocalDate(2026, 10, 30), utc)
         val now = day + 20 * 3600
         assertEquals("This morning, 07:12", FamilySummary.whenLine(day + 7 * 3600 + 12 * 60, now, utc, Locale.UK))
         assertEquals("this morning, 07:12", FamilySummary.whenLine(day + 7 * 3600 + 12 * 60, now, utc, Locale.UK, midLine = true))
@@ -196,12 +199,12 @@ class FamilySummaryTest {
 
     @Test
     fun weekDaysStartOnTheGivenDay() {
-        val thursday = LocalDate.of(2026, 10, 29)
-        val tuesday = LocalDate.of(2026, 10, 27).atTime(18, 0).toEpochSecond(utc)
+        val thursday = LocalDate(2026, 10, 29)
+        val tuesday = LocalDate(2026, 10, 27).atTime(18, 0).epochSeconds(utc)
         val days = FamilySummary.weekDays(listOf(tuesday), thursday, DayOfWeek.MONDAY, utc)
-        assertEquals(LocalDate.of(2026, 10, 26), days.first().first)
+        assertEquals(LocalDate(2026, 10, 26), days.first().first)
         assertEquals(listOf(false, true, false, false, false, false, false), days.map { it.second })
-        assertEquals(LocalDate.of(2026, 10, 25), FamilySummary.weekDays(emptyList(), thursday, DayOfWeek.SUNDAY, utc).first().first)
+        assertEquals(LocalDate(2026, 10, 25), FamilySummary.weekDays(emptyList(), thursday, DayOfWeek.SUNDAY, utc).first().first)
     }
 
     @Test

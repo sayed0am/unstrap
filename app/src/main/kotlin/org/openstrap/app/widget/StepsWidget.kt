@@ -1,5 +1,8 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.phoneZone
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.today
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Paint
@@ -25,8 +28,6 @@ import androidx.glance.text.Text
 import org.openstrap.app.R
 import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.hourlySteps
-import org.openstrap.app.data.of
 import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawStepsHourDots
@@ -45,7 +46,7 @@ import org.openstrap.core.scores.Summaries
 class StepsWidget : LoadingWidget<StepsWidget.Shown>(WidgetKind.Steps) {
     override fun shown(data: WidgetData, context: Context): Shown = load(data)
 
-    override fun sample(): Shown = Shown(WidgetSamples.steps(java.time.LocalDate.now()), GlowMood.Day)
+    override fun sample(): Shown = Shown(WidgetSamples.steps(today()), GlowMood.Day)
 
     @Composable
     override fun Content(data: Shown) = StepsContent(data)
@@ -62,11 +63,11 @@ class StepsWidget : LoadingWidget<StepsWidget.Shown>(WidgetKind.Steps) {
          */
         internal fun load(data: WidgetData): Shown {
             val read = checkNotNull(data.steps) { "not read for Steps" }
-            val at = data.now.atZone(data.zone)
-            val today = at.toLocalDate()
+            val at = data.now.toLocalDateTime(data.zone)
+            val today = at.date
             val goal = read.goal.getOrThrow()
             val model = read.day?.let { d ->
-                val hourly = Summaries.hourlySteps(d.minutes, DayWindow.of(today, data.zone).from)
+                val hourly = Summaries.hourlySteps(d.minutes, DayWindow.of(today, data.zone).from, phoneZone())
                 StepsWidgetModel.from(today, d.steps, hourly, at.hour, goal, d.past)
             } ?: StepsWidgetModel.from(today, 0, List(24) { 0f }, at.hour, goal, emptyMap())
             return Shown(model, widgetMood(data, data.usualBedtime))

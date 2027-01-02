@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
@@ -7,8 +10,7 @@ import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
-import java.time.ZoneId
-import java.util.Locale
+import kotlinx.datetime.TimeZone
 import org.openstrap.ui.words.*
 
 /** The words of backup on the You and Backup pages and in its messages. The text is in res/values/strings_you_data.xml. */
@@ -17,8 +19,8 @@ object BackupCopy {
     fun status(
         state: BackupState,
         now: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault(),
+        zone: TimeZone = phoneZone(),
+        locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String {
         if (!state.on) return strings.get(Res.string.you_backup_status_off)
@@ -33,8 +35,8 @@ object BackupCopy {
     fun summary(
         state: BackupState,
         now: Long,
-        zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.getDefault(),
+        zone: TimeZone = phoneZone(),
+        locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String {
         if (!state.on) return strings.get(Res.string.you_value_off)
@@ -66,7 +68,7 @@ object BackupCopy {
     )
 
     /** "03:12", "Yesterday 03:12", "Tue 10 Nov, 03:12": [Stamp.of], on the phone's clock. */
-    fun whenDone(epochSeconds: Long, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault()): String =
+    fun whenDone(epochSeconds: Long, now: Long, zone: TimeZone, locale: PhoneLocale = phoneLocale()): String =
         Stamp.of(epochSeconds, now, zone, locale = locale)
 
     /**
@@ -81,7 +83,7 @@ object BackupCopy {
      * this phone aren't counted, since restoring only fills gaps.
      */
     fun restored(
-        records: Int, settings: Boolean, skipped: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        records: Int, settings: Boolean, skipped: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String {
         val count = Units.count(records.toLong(), locale)
         val what = when {

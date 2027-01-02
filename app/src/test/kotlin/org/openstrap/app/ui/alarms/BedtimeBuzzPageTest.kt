@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.alarms
 
+import org.openstrap.core.scores.plusDays
 import android.os.Looper
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,11 +39,9 @@ import org.openstrap.ui.words.*
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toJavaLocalTime
-import kotlinx.datetime.toKotlinLocalDate
 
 /** The Bedtime buzz page (#87): switching it on, the bedtime it goes by, and what its rows say. */
 @RunWith(RobolectricTestRunner::class)
@@ -131,11 +130,11 @@ class BedtimeBuzzPageTest {
         assertEquals(BuzzPattern.ONE_LONG, vm.chosen.value?.pattern)
     }
 
-    private val friday = LocalDate.of(2026, 11, 13)
+    private val friday = LocalDate(2026, 11, 13)
 
     private fun line(now: String, night: LocalDate, at: String) = ShownBuzz.of(
-        NextBuzz(night.toKotlinLocalDate(), Instant.parse("${at}:00Z")), Instant.parse("${now}:00Z"), TimeZone.UTC,
-    ).let { Strings.app.format(it.day.line, TimeOfDay.format(it.time.toJavaLocalTime())) }
+        NextBuzz(night, Instant.parse("${at}:00Z")), Instant.parse("${now}:00Z"), TimeZone.UTC,
+    ).let { Strings.app.format(it.day.line, TimeOfDay.format(it.time)) }
 
     @Test fun `the next buzz is tonight's on both sides of midnight`() {
         assertEquals("Tonight at 22:39", line("2026-11-13T09:00", friday, "2026-11-13T22:39"))

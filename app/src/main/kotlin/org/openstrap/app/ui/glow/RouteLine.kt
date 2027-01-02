@@ -14,7 +14,7 @@ import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.maps.RouteSnapper
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.scores.Route
 
 /**
@@ -47,7 +47,7 @@ internal class RouteLine(
 
 /** [summary]'s route line ([RouteLine]); nothing is fetched until the setting is read, and nothing with GPS chosen. */
 @Composable
-internal fun rememberRouteLine(summary: PhoneSummary): RouteLine {
+internal fun rememberRouteLine(summary: WorkoutSummaryData): RouteLine {
     val heartZones = LocalHeartZones.current
     val container = (LocalContext.current.applicationContext as? OpenStrapApp)?.container
     val setting = remember(container) { container?.settings?.routeRoads ?: flowOf(null) }

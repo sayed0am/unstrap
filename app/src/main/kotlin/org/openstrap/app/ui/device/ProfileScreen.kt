@@ -2,6 +2,15 @@
 
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Vo2max
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.decimalNumber
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.PLAIN_LOCALE
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -12,10 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import java.time.LocalDate
-import java.time.ZoneId
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.presentation.WeightCopy
@@ -79,8 +85,8 @@ fun ProfileScreen(
     val ageValue = age.trim().toIntOrNull()?.takeIf { it in 10..100 }
     val heightValue = heightCm?.takeIf { it in 100..250 }
     // Hours, so "7.5" is 450 min; only 7-9 h is accepted (Recovery.SLEEP_NEED_MIN..MAX).
-    val sleepNeedValue = sleepNeed.trim().replace(',', '.').toFloatOrNull()?.let { Math.round(it * 60) }
-        ?.takeIf { it in org.openstrap.core.scores.Recovery.SLEEP_NEED_MIN..org.openstrap.core.scores.Recovery.SLEEP_NEED_MAX }
+    val sleepNeedValue = sleepNeed.trim().replace(',', '.').toFloatOrNull()?.let { rounded(it * 60) }
+        ?.takeIf { it in Recovery.SLEEP_NEED_MIN..org.openstrap.core.scores.Recovery.SLEEP_NEED_MAX }
     val valid = (age.isBlank() || ageValue != null) &&
         (heightCm == null || heightValue != null) && (sleepNeed.isBlank() || sleepNeedValue != null)
 
@@ -103,7 +109,7 @@ fun ProfileScreen(
         onSave(
             // A copy, so fields this page doesn't edit are kept.
             profile.copy(
-                birthYear = ageValue?.let { LocalDate.now().year - it },
+                birthYear = ageValue?.let { today().year - it },
                 sex = when (sex) { 0 -> UserProfile.Sex.Female; 1 -> UserProfile.Sex.Male; else -> null },
                 heightCm = heightValue,
                 imperial = imperial,
@@ -120,9 +126,9 @@ fun ProfileScreen(
     // Each value opens a picker sheet with Cancel and Save (HaloProfile and HaloProfileAgeSheet boards). A sheet's Save
     // only changes the page's draft; the header's Save pill, shown while there are edits, is what keeps them.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
-    val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, ZoneId.systemDefault()) } }
+    val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, phoneZone()) } }
     val notSet = stringResource(Res.string.you_profile_not_set)
-    val levels = remember { org.openstrap.core.scores.Vo2max.activityLevels }
+    val levels = remember { Vo2max.activityLevels }
     // The row says a word for the level, the picker the whole description.
     val shortLevels = listOf(
         Res.string.you_profile_activity_short_inactive, Res.string.you_profile_activity_short_light,
@@ -264,7 +270,7 @@ fun ProfileScreen(
         )
         "sleep" -> StepperSheet(
             stringResource(Res.string.you_profile_row_sleep_need),
-            sleepNeedValue?.let { Math.round(it / 30f) } ?: DEFAULT_SLEEP_HALF_HOURS, 14..18,
+            sleepNeedValue?.let { rounded(it / 30f) } ?: DEFAULT_SLEEP_HALF_HOURS, 14..18,
             onSave = { sleepNeed = formatNumber(it / 2f); sheet = null }, onDismiss = { sheet = null },
             clearLabel = if (sleepNeed.isNotBlank()) stringResource(Res.string.you_profile_sleep_use_usual) else null,
             onClear = { sleepNeed = ""; sheet = null },
@@ -282,4 +288,4 @@ private const val DEFAULT_HEIGHT_IN = 67
 private const val DEFAULT_SLEEP_HALF_HOURS = 16
 
 /** 72.0 -> "72", 158.7 -> "158.7". */
-private fun formatNumber(v: Float): String = "%.1f".format(java.util.Locale.ROOT, v).removeSuffix(".0")
+private fun formatNumber(v: Float): String = decimalNumber(v, 1, PLAIN_LOCALE).removeSuffix(".0")

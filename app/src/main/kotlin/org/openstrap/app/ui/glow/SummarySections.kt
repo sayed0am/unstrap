@@ -2,6 +2,14 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Phases
+import org.openstrap.core.scores.rounded
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.ChipSpec
@@ -51,10 +59,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
-import org.openstrap.app.data.Weeks
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.Weeks
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Ranges
@@ -73,7 +79,7 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ExerciseSets
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PeriodLine
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.RoundLine
 import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.app.ui.workout.ZONE_COLORS
@@ -108,7 +114,7 @@ internal class SummaryHero(
 )
 
 /** A workout's active kcal as its summary and share card write it: "1,312". */
-internal fun kcalFigure(a: WorkoutAnalysis): String? = a.activeKcal?.let { Units.count(Math.round(it)) }
+internal fun kcalFigure(a: WorkoutAnalysis): String? = a.activeKcal?.let { Units.count(rounded(it)) }
 
 /** A workout's length in whole minutes, or seconds under one, with its unit: "42" to "min". */
 internal fun minutesFigure(active: Long, strings: Strings = Strings.app): Pair<String, String> =
@@ -132,7 +138,9 @@ internal fun heroDuration(active: Long, strings: Strings = Strings.app): Pair<St
  * (no heart rate for an indoor workout, no sets or rounds), the hero falls back to the minutes, for every kind.
  */
 @Suppress("UnusedParameter", "UNUSED_PARAMETER") // [usualLoad] named a game's Load before the label read plain; callers still pass it.
-internal fun summaryHero(family: Workouts.Family, summary: PhoneSummary, usualLoad: Float?, strings: Strings = Strings.app): SummaryHero {
+internal fun summaryHero(
+    family: Workouts.Family, summary: WorkoutSummaryData, usualLoad: Float?, strings: Strings = Strings.app,
+): SummaryHero {
     val h = HeroParts(summary, strings)
     return when (family) {
         Workouts.Family.Distance -> h.distance()
@@ -149,7 +157,7 @@ internal fun showsKcal(hero: SummaryHero, strings: Strings = Strings.app): Boole
     strings.get(Res.string.glow_summary_figure_active_kcal).let { name -> hero.figures.any { it.second == name } }
 
 /** What every kind's hero draws on, read once: the figures of [summary] and the labels they take. */
-private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
+private class HeroParts(val summary: WorkoutSummaryData, val strings: Strings) {
     private val a = summary.analysis
     private val active = a.activeSeconds
     private val readings = FamilySummary.readings(summary)
@@ -184,12 +192,12 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     }
 
     fun strength(): SummaryHero {
-        val lifted = org.openstrap.core.scores.Strength.kgLifted(summary.sets)
+        val lifted = Strength.kgLifted(summary.sets)
         val sets = FamilySummary.setsDone(summary.sets)
         // Without a log the hero is the sets, and kg lifted isn't shown (spec 2.8); without sets, the minutes.
         return when {
             lifted != null -> SummaryHero(
-                Units.count(Math.round(lifted), Units.DOT_LOCALE), strings.get(Res.string.glow_summary_unit_kg_lifted),
+                Units.count(rounded(lifted), Units.DOT_LOCALE), strings.get(Res.string.glow_summary_unit_kg_lifted),
                 listOf(time to w.time, "$sets" to strings.get(Res.string.glow_summary_figure_sets), kcal to w.activeKcal(kcal != null)),
                 title = strings.get(Res.string.glow_summary_hero_lifted),
             )
@@ -203,7 +211,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     }
 
     fun intervals(): SummaryHero {
-        val done = org.openstrap.core.scores.Phases.roundsDone(summary.rounds)
+        val done = Phases.roundsDone(summary.rounds)
         val reps = summary.structure is Structure.Reps
         if (done == 0) return byTime(listOf(avg to w.avgBpm, peak to w.peak))
         return SummaryHero(
@@ -216,7 +224,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
     fun mindBody(): SummaryHero {
         val settled = FamilySummary.settled(readings, a.shownStart, a.end)
         val average = a.workout.averageHeartRate?.let { strings.format(Res.string.glow_summary_line_average_bpm, it) }
-        val burned = a.activeKcal?.let { strings.format(Res.string.glow_summary_line_active_kcal, Math.round(it)) }
+        val burned = a.activeKcal?.let { strings.format(Res.string.glow_summary_line_active_kcal, rounded(it)) }
         return SummaryHero(
             minutes.first, minutes.second, listOf(avg to w.avgBpm, kcal to w.activeKcal(kcal != null)),
             sentence = settled?.let { (f, t) -> FamilySummary.settledLine(f, t) },
@@ -341,7 +349,8 @@ private fun CaptionRow(start: String, end: String, mid: String? = null) {
 // The lists arrive whole with the workout and never change in place.
 @Composable
 internal fun FamilySection(
-    family: Workouts.Family, summary: PhoneSummary, liveRoute: List<Route.Point>, others: List<WorkoutAnalysis>, weekStarts: List<Long>,
+    family: Workouts.Family, summary: WorkoutSummaryData, liveRoute: List<Route.Point>,
+    others: List<WorkoutAnalysis>, weekStarts: List<Long>,
     /** False on a past workout's page, whose heart rate card has a calm session's line already: the lines under it stay. */
     heartLine: Boolean = true,
     week: Rewards.WeekLine? = null,
@@ -370,7 +379,7 @@ internal fun FamilySection(
         FamilySummary.versusLast(a, others)?.let { VersusLast(it.replaceFirstChar { c -> c.lowercase() }) }
     }
     if (family == Workouts.Family.MindBody) {
-        val day = java.time.Instant.ofEpochSecond(a.shownStart).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        val day = Days.date(a.shownStart, phoneZone())
         // This session's own day is lit even when it is too short to count toward the goal. A count of none then says
         // the days with a workout instead, so the line and the marks agree.
         val note = week?.takeIf { it.count > 0 }?.let { FamilySummary.weekGoalLine(it.count, it.goal) }
@@ -380,7 +389,7 @@ internal fun FamilySection(
 
 /** An indoor workout's kcal target line and whether it was reached, null without a target. */
 private fun indoorTarget(a: WorkoutAnalysis): Pair<String, Boolean>? {
-    val kcal = a.activeKcal?.let(Math::round)
+    val kcal = a.activeKcal?.let(::rounded)
     return org.openstrap.app.ui.workout.SummaryCopy.targetLine(a.target, a.targetReachedSeconds, kcal)?.let {
         it to FamilySummary.targetReached(a.target, a.targetReachedSeconds, kcal)
     }
@@ -388,7 +397,7 @@ private fun indoorTarget(a: WorkoutAnalysis): Pair<String, Boolean>? {
 
 /** Strength's card (board HaloSummaryStrength): the sets by exercise, then how the heart rate came down in the rests. */
 @Composable
-private fun StrengthCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>) {
+private fun StrengthCard(summary: WorkoutSummaryData, readings: List<Pair<Long, Int>>) {
     val groups = remember(summary) { FamilySummary.exerciseSets(summary.sets, readings) }
     val below = summary.restBelow
     val rest = remember(summary) { FamilySummary.restRecovery(summary.sets, readings, below) }
@@ -412,7 +421,7 @@ private fun StrengthCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>)
 
 /** An interval workout's card (board HaloSummaryHiit): a column for each round or rep, then how the heart rate recovered. */
 @Composable
-private fun IntervalsCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>) {
+private fun IntervalsCard(summary: WorkoutSummaryData, readings: List<Pair<Long, Int>>) {
     val reps = summary.structure is Structure.Reps
     val lines = remember(summary) { FamilySummary.rounds(summary.rounds, readings) }
     // Without a heart rate the peaks are empty: a run's reps show their times instead, timed rounds nothing.
@@ -436,7 +445,7 @@ private fun IntervalsCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>
 
 /** A game's card (board HaloSummaryGames): each half or period. */
 @Composable
-private fun GamesCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>) {
+private fun GamesCard(summary: WorkoutSummaryData, readings: List<Pair<Long, Int>>) {
     val heartZones = LocalHeartZones.current
     val a = summary.analysis
     // Named out of the periods it was set up with, not the ones played, so ending early doesn't rename them.
@@ -453,7 +462,7 @@ private fun GamesCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>) {
  * without a route, splits or laps.
  */
 @Composable
-private fun runCard(summary: PhoneSummary, liveRoute: List<Route.Point>): Boolean {
+private fun runCard(summary: WorkoutSummaryData, liveRoute: List<Route.Point>): Boolean {
     val mapped = Route.mappable(summary.route)
     val rows = remember(summary, liveRoute) { splitRowsOf(summary, liveRoute) }
     val laps = manualLaps(summary, rows)
@@ -463,7 +472,7 @@ private fun runCard(summary: PhoneSummary, liveRoute: List<Route.Point>): Boolea
     HaloCard {
         if (mapped) {
             RouteMap(summary)
-            val climb = Route.climb(summary.route)?.let { stringResource(Res.string.glow_summary_climb, Math.round(it)) }
+            val climb = Route.climb(summary.route)?.let { stringResource(Res.string.glow_summary_climb, rounded(it)) }
             HaloTitle(climb ?: stringResource(Res.string.glow_summary_route), note = stringResource(Res.string.glow_summary_route_zones))
         }
         if (rows.isNotEmpty()) {
@@ -609,7 +618,7 @@ private const val HeartPoints = 60
  * number, what was lifted, a bar as long as its peak against the hardest set's in the zone it reached, and the peak.
  */
 @Composable
-private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: Int) {
+private fun SetsBlock(groups: List<ExerciseSets>, summary: WorkoutSummaryData, maxHr: Int) {
     val heartZones = LocalHeartZones.current
     val shares = remember(groups) { FamilySummary.peakShares(groups.flatMap { g -> g.sets.map { it.peak } }) }
     HaloTitle(stringResource(Res.string.glow_summary_sets_title), note = stringResource(Res.string.glow_summary_peak_heart_rate))
@@ -619,7 +628,7 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
             if (g.name != null) {
                 val kg = remember(summary, g.name) {
                     val mine = summary.sets.filter { it.exercise?.trim()?.lowercase() == g.name.trim().lowercase() }
-                    org.openstrap.core.scores.Strength.kgLifted(mine)
+                    Strength.kgLifted(mine)
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
@@ -627,7 +636,7 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (kg != null) Text(
-                        stringResource(Res.string.glow_summary_exercise_total, Units.count(Math.round(kg))),
+                        stringResource(Res.string.glow_summary_exercise_total, Units.count(rounded(kg))),
                         Modifier.padding(start = Space.S12), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1,
                     )
                 }
@@ -811,10 +820,10 @@ internal fun workoutDayStarts(workouts: List<WorkoutAnalysis>): List<Long> = wor
  * with a workout filled in [color], today ringed in white, each day's letter under it, and the [note] beside the title.
  */
 @Composable
-internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: LocalDate = LocalDate.now(), color: Color = Color.White) {
+internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: LocalDate = today(), color: Color = Color.White) {
     val firstDay = remember { Weeks.firstDay() }
     val days = remember(weekStarts, day) { FamilySummary.weekDays(weekStarts, day, firstDay) }
-    val today = LocalDate.now()
+    val today = today()
     val thisWeek = days.any { it.first == today }
     val n = days.count { it.second }
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
@@ -836,7 +845,7 @@ internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: Lo
                             .let { if (isToday) it.border(ChipSpec.Ring, Color.White, Corner.Pill) else it },
                     )
                     Text(
-                        d.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                        d.dayOfWeek.written(NameLength.Narrow),
                         color = if (isToday) Color.White else CaptionInk, style = AppType.caption, textAlign = TextAlign.Center,
                     )
                 }

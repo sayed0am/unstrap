@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -8,7 +9,6 @@ import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.core.db.Workout
 import org.openstrap.protocol.history.WorkoutSummary
-import java.time.ZoneOffset
 import java.util.Locale
 
 class WorkoutRowTest {
@@ -34,10 +34,10 @@ class WorkoutRowTest {
         val was = ClockSetting.use24Hour
         try {
             ClockSetting.use24Hour = true
-            assertEquals("Run detected, 10:02 to 10:40", AutoDetectNotifier.title(w, ZoneOffset.UTC))
+            assertEquals("Run detected, 10:02 to 10:40", AutoDetectNotifier.title(w, TimeZone.UTC))
             // The phone's clock, as every other time in the app.
             ClockSetting.use24Hour = false
-            assertEquals("Run detected, 10:02 AM to 10:40 AM", AutoDetectNotifier.title(w, ZoneOffset.UTC))
+            assertEquals("Run detected, 10:02 AM to 10:40 AM", AutoDetectNotifier.title(w, TimeZone.UTC))
         } finally {
             ClockSetting.use24Hour = was
         }

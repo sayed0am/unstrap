@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.rounded
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.HaloFigures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,10 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.LocalDate
-import org.openstrap.app.data.day
-import org.openstrap.app.data.normal
-import org.openstrap.app.data.summary
+import kotlinx.datetime.LocalDate
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -34,7 +36,6 @@ import org.openstrap.app.ui.dashboard.RELATED_SCORES
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg
 import org.openstrap.app.ui.dashboard.colorOf
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.DayStat
@@ -65,12 +66,12 @@ fun GlowMetricDetailScreen(
     onSelectDay: (LocalDate) -> Unit,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
-    recovery: org.openstrap.core.scores.RecoveryResult? = null,
+    recovery: RecoveryResult? = null,
 ) {
     var rangeIndex by rememberSaveable(metric, night) { mutableIntStateOf(0) }
     val range = Range.entries[rangeIndex]
-    val end = state.javaDate
-    val today = LocalDate.now()
+    val end = state.date
+    val today = today()
     val strip0 = DetailCopy.strip(end, today, emptySet())
     val to = maxOf(end, strip0.last().date)
     val from = minOf(end.minusDays(maxOf(range.days, History.NORMAL_DAYS) - 1L), strip0.first().date)
@@ -83,7 +84,7 @@ fun GlowMetricDetailScreen(
     val dataEnd = loaded?.first ?: end
     // Worked out once per load, not on every pass of the screen (audit K4).
     val normal = remember(stats, dataEnd) { stats?.let { History.normal(it, dataEnd) } }
-    val normalDays = remember(stats, dataEnd) { stats?.count { it.day in dataEnd.minusDays(History.NORMAL_DAYS - 1L)..dataEnd } ?: 0 }
+    val normalDays = remember(stats, dataEnd) { stats?.count { it.date in dataEnd.minusDays(History.NORMAL_DAYS - 1L)..dataEnd } ?: 0 }
     // The night's own: its normal from the nights before, and the last 7 nights. Day and Week read against these.
     val nightNormal = remember(night, state, metric) { if (night) SleepCopy.nightNormal(state, metric) else null }
     val nightDays = remember(night, state, metric) { if (night) SleepCopy.nightNormalNights(state, metric) else 0 }
@@ -205,7 +206,7 @@ fun GlowMetricDetailScreen(
     val countDays = remember(stats, range, dataEnd, metric) {
         if (metric != Metric.Steps) emptyList() else {
             val span = if (range == Range.Day) History.NORMAL_DAYS else range.days
-            stats.orEmpty().filter { it.day in dataEnd.minusDays(span - 1L)..dataEnd }
+            stats.orEmpty().filter { it.date in dataEnd.minusDays(span - 1L)..dataEnd }
         }
     }
     val figures = detailFigures(
@@ -213,7 +214,7 @@ fun GlowMetricDetailScreen(
         value, stats?.let { History.summary(it, dataEnd.minusDays(6), dataEnd)?.average }, nightly, goal, countDays,
     )
     val withData = remember(stats, nightWeek) {
-        stats.orEmpty().map { it.day }.toSet() + nightWeek.filter { it.second != null }.map { it.first }
+        stats.orEmpty().map { it.date }.toSet() + nightWeek.filter { it.second != null }.map { it.first }
     }
 
     // The picture, which crossfades when the range changes while the header and figures stay put (P6).
@@ -249,7 +250,7 @@ fun GlowMetricDetailScreen(
             val inRange = stats
             when {
                 inRange == null -> DetailEmpty(stringResource(Res.string.glow_loading))
-                inRange.none { it.day in rStart..dataEnd } -> DetailEmpty(stringResource(Res.string.glow_metrics_none_in_range))
+                inRange.none { it.date in rStart..dataEnd } -> DetailEmpty(stringResource(Res.string.glow_metrics_none_in_range))
                 else -> {
                     val stepsGoal = goal.takeIf { metric == Metric.Steps }
                     HistoryChart(metric, r, inRange, normal, rStart, dataEnd, color, nightly, stepsGoal) { scrub = it }
@@ -273,28 +274,28 @@ fun GlowMetricDetailScreen(
             val sentence = when {
                 value == null -> null
                 metric == Metric.HeartRate -> SleepCopy.lowestHeart(state).let { low ->
-                    SleepCopy.nightHeart(low?.y?.let(Math::round), low?.x?.let(::clock), Math.round(value), isToday)
+                    SleepCopy.nightHeart(low?.y?.let(::rounded), low?.x?.let(::clock), rounded(value), isToday)
                 }
                 else -> DetailCopy.day(status, org.openstrap.app.presentation.DaySource.Night, isToday, nightDays)
             }
             if (sentence != null) item { DetailSentence(sentence) }
         } else if (night && range == Range.Week) {
             val values = nightWeek.map { it.second }
-            val sentence = if (metric == Metric.HeartRate) SleepCopy.heartWeek(values.map { it?.let(Math::round) })
+            val sentence = if (metric == Metric.HeartRate) SleepCopy.heartWeek(values.map { it?.let(::rounded) })
             else DetailCopy.span(Range.Week, DetailCopy.levels(values, nightNormal), nightly = true, normalKnown = nightNormal != null, days = nightDays)
             if (sentence != null) item { DetailSentence(sentence) }
         } else if (range == Range.Day) {
             val sentence = when {
                 value == null -> null
                 metric == Metric.Spo2 -> state.spo2.map { it.y }.let { v ->
-                    if (v.isEmpty()) null else DetailCopy.spo2Day(Math.round(v.min()), Math.round(v.max()), isToday)
+                    if (v.isEmpty()) null else DetailCopy.spo2Day(rounded(v.min()), rounded(v.max()), isToday)
                 }
                 // The day's stored lowest and highest readings, the strap's own maximum when higher, not the chart's averages.
                 metric == Metric.HeartRate -> state.heartRateRange?.let { (low, high) -> DetailCopy.heartDay(low, high, isToday) }
                 // A count's sentence is about its goal, which the bar shows, not a repeat of the status word.
                 metric == Metric.Steps -> Strings.app.format(
                     if (value >= goal) Res.string.glow_detail_steps_done else Res.string.glow_detail_steps_to_go,
-                    Units.count(Math.round(goal - value).coerceAtLeast(0)),
+                    Units.count(rounded(goal - value).coerceAtLeast(0)),
                 )
                 else -> DetailCopy.day(dayStatus, org.openstrap.app.presentation.daySource(metric), isToday, normalDays)
             }
@@ -304,12 +305,12 @@ fun GlowMetricDetailScreen(
             val sentence = when {
                 inRange == null || summary == null -> null
                 range == Range.Year ->
-                    History.weekly(inRange.filter { it.day in dataStart..dataEnd }).takeIf { it.isNotEmpty() }?.let { w ->
+                    History.weekly(inRange.filter { it.date in dataStart..dataEnd }).takeIf { it.isNotEmpty() }?.let { w ->
                         DetailCopy.year(metric.format(w.minOf { it.value }), metric.format(w.maxOf { it.value }), metric.unit, w.size)
                     }
                 else -> {
-                    val days = generateSequence(dataStart) { it.plusDays(1) }.takeWhile { !it.isAfter(dataEnd) }.toList()
-                    val byDate = inRange.associate { it.day to it.value }
+                    val days = generateSequence(dataStart) { it.plusDays(1) }.takeWhile { it <= dataEnd }.toList()
+                    val byDate = inRange.associate { it.date to it.value }
                     DetailCopy.span(range, DetailCopy.levels(days.map { byDate[it] }, normal), nightly, normal != null, normalDays)
                 }
             }

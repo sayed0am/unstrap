@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.weight
 
+import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.phoneZone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.presentation.WeightTrend
@@ -65,11 +67,10 @@ import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.WeighIn
 import org.openstrap.ui.weight.WeighIns
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.ui.words.*
 
 private val RANGES = listOf(Range.Week, Range.Month, Range.Year)
@@ -88,11 +89,11 @@ internal fun WeightPage(
     appName: (String) -> String?,
     onHealthConnect: () -> Unit,
     onBack: () -> Unit,
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = phoneZone(),
 ) {
     BackHandler(onBack = onBack)
     val entries = data?.entries
-    val copy = remember(data?.imperial, data?.today, zone) { data?.let { WeightCopy(it.imperial, it.today.toJavaLocalDate(), zone) } }
+    val copy = remember(data?.imperial, data?.today, zone) { data?.let { WeightCopy(it.imperial, it.today, zone) } }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     // The slot under the finger, read only by the hero.
@@ -156,7 +157,7 @@ private const val ASK = "ask:"
 @Suppress("ReturnCount") // no sheet, or one whose weigh-in has gone
 private fun WeightSheets(
     sheet: String?, open: (String?) -> Unit, data: WeighIns, copy: WeightCopy, actions: WeightActions,
-    appName: (String) -> String?, zone: ZoneId,
+    appName: (String) -> String?, zone: TimeZone,
 ) {
     val entries = data.entries
     val imperial = data.imperial
@@ -205,10 +206,10 @@ private fun WeightHeadline(copy: WeightCopy, newest: WeighIn, scrubbed: WeightTr
 /** The range, its line, how far the weight moved over it, and the change, the lowest and the highest. */
 @Composable
 private fun WeightTrendSection(
-    data: WeighIns, copy: WeightCopy, zone: ZoneId, onScrub: (WeightTrend.Point?) -> Unit,
+    data: WeighIns, copy: WeightCopy, zone: TimeZone, onScrub: (WeightTrend.Point?) -> Unit,
 ) {
     val entries = data.entries
-    val today = data.today.toJavaLocalDate()
+    val today = data.today
     // A month, unless the weigh-ins are too far apart for it to have a line.
     var range by rememberSaveable {
         mutableStateOf(if (WeightTrend(Range.Month, entries, today, zone).ends != null) Range.Month else Range.Year)
@@ -270,7 +271,7 @@ internal fun weightScale(values: List<Float>): Pair<ClosedFloatingPointRange<Flo
 
 /** The weigh-ins under their months, newest first. */
 private fun LazyListScope.weighInLog(entries: List<WeighIn>, copy: WeightCopy, appName: (String) -> String?, onOpen: (WeighIn) -> Unit) {
-    val months = entries.groupBy { copy.date(it).withDayOfMonth(1) }.toList()
+    val months = entries.groupBy { copy.date(it).yearMonth.firstDay }.toList()
     items(months, key = { (month, _) -> month.toString() }) { (month, rows) ->
         PageGroup(heading = copy.month(month)) {
             rows.forEachIndexed { i, e ->

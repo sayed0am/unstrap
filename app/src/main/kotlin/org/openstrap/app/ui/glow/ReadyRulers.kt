@@ -4,12 +4,15 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Structure
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.clockNumber
+import org.openstrap.ui.presentation.PLAIN_LOCALE
 import org.openstrap.ui.parts.HaloRuler
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.util.Locale
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.ui.words.*
@@ -63,7 +66,7 @@ internal fun DistanceRuler(meters: Int, onMeters: (Int) -> Unit, tint: Color) {
         (i to "$whole").takeIf { (i + 1) % 2 == 0 && (whole in DISTANCE_LABELS || whole % 5 == 0) }
     }.toMap()
     HaloRuler(
-        (Math.round(meters / step) - 1).coerceIn(0, count - 1), count, { onMeters(Math.round((it + 1) * step)) },
+        (rounded(meters / step) - 1).coerceIn(0, count - 1), count, { onMeters(rounded((it + 1) * step)) },
         labels, ReadyRulerSpec.DistanceStep, "${distanceFigure(meters)} ${Units.majorUnit()}", tint,
         description = stringResource(Res.string.ready_goal),
     )
@@ -90,7 +93,7 @@ internal fun CountRuler(
 internal fun timeFigure(seconds: Long): Pair<String, String> {
     val minutes = seconds / READY_S_PER_MIN
     return if (minutes < MINUTES_PER_HOUR) "$minutes" to stringResource(Res.string.glow_unit_min)
-    else String.format(Locale.ROOT, "%d:%02d", minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR) to
+    else clockNumber(PLAIN_LOCALE, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR) to
         stringResource(Res.string.glow_unit_h)
 }
 
@@ -99,7 +102,7 @@ internal fun distanceFigure(meters: Int): String = Units.major(meters.toFloat(),
 
 /** "6 reps of 400 m" after the count. */
 @Composable
-internal fun repsUnit(reps: org.openstrap.core.scores.Structure.Reps): String =
+internal fun repsUnit(reps: Structure.Reps): String =
     pluralStringResource(Res.plurals.ready_hero_reps_of, reps.rounds, StartCopy.repText(reps))
 
 private const val MINUTES_PER_HOUR = 60L

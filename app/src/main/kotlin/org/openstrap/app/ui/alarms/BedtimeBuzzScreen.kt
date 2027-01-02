@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
-import kotlinx.datetime.toJavaLocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.TimeOfDay
@@ -83,7 +82,7 @@ fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, o
         if (chosen == null || plan == null) return@HaloPageList
         item {
             PageGroup(footnote = stringResource(Res.string.you_bedtime_note)) {
-                val line = next?.takeIf { chosen.on }?.let { stringResource(it.day.line, TimeOfDay.format(it.time.toJavaLocalTime())) }
+                val line = next?.takeIf { chosen.on }?.let { stringResource(it.day.line, TimeOfDay.format(it.time)) }
                 // The next buzz is worked out a moment after the switch, so only a missing bedtime says so.
                 val needsBedtime = chosen.on && chosen.time == null && plan.usual == null
                 SwitchRow(

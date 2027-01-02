@@ -1,11 +1,11 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,14 +48,14 @@ class OffWristTest {
     private lateinit var db: OpenStrapDatabase
     private val dao get() = db.healthDao()
     private val source get() = SleepSource(dao)
-    private val first = LocalDate.of(2026, 9, 1)
+    private val first = LocalDate(2026, 9, 1)
     private val you = profile(birthYear = 1990)
     private val bmr = EnergyExpenditure.bmr(70f, 175, 36, you.sex)
 
     @Before fun open() { db = inMemoryDb() }
     @After fun close() = db.close()
 
-    private fun midnight(d: LocalDate) = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+    private fun midnight(d: LocalDate) = Days.start(d, TimeZone.UTC)
 
     /** A night 23:00 to 07:00 ending on [d], [worn] on the body or lying on a table, as the strap logs each. */
     private suspend fun night(d: LocalDate, worn: Boolean = true, celsius: Float? = if (worn) 34.8f else 24f, hrv: Boolean = worn): SleepSession {
@@ -103,10 +103,10 @@ class OffWristTest {
         val on = first.plusDays(14)
         night(on.plusDays(1))
         val now = midnight(on.plusDays(1)) + 86_399
-        val without = engine.compute(on.plusDays(1), you, ZoneOffset.UTC, now)
+        val without = engine.compute(on.plusDays(1), you, TimeZone.UTC, now)
         night(on, worn = false)
-        assertNull(engine.compute(on, you, ZoneOffset.UTC, midnight(on) + 86_399).tonight)
-        val with = engine.compute(on.plusDays(1), you, ZoneOffset.UTC, now)
+        assertNull(engine.compute(on, you, TimeZone.UTC, midnight(on) + 86_399).tonight)
+        val with = engine.compute(on.plusDays(1), you, TimeZone.UTC, now)
         assertNotNull(with.readiness.score)
         assertEquals(without.readiness.contributors, with.readiness.contributors)
         assertEquals(without.charge.atWake, with.charge.atWake)
@@ -117,7 +117,7 @@ class OffWristTest {
         dao.insertActivity((0 until 1440).map { ActivityMinute(midnight(d) + it * 60L, 0, 0, kind, hr) })
 
     private suspend fun kcal(d: LocalDate) =
-        checkNotNull(RecoveryEngine(dao).calories(d, you, 60f, 185f, null, ZoneOffset.UTC, midnight(d) + 86_400))
+        checkNotNull(RecoveryEngine(dao).calories(d, you, 60f, 185f, null, TimeZone.UTC, midnight(d) + 86_400))
 
     @Test fun `a day with the strap off burns what rest burns and nothing active`() = runBlocking {
         minutes(first, kind = 3, hr = null)
@@ -158,13 +158,13 @@ class OffWristTest {
 
     @Test fun `a new rule writes an old row again, on a day without data too`() = runBlocking {
         minutes(first, kind = 3, hr = null)
-        dao.insertDailyCalories(listOf(DailyCaloriesRow(first.toKotlinLocalDate(), 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))
+        dao.insertDailyCalories(listOf(DailyCaloriesRow(first, 0, 2019f, 263f, 1756f, 1440, false, 0f, 0f, "")))
         val history = DailyCaloriesHistory(dao)
         val now = midnight(first.plusDays(30))
         history.update(you, profileChanged = false, zone = TimeZone.UTC, now = now)
-        assertEquals(263f, dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single().activeKcal, 1e-3f)
+        assertEquals(263f, dao.dailyCaloriesOnce(first, first).single().activeKcal, 1e-3f)
         history.update(you, profileChanged = false, zone = TimeZone.UTC, now = now, modelChanged = true)
-        val row = dao.dailyCaloriesOnce(first.toKotlinLocalDate(), first.toKotlinLocalDate()).single()
+        val row = dao.dailyCaloriesOnce(first, first).single()
         assertEquals(0f, row.activeKcal, 1e-3f)
         assertTrue(row.partial)
     }

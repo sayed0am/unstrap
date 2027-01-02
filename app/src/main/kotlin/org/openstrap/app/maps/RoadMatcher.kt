@@ -1,5 +1,6 @@
 package org.openstrap.app.maps
 
+import org.openstrap.core.scores.rounded
 import kotlin.math.abs
 import kotlin.math.hypot
 import org.openstrap.core.scores.Route
@@ -156,7 +157,7 @@ internal object RoadMatcher {
         }
         val kept = despike(xs, ys)
         val times = timed(xs, ys, ts, kept)
-        val line = kept.mapIndexed { k, i -> Route.Point(Math.round(times[k]), frame.lat(ys[i]), frame.lon(xs[i]), 0f) }
+        val line = kept.mapIndexed { k, i -> Route.Point(rounded(times[k]), frame.lat(ys[i]), frame.lon(xs[i]), 0f) }
         return Match(line, onRoads.toDouble() / layers.size)
     }
 

@@ -1,12 +1,13 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.presentation.searchable
 import org.openstrap.ui.parts.text
 
 /* The search on All metrics (board HaloAllMetrics, "Search metrics"): the filter over the index. */
 
 /** [text] lowercased with accents and other combining marks removed, so "Résting" and "resting" are the same word. */
 internal fun foldForSearch(text: String): String =
-    java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+    text.searchable()
 
 /**
  * The index narrowed to [query] (board HaloAllMetrics, "Search metrics"). The query's words, case and accents aside,

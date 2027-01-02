@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.drawing.StageStretch
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
@@ -49,11 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.data.day
-import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -61,7 +60,7 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.dotFormat
+import org.openstrap.app.presentation.dotDecimal
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.ui.parts.NewsTag
@@ -72,7 +71,6 @@ import org.openstrap.app.ui.dashboard.SleepFacts
 import org.openstrap.app.ui.dashboard.bedWakeWeek
 import org.openstrap.app.ui.dashboard.bedtimeOffStatus
 import org.openstrap.app.ui.dashboard.breathingOffStatus
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.napDaySpan
 import org.openstrap.app.ui.dashboard.nightVitals
 import org.openstrap.app.ui.dashboard.offTag
@@ -116,7 +114,7 @@ fun GlowSleepScreen(
     /** Opens a detail over the tab: the Sleep score's, a night vital's scoped to the night, regularity's or the naps'. */
     onOpen: (Detail) -> Unit,
     /** The nightly model, for regularity and breathing disturbances. */
-    recovery: org.openstrap.core.scores.RecoveryResult? = null,
+    recovery: RecoveryResult? = null,
     /** Brings back a night the user deleted, the strap's own session given: the hero's Restore. */
     onRestore: (org.openstrap.core.db.SleepSession) -> Unit = {},
 ) {
@@ -152,7 +150,7 @@ fun GlowSleepScreen(
     }
     if (breathingInfo && breathing != null) InfoSheet(
         InfoCopy.BREATHING_DISTURBANCES, MetricColors.sleepLight, null,
-        InfoCopy.breathingLine(breathing, state.javaDate == LocalDate.now()),
+        InfoCopy.breathingLine(breathing, state.date == today()),
         onDismiss = { breathingInfo = false },
     )
 }
@@ -173,7 +171,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
     // One time asleep, time awake and wake count for the night, from its stage rows ([ShownNight]).
     val night = remember(state.sleep, state.sleepStages) { state.shownNight() }
     val session = night?.session
-    val isToday = state.javaDate == LocalDate.now()
+    val isToday = state.date == today()
     HaloCard(Modifier.fillMaxWidth().gridSize(CardSize.Wide), tone = CardTone.lit(SleepGlow), onClick = onOpen) {
         Column {
             HaloTitle(stringResource(Res.string.glow_sleep_last_night), note = session?.let { TabCopy.nightTimes(it.start, it.end) })
@@ -193,7 +191,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                 return@Column
             }
             val asleep = night.asleep
-            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.day to it } }.toMap(), state.javaDate)
+            val others = SleepHistory.weekOthers(state.nights.mapNotNull { n -> n.session?.let { n.date to it } }.toMap(), state.date)
             HeroSentence(TabCopy.night(asleep, others))
             Spacer(Modifier.height(Space.S16))
             val score = session.score
@@ -302,7 +300,7 @@ private fun VitalsList(state: DayUiState, firstNights: Boolean, onOpen: (Metric)
  */
 @Composable
 private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firstNights: Boolean, onOpen: () -> Unit) {
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     val w = sleepWeek(state, reg, zone)
     val week = w?.let { bedWakeWeek(it, zone) }
     val tag = if (w == null) null else offTag(OffWords.Timing, bedtimeOffStatus(state, zone))
@@ -327,7 +325,7 @@ private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firs
             Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
                 w.nights.forEach { n ->
                     Text(
-                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = AppType.caption,
+                        DayWords.weekdayShort(n.date), Modifier.weight(1f), color = Ink.Tertiary, style = AppType.caption,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Clip,
                     )
                 }
@@ -350,14 +348,14 @@ private val BreathingDotsHeight = 48.dp
  * usual, no detail, so tapping opens its info sheet ([onInfo]). Before the first night it waits with the dim dash.
  */
 @Composable
-private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
+private fun BreathingCard(rec: RecoveryResult?, size: PictureSize, modifier: Modifier, onInfo: (() -> Unit)?) {
     val b = rec?.breathingDisturbances
     val values = rec?.disturbancesWeek?.map { it.second }.orEmpty()
     val usual = rec?.disturbancesUsual?.let { it.low..it.high }
     val tag = if (b == null) null else offTag(OffWords.MoreOnly, breathingOffStatus(rec))
     SleepPictureCard(
         stringResource(Res.string.glow_sleep_breathing_title), onInfo, modifier = modifier,
-        value = b?.let { dotFormat("%.1f", it.perHour) }, unit = stringResource(Res.string.glow_sleep_an_hour), tag = tag,
+        value = b?.let { dotDecimal(it.perHour, 1) }, unit = stringResource(Res.string.glow_sleep_an_hour), tag = tag,
         status = if (b == null) stringResource(Res.string.glow_sleep_after_a_night) else TabCopy.breathingShort(b),
         picture = if (values.none { it != null }) null else ({ m -> WeekOfDots(values, usual, MetricColors.sleepLight, size, m) }),
         pictureHeight = BreathingDotsHeight.takeIf { size == PictureSize.Wide },
@@ -373,7 +371,7 @@ private fun BreathingCard(rec: org.openstrap.core.scores.RecoveryResult?, size: 
 private fun NapsCard(state: DayUiState, size: PictureSize, modifier: Modifier, onOpen: () -> Unit) {
     val naps = state.naps.sortedBy { it.start }
     if (naps.isEmpty()) return
-    val span = napDaySpan(state.javaDate, naps, ZoneId.systemDefault())
+    val span = napDaySpan(state.date, naps, phoneZone())
     val pictured = naps.map { Nap(it.start, it.end, state.napStages[it.start].orEmpty()) }
     SleepPictureCard(
         TabCopy.napsTitle(naps.size), onOpen, modifier = modifier,

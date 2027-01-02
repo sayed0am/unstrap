@@ -22,7 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Route
@@ -46,11 +46,11 @@ class RouteMapPageTest {
     private fun text(id: StringResource, vararg args: Any) = Strings.app.format(id, *args)
 
     /** A 3 m/s run east along the equator, a fix a second, [seconds] long: 2.4 km makes two whole kilometres and a part. */
-    private fun summary(seconds: Int = 800): PhoneSummary {
+    private fun summary(seconds: Int = 800): WorkoutSummaryData {
         val w = AppWorkout(start, start + seconds, 1)
         val route = (0..seconds).map { Route.Point(start + it, 0.0, it * 3.0 / 111_195.0, 5f) }
         val analysis = WorkoutRecorder.analyse(w, emptyList(), 190, HeartZones.STANDARD)
-        return PhoneSummary(analysis, emptyList(), start, start + seconds, null, route = route)
+        return WorkoutSummaryData(analysis, emptyList(), start, start + seconds, null, route = route)
     }
 
     private val owner = object : ViewModelStoreOwner {

@@ -1,7 +1,9 @@
 package org.openstrap.app.presentation
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,9 +24,9 @@ class DataCopyTest {
 
     @After fun clock() { ClockSetting.use24Hour = true }
 
-    private val zone = ZoneOffset.UTC
-    private val day = LocalDate.of(2026, 10, 17)
-    private fun at(h: Int, m: Int = 0) = day.atTime(h, m).toEpochSecond(zone)
+    private val zone = TimeZone.UTC
+    private val day = LocalDate(2026, 10, 17)
+    private fun at(h: Int, m: Int = 0) = day.atTime(h, m).epochSeconds(zone)
 
     @Test fun `the VO2 max estimate is a range in words, its hero the low end in dots`() {
         assertEquals("40 to 45", Vo2maxCopy.estimate(40, 45))

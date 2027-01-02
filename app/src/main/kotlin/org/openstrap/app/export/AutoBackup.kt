@@ -1,5 +1,8 @@
 package org.openstrap.app.export
 
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,8 +19,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +55,7 @@ class AutoBackup(
     private val restored: Flow<Boolean>,
     private val workout: StateFlow<WorkoutState>,
     private val backups: BackupRepository,
-    private val zone: ZoneId = ZoneId.systemDefault(),
+    private val zone: TimeZone = phoneZone(),
 ) {
     suspend fun run(): BackupOutcome = DataJobs.exclusive {
         val folder = settings.backup.first().folder ?: return@exclusive BackupOutcome.Off
@@ -100,12 +102,12 @@ class AutoBackup(
 
     /** The names in the backup folder and today, for saying how many a smaller Keep deletes. None when it can't be read. */
     suspend fun folderFiles(): Pair<List<String>, LocalDate> {
-        val folder = settings.backup.first().folder ?: return emptyList<String>() to LocalDate.now(zone)
+        val folder = settings.backup.first().folder ?: return emptyList<String>() to today(zone)
         val names = withContext(Dispatchers.IO) {
             runCatching { DocumentFile.fromTreeUri(context, folder.toUri())?.listFiles()?.filter { it.isFile }?.mapNotNull { it.name } }
                 .getOrNull().orEmpty()
         }
-        return names to LocalDate.now(zone)
+        return names to today(zone)
     }
 
     /** Stops automatic backup and lets go of its folder. The backups already there stay. */
@@ -126,7 +128,7 @@ class AutoBackup(
         if (resolver.persistedUriPermissions.none { it.uri == folder && it.isWritePermission }) throw Failed(BackupFailure.PermissionLost)
         val dir = DocumentFile.fromTreeUri(context, folder)
         if (dir == null || !dir.exists() || !dir.isDirectory) throw Failed(BackupFailure.FolderGone)
-        val today = LocalDate.now(zone)
+        val today = today(zone)
         val name = BackupFiles.name(today)
         clearLeftovers(dir)
 

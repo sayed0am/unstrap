@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.theme.OpenStrapTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 
 /*
@@ -36,7 +36,7 @@ annotation class LeafPreviews
 annotation class PagePreviews
 
 /** The fixtures' day, fixed so a preview looks the same every day it's opened. */
-internal val PreviewDay: LocalDate = LocalDate.of(2026, 10, 30)
+internal val PreviewDay: LocalDate = LocalDate(2026, 10, 30)
 
 /** The locale the preview runs in, for the fixtures' words and day letters. */
 @Composable

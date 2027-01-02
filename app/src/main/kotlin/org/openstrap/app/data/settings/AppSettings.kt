@@ -2,7 +2,8 @@ package org.openstrap.app.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.today
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
@@ -13,7 +14,7 @@ import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.ui.words.*
 
-// The app's side of the settings in :core: the file they are in, and what still needs java.time, the app's words or
+// The app's side of the settings in :core: the file they are in, and what still needs the app's words or
 // workout types that haven't moved.
 
 private const val SECONDS_A_MINUTE = 60L
@@ -23,7 +24,7 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 /** The app's settings, in its private storage. */
 fun openSettings(context: Context): SettingsStore = SettingsStore(context.dataStore, strapName = "Helio Strap")
 
-fun UserProfile.age(today: LocalDate = LocalDate.now()): Int? = ageIn(today.year)
+fun UserProfile.age(date: LocalDate = today()): Int? = ageIn(date.year)
 
 /** The group a sport's time comes from, by its family. */
 fun AskToEndGroup.Companion.of(sportType: Int): AskToEndGroup = when (Workouts.family(sportType)) {

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.nothing
 import org.openstrap.ui.parts.text
 import androidx.compose.ui.geometry.Offset
@@ -8,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,7 +99,7 @@ class SleepTrimTest {
         var saved: Pair<Long, Long>? = null
         show { f, t -> saved = f to t }
         drag(startHandle = true, to = night.end - 600)
-        val why = SleepEditCopy.text(SleepEdits.Problem.TooShort(false), ZoneId.systemDefault())
+        val why = SleepEditCopy.text(SleepEdits.Problem.TooShort(false), phoneZone())
         compose.compose.onNodeWithText(why).assertDoesNotExist()
         compose.compose.onNodeWithText("Save").performClick()
         // The strap's end is 37 s past a minute, so the hour rounds out to the minute before.
@@ -114,7 +114,7 @@ class SleepTrimTest {
         var saved: Pair<Long, Long>? = null
         show(shown = shown, detected = detected, now = late) { f, t -> saved = f to t }
         drag(startHandle = false, to = detected.end + 2 * 3600, shown = shown, detected = detected, now = late)
-        val why = SleepEditCopy.text(SleepEdits.Problem.TooLong(true), ZoneId.systemDefault())
+        val why = SleepEditCopy.text(SleepEdits.Problem.TooLong(true), phoneZone())
         compose.compose.onNodeWithText(why).assertDoesNotExist()
         compose.compose.onNodeWithText("Save").performClick()
         assertEquals(shown.start to shown.start + SleepEdits.NAP_MAX_SECONDS, saved)
@@ -136,7 +136,7 @@ class SleepTrimTest {
         var saved: Pair<Long, Long>? = null
         show(others, shown = short, detected = short) { f, t -> saved = f to t }
         drag(startHandle = true, to = short.start - 3600, others = others, shown = short, detected = short)
-        val why = SleepEditCopy.text(SleepEdits.Problem.TooShort(false), ZoneId.systemDefault())
+        val why = SleepEditCopy.text(SleepEdits.Problem.TooShort(false), phoneZone())
         compose.compose.onNodeWithText(why).assertExists()
         compose.compose.onNodeWithText("Save").performClick()
         assertNull(saved)

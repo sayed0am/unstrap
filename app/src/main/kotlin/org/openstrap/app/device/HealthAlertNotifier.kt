@@ -1,16 +1,19 @@
 package org.openstrap.app.device
 
+import kotlinx.datetime.LocalDate
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import java.time.Instant
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.BodySignalsCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.core.scores.BodySignals
@@ -34,7 +37,7 @@ class HealthAlertNotifier(private val context: Context) {
         // The timestamp unit isn't confirmed on hardware (03 §7); fall back to now if it doesn't look like seconds.
         val at = alert.timestamp.takeIf { it in MIN_EPOCH..now + 86_400 } ?: now
         val (title, text) = words(alert, at)
-        val day = Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).toLocalDate()
+        val day = Days.date(at, phoneZone())
         val open = openRoute(route(alert.type), day, NOTIFICATION_BASE + alert.type.code)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
@@ -57,7 +60,7 @@ class HealthAlertNotifier(private val context: Context) {
     fun showBodySignals(families: List<BodySignals.Family>, nights: Int) {
         val text = BodySignalsCopy.pushText(families, nights)
         // Body signals lead the Recovery screen, so that's where the notification opens.
-        val open = openRoute(RECOVERY_ROUTE, java.time.LocalDate.now(), BODY_SIGNALS_ID)
+        val open = openRoute(RECOVERY_ROUTE, today(), BODY_SIGNALS_ID)
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle(BodySignalsCopy.TITLE)
@@ -74,7 +77,7 @@ class HealthAlertNotifier(private val context: Context) {
      * Opens the app on [route]'s screen for [day] (`open_metric`, see [MainActivity.EXTRA_OPEN_METRIC]). Each kind of
      * notification has its own [requestCode], so their extras don't overwrite each other.
      */
-    private fun openRoute(route: String, day: java.time.LocalDate, requestCode: Int): PendingIntent = PendingIntent.getActivity(
+    private fun openRoute(route: String, day: LocalDate, requestCode: Int): PendingIntent = PendingIntent.getActivity(
         context, requestCode,
         Intent(context, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_OPEN_METRIC, route)
@@ -86,7 +89,7 @@ class HealthAlertNotifier(private val context: Context) {
     internal companion object {
         /** The alert's title and text, in the app's language. [at] is when it was raised, epoch seconds. */
         fun words(
-            alert: HealthAlert, at: Long, zone: ZoneId = ZoneId.systemDefault(), strings: PhoneStrings = PhoneStrings.app,
+            alert: HealthAlert, at: Long, zone: TimeZone = phoneZone(), strings: PhoneStrings = PhoneStrings.app,
         ): Pair<String, String> {
             val (title, text) = when (alert.type) {
                 HealthAlert.Type.HIGH_HEART_RATE ->

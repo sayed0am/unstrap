@@ -1,9 +1,12 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import kotlin.time.Duration.Companion.minutes
 import androidx.lifecycle.viewModelScope
 import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +28,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.Today
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
@@ -49,7 +51,7 @@ class DayViewModelClockTest {
 
     private val scheduler = TestCoroutineScheduler()
     private val clock = FixedClock(Instant.parse("2026-01-15T23:59:30Z"))
-    private val jan15 = LocalDate.of(2026, 1, 15)
+    private val jan15 = LocalDate(2026, 1, 15)
     private lateinit var db: OpenStrapDatabase
     private val collectors = mutableListOf<Job>()
 
@@ -68,12 +70,12 @@ class DayViewModelClockTest {
     }
 
     private fun DayViewModel.awaitDay(date: LocalDate): DayUiState = runBlocking {
-        withTimeout(WAIT_MS) { state.first { it.loaded && it.javaDate == date } }
+        withTimeout(WAIT_MS) { state.first { it.loaded && it.date == date } }
     }
 
     /** Past the minute tick, on the test's virtual time. */
     private fun nextMinute() {
-        clock.advance(Duration.ofMinutes(1))
+        clock.advance(1.minutes)
         scheduler.advanceTimeBy(Duration.ofMinutes(1).toMillis())
         scheduler.runCurrent()
     }
@@ -85,23 +87,23 @@ class DayViewModelClockTest {
             threads += Thread.currentThread().name
             emit(null)
         }
-        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps(), steps), clock = Today.phoneClock { clock.clock }).watched()
+        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps(), steps), clock = clock.phoneClock).watched()
         vm.awaitDay(jan15)
         assertTrue("read on $threads", threads.isNotEmpty() && threads.all { it.startsWith("DefaultDispatcher") })
         vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a screen left open on today moves to the new day at midnight`() {
-        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps()), clock = Today.phoneClock { clock.clock }).watched()
+        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps()), clock = clock.phoneClock).watched()
         vm.awaitDay(jan15)
         nextMinute()
         val s = vm.awaitDay(jan15.plusDays(1))
-        assertEquals(clock.today, s.javaDate)
+        assertEquals(clock.today, s.date)
         vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a day picked in the past stays put at midnight, and next day stops at the new today`() {
-        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps()), clock = Today.phoneClock { clock.clock }).watched()
+        val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps()), clock = clock.phoneClock).watched()
         vm.select(jan15.minusDays(1))
         vm.awaitDay(jan15.minusDays(1))
         nextMinute()
@@ -111,7 +113,7 @@ class DayViewModelClockTest {
         vm.nextDay()
         vm.awaitDay(jan15.plusDays(1))
         vm.nextDay()
-        assertEquals(jan15.plusDays(1), vm.awaitDay(jan15.plusDays(1)).javaDate)
+        assertEquals(jan15.plusDays(1), vm.awaitDay(jan15.plusDays(1)).date)
         vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 

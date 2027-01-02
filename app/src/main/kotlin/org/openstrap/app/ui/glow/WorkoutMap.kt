@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.PLAIN_LOCALE
 import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -37,7 +38,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.util.Locale
 import kotlinx.coroutines.delay
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -360,7 +360,7 @@ private fun point(p: Route.Point?): String =
     p?.let { """{"type":"Feature","geometry":{"type":"Point","coordinates":[${coord(it)}]},"properties":{}}""" }
         ?: """{"type":"FeatureCollection","features":[]}"""
 
-internal fun coord(p: Route.Point) = String.format(Locale.ROOT, "%.7f,%.7f", p.lon, p.lat)
+internal fun coord(p: Route.Point) = String.format(PLAIN_LOCALE, "%.7f,%.7f", p.lon, p.lat)
 
 /** Each stretch a LineString feature with its zone's colour (grey without heart rate). */
 private fun geoJson(stretches: List<Pair<List<Route.Point>, Int>>): String = buildString {
@@ -368,7 +368,7 @@ private fun geoJson(stretches: List<Pair<List<Route.Point>, Int>>): String = bui
     stretches.forEachIndexed { i, (points, zone) ->
         if (i > 0) append(',')
         val color = if (zone in ZONE_COLORS.indices) ZONE_COLORS[zone] else PausedColor
-        val hex = String.format(Locale.ROOT, "#%06X", color.toArgb() and 0xFFFFFF)
+        val hex = String.format(PLAIN_LOCALE, "#%06X", color.toArgb() and 0xFFFFFF)
         append("""{"type":"Feature","properties":{"color":"$hex"},"geometry":{"type":"LineString","coordinates":[""")
         append(points.joinToString(",") { "[${coord(it)}]" })
         append("]}}")

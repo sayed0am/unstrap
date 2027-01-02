@@ -1,7 +1,12 @@
 package org.openstrap.app.presentation
 
-import java.time.LocalDate
-import java.util.Locale
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.decimalNumber
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Recovery
@@ -230,7 +235,7 @@ object TabCopy {
     fun asleep(seconds: Long, strings: Strings = Strings.app): String = strings.format(Res.string.core_tab_asleep, Units.duration(seconds))
 
     /** When the night ran, bedtime to waking: "22:58 to 06:56", in the phone's clock. */
-    fun nightTimes(start: Long, end: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String =
+    fun nightTimes(start: Long, end: Long, zone: TimeZone = phoneZone()): String =
         Ranges.times(start, end, zone)
 
     /** "Woke 3 times", "Woke once", "Slept through"; null when the strap didn't say. */
@@ -259,7 +264,7 @@ object TabCopy {
             Res.plurals.core_tab_breathing_learning, Recovery.SCORED_NIGHTS,
             b.nights.coerceAtMost(Recovery.SCORED_NIGHTS), Recovery.SCORED_NIGHTS,
         )
-        else -> strings.format(Res.string.core_tab_breathing_usual, String.format(Locale.getDefault(), "%.1f", usual))
+        else -> strings.format(Res.string.core_tab_breathing_usual, decimalNumber(usual, 1, phoneLocale()))
     }
 
     /* --------------------------------------------- Activity --------------------------------------------- */
@@ -269,7 +274,7 @@ object TabCopy {
         if (usual == null || usual <= 0f) {
             strings.get(Res.string.core_tab_load_learning)
         } else {
-            strings.format(Res.string.core_tab_load_usual, Math.round(usual))
+            strings.format(Res.string.core_tab_load_usual, rounded(usual))
         }
 
     /**
@@ -334,7 +339,7 @@ object TabCopy {
             Res.plurals.core_tab_breathing_short_learning, Recovery.SCORED_NIGHTS,
             b.nights.coerceAtMost(Recovery.SCORED_NIGHTS), Recovery.SCORED_NIGHTS,
         )
-        else -> strings.format(Res.string.core_tab_breathing_short_usual, String.format(Locale.getDefault(), "%.1f", usual))
+        else -> strings.format(Res.string.core_tab_breathing_short_usual, decimalNumber(usual, 1, phoneLocale()))
     }
 
     /** The naps Small's title: "Nap" for one, "Naps" for more. */
@@ -404,16 +409,16 @@ object TabCopy {
         fact?.let { strings.format(Res.string.core_tab_workout_line, it, startClock) } ?: startClock
 
     /** The header over a day's workouts, by [DayWords]: "Today", "Yesterday", "Tuesday", then "Wed 21 Oct". */
-    fun workoutDay(date: LocalDate, today: LocalDate, locale: Locale = Locale.getDefault()): String = DayWords.relative(date, today, locale)
+    fun workoutDay(date: LocalDate, today: LocalDate, locale: PhoneLocale = phoneLocale()): String = DayWords.relative(date, today, locale)
 
     /* --------------------------------------------- Habit Age --------------------------------------------- */
 
     /** "Updated Sun 18 Oct", for the Sunday the estimate is for. */
-    fun habitAgeUpdated(sunday: LocalDate, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun habitAgeUpdated(sunday: LocalDate, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(Res.string.core_tab_habit_age_updated, DayWords.short(sunday, locale))
 
     /** "First estimate Sunday 22 Nov", before there's a number. */
-    fun firstEstimate(sunday: LocalDate, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun firstEstimate(sunday: LocalDate, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(Res.string.core_tab_first_estimate, DayWords.weekdayDayMonth(sunday, locale))
 
     /** Habit Age before its first estimate, under your own age in its place: "Your age for now", then what it waits for. */
@@ -433,7 +438,7 @@ object TabCopy {
      */
     fun habitAgeLine(estimate: Float, lastWeek: Float?, low: Int, high: Int, strings: Strings = Strings.app): HabitAgeLine {
         lastWeek ?: return HabitAgeLine(strings.format(Res.string.core_tab_habit_age_likely, low, high), moved = false)
-        val d = Math.round(estimate) - Math.round(lastWeek)
+        val d = rounded(estimate) - rounded(lastWeek)
         return when {
             d < 0 -> HabitAgeLine(strings.plural(Res.plurals.core_tab_habit_age_younger, -d, -d), moved = true)
             d > 0 -> HabitAgeLine(strings.plural(Res.plurals.core_tab_habit_age_older, d, d), moved = true)

@@ -1,8 +1,10 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
 import java.lang.reflect.Proxy
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -116,9 +118,9 @@ class StressExclusionTest {
     }
 
     @Test fun `the day's stress average and high ignore in-workout readings`() {
-        val zone = ZoneOffset.UTC
-        val date = LocalDate.of(2026, 10, 1)
-        val noon = date.atTime(12, 0).toEpochSecond(zone)
+        val zone = TimeZone.UTC
+        val date = LocalDate(2026, 10, 1)
+        val noon = date.atTime(12, 0).epochSeconds(zone)
         // 40 at 10:00 and 18:00; 90 during a strap workout at noon and 10 minutes after it; 80 just before a phone one.
         val samples = listOf(
             StressSample(noon - 7200, 40),

@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.History
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.minusDays
 import org.openstrap.ui.parts.CardOverride
 import org.openstrap.ui.parts.ScreenBlocks
 import org.openstrap.ui.parts.LocalCardOverride
@@ -18,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.data.normal
 import org.openstrap.app.ui.dashboard.CardLook
 import org.openstrap.app.ui.dashboard.TabSlot
 import org.openstrap.app.ui.dashboard.Tier
@@ -110,11 +112,11 @@ internal fun <T : Any> rememberHeld(vararg keys: Any?, fresh: T?): T? {
  * rate line, from the nightly resting heart rate. While another day's loads it keeps the last day's normal.
  */
 @Composable
-internal fun rememberNormal(metric: org.openstrap.app.presentation.Metric, date: java.time.LocalDate, history: org.openstrap.app.ui.dashboard.DailyHistory?): org.openstrap.core.scores.History.Normal? {
-    val from = date.minusDays(org.openstrap.core.scores.History.NORMAL_DAYS - 1L)
+internal fun rememberNormal(metric: org.openstrap.app.presentation.Metric, date: LocalDate, history: org.openstrap.app.ui.dashboard.DailyHistory?): History.Normal? {
+    val from = date.minusDays(History.NORMAL_DAYS - 1L)
     val stats by androidx.compose.runtime.remember(metric, date, history) {
         history?.invoke(metric.daily, from, date) ?: kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsStateWithLifecycle(null)
-    val fresh = androidx.compose.runtime.remember(stats, date) { stats?.let { listOf(org.openstrap.core.scores.History.normal(it, date)) } }
+    val fresh = androidx.compose.runtime.remember(stats, date) { stats?.let { listOf(History.normal(it, date)) } }
     return rememberHeld(metric, history, fresh = fresh)?.firstOrNull()
 }

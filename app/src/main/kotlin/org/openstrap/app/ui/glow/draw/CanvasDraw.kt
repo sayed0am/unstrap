@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.core.scores.rounded
 import org.openstrap.ui.drawing.DotLayout
 import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.drawing.GhostLineGeometry
@@ -80,9 +81,9 @@ fun drawGhostLine(canvas: Canvas, g: GhostLineGeometry, color: Color, density: F
  * stage colours, [heightDp] high with 2 dp gaps and 3 dp corners.
  */
 fun drawStageBar(canvas: Canvas, totals: List<Pair<Int, Long>>, left: Float, top: Float, width: Float, density: Float, heightDp: Float = StageBarLook.HEIGHT_DP) {
-    val h = Math.round(heightDp * density).toFloat()
+    val h = rounded(heightDp * density).toFloat()
     val corner = StageBarLook.CORNER_DP * density
-    stageBarSegments(totals, width.toInt(), Math.round(StageBarLook.GAP_DP * density)).forEach { s ->
+    stageBarSegments(totals, width.toInt(), rounded(StageBarLook.GAP_DP * density)).forEach { s ->
         canvas.drawRoundRect(left + s.left, top, left + s.left + s.width, top + h, corner, corner, fill(stageColor(s.stage)))
     }
 }

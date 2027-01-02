@@ -4,6 +4,9 @@
 
 package org.openstrap.app.ui.root
 
+import kotlin.time.Clock
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.phoneZone
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,15 +21,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.coroutines.delay
-import org.openstrap.app.data.bedtime
-import org.openstrap.app.data.day
-import org.openstrap.app.data.resolve
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.layoutMoment
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
@@ -71,22 +68,22 @@ internal fun rememberTodayMoment(
 ): TodayMoment {
     val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val clock by produceState(Instant.now(), lifecycle) {
+    val clock by produceState(Clock.System.now(), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                value = Instant.now()
+                value = Clock.System.now()
                 delay(MINUTE_MS - System.currentTimeMillis() % MINUTE_MS)
             }
         }
     }
-    val zone = ZoneId.systemDefault()
-    val clockDate = clock.atZone(zone).toLocalDate()
+    val zone = phoneZone()
+    val clockDate = clock.toLocalDateTime(zone).date
     // Open across midnight on today, the day moves on with the clock, so night carries on past 00:00.
     var shownToday by remember { mutableStateOf(clockDate) }
     val newDay by rememberUpdatedState(onNewDay)
     LaunchedEffect(clockDate) {
         if (clockDate != shownToday) {
-            if (day.javaDate == shownToday) newDay(clockDate)
+            if (day.date == shownToday) newDay(clockDate)
             shownToday = clockDate
         }
     }
@@ -99,12 +96,12 @@ internal fun rememberTodayMoment(
     // bedtime isn't known and the fallback would show Evening for a second before the real moment, so there's no
     // moment until then: Today's plain title, the day's mood.
     // A Recovery that failed counts as loaded: the moment shouldn't wait on it.
-    val todayLoaded = day.javaDate == clockDate && (recovery?.day == clockDate || recoveryFailure?.javaDate == clockDate)
-    val freshClockFacts = if (todayLoaded) day.sleep?.end to recovery?.bedtime else null
+    val todayLoaded = day.date == clockDate && (recovery?.date == clockDate || recoveryFailure?.date == clockDate)
+    val freshClockFacts = if (todayLoaded) day.sleep?.end to recovery?.usualBedtime else null
     var keptClockFacts by remember(clockDate) { mutableStateOf<Pair<Long?, LocalTime?>?>(null) }
     SideEffect { if (freshClockFacts != null && freshClockFacts != keptClockFacts) keptClockFacts = freshClockFacts }
     val clockFacts = freshClockFacts ?: keptClockFacts
-    val clockMoment = remember(clock.epochSecond / 60, clockDate, recording, lastWorkout?.end, clockFacts, workoutStarts) {
+    val clockMoment = remember(clock.epochSeconds / 60, clockDate, recording, lastWorkout?.end, clockFacts, workoutStarts) {
         clockFacts?.let { (sleepEnd, bedtime) ->
             MomentResolver.resolve(clock, zone, clockDate, recording, lastWorkout?.end, sleepEnd, bedtime, workoutStarts)
         }
@@ -113,5 +110,5 @@ internal fun rememberTodayMoment(
     LaunchedEffect(forced, clockMoment) {
         forced?.let { Log.i("unstrap", "moment: forced $it, the clock says $clockMoment") }
     }
-    return TodayMoment(clockDate, moment, layoutMoment(moment, day.javaDate == clockDate), clockFacts?.second, lastWorkout)
+    return TodayMoment(clockDate, moment, layoutMoment(moment, day.date == clockDate), clockFacts?.second, lastWorkout)
 }

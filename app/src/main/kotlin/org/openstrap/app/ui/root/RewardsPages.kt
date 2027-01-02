@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.root
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.minusWeeks
+import org.openstrap.core.scores.today
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,12 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.DayOfWeek
-import java.time.LocalDate
-import kotlinx.datetime.toJavaLocalDate
-import org.jetbrains.compose.resources.stringResource
+import kotlinx.datetime.DayOfWeek
 import org.openstrap.app.AppContainer
-import org.openstrap.app.data.weekStart
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.dashboard.LocalHeartZones
@@ -72,7 +71,7 @@ internal fun RewardsPage(
         else -> {
             // Only before the rewards first load: last week by the clock, as the page opens.
             @Suppress("ForbiddenMethodCall/uiClock")
-            val first = view?.thisWeek?.toJavaLocalDate()?.minusWeeks(1) ?: Rewards.weekStart(LocalDate.now(), firstDay).minusWeeks(1)
+            val first = view?.thisWeek?.minusWeeks(1) ?: Rewards.weekStart(today(), firstDay).minusWeeks(1)
             WeeklyRecapPage(view, first, padding, onGoal = { editGoal = true }, onBack = close)
         }
     }

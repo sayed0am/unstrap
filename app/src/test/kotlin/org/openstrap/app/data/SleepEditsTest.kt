@@ -1,7 +1,8 @@
 package org.openstrap.app.data
 
-import java.time.LocalDateTime
-import java.time.ZoneId
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -17,12 +18,12 @@ import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.Summaries
 
 class SleepEditsTest {
-    private val zone = ZoneId.of("Europe/Berlin")
+    private val zone = TimeZone.of("Europe/Berlin")
 
     /** [SleepEdits.check] as the edit sheet says it. */
-    private fun problem(strap: SleepSession, start: Long, end: Long, now: Long, others: List<SleepSession> = emptyList(), zone: ZoneId = this.zone) =
+    private fun problem(strap: SleepSession, start: Long, end: Long, now: Long, others: List<SleepSession> = emptyList(), zone: TimeZone = this.zone) =
         SleepEdits.check(strap, start, end, now, others)?.let { SleepEditCopy.text(it, zone) }
-    private fun at(h: Int, m: Int, day: Int = 30) = LocalDateTime.of(2026, 10, day, h, m).atZone(zone).toEpochSecond()
+    private fun at(h: Int, m: Int, day: Int = 30) = LocalDateTime(2026, 10, day, h, m).epochSeconds(zone)
     private val nap = SleepSession(at(14, 10), at(14, 48), nap = true)
     private val main = SleepSession(at(23, 20, day = 29), at(7, 21), score = 81, deepMinutes = 90, lightMinutes = 240, remMinutes = 100, awakeMinutes = 30)
     private val now = at(18, 0)

@@ -1,14 +1,15 @@
 package org.openstrap.app.screenshots
 
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Test
 import org.openstrap.app.testing.sleepNight
 import org.openstrap.app.ui.dashboard.LocalGoals
@@ -25,15 +26,15 @@ import org.robolectric.annotation.Config
  * missing, one with too few nights for the goal, and one with no sleep. The day is the fixed Friday 13 November 2026, as in [DetailShots].
  */
 class SleepWeekShots : ScreenshotTest() {
-    private val day = LocalDate.of(2026, 11, 13)
+    private val day = LocalDate(2026, 11, 13)
 
     private fun week(name: String, vararg minutes: Int?) {
         val nights = minutes.mapIndexed { i, m ->
             val d = day.minusDays((minutes.size - 1 - i).toLong())
-            val start = d.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
+            val start = Days.start(d, phoneZone())
             sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = 82) })
         }
-        val state = DayUiState(date = day.toKotlinLocalDate(), nights = nights, sleep = nights.last().session, loaded = true)
+        val state = DayUiState(date = day, nights = nights, sleep = nights.last().session, loaded = true)
         shoot(
             "detail", name,
             prepare = { compose.onNodeWithText(Strings.app.get(Res.string.core_metric_range_week)).performSemanticsAction(SemanticsActions.OnClick) },

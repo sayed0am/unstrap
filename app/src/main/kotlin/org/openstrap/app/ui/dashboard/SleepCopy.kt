@@ -1,14 +1,14 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.core.scores.DayStat
+import org.openstrap.core.repositories.SleepNight
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.day
-import org.openstrap.app.data.dayStat
-import org.openstrap.app.data.nightOf
-import org.openstrap.app.data.normal
+import org.openstrap.core.scores.Days
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
@@ -36,7 +36,7 @@ internal object SleepCopy {
     /* ------------------------------------------- Night vitals ------------------------------------------- */
 
     /** The night shown, with the vitals averaged over its sleep; null without a main sleep that night. */
-    fun tonight(state: DayUiState): SleepNight? = state.nights.lastOrNull()?.takeIf { it.day == state.javaDate && state.sleep != null }
+    fun tonight(state: DayUiState): SleepNight? = state.nights.lastOrNull()?.takeIf { it.date == state.date && state.sleep != null }
 
     /**
      * A night's value of [metric] from its sleep: the vitals averaged over the sleep, and for heart rate the strap's
@@ -89,27 +89,27 @@ internal object SleepCopy {
         if (metric == Metric.HeartRate) averageHeart(state)?.toFloat() else tonight(state)?.let { n -> pick(metric)?.invoke(n) }
 
     /** The nights before the one shown, oldest first. */
-    private fun previous(state: DayUiState): List<SleepNight> = state.nights.filter { it.day < state.javaDate }
+    private fun previous(state: DayUiState): List<SleepNight> = state.nights.filter { it.date < state.date }
 
     /**
-     * Your normal of [metric] at night, from the nights before the one shown (up to [SLEEP_NIGHTS] - 1 of them), as the
+     * Your normal of [metric] at night, from the nights before the one shown (up to [SleepHistory.NIGHTS] - 1 of them), as the
      * night vitals read it. Heart rate has none: its normal is a resting one, not an average while asleep.
      */
     fun nightNormal(state: DayUiState, metric: Metric): History.Normal? {
         if (metric == Metric.HeartRate) return null
         val p = pick(metric) ?: return null
-        val nights = previous(state).mapNotNull { n -> p(n)?.let { dayStat(n.day, it) } }
-        return History.normal(nights, state.javaDate.minusDays(1), SLEEP_NIGHTS - 1)
+        val nights = previous(state).mapNotNull { n -> p(n)?.let { DayStat(n.date, it, it, it, 1) } }
+        return History.normal(nights, state.date.minusDays(1), SleepHistory.NIGHTS - 1)
     }
 
     /** How many of the nights before the one shown have a value of [metric], for "Learning your normal, 4 of 7 nights". */
     fun nightNormalNights(state: DayUiState, metric: Metric): Int = pick(metric)?.let { p -> previous(state).count { p(it) != null } } ?: 0
 
     /** The last 7 nights' values of [metric], oldest first, the night shown last with the same value as its Day. */
-    fun nightWeek(state: DayUiState, metric: Metric): List<Pair<java.time.LocalDate, Float?>> {
+    fun nightWeek(state: DayUiState, metric: Metric): List<Pair<LocalDate, Float?>> {
         val p = pick(metric) ?: return emptyList()
-        return state.nights.takeLast(org.openstrap.core.scores.SleepHistory.WEEK_NIGHTS).map { n ->
-            n.day to if (n.day == state.javaDate) nightValue(state, metric) else n.session?.let { p(n) }
+        return state.nights.takeLast(SleepHistory.WEEK_NIGHTS).map { n ->
+            n.date to if (n.date == state.date) nightValue(state, metric) else n.session?.let { p(n) }
         }
     }
 
@@ -181,7 +181,7 @@ internal object SleepCopy {
         return when (known.size) {
             0 -> null
             1 -> strings.get(Res.string.day_sleep_heart_week_one)
-            else -> strings.format(Res.string.day_sleep_heart_week, Math.round(known.average()), known.min(), known.max())
+            else -> strings.format(Res.string.day_sleep_heart_week, rounded(known.average()), known.min(), known.max())
         }
     }
 
@@ -326,7 +326,7 @@ internal object SleepCopy {
                 if (today) Res.string.day_sleep_bedtime_last_night else Res.string.day_sleep_bedtime_that_night, bed, wake,
             )
         }
-        val diff = Math.floorMod(bedMinutes - usualBed + 12 * 60, 24 * 60) - 12 * 60
+        val diff = (bedMinutes - usualBed + 12 * 60).mod(24 * 60) - 12 * 60
         return when {
             abs(diff) < USUAL_MINUTES -> strings.format(
                 if (today) Res.string.day_sleep_bedtime_last_night_usual else Res.string.day_sleep_bedtime_that_night_usual, bed, wake,
@@ -417,7 +417,7 @@ internal object SleepCopy {
     fun yourTimes(from: String, to: String, strings: Strings = Strings.app): String =
         strings.format(Res.string.day_sleep_your_times, strapSaw(from, to, strings))
 
-    /** The score's info sheet, when the strap's score was moved for the user's times ([org.openstrap.core.scores.SleepEdits.anchored]). */
+    /** The score's info sheet, when the strap's score was moved for the user's times ([SleepEdits.anchored]). */
     val SCORE_FROM_YOUR_TIMES: String get() = Strings.app.get(Res.string.day_sleep_score_from_your_times)
 
     /* ------------------------------------------ Delete (edit spec 4.3) ---------------------------------- */
@@ -469,7 +469,7 @@ internal object SleepCopy {
      * The day a deleted entry is named by, from its times as they were shown (the user's when they moved it): a night by
      * the evening before the day it belongs to ([SleepHistory.nightOf]), a nap by its own day.
      */
-    fun deletedDay(r: SleepEdits.Resolved, zone: ZoneId): LocalDate =
+    fun deletedDay(r: SleepEdits.Resolved, zone: TimeZone): LocalDate =
         if (r.strap.nap) Days.date(r.start, zone) else SleepHistory.nightOf(r.end, zone).minusDays(1)
 
     /** A deleted entry's name: "Night of Wed 29 Oct" or "Nap, Thu 30 Oct". */

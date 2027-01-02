@@ -82,7 +82,7 @@ import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Route
 import org.openstrap.ui.words.*
@@ -132,7 +132,7 @@ private enum class Export { Save, Share }
  */
 @Composable
 internal fun WorkoutShareScreen(
-    summary: PhoneSummary, hero: SummaryHero, earned: List<EarnedLine>, liveRoute: List<Route.Point>,
+    summary: WorkoutSummaryData, hero: SummaryHero, earned: List<EarnedLine>, liveRoute: List<Route.Point>,
     contentPadding: PaddingValues, onClose: () -> Unit,
 ) {
     val a = summary.analysis

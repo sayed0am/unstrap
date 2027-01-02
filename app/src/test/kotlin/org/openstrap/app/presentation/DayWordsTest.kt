@@ -1,5 +1,13 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.written
+import java.time.format.DateTimeFormatter
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalTime
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.ui.presentation.NameLength
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -10,14 +18,12 @@ import org.junit.runners.Parameterized
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.DayOfWeek
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import java.time.format.DecimalStyle
-import java.time.format.TextStyle
 import java.util.Locale
 
 /** One rule for day words, in each test language, seen from the days the clocks change. */
@@ -28,12 +34,12 @@ class DayWordsTest(private val locale: Locale) {
         fun locales() = localeParameters()
 
         /** Both Sundays, the days the clocks change in Berlin. */
-        private val DST_START = LocalDate.of(2026, 3, 29)
-        private val DST_END = LocalDate.of(2026, 10, 25)
+        private val DST_START = LocalDate(2026, 3, 29)
+        private val DST_END = LocalDate(2026, 10, 25)
     }
 
     @get:Rule val localeRule = LocaleRule(locale)
-    @get:Rule val zoneRule = ZoneRule(ZoneId.of("Asia/Kathmandu"))
+    @get:Rule val zoneRule = ZoneRule(TimeZone.of("Asia/Kathmandu"))
 
     private val produced = mutableListOf<String>()
     private fun String.kept() = also(produced::add)
@@ -41,10 +47,10 @@ class DayWordsTest(private val locale: Locale) {
     @After
     fun cleanCopy() = assertCleanCopy(produced)
 
-    private fun weekday(d: LocalDate) = d.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+    private fun weekday(d: LocalDate) = d.dayOfWeek.written(NameLength.Full, locale)
     /** The date in [locale]'s words and its own digits, Arabic-Indic under `ar`. */
     private fun dated(d: LocalDate, pattern: String = "EEE d MMM") =
-        d.format(DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)))
+        d.toJavaLocalDate().format(DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)))
     private fun n(ascii: String) = localNumber(ascii, locale)
 
     @Test
@@ -60,10 +66,10 @@ class DayWordsTest(private val locale: Locale) {
 
     @Test
     fun anEarlierYearAddsTheYear() {
-        val d = LocalDate.of(2025, 10, 21)
+        val d = LocalDate(2025, 10, 21)
         assertEquals(dated(d, "EEE d MMM yyyy"), DayWords.relative(d, DST_START).kept())
         // Across new year, still within the week: the weekday, no year.
-        assertEquals(weekday(LocalDate.of(2025, 12, 30)), DayWords.relative(LocalDate.of(2025, 12, 30), LocalDate.of(2026, 1, 2)))
+        assertEquals(weekday(LocalDate(2025, 12, 30)), DayWords.relative(LocalDate(2025, 12, 30), LocalDate(2026, 1, 2)))
     }
 
     @Test
@@ -74,10 +80,10 @@ class DayWordsTest(private val locale: Locale) {
     @Test
     fun inEnglishItReadsAsDecided() {
         if (locale.language != "en") return
-        assertEquals("Friday", DayWords.relative(LocalDate.of(2026, 3, 27), DST_START))
-        assertEquals("Sun 22 Mar", DayWords.relative(LocalDate.of(2026, 3, 22), DST_START))
-        assertEquals("Tue 21 Oct 2025", DayWords.relative(LocalDate.of(2025, 10, 21), DST_START))
-        assertEquals("Tue 20 Oct", DayWords.short(LocalDate.of(2026, 10, 20)))
+        assertEquals("Friday", DayWords.relative(LocalDate(2026, 3, 27), DST_START))
+        assertEquals("Sun 22 Mar", DayWords.relative(LocalDate(2026, 3, 22), DST_START))
+        assertEquals("Tue 21 Oct 2025", DayWords.relative(LocalDate(2025, 10, 21), DST_START))
+        assertEquals("Tue 20 Oct", DayWords.short(LocalDate(2026, 10, 20)))
     }
 
     @Test
@@ -91,11 +97,11 @@ class DayWordsTest(private val locale: Locale) {
     @Test
     fun shortIsAlwaysDated() {
         assertEquals(dated(DST_START), DayWords.short(DST_START).kept())
-        assertEquals(dated(LocalDate.of(2025, 10, 21)), DayWords.short(LocalDate.of(2025, 10, 21)))
+        assertEquals(dated(LocalDate(2025, 10, 21)), DayWords.short(LocalDate(2025, 10, 21)))
     }
 
-    private fun epoch(utc: String) = Instant.parse(utc).epochSecond
-    private fun amPm(time: LocalTime) = DateTimeFormatter.ofPattern("a", locale).format(time)
+    private fun epoch(utc: String) = Instant.parse(utc).epochSeconds
+    private fun amPm(time: LocalTime) = DateTimeFormatter.ofPattern("a", locale).format(time.toJavaLocalTime())
 
     @Test
     fun withATimeOnTheDayTheClocksGoForward() {
@@ -104,12 +110,12 @@ class DayWordsTest(private val locale: Locale) {
         assertEquals(n("00:30"), DayWords.at(epoch("2026-03-28T23:30:00Z"), now, BERLIN, use24Hour = true).kept())
         // 23:59 on the 28th.
         assertEquals(n("yesterday at 23:59"), DayWords.at(epoch("2026-03-28T22:59:00Z"), now, BERLIN, use24Hour = true).kept())
-        assertEquals(n("yesterday at 11:59 ") + amPm(LocalTime.of(23, 59)), DayWords.at(epoch("2026-03-28T22:59:00Z"), now, BERLIN, use24Hour = false).kept())
+        assertEquals(n("yesterday at 11:59 ") + amPm(LocalTime(23, 59)), DayWords.at(epoch("2026-03-28T22:59:00Z"), now, BERLIN, use24Hour = false).kept())
         assertEquals(
-            weekday(LocalDate.of(2026, 3, 26)) + " at " + n("10:42"),
+            weekday(LocalDate(2026, 3, 26)) + " at " + n("10:42"),
             DayWords.at(epoch("2026-03-26T09:42:00Z"), now, BERLIN, use24Hour = true).kept(),
         )
-        assertEquals(dated(LocalDate.of(2026, 3, 2)) + " at " + n("10:42"), DayWords.at(epoch("2026-03-02T09:42:00Z"), now, BERLIN, use24Hour = true).kept())
+        assertEquals(dated(LocalDate(2026, 3, 2)) + " at " + n("10:42"), DayWords.at(epoch("2026-03-02T09:42:00Z"), now, BERLIN, use24Hour = true).kept())
     }
 
     @Test
@@ -118,7 +124,7 @@ class DayWordsTest(private val locale: Locale) {
         assertEquals(n("yesterday at 00:30"), DayWords.at(epoch("2026-10-24T22:30:00Z"), now, BERLIN, use24Hour = true).kept())
         assertEquals(n("yesterday at 02:30"), DayWords.at(epoch("2026-10-25T01:30:00Z"), now, BERLIN, use24Hour = true))
         assertEquals(n("00:10"), DayWords.at(epoch("2026-10-25T23:10:00Z"), now, BERLIN, use24Hour = true))
-        assertEquals(n("12:10 ") + amPm(LocalTime.of(0, 10)), DayWords.at(epoch("2026-10-25T23:10:00Z"), now, BERLIN, use24Hour = false).kept())
+        assertEquals(n("12:10 ") + amPm(LocalTime(0, 10)), DayWords.at(epoch("2026-10-25T23:10:00Z"), now, BERLIN, use24Hour = false).kept())
     }
 
     @Test
@@ -126,12 +132,12 @@ class DayWordsTest(private val locale: Locale) {
         // 23:30 UTC on the 28th is already the 29th in Berlin, and the 29th in Kathmandu too, but not in New York.
         val now = epoch("2026-03-29T12:00:00Z")
         val t = epoch("2026-03-28T23:30:00Z")
-        assertEquals(n("yesterday at 19:30"), DayWords.at(t, now, ZoneId.of("America/New_York"), use24Hour = true))
+        assertEquals(n("yesterday at 19:30"), DayWords.at(t, now, TimeZone.of("America/New_York"), use24Hour = true))
     }
 
     @Test
     fun datesAndClocksUseTheLanguagesDigits() {
-        val d = LocalDate.of(2026, 10, 21)
+        val d = LocalDate(2026, 10, 21)
         val short = DayWords.short(d).kept()
         if (locale.language == "ar") assertTrue("no Arabic-Indic digits in $short", short.contains('\u0662') && short.none { it in '0'..'9' })
         if (locale.language != "ar") assertTrue(short.contains("21"))
@@ -145,18 +151,18 @@ class DayWordsTest(private val locale: Locale) {
         val now = epoch("2026-03-29T12:00:00Z")
         assertEquals("today at " + n("11:42"), DayWords.whenDone(epoch("2026-03-29T09:42:00Z"), now, BERLIN, use24Hour = true).kept())
         assertEquals("yesterday at " + n("23:59"), DayWords.whenDone(epoch("2026-03-28T22:59:00Z"), now, BERLIN, use24Hour = true).kept())
-        assertEquals("on " + dated(LocalDate.of(2026, 3, 20)), DayWords.whenDone(epoch("2026-03-20T09:42:00Z"), now, BERLIN, use24Hour = true).kept())
+        assertEquals("on " + dated(LocalDate(2026, 3, 20)), DayWords.whenDone(epoch("2026-03-20T09:42:00Z"), now, BERLIN, use24Hour = true).kept())
     }
 
     @Test
     fun weekdaysAreTheLanguagesOwn() {
-        if (locale.language == "de") assertEquals("Freitag", DayWords.relative(LocalDate.of(2026, 3, 27), DST_START))
-        assertEquals(DayOfWeek.FRIDAY.getDisplayName(TextStyle.FULL, locale), DayWords.relative(LocalDate.of(2026, 3, 27), DST_START))
+        if (locale.language == "de") assertEquals("Freitag", DayWords.relative(LocalDate(2026, 3, 27), DST_START))
+        assertEquals(DayOfWeek.FRIDAY.written(NameLength.Full, locale), DayWords.relative(LocalDate(2026, 3, 27), DST_START))
     }
 
     @Test
     fun narrowWeekdayIsTheLanguagesOwn() {
-        val friday = LocalDate.of(2026, 3, 27)
-        assertEquals(DayOfWeek.FRIDAY.getDisplayName(TextStyle.NARROW, locale), DayWords.weekdayNarrow(friday, locale))
+        val friday = LocalDate(2026, 3, 27)
+        assertEquals(DayOfWeek.FRIDAY.written(NameLength.Narrow, locale), DayWords.weekdayNarrow(friday, locale))
     }
 }

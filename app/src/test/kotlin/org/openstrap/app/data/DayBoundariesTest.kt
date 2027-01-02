@@ -1,7 +1,13 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.health.CalorieRecords
@@ -13,15 +19,15 @@ import org.openstrap.core.scores.Summaries
 
 /** Day bounds and the hours in them on the days the clocks change (D8, E11), and one way of counting a night. */
 class DayBoundariesTest {
-    private val berlin = ZoneId.of("Europe/Berlin")
+    private val berlin = TimeZone.of("Europe/Berlin")
 
     /** 25 October 2026: the clocks go back at 03:00, so the day has 25 hours. */
-    private val autumn = LocalDate.of(2026, 10, 25)
+    private val autumn = LocalDate(2026, 10, 25)
 
     /** 29 March 2026: the clocks go forward at 02:00, so the day has 23 hours. */
-    private val spring = LocalDate.of(2026, 3, 29)
+    private val spring = LocalDate(2026, 3, 29)
 
-    private fun at(d: LocalDate, hour: Int, minute: Int = 0) = d.atTime(hour, minute).atZone(berlin).toEpochSecond()
+    private fun at(d: LocalDate, hour: Int, minute: Int = 0) = d.atTime(hour, minute).epochSeconds(berlin)
 
     @Test fun `hourly steps go by the clock on a 25 hour day`() {
         val start = Days.start(autumn, berlin)
@@ -60,7 +66,7 @@ class DayBoundariesTest {
     }
 
     @Test fun `the sleep screens count a night as recovery does`() {
-        val day = LocalDate.of(2026, 10, 17)
+        val day = LocalDate(2026, 10, 17)
         // No stages: time in bed less awake, as recovery counts it.
         val night = SleepSession(start = at(day, 0) - 3600, end = at(day, 7), awakeMinutes = 30)
         assertEquals(SleepHistory.asleepMinutes(night) * 60L, SleepHistory.asleepSeconds(night))

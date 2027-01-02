@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
+import org.openstrap.core.scores.Recovery
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -72,7 +73,7 @@ class DetailCopyTest {
     }
 
     @Test fun `with no value the hero says the state, never a lone dash`() {
-        val learning = org.openstrap.core.scores.Recovery.Readiness(
+        val learning = Recovery.Readiness(
             score = null, contributors = emptyList(), baselineNights = 6, strainAlert = false, alertSignals = emptyList(), capped = false,
         )
         assertEquals("Learning" to "6 of 7 nights", DetailCopy.recoveryState(learning, today = true))
@@ -148,15 +149,15 @@ class DetailCopyTest {
     }
 
     @Test fun `the strip ends today while the day shown is in the last week`() {
-        val today = LocalDate.of(2026, 10, 22)
-        val strip = DetailCopy.strip(LocalDate.of(2026, 10, 19), today, setOf(LocalDate.of(2026, 10, 20)), Locale.UK)
+        val today = LocalDate(2026, 10, 22)
+        val strip = DetailCopy.strip(LocalDate(2026, 10, 19), today, setOf(LocalDate(2026, 10, 20)), Locale.UK)
         assertEquals(7, strip.size)
         assertEquals(today, strip.last().date)
         assertEquals(listOf("Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"), strip.map { it.label })
-        assertTrue(strip.single { it.selected }.date == LocalDate.of(2026, 10, 19))
-        assertEquals(listOf(LocalDate.of(2026, 10, 20)), strip.filter { it.hasData }.map { it.date })
+        assertTrue(strip.single { it.selected }.date == LocalDate(2026, 10, 19))
+        assertEquals(listOf(LocalDate(2026, 10, 20)), strip.filter { it.hasData }.map { it.date })
         // An older day ends its own strip.
-        assertEquals(LocalDate.of(2026, 9, 1), DetailCopy.strip(LocalDate.of(2026, 9, 1), today, emptySet()).last().date)
+        assertEquals(LocalDate(2026, 9, 1), DetailCopy.strip(LocalDate(2026, 9, 1), today, emptySet()).last().date)
     }
 
     @Test fun `no detail sentence uses an interpunct, semicolon or em dash`() {
@@ -173,11 +174,11 @@ class DetailCopyTest {
     }
 
     @Test fun `recovery's resting heart rate and sleep rows read the day's figures, the score keeps the night's`() {
-        val rhr = org.openstrap.core.scores.Recovery.Contributor(
-            org.openstrap.core.scores.Recovery.Factor.RestingHr, 60, org.openstrap.core.scores.Recovery.Detail.RestingHr(47, 0f),
+        val rhr = Recovery.Contributor(
+            Recovery.Factor.RestingHr, 60, Recovery.Detail.RestingHr(47, 0f),
         )
-        val sleep = org.openstrap.core.scores.Recovery.Contributor(
-            org.openstrap.core.scores.Recovery.Factor.Sleep, 83, org.openstrap.core.scores.Recovery.Detail.Asleep(481),
+        val sleep = Recovery.Contributor(
+            Recovery.Factor.Sleep, 83, Recovery.Detail.Asleep(481),
         )
         val figures = DetailCopy.DriverFigures(restingBpm = 59, restingNormal = 59.4f, asleepSeconds = 477 * 60L)
         assertEquals("59 bpm, your normal 59", DetailCopy.driverReading(rhr, figures))

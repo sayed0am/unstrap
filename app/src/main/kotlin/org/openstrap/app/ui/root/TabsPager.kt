@@ -4,6 +4,7 @@
 
 package org.openstrap.app.ui.root
 
+import kotlinx.datetime.LocalTime
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
@@ -29,7 +30,6 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.dayTitle
@@ -52,8 +52,6 @@ import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.StrapChip
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.heroLightAngle
-import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.dashboard.select
 import org.openstrap.app.ui.glow.AllMetricsSheet
 import org.openstrap.app.ui.glow.GlowActivityScreen
 import org.openstrap.app.ui.glow.GlowRecoveryScreen
@@ -142,7 +140,7 @@ class TodayHooks(
     val strap: TodayStrap,
     val liveHero: LiveHeroHooks,
     val moment: Moment?,
-    val usualBedtime: java.time.LocalTime?,
+    val usualBedtime: LocalTime?,
     val running: WorkoutState.Recording?,
     val onOpenRunning: () -> Unit,
 )
@@ -291,7 +289,7 @@ private fun TabRoot(
                 onOpenWorkout = { openStack(Tab.Today, Detail.Workout(it)) },
                 onOpenHealthspan = { seeHabitAge(); openStack(Tab.Today, Detail.Healthspan) },
                 healthspan = shown.healthspan,
-                habitAgeSeenAsOf = habitAgeSeen?.toJavaLocalDate(),
+                habitAgeSeenAsOf = habitAgeSeen,
                 onOpenProfile = { onOpenPage(Page.Profile) },
                 history = histories.daily,
                 edits = edits,
@@ -346,7 +344,7 @@ private fun TabRoot(
             onSaveSuggestion = saveSuggestion,
             onDismissSuggestion = dismissSuggestion,
             onAllSports = nav::openChoose,
-            onAddWorkout = { nav.setAddingOn(day.javaDate) },
+            onAddWorkout = { nav.setAddingOn(day.date) },
             liveHeartRate = live.bpm, history = histories.daily, wear = shown.wear,
         )
     }
@@ -368,7 +366,7 @@ internal fun AllMetricsHost(
     if (!nav.allMetricsOpen) return
     val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
     AllMetricsSheet(
-        metricIndex(shown.day, shown.recovery, shown.healthspan, workouts, strapScore = shown.strapScore), shown.day.javaDate,
+        metricIndex(shown.day, shown.recovery, shown.healthspan, workouts, strapScore = shown.strapScore), shown.day.date,
         onDismiss = { nav.setAllMetrics(false) },
         onOpen = { target ->
             nav.setAllMetrics(false)
@@ -405,7 +403,7 @@ internal class HeaderHooks(
 private fun TabHeader(t: Tab, h: HeaderHooks) {
     val dayVm = h.dayVm
     val daysWithData by dayVm.daysWithData.collectAsStateWithLifecycle()
-    val picker = remember(daysWithData, dayVm) { DayPicker(daysWithData.mapTo(HashSet()) { it.toJavaLocalDate() }, dayVm::select) }
+    val picker = remember(daysWithData, dayVm) { DayPicker(daysWithData.mapTo(HashSet()) { it }, dayVm::select) }
     val updateWaiting by h.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val day = h.day
     val title = if (t != Tab.Today) {
@@ -414,11 +412,11 @@ private fun TabHeader(t: Tab, h: HeaderHooks) {
         h.today.layout?.let { m ->
             // During a workout the header is the sport under way, after one the sport just done.
             val sport = if (m == Moment.During) h.running?.workout?.sportType else h.today.lastWorkout?.workout?.sportType
-            todayTitle(m, day.javaDate, sport)
-        } ?: dayTitle(day.javaDate)
+            todayTitle(m, day.date, sport)
+        } ?: dayTitle(day.date)
     }
     MomentHeader(
-        title, day.javaDate, h.chip, dayVm::previousDay, dayVm::nextDay, picker,
+        title, day.date, h.chip, dayVm::previousDay, dayVm::nextDay, picker,
         onOpenYou = { h.onOpenPage(Page.You) }, onOpenStrap = { h.onOpenPage(Page.Strap) },
         // All metrics is hidden for now (spec 3.1). Passing { nav.setAllMetrics(true) } brings the button back: the
         // sheet opens over whatever shows, and no tab hears of it (spec 3.2).

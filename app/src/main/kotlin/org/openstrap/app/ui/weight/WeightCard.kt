@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.weight
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.phoneZone
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +21,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.WeightCardFacts
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.ui.theme.CardSize
@@ -32,9 +33,8 @@ import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.weight.WeighIns
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.ui.words.*
 
 /**
@@ -44,9 +44,9 @@ import org.openstrap.ui.words.*
 @Composable
 internal fun WeightCard(
     data: WeighIns, day: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier,
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = phoneZone(),
 ) {
-    val copy = remember(data.imperial, data.today, zone) { WeightCopy(data.imperial, data.today.toJavaLocalDate(), zone) }
+    val copy = remember(data.imperial, data.today, zone) { WeightCopy(data.imperial, data.today, zone) }
     val facts = remember(data, day, zone) { WeightCardFacts.of(data.entries, day, zone) }
     HaloCard(modifier.fillMaxWidth().gridSize(CardSize.Wide), onClick = onClick) {
         Column {

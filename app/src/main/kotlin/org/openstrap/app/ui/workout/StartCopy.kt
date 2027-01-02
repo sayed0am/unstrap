@@ -1,7 +1,13 @@
 package org.openstrap.app.ui.workout
 
-import java.time.LocalDate
-import java.util.Locale
+import org.openstrap.core.scores.Structure
+import org.openstrap.ui.presentation.decimalNumber
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.PLAIN_LOCALE
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
@@ -73,10 +79,10 @@ object StartCopy {
     }
 
     /** HIIT's presets by their rounds and name, so a structure that is one reads by its name ("Tabata"). */
-    private fun presets(strings: Strings): List<Pair<org.openstrap.core.scores.Structure, String>> = listOf(
-        org.openstrap.core.scores.Structure.TABATA to strings.get(Res.string.workout_start_preset_tabata),
-        org.openstrap.core.scores.Structure.FORTY_TWENTY to strings.get(Res.string.workout_start_preset_forty_twenty),
-        org.openstrap.core.scores.Structure.EVERY_MINUTE to strings.get(Res.string.workout_start_every_minute),
+    private fun presets(strings: Strings): List<Pair<Structure, String>> = listOf(
+        Structure.TABATA to strings.get(Res.string.workout_start_preset_tabata),
+        Structure.FORTY_TWENTY to strings.get(Res.string.workout_start_preset_forty_twenty),
+        Structure.EVERY_MINUTE to strings.get(Res.string.workout_start_every_minute),
     )
 
     /** HIIT's every minute rounds, as their tab names them. */
@@ -89,17 +95,17 @@ object StartCopy {
     const val MAX_ROUNDS = 50
 
     /** A structure's name: a preset's ("Tabata"), else what it is ("6 × 400 m", "8 × 2 min", "30 / 15, 6 rounds"). */
-    fun structureName(s: org.openstrap.core.scores.Structure, strings: Strings = Strings.app): String {
+    fun structureName(s: Structure, strings: Strings = Strings.app): String {
         presets(strings).firstOrNull { it.first.code == s.warm(false).code }?.let { return it.second }
         return when (s) {
-            is org.openstrap.core.scores.Structure.Timed ->
+            is Structure.Timed ->
                 strings.plural(Res.plurals.workout_start_structure_timed, s.rounds, s.work, s.rest, s.rounds)
-            is org.openstrap.core.scores.Structure.EveryMinute ->
+            is Structure.EveryMinute ->
                 strings.plural(Res.plurals.workout_start_structure_every, s.rounds, restText(s.period, strings), s.rounds)
             // As Ready's rep field and note say it ([repParts]): "6 × 1.5 km", "8 × 1 min".
-            is org.openstrap.core.scores.Structure.Reps ->
+            is Structure.Reps ->
                 strings.format(Res.string.workout_start_structure_reps, s.rounds, repLength(s, strings))
-            is org.openstrap.core.scores.Structure.Periods -> periodsName(s, strings)
+            is Structure.Periods -> periodsName(s, strings)
         }
     }
 
@@ -107,17 +113,17 @@ object StartCopy {
      * The name Ready's tabs give a structure's kind ("Timed", "Every minute"), which Live titles its plan with, so one
      * plan has one name on both. Reps and periods have no tab of this kind and read by [structureName].
      */
-    fun planName(s: org.openstrap.core.scores.Structure, strings: Strings = Strings.app): String = when (s) {
-        is org.openstrap.core.scores.Structure.Timed -> strings.get(Res.string.ready_tab_timed)
-        is org.openstrap.core.scores.Structure.EveryMinute -> strings.get(Res.string.workout_start_every_minute)
+    fun planName(s: Structure, strings: Strings = Strings.app): String = when (s) {
+        is Structure.Timed -> strings.get(Res.string.ready_tab_timed)
+        is Structure.EveryMinute -> strings.get(Res.string.workout_start_every_minute)
         else -> structureName(s, strings)
     }
 
     /** A rep's length with its unit: "400 m", "1.5 km", "4 min", "90 s". */
-    fun repText(r: org.openstrap.core.scores.Structure.Reps, strings: Strings = Strings.app): String = repLength(r, strings)
+    fun repText(r: Structure.Reps, strings: Strings = Strings.app): String = repLength(r, strings)
 
     /** A rep's length with its unit, as [repParts] splits it: "400 m", "1.5 km", "4 min", "90 s". */
-    private fun repLength(r: org.openstrap.core.scores.Structure.Reps, strings: Strings): String = r.meters?.let { m ->
+    private fun repLength(r: Structure.Reps, strings: Strings): String = r.meters?.let { m ->
         if (m >= 1000) strings.format(Res.string.workout_start_km, repKm(m)) else strings.format(Res.string.workout_start_meters, m)
     } ?: when {
         (r.seconds ?: 0) % 60 == 0L -> strings.format(Res.string.workout_start_minutes, (r.seconds ?: 0) / 60)
@@ -125,7 +131,7 @@ object StartCopy {
     }
 
     /** "Halves", "Quarters" or "3 periods". */
-    fun periodsName(s: org.openstrap.core.scores.Structure.Periods, strings: Strings = Strings.app): String = when (s.rounds) {
+    fun periodsName(s: Structure.Periods, strings: Strings = Strings.app): String = when (s.rounds) {
         2 -> strings.get(Res.string.workout_start_halves)
         4 -> strings.get(Res.string.workout_start_quarters)
         else -> strings.plural(Res.plurals.workout_start_periods, s.rounds, s.rounds)
@@ -159,7 +165,7 @@ object StartCopy {
     val MIND_OPEN_NOTE: String get() = Strings.app.get(Res.string.workout_start_mind_open_note)
 
     /** What a game's strap does: "...The strap buzzes at the end of each half and break.", or nothing in free play. */
-    fun gamesNote(p: org.openstrap.core.scores.Structure.Periods?, strings: Strings = Strings.app): String {
+    fun gamesNote(p: Structure.Periods?, strings: Strings = Strings.app): String {
         p ?: return strings.get(Res.string.workout_start_games_status)
         val breaks = p.rest > 0 && p.rounds > 1
         return strings.get(
@@ -172,11 +178,11 @@ object StartCopy {
     }
 
     /** All of a timed structure's time, rounds of work and the rests between, for Ready: "4:00". */
-    fun totalTime(s: org.openstrap.core.scores.Structure): Long? = when (s) {
-        is org.openstrap.core.scores.Structure.Timed -> s.rounds * s.work + (s.rounds - 1) * s.rest
-        is org.openstrap.core.scores.Structure.EveryMinute -> s.rounds * s.period
-        is org.openstrap.core.scores.Structure.Reps -> null
-        is org.openstrap.core.scores.Structure.Periods -> s.rounds * s.length + (s.rounds - 1) * s.rest
+    fun totalTime(s: Structure): Long? = when (s) {
+        is Structure.Timed -> s.rounds * s.work + (s.rounds - 1) * s.rest
+        is Structure.EveryMinute -> s.rounds * s.period
+        is Structure.Reps -> null
+        is Structure.Periods -> s.rounds * s.length + (s.rounds - 1) * s.rest
     }
 
     /**
@@ -184,7 +190,7 @@ object StartCopy {
      * sport that has one, the sets for strength, else the minutes.
      */
     fun lastTime(
-        a: WorkoutAnalysis, today: LocalDate, zone: java.time.ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        a: WorkoutAnalysis, today: LocalDate, zone: TimeZone, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String {
         val meters = a.distanceMeters ?: 0f
         val sets = a.sets ?: 0
@@ -194,7 +200,7 @@ object StartCopy {
             sets > 0 -> strings.plural(Res.plurals.workout_start_sets, sets, sets)
             else -> strings.format(Res.string.workout_start_minutes, (a.activeSeconds / 60).coerceAtLeast(1))
         }
-        val day = java.time.Instant.ofEpochSecond(a.workout.start).atZone(zone).toLocalDate()
+        val day = Days.date(a.workout.start, zone)
         return strings.format(Res.string.workout_start_last_time, what, DayWords.inSentence(day, today, locale))
     }
 
@@ -211,12 +217,12 @@ object StartCopy {
      * the steps (a saved 95 s) goes to the step next to it.
      */
     fun stepBy(value: Long, step: Long, range: LongRange, up: Boolean): Long {
-        val next = if (up) Math.floorDiv(value, step) * step + step else Math.floorDiv(value - 1, step) * step
+        val next = if (up) value.floorDiv(step) * step + step else (value - 1).floorDiv(step) * step
         return next.coerceIn(range)
     }
 
     /** A run rep's minus or plus: 100 m steps under a km and half km steps from it, or 30 s steps for a rep by time. */
-    fun stepRep(r: org.openstrap.core.scores.Structure.Reps, up: Boolean): org.openstrap.core.scores.Structure.Reps {
+    fun stepRep(r: Structure.Reps, up: Boolean): Structure.Reps {
         val m = r.meters ?: return r.copy(seconds = stepBy(r.seconds ?: REP_STEP_S, REP_STEP_S, REP_SECONDS, up))
         val step = if (m > 1000 || (m == 1000 && up)) 500L else 100L
         return r.copy(meters = stepBy(m.toLong(), step, REP_METERS, up).toInt())
@@ -263,7 +269,7 @@ object StartCopy {
      * lengths and totals stay in metres and km.
      */
     private fun repKm(meters: Int): String =
-        if (meters % 1000 == 0) "${meters / 1000}" else String.format(Locale.ROOT, "%.2f", meters / 1000.0).trimEnd('0').trimEnd('.')
+        if (meters % 1000 == 0) "${meters / 1000}" else decimalNumber(meters / 1000.0, 2, PLAIN_LOCALE).trimEnd('0').trimEnd('.')
 
     /** What a distance goal does: "The strap buzzes at halfway and at 7.5 km." */
     fun distanceNote(meters: Int, strings: Strings = Strings.app): String =
@@ -284,10 +290,10 @@ object StartCopy {
     val ZONE_NOTE: String get() = Strings.app.get(Res.string.workout_start_zone_note)
 
     /** What run intervals open on before you've chosen any: 6 × 400 m with 90 s rest. */
-    val DEFAULT_INTERVALS: org.openstrap.core.scores.Structure.Reps = org.openstrap.core.scores.Structure.Reps(400, null, 90, 6)
+    val DEFAULT_INTERVALS: Structure.Reps = Structure.Reps(400, null, 90, 6)
 
     /** A rep's length as a number and its unit: "400" "m", "1.5" "km", "4" "min", "90" "s". */
-    fun repParts(r: org.openstrap.core.scores.Structure.Reps, strings: Strings = Strings.app): Pair<String, String> = r.meters?.let { m ->
+    fun repParts(r: Structure.Reps, strings: Strings = Strings.app): Pair<String, String> = r.meters?.let { m ->
         if (m >= 1000) repKm(m) to strings.get(Res.string.workout_start_unit_km) else "$m" to strings.get(Res.string.workout_start_unit_m)
     } ?: when {
         (r.seconds ?: 0) % 60 == 0L -> "${(r.seconds ?: 0) / 60}" to strings.get(Res.string.workout_start_unit_min)
@@ -298,7 +304,7 @@ object StartCopy {
      * What run intervals do: "The strap buzzes at the end of each 400 m and when rest is up. 2.4 km in all.", or for
      * reps of a time "at the end of each 4 min rep", with "16 min of reps in all".
      */
-    fun intervalsNote(r: org.openstrap.core.scores.Structure.Reps, strings: Strings = Strings.app): String {
+    fun intervalsNote(r: Structure.Reps, strings: Strings = Strings.app): String {
         val each = repLength(r, strings)
         val meters = r.meters ?: return strings.format(
             Res.string.workout_start_intervals_note_time, each, timeValue((r.seconds ?: 0) * r.rounds),

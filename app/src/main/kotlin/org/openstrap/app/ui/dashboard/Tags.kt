@@ -1,7 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.parts.NewsTag
-import java.util.Locale
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.GoalFacts
 import org.openstrap.ui.words.*
@@ -63,7 +64,7 @@ fun goalRung(metric: GoalMetric, facts: GoalFacts, easeOff: Boolean = false): Go
  */
 fun goalTag(
     metric: GoalMetric, facts: GoalFacts, easeOff: Boolean = false, strings: Strings = Strings.app,
-    locale: Locale = Locale.getDefault(), past: (Int) -> String = { Units.count(it, locale) },
+    locale: PhoneLocale = phoneLocale(), past: (Int) -> String = { Units.count(it, locale) },
 ): NewsTag? = goalRung(metric, facts, easeOff)?.let { rung ->
     val text = when (rung) {
         GoalRung.PersonalBest -> strings.get(Res.string.glow_tag_personal_best)

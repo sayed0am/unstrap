@@ -1,28 +1,17 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.toLocalDateTime
 import android.util.Log
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.Weeks
+import org.openstrap.core.scores.Weeks
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.bedtime
-import org.openstrap.app.data.current
-import org.openstrap.app.data.daily
-import org.openstrap.app.data.day
-import org.openstrap.app.data.endingOn
-import org.openstrap.app.data.mainSleeps
-import org.openstrap.app.data.momentInputs
-import org.openstrap.app.data.nightOf
-import org.openstrap.app.data.of
-import org.openstrap.app.data.recovery
-import org.openstrap.app.data.today
-import org.openstrap.app.data.usualBedtime
-import org.openstrap.app.data.withBedtime
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
@@ -63,7 +52,7 @@ import org.openstrap.ui.presentation.ChartPoint
 class WidgetData(
     val kinds: Set<WidgetKind>,
     val now: Instant,
-    val zone: ZoneId,
+    val zone: TimeZone,
     /** What settings keep of the strap, for the status line with the strap away, null when it couldn't be read. */
     val strap: StrapSnapshot?,
     val syncing: Boolean,
@@ -80,7 +69,7 @@ class WidgetData(
     val bluetoothOff: Boolean = false,
 ) {
     /** The moment's inputs with [bedtime], null when they couldn't be read. */
-    fun momentInputs(bedtime: LocalTime?): MomentInputs? = moment?.getOrNull()?.withBedtime(bedtime)
+    fun momentInputs(bedtime: LocalTime?): MomentInputs? = moment?.getOrNull()?.copy(usualBedtime = bedtime)
 }
 
 /** The Steps widget's reads: the [goal], and the [day]'s steps, null when they failed. */
@@ -146,9 +135,9 @@ class WidgetSnapshot(
     /** The recording workout's live figures (WorkoutSession's kcal and stats). */
     private val liveWorkout: () -> LiveWorkoutFigures? = { null },
 ) {
-    suspend fun gather(kinds: Set<WidgetKind>, now: Instant, zone: ZoneId): WidgetData {
-        val today = now.atZone(zone).toLocalDate()
-        val t = now.epochSecond
+    suspend fun gather(kinds: Set<WidgetKind>, now: Instant, zone: TimeZone): WidgetData {
+        val today = now.toLocalDateTime(zone).date
+        val t = now.epochSeconds
         // The strap's status and whether it is syncing, read together: one moment for the status line.
         val strap = catching { settings.strapSnapshot.first() }.onFailure { logUnread("strap status", it) }.getOrNull()
         val isSyncing = syncing()
@@ -189,7 +178,7 @@ class WidgetSnapshot(
 
     /** What one gather already read, for the Moment widget, which reads on from it. */
     private class Reads(
-        val today: LocalDate, val t: Long, val zone: ZoneId,
+        val today: LocalDate, val t: Long, val zone: TimeZone,
         val workouts: Result<RecentWorkouts>?, val span: Result<List<SleepSession>>?, val moment: Result<MomentInputs>?,
         val recovery: RecoveryResult?, val bedtime: LocalTime?, val goal: Result<Int>?, val day: StepsToday?,
     )
@@ -198,7 +187,7 @@ class WidgetSnapshot(
         catching { health.usualBedtime(today) }.onFailure { logUnread("usual bedtime", it) }.getOrNull()
 
     /** The sleep over the Sleep tab's nights up to [today]'s ([sleepSpan]). */
-    private suspend fun sleepSpanSessions(today: LocalDate, zone: ZoneId): List<SleepSession> =
+    private suspend fun sleepSpanSessions(today: LocalDate, zone: TimeZone): List<SleepSession> =
         sleepSpan(today, zone).let { health.sleep.sessionsOnce(it.from, it.to) }
 
     /** The strap's and the phone's workouts over the usual workout time's look-back, less the strap's record of a phone workout. */
@@ -215,14 +204,16 @@ class WidgetSnapshot(
      * Today (widgets spec 2.2): whether a workout is recording, the last workout's end, today's main sleep's end (from
      * [span] when it was read), and the start of every workout you started. The usual bedtime is each widget's own.
      */
-    private suspend fun momentInputs(w: RecentWorkouts, span: List<SleepSession>?, today: LocalDate, t: Long, zone: ZoneId): MomentInputs {
+    private suspend fun momentInputs(
+        w: RecentWorkouts, span: List<SleepSession>?, today: LocalDate, t: Long, zone: TimeZone,
+    ): MomentInputs {
         val starts = w.strap.filter(::startedByYou).map { it.start } +
             w.phone.filter { it.sportType != Workouts.GENERIC_ACTIVITY }.map { it.start }
         val lastEnd = (w.strap.map { it.end } + w.phone.mapNotNull { it.end }).filter { it <= t }.maxOrNull()
         // Today's main sleep, as Today picks it.
         val night = SleepHistory.endingOn(today, zone)
         val sessions = span ?: health.sleep.sessionsOnce(night.from, night.to)
-        return momentInputs(
+        return MomentInputs(
             day = today,
             recording = workoutState() is WorkoutState.Recording,
             lastWorkoutEnd = lastEnd,
@@ -233,14 +224,14 @@ class WidgetSnapshot(
     }
 
     /** Today's minutes and steps as Today's Steps card counts them, and with [past] this week's earlier days. */
-    private suspend fun stepsToday(today: LocalDate, zone: ZoneId, past: Boolean): StepsToday? = catching {
+    private suspend fun stepsToday(today: LocalDate, zone: TimeZone, past: Boolean): StepsToday? = catching {
         val day = DayWindow.of(today, zone)
         val minutes = dao.activityOnce(day.from, day.to)
         val steps = liveSteps.today(today, Summaries.totalSteps(minutes), todaySteps())
         val weekStart = Weeks.start(today)
         val earlier = if (past && weekStart < today) {
             health.daily(DailyMetric.Steps, weekStart, today.minusDays(1), zone).first()
-                .filter { it.day < today }.associate { it.day to it.value.roundToInt() }
+                .filter { it.date < today }.associate { it.date to it.value.roundToInt() }
         } else emptyMap()
         StepsToday(minutes, steps, earlier)
     }.onFailure { logUnread("steps for $today", it) }.getOrNull()
@@ -278,7 +269,7 @@ class WidgetSnapshot(
      * the week's other nights from [SleepHistory.mainSleeps] over the tab's nights), and yesterday's while this
      * morning's isn't synced.
      */
-    private suspend fun sleep(sessions: List<SleepSession>, today: LocalDate, zone: ZoneId): SleepRead {
+    private suspend fun sleep(sessions: List<SleepSession>, today: LocalDate, zone: TimeZone): SleepRead {
         val nights = SleepHistory.mainSleeps(sessions, zone)
         suspend fun night(date: LocalDate): SleepWidgetNight? =
             SleepHistory.mainSleep(sessions, SleepHistory.endingOn(date, zone))?.let { main ->
@@ -305,7 +296,7 @@ class WidgetSnapshot(
         val stepsDay = r.day
         suspend fun <T> read(what: String, default: T, block: suspend () -> T): T =
             catching { block() }.onFailure { logUnread("$what for Moment", it) }.getOrDefault(default)
-        val inputs = base.withBedtime(rec?.bedtime ?: r.bedtime)
+        val inputs = base.copy(usualBedtime = rec?.usualBedtime ?: r.bedtime)
         val night = read("last night", null) {
             val sessions = checkNotNull(r.span).getOrThrow()
             SleepHistory.mainSleep(sessions, SleepHistory.endingOn(today, zone))?.let { main ->
@@ -329,7 +320,7 @@ class WidgetSnapshot(
         val series = Summaries.heartRateSeries(hr, minutes)
         val heart = Summaries.bucketAverage(series).map { ChartPoint(it.first, it.second.toFloat()) }
         val resting = read("resting heart rate", null) {
-            today.toKotlinLocalDate().let { dao.restingHrOnce(it, it) }.firstOrNull()?.bpm
+            today.let { dao.restingHrOnce(it, it) }.firstOrNull()?.bpm
         }
             ?: Summaries.restingHrFallback(series)
         return MomentWidgetInput(
@@ -371,16 +362,16 @@ class WidgetSnapshot(
         private val RECOVERY_KINDS = setOf(WidgetKind.Recovery, WidgetKind.Moment)
         private val STEP_KINDS = setOf(WidgetKind.Steps, WidgetKind.Moment)
 
-        /** Nights the Sleep tab reads for the week's other nights, as Today's sleep (`ui.dashboard.SLEEP_NIGHTS`). */
+        /** Nights the Sleep tab reads for the week's other nights, as Today's sleep ([SleepHistory.NIGHTS]). */
         internal const val SLEEP_NIGHTS = 14
 
         /** From the first of the [SLEEP_NIGHTS] nights to the end of the one ending on [today] ([SleepHistory.endingOn]). */
-        internal fun sleepSpan(today: LocalDate, zone: ZoneId) =
+        internal fun sleepSpan(today: LocalDate, zone: TimeZone) =
             DayWindow(SleepHistory.endingOn(today.minusDays(SLEEP_NIGHTS - 1L), zone).from, SleepHistory.endingOn(today, zone).to)
 
         /**
          * The max heart rate the lists' zones are shares of. The widget shows no zones, so it skips the app's 90-day
-         * read for it ([org.openstrap.core.scores.RecoveryEngine.maxHeartRate]): nothing it shows depends on it.
+         * read for it ([RecoveryEngine.maxHeartRate]): nothing it shows depends on it.
          */
         private const val LIST_MAX_HR = 190
     }
@@ -388,7 +379,7 @@ class WidgetSnapshot(
 
 /** Steps and Start light their mood by the usual bedtime, and Moment when Recovery didn't give one. */
 private fun bedtimeNeeded(kinds: Set<WidgetKind>, rec: RecoveryResult?): Boolean =
-    WidgetKind.Steps in kinds || WidgetKind.Start in kinds || (WidgetKind.Moment in kinds && rec?.bedtime == null)
+    WidgetKind.Steps in kinds || WidgetKind.Start in kinds || (WidgetKind.Moment in kinds && rec?.usualBedtime == null)
 
 /** You started it: not one the strap noticed or filed as "Activity" by itself (WorkoutAnalysis.startedByYou). */
 private fun startedByYou(w: Workout) = w.subtype != Workouts.SUBTYPE_AUTO_DETECTED && w.sportType != Workouts.GENERIC_ACTIVITY

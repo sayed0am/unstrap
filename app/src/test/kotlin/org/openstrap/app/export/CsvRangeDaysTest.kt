@@ -1,5 +1,9 @@
 package org.openstrap.app.export
 
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.epochSeconds
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -13,8 +17,8 @@ import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import java.util.zip.ZipInputStream
 
 /**
@@ -24,7 +28,7 @@ import java.util.zip.ZipInputStream
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class CsvRangeDaysTest {
-    private val zone = ZoneId.of("Asia/Kathmandu")
+    private val zone = TimeZone.of("Asia/Kathmandu")
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -33,7 +37,7 @@ class CsvRangeDaysTest {
 
     @After fun close() = db.close()
 
-    private val monday = LocalDate.of(2026, 1, 12)
+    private val monday = LocalDate(2026, 1, 12)
 
     private fun rows(zip: ByteArray, file: String): List<String> = ZipInputStream(zip.inputStream()).use { z ->
         generateSequence { z.nextEntry }.first { it.name == file }
@@ -43,18 +47,18 @@ class CsvRangeDaysTest {
     private suspend fun export(from: Long, to: Long) = backupOf(dao, from, to)
 
     @Test fun `a week is in a range by its first day's local midnight`() = runBlocking {
-        dao.upsertWeekResults(listOf(WeekResult(monday.minusDays(7).toEpochDay(), 3, 4, true), WeekResult(monday.toEpochDay(), 3, 1, false)))
+        dao.upsertWeekResults(listOf(WeekResult(monday.minusDays(7).toEpochDays(), 3, 4, true), WeekResult(monday.toEpochDays(), 3, 1, false)))
         // Monday's first hour in Kathmandu: its midnight is in, the UTC midnight of the same date (05:45 there) isn't.
-        val midnight = monday.atStartOfDay(zone).toEpochSecond()
-        assertEquals(listOf("${monday.toEpochDay()},3,1,false"), rows(export(midnight, midnight + 3600), "week_result.csv"))
+        val midnight = Days.start(monday, zone)
+        assertEquals(listOf("${monday.toEpochDays()},3,1,false"), rows(export(midnight, midnight + 3600), "week_result.csv"))
         // The hour before it holds no week's first day, though the week before's UTC midnight was long gone.
         assertEquals(emptyList<String>(), rows(export(midnight - 3600, midnight - 1), "week_result.csv"))
     }
 
     @Test fun `a personal best is in a range by the moment it was set`() = runBlocking {
-        val set = monday.atTime(10, 0).atZone(zone).toEpochSecond()
+        val set = monday.atTime(10, 0).epochSeconds(zone)
         dao.insertPersonalBests(listOf(PersonalBest("run_5k", 1500.0, set, set)))
-        val midnight = monday.atStartOfDay(zone).toEpochSecond()
+        val midnight = Days.start(monday, zone)
         assertEquals(1, rows(export(midnight, midnight + 86_399), "personal_best.csv").size)
         assertEquals(0, rows(export(midnight + 11 * 3600, midnight + 86_399), "personal_best.csv").size)
     }

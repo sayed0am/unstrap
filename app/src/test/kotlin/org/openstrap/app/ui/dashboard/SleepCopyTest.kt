@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,19 +26,19 @@ import org.openstrap.ui.presentation.ChartPoint
 
 /** The Sleep tab's details (spec 5.2 and 6.1): night-scoped values come from the sleep, and say so. */
 class SleepCopyTest {
-    private val date = LocalDate.of(2026, 10, 17)
-    private val midnight = date.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+    private val date = LocalDate(2026, 10, 17)
+    private val midnight = Days.start(date, TimeZone.UTC)
     private val session = SleepSession(start = midnight - 3600, end = midnight + 6 * 3600, score = 82, averageHeartRate = 55)
 
     /** Nine nights before this one with HRV 50 and 52 by turns, then tonight at [tonightHrv]. */
     private fun state(tonightHrv: Float? = 40f, sleep: SleepSession? = session): DayUiState {
         val before = (9L downTo 1L).map { back ->
             val d = date.minusDays(back)
-            val start = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond() - 3600
+            val start = Days.start(d, TimeZone.UTC) - 3600
             sleepNight(d, SleepSession(start, start + 7 * 3600, score = 80, averageHeartRate = 54), hrv = if (back % 2 == 0L) 50f else 52f, spo2 = 96f)
         }
         return DayUiState(
-            date = date.toKotlinLocalDate(),
+            date = date,
             sleep = sleep,
             nights = before + sleepNight(date, sleep, hrv = tonightHrv, spo2 = 94f),
             // Daytime HRV is far higher than the night's; a night-scoped value must never use it.
@@ -107,7 +108,7 @@ class SleepCopyTest {
             val before = (nights.toLong() downTo 1L).map { back ->
                 sleepNight(date.minusDays(back), session, skinTemperature = if (back % 2 == 0L) 35.9f else 36.1f)
             }
-            return nightVitals(DayUiState(date = date.toKotlinLocalDate(), sleep = session, nights = before + sleepNight(date, session, skinTemperature = 36.5f)))
+            return nightVitals(DayUiState(date = date, sleep = session, nights = before + sleepNight(date, session, skinTemperature = 36.5f)))
                 .first { it.metric == Metric.SkinTemperature }
         }
         val formed = row(8)

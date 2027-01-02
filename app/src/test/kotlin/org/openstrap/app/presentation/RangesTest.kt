@@ -1,14 +1,14 @@
 package org.openstrap.app.presentation
 
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDateTime
 import java.util.Locale
 
 /** Every range says "to", never a dash (user, 2026-11-03 and 2026-11-04), in the phone's clock and digits. */
@@ -17,7 +17,7 @@ class RangesTest {
 
     @After fun clock() { ClockSetting.use24Hour = true }
 
-    private fun at(zone: ZoneId, h: Int, m: Int, day: Int = 22) = LocalDateTime.of(2026, 10, day, h, m).atZone(zone).toEpochSecond()
+    private fun at(zone: TimeZone, h: Int, m: Int, day: Int = 22) = LocalDateTime(2026, 10, day, h, m).epochSeconds(zone)
 
     @Test fun `two written ends join with to`() {
         assertEquals("Mon to Sun", Ranges.of("Mon", "Sun"))
@@ -25,7 +25,7 @@ class RangesTest {
     }
 
     @Test fun `a time range follows the phone's 12 or 24 hour clock`() {
-        val zone = ZoneOffset.UTC
+        val zone = TimeZone.UTC
         val start = at(zone, 23, 5)
         val end = at(zone, 8, 16, day = 23)
         ClockSetting.use24Hour = true
@@ -37,10 +37,10 @@ class RangesTest {
 
     @Test fun `a time range is the zone's wall clock, a non whole hour offset included`() {
         // Kathmandu is UTC+5:45: 17:13 UTC is 22:58 there.
-        val utc = ZoneOffset.UTC
+        val utc = TimeZone.UTC
         val start = at(utc, 17, 13)
         val end = at(utc, 1, 11, day = 23)
-        assertEquals("22:58 to 06:56", Ranges.times(start, end, ZoneId.of("Asia/Kathmandu"), use24Hour = true))
+        assertEquals("22:58 to 06:56", Ranges.times(start, end, TimeZone.of("Asia/Kathmandu"), use24Hour = true))
     }
 
     @Test fun `a number range writes the phone's digits and thousands marks`() {

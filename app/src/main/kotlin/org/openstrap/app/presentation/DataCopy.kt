@@ -1,7 +1,10 @@
 package org.openstrap.app.presentation
 
-import java.time.ZoneId
-import java.util.Locale
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.wholeNumber
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.Vo2max
@@ -15,7 +18,7 @@ import org.openstrap.ui.words.*
 
 /** A recovery contributor's line under its name in the score detail: "52 ms, +4% vs usual", "7 h 40 asleep". */
 object RecoveryCopy {
-    fun detail(d: Recovery.Detail, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when (d) {
+    fun detail(d: Recovery.Detail, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String = when (d) {
         is Recovery.Detail.Hrv ->
             strings.format(Res.string.core_data_recovery_hrv, whole(d.ms, locale), Signed.of(d.percentVsUsual, locale))
         is Recovery.Detail.RestingHr ->
@@ -29,24 +32,24 @@ object RecoveryCopy {
         is Recovery.Detail.Breathing -> strings.format(Res.string.core_data_recovery_breathing, Signed.of(d.vsUsual, 1, locale))
         is Recovery.Detail.BloodOxygen -> strings.format(
             Res.string.core_data_recovery_blood_oxygen,
-            whole(Math.round(d.percent), locale),
+            whole(rounded(d.percent), locale),
             Signed.of(d.vsUsual, 1, locale),
         )
         is Recovery.Detail.Load -> strings.format(Res.string.core_data_recovery_load, whole(d.yesterday, locale), whole(d.usual, locale))
     }
 
-    private fun whole(n: Int, locale: Locale) = String.format(locale, "%d", n)
+    private fun whole(n: Int, locale: PhoneLocale) = wholeNumber(n, locale)
 
-    private fun minutes(m: Int, locale: Locale) = Units.duration(m * Units.MINUTE, locale)
+    private fun minutes(m: Int, locale: PhoneLocale) = Units.duration(m * Units.MINUTE, locale)
 }
 
 /** Why a sleep edit can't be saved ([SleepEdits.check]), as the edit sheet says it. */
 object SleepEditCopy {
     fun text(
         p: SleepEdits.Problem,
-        zone: ZoneId,
+        zone: TimeZone,
         use24Hour: Boolean = ClockSetting.use24Hour,
-        locale: Locale = Locale.getDefault(),
+        locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String = when (p) {
         SleepEdits.Problem.WakeBeforeSleep -> strings.get(Res.string.core_data_edit_wake_before_sleep)
@@ -88,29 +91,29 @@ object Vo2maxCopy {
     private const val TOP_BAND_PERCENT = 10
 
     /** The estimate from your profile as a row's value: "40 to 45". */
-    fun estimate(low: Int, high: Int, locale: Locale = Locale.getDefault()): String = Ranges.numbers(low, high, locale)
+    fun estimate(low: Int, high: Int, locale: PhoneLocale = phoneLocale()): String = Ranges.numbers(low, high, locale)
 
     /**
      * The estimate from your profile as a detail's hero: the low end in dots and the rest beside them, "40" and
      * "to 45 ml/kg/min", since the dots draw digits only and a range never takes a dash.
      */
     fun estimateHero(low: Int, high: Int, strings: Strings = Strings.app): Pair<String, String> =
-        dotFormat("%d", low) to strings.format(Res.string.core_data_vo2_estimate_rest, Units.count(high))
+        "$low" to strings.format(Res.string.core_data_vo2_estimate_rest, Units.count(high))
 }
 
 /** The goals sheet's words. */
 object GoalCopy {
     /** "8,000 steps, 300 active kcal, 8 h sleep, 10 active hours", the numbers in the phone's language. */
-    fun summary(g: Goals, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = strings.format(
+    fun summary(g: Goals, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String = strings.format(
         Res.string.core_data_goal_summary,
         Units.count(g.steps.toLong(), locale),
         Units.count(g.calories.toLong(), locale),
         Units.duration(g.sleepSeconds, locale),
-        String.format(locale, "%d", g.activeHours),
+        wholeNumber(g.activeHours, locale),
     )
 
     /** Under the calorie field when a typed value is outside [range]: "Pick a number from 200 to 3,000". */
-    fun outOfRange(range: IntRange, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun outOfRange(range: IntRange, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(
             Res.string.core_data_goal_out_of_range,
             Units.count(range.first.toLong(), locale),

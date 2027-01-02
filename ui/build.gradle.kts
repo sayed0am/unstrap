@@ -30,6 +30,8 @@ kotlin {
 
     compilerOptions {
         allWarningsAsErrors.set(true)
+        // PhoneLocale is each phone's own class.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     sourceSets {

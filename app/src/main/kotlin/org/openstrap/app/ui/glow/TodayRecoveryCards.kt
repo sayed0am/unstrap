@@ -3,6 +3,7 @@ package org.openstrap.app.ui.glow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.EdgeValue
 import org.openstrap.ui.parts.FigureWord
@@ -37,7 +38,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.OffWords
@@ -64,7 +65,7 @@ import org.openstrap.ui.words.*
 
 /**
  * This morning's Recovery, later in the day (spec 4.2): a week of dots through the band of your usual
- * ([org.openstrap.core.scores.RecoveryResult.readinessTrend], [org.openstrap.core.scores.RecoveryResult.readinessUsual]),
+ * ([RecoveryResult.readinessTrend], [RecoveryResult.readinessUsual]),
  * the score in dots, and Above or Below usual when it's off. The same score the waking
  * hero shows: OpenStrap's, the strap's estimate labelled as such, or why there's none yet.
  */
@@ -75,7 +76,7 @@ internal fun RecoveryEarlierCard(
     failure: RecoveryFailure? = null, onRetry: () -> Unit = {},
     size: PictureSize = PictureSize.Wide,
     /** The day's Recovery, for its week of dots and its usual. Null draws the score alone. */
-    recovery: org.openstrap.core.scores.RecoveryResult? = null,
+    recovery: RecoveryResult? = null,
     /** Why there is no score ([TodayCopy.noScore]); a Small says it as a word and a count, a Wide as a phrase. */
     noScore: TodayCopy.NoScore? = null,
     /** What a Small without a score or a reason says in a number's place: the card is waiting ([waitingWord]). */
@@ -144,7 +145,7 @@ private fun noScoreSmallLine(noScore: TodayCopy.NoScore?): String? = when (noSco
 /** A Wide's status phrase: what the score means for the day, or why there isn't one. */
 @Composable
 private fun recoveryPhrase(
-    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: org.openstrap.core.scores.RecoveryResult?,
+    shown: TodayCopy.RecoveryShown, noScore: TodayCopy.NoScore?, recovery: RecoveryResult?,
 ): String = when {
     shown.estimate -> noScorePhrase(noScore) ?: stringResource(Res.string.core_today_own_score_not_ready_phrase)
     shown.value != null -> stringResource(meaningPhrase(shown.value, recovery?.readiness?.strainAlert == true))
@@ -233,7 +234,7 @@ internal fun LoadCard(
  */
 @Composable
 internal fun RecoverCard(
-    workout: WorkoutAnalysis?, now: Long, zone: ZoneId, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
+    workout: WorkoutAnalysis?, now: Long, zone: TimeZone, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val left = workout?.let { TodayCopy.recoverLeft(it.end, it.recoveryMinutes ?: 0, now) }
     val text = left?.let { TodayCopy.recoverShort(it, now, zone) }

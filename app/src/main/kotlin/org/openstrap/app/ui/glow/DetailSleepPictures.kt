@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.clockTime
 import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -30,11 +31,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import org.openstrap.app.data.day
-import org.openstrap.app.data.minutesAfterNoon
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
@@ -149,7 +147,7 @@ internal fun DetailStageShares(b: Summaries.SleepBreakdown, modifier: Modifier =
 internal fun DetailSleepWindows(
     week: List<SleepNight>,
     usual: SleepHistory.UsualTimes?,
-    zone: ZoneId,
+    zone: TimeZone,
     modifier: Modifier = Modifier,
     selected: LocalDate? = null,
     onNight: ((LocalDate) -> Unit)? = null,
@@ -159,7 +157,7 @@ internal fun DetailSleepWindows(
     // Minutes since the noon before each night, so a night never wraps.
     fun sinceNoon(epoch: Long, wake: Boolean): Int {
         if (!wake) return SleepHistory.minutesAfterNoon(epoch, zone)
-        val t = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime()
+        val t = clockTime(epoch, zone)
         return t.hour * 60 + t.minute + 12 * 60
     }
     val spans = remember(week, zone) {
@@ -173,7 +171,7 @@ internal fun DetailSleepWindows(
     val top = (listOfNotNull(known.minOfOrNull { it.first }, usualBed).minOrNull() ?: (10 * 60)) - 30
     val bottom = (listOfNotNull(known.maxOfOrNull { it.second }, usualWake).maxOrNull() ?: (20 * 60)) + 30
     val tap = if (onNight == null || week.isEmpty()) Modifier else Modifier.pointerInput(week, onNight) {
-        detectTapGestures { o -> onNight(week[(o.x / (size.width.toFloat() / week.size)).toInt().coerceIn(0, week.lastIndex)].day) }
+        detectTapGestures { o -> onNight(week[(o.x / (size.width.toFloat() / week.size)).toInt().coerceIn(0, week.lastIndex)].date) }
     }
     Canvas(modifier.fillMaxWidth().height(height).then(tap)) {
         val gutter = 30.dp.toPx()
@@ -192,8 +190,8 @@ internal fun DetailSleepWindows(
         val width = (slot * 0.55f).coerceAtMost(30.dp.toPx())
         week.forEachIndexed { i, n ->
             val cx = slot * i + slot / 2
-            val on = if (selected != null) n.day == selected else i == week.lastIndex
-            val name = DayWords.weekdayNarrow(n.day)
+            val on = if (selected != null) n.date == selected else i == week.lastIndex
+            val name = DayWords.weekdayNarrow(n.date)
             val label = m.measure(name, AppType.caption.copy(color = if (on) Color.White else DetailAxisInk))
             drawText(label, topLeft = Offset(cx - label.size.width / 2, chartBottom + 6.dp.toPx()))
             val span = spans[i] ?: return@forEachIndexed

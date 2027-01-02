@@ -1,6 +1,10 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.layout
@@ -13,10 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
@@ -84,7 +86,7 @@ class LastHero(val number: String, val unit: String?, val line: String?)
  * workout that has none of them gives nothing. Distance sports show distance, time and pace; strength sets and time;
  * HIIT the peak and time; mind and body time and average; games time, load and kcal; the rest time, average and kcal.
  */
-internal fun readyLast(a: WorkoutAnalysis, today: LocalDate, zone: ZoneId, strings: Strings = Strings.app): ReadyLast? {
+internal fun readyLast(a: WorkoutAnalysis, today: LocalDate, zone: TimeZone, strings: Strings = Strings.app): ReadyLast? {
     val w = a.workout
     val family = Workouts.family(w.sportType)
     val clock = Units.length(a.activeSeconds)
@@ -109,8 +111,8 @@ internal fun readyLast(a: WorkoutAnalysis, today: LocalDate, zone: ZoneId, strin
         Workouts.Family.IndoorCardio -> listOfNotNull(time, avg, kcal)
     }.filter { it.first.isNotEmpty() }
     if (figures.isEmpty()) return null
-    val day = Instant.ofEpochSecond(w.start).atZone(zone).toLocalDate()
-    val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault())
+    val day = Days.date(w.start, zone)
+    val name = day.dayOfWeek.written(NameLength.Short)
     return ReadyLast(
         if (day == today) strings.get(Res.string.glow_ready_last_today) else name, figures,
         lastHero(a, family, distance, pace, clock, figures.filter { it !== time }, strings),
@@ -167,7 +169,7 @@ internal fun endsAbout(seconds: Long?, nowMillis: Long): String? {
     if (seconds == null || seconds <= 0) return null
     // The phone's 12 or 24 hour setting, as every other time of day in the app.
     val at = (nowMillis + seconds * MS_PER_S) / MS_PER_S
-    return stringResource(Res.string.workout_start_ends_near, TimeOfDay.format(at, ZoneId.systemDefault()))
+    return stringResource(Res.string.workout_start_ends_near, TimeOfDay.format(at, phoneZone()))
 }
 
 /** The clock "Ends about" counts from, read again every half minute. */

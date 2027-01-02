@@ -1,6 +1,10 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.rounded
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.parts.CardFill
@@ -47,9 +51,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Ranges
@@ -76,7 +77,7 @@ import org.openstrap.ui.words.*
 // Read as the offer is drawn: it is only made on today's page, which starts over when the day changes.
 @Suppress("ForbiddenMethodCall/uiClock")
 private fun dayBefore(epoch: Long): String? =
-    Instant.ofEpochSecond(epoch).atZone(ZoneId.systemDefault()).toLocalDate().takeIf { it != LocalDate.now() }?.let(::dayName)
+    Days.date(epoch, phoneZone()).takeIf { it != today() }?.let(::dayName)
 
 /** The suggestion on a card of its own, as Today shows it. */
 @Composable
@@ -232,7 +233,7 @@ internal fun GlowStretchScreen(
             HaloNote(
                 if (inside.isEmpty()) stringResource(Res.string.glow_workout_add_range_length, minutes)
                 else stringResource(
-                    Res.string.glow_workout_suggestion_figures, minutes, Math.round(inside.average()).toInt(), inside.max(),
+                    Res.string.glow_workout_suggestion_figures, minutes, rounded(inside.average()).toInt(), inside.max(),
                 ),
             )
         }

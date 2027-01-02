@@ -32,7 +32,6 @@ import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
-import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.ui.words.*
 
 /**
@@ -140,7 +139,7 @@ private fun EverySheet(initial: BackupEvery, onSave: (BackupEvery) -> Unit, onDi
 private fun KeepSheet(state: BackupState, folder: BackupFolder, onSave: (BackupKeep) -> Unit, onDismiss: () -> Unit) {
     var picked by rememberSaveable { mutableStateOf(state.keep) }
     val going = folder.today?.let {
-        BackupFiles.goingNext(folder.names, picked.count, it.toJavaLocalDate(), state.every == BackupEvery.SYNC)
+        BackupFiles.goingNext(folder.names, picked.count, it, state.every == BackupEvery.SYNC)
     } ?: 0
     HaloSheet(onDismiss, stringResource(Res.string.you_backup_keep), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
         HaloCard(fill = CardFill.Rows) {

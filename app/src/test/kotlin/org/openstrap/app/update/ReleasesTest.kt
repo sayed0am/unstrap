@@ -3,7 +3,7 @@ package org.openstrap.app.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Instant
+import kotlin.time.Instant
 
 class ReleasesTest {
     private fun release(tag: String, draft: Boolean = false, prerelease: Boolean = false, digest: String? = "sha256:ABC123", body: String? = "Notes") = """

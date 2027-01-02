@@ -1,12 +1,13 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.core.scores.minusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.core.scores.UsualSteps
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.DetailCopy
@@ -29,11 +30,11 @@ class ActivityCopyTest {
                 ActivityCopy.loadDay(null, true), ActivityCopy.loadDay(72, true), ActivityCopy.loadDay(20, false),
                 ActivityCopy.usualBandLabel(30f..50f), ActivityCopy.strapRange(120, 300),
                 ActivityCopy.vo2(true), ActivityCopy.vo2(false),
-                ActivityCopy.recover("Run", ActivityCopy.ended(LocalDate.of(2026, 10, 20), "18:30", LocalDate.of(2026, 10, 24), Locale.UK)),
+                ActivityCopy.recover("Run", ActivityCopy.ended(LocalDate(2026, 10, 20), "18:30", LocalDate(2026, 10, 24), Locale.UK)),
                 ActivityCopy.caloriesAtRest(1650), ActivityCopy.distanceSource(true), ActivityCopy.distanceSource(false),
                 ActivityCopy.distance(6420, false), ActivityCopy.activeWeek(150),
             ) + listOfNotNull(
-                ActivityCopy.dropsOff(LocalDate.of(2026, 10, 15), 12, Locale.UK), ActivityCopy.heartPointsWord(100),
+                ActivityCopy.dropsOff(LocalDate(2026, 10, 15), 12, Locale.UK), ActivityCopy.heartPointsWord(100),
                 ActivityCopy.heartPointsMonth(listOf(40, null, 110)), ActivityCopy.heartPointsMonth(listOf(40, 60)),
                 ActivityCopy.heartPointsMonth(listOf(100, 120)), ActivityCopy.activeWord(150),
                 ActivityCopy.loadSpan(listOf(DetailCopy.Level.Above, DetailCopy.Level.Inside, null), Range.Week),
@@ -61,8 +62,8 @@ class ActivityCopyTest {
     @Test fun `heart points say how far to the aim and what drops off`() {
         assertEquals("36 to go for 100.", ActivityCopy.heartPointsWeek(64))
         assertNull(ActivityCopy.heartPointsWord(99))
-        assertEquals("Tomorrow, the 12 points from Thursday drop off.", ActivityCopy.dropsOff(LocalDate.of(2026, 10, 15), 12, Locale.UK))
-        assertNull(ActivityCopy.dropsOff(LocalDate.of(2026, 10, 15), 0, Locale.UK))
+        assertEquals("Tomorrow, the 12 points from Thursday drop off.", ActivityCopy.dropsOff(LocalDate(2026, 10, 15), 12, Locale.UK))
+        assertNull(ActivityCopy.dropsOff(LocalDate(2026, 10, 15), 0, Locale.UK))
         assertEquals("At 100 or more on 1 of 2 days in the last 30.", ActivityCopy.heartPointsMonth(listOf(40, null, 110)))
     }
 
@@ -85,20 +86,20 @@ class ActivityCopyTest {
     }
 
     @Test fun `time to recover counts from a workout said the way a person would`() {
-        val today = LocalDate.of(2026, 10, 24)
+        val today = LocalDate(2026, 10, 24)
         assertEquals("today at 18:30", ActivityCopy.ended(today, "18:30", today))
         assertEquals("yesterday at 07:10", ActivityCopy.ended(today.minusDays(1), "07:10", today))
-        assertEquals("Counted from your run, which ended Tuesday at 18:30.", ActivityCopy.recover("Run", ActivityCopy.ended(LocalDate.of(2026, 10, 20), "18:30", today, Locale.UK)))
+        assertEquals("Counted from your run, which ended Tuesday at 18:30.", ActivityCopy.recover("Run", ActivityCopy.ended(LocalDate(2026, 10, 20), "18:30", today, Locale.UK)))
         // A name you gave it keeps its capitals.
         assertEquals("Counted from your Climbing, which ended today at 18:30.", ActivityCopy.recover("Climbing", "today at 18:30", "Climbing"))
     }
 
     @Test fun `time to recover names the day as every other line does`() {
-        val today = LocalDate.of(2026, 10, 24)
+        val today = LocalDate(2026, 10, 24)
         assertEquals("today at 18:30", ActivityCopy.ended(today, "18:30", today, Locale.UK))
         assertEquals("yesterday at 07:10", ActivityCopy.ended(today.minusDays(1), "07:10", today, Locale.UK))
-        assertEquals("Tuesday at 18:30", ActivityCopy.ended(LocalDate.of(2026, 10, 20), "18:30", today, Locale.UK))
-        assertEquals("Tue 13 Oct at 18:30", ActivityCopy.ended(LocalDate.of(2026, 10, 13), "18:30", today, Locale.UK))
+        assertEquals("Tuesday at 18:30", ActivityCopy.ended(LocalDate(2026, 10, 20), "18:30", today, Locale.UK))
+        assertEquals("Tue 13 Oct at 18:30", ActivityCopy.ended(LocalDate(2026, 10, 13), "18:30", today, Locale.UK))
     }
 
     @Test fun `Load's bar and band are Today's rule`() {

@@ -1,9 +1,14 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.daysUntil
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.math.abs
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Range
@@ -26,7 +31,7 @@ internal object CaloriesCopy {
     /* ----------------------------------------------- Row ------------------------------------------------ */
 
     /** The Activity row's line: "Active, of 450. Total 1,468", or "Active, goal met. Total 2,140". */
-    fun rowLine(active: Int, goal: Int, total: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun rowLine(active: Int, goal: Int, total: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         if (active >= goal) {
             strings.format(Res.string.day_calories_row_line_met, Units.count(total, locale))
         } else {
@@ -43,7 +48,7 @@ internal object CaloriesCopy {
         strings.get(if (today) Res.string.day_calories_day_label_today else Res.string.day_calories_day_label)
 
     /** Under the goal bar: "102 to your goal of 450", or "Goal of 450 met". */
-    fun toGoal(active: Int, goal: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun toGoal(active: Int, goal: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         if (active >= goal) {
             strings.format(Res.string.day_calories_to_goal_met, Units.count(goal, locale))
         } else {
@@ -51,18 +56,18 @@ internal object CaloriesCopy {
         }
 
     /** The busiest hour, for the hourly card's note: "Peak 07:00, 228". Null while every hour is under 1 kcal. */
-    fun peak(hourly: List<Float>, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
+    fun peak(hourly: List<Float>, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? {
         val h = hourly.indices.maxByOrNull { hourly[it] } ?: return null
-        val v = Math.round(hourly[h])
+        val v = rounded(hourly[h])
         return if (v < 1) null else strings.format(Res.string.day_calories_peak, hourClock(h, locale), Units.count(v.toLong(), locale))
     }
 
     /** An hour's kcal in the headline while it's picked: "active kcal, 07:00 to 08:00". */
-    fun hourLabel(hour: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun hourLabel(hour: Int, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(Res.string.day_calories_hour_label, Ranges.of(hourClock(hour, locale), hourClock(hour + 1, locale)))
 
     /** The start of [hour] on the phone's clock: "07:00", or "7:00 AM". */
-    private fun hourClock(hour: Int, locale: Locale) = TimeOfDay.minutes(hour * MINUTES_PER_HOUR, locale = locale)
+    private fun hourClock(hour: Int, locale: PhoneLocale) = TimeOfDay.minutes(hour * MINUTES_PER_HOUR, locale = locale)
 
     private const val MINUTES_PER_HOUR = 60
 
@@ -76,9 +81,9 @@ internal object CaloriesCopy {
      */
     fun sources(
         workouts: List<WorkoutAnalysis>, date: LocalDate, day: EnergyExpenditure.Day, bmrPerMinute: Float?,
-        zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): List<Source> {
-        val onDay = workouts.filter { Instant.ofEpochSecond(it.shownStart).atZone(zone).toLocalDate() == date }
+        val onDay = workouts.filter { Days.date(it.shownStart, zone) == date }
         val phone = onDay.filter { it.fromPhone }
         val shown = onDay.filter { w -> w.fromPhone || phone.none { p -> w.workout.start < p.end && p.shownStart < w.workout.end } }
             .sortedBy { it.shownStart }
@@ -91,11 +96,11 @@ internal object CaloriesCopy {
         return rows + listOf(
             Source(
                 strings.get(Res.string.day_calories_source_walking), walkingLine(day.walkingMinutes, strings),
-                Math.round(day.walkingKcal),
+                rounded(day.walkingKcal),
             ),
             Source(
                 strings.get(Res.string.day_calories_source_everyday), strings.get(Res.string.day_calories_source_everyday_line),
-                Math.round(day.everydayKcal.coerceAtLeast(0f)),
+                rounded(day.everydayKcal.coerceAtLeast(0f)),
             ),
         )
     }
@@ -143,12 +148,12 @@ internal object CaloriesCopy {
     fun summary(rows: Map<LocalDate, DayKcal>, start: LocalDate, end: LocalDate, goal: Int, inProgress: LocalDate?): RangeSummary {
         fun inRange(from: LocalDate, to: LocalDate) = rows.values.filter { it.date in from..to }
         fun full(days: List<DayKcal>) = days.filter { it.date != inProgress && !it.partial }
-        fun aDay(days: List<DayKcal>, of: (DayKcal) -> Float) = if (days.isEmpty()) null else Math.round(days.sumOf { of(it).toDouble() } / days.size).toInt()
+        fun aDay(days: List<DayKcal>, of: (DayKcal) -> Float) = if (days.isEmpty()) null else rounded(days.sumOf { of(it).toDouble() } / days.size).toInt()
         val all = inRange(start, end)
-        val length = java.time.temporal.ChronoUnit.DAYS.between(start, end) + 1
+        val length = start.daysUntil(end) + 1
         val now = full(all)
         val before = full(inRange(start.minusDays(length), start.minusDays(1)))
-        val goalDays = all.filter { it in now || Math.round(it.active) >= goal }
+        val goalDays = all.filter { it in now || rounded(it.active) >= goal }
         val active = all.sumOf { it.active.toDouble() }
         val workout = all.sumOf { it.workout.toDouble() }
         val activeADay = aDay(now) { it.active }
@@ -156,11 +161,11 @@ internal object CaloriesCopy {
         return RangeSummary(
             days = goalDays.size,
             activeADay = activeADay,
-            goalMet = goalDays.count { Math.round(it.active) >= goal },
-            activeTotal = Math.round(active).toInt(),
+            goalMet = goalDays.count { rounded(it.active) >= goal },
+            activeTotal = rounded(active).toInt(),
             totalADay = aDay(now) { it.total },
             vsBefore = if (activeADay != null && beforeADay != null) activeADay - beforeADay else null,
-            workoutShare = if (active > 0) Math.round(workout / active * 100).toInt() else null,
+            workoutShare = if (active > 0) rounded(workout / active * 100).toInt() else null,
             busiest = all.maxByOrNull { it.active },
         )
     }
@@ -197,13 +202,13 @@ internal object CaloriesCopy {
     /**
      * The range's sentence: how much of it workouts made, else its busiest day. Null without days.
      */
-    fun rangeSentence(s: RangeSummary, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? {
+    fun rangeSentence(s: RangeSummary, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? {
         val busiest = s.busiest ?: return null
         val share = s.workoutShare
         return if (share != null && share >= 1) strings.format(Res.string.day_calories_range_workouts, share)
         else strings.format(
             Res.string.day_calories_range_busiest, DayWords.short(busiest.date, locale),
-            Units.count(Math.round(busiest.active).toLong(), locale),
+            Units.count(rounded(busiest.active).toLong(), locale),
         )
     }
 
@@ -218,7 +223,7 @@ internal object CaloriesCopy {
      */
     fun inYourDay(
         sport: String, workout: Int, dayActive: Int?, date: LocalDate, today: LocalDate, fromPhone: Boolean,
-        locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): String? {
         if (dayActive == null || dayActive < workout || workout <= 0) return null
         val id = when (date) {

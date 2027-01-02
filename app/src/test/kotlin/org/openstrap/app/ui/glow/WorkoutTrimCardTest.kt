@@ -21,7 +21,7 @@ import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.WorkoutHeartRate
@@ -47,16 +47,16 @@ class WorkoutTrimCardTest {
     private val seconds = 1800L
 
     /** A half hour run recorded on the phone, its end moved to [end] when given (the rest kept). */
-    private fun summary(end: Long? = null): PhoneSummary {
+    private fun summary(end: Long? = null): WorkoutSummaryData {
         val w = AppWorkout(start, end ?: (start + seconds), 1, averageHeartRate = 130, recordedEnd = end?.let { start + seconds })
         val hr = (0L..seconds step 5).map { AppWorkoutHeartRate(start, start + it, 110 + (it * 40 / seconds).toInt(), false) }
-        return PhoneSummary(
+        return WorkoutSummaryData(
             WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) },
             start, start + seconds, null,
         )
     }
 
-    private fun show(s: PhoneSummary, onTrim: (Long, Long) -> Unit = { _, _ -> }, onUndo: () -> Unit = {}) {
+    private fun show(s: WorkoutSummaryData, onTrim: (Long, Long) -> Unit = { _, _ -> }, onUndo: () -> Unit = {}) {
         val host = GlassHost()
         compose.compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {

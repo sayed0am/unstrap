@@ -1433,8 +1433,8 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.core.scores.DayStat?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `days: ImmutableList&lt;org.openstrap.core.scores.DayStat?>` or create an `@Immutable` wrapper for this class: `@Immutable data class DaysList(val items: List&lt;org.openstrap.core.scores.DayStat?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    days: List&lt;org.openstrap.core.scores.DayStat?>,"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;DayStat?> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `days: ImmutableList&lt;DayStat?>` or create an `@Immutable` wrapper for this class: `@Immutable data class DaysList(val items: List&lt;DayStat?>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    days: List&lt;DayStat?>,"
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/DetailPicture.kt"
@@ -2665,8 +2665,8 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;org.openstrap.core.scores.WorkoutAnalysis> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `workouts: ImmutableList&lt;org.openstrap.core.scores.WorkoutAnalysis>` or create an `@Immutable` wrapper for this class: `@Immutable data class WorkoutsList(val items: List&lt;org.openstrap.core.scores.WorkoutAnalysis>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    workouts: List&lt;org.openstrap.core.scores.WorkoutAnalysis> = emptyList(),"
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;WorkoutAnalysis> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `workouts: ImmutableList&lt;WorkoutAnalysis>` or create an `@Immutable` wrapper for this class: `@Immutable data class WorkoutsList(val items: List&lt;WorkoutAnalysis>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    workouts: List&lt;WorkoutAnalysis> = emptyList(),"
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/ScoreDetail.kt"

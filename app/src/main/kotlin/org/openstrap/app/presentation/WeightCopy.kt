@@ -1,16 +1,21 @@
 package org.openstrap.app.presentation
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import java.util.Locale
-import kotlin.math.abs
 import org.jetbrains.compose.resources.StringResource
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.data.changedDays
-import org.openstrap.app.data.on
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.ui.presentation.startUpper
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.daysUntil
+import org.openstrap.core.scores.plusWeeks
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.math.abs
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.Weeks
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.scores.Weights
 import org.openstrap.app.data.settings.Units as BodyUnits
@@ -19,14 +24,14 @@ import org.openstrap.ui.words.*
 /**
  * A weigh-in log's words and figures for the Weight page and Today's card, in kilos or pounds ([imperial]) and seen
  * from [today]. Weights are compared in the tenths they are shown in, so a change always agrees with the two numbers
- * beside it. Every list of weigh-ins is newest first ([org.openstrap.core.scores.WeightLog.entries]).
+ * beside it. Every list of weigh-ins is newest first ([WeightLog.entries]).
  */
 @Suppress("TooManyFunctions") // one function per thing the page, the card and the sheets say
 internal class WeightCopy(
     private val imperial: Boolean,
     private val today: LocalDate,
-    private val zone: ZoneId,
-    private val locale: Locale = Locale.getDefault(),
+    private val zone: TimeZone,
+    private val locale: PhoneLocale = phoneLocale(),
     private val use24Hour: Boolean = ClockSetting.use24Hour,
     private val strings: Strings = Strings.app,
 ) {
@@ -87,8 +92,8 @@ internal class WeightCopy(
     fun logged(newest: WeighIn): String = strings.format(Res.string.weight_logged, dayInSentence(date(newest)))
 
     /** A month's heading in the list: "November", with its year when that isn't this one. */
-    fun month(date: LocalDate): String = date.format(Formatters.of(if (date.year == today.year) "LLLL" else "LLLL yyyy", locale))
-        .replaceFirstChar { it.titlecase(locale) }
+    fun month(date: LocalDate): String = date.written(if (date.year == today.year) "LLLL" else "LLLL yyyy", locale)
+        .startUpper(locale)
 
     /* ---------------------------------------------- Change ---------------------------------------------- */
 
@@ -104,10 +109,8 @@ internal class WeightCopy(
     /** "Down 1.2 kg since 16 October." */
     fun sentence(from: WeighIn, to: WeighIn): String {
         val date = date(from)
-        val since = date.format(
-            Formatters.of(
-                strings.get(if (date.year == today.year) Res.string.weight_date_long else Res.string.weight_date_long_year), locale,
-            ),
+        val since = date.written(
+            strings.get(if (date.year == today.year) Res.string.weight_date_long else Res.string.weight_date_long_year), locale,
         )
         return moved(from, to, since, Res.string.weight_down_since, Res.string.weight_up_since, Res.string.weight_same_since)
     }
@@ -140,10 +143,10 @@ internal class WeightCopy(
         val after = entries.filter { it.id != entry.id }
         if (after.isEmpty()) return strings.get(Res.string.weight_after_none_left)
         val days = Weights.changedDays(entries, after, zone) ?: return null
-        val shown = days.first.coerceAtMost(today.toEpochDay())
-        val kg = Weights.on(after, LocalDate.ofEpochDay(shown), zone)?.let { withUnit(it.kg) } ?: return null
-        val from = LocalDate.ofEpochDay(shown)
-        val to = LocalDate.ofEpochDay(days.last.coerceAtMost(today.toEpochDay()))
+        val shown = days.first.coerceAtMost(today.toEpochDays())
+        val kg = Weights.on(after, LocalDate.fromEpochDays(shown), zone)?.let { withUnit(it.kg) } ?: return null
+        val from = LocalDate.fromEpochDays(shown)
+        val to = LocalDate.fromEpochDays(days.last.coerceAtMost(today.toEpochDays()))
         return when {
             days.first == Weights.FIRST_DAY -> strings.format(Res.string.weight_after_until_next, dayMonth(to), kg)
             to == today && from != today -> strings.format(Res.string.weight_after_from_before, dayMonth(from), kg)
@@ -152,10 +155,10 @@ internal class WeightCopy(
     }
 
     /** "9 Nov", "9 and 10 Nov", "9 Nov to 12 Nov". */
-    private fun days(from: LocalDate, to: LocalDate): String = when (ChronoUnit.DAYS.between(from, to)) {
-        0L -> dayMonth(from)
-        1L -> strings.format(
-            Res.string.weight_two_days, if (from.month == to.month && dayFirst) "${from.dayOfMonth}" else dayMonth(from), dayMonth(to),
+    private fun days(from: LocalDate, to: LocalDate): String = when (from.daysUntil(to)) {
+        0 -> dayMonth(from)
+        1 -> strings.format(
+            Res.string.weight_two_days, if (from.month == to.month && dayFirst) "${from.day}" else dayMonth(from), dayMonth(to),
         )
         else -> Ranges.of(dayMonth(from), dayMonth(to), strings)
     }
@@ -183,7 +186,7 @@ internal class WeightCopy(
 
     /** A gridline's value: whole, or with its tenth when the lines are closer than one apart. */
     fun tick(value: Float, whole: Boolean): String =
-        if (whole) "${Math.round(value)}" else written(BodyUnits.tenths(value), BodyUnits.decimalMark(locale))
+        if (whole) "${rounded(value)}" else written(BodyUnits.tenths(value), BodyUnits.decimalMark(locale))
 
     fun chartDescription(from: WeighIn, to: WeighIn): String = strings.format(
         Res.string.weight_chart, withUnit(from.kg), dayMonth(date(from)), withUnit(to.kg), dayMonth(date(to)),
@@ -199,7 +202,7 @@ internal class WeightCopy(
  * The weigh-ins of a Week, Month or Year ending [today], laid out for its chart: a slot a day, or for a year a slot a
  * week with that week's average. A slot without a weigh-in is null and the line passes over it.
  */
-internal class WeightTrend(val range: Range, entries: List<WeighIn>, private val today: LocalDate, private val zone: ZoneId) {
+internal class WeightTrend(val range: Range, entries: List<WeighIn>, private val today: LocalDate, private val zone: TimeZone) {
     /** The weigh-in a slot shows: a day's last one, or a week's average and its [last]. [from] is the slot's first day. */
     class Point(val kg: Float, val from: LocalDate, val last: WeighIn, val average: Boolean)
 
@@ -220,7 +223,7 @@ internal class WeightTrend(val range: Range, entries: List<WeighIn>, private val
     fun dateOf(slot: Int): LocalDate =
         if (range == Range.Year) Weeks.start(first).plusWeeks(slot.toLong()) else first.plusDays(slot.toLong())
 
-    private fun date(e: WeighIn): LocalDate = Instant.ofEpochSecond(e.time).atZone(zone).toLocalDate()
+    private fun date(e: WeighIn): LocalDate = Days.date(e.time, zone)
 
     private fun days(): List<Point?> {
         val byDay = entries.groupBy(::date)
@@ -229,7 +232,7 @@ internal class WeightTrend(val range: Range, entries: List<WeighIn>, private val
 
     private fun weeks(): List<Point?> {
         val byWeek = entries.groupBy { Weeks.start(date(it)) }
-        val count = ChronoUnit.WEEKS.between(Weeks.start(first), Weeks.start(today)).toInt() + 1
+        val count = Weeks.start(first).daysUntil(Weeks.start(today)) / Weeks.DAYS + 1
         return List(count) { i ->
             byWeek[dateOf(i)]?.let { w -> Point(w.map { it.kg }.average().toFloat(), dateOf(i), w.first(), average = true) }
         }
@@ -243,7 +246,7 @@ internal class WeightTrend(val range: Range, entries: List<WeighIn>, private val
  */
 internal class WeightCardFacts(val now: WeighIn, val since: WeighIn?, val line: List<WeighIn>) {
     companion object {
-        fun of(entries: List<WeighIn>, day: LocalDate, zone: ZoneId): WeightCardFacts? {
+        fun of(entries: List<WeighIn>, day: LocalDate, zone: TimeZone): WeightCardFacts? {
             val now = Weights.on(entries, day, zone) ?: return null
             val before = entries.dropWhile { it.id != now.id }
             val from = Days.end(day.minusDays(Range.Month.days.toLong()), zone)

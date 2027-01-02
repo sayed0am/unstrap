@@ -1,14 +1,15 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toKotlinTimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,7 +34,7 @@ import org.robolectric.shadows.ShadowLog
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class DailyCaloriesFailuresTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -41,18 +42,18 @@ class DailyCaloriesFailuresTest {
 
     @After fun close() = db.close()
 
-    private val from = LocalDate.of(2026, 1, 10)
+    private val from = LocalDate(2026, 1, 10)
     private val days = 5
 
     /** The database, with the read of a day's resting HR for its calories ([DailyCaloriesHistory.calories]) replaced by [read]. */
     private fun dao(read: suspend () -> Nothing): HealthDao = object : HealthDao by db.healthDao() {
-        override suspend fun restingHrOnce(from: kotlinx.datetime.LocalDate, to: kotlinx.datetime.LocalDate): List<RestingHeartRate> =
+        override suspend fun restingHrOnce(from: LocalDate, to: LocalDate): List<RestingHeartRate> =
             if (from.daysUntil(to) == Recovery.RHR_DAYS) read() else db.healthDao().restingHrOnce(from, to)
     }
 
     private suspend fun update(dao: HealthDao) = DailyCaloriesHistory(dao).updateDays(
-        from.atStartOfDay(zone).toEpochSecond(), from.plusDays(days - 1L).atStartOfDay(zone).toEpochSecond(),
-        profile(birthYear = 1990), zone.toKotlinTimeZone(), now = from.plusDays(days.toLong()).atStartOfDay(zone).toEpochSecond(),
+        Days.start(from, zone), Days.start(from.plusDays(days - 1L), zone),
+        profile(birthYear = 1990), zone, now = Days.start(from.plusDays(days.toLong()), zone),
     )
 
     @Test fun `a day that fails is logged and the others go on`() = runBlocking {

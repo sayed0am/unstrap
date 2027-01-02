@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -15,14 +16,14 @@ import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.ui.dashboard.DayUiState
 
 class SleepWeekTest {
-    private val zone = ZoneOffset.UTC
-    private val date = LocalDate.of(2026, 10, 17)
+    private val zone = TimeZone.UTC
+    private val date = LocalDate(2026, 10, 17)
 
     /** Seven nights, 23:30 to 07:00. */
     private val state = DayUiState(
-        date = date.toKotlinLocalDate(),
+        date = date,
         nights = (6L downTo 0L).map { back ->
-            val midnight = date.minusDays(back).atStartOfDay(zone).toEpochSecond()
+            val midnight = Days.start(date.minusDays(back), zone)
             sleepNight(date.minusDays(back), SleepSession(start = midnight - 30 * 60, end = midnight + 7 * 3600))
         },
     )

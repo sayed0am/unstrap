@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import kotlin.time.Clock
 import android.util.Log
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +37,7 @@ class WorkoutHeartRateRepair(
     data class Outcome(val right: List<AppWorkout>, val complete: Boolean)
 
     /** Checks the workouts of the last [LOOKBACK_S], or with [all] every one stored. */
-    suspend fun run(all: Boolean, now: Long = java.time.Instant.now().epochSecond): Outcome {
+    suspend fun run(all: Boolean, now: Long = Clock.System.now().epochSeconds): Outcome {
         val right = mutableListOf<AppWorkout>()
         var complete = true
         for (listed in dao.appWorkoutsOnce(if (all) 0 else now - LOOKBACK_S, now)) {

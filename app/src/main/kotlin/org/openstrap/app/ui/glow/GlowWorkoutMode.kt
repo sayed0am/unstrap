@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.HaloButton
@@ -49,7 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.delay
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Ranges
@@ -63,7 +65,7 @@ import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.HeartZones
@@ -93,7 +95,7 @@ fun workoutColor(r: WorkoutState.Recording, liveHeartRate: Int?, connected: Bool
 
 /** "12:34", or "1:02:03" past the hour, in the phone's digits. Text drawn in dots passes [Units.DOT_LOCALE]. */
 internal fun workoutClock(seconds: Long,
-    locale: java.util.Locale = java.util.Locale.getDefault()): String = Units.workoutClock(seconds, locale)
+    locale: PhoneLocale = phoneLocale()): String = Units.workoutClock(seconds, locale)
 
 /** [workoutClock] for the dot font, whose digits are ASCII only. */
 internal fun dotClock(seconds: Long): String = Units.workoutClock(seconds, Units.DOT_LOCALE)
@@ -309,7 +311,7 @@ internal fun RangeChart(
  * new times, [onUndo] puts back the recorded ones. Whether the sheet is open outlives a rotation.
  */
 @Composable
-internal fun rememberWorkoutTrim(summary: PhoneSummary, onTrim: (from: Long, to: Long) -> Unit, onUndo: () -> Unit): WorkoutTrim {
+internal fun rememberWorkoutTrim(summary: WorkoutSummaryData, onTrim: (from: Long, to: Long) -> Unit, onUndo: () -> Unit): WorkoutTrim {
     val open = rememberSaveable { mutableStateOf(false) }
     return WorkoutTrim(summary, open, onTrim, onUndo)
 }
@@ -317,7 +319,7 @@ internal fun rememberWorkoutTrim(summary: PhoneSummary, onTrim: (from: Long, to:
 /** What [rememberWorkoutTrim] gives the page: the sheet's open state, and what Save and Undo do. */
 @androidx.compose.runtime.Stable
 internal class WorkoutTrim(
-    val summary: PhoneSummary,
+    val summary: WorkoutSummaryData,
     private val shown: androidx.compose.runtime.MutableState<Boolean>,
     val save: (from: Long, to: Long) -> Unit,
     val undo: () -> Unit,
@@ -332,7 +334,7 @@ internal class WorkoutTrim(
  * stopped), or a trim. Nothing while they're as recorded. [onCard] puts Undo on a card's glass.
  */
 @Composable
-internal fun TrimNote(summary: PhoneSummary, onUndo: () -> Unit, modifier: Modifier = Modifier, onCard: Boolean = true) {
+internal fun TrimNote(summary: WorkoutSummaryData, onUndo: () -> Unit, modifier: Modifier = Modifier, onCard: Boolean = true) {
     val text = trimNote(summary) ?: return
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically) {
         HaloNote(text, Modifier.weight(1f))
@@ -344,7 +346,7 @@ internal fun TrimNote(summary: PhoneSummary, onUndo: () -> Unit, modifier: Modif
 }
 
 /** The words of [TrimNote], null while the workout's times are as recorded. */
-internal fun trimNote(summary: PhoneSummary, strings: Strings = Strings.app): String? {
+internal fun trimNote(summary: WorkoutSummaryData, strings: Strings = Strings.app): String? {
     val a = summary.analysis
     val untouched = a.shownStart == a.workout.start
     val recorded = a.recordedEnd ?: return if (untouched) null else strings.format(Res.string.glow_workout_trim_start, clock(a.shownStart))

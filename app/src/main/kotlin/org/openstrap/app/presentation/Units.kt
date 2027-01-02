@@ -1,16 +1,21 @@
 package org.openstrap.app.presentation
 
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.clockTime
+import org.openstrap.ui.presentation.written
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.clockNumber
+import org.openstrap.ui.presentation.decimalNumber
+import org.openstrap.ui.presentation.groupedNumber
+import org.openstrap.ui.presentation.wholeNumber
+import org.openstrap.ui.presentation.PLAIN_LOCALE
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.presentation.dotGrouped
 import org.openstrap.core.settings.UnitSetting
 import org.openstrap.core.settings.UnitSystem
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.DecimalStyle
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -42,13 +47,13 @@ import org.openstrap.ui.words.*
  * 10. Strap out of date. One threshold, 3 hours, and one low battery level, 15% ([StrapBands]).
  *
  * Every function takes the locale it writes in, the phone's by default. Text drawn in the dot font passes [DOT_LOCALE]
- * or uses [dotFormat], since the font has only ASCII digits and both marks but no other script's digits.
+ * or uses [dotDecimal], since the font has only ASCII digits and both marks but no other script's digits.
  */
 // One entry point for every number a person reads, so each format has one home and one rule.
 @Suppress("TooManyFunctions")
 object Units {
     /** The locale for text drawn in the dot font: ASCII digits and a dot decimal mark. */
-    val DOT_LOCALE: Locale = Locale.ROOT
+    val DOT_LOCALE: PhoneLocale = PLAIN_LOCALE
 
     /** In front of a distance worked out from steps rather than measured. */
     const val FROM_STEPS = "≈ "
@@ -125,7 +130,7 @@ object Units {
      * [fromSteps]. In miles "3.11 mi" and "3.1 mi", and "528 ft" under a tenth of a mile. Null under [SHOWN_FROM_METERS].
      */
     fun distance(
-        meters: Float, precision: Precision, fromSteps: Boolean = false, locale: Locale = Locale.getDefault(),
+        meters: Float, precision: Precision, fromSteps: Boolean = false, locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String? {
         if (meters < SHOWN_FROM_METERS) return null
@@ -138,12 +143,12 @@ object Units {
     }
 
     /** [meters] in the small unit whatever its size, with none of [distance]'s floor: "0 m", "8 m", "528 ft". */
-    fun minorText(meters: Float, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun minorText(meters: Float, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         strings.format(if (isImperial) Res.string.core_unit_ft else Res.string.core_unit_meters, minor(meters, locale))
 
     /** [meters] as a number and its unit drawn apart: "5.21" "km", "820" "m", "3.11" "mi", "528" "ft". Null under [SHOWN_FROM_METERS]. */
     fun figure(
-        meters: Float, precision: Precision, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+        meters: Float, precision: Precision, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app,
     ): Figure? = when {
         meters < SHOWN_FROM_METERS -> null
         isMajor(meters) -> Figure(major(meters, precision, locale), majorUnit(strings))
@@ -151,50 +156,50 @@ object Units {
     }
 
     /** [meters] as a number of km or miles alone, for a figure with its unit drawn apart ([majorUnit]): "5.21". */
-    fun major(meters: Float, precision: Precision, locale: Locale = Locale.getDefault()): String =
-        String.format(locale, "%.${precision.decimals}f", meters / majorMeters)
+    fun major(meters: Float, precision: Precision, locale: PhoneLocale = phoneLocale()): String =
+        decimalNumber(meters / majorMeters, precision.decimals, locale)
 
     /** Whole metres or feet, cut rather than rounded so 999.6 m never reads as a kilometre's 1000. */
-    fun minor(meters: Float, locale: Locale = Locale.getDefault()): String =
-        String.format(locale, "%d", (if (isImperial) meters * FEET_PER_METER else meters).toInt())
+    fun minor(meters: Float, locale: PhoneLocale = phoneLocale()): String =
+        wholeNumber((if (isImperial) meters * FEET_PER_METER else meters).toInt(), locale)
 
     /**
      * A distance goal's number in km or miles to at most [places] decimals, trailing zeros dropped, always with a dot
      * (it is typed back as written): "5", "7.5", "21.1".
      */
     fun goalNumber(meters: Int, places: Int): String =
-        String.format(Locale.ROOT, "%.${places}f", meters / majorMeters.toDouble()).trimEnd('0').trimEnd('.')
+        decimalNumber(meters / majorMeters.toDouble(), places, PLAIN_LOCALE).trimEnd('0').trimEnd('.')
 
     /**
      * Speed from [secondsPerKm], one decimal, in km/h or mph ([speedUnit]); null with none or slower than [Pace.SLOWEST_S].
      */
-    fun speed(secondsPerKm: Double?, locale: Locale = Locale.getDefault()): String? =
+    fun speed(secondsPerKm: Double?, locale: PhoneLocale = phoneLocale()): String? =
         secondsPerKm?.takeIf { it > 0 && it < Pace.SLOWEST_S }?.let {
-            String.format(locale, "%.1f", KMH_SECONDS / it / (splitMeters / METERS_PER_KM))
+            decimalNumber(KMH_SECONDS / it / (splitMeters / METERS_PER_KM), 1, locale)
         }
 
     private const val KMH_SECONDS = 3600.0
 
     /** A count with the language's grouping: "23,410" steps, "23.410" in German. In dots ([DOT_LOCALE]), [dotGrouped]. */
-    fun count(n: Long, locale: Locale = Locale.getDefault()): String =
-        if (locale == DOT_LOCALE) dotGrouped(String.format(locale, "%d", n)) else String.format(locale, "%,d", n)
+    fun count(n: Long, locale: PhoneLocale = phoneLocale()): String =
+        if (locale == DOT_LOCALE) dotGrouped(wholeNumber(n, locale)) else groupedNumber(n, locale)
 
     /** [count] for an Int. */
-    fun count(n: Int, locale: Locale = Locale.getDefault()): String = count(n.toLong(), locale)
+    fun count(n: Int, locale: PhoneLocale = phoneLocale()): String = count(n.toLong(), locale)
 
     /** [v] with [places] decimals in the phone's language, for text: "1.4", "1,4" in German. */
-    fun decimal(v: Number, places: Int, locale: Locale = Locale.getDefault()): String = String.format(locale, "%.${places}f", v)
+    fun decimal(v: Number, places: Int, locale: PhoneLocale = phoneLocale()): String = decimalNumber(v.toDouble(), places, locale)
 
     /** A length of time: "40 min", "7 h", "7 h 40", "7 h 05". Under a minute is "0 min". */
-    fun duration(seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun duration(seconds: Long, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         val minutes = seconds.coerceAtLeast(0) / MINUTE
         val h = minutes / MINUTES_PER_HOUR
         val m = minutes % MINUTES_PER_HOUR
         // The numbers are written in [locale] here, so a caller's locale wins over the app's language for digits.
         return when {
-            h == 0L -> strings.format(Res.string.core_unit_minutes, String.format(locale, "%d", m))
-            m == 0L -> strings.format(Res.string.core_unit_hours, String.format(locale, "%d", h))
-            else -> strings.format(Res.string.core_unit_hours_minutes, String.format(locale, "%d", h), String.format(locale, "%02d", m))
+            h == 0L -> strings.format(Res.string.core_unit_minutes, wholeNumber(m, locale))
+            m == 0L -> strings.format(Res.string.core_unit_hours, wholeNumber(h, locale))
+            else -> strings.format(Res.string.core_unit_hours_minutes, wholeNumber(h, locale), wholeNumber(m, locale, digits = 2))
         }
     }
 
@@ -202,38 +207,38 @@ object Units {
      * [duration] for a figure drawn in the dot font ([locale] is [DOT_LOCALE] there): "7 h 40", "40 min". The big number
      * draws the digits as dots and the unit words small between them, so a length never takes a clock's look ("7:40").
      */
-    fun clockDuration(seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun clockDuration(seconds: Long, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         duration(seconds, locale, strings)
 
     /**
      * A finished workout's length, or a gap between two, written as every length is: "45 s" under a minute, "1 min 22"
      * under an hour, "1 h 02" from an hour. Seconds drop out from the hour, as in [duration].
      */
-    fun length(seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun length(seconds: Long, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         val s = seconds.coerceAtLeast(0)
         return when {
-            s < MINUTE -> strings.format(Res.string.core_unit_seconds, String.format(locale, "%d", s))
+            s < MINUTE -> strings.format(Res.string.core_unit_seconds, wholeNumber(s, locale))
             s < HOUR -> strings.format(
-                Res.string.core_unit_minutes_seconds, String.format(locale, "%d", s / MINUTE), String.format(locale, "%02d", s % MINUTE),
+                Res.string.core_unit_minutes_seconds, wholeNumber(s / MINUTE, locale), wholeNumber(s % MINUTE, locale, digits = 2),
             )
             else -> duration(s, locale, strings)
         }
     }
 
     /** The workout timer: "12:34", or "1:02:03" past the hour. */
-    fun workoutClock(seconds: Long, locale: Locale = Locale.getDefault()): String =
-        if (seconds >= HOUR) String.format(locale, "%d:%02d:%02d", seconds / HOUR, seconds / MINUTE % MINUTES_PER_HOUR, seconds % MINUTE)
-        else String.format(locale, "%d:%02d", seconds / MINUTE, seconds % MINUTE)
+    fun workoutClock(seconds: Long, locale: PhoneLocale = phoneLocale()): String =
+        if (seconds >= HOUR) clockNumber(locale, seconds / HOUR, seconds / MINUTE % MINUTES_PER_HOUR, seconds % MINUTE)
+        else clockNumber(locale, seconds / MINUTE, seconds % MINUTE)
 
     /** A finished workout's length, or a gap between two: [length]. The running timer is [workoutClock]. */
-    fun secondsOrClock(seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun secondsOrClock(seconds: Long, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         length(seconds, locale, strings)
 }
 
 /** A change against your usual, with its sign: "+3", "−3", or "±0" when it rounds to nothing, never "-0". */
 object Signed {
-    fun of(v: Int, locale: Locale = Locale.getDefault()): String {
-        val text = String.format(locale, "%d", abs(v))
+    fun of(v: Int, locale: PhoneLocale = phoneLocale()): String {
+        val text = wholeNumber(abs(v), locale)
         return when {
             v > 0 -> "+$text"
             v < 0 -> "−$text"
@@ -242,8 +247,8 @@ object Signed {
     }
 
     /** [v] to [decimals] places with its sign: "+0.4", "−3", "±0.0". */
-    fun of(v: Float, decimals: Int, locale: Locale = Locale.getDefault()): String {
-        val text = String.format(locale, "%.${decimals}f", abs(v))
+    fun of(v: Float, decimals: Int, locale: PhoneLocale = phoneLocale()): String {
+        val text = decimalNumber(abs(v), decimals, locale)
         // Decided on the rounded value, not the text, so a comma decimal mark can't make "0,0" read as a change.
         val rounded = (abs(v) * TEN.pow(decimals)).roundToLong()
         return when {
@@ -275,14 +280,14 @@ object Pace {
      * A pace as a clock alone, "5:24", for a figure with its unit drawn apart ([Units.paceUnit]), per mile in miles.
      * Null with none or slower than [SLOWEST_S] a km.
      */
-    fun clock(secondsPerKm: Double?, locale: Locale = Locale.getDefault()): String? {
+    fun clock(secondsPerKm: Double?, locale: PhoneLocale = phoneLocale()): String? {
         if (secondsPerKm == null || secondsPerKm <= 0.0 || secondsPerKm > SLOWEST_S) return null
-        val s = Math.round(secondsPerKm * Units.splitMeters / Units.METERS_PER_KM)
-        return String.format(locale, "%d:%02d", s / Units.MINUTE, s % Units.MINUTE)
+        val s = rounded(secondsPerKm * Units.splitMeters / Units.METERS_PER_KM)
+        return clockNumber(locale, s / Units.MINUTE, s % Units.MINUTE)
     }
 
     /** A pace with its unit, "5:24/km" or "8:40/mi", null as for [clock]. */
-    fun text(secondsPerKm: Double?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? =
+    fun text(secondsPerKm: Double?, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String? =
         clock(secondsPerKm, locale)?.let { strings.format(Units.res(Res.string.core_unit_pace, Res.string.core_unit_pace_mi), it) }
 }
 
@@ -291,18 +296,18 @@ object TimeOfDay {
     private const val MINUTES_PER_DAY = 1440
 
     /** [epoch] as a time of day: "22:30", or "10:30 PM" on a 12 hour phone. [use24Hour] is the phone's setting ([ClockSetting]). */
-    fun format(epoch: Long, zone: ZoneId, use24Hour: Boolean = ClockSetting.use24Hour, locale: Locale = Locale.getDefault()): String =
-        Instant.ofEpochSecond(epoch).atZone(zone).format(formatter(use24Hour, locale))
+    fun format(epoch: Long, zone: TimeZone, use24Hour: Boolean = ClockSetting.use24Hour, locale: PhoneLocale = phoneLocale()): String =
+        clockTime(epoch, zone).written(pattern(use24Hour), locale)
 
     /** A wall clock time with no date. */
-    fun format(time: LocalTime, use24Hour: Boolean = ClockSetting.use24Hour, locale: Locale = Locale.getDefault()): String =
-        time.format(formatter(use24Hour, locale))
+    fun format(time: LocalTime, use24Hour: Boolean = ClockSetting.use24Hour, locale: PhoneLocale = phoneLocale()): String =
+        time.written(pattern(use24Hour), locale)
 
     /** Minutes since midnight, wrapping past either end of the day: 1470 is "00:30". */
-    fun minutes(minutes: Int, use24Hour: Boolean = ClockSetting.use24Hour, locale: Locale = Locale.getDefault()): String =
-        format(LocalTime.ofSecondOfDay(Math.floorMod(minutes, MINUTES_PER_DAY) * Units.MINUTE), use24Hour, locale)
+    fun minutes(minutes: Int, use24Hour: Boolean = ClockSetting.use24Hour, locale: PhoneLocale = phoneLocale()): String =
+        format(LocalTime.fromSecondOfDay(minutes.mod(MINUTES_PER_DAY) * Units.MINUTE.toInt()), use24Hour, locale)
 
-    private fun formatter(use24Hour: Boolean, locale: Locale) = Formatters.of(if (use24Hour) "HH:mm" else "h:mm a", locale)
+    private fun pattern(use24Hour: Boolean) = if (use24Hour) "HH:mm" else "h:mm a"
 }
 
 /**
@@ -315,19 +320,8 @@ object ClockSetting {
 }
 
 /**
- * [String.format] for text drawn in the dot font: ASCII digits and a dot decimal mark whatever the phone's language,
- * since the font has no other script's digits and a comma would read as a thousands mark. Big numbers are grouped
+ * [v] with [places] decimals as text drawn in the dot font: ASCII digits and a dot decimal mark whatever the phone's
+ * language, since the font has no other script's digits and a comma would read as a thousands mark. Big numbers are grouped
  * by a space ([dotGrouped]).
  */
-fun dotFormat(format: String, vararg args: Any?): String = dotGrouped(String.format(Units.DOT_LOCALE, format, *args))
-
-/**
- * Date and time formatters by pattern and locale, built once each. They write the locale's own digits
- * ([DecimalStyle.of]), so an Arabic phone's clocks and dates match its other numbers: a plain pattern would keep ASCII.
- */
-internal object Formatters {
-    private val cache = ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
-
-    fun of(pattern: String, locale: Locale): DateTimeFormatter =
-        cache.getOrPut(pattern to locale) { DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)) }
-}
+fun dotDecimal(v: Float, places: Int): String = dotGrouped(decimalNumber(v, places, Units.DOT_LOCALE))

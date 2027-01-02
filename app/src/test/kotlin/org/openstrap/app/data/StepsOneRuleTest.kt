@@ -1,7 +1,8 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneId
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -23,7 +24,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class StepsOneRuleTest {
-    private val zone = ZoneId.of("Asia/Kathmandu")
+    private val zone = TimeZone.of("Asia/Kathmandu")
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -33,8 +34,8 @@ class StepsOneRuleTest {
     @After fun close() = db.close()
 
     @Test fun `a minute over 250 steps counts nowhere`() = runTest {
-        val day = LocalDate.of(2026, 1, 15)
-        val from = day.atStartOfDay(zone).toEpochSecond()
+        val day = LocalDate(2026, 1, 15)
+        val from = Days.start(day, zone)
         val to = from + 86_399
         // A real minute, one past the limit, the strap's 0xFFFF sentinel and a negative one.
         val minutes = listOf(120, 251, 65_535, -1).mapIndexed { i, steps -> ActivityMinute(from + 3600 + i * 60L, steps, 0, 0, null) }

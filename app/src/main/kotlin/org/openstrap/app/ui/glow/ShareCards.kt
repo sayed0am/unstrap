@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.radians
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.BigNumberText
 import org.openstrap.ui.parts.PeakBars
@@ -53,8 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.Instant
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import kotlin.math.cos
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.EarnedLine
@@ -66,7 +68,7 @@ import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.FamilySummary
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.core.scores.Phases
@@ -149,13 +151,13 @@ internal sealed class StoryCard(
 
 /** The card for [summary]'s workout of [family], from the [hero] its summary shows and what it [earned]. */
 internal fun storyCard(
-    family: Workouts.Family, summary: PhoneSummary, hero: SummaryHero, earned: List<EarnedLine>,
-    zone: ZoneId = ZoneId.systemDefault(), strings: Strings = Strings.app,
+    family: Workouts.Family, summary: WorkoutSummaryData, hero: SummaryHero, earned: List<EarnedLine>,
+    zone: TimeZone = phoneZone(), strings: Strings = Strings.app,
 ): StoryCard {
     val a = summary.analysis
     val active = a.activeSeconds
     val readings = FamilySummary.readings(summary)
-    val date = DayWords.monthDay(Instant.ofEpochSecond(a.shownStart).atZone(zone).toLocalDate())
+    val date = DayWords.monthDay(Days.date(a.shownStart, zone))
     val sport = a.sportName
     val (minutes, minUnit) = minutesFigure(active, strings)
     val chips = listOfNotNull(
@@ -217,7 +219,7 @@ private const val MAX_STATS = 3
 
 /** An intervals card: the reps or rounds done of those planned and each one's peak, then the [peak], the work and the [time]. */
 private fun roundsCard(
-    summary: PhoneSummary, date: String, minutes: Pair<String, String>, peak: List<StoryStat>, time: StoryStat,
+    summary: WorkoutSummaryData, date: String, minutes: Pair<String, String>, peak: List<StoryStat>, time: StoryStat,
     chips: List<StoryChip>, strings: Strings,
 ): StoryCard.Rounds {
     val a = summary.analysis
@@ -311,7 +313,7 @@ internal object StoryRouteShape {
      */
     fun fit(points: List<Route.Point>, width: Float, height: Float): List<Offset> {
         if (points.size < 2) return emptyList()
-        val narrow = cos(Math.toRadians(points.sumOf { it.lat } / points.size))
+        val narrow = cos(radians(points.sumOf { it.lat } / points.size))
         val xs = points.map { it.lon * narrow }
         val ys = points.map { -it.lat }
         val spanX = xs.max() - xs.min()

@@ -1,5 +1,8 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.today
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -41,8 +44,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** What automatic backup writes into a real folder, and above all what it deletes there (#95). */
 @RunWith(RobolectricTestRunner::class)
@@ -63,7 +64,7 @@ class AutoBackupFolderTest {
     }
     private lateinit var dir: File
     private lateinit var backup: AutoBackup
-    private val today = LocalDate.now(ZoneOffset.UTC)
+    private val today = today(TimeZone.UTC)
     private val others = listOf("photo.jpg", "notes.zip", "unstrap-backup-2020-01-01 (1).zip")
 
     @Before fun setUp() {
@@ -75,7 +76,7 @@ class AutoBackupFolderTest {
             writePermission = android.Manifest.permission.MANAGE_DOCUMENTS
         }
         Robolectric.buildContentProvider(FolderProvider::class.java).create(info)
-        backup = AutoBackup(context, settings, flowOf(true), workout, backups, ZoneOffset.UTC)
+        backup = AutoBackup(context, settings, flowOf(true), workout, backups, TimeZone.UTC)
         val tree = DocumentsContract.buildTreeDocumentUri(AUTHORITY, FolderProvider.ROOT)
         context.contentResolver.takePersistableUriPermission(
             tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,

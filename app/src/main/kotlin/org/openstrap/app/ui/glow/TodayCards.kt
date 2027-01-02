@@ -2,6 +2,12 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.History
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.Weeks
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.written
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloTitle
@@ -24,14 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
-import kotlinx.datetime.toJavaDayOfWeek
-import kotlinx.datetime.toKotlinDayOfWeek
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.day
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.pictures.WeekRings
 import org.openstrap.ui.theme.MetricColors
@@ -59,17 +60,17 @@ internal fun WeekCard(
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     // The phone's own week, as everywhere else and on the page it opens ([TodayCopy.thisWeek]).
-    val firstDay = remember { org.openstrap.app.data.Weeks.firstDay() }
-    val start = org.openstrap.app.data.Weeks.start(state.javaDate, firstDay)
-    val end = start.plusDays(org.openstrap.app.data.Weeks.DAYS - 1L)
+    val firstDay = remember { Weeks.firstDay() }
+    val start = Weeks.start(state.date, firstDay)
+    val end = start.plusDays(Weeks.DAYS - 1L)
     val stored by remember(start, history) {
         history?.invoke(Metric.Steps.daily, start, end) ?: kotlinx.coroutines.flow.flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
-    val today = java.time.LocalDate.now()
-    val week = remember(stored, state.javaDate, state.steps, goal, today) {
+    val today = today()
+    val week = remember(stored, state.date, state.steps, goal, today) {
         org.openstrap.ui.dashboard.stepsWeek(
             state.date, state.steps, goal, stored.associate { it.date to it.value.roundToInt() },
-            today.toKotlinLocalDate(), firstDay.toKotlinDayOfWeek(),
+            today, firstDay,
         )
     }
     val shares = week.days.map { (_, steps) -> steps?.let { if (goal > 0) it.toFloat() / goal else 0f } }
@@ -87,7 +88,7 @@ internal fun WeekCard(
         Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
             week.days.forEach { (day, _) ->
                 Text(
-                    day.dayOfWeek.toJavaDayOfWeek().getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                    day.dayOfWeek.written(NameLength.Narrow, locale),
                     Modifier.weight(1f), color = if (day == state.date) Color.White else AppType.footnoteColor,
                     style = AppType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                 )
@@ -100,7 +101,7 @@ internal fun WeekCard(
 
 /** A row of a body list: a value against your [normal] ([org.openstrap.app.ui.glow.rememberNormal]). */
 internal class BodyRow(
-    val name: String, val color: Color, val value: Float?, val normal: org.openstrap.core.scores.History.Normal?, val unit: String, val metric: Metric,
+    val name: String, val color: Color, val value: Float?, val normal: History.Normal?, val unit: String, val metric: Metric,
     /** What the row says while its normal is forming, "Learning, 5 of 7 nights"; null for the plain word. */
     val learning: String? = null,
     /** Where [value] comes from, when it isn't a plain figure read against [normal]. */
@@ -133,7 +134,7 @@ internal fun BodyList(
     ListPanel(modifier, title = title, note = stringResource(Res.string.glow_today_against_normal), marker = upTo) {
         rows.forEachIndexed { i, r ->
             val source = r.source
-            val direction = if (source is BodyValue.Latest) null else org.openstrap.core.scores.History.status(r.value, r.normal)
+            val direction = if (source is BodyValue.Latest) null else History.status(r.value, r.normal)
             val tag = org.openstrap.app.ui.dashboard.bodyTag(r.metric, direction)
             MetricRow(
                 r.name, r.color, r.value?.let { r.metric.formatWithUnit(it) },

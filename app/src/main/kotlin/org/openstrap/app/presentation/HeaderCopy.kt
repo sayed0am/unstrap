@@ -1,8 +1,11 @@
 package org.openstrap.app.presentation
 
-import java.time.LocalDate
-import java.util.Locale
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.Workouts
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.today.Moment
 import org.openstrap.ui.words.*
 
@@ -10,7 +13,7 @@ import org.openstrap.ui.words.*
  * The header's title for [date] on Today, by [DayWords]: "Today", "Yesterday", the weekday within the week ("Tuesday"),
  * then the date ("Tue 21 Oct").
  */
-fun dayTitle(date: LocalDate, today: LocalDate = LocalDate.now(), locale: Locale = Locale.getDefault()): String =
+fun dayTitle(date: LocalDate, today: LocalDate = today(), locale: PhoneLocale = phoneLocale()): String =
     DayWords.relative(date, today, locale)
 
 /**
@@ -19,7 +22,7 @@ fun dayTitle(date: LocalDate, today: LocalDate = LocalDate.now(), locale: Locale
  * the one recording, or the last one done.
  */
 fun todayTitle(
-    moment: Moment, date: LocalDate, sportType: Int? = null, today: LocalDate = LocalDate.now(), locale: Locale = Locale.getDefault(),
+    moment: Moment, date: LocalDate, sportType: Int? = null, today: LocalDate = today(), locale: PhoneLocale = phoneLocale(),
     strings: Strings = Strings.app,
 ): String =
     if (date < today) dayTitle(date, today, locale) else when (moment) {
@@ -104,4 +107,4 @@ internal fun sportOne(sportType: Int, strings: Strings = Strings.app): String =
 
 /** A sport as what you're doing ("Running"), for the header during it; its name where no verb reads well. */
 internal fun sportDoing(sportType: Int, strings: Strings = Strings.app): String =
-    shortSport(sportType)?.let { strings.get(it.doing) } ?: org.openstrap.core.scores.Workouts.sportName(sportType)
+    shortSport(sportType)?.let { strings.get(it.doing) } ?: Workouts.sportName(sportType)

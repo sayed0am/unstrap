@@ -1,8 +1,10 @@
 package org.openstrap.app.widget
 
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,8 +12,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.data.endingOn
-import org.openstrap.app.data.weekOthers
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TabCopy
@@ -24,10 +24,10 @@ import org.openstrap.core.scores.SleepHistory
 
 /** Widgets spec 3.2: what the Sleep widget shows in each state, from the Sleep tab's own sums and copy, and how it fits. */
 class SleepWidgetModelTest {
-    private val zone: ZoneId = ZoneOffset.UTC
-    private val today = LocalDate.of(2026, 10, 24)
+    private val zone: TimeZone = TimeZone.UTC
+    private val today = LocalDate(2026, 10, 24)
 
-    private fun at(date: LocalDate, h: Int, m: Int) = date.atTime(h, m).atZone(zone).toEpochSecond()
+    private fun at(date: LocalDate, h: Int, m: Int) = date.atTime(h, m).epochSeconds(zone)
 
     /** The mockup's night: 22:58 to 06:56, Deep 1 h 32, REM 1 h 41, Light 4 h 27, Awake 18 min, woke 3 times, 82. */
     private val start = at(today.minusDays(1), 22, 58)

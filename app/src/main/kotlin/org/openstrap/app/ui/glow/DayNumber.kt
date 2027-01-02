@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.presentation.decimalNumber
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.text
@@ -24,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.parts.Motion
@@ -128,17 +129,9 @@ private const val ROLL_TRAVEL = 3
 private const val GROUPED_FROM_DIGITS = 4
 
 /** A figure written as a plain number ("72", "8432", "26 120", "14.6"): its value, and how to write another like it. */
-private class PlainNumber(val number: Float, decimals: Int, grouped: Boolean) {
-    /** Made once, not on every frame of a count. Only the composition writes with it, on the main thread. */
-    private val format = java.text.NumberFormat.getNumberInstance(Units.DOT_LOCALE).apply {
-        minimumFractionDigits = decimals
-        maximumFractionDigits = decimals
-        isGroupingUsed = false
-    }
-    private val grouped = grouped
-
+private class PlainNumber(val number: Float, private val decimals: Int, private val grouped: Boolean) {
     /** Grouped the dot font's way ([Units.dotGrouped]) when the figure was. */
-    fun write(n: Float): String = format.format(n.toDouble()).let { if (grouped) dotGrouped(it) else it }
+    fun write(n: Float): String = decimalNumber(n, decimals, Units.DOT_LOCALE).let { if (grouped) dotGrouped(it) else it }
 
     companion object {
         private val SHAPE = Regex("""^(\d{1,3}([, \u2009]\d{3})+|\d+)(\.\d+)?$""")

@@ -1,10 +1,19 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.DayStat
+import kotlinx.datetime.DayOfWeek
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.ui.presentation.NameLength
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusYears
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.text
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 import java.util.Locale
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,7 +29,7 @@ import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.testing.workout
 import org.openstrap.ui.drawing.DotFont
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.HeartZones
@@ -31,7 +40,7 @@ import org.openstrap.core.scores.Workouts
 
 /** The glow screens write numbers, times and days through presentation/, and the dot font only gets what it can draw. */
 class GlowFormatTest {
-    @get:Rule val zone = ZoneRule(ZoneOffset.UTC)
+    @get:Rule val zone = ZoneRule(TimeZone.UTC)
 
     /** Runs [block] with the phone in [locale], then puts the default back. */
     private fun <T> inLocale(locale: Locale, block: () -> T): T {
@@ -44,9 +53,9 @@ class GlowFormatTest {
 
     private val start = 1_792_000_000L
 
-    private fun run(meters: Float, seconds: Long = 1800): PhoneSummary {
+    private fun run(meters: Float, seconds: Long = 1800): WorkoutSummaryData {
         val w = AppWorkout(start, start + seconds, 1, distanceMeters = meters)
-        return PhoneSummary(WorkoutRecorder.analyse(w, emptyList(), 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null, distanceMeters = meters)
+        return WorkoutSummaryData(WorkoutRecorder.analyse(w, emptyList(), 190, HeartZones.STANDARD), emptyList(), start, start + seconds, null, distanceMeters = meters)
     }
 
     @Test fun `numbers drawn in dots keep ASCII digits and a dot in every language`() {
@@ -90,7 +99,7 @@ class GlowFormatTest {
     }
 
     @Test fun `a time of day follows the phone's 12 or 24 hour setting`() {
-        val t = LocalDate.of(2026, 10, 21).atTime(22, 30).toEpochSecond(ZoneOffset.UTC)
+        val t = LocalDate(2026, 10, 21).atTime(22, 30).epochSeconds(TimeZone.UTC)
         val saved = ClockSetting.use24Hour
         try {
             inLocale(Locale.US) {
@@ -106,16 +115,16 @@ class GlowFormatTest {
 
     @Test fun `a heading names the day as DayWords does`() {
         inLocale(Locale.UK) {
-            val today = LocalDate.now()
+            val today = today()
             assertEquals("Today", dayName(today))
             assertEquals("Yesterday", dayName(today.minusDays(1)))
-            assertEquals(today.minusDays(3).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.UK), dayName(today.minusDays(3)))
+            assertEquals(today.minusDays(3).dayOfWeek.written(NameLength.Full, Locale.UK), dayName(today.minusDays(3)))
         }
     }
 
     @Test fun `chart labels are one weekday, day and month form`() {
         inLocale(Locale.UK) {
-            val d = LocalDate.of(2026, 10, 21)
+            val d = LocalDate(2026, 10, 21)
             assertEquals("Wed", DayWords.weekdayShort(d))
             assertEquals("36,5", Metric.SkinTemperature.format(36.54f, Locale.GERMANY))
             assertEquals("13.860", Metric.Steps.format(13_860f, Locale.GERMANY))
@@ -164,11 +173,11 @@ class GlowFormatTest {
     }
 
     @Test fun `a year's chart groups weeks from the locale's first day`() {
-        val end = LocalDate.of(2026, 10, 21)
+        val end = LocalDate(2026, 10, 21)
         val start = end.minusDays(364)
-        val days = generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }
-            .map { org.openstrap.core.scores.DayStat(it.toKotlinLocalDate(), 50f, 50f, 50f, 1) }.toList()
-        for ((locale, first) in listOf(Locale.US to java.time.DayOfWeek.SUNDAY, Locale.GERMANY to java.time.DayOfWeek.MONDAY)) inLocale(locale) {
+        val days = generateSequence(start) { it.plusDays(1) }.takeWhile { it <= end }
+            .map { DayStat(it, 50f, 50f, 50f, 1) }.toList()
+        for ((locale, first) in listOf(Locale.US to DayOfWeek.SUNDAY, Locale.GERMANY to DayOfWeek.MONDAY)) inLocale(locale) {
             val (values, _, dates) = series(org.openstrap.app.presentation.Range.Year, days, start, end)
             assertTrue(dates.all { it.dayOfWeek == first })
             // Every week finds its average: the chart and History start weeks on the same day.

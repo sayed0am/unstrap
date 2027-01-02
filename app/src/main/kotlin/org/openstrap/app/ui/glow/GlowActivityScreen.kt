@@ -2,6 +2,16 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Recovery
+import org.openstrap.core.scores.UsualSteps
+import org.openstrap.core.scores.WorkoutSuggestions
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.clockNow
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.CardTone
@@ -67,11 +77,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
-import org.openstrap.app.data.day
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.presentation.Metric
@@ -96,12 +104,9 @@ import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.Wear
 import org.openstrap.app.ui.dashboard.activityCards
 import org.openstrap.app.ui.dashboard.goalTag
-import org.openstrap.app.ui.dashboard.heartPointsOn
-import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.recoveryOffStatus
-import org.openstrap.app.ui.dashboard.stepsFacts
 import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.drawing.LightAngle
 import org.openstrap.ui.drawing.limeHero
@@ -155,7 +160,7 @@ fun GlowActivityScreen(
     modifier: Modifier = Modifier,
     onStartWorkout: (Int) -> Unit = {},
     onAllSports: () -> Unit = {},
-    suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion? = null,
+    suggestion: WorkoutSuggestions.Suggestion? = null,
     onSaveSuggestion: () -> Unit = {},
     onDismissSuggestion: () -> Unit = {},
     onAddWorkout: () -> Unit = {},
@@ -165,14 +170,14 @@ fun GlowActivityScreen(
     history: org.openstrap.app.ui.dashboard.DailyHistory? = null,
     /** Opens a detail over the tab: the Activity details behind the Small pair, Load and the Today list. */
     onOpen: (org.openstrap.app.ui.dashboard.Detail) -> Unit = {},
-    /** Your usual steps by the end of each hour ([org.openstrap.core.scores.UsualSteps]); null until there's a usual. */
+    /** Your usual steps by the end of each hour ([UsualSteps]); null until there's a usual. */
     usualSteps: List<Float>? = null,
     /** How much of the day the strap was worn, for the Partial day tag ([org.openstrap.app.ui.dashboard.wear]). */
     wear: Wear? = null,
 ) {
     val open = { s: Score -> onOpen(Detail.OfScore(s)) }
     val list = rememberLazyListState()
-    val isToday = state.javaDate == LocalDate.now()
+    val isToday = state.date == today()
     // Your three most used first, as on a phone; a wider card goes on with the rest you use, then the everyday sports,
     // one tile per sport whichever kind.
     val sports = remember(workouts) {
@@ -182,13 +187,13 @@ fun GlowActivityScreen(
         }
         shown.toList()
     }
-    val stored = activity.heartPointsOn(state.javaDate)
-    val heartPoints = state.pai?.total ?: stored[state.javaDate]?.total
+    val stored = activity.heartPointsOn(state.date)
+    val heartPoints = state.pai?.total ?: stored[state.date]?.total
     val r = recovery
     val live = liveHeartRate?.takeIf { isToday }
     org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
     val slots = activityCards(ActivityFacts(isToday = isToday, suggestion = suggestion != null, live = live != null))
-    val restingRange = rememberNormal(Metric.RestingHr, state.javaDate, history)
+    val restingRange = rememberNormal(Metric.RestingHr, state.date, history)
     // A partial day lowers the steps and the day's totals: those two cards carry the tag (spec 4.3).
     var partialInfo by rememberSaveable { mutableStateOf(false) }
     // Built once, so the cards given it can skip (audit K11).
@@ -218,7 +223,7 @@ fun GlowActivityScreen(
                         )
                     }
                     ActivityCard.HeartPoints -> {
-                        val week = remember(stored, state.javaDate, state.pai) { heartPointsWeek(state.javaDate, stored, state.pai?.daily) }
+                        val week = remember(stored, state.date, state.pai) { heartPointsWeek(state.date, stored, state.pai?.daily) }
                         // The last 7 days as bars, today's in full ink. The aim is the week's total, so no line per day.
                         PictureSmall(
                             stringResource(Res.string.glow_activity_heart_points),
@@ -236,7 +241,7 @@ fun GlowActivityScreen(
                     ) { onOpenMetric(Metric.HeartRate) }
                     ActivityCard.Facts -> DayFactsList(state, r, workouts, isToday, onEditProfile, open, partial)
                     ActivityCard.Workouts -> WorkoutsList(
-                        state.javaDate, workouts, suggestion?.takeIf { isToday }, onOpenWorkout, onAllWorkouts, onAddWorkout,
+                        state.date, workouts, suggestion?.takeIf { isToday }, onOpenWorkout, onAllWorkouts, onAddWorkout,
                         onSaveSuggestion, onDismissSuggestion,
                     )
                 }
@@ -310,11 +315,11 @@ private const val MORE_BY_USE = 8
 private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityHistory, tag: TitleTag?, onClick: () -> Unit) {
     val goal = LocalGoals.current.steps
     // The goal tag after the number once met, climbing the ladder (spec 2.5, Tags), none while the history loads.
-    val goalTag = history.stepsFacts(state.javaDate, value = state.steps, goal = goal)?.let { goalTag(GoalMetric.Steps, it) }
-    val isToday = state.javaDate == LocalDate.now()
-    val now = java.time.LocalTime.now()
+    val goalTag = history.stepsFacts(state.date, value = state.steps, goal = goal)?.let { goalTag(GoalMetric.Steps, it) }
+    val isToday = state.date == today()
+    val now = clockNow()
     val pace = ActivityCopy.paceOf(state.steps, usual, isToday, now.hour, now.minute)
-    var hour by remember(state.javaDate, state.hourlySteps) { mutableStateOf<Int?>(null) }
+    var hour by remember(state.date, state.hourlySteps) { mutableStateOf<Int?>(null) }
     HaloCard(
         Modifier.fillMaxWidth().gridSize(CardSize.Wide),
         tone = CardTone.lit(limeHero(MetricColors.steps, LocalHeroLightAngle.current ?: LightAngle.UpperRight)),
@@ -332,7 +337,7 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
             val h = hour
             val picked = h?.let { state.hourlySteps.getOrNull(it) }
             // The tag is the day's, so a picked hour leaves it out.
-            val (count, label) = if (h != null && picked != null) Math.round(picked) to ActivityCopy.hourLabel(h)
+            val (count, label) = if (h != null && picked != null) rounded(picked) to ActivityCopy.hourLabel(h)
             else state.steps to ActivityCopy.activityLine(state.steps, goal, pace, isToday)
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 CardNumber(Units.count(count, Units.DOT_LOCALE), null, goalTag.takeIf { h == null || picked == null }, dot = DotSize.Second)
@@ -388,7 +393,7 @@ private val HourPillsHeight = 56.dp
  * usual" or "Below usual" after the number. A low Load is only so far until the day is over, so today never says Below
  * ([loadOffStatus]). Opens the Load detail, where Strain, fitness and fatigue live. TODO(step 6): the ghost line of
  * your usual Load by this time needs past days' Load hour by hour. The engine keeps each past day's Load only as a
- * total ([org.openstrap.core.scores.Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
+ * total ([Recovery.dailyLoad]); hours would mean re-running it 24 times for each of 30 days in
  * every recompute, with nothing to cache them in.
  */
 @Composable
@@ -396,7 +401,7 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
     val usual = r?.chronicLoad?.takeIf { it > 0f }
     val band = LoadBands.usualRange(usual)
     val load = r?.load
-    val past = r != null && r.day != LocalDate.now()
+    val past = r != null && r.date != today()
     val tag = offTag(OffWords.Usual, loadOffStatus(load, usual, endOfDay = past))
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(stringResource(Res.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))
@@ -546,7 +551,7 @@ private fun DayFactsList(
         )
         val recover = latestRecoveryEstimate(workouts)?.let { w ->
             val now = System.currentTimeMillis() / 1000
-            TodayCopy.recoverText(TodayCopy.recoverLeft(w.end, w.recoveryMinutes ?: 0, now), now, ZoneId.systemDefault())
+            TodayCopy.recoverText(TodayCopy.recoverLeft(w.end, w.recoveryMinutes ?: 0, now), now, phoneZone())
         }
         // Recovered is the whole answer: no number, no dash.
         MetricRow(
@@ -592,11 +597,11 @@ private fun DayFactsList(
  */
 @Composable
 private fun WorkoutsList(
-    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: org.openstrap.core.scores.WorkoutSuggestions.Suggestion?,
+    date: LocalDate, workouts: List<WorkoutAnalysis>, suggestion: WorkoutSuggestions.Suggestion?,
     onOpen: (Long) -> Unit, onAll: () -> Unit, onAdd: () -> Unit, onSave: () -> Unit, onDismiss: () -> Unit,
 ) {
-    val zone = ZoneId.systemDefault()
-    fun dayOf(a: WorkoutAnalysis) = Instant.ofEpochSecond(a.workout.start).atZone(zone).toLocalDate()
+    val zone = phoneZone()
+    fun dayOf(a: WorkoutAnalysis) = Days.date(a.workout.start, zone)
     // Newest first within the day too, as under every day before it.
     val today = workouts.filter { dayOf(it) == date }.sortedByDescending { it.workout.start }
     val before = workouts.filter { dayOf(it) < date }.sortedByDescending { it.workout.start }
@@ -617,7 +622,7 @@ private fun WorkoutsList(
             if (dayOf(a) != day) {
                 day = dayOf(a)
                 HaloTitle(
-                    TabCopy.workoutDay(dayOf(a), LocalDate.now()), Modifier.rowSides().padding(top = Space.S12),
+                    TabCopy.workoutDay(dayOf(a), today()), Modifier.rowSides().padding(top = Space.S12),
                     variant = TitleVariant.Group,
                 )
                 // The first row under a header has no hairline: the header already parts it from the day before.
@@ -642,7 +647,7 @@ internal fun WorkoutRow(a: WorkoutAnalysis, usual: Float?, divider: Boolean, onC
         TabCopy.sportFact(a.workout.sportType), a.distanceMeters, a.distanceFromSteps,
         a.workout.exerciseSeconds?.toLong(), a.sets, a.workout.averageHeartRate,
     )
-    val start = Instant.ofEpochSecond(a.shownStart).atZone(ZoneId.systemDefault())
+    val start = Instant.fromEpochSeconds(a.shownStart).toLocalDateTime(phoneZone())
     HaloRow(
         a.sportName,
         lead = RowLead.custom(RowSpec.Sport) {
@@ -652,7 +657,7 @@ internal fun WorkoutRow(a: WorkoutAnalysis, usual: Float?, divider: Boolean, onC
             )
         },
         titleSuffix = workoutTags(a.workout.sportType, autoDetected = !a.startedByYou),
-        line = { RowLine(TabCopy.workoutLine(fact, TimeOfDay.format(start.toLocalTime())), Ink.Secondary) },
+        line = { RowLine(TabCopy.workoutLine(fact, TimeOfDay.format(start.time)), Ink.Secondary) },
         value = Units.length(a.activeSeconds, Units.DOT_LOCALE), valueInk = Color.White,
         // Zone bar (chart kit): how the workout's time was spent, thin under its row, lined up with its name.
         below = { ZoneBar(a.zoneSeconds, ZONE_COLORS, Modifier.fillMaxWidth(), height = Space.S4) },

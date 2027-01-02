@@ -1,5 +1,13 @@
 package org.openstrap.app.ui.weight
 
+import kotlinx.datetime.atTime
+import kotlin.time.Clock
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusYears
+import org.openstrap.core.scores.phoneZone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -24,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.TimeWheels
 import org.openstrap.app.ui.dashboard.DayCalendarSheet
@@ -45,20 +52,20 @@ import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.WeighIn
 import org.openstrap.ui.weight.WeighIns
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.openstrap.ui.words.*
 
 private const val MINUTES_AN_HOUR = 60
 
 /** How many years back a weigh-in can be logged. */
-private const val YEARS_BACK = 10L
+private const val YEARS_BACK = 10
 
 /** Seconds of the day on [date] at [minutes] past midnight, in [zone]. */
-private fun epochOf(date: LocalDate, minutes: Int, zone: ZoneId): Long =
-    date.atTime(LocalTime.of(minutes / MINUTES_AN_HOUR, minutes % MINUTES_AN_HOUR)).atZone(zone).toEpochSecond()
+private fun epochOf(date: LocalDate, minutes: Int, zone: TimeZone): Long =
+    date.atTime(LocalTime(minutes / MINUTES_AN_HOUR, minutes % MINUTES_AN_HOUR)).epochSeconds(zone)
 
 /**
  * Logs a weigh-in, or edits the typed one in [entry] (boards HaloWeightLog, HaloWeightEdit): the weight on its wheels,
@@ -75,18 +82,18 @@ internal fun WeighInSheet(
     onSave: (time: Long, kg: Float) -> Unit,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
-    zone: ZoneId = ZoneId.systemDefault(),
-    clock: () -> Long = { Instant.now().epochSecond },
+    zone: TimeZone = phoneZone(),
+    clock: () -> Long = { Clock.System.now().epochSeconds },
 ) {
     val pick = rememberWeightPick(entry?.kg ?: lastKg, imperial)
     val opened by rememberSaveable { mutableLongStateOf(entry?.time ?: clock()) }
-    val openedAt = remember(opened, zone) { Instant.ofEpochSecond(opened).atZone(zone) }
-    val openedDay = openedAt.toLocalDate()
+    val openedAt = remember(opened, zone) { Instant.fromEpochSeconds(opened).toLocalDateTime(zone) }
+    val openedDay = openedAt.date
     val openedMinutes = openedAt.hour * MINUTES_AN_HOUR + openedAt.minute
-    var epochDay by rememberSaveable { mutableLongStateOf(openedDay.toEpochDay()) }
+    var epochDay by rememberSaveable { mutableLongStateOf(openedDay.toEpochDays()) }
     var minutes by rememberSaveable { mutableIntStateOf(openedMinutes) }
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
-    val day = LocalDate.ofEpochDay(epochDay)
+    val day = LocalDate.fromEpochDays(epochDay)
     val time = if (day == openedDay && minutes == openedMinutes) opened else epochOf(day, minutes, zone)
     val future = time > clock()
     HaloSheet(
@@ -111,9 +118,9 @@ internal fun WeighInSheet(
     }
     when (picking) {
         "day" -> {
-            val today = Instant.ofEpochSecond(clock()).atZone(zone).toLocalDate()
+            val today = Days.date(clock(), zone)
             DayCalendarSheet(
-                day, emptySet(), onPick = { epochDay = it.toEpochDay() }, onDismiss = { picking = null },
+                day, emptySet(), onPick = { epochDay = it.toEpochDays() }, onDismiss = { picking = null },
                 since = minOf(today.minusYears(YEARS_BACK), openedDay),
             )
         }

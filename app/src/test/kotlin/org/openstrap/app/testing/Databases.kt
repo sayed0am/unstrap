@@ -4,12 +4,11 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import kotlinx.datetime.toKotlinTimeZone
 import org.json.JSONObject
 import org.junit.rules.ExternalResource
 import org.openstrap.core.db.OpenStrapDatabase
 import java.io.File
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 
 /** An empty database at the current version, in memory. Robolectric only. Close it after the test. */
 fun inMemoryDb(context: Context = ApplicationProvider.getApplicationContext()): OpenStrapDatabase =
@@ -52,9 +51,9 @@ class MigrationHarness : ExternalResource() {
      * [file] opened through Room at the current version, migrating it on the way. [zone] is the phone's zone the day
      * keys are converted in ([org.openstrap.core.db.DayKeyMigration]), the JVM's when null.
      */
-    fun open(file: File, zone: ZoneId? = null): OpenStrapDatabase =
+    fun open(file: File, zone: TimeZone? = null): OpenStrapDatabase =
         Room.databaseBuilder(ApplicationProvider.getApplicationContext(), OpenStrapDatabase::class.java, file.absolutePath)
-            .addMigrations(*(zone?.let { z -> OpenStrapDatabase.migrations(zone = { z.toKotlinTimeZone() }) } ?: OpenStrapDatabase.migrations()))
+            .addMigrations(*(zone?.let { z -> OpenStrapDatabase.migrations(zone = { z }) } ?: OpenStrapDatabase.migrations()))
             .allowMainThreadQueries().build().also { opened += it }
 
     override fun after() {

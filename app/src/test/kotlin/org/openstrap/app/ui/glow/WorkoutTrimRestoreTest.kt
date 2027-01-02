@@ -15,7 +15,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
@@ -36,10 +36,10 @@ class WorkoutTrimRestoreTest {
     private val start = 1_792_000_000L
     private val seconds = 1800L
 
-    private fun summary(): PhoneSummary {
+    private fun summary(): WorkoutSummaryData {
         val w = AppWorkout(start, start + seconds, 1, averageHeartRate = 130)
         val hr = (0L..seconds step 5).map { AppWorkoutHeartRate(start, start + it, 110 + (it * 40 / seconds).toInt(), false) }
-        return PhoneSummary(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) }, start, start + seconds, null)
+        return WorkoutSummaryData(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), hr.map { WorkoutHeartRate(start, it.timestamp, it.bpm) }, start, start + seconds, null)
     }
 
     @Test fun `a dragged start comes back after a recreate, and Save saves it`() {

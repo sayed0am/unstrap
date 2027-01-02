@@ -68,7 +68,7 @@ import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
-import org.openstrap.app.ui.workout.PhoneSummary
+import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
@@ -88,7 +88,7 @@ private val SplitChipHeight = 52.dp
 
 /** The route map page for [summary]'s workout; [model] says what is open and picked, close goes back to the summary. */
 @Composable
-internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPadding: PaddingValues) {
+internal fun RouteMapPage(summary: WorkoutSummaryData, model: RouteMapModel, contentPadding: PaddingValues) {
     BackHandler(onBack = model::close)
     val hideTabBar = LocalHideTabBar.current
     DisposableEffect(Unit) {
@@ -150,7 +150,7 @@ internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPa
 
 /** Close on the left, Route with the sport and distance in the middle, GPX on the right (board HaloRouteMap). */
 @Composable
-private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifier = Modifier) {
+private fun TopBar(summary: WorkoutSummaryData, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(48.dp)) {
         HaloIconButton(
             AppIcons.X, stringResource(Res.string.glow_close), onClose,
@@ -175,7 +175,7 @@ private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifie
 
 /** Hands the recorded route to another app as GPX ([GpxWriter]); a toast when the file can't be written. */
 @Composable
-private fun GpxButton(summary: PhoneSummary, modifier: Modifier = Modifier) {
+private fun GpxButton(summary: WorkoutSummaryData, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val failed = stringResource(Res.string.glow_route_map_gpx_failed)
@@ -273,7 +273,7 @@ private fun PickedSplit(row: SplitRow, maxHr: Int) {
  * [splitRowsOf], with the last part of the route always a row: the summary leaves out a part under 100 m, but the map
  * has a leg for it (a kilometre's chip picks the leg of the same index), so the chips end where the line does.
  */
-private fun routeSplitRows(summary: PhoneSummary, legs: List<Route.Leg>): List<SplitRow> {
+private fun routeSplitRows(summary: WorkoutSummaryData, legs: List<Route.Leg>): List<SplitRow> {
     val rows = splitRowsOf(summary, emptyList())
     val last = legs.lastOrNull()?.split
     val partial = last != null && legs.size != rows.size && last.meters < Units.splitMeters && last.meters > 0.0
@@ -281,7 +281,7 @@ private fun routeSplitRows(summary: PhoneSummary, legs: List<Route.Leg>): List<S
 }
 
 /** The row for the route's last part, which is under a kilometre: its distance, time and average heart rate. */
-private fun lastSplitRow(summary: PhoneSummary, legs: List<Route.Leg>, last: Route.Split): SplitRow {
+private fun lastSplitRow(summary: WorkoutSummaryData, legs: List<Route.Leg>, last: Route.Split): SplitRow {
     val i = legs.lastIndex
     val firstT = summary.route.firstOrNull()?.t
     val from = legs.getOrNull(i - 1)?.split?.endT ?: firstT ?: last.endT

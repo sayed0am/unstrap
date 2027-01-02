@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.compose.ui.graphics.Color
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.presentation.DaySource
 import org.openstrap.app.presentation.Metric

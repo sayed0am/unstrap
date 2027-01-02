@@ -1,15 +1,20 @@
 package org.openstrap.app.presentation
 
-import java.time.DayOfWeek
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
-import kotlinx.datetime.toJavaDayOfWeek
-import kotlinx.datetime.toJavaZoneId
-import kotlinx.datetime.toKotlinDayOfWeek
-import kotlinx.datetime.toKotlinTimeZone
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.rounded
+import org.openstrap.ui.presentation.wholeNumber
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import kotlinx.datetime.DayOfWeek
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
@@ -46,7 +51,7 @@ data class SummaryRewards(
 
 object RewardsCopy {
     /** "Fastest 5 km", "Longest run", "Heaviest bench press", "Most steps in a day". */
-    fun bestTitle(kind: String, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun bestTitle(kind: String, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         Rewards.Kind.fastestMeters(kind)?.let { return strings.format(Res.string.core_rewards_best_fastest, distanceName(it, strings)) }
         Rewards.Kind.liftName(kind)?.let { return strings.format(Res.string.core_rewards_best_heaviest, it.lowercase(locale)) }
         return strings.get(
@@ -67,7 +72,7 @@ object RewardsCopy {
 
     /** The badge art's short text for a best, drawn in dots, so ASCII digits always: "5K", "HM", "KG", "RUN". */
     fun bestShort(kind: String): String {
-        Rewards.Kind.fastestMeters(kind)?.let { return if (it == 21097) "HM" else dotFormat("%dK", it / 1000) }
+        Rewards.Kind.fastestMeters(kind)?.let { return if (it == 21097) "HM" else "${it / 1000}K" }
         if (Rewards.Kind.liftName(kind) != null) return "KG"
         return when (kind) {
             Rewards.Kind.LONGEST_RUN -> "RUN"
@@ -78,21 +83,21 @@ object RewardsCopy {
     }
 
     /** A best's value: "26:41", "14.21 km", "1 h 32", "23,410", "65 kg". The longest run is one workout's distance. */
-    fun bestValue(kind: String, value: Double, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {
-        Rewards.Kind.fastestMeters(kind) != null -> Units.workoutClock(Math.round(value), locale)
+    fun bestValue(kind: String, value: Double, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String = when {
+        Rewards.Kind.fastestMeters(kind) != null -> Units.workoutClock(rounded(value), locale)
         Rewards.Kind.liftName(kind) != null ->
-            strings.format(Res.string.core_rewards_kg, org.openstrap.core.scores.Strength.kgText(value.toFloat()))
+            strings.format(Res.string.core_rewards_kg, Strength.kgText(value.toFloat()))
         kind == Rewards.Kind.LONGEST_RUN -> workoutDistance(value, locale, strings)
-        kind == Rewards.Kind.LONGEST_WORKOUT -> Units.duration(Math.round(value), locale)
+        kind == Rewards.Kind.LONGEST_WORKOUT -> Units.duration(rounded(value), locale)
         kind == Rewards.Kind.MOST_ROUNDS ->
-            strings.plural(Res.plurals.core_rewards_rounds, Math.round(value).toInt(), Units.count(Math.round(value), locale))
-        else -> Units.count(Math.round(value), locale)
+            strings.plural(Res.plurals.core_rewards_rounds, rounded(value).toInt(), Units.count(rounded(value), locale))
+        else -> Units.count(rounded(value), locale)
     }
 
     /** A run's distance as a workout shows it, and "0 m" for nothing, where a best has to show a figure. */
-    private fun workoutDistance(meters: Double, locale: Locale, strings: Strings): String =
+    private fun workoutDistance(meters: Double, locale: PhoneLocale, strings: Strings): String =
         Units.distance(meters.toFloat(), Units.Precision.Workout, locale = locale)
-            ?: strings.format(Res.string.core_rewards_meters, String.format(locale, "%d", 0))
+            ?: strings.format(Res.string.core_rewards_meters, wholeNumber(0, locale))
 
     /**
      * What a badge's art reads: its short text, except the first weekly goal, which shows the goal it was met at
@@ -101,35 +106,35 @@ object RewardsCopy {
     fun face(b: Rewards.Badge, goalAt: Int?): String = if (b.id == "goal_first" && goalAt != null) "$goalAt/$goalAt" else b.short
 
     /** "22 s faster", "2.5 kg more", "1.2 km farther", "4 min longer": how far [b] beat [before]. */
-    fun beatBy(b: PersonalBest, before: PersonalBest, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+    fun beatBy(b: PersonalBest, before: PersonalBest, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String {
         val (beat, amount) = beat(b, before, locale, strings)
         return strings.format(beat.short, amount)
     }
 
     /** "22 s faster than your best from August." ("August 2025" in another year than [now]). */
     fun beatLine(
-        n: Rewards.NewBest, now: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        n: Rewards.NewBest, now: Long, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String {
-        val d = Instant.ofEpochSecond(n.before.date).atZone(zone)
-        val pattern = if (d.year == Instant.ofEpochSecond(now).atZone(zone).year) "MMMM" else "MMMM yyyy"
+        val d = Days.date(n.before.date, zone)
+        val pattern = if (d.year == Days.date(now, zone).year) "MMMM" else "MMMM yyyy"
         val (beat, amount) = beat(n.best, n.before, locale, strings)
-        return strings.format(beat.line, amount, d.format(Formatters.of(pattern, locale)))
+        return strings.format(beat.line, amount, d.written(pattern, locale))
     }
 
     /**
      * How [b] beat [before]: which way, with the short words and the sentence for it, and the amount ("22 s", "2.5",
      * "1.23 km", 4 minutes). The amount always starts with a digit, so the sentence needs no capital added.
      */
-    private fun beat(b: PersonalBest, before: PersonalBest, locale: Locale, strings: Strings): Pair<Beat, Any> {
+    private fun beat(b: PersonalBest, before: PersonalBest, locale: PhoneLocale, strings: Strings): Pair<Beat, Any> {
         val diff = kotlin.math.abs(b.value - before.value)
         return when {
-            Rewards.Kind.fastestMeters(b.kind) != null -> Beat.Faster to Units.secondsOrClock(Math.round(diff), locale)
-            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to org.openstrap.core.scores.Strength.kgText(diff.toFloat())
+            Rewards.Kind.fastestMeters(b.kind) != null -> Beat.Faster to Units.secondsOrClock(rounded(diff), locale)
+            Rewards.Kind.liftName(b.kind) != null -> Beat.KgMore to Strength.kgText(diff.toFloat())
             b.kind == Rewards.Kind.LONGEST_RUN -> Beat.Farther to workoutDistance(diff, locale, strings)
-            b.kind == Rewards.Kind.LONGEST_WORKOUT -> Beat.Longer to Math.round(diff / 60).coerceAtLeast(1)
-            b.kind == Rewards.Kind.MOST_ROUNDS -> Beat.MoreRounds to Units.count(Math.round(diff), locale)
-            else -> Beat.More to Units.count(Math.round(diff), locale)
+            b.kind == Rewards.Kind.LONGEST_WORKOUT -> Beat.Longer to rounded(diff / 60).coerceAtLeast(1)
+            b.kind == Rewards.Kind.MOST_ROUNDS -> Beat.MoreRounds to Units.count(rounded(diff), locale)
+            else -> Beat.More to Units.count(rounded(diff), locale)
         }
     }
 
@@ -179,10 +184,10 @@ object RewardsCopy {
     /** Everything a just ended [w] earned, from all [facts] and the badges already [stored]. */
     fun summary(
         w: Rewards.Done, workouts: List<Rewards.Done>, days: List<Rewards.Day>, kept: List<WeekResult>, stored: List<BadgeRow>,
-        goal: Int, firstDay: DayOfWeek, zone: ZoneId, now: Long, strings: Strings = Strings.app,
+        goal: Int, firstDay: DayOfWeek, zone: TimeZone, now: Long, strings: Strings = Strings.app,
     ): SummaryRewards {
         val all = workouts.filter { it.start != w.start } + w
-        val (day, at) = firstDay.toKotlinDayOfWeek() to zone.toKotlinTimeZone()
+        val (day, at) = firstDay to zone
         val weeks = Rewards.weeks(all, kept, goal, Days.date(now, at), day, at)
         val bests = Rewards.newBests(w, all, days, at)
         val badges = Rewards.newBadges(w, all, days, weeks, stored, day, at)
@@ -209,10 +214,10 @@ object RewardsCopy {
 
     /** "Tue 10 Nov, morning run": when a best was set, and what. */
     fun whenSet(
-        date: Long, sportName: String, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault(),
+        date: Long, sportName: String, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale(),
         strings: Strings = Strings.app,
     ): String {
-        val t = Instant.ofEpochSecond(date).atZone(zone)
+        val t = Instant.fromEpochSeconds(date).toLocalDateTime(zone)
         val part = when (t.hour) {
             in 4..11 -> Res.string.core_rewards_when_morning
             in 12..16 -> Res.string.core_rewards_when_afternoon
@@ -223,13 +228,13 @@ object RewardsCopy {
     }
 
     /** "Tue 10 Nov", "10 Nov 2025" from an earlier year: the day a badge was earned, or a best set by a day rather than a workout. */
-    fun dayLong(date: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
-        val day = Instant.ofEpochSecond(date).atZone(zone).toLocalDate()
-        return if (day.year == LocalDate.now(zone).year) DayWords.short(day, locale) else DayWords.dayMonthYear(day, locale)
+    fun dayLong(date: Long, zone: TimeZone = phoneZone(), locale: PhoneLocale = phoneLocale()): String {
+        val day = Days.date(date, zone)
+        return if (day.year == today(zone).year) DayWords.short(day, locale) else DayWords.dayMonthYear(day, locale)
     }
 
     /** "27 Oct to 2 Nov": a week from its first day. */
-    fun weekRange(first: LocalDate, locale: Locale = Locale.getDefault()): String {
+    fun weekRange(first: LocalDate, locale: PhoneLocale = phoneLocale()): String {
         return Ranges.of(DayWords.dayMonth(first, locale), DayWords.dayMonth(first.plusDays(6), locale))
     }
 
@@ -247,7 +252,7 @@ object RewardsCopy {
      * whatever the system. "712 of 1,000 km", "3 of 10 workouts", and metres as km over many days: "4.2 of 5 km".
      * [unit] is the badge's own unit word from its definition.
      */
-    fun progressLine(have: Long, need: Long, unit: String, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+    fun progressLine(have: Long, need: Long, unit: String, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
         when (unit) {
             "m" -> strings.format(
                 Res.string.core_rewards_progress_km,
@@ -275,12 +280,12 @@ object RewardsCopy {
 }
 
 /** What the workout from [start] earned ([RewardsCopy.summary]), from [workouts] and what's stored; null before it's listed. */
-suspend fun org.openstrap.core.scores.RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
+suspend fun RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, goal: Int): SummaryRewards? {
     val f = facts(workouts)
     val w = f.workouts.firstOrNull { it.start == start } ?: return null
     val (kept, badges) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        val (firstDay, zone) = f.firstDay.toJavaDayOfWeek() to f.zone.toJavaZoneId()
+        val (firstDay, zone) = f.firstDay to f.zone
         RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, System.currentTimeMillis() / 1000)
     }
 }

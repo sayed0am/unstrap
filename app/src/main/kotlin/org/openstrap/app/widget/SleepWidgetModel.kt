@@ -1,10 +1,11 @@
 package org.openstrap.app.widget
 
-import java.time.LocalDate
-import java.time.ZoneId
-import org.openstrap.app.R
-import org.openstrap.app.data.weekOthers
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.SleepEdits
+import org.openstrap.core.scores.phoneZone
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import org.openstrap.app.R
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
@@ -37,7 +38,7 @@ data class SleepWidgetNight(
         /** The night [main] ended on [date], with its [stages] and the week's [nights] ([SleepHistory.mainSleeps]). */
         fun of(date: LocalDate, main: SleepSession, stages: List<SleepStage>, nights: Map<LocalDate, SleepSession>): SleepWidgetNight {
             // As the app reads a night: kept to its times, no two rows over the same time ([SleepEdits.clean]).
-            val clean = org.openstrap.core.scores.SleepEdits.clean(stages, main.start, main.end)
+            val clean = SleepEdits.clean(stages, main.start, main.end)
             return SleepWidgetNight(
                 date = date,
                 session = main,
@@ -109,7 +110,7 @@ data class SleepWidgetModel(
          */
         fun from(
             today: SleepWidgetNight?, yesterday: SleepWidgetNight?, firstNight: Boolean, napsToday: Boolean,
-            zone: ZoneId = ZoneId.systemDefault(), deleted: Boolean = false, strings: PhoneStrings = PhoneStrings.app,
+            zone: TimeZone = phoneZone(), deleted: Boolean = false, strings: PhoneStrings = PhoneStrings.app,
         ): SleepWidgetModel {
             today?.let { return night(it, stale = false, zone, strings) }
             yesterday?.let { return night(it, stale = true, zone, strings) }
@@ -128,7 +129,7 @@ data class SleepWidgetModel(
             }
         }
 
-        private fun night(n: SleepWidgetNight, stale: Boolean, zone: ZoneId, strings: PhoneStrings): SleepWidgetModel {
+        private fun night(n: SleepWidgetNight, stale: Boolean, zone: TimeZone, strings: PhoneStrings): SleepWidgetModel {
             val s = n.session
             val score = s.score
             // Stage totals as text, never dots (spec 2.3): a stage under a minute leaves its segment and legend out.

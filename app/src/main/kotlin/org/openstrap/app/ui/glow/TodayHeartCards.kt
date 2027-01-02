@@ -1,12 +1,13 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.History
+import kotlin.time.Clock
 import org.openstrap.ui.parts.TodayPictureCard
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import java.time.Instant
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.TodayCopy
@@ -29,7 +30,7 @@ import org.openstrap.ui.words.*
 @Composable
 internal fun HeartDayCard(
     state: DayUiState, live: Int?, size: PictureSize, onClick: () -> Unit, modifier: Modifier = Modifier,
-    restingRange: org.openstrap.core.scores.History.Normal? = null, upTo: String? = null,
+    restingRange: History.Normal? = null, upTo: String? = null,
 ) {
     val values = remember(state.heartRate, state.dayStart, state.dayEnd) { bucket(state.heartRate, state.dayStart..state.dayEnd, HEART_STEP) }
     val now = live ?: state.latestHeartRate
@@ -62,7 +63,7 @@ private const val HEART_STEP = 10 * 60L
 @Composable
 internal fun StressDayCard(
     state: DayUiState, size: PictureSize, waiting: String, onClick: () -> Unit,
-    modifier: Modifier = Modifier, now: Long = java.time.Instant.now().epochSecond,
+    modifier: Modifier = Modifier, now: Long = Clock.System.now().epochSeconds,
 ) {
     val levels = state.stressStrip
     val latest = org.openstrap.app.ui.dashboard.LatestReading.stress(state)

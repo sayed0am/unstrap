@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.ChipSpec
 import org.openstrap.ui.parts.RewardLime
 import org.openstrap.ui.theme.AppType
@@ -19,9 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import java.time.ZoneId
-import kotlinx.datetime.toJavaDayOfWeek
-import org.openstrap.app.data.goalAt
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.OnSurface
@@ -38,7 +36,7 @@ import org.openstrap.core.scores.RewardsView
 /** What a badge's art reads on these pages: the first weekly goal shows the goal it was met at, or this week's while locked. */
 internal fun RewardsView.face(b: Rewards.Badge): String =
     earned.firstOrNull { it.id == b.id }
-        ?.let { RewardsCopy.face(b, Rewards.goalAt(it, weeks, firstDay.toJavaDayOfWeek(), ZoneId.systemDefault())) }
+        ?.let { RewardsCopy.face(b, Rewards.goalAt(it, weeks, firstDay, phoneZone())) }
         ?: RewardsCopy.face(b, goal)
 
 /** [items] as a grid of three, 16 apart (rules A3), each cell given its column's width. */
