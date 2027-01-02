@@ -5,20 +5,27 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.HelioAlarms
+import org.openstrap.app.device.HelioHealthSettings
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.SyncRecord
 import org.openstrap.app.device.SyncState
+import org.openstrap.core.strap.MoveReminder
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
-import org.openstrap.protocol.services.MoveReminder
+import org.openstrap.protocol.services.MoveReminderCodec
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
+import org.openstrap.ui.alarms.AlarmsViewModel
 import java.lang.reflect.Proxy
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+
+/** The alarm and health pages' view model over [strap], through the Helio Strap's own code as in the app. */
+fun alarmsViewModel(strap: StrapController) = AlarmsViewModel(HelioAlarms(strap), HelioHealthSettings(strap))
 
 /**
  * A connected strap whose health group holds [listed] and takes each write, unless [refuses]. [writes] are what it was
@@ -88,6 +95,6 @@ class SettingsStrap(listed: List<Setting> = SHARED_AND_MOVE) {
 
     companion object {
         val SHARED_AND_MOVE = listOf(SettingsCodec.boolSetting(SettingsCodec.KEY_HR_PUSH, true)) +
-            MoveReminder(true, 8 * 60, 21 * 60, MoveReminder.Break(true, 12 * 60, 14 * 60)).settings()
+            MoveReminderCodec.write(MoveReminder(true, 8 * 60, 21 * 60, MoveReminder.Break(true, 12 * 60, 14 * 60)))
     }
 }

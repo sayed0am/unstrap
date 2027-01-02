@@ -1,5 +1,6 @@
 package org.openstrap.protocol.services
 
+import org.openstrap.core.strap.MoveReminder
 import org.openstrap.protocol.hexToBytes
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -72,7 +73,7 @@ class AlarmsAndSettingsTest {
     fun moveReminderAndSharedHeartRateAsRead() {
         val g = SettingsCodec.parse(health)!!
         assertEquals(true, g[SettingsCodec.KEY_HR_PUSH]!!.bool)
-        val reminder = MoveReminder.of(g)!!
+        val reminder = MoveReminderCodec.read(g)!!
         assertEquals(true, reminder.on)
         assertEquals(8 * 60, reminder.from)
         assertEquals(21 * 60, reminder.to)
@@ -89,18 +90,18 @@ class AlarmsAndSettingsTest {
     @Test
     fun moveReminderWritesItsSixKeysTogether() {
         val reminder = MoveReminder(true, 8 * 60 + 30, 21 * 60, MoveReminder.Break(false, 12 * 60, 14 * 60 + 15))
-        assertContentEquals("0508030006410b01 4230081e 43301500 440b00 45300c00 46300e0f".replace(" ", "").hexToBytes(), SettingsCodec.write(8, 3, reminder.settings()))
+        assertContentEquals("0508030006410b01 4230081e 43301500 440b00 45300c00 46300e0f".replace(" ", "").hexToBytes(), SettingsCodec.write(8, 3, MoveReminderCodec.write(reminder)))
     }
 
     @Test
     fun aStrapThatListsNeitherSetting() {
         val none = SettingsGroup(8, 3, emptyMap())
-        assertNull(MoveReminder.of(none))
+        assertNull(MoveReminderCodec.read(none))
         assertNull(none[SettingsCodec.KEY_HR_PUSH])
         // Without the break's keys the reminder is its three, and only those are written.
-        val g = SettingsGroup(8, 3, MoveReminder(false, 480, 1260, null).settings().associateBy { it.key })
-        assertNull(MoveReminder.of(g)!!.midday)
-        assertEquals(3, MoveReminder.of(g)!!.settings().size)
+        val g = SettingsGroup(8, 3, MoveReminderCodec.write(MoveReminder(false, 480, 1260, null)).associateBy { it.key })
+        assertNull(MoveReminderCodec.read(g)!!.midday)
+        assertEquals(3, MoveReminderCodec.write(MoveReminderCodec.read(g)!!).size)
     }
 
     @Test

@@ -8,18 +8,21 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.Today
+import org.openstrap.app.device.HelioAlarms
+import org.openstrap.app.device.HelioHealthSettings
 import org.openstrap.app.device.PhoneInstalledApps
+import org.openstrap.app.device.StrapManager
 import org.openstrap.app.export.AutoBackup
-import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.InstalledAppIcons
+import org.openstrap.app.ui.device.DeviceViewModel
+import org.openstrap.app.ui.firmware.FirmwareViewModel
+import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.AppBuzzViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.device.DeviceViewModel
-import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
-import org.openstrap.core.scores.WorkoutAnalysis
 
 /**
  * How each of the app's view models is made from the container, in one place, so the app root and the pages that
@@ -81,5 +84,7 @@ internal object ViewModelFactories {
         initializer { BedtimeBuzzViewModel(c.settings, c.bedtimeBuzz.plan, c.phoneAlerts::preview) }
     }
 
-    fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }
+    fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+        initializer { AlarmsViewModel(HelioAlarms(c.strap), HelioHealthSettings(c.strap), log = { (c.strap as? StrapManager)?.log(it) }) }
+    }
 }

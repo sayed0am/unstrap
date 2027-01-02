@@ -35,8 +35,8 @@ import org.openstrap.app.health.HealthConnectAutoSync
 import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.SettingsStrap
+import org.openstrap.app.testing.alarmsViewModel
 import org.openstrap.app.testing.inMemoryDb
-import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.MoveReminderScreen
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
@@ -71,7 +71,7 @@ class StrapSettingShots : ScreenshotTest() {
             exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, log, scope),
             HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName), sampleData = {},
         )
-        val alarms = AlarmsViewModel(strap.controller)
+        val alarms = alarmsViewModel(strap.controller)
         shoot(
             "strap", name, grainy = true,
             prepare = {
@@ -94,7 +94,7 @@ class StrapSettingShots : ScreenshotTest() {
 
     private fun move(name: String, connected: Boolean = true) {
         if (!connected) strap.connection.value = ConnectionState.Disconnected
-        val alarms = AlarmsViewModel(strap.controller)
+        val alarms = alarmsViewModel(strap.controller)
         shoot("strap", name) {
             val state by alarms.state.collectAsState()
             Box(Modifier.fillMaxWidth().height(914.dp)) {

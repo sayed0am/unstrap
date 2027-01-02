@@ -51,7 +51,6 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.AlarmsScreen
-import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.MoveReminderPage
@@ -96,6 +95,7 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.sleepNeed
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 
 /**
@@ -431,7 +431,7 @@ private fun StrapPageHost(
     val connection by container.strap.connection.collectAsStateWithLifecycle()
     // Nothing read yet (the strap wasn't there when it was asked): ask again once it's connected.
     LaunchedEffect(connection is ConnectionState.Connected) {
-        if (connection is ConnectionState.Connected && alarmsState.caps == null && !alarmsState.busy) alarms.refresh()
+        if (connection is ConnectionState.Connected && alarmsState.most == null && !alarmsState.busy) alarms.refresh()
     }
     DeviceScreen(
         hooks.deviceVm, padding, requestBluetooth, alarmsState, account != null, lastSeen,

@@ -28,10 +28,8 @@ import kotlinx.datetime.toInstant
 import org.junit.After
 import org.junit.Test
 import org.openstrap.app.testing.BuzzStrap
-import org.openstrap.app.ui.alarms.AlarmsRead
+import org.openstrap.app.testing.alarmsViewModel
 import org.openstrap.app.ui.alarms.AlarmsScreen
-import org.openstrap.app.ui.alarms.AlarmsUiState
-import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.AppBuzzScreen
 import org.openstrap.app.ui.alarms.AppBuzzSheet
 import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
@@ -46,13 +44,15 @@ import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.StrapAlarm
 import org.openstrap.core.today.BedtimePlan
 import org.openstrap.core.today.NextBuzz
 import org.openstrap.core.today.PhoneClock
-import org.openstrap.protocol.services.Alarm
-import org.openstrap.protocol.services.AlarmCapabilities
+import org.openstrap.ui.alarms.AlarmsRead
+import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.AppBuzzViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.ui.alarms.StrapProblem
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
@@ -126,21 +126,21 @@ class BuzzPageShots : ScreenshotTest() {
 
     /** The strap's alarms with the bedtime buzz under them, and the buzz alone while the alarms can't be read. */
     private fun alarms(name: String, state: AlarmsUiState, height: Dp) {
-        val vm = AlarmsViewModel(BuzzStrap().controller)
+        val vm = alarmsViewModel(BuzzStrap().controller)
         page(name, height) { AlarmsScreen(vm, state, PaddingValues(), "22:39, 30 min before bed", {}, {}) }
     }
 
     @Test fun alarmsPage() = alarms(
         "alarms",
         AlarmsUiState(
-            AlarmsRead.Loaded, caps = AlarmCapabilities(1, 10, titles = false, smartSupported = false),
-            alarms = listOf(Alarm(0, 6, 30, Alarm.WEEKDAYS, enabled = true), Alarm(1, 8, 0, Alarm.WEEKEND, enabled = false)),
+            AlarmsRead.Loaded, most = 10,
+            alarms = listOf(StrapAlarm(0, 6, 30, StrapAlarm.WEEKDAYS, enabled = true), StrapAlarm(1, 8, 0, StrapAlarm.WEEKEND, enabled = false)),
         ),
         720.dp,
     )
 
     @Test fun alarmsUnread() = alarms(
-        "alarms_unread", AlarmsUiState(AlarmsRead.Failed("no"), alarmsError = "The strap isn't connected."), 420.dp,
+        "alarms_unread", AlarmsUiState(AlarmsRead.Failed(StrapProblem.Refused("no")), alarmsError = StrapProblem.Refused("The strap isn't connected.")), 420.dp,
     )
 
     @Test fun addApp() {
