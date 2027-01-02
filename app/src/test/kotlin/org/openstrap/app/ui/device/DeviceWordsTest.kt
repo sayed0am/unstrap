@@ -138,6 +138,12 @@ class DeviceWordsTest {
 
     @Test fun `a strap that refuses gives its reason, one that is silent is said so, and the log has the failure itself`() = runBlocking {
         fun said() = vm.message.value?.text()
+        failure = IllegalStateException("broken")
+        vm.findStrap().join()
+        assertEquals("Couldn't buzz the strap.", said())
+        vm.stopFindingStrap().join()
+        assertEquals("Couldn't stop the strap buzzing.", said())
+        logged.clear()
         failure = StrapCommandException("The strap isn't connected")
         vm.restartStrap().join()
         assertEquals("The strap isn't connected", said())

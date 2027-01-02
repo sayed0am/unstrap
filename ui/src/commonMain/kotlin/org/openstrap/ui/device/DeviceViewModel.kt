@@ -168,11 +168,12 @@ class DeviceViewModel(
 
     /** Find strap: buzzes it until stopped or its own time is up. */
     fun findStrap() = viewModelScope.launch {
-        catching { strap.findStrap() }.onFailure { failed("find strap", it) }
+        catching { strap.findStrap() }.onFailure { _message.value = DeviceMessage.FindFailed(refused("find strap", it)) }
     }
 
     fun stopFindingStrap() = viewModelScope.launch {
-        catching { strap.stopFindingStrap() }.onFailure { failed("stop finding strap", it) }
+        catching { strap.stopFindingStrap() }
+            .onFailure { _message.value = DeviceMessage.StopFindFailed(refused("stop finding strap", it)) }
     }
 
     /** Restarts the strap; the link drops and the usual reconnect brings it back. */

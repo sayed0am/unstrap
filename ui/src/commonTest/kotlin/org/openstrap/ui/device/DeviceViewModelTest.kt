@@ -103,11 +103,12 @@ class DeviceViewModelTest {
         assertNull(settings.pairedDevice.first())
     }
 
-    @Test fun `a restart that fails gives the strap's reason or none and a find that fails is only logged`() = runTest {
+    @Test fun `find strap and restart that fail give the strap's reason or none`() = runTest {
         strap.failure = StrapRefusal("The strap isn't connected")
         vm.findStrap().join()
+        assertEquals(DeviceMessage.FindFailed("The strap isn't connected"), message)
         vm.stopFindingStrap().join()
-        assertNull(message)
+        assertEquals(DeviceMessage.StopFindFailed("The strap isn't connected"), message)
         assertEquals(listOf("find strap failed: ${strap.failure}", "stop finding strap failed: ${strap.failure}"), logged)
         vm.restartStrap().join()
         assertEquals(DeviceMessage.RestartFailed("The strap isn't connected"), message)
