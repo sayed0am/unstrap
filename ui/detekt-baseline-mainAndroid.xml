@@ -4,48 +4,35 @@
   <CurrentIssues>
     <ID>ComposableParamOrder:Adaptive.kt:@Composable fun &lt;S&gt; ListDetail</ID>
     <ID>ComposableParamOrder:CardKit.kt:@Composable fun HeroFigure</ID>
-    <ID>ComposableParamOrder:GlowParts.kt:@Composable fun DotMatrixText</ID>
-    <ID>ComposableParamOrder:Insights.kt:@Composable fun FloatingNavBar</ID>
-    <ID>ComposableParamOrder:Insights.kt:@Composable fun FloatingNavRail</ID>
+    <ID>ComposableParamOrder:DotMatrixText.kt:@Composable fun DotMatrixText</ID>
+    <ID>ComposableParamOrder:NavBar.kt:@Composable fun FloatingNavBar</ID>
+    <ID>ComposableParamOrder:NavBar.kt:@Composable fun FloatingNavRail</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:/** * False where a card's tap opens a detail without growing: the rows inside a detail (Related rows), which crossfade * to the next detail instead (spec 3.5). */ val LocalCardsGrow = compositionLocalOf { true }</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:/** The screen's share in the card to detail motion; null outside a tab's stack or with animations off. */ val LocalCardShare = compositionLocalOf&lt;CardShare?&gt; { null }</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:val LocalCardNumbers = compositionLocalOf&lt;CardNumbers?&gt; { null }</ID>
     <ID>CompositionLocalAllowlist:Glass.kt:/** The overlay host, provided at the app's root. */ val LocalGlassHost = staticCompositionLocalOf&lt;GlassHost&gt; { error("No GlassHost provided") }</ID>
-    <ID>CompositionLocalAllowlist:GlowCard.kt:/** * Whether glow cards should hold still right now; a scrolling screen provides its scroll state, so * the cores pause while the list moves and the scroll gets every frame to itself. */ val LocalGlowPaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
-    <ID>CompositionLocalAllowlist:GlowCard.kt:/** * Whether the page holding these cards is off screen or the tab pager is moving; provided by the pager, apart from * [LocalGlowPaused] so a screen's own scroll state doesn't override it. Cores hold still then, so a swipe between * tabs gets every frame to itself and the pages kept ready either side don't animate unseen. */ val LocalGlowPagePaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
-    <ID>CompositionLocalAllowlist:GlowScreenList.kt:/** * The widest a page's column gets ([GlowLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre * their content in it. A dashboard lays out its own width, so [GlowScreenList] clears it. */ val LocalPageColumn = compositionLocalOf { GlowLayout.PageMaxWidth }</ID>
-    <ID>CompositionLocalAllowlist:GlowScreenList.kt:/** * Whether the card around this content opens something when tapped. [GlowCard] and [EdgeCard] provide it from their * `onClick`, so every card title ([CardTitle]) shows the tap caret on its own (spec 2.5, Tappable says so). */ val LocalCardOpens = compositionLocalOf { false }</ID>
     <ID>CompositionLocalAllowlist:GrowFromButton.kt:val LocalGrowOrigin = staticCompositionLocalOf&lt;GrowOrigin?&gt; { null }</ID>
+    <ID>CompositionLocalAllowlist:LitSurface.kt:/** * Whether glow cards should hold still right now; a scrolling screen provides its scroll state, so * the cores pause while the list moves and the scroll gets every frame to itself. */ val LocalGlowPaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
+    <ID>CompositionLocalAllowlist:LitSurface.kt:/** * Whether the page holding these cards is off screen or the tab pager is moving; provided by the pager, apart from * [LocalGlowPaused] so a screen's own scroll state doesn't override it. Cores hold still then, so a swipe between * tabs gets every frame to itself and the pages kept ready either side don't animate unseen. */ val LocalGlowPagePaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
+    <ID>CompositionLocalAllowlist:ScreenList.kt:/** * The widest a page's column gets ([AppLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre * their content in it. A dashboard lays out its own width, so [ScreenList] clears it. */ val LocalPageColumn = compositionLocalOf { AppLayout.PageMaxWidth }</ID>
+    <ID>CompositionLocalAllowlist:ScreenList.kt:/** * Whether the card around this content opens something when tapped. The card provides it from its * `onClick`, so every card title ([CardTitle]) shows the tap caret on its own (spec 2.5, Tappable says so). */ val LocalCardOpens = compositionLocalOf { false }</ID>
     <ID>ContentSlotReused:Adaptive.kt:detail: @Composable (S) -&gt; Unit</ID>
     <ID>ContentSlotReused:Adaptive.kt:list: @Composable () -&gt; Unit</ID>
-    <ID>CyclomaticComplexMethod:GlowLineCharts.kt:@Composable fun NormalTrend</ID>
     <ID>CyclomaticComplexMethod:GlowStyle.kt:fun GlowStyle.light: GlowLight</ID>
     <ID>CyclomaticComplexMethod:LightSpec.kt:fun glowPaint: GlowPaint</ID>
+    <ID>CyclomaticComplexMethod:LineCharts.kt:@Composable fun NormalTrend</ID>
     <ID>CyclomaticComplexMethod:SportIcons.kt:SportIcons$fun of: ImageVector</ID>
-    <ID>LambdaParameterInRestartableEffect:GlowScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:ScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
     <ID>LongMethod:LightSpec.kt:fun glowPaint: GlowPaint</ID>
     <ID>LongParameterList:ChartSpec.kt:LineChartGeometry</ID>
     <ID>LongParameterList:GlowStyle.kt:GlowLight</ID>
+    <ID>MagicNumber:CardGrid.kt:3</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$3</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$4</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$5</ID>
     <ID>MagicNumber:ChartSpec.kt:0.5f</ID>
     <ID>MagicNumber:ChartSpec.kt:9f</ID>
     <ID>MagicNumber:Glass.kt:220</ID>
-    <ID>MagicNumber:GlowCard.kt:0.035f</ID>
-    <ID>MagicNumber:GlowCard.kt:0.03f</ID>
-    <ID>MagicNumber:GlowCard.kt:0.08f</ID>
-    <ID>MagicNumber:GlowCard.kt:0.09f</ID>
-    <ID>MagicNumber:GlowCard.kt:0.30f</ID>
-    <ID>MagicNumber:GlowCard.kt:0.55f</ID>
-    <ID>MagicNumber:GlowCard.kt:13</ID>
-    <ID>MagicNumber:GlowCard.kt:15</ID>
-    <ID>MagicNumber:GlowCard.kt:24</ID>
-    <ID>MagicNumber:GlowCard.kt:60f</ID>
-    <ID>MagicNumber:GlowCard.kt:8</ID>
-    <ID>MagicNumber:GlowGrid.kt:3</ID>
-    <ID>MagicNumber:GlowLineCharts.kt:0.6f</ID>
-    <ID>MagicNumber:GlowLineCharts.kt:48</ID>
     <ID>MagicNumber:GlowStyle.kt:0.5f</ID>
     <ID>MagicNumber:GlowStyle.kt:1e-6f</ID>
     <ID>MagicNumber:GlowStyle.kt:GlowPalette$0.01f</ID>
@@ -66,6 +53,8 @@
     <ID>MagicNumber:LevelPictures.kt:60f</ID>
     <ID>MagicNumber:LevelPictures.kt:7f</ID>
     <ID>MagicNumber:LightSpec.kt:0.6f</ID>
+    <ID>MagicNumber:LineCharts.kt:0.6f</ID>
+    <ID>MagicNumber:LineCharts.kt:48</ID>
     <ID>MagicNumber:LinePictures.kt:0.15f</ID>
     <ID>MagicNumber:LinePictures.kt:0.5f</ID>
     <ID>MagicNumber:LinePictures.kt:0.85f</ID>
@@ -74,6 +63,17 @@
     <ID>MagicNumber:LinePictures.kt:20</ID>
     <ID>MagicNumber:LinePictures.kt:5f</ID>
     <ID>MagicNumber:LinePictures.kt:90f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.035f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.03f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.08f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.09f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.30f</ID>
+    <ID>MagicNumber:LitSurface.kt:0.55f</ID>
+    <ID>MagicNumber:LitSurface.kt:13</ID>
+    <ID>MagicNumber:LitSurface.kt:15</ID>
+    <ID>MagicNumber:LitSurface.kt:24</ID>
+    <ID>MagicNumber:LitSurface.kt:60f</ID>
+    <ID>MagicNumber:LitSurface.kt:8</ID>
     <ID>MagicNumber:Motion.kt:4</ID>
     <ID>MagicNumber:Motion.kt:8</ID>
     <ID>MagicNumber:MovingBorder.kt:127.1f</ID>
@@ -209,23 +209,16 @@
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val WarningCircle: ImageVector by lazy { line("WarningCircle", "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z", "M12 8V12", "M12.125 15.75H12M12.25 15.75C12.25 15.8881 12.1381 16 12 16C11.8619 16 11.75 15.8881 11.75 15.75C11.75 15.6119 11.8619 15.5 12 15.5C12.1381 15.5 12.25 15.6119 12.25 15.75Z") }</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val Watch: ImageVector by lazy { line("Watch", "M5 12A7 7 0 1 0 19 12A7 7 0 1 0 5 12Z", "M16 6L15.7276 4.91043C15.3931 3.5724 15.2258 2.90339 14.7499 2.49004C14.6973 2.44433 14.6423 2.40141 14.5852 2.36145C14.0688 2 13.3792 2 12 2C10.6208 2 9.93119 2 9.41476 2.36145C9.35765 2.40141 9.30268 2.44433 9.25006 2.49004C8.77415 2.90339 8.6069 3.5724 8.27239 4.91043L8 6", "M8 18L8.27239 19.0896C8.6069 20.4276 8.77415 21.0966 9.25006 21.51C9.30268 21.5557 9.35765 21.5986 9.41476 21.6386C9.93119 22 10.6208 22 12 22C13.3792 22 14.0688 22 14.5852 21.6386C14.6423 21.5986 14.6973 21.5557 14.7499 21.51C15.2258 21.0966 15.3931 20.4276 15.7276 19.0896L16 18", "M12 10V12.005L13 13") }</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val Waves: ImageVector by lazy { line("Waves", "M2 12.1932C2.68524 13.2443 3.57104 13.2443 4.27299 12.1932C6.52985 8.7408 8.67954 14.6764 10.273 12.2321C12.703 8.56944 14.4508 14.9218 16.273 12.1932C18.6492 8.5582 20.1295 14.5776 22 12.5842", "M2 6.1932C2.68524 7.24434 3.57104 7.24434 4.27299 6.1932C6.52985 2.7408 8.67954 8.67642 10.273 6.23213C12.703 2.56944 14.4508 8.92184 16.273 6.1932C18.6492 2.5582 20.1295 8.57758 22 6.58418", "M2 18.1932C2.68524 19.2443 3.57104 19.2443 4.27299 18.1932C6.52985 14.7408 8.67954 20.6764 10.273 18.2321C12.703 14.5694 14.4508 20.9218 16.273 18.1932C18.6492 14.5582 20.1295 20.5776 22 18.5842") }</ID>
+    <ID>MaxLineLength:AppType.kt:AppType$val</ID>
     <ID>MaxLineLength:CardToDetail.kt:fadeIn(spring(Spring.DampingRatioNoBouncy, stiffness))</ID>
     <ID>MaxLineLength:CardToDetail.kt:if (motion == StackMotion.Jump || motion == StackMotion.Idle) return ContentTransform(EnterTransition.None, ExitTransition.None, sizeTransform = null)</ID>
     <ID>MaxLineLength:ChartSpec.kt:fun</ID>
     <ID>MaxLineLength:ChartSpec.kt:ops += PathOp.Cubic(pts[i].x + dx, pts[i].y + m[i] * dx, pts[i + 1].x - dx, pts[i + 1].y - m[i + 1] * dx, pts[i + 1].x, pts[i + 1].y)</ID>
     <ID>MaxLineLength:ChartSpec.kt:val hi = (yRange?.endInclusive ?: maxOf(known.max(), band?.endInclusive ?: -Float.MAX_VALUE)).let { if (it - lo &lt; 1e-3f) lo + 1f else it }</ID>
     <ID>MaxLineLength:Glass.kt:Box</ID>
-    <ID>MaxLineLength:GlowCard.kt:GlowCache.peek(GlowCache.Key(still, IntSize(w.roundToInt(), h.roundToInt()), density.density)) ?: GlowCache.latest(still, density.density)</ID>
-    <ID>MaxLineLength:GlowLineCharts.kt:drawRoundRect(color.copy(alpha = 0.35f), Offset(x - sw - 6.dp.toPx(), labelH / 2 - 4.dp.toPx()), Size(sw, 8.dp.toPx()), CornerRadius(3.dp.toPx()))</ID>
-    <ID>MaxLineLength:GlowLineCharts.kt:drawRoundRect(color.copy(alpha = NormalBandAlpha), Offset(0f, y0), Size(size.width, yOf(b.start) - y0), CornerRadius(12.dp.toPx()))</ID>
-    <ID>MaxLineLength:GlowLineCharts.kt:fun</ID>
-    <ID>MaxLineLength:GlowScreenList.kt:Layout</ID>
-    <ID>MaxLineLength:GlowScreenList.kt:androidx.compose.runtime</ID>
     <ID>MaxLineLength:GlowStyle.kt:GlowPalette$val body = if (level) hsl(h, s0, LEVEL_BODY_LIGHTNESS) else capped(h + style.bodyHueShift, s * 0.85f, style.bodyLightness, MID_MAX_LUMINANCE)</ID>
-    <ID>MaxLineLength:GlowType.kt:GlowType$val</ID>
     <ID>MaxLineLength:GrowFromButton.kt:Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin == null) 1f else GrowMotion.contentAlpha(anim.value) }) { content(!visible) }</ID>
     <ID>MaxLineLength:GrowFromButton.kt:GrowMotion$fun</ID>
-    <ID>MaxLineLength:Insights.kt:/* Black glass: what passes under is blurred and darkened until only its colour shows; a light catching the top edge, shade along the bottom. */</ID>
     <ID>MaxLineLength:LevelPictures.kt:drawRoundRect(ink.copy(alpha = BAND_ALPHA), Offset(x(g.bandStart), cy - bandH / 2), Size(x(g.bandEnd) - x(g.bandStart), bandH), CornerRadius(5.dp.toPx()))</ID>
     <ID>MaxLineLength:LevelPictures.kt:fun</ID>
     <ID>MaxLineLength:LevelPictures.kt:private</ID>
@@ -234,15 +227,21 @@
     <ID>MaxLineLength:LightSpec.kt:GlossSpec(false, listOf(0f to Color.White.copy(alpha = 0.35f), 0.25f to Color.White.copy(alpha = 0.08f), 1f to Color.White.copy(alpha = 0.04f)))</ID>
     <ID>MaxLineLength:LightSpec.kt:GlossSpec(true, listOf(0f to Color.White.copy(alpha = 0.35f), 0.25f to Color.White.copy(alpha = 0.08f), 1f to Color.White.copy(alpha = 0.04f)))</ID>
     <ID>MaxLineLength:LightSpec.kt:rims += InsetShadow(-vx * g * 0.6f, -vy * g * 0.6f, blur = g * 1.2f, spread = -g * 0.5f, p.light.copy(alpha = k.coerceAtMost(1f)))</ID>
+    <ID>MaxLineLength:LineCharts.kt:drawRoundRect(color.copy(alpha = 0.35f), Offset(x - sw - 6.dp.toPx(), labelH / 2 - 4.dp.toPx()), Size(sw, 8.dp.toPx()), CornerRadius(3.dp.toPx()))</ID>
+    <ID>MaxLineLength:LineCharts.kt:drawRoundRect(color.copy(alpha = NormalBandAlpha), Offset(0f, y0), Size(size.width, yOf(b.start) - y0), CornerRadius(12.dp.toPx()))</ID>
+    <ID>MaxLineLength:LineCharts.kt:fun</ID>
     <ID>MaxLineLength:LinePictures.kt:addRoundRect(RoundRect(Rect(p.x0 * this@Canvas.size.width, mid - h / 2, p.x1 * this@Canvas.size.width, mid + h / 2), CornerRadius(h / 2)))</ID>
     <ID>MaxLineLength:LinePictures.kt:drawRoundRect(ink.normalBand(), Offset(0f, top), Size(this.size.width, (y(band.start) - top).coerceAtLeast(1f)), CornerRadius(4.dp.toPx()))</ID>
+    <ID>MaxLineLength:LitSurface.kt:GlowCache.peek(GlowCache.Key(still, IntSize(w.roundToInt(), h.roundToInt()), density.density)) ?: GlowCache.latest(still, density.density)</ID>
+    <ID>MaxLineLength:NavBar.kt:/* Black glass: what passes under is blurred and darkened until only its colour shows; a light catching the top edge, shade along the bottom. */</ID>
+    <ID>MaxLineLength:ScreenList.kt:Layout</ID>
+    <ID>MaxLineLength:ScreenList.kt:androidx.compose.runtime</ID>
     <ID>MaxLineLength:Theme.kt:style.copy(fontFamily = FunnelDisplay, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, fontFeatureSettings = "tnum")</ID>
     <ID>ModifierComposed:Motion.kt:fun Modifier.pressClickable: Modifier</ID>
     <ID>ModifierMissing:Adaptive.kt:@Composable fun &lt;S&gt; ListDetail</ID>
     <ID>ModifierMissing:CardKit.kt:@Composable fun EdgeValue</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassOverlay</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassSheet</ID>
-    <ID>ModifierMissing:GlowScreenList.kt:@Composable fun GlowScreenList</ID>
     <ID>ModifierMissing:HaloMenu.kt:@Composable fun HaloMenuItem</ID>
     <ID>ModifierMissing:HaloMenu.kt:@Composable fun WorkoutMenu</ID>
     <ID>ModifierMissing:HaloPage.kt:@Composable fun HaloPageColumn</ID>
@@ -252,27 +251,28 @@
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun HaloSheet</ID>
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun SheetSection</ID>
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun SheetTokenLine</ID>
-    <ID>ModifierWithoutDefault:Insights.kt:modifier: Modifier</ID>
-    <ID>MutableStateAutoboxing:GlowLineCharts.kt:mutableStateOf(0f)</ID>
-    <ID>ParameterNaming:GlowScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
+    <ID>ModifierMissing:ScreenList.kt:@Composable fun ScreenList</ID>
+    <ID>ModifierWithoutDefault:NavBar.kt:modifier: Modifier</ID>
+    <ID>MutableStateAutoboxing:LineCharts.kt:mutableStateOf(0f)</ID>
+    <ID>ParameterNaming:ScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
     <ID>ReturnCount:CardMotion.kt:CardMotion$fun detailTakesPart: Boolean</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.cardNumber: Modifier</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailNumber: Modifier</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailSurface: Modifier</ID>
     <ID>ReturnCount:ChartSpec.kt:fun smoothOps: List&lt;PathOp&gt;</ID>
     <ID>ReturnCount:Haptics.kt:ScrubTicks$fun next: HapticEvent?</ID>
-    <ID>SpreadOperator:Insights.kt:(*PinnedFade.stops(-ramp, 0f, size.height), startY = -ramp, endY = size.height)</ID>
-    <ID>SpreadOperator:Insights.kt:TabBarFade$(*stops, startY = top, endY = bottom)</ID>
+    <ID>SpreadOperator:NavBar.kt:(*PinnedFade.stops(-ramp, 0f, size.height), startY = -ramp, endY = size.height)</ID>
+    <ID>SpreadOperator:NavBar.kt:TabBarFade$(*stops, startY = top, endY = bottom)</ID>
     <ID>TooManyFunctions:CardKit.kt:org.openstrap.ui.parts.CardKit.kt</ID>
     <ID>TooManyFunctions:CardMotion.kt:CardMotion</ID>
     <ID>TooManyFunctions:GlowStyle.kt:org.openstrap.ui.drawing.GlowStyle.kt</ID>
     <ID>TooManyFunctions:LevelPictures.kt:org.openstrap.ui.pictures.LevelPictures.kt</ID>
     <ID>TooManyFunctions:LightDraw.kt:org.openstrap.ui.drawing.LightDraw.kt</ID>
     <ID>TooManyFunctions:LinePictures.kt:org.openstrap.ui.pictures.LinePictures.kt</ID>
-    <ID>TopLevelPropertyNaming:GlowLineCharts.kt:/** Your normal behind a chart: a band of the ink at 12% (spec 2.7). */ private const val NormalBandAlpha = ChartInk.NORMAL_BAND_ALPHA</ID>
+    <ID>TopLevelPropertyNaming:LineCharts.kt:/** Your normal behind a chart: a band of the ink at 12% (spec 2.7). */ private const val NormalBandAlpha = ChartInk.NORMAL_BAND_ALPHA</ID>
     <ID>UnsafeCallOnNullableType:ChartSpec.kt:values[lastIndex]!!</ID>
-    <ID>UnsafeCallOnNullableType:GlowLineCharts.kt:values[i]!!</ID>
     <ID>UnsafeCallOnNullableType:LevelPictures.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:LineCharts.kt:values[i]!!</ID>
     <ID>UnsafeCallOnNullableType:LinePictures.kt:values[i + 1]!!</ID>
     <ID>UnsafeCallOnNullableType:LinePictures.kt:values[i]!!</ID>
   </CurrentIssues>

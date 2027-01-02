@@ -1,13 +1,13 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloChip
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.parts.HaloIconVariant
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -163,9 +163,9 @@ private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifie
                 .padding(horizontal = Space.S12, vertical = Space.S4),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(Res.string.glow_summary_route), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_summary_route), color = Color.White, style = AppType.cardTitle, maxLines = 1)
             Text(
-                listOfNotNull(a.sportName, distance).joinToString(", "), color = GlowType.noteColor, style = GlowType.noteSmall,
+                listOfNotNull(a.sportName, distance).joinToString(", "), color = AppType.noteColor, style = AppType.noteSmall,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -204,13 +204,13 @@ private fun Splits(rows: List<SplitRow>, selected: Int?, maxHr: Int, onPick: (In
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.glow_summary_splits), color = Color.White, style = GlowType.cardTitle,
+                stringResource(Res.string.glow_summary_splits), color = Color.White, style = AppType.cardTitle,
                 maxLines = 1,
             )
             Spacer(Modifier.width(Space.S12))
             Text(
                 stringResource(if (selected == null) Res.string.glow_route_map_pick_hint else Res.string.glow_route_map_unpick_hint),
-                color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End, modifier = Modifier.weight(1f),
             )
         }
@@ -232,11 +232,11 @@ private fun Splits(rows: List<SplitRow>, selected: Int?, maxHr: Int, onPick: (In
                             Box(Modifier.size(6.dp).clip(CircleShape).background(zoneColor(it, maxHr, heartZones)))
                             Spacer(Modifier.width(Space.S4))
                         }
-                        Text(row.name, color = ink, style = GlowType.buttonSmall, maxLines = 1)
+                        Text(row.name, color = ink, style = AppType.buttonSmall, maxLines = 1)
                     }
                     Text(
-                        row.time, color = if (on) ink.copy(alpha = 0.7f) else GlowType.noteColor,
-                        style = GlowType.noteSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
+                        row.time, color = if (on) ink.copy(alpha = 0.7f) else AppType.noteColor,
+                        style = AppType.noteSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
                     )
                 }
             }
@@ -252,7 +252,7 @@ private fun PickedSplit(row: SplitRow, maxHr: Int) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(Res.string.glow_route_map_split_in, row.name, row.time), color = Color.White,
-                style = GlowType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = AppType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.weight(1f))
@@ -261,8 +261,8 @@ private fun PickedSplit(row: SplitRow, maxHr: Int) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(zoneColor(it, maxHr, heartZones)))
                 Spacer(Modifier.width(Space.S8))
                 Text(
-                    stringResource(Res.string.glow_route_map_split_heart, it, HeartZonesCopy.zoneName(zone)), color = GlowType.noteColor,
-                    style = GlowType.noteSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
+                    stringResource(Res.string.glow_route_map_split_heart, it, HeartZonesCopy.zoneName(zone)), color = AppType.noteColor,
+                    style = AppType.noteSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
                 )
             }
         }
@@ -302,10 +302,10 @@ private fun LineChoice(line: RouteLine) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.glow_route_map_line), color = GlowType.noteColor, style = GlowType.body,
+                stringResource(Res.string.glow_route_map_line), color = AppType.noteColor, style = AppType.body,
                 maxLines = 1, modifier = Modifier.width(56.dp),
             )
-            GlowSegments(
+            SegmentPicker(
                 listOf(stringResource(Res.string.glow_route_map_roads), stringResource(Res.string.glow_route_map_gps)),
                 if (line.drawnAsRoads) 0 else 1, { choose(it == 0) }, Modifier.weight(1f),
             )
@@ -318,7 +318,7 @@ private fun LineChoice(line: RouteLine) {
             else -> Res.string.glow_route_map_note_offline
         }
         Text(
-            stringResource(note), color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(note), color = AppType.noteColor, style = AppType.noteSmall,
             modifier = Modifier.padding(start = 56.dp),
         )
     }

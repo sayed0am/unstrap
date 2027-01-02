@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.openstrap.ui.parts.growClick
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
@@ -181,11 +181,11 @@ private fun DaySwitcher(
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
-                title, color = Ink.Secondary, style = GlowType.moment,
+                title, color = Ink.Secondary, style = AppType.moment,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
             Text(
-                dateLine(date), color = Color.White, style = GlowType.headerDate,
+                dateLine(date), color = Color.White, style = AppType.headerDate,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -195,7 +195,7 @@ private fun DaySwitcher(
 
 @Composable
 private fun Peek(text: String) {
-    Text(text, Modifier.width(PeekWidth), color = Ink.Tertiary, style = GlowType.body, maxLines = 1, softWrap = false)
+    Text(text, Modifier.width(PeekWidth), color = Ink.Tertiary, style = AppType.body, maxLines = 1, softWrap = false)
 }
 
 // The avatar's surface when not glass; the header's buttons are the tab bar's glass ([RoundIconButton] glass).

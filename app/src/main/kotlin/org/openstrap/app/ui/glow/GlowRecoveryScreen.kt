@@ -5,8 +5,8 @@ import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.ContributorRow
-import org.openstrap.ui.parts.GlowBlocks
-import org.openstrap.ui.parts.GlowScreenList
+import org.openstrap.ui.parts.ScreenBlocks
+import org.openstrap.ui.parts.ScreenList
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
 import org.openstrap.ui.parts.HaloButtonVariant
@@ -28,7 +28,7 @@ import org.openstrap.ui.parts.WaitingDash
 import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.parts.layout
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -160,8 +160,8 @@ fun GlowRecoveryScreen(
     val partial = partialTag.takeIf { wear?.partial == true }
     val isToday = state.javaDate == java.time.LocalDate.now()
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
-        GlowScreenList(contentPadding, list, focus = showCharge, onFocused = onChargeShown) {
-            add(Pane.Full, GlowBlocks.HEADER) { header() }
+        ScreenList(contentPadding, list, focus = showCharge, onFocused = onChargeShown) {
+            add(Pane.Full, ScreenBlocks.HEADER) { header() }
             tabCards(slots, focus = RecoveryCard.Charge) { card, m ->
                 when (card) {
                     RecoveryCard.Hero ->
@@ -265,7 +265,7 @@ private fun RecoveryHero(
                         Spacer(Modifier.width(Space.S16))
                         Column(Modifier.weight(1f)) {
                             TrendDots(week)
-                            Text(TabCopy.LAST_7_DAYS, color = Ink.Secondary, style = GlowType.secondary)
+                            Text(TabCopy.LAST_7_DAYS, color = Ink.Secondary, style = AppType.secondary)
                         }
                     }
                 }
@@ -430,7 +430,7 @@ private fun ChargeSmall(c: Recovery.ChargeDay?, recharged: Boolean, modifier: Mo
             else -> Spacer(picture)
         }
         // A plain number, not dots: it breaks down the battery beside it.
-        if (value != null) Text(value, Modifier.cardNumber(value), color = Color.White, style = GlowType.smallValue, maxLines = 1)
+        if (value != null) Text(value, Modifier.cardNumber(value), color = Color.White, style = AppType.smallValue, maxLines = 1)
         else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
         CardStatus(status, 0.dp, 2)
     }

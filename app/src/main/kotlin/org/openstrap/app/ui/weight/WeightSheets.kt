@@ -30,7 +30,7 @@ import org.openstrap.app.ui.alarms.TimeWheels
 import org.openstrap.app.ui.dashboard.DayCalendarSheet
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloConfirmSheet
@@ -144,7 +144,7 @@ private fun ColumnScope.RemoveRow(label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8),
     ) {
         Icon(AppIcons.Trash, null, Modifier.size(IconSize.GlyphM), tint = MetricColors.heartLight)
-        Text(label, color = MetricColors.heartLight, style = GlowType.body)
+        Text(label, color = MetricColors.heartLight, style = AppType.body)
     }
 }
 
@@ -169,13 +169,13 @@ internal fun ImportedWeighInSheet(entry: WeighIn, app: String?, copy: WeightCopy
         footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-            Text(copy.number(entry.kg), color = Color.White, style = GlowType.wheelChosen, maxLines = 1)
-            Text(copy.unit, Modifier.padding(bottom = Space.S8), color = GlowType.noteColor, style = GlowType.body, maxLines = 1)
+            Text(copy.number(entry.kg), color = Color.White, style = AppType.wheelChosen, maxLines = 1)
+            Text(copy.unit, Modifier.padding(bottom = Space.S8), color = AppType.noteColor, style = AppType.body, maxLines = 1)
         }
         Text(
             if (app != null) stringResource(Res.string.weight_imported_from, app)
             else stringResource(Res.string.weight_imported_from_unknown),
-            color = Ink.Strong, style = GlowType.body,
+            color = Ink.Strong, style = AppType.body,
         )
         HaloNote(
             if (app != null) stringResource(Res.string.weight_imported_note, app)

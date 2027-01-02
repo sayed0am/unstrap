@@ -18,7 +18,7 @@ import org.openstrap.ui.parts.TodayPictureCard
 import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -267,7 +267,7 @@ internal fun RecoveryFailed(failure: RecoveryFailure, onRetry: () -> Unit) {
     failure.yesterday?.let { y ->
         Column(Modifier.alpha(FAILED_ALPHA)) { EdgeValue(y.toString(), stringResource(Res.string.glow_today_yesterday), null) }
     }
-    Text(RECOVERY_FAILED, color = Ink.Strong, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8))
+    Text(RECOVERY_FAILED, color = Ink.Strong, style = AppType.secondary, modifier = Modifier.padding(top = Space.S8))
     HaloButton(TRY_AGAIN, onRetry, Modifier.padding(top = Space.S12), size = HaloButtonSize.Card, variant = HaloButtonVariant.Glass)
 }
 

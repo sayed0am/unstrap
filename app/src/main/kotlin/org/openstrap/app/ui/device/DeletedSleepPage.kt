@@ -12,7 +12,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.dashboard.SleepCopy
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.ui.parts.ItemRow
@@ -41,10 +41,10 @@ fun DeletedSleepPage(
     fun clock(t: Long) = TimeOfDay.format(t, zone)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_deleted_sleep_title), onBack) }
-        item { Text(SleepCopy.DELETED_INTRO, color = Ink.Secondary, style = GlowType.body,
+        item { Text(SleepCopy.DELETED_INTRO, color = Ink.Secondary, style = AppType.body,
             modifier = Modifier.padding(horizontal = Space.S4)) }
         // Once the last one is restored the page stays open, saying so, with no empty panel under it.
-        if (deleted.isEmpty()) item { Text(SleepCopy.DELETED_NONE, color = Color.White, style = GlowType.body,
+        if (deleted.isEmpty()) item { Text(SleepCopy.DELETED_NONE, color = Color.White, style = AppType.body,
             modifier = Modifier.padding(horizontal = Space.S4)) }
         else item {
             // The note under the panel is a footnote (HaloDeletedSleep board).

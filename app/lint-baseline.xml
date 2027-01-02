@@ -1653,9 +1653,9 @@
 
     <issue
         id="ComposeUnstableCollections"
-        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;GlowStage> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stages: ImmutableList&lt;GlowStage>` or create an `@Immutable` wrapper for this class: `@Immutable data class StagesList(val items: List&lt;GlowStage>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
-        errorLine1="    stages: List&lt;GlowStage>,"
-        errorLine2="            ~~~~~~~~~~~~~~~">
+        message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;StageStretch> is used in it, even if the item type is stable.&#xA;You should use Kotlinx Immutable Collections instead: `stages: ImmutableList&lt;StageStretch>` or create an `@Immutable` wrapper for this class: `@Immutable data class StagesList(val items: List&lt;StageStretch>)`&#xA;See https://slackhq.github.io/compose-lints/rules/#avoid-using-unstable-collections for more information."
+        errorLine1="    stages: List&lt;StageStretch>,"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/org/openstrap/app/ui/glow/GlowHypnogram.kt"
             line="78"

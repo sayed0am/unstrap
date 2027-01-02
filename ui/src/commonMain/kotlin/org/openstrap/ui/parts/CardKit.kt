@@ -1,8 +1,8 @@
 package org.openstrap.ui.parts
 
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowGrid
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -42,7 +42,7 @@ fun NumberWithUnit(value: String?, unit: String?, modifier: Modifier = Modifier,
         if (value != null) HaloBigNumber(value, cardNumberSize(dot), Modifier.cardNumber(value))
         else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
         if (unit != null && value != null) Text(
-            unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8),
+            unit, color = Ink.Secondary, style = AppType.secondary, modifier = Modifier.padding(start = Space.S8),
         )
     }
 }
@@ -64,19 +64,19 @@ fun CardNumber(value: String?, unit: String?, tag: NewsTag?, modifier: Modifier 
 fun CardStatus(
     text: String, top: Dp, maxLines: Int, modifier: Modifier = Modifier, color: Color = Ink.Secondary,
 ) = Text(
-    text, modifier.padding(top = top), color = color, style = GlowType.secondary,
+    text, modifier.padding(top = top), color = color, style = AppType.secondary,
     maxLines = maxLines, overflow = TextOverflow.Ellipsis,
 )
 
 /** The smallest height a card of [size] takes: its grid height, so long text grows the card instead of clipping. */
-fun Modifier.gridSize(size: CardSize): Modifier = GlowGrid.height(size)?.let { heightIn(min = it) } ?: this
+fun Modifier.gridSize(size: CardSize): Modifier = CardGrid.height(size)?.let { heightIn(min = it) } ?: this
 
 /* ----------------------------------------------- Hero ----------------------------------------------- */
 
 /** The hero's sentence, the answer the card leads with. */
 @Composable
 fun HeroSentence(text: String, modifier: Modifier = Modifier) =
-    Text(text, color = Color.White, style = GlowType.sentence, modifier = modifier.padding(top = Space.S12))
+    Text(text, color = Color.White, style = AppType.sentence, modifier = modifier.padding(top = Space.S12))
 
 /** A number on the hero: dot-matrix digits, or the dim dash while there's none, with a [label] under it. */
 @Composable
@@ -90,7 +90,7 @@ fun HeroFigure(
         // A big figure is the card's number: it can move into the detail's headline (spec 3.5).
         if (value != null) HaloBigNumber(value, cardNumberSize(dot), if (big) Modifier.cardNumber(value) else Modifier)
         else WaitingDash(Modifier.padding(vertical = Space.S8), onTile = true)
-        Text(label, color = Ink.Secondary, style = GlowType.secondary, maxLines = labelLines)
+        Text(label, color = Ink.Secondary, style = AppType.secondary, maxLines = labelLines)
     }
 }
 
@@ -121,7 +121,7 @@ fun HeroReading(
                 horizontalAlignment = if (above != null) Alignment.End else Alignment.Start,
             ) {
                 lines.forEach {
-                    Text(it, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+                    Text(it, color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
                 }
             }
         }
@@ -158,7 +158,7 @@ internal fun PictureNumber(value: String?, unit: String?, tag: NewsTag?, modifie
     else NumberWithTag(tag, modifier) {
         HaloBigNumber(value, cardNumberSize(DotSize.Edge), Modifier.cardNumber(value))
         // Its own item, so on a Small too narrow for both the unit drops under the number whole, never split.
-        if (unit != null) Text(unit, color = textColor, style = GlowType.secondary, maxLines = 1, softWrap = false)
+        if (unit != null) Text(unit, color = textColor, style = AppType.secondary, maxLines = 1, softWrap = false)
     }
 }
 

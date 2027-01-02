@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.ui.parts.BigNumber
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.LineDots
 import org.openstrap.ui.parts.PlainLine
@@ -127,9 +127,9 @@ internal fun LiveMindScreen(
             val first = values.firstOrNull { it != null }?.toInt()
             LiveCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.workout_live_heart_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                    Text(stringResource(Res.string.workout_live_heart_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                         modifier = Modifier.weight(1f))
-                    Text(stringResource(Res.string.workout_live_mind_settling), color = GlowType.noteColor, style = GlowType.noteSmall)
+                    Text(stringResource(Res.string.workout_live_mind_settling), color = AppType.noteColor, style = AppType.noteSmall)
                 }
                 // The heart rate as one thin line edge to edge, with a dot at now: no axis, no numbers.
                 PlainLine(values, color, if (compact) 40.dp else 64.dp, smooth = false, dots = LineDots.Last, stroke = 2.dp)
@@ -138,7 +138,7 @@ internal fun LiveMindScreen(
                         first?.minus(b)?.takeIf { it > 0 }?.let { stringResource(Res.string.workout_live_mind_heart_down, b, it) }
                             ?: stringResource(Res.string.workout_live_mind_heart, b)
                     } ?: WorkoutCopy.noHeartRate(r.paused, connected),
-                    color = LiveLabelInk, style = GlowType.secondary,
+                    color = LiveLabelInk, style = AppType.secondary,
                 )
             }
         }

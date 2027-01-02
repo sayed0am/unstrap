@@ -65,8 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import java.text.DateFormatSymbols
 import kotlin.math.abs
 
@@ -112,7 +112,7 @@ internal fun TimeWheels(initial: Int, onChange: (Int) -> Unit, modifier: Modifie
             (0 until HOURS_A_DAY).toList(), hour, { hour = it },
             { two(if (use24Hour) it else (it + HALF_DAY - 1) % HALF_DAY + 1) }, Modifier.width(HourWheelWidth), round = true, follow = true,
         )
-        Text(":", Modifier.padding(horizontal = Space.S8), color = Color.White, style = GlowType.figureLarge)
+        Text(":", Modifier.padding(horizontal = Space.S8), color = Color.White, style = AppType.figureLarge)
         Wheel(
             (0 until MINUTES_AN_HOUR step minuteStep).toList(), minute, { minute = it }, ::two,
             Modifier.width(HourWheelWidth), round = true,
@@ -135,7 +135,7 @@ internal fun TimeWheels(initial: Int, onChange: (Int) -> Unit, modifier: Modifie
 internal fun WheelBand(modifier: Modifier = Modifier, wheels: @Composable WheelScope.() -> Unit) {
     val touch = remember { WheelTouch() }
     Box(modifier.fillMaxWidth().nestedScroll(KeepScroll).padding(vertical = Space.S4), contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(64.dp).clip(GlowLayout.TileShape).background(Greys.Control))
+        Box(Modifier.fillMaxWidth().height(64.dp).clip(AppLayout.TileShape).background(Greys.Control))
         // Under the wheels, so it only gets what falls beside them. A screen reader scrolls the wheels themselves.
         Box(
             Modifier.matchParentSize().clearAndSetSemantics { }
@@ -212,9 +212,9 @@ internal fun NumberWheels(unit: String, modifier: Modifier = Modifier, wheels: @
     // The space is in the number's own size: it is the gap, and it puts the small unit on the number's baseline.
     val text = buildAnnotatedString {
         withStyle(SpanStyle(letterSpacing = UnitTuck)) { append(" ") }
-        withStyle(GlowType.body.toSpanStyle().copy(color = GlowType.noteColor)) { append(unit) }
+        withStyle(AppType.body.toSpanStyle().copy(color = AppType.noteColor)) { append(unit) }
     }
-    Text(text, Modifier.width(width), style = GlowType.wheelChosen, maxLines = 1, softWrap = false)
+    Text(text, Modifier.width(width), style = AppType.wheelChosen, maxLines = 1, softWrap = false)
 }
 
 /**
@@ -259,9 +259,9 @@ internal fun WheelScope.Wheel(
             Box(Modifier.height(RowHeight), contentAlignment = Alignment.Center) {
                 if (v in 0 until rows.count) {
                     val (style, alpha) = when (abs(v - rows.centre)) {
-                        0 -> GlowType.wheelChosen to 1f
-                        1 -> GlowType.wheelNear to GlowType.WHEEL_NEAR_ALPHA
-                        else -> GlowType.wheelFar to GlowType.WHEEL_FAR_ALPHA
+                        0 -> AppType.wheelChosen to 1f
+                        1 -> AppType.wheelNear to AppType.WHEEL_NEAR_ALPHA
+                        else -> AppType.wheelFar to AppType.WHEEL_FAR_ALPHA
                     }
                     Text(label(rows.value(v)), Modifier.alpha(alpha), color = Color.White, style = style, maxLines = 1)
                 }

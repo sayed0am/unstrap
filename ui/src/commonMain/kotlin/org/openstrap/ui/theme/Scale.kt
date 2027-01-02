@@ -38,28 +38,28 @@ object Inset {
 
 /**
  * The corners. Cards follow one rule (36% of the shorter side, capped at 64, smoothing 65: [Card], which lives in
- * GlowLayout), a sheet has a fixed top corner, and what sits inside a card takes [Inner], [Chip] or [Pip]. A menu is [Menu]. An icon tile,
+ * AppLayout), a sheet has a fixed top corner, and what sits inside a card takes [Inner], [Chip] or [Pip]. A menu is [Menu]. An icon tile,
  * an icon button, a day chip and a bar are all [Pill]: only cards are squircles.
  */
 object Corner {
-    /** The card rule: [GlowLayout.CardShape]. */
-    val Card: Shape get() = GlowLayout.CardShape
+    /** The card rule: [AppLayout.CardShape]. */
+    val Card: Shape get() = AppLayout.CardShape
 
     val SheetRadius = 32.dp
 
     /** A sheet's top corners; its bottom edge is the screen's. */
     val Sheet: Shape = SquircleShape(
-        topStart = SheetRadius, topEnd = SheetRadius, bottomStart = 0.dp, bottomEnd = 0.dp, smoothing = GlowLayout.SMOOTHING,
+        topStart = SheetRadius, topEnd = SheetRadius, bottomStart = 0.dp, bottomEnd = 0.dp, smoothing = AppLayout.SMOOTHING,
     )
 
     /** What sits inside a card or a panel and is not a card: a map, a menu, a goal's or a plan's tile. */
-    val Inner: Shape = SquircleShape(16.dp, smoothing = GlowLayout.SMOOTHING)
+    val Inner: Shape = SquircleShape(16.dp, smoothing = AppLayout.SMOOTHING)
 
     /** The small menu beside what opened it, as round as the boards draw it (HaloSummaryMenu, HaloTodayHold). */
     val Menu: Shape = RoundedCornerShape(24.dp)
 
     /** A tappable label or a field inside a row. */
-    val Chip: Shape = SquircleShape(10.dp, smoothing = GlowLayout.SMOOTHING)
+    val Chip: Shape = SquircleShape(10.dp, smoothing = AppLayout.SMOOTHING)
 
     /** A colour pip, a legend swatch or a chart column: a barely rounded corner. */
     val Pip: Shape = RoundedCornerShape(4.dp)

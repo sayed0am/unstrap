@@ -46,7 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
@@ -91,7 +91,7 @@ fun DayCalendarSheet(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
-                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), color = Color.White, style = GlowType.cardTitle,
+                    month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), color = Color.White, style = AppType.cardTitle,
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 HaloIconButton(
@@ -112,7 +112,7 @@ fun DayCalendarSheet(
                         firstDay.plus(i.toLong()).getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2).uppercase(),
                         Modifier.weight(1f).wrapContentWidth(Alignment.CenterHorizontally),
                         color = Ink.Secondary,
-                        style = GlowType.caption,
+                        style = AppType.caption,
                     )
                 }
             }
@@ -134,12 +134,12 @@ fun DayCalendarSheet(
                 if (since == null) {
                     Box(Modifier.size(12.dp).background(Greys.Control, CircleShape))
                     Spacer(Modifier.width(Space.S8))
-                    Text(stringResource(Res.string.day_calendar_has_data), style = GlowType.secondary, color = LegendInk)
+                    Text(stringResource(Res.string.day_calendar_has_data), style = AppType.secondary, color = LegendInk)
                     Spacer(Modifier.width(Space.S12))
                 }
                 Box(Modifier.size(6.dp).background(TodayDot, CircleShape))
                 Spacer(Modifier.width(Space.S8))
-                Text(stringResource(Res.string.day_calendar_today), style = GlowType.secondary, color = LegendInk)
+                Text(stringResource(Res.string.day_calendar_today), style = AppType.secondary, color = LegendInk)
                 Spacer(Modifier.weight(1f))
                 if (selected != today) {
                     HaloButton(
@@ -209,7 +209,7 @@ private fun DayCell(date: LocalDate, selected: Boolean, today: Boolean, enabled:
     ) {
         Text(
             date.dayOfMonth.toString(),
-            style = GlowType.body.copy(fontFeatureSettings = "tnum"),
+            style = AppType.body.copy(fontFeatureSettings = "tnum"),
             color = text,
             textAlign = TextAlign.Center,
         )

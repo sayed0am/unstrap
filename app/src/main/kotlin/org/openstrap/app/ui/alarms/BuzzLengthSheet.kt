@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ButtonPair
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.theme.Space
@@ -45,7 +45,7 @@ internal fun BuzzLengthSheet(length: CallBuzzLength, onSave: (CallBuzzLength) ->
         },
     ) {
         Box(Modifier.padding(vertical = Space.S8)) {
-            GlowSegments(
+            SegmentPicker(
                 listOf(stringResource(Res.string.you_phone_call_length_set), stringResource(Res.string.core_settings_call_until_answered)),
                 if (until) 1 else 0, { until = it == 1 },
             )

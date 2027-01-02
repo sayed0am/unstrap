@@ -78,7 +78,7 @@ class DetailRulesTest {
         // Audit step 7: no coloured switch in a detail header, and no type of a detail's own (spec 2.3, 6.2).
         val found = (DETAILS + "glow/InfoSheet.kt").flatMap { path ->
             val code = sources.getValue(path)
-            Regex("""\bGlowSwitch\(|\bSwitch\(|\bfontSize\s*=|MaterialTheme\.typography\.(?!labelLarge)""").findAll(code)
+            Regex("""\bAppSwitch\(|\bSwitch\(|\bfontSize\s*=|MaterialTheme\.typography\.(?!labelLarge)""").findAll(code)
                 .map { "$path:${lineOf(code, it.range.first)}  ${it.value}" }.toList()
         }
         if (found.isNotEmpty()) fail("Details take their controls and type from the design system:\n" + found.joinToString("\n"))

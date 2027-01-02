@@ -2,7 +2,7 @@ package org.openstrap.ui.theme
 
 /**
  * The type tokens the app and the widgets share (board HaloTypeScale, approved 21 Nov 2026). Sizes are sp and line
- * heights sp, as drawn on the boards at 1x (1 board px is 1 dp), weights are CSS weights. The app's [GlowType] draws
+ * heights sp, as drawn on the boards at 1x (1 board px is 1 dp), weights are CSS weights. The app's [AppType] draws
  * them in Funnel, the widgets' WidgetType in the system sans. Plain numbers, so Compose, Glance and the widgets' fit
  * sums all read the same ones.
  *

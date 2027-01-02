@@ -6,7 +6,7 @@ import org.openstrap.ui.parts.HaloSearchField
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.HaloSheetVariant
 import org.openstrap.ui.parts.MetricRow
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -300,7 +300,7 @@ fun AllMetricsSheet(
         HaloSearchField(query, stringResource(Res.string.glow_metrics_search), { query = it })
         if (shown.isEmpty()) Text(
             stringResource(Res.string.glow_metrics_no_match, query.trim()), color = Ink.Secondary,
-            style = GlowType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
+            style = AppType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
         )
         shown.forEach { group ->
             DetailPanel(title = group.title, muted = true) {

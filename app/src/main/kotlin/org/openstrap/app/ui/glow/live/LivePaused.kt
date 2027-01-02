@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.ui.parts.BigNumber
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.ui.theme.AppIcons
@@ -46,19 +46,19 @@ internal fun ColumnScope.LivePaused(r: WorkoutState.Recording, liveHeartRate: In
     val drop = if (before != null && liveHeartRate != null) before - liveHeartRate else null
     if (liveHeartRate != null) LiveCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.workout_live_heart_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+            Text(stringResource(Res.string.workout_live_heart_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                 modifier = Modifier.weight(1f))
-            Text(stringResource(Res.string.workout_live_paused_since), color = GlowType.noteColor, style = GlowType.noteSmall)
+            Text(stringResource(Res.string.workout_live_paused_since), color = AppType.noteColor, style = AppType.noteSmall)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Icon(AppIcons.Heart, null, tint = GlowType.noteColor, modifier = Modifier.size(IconSize.GlyphS))
-                Text("$liveHeartRate", color = Color.White, style = GlowType.figureInline)
-                Text(stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.secondary)
+                Icon(AppIcons.Heart, null, tint = AppType.noteColor, modifier = Modifier.size(IconSize.GlyphS))
+                Text("$liveHeartRate", color = Color.White, style = AppType.figureInline)
+                Text(stringResource(Res.string.workout_live_unit_bpm), color = AppType.noteColor, style = AppType.secondary)
             }
             if (drop != null && drop > 0) {
-                Text(stringResource(Res.string.workout_live_paused_down, drop), color = GlowType.noteColor, style = GlowType.secondary)
+                Text(stringResource(Res.string.workout_live_paused_down, drop), color = AppType.noteColor, style = AppType.secondary)
             }
         }
     }

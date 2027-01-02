@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * corner, one inset from the edge on every tier, the same rhythm from title to number to chart. Cards take their
  * corners and padding from here, never a literal of their own.
  */
-object GlowLayout {
+object AppLayout {
     /** Space between the screen edge and a card. */
     val Gutter = Space.S16
 
@@ -96,7 +96,7 @@ object GlowLayout {
      */
     fun smallsFitColumn(width: Dp): Boolean {
         val column = (width - dashboardGutter(width) * 2 - ColumnGap) / 2
-        return GlowGrid.unitWidthIn(column) >= SmallMinWidth
+        return CardGrid.unitWidthIn(column) >= SmallMinWidth
     }
 
     /** Whether a dashboard [width] wide spans its rows of Smalls across both columns ([smallsFitColumn]). */

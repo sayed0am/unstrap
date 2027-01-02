@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.Dp
 /*
  * The card grid (spec 2.3): two columns of units, every card one of five sizes, every row one of three shapes.
  * Rows fill whatever width they're given, so the same rows work on a phone and in each column of
- * [GlowScreenList]'s wide-screen split.
+ * [ScreenList]'s wide-screen split.
  */
 
 /** A card's size on the grid. Cards never resize by user choice. */
@@ -22,7 +22,7 @@ enum class CardSize {
     /** 1x2: Charge as a battery, when it sits beside smalls. */
     Tall,
 
-    /** Full width, [GlowGrid.StripHeight] high: a state or an action. */
+    /** Full width, [CardGrid.StripHeight] high: a state or an action. */
     Strip,
 
     /** Full width, as high as its rows: a [ListPanel]. */
@@ -30,7 +30,7 @@ enum class CardSize {
 }
 
 /** The grid's measures. */
-object GlowGrid {
+object CardGrid {
     /** Screen edge to the grid. */
     val Gutter = PageSpec.Gutter
 

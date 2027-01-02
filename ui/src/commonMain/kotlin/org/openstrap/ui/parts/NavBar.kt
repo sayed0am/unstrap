@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.ui.input.pointer.pointerInput
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -227,7 +227,7 @@ private fun NavCell(item: NavItem, on: Boolean, modifier: Modifier, verticalArra
             if (on) item.selectedIcon else item.icon, item.label, tint = tint,
             modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
         )
-        Text(item.label, style = GlowType.caption, color = tint, maxLines = 1)
+        Text(item.label, style = AppType.caption, color = tint, maxLines = 1)
     }
 }
 

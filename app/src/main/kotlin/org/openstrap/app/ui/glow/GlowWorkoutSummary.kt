@@ -20,7 +20,7 @@ import org.openstrap.ui.parts.MetricRow
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.WorkoutMenu
 import org.openstrap.ui.parts.rowSides
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -321,11 +321,11 @@ private fun CalmDownHero(summary: PhoneSummary, live: CalmDown?, usualDrop: Int?
     val bpmNow = live?.readings?.lastOrNull()?.takeIf { now <= live.until && now - it.first <= 5 }?.second
     // Lit teal only when the drop beats your usual (workout rules, Colour).
     val beats = usualDrop != null && line.drop != null && line.drop >= usualDrop + SummaryCopy.DROP_BAND
-    val ink = if (beats) DropTealInk else GlowType.noteColor
+    val ink = if (beats) DropTealInk else AppType.noteColor
     val body: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.glow_summary_drop_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+                Text(stringResource(Res.string.glow_summary_drop_title), color = Color.White, style = AppType.cardTitle, maxLines = 1)
                 InfoButton(stringResource(Res.string.glow_summary_drop_about), onInfo)
             }
             val shown = readings.filter { it.first in (a.end - BeforeS)..(a.end + WorkoutSession.CALM_S) }
@@ -333,17 +333,17 @@ private fun CalmDownHero(summary: PhoneSummary, live: CalmDown?, usualDrop: Int?
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                     if (line.drop != null) Row(verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                        Text("${line.drop}", color = Color.White, style = GlowType.figureLarge)
+                        Text("${line.drop}", color = Color.White, style = AppType.figureLarge)
                         Text(
                             stringResource(Res.string.glow_summary_drop_unit), Modifier.padding(bottom = Space.S4),
                             color = if (beats) ink else DropTealInk,
-                            style = GlowType.secondary,
+                            style = AppType.secondary,
                         )
                     }
-                    Text(line.text, color = ink, style = GlowType.noteSmall)
+                    Text(line.text, color = ink, style = AppType.noteSmall)
                     if (bpmNow != null) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                        Text("$bpmNow", color = Color.White, style = GlowType.figureInline)
-                        Text(stringResource(Res.string.glow_summary_unit_bpm_now), color = ink, style = GlowType.noteSmall)
+                        Text("$bpmNow", color = Color.White, style = AppType.figureInline)
+                        Text(stringResource(Res.string.glow_summary_unit_bpm_now), color = ink, style = AppType.noteSmall)
                     }
                 }
                 if (shown.size >= 2) DropLine(shown, a.end, after = if (beats) Color.White else DropTealInk)

@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.background
@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.ui.theme.AppIcons
 
 /**
- * The widest a page's column gets ([GlowLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre
- * their content in it. A dashboard lays out its own width, so [GlowScreenList] clears it.
+ * The widest a page's column gets ([AppLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre
+ * their content in it. A dashboard lays out its own width, so [ScreenList] clears it.
  */
-val LocalPageColumn = compositionLocalOf { GlowLayout.PageMaxWidth }
+val LocalPageColumn = compositionLocalOf { AppLayout.PageMaxWidth }
 
 /** Where a dashboard block goes when there's room for two columns. On a phone every block stacks in the order given. */
 enum class Pane { Full, Left, Right }
@@ -44,13 +44,13 @@ enum class Pane { Full, Left, Right }
  * item goes by. A card's key is its card (the cards of its grid row, [cardsKey]), so hiding or pinning one in Edit Today
  * moves the saved state inside the others with them and keeps the scroll anchor on the same card (audit K5).
  */
-class GlowBlocks internal constructor(
-    /** On two columns too narrow for Smalls ([GlowLayout.smallsAcross]): a row of Smalls is a full block. */
+class ScreenBlocks internal constructor(
+    /** On two columns too narrow for Smalls ([AppLayout.smallsAcross]): a row of Smalls is a full block. */
     val smallsAcross: Boolean = false,
 ) {
     val blocks = mutableListOf<Block>()
 
-    /** The block [GlowScreenList] scrolls to when asked ([focus]), or -1. */
+    /** The block [ScreenList] scrolls to when asked ([focus]), or -1. */
     var focusBlock = -1
 
     /** Marks the next block as the one to scroll to. */
@@ -80,24 +80,24 @@ class GlowBlocks internal constructor(
 }
 
 /**
- * A glow dashboard's list. Narrower than [GlowLayout.TwoColumnWidth] it's the phone list: every block in
+ * A glow dashboard's list. Narrower than [AppLayout.TwoColumnWidth] it's the phone list: every block in
  * order, one under the other. Wider, each run of left and right blocks sits side by side in two columns,
  * and full blocks span both. It stays one lazy list either way, so scrolling, pull to sync and the glow
  * pausing while it scrolls behave the same. With [focus] set it scrolls to the block marked with
- * [GlowBlocks.focusNext] once, then calls [onFocused].
+ * [ScreenBlocks.focusNext] once, then calls [onFocused].
  */
 @Composable
-fun GlowScreenList(
+fun ScreenList(
     contentPadding: PaddingValues,
     state: LazyListState,
     focus: Boolean = false,
     onFocused: () -> Unit = {},
-    content: GlowBlocks.() -> Unit,
+    content: ScreenBlocks.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= GlowLayout.TwoColumnWidth
-        val gutter = GlowLayout.dashboardGutter(maxWidth)
-        val built = GlowBlocks(smallsAcross = GlowLayout.smallsAcross(maxWidth)).apply(content)
+        val wide = maxWidth >= AppLayout.TwoColumnWidth
+        val gutter = AppLayout.dashboardGutter(maxWidth)
+        val built = ScreenBlocks(smallsAcross = AppLayout.smallsAcross(maxWidth)).apply(content)
         val blocks = built.blocks
         val keys = uniqueKeys(blocks.map { it.key })
         // The lazy item the marked block lands in: its own on a phone; on a wide screen a two-column run is one item.
@@ -122,17 +122,17 @@ fun GlowScreenList(
 }
 
 /**
- * Two columns of blocks, [GlowLayout.ColumnGap] apart and between blocks, balanced by height
- * ([GlowLayout.balanceColumns]): the last block of a column that would end far below the other moves under the other.
+ * Two columns of blocks, [AppLayout.ColumnGap] apart and between blocks, balanced by height
+ * ([AppLayout.balanceColumns]): the last block of a column that would end far below the other moves under the other.
  */
 @Composable
 private fun BalancedColumns(left: List<@Composable () -> Unit>, right: List<@Composable () -> Unit>) {
     // Each block in a box of its own, so a block that draws nothing (or several things) is still one child.
     Layout(content = { (left + right).forEach { androidx.compose.foundation.layout.Box(propagateMinConstraints = true) { it() } } }, modifier = Modifier.fillMaxWidth()) { measurables, cs ->
-        val gap = GlowLayout.ColumnGap.roundToPx()
+        val gap = AppLayout.ColumnGap.roundToPx()
         val column = ((cs.maxWidth - gap) / 2).coerceAtLeast(0)
         val placeables = measurables.map { it.measure(Constraints.fixedWidth(column)) }
-        val (l, r) = GlowLayout.balanceColumns(
+        val (l, r) = AppLayout.balanceColumns(
             placeables.take(left.size).map { it.height }, placeables.drop(left.size).map { it.height }, gap,
         )
         fun height(col: List<Int>) = col.sumOf { placeables[it].height } + gap * (col.size - 1).coerceAtLeast(0)
@@ -145,8 +145,8 @@ private fun BalancedColumns(left: List<@Composable () -> Unit>, right: List<@Com
     }
 }
 
-/** The lazy item that block [index] lands in on a wide screen, following [GlowScreenList]'s layout. */
-private fun itemOf(blocks: List<GlowBlocks.Block>, index: Int): Int {
+/** The lazy item that block [index] lands in on a wide screen, following [ScreenList]'s layout. */
+private fun itemOf(blocks: List<ScreenBlocks.Block>, index: Int): Int {
     var item = 0
     var seen = 0
     for (section in sections(blocks) { it.pane }) {
@@ -182,7 +182,7 @@ fun uniqueKeys(keys: List<String>): List<String> {
 }
 
 /**
- * Whether the card around this content opens something when tapped. [GlowCard] and [EdgeCard] provide it from their
+ * Whether the card around this content opens something when tapped. The card provides it from its
  * `onClick`, so every card title ([CardTitle]) shows the tap caret on its own (spec 2.5, Tappable says so).
  */
 val LocalCardOpens = compositionLocalOf { false }

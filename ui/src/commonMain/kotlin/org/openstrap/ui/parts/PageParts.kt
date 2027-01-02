@@ -1,7 +1,7 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.background
@@ -75,12 +75,12 @@ fun NoticeDot(modifier: Modifier = Modifier, ring: Color? = null) {
 /** A row's name in Body, on one line (spec 2.3): ellipsized only when it alone is wider than the row. */
 @Composable
 internal fun RowName(name: String, color: Color = Color.White) =
-    Text(name, color = color, style = GlowType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(name, color = color, style = AppType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 /** Between a row's name and the value on its right: the row's gap between slots. */
 private val RowValueGap = RowSpec.Gap
 /** A row's note, an info row's value and a second line: #9AA0AA (HaloRewardsSettingsRules board). */
-private val RowValueColor = GlowType.noteColor
+private val RowValueColor = AppType.noteColor
 
 /**
  * Whether a row's value sits on the right of its name ([nameWidth] and [valueWidth] each on one line) in a row
@@ -101,7 +101,7 @@ internal fun RowNameValue(
     modifier: Modifier = Modifier,
     valueModifier: Modifier = Modifier,
     valueColor: Color = RowValueColor,
-    valueStyle: TextStyle = GlowType.secondary,
+    valueStyle: TextStyle = AppType.secondary,
 ) {
     Layout(
         content = {
@@ -160,27 +160,27 @@ fun PageField(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier.alpha(if (enabled) 1f else 0.45f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-        if (label != null) Text(label, color = GlowType.noteColor, style = GlowType.secondary)
+        if (label != null) Text(label, color = AppType.noteColor, style = AppType.secondary)
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlowLayout.TileShape).background(Greys.Control)
-                .let { if (error) it.border(1.dp, MetricColors.warn, GlowLayout.TileShape) else it }
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(AppLayout.TileShape).background(Greys.Control)
+                .let { if (error) it.border(1.dp, MetricColors.warn, AppLayout.TileShape) else it }
                 .padding(start = Space.S16, end = if (trailing != null) Space.S4 else Space.S16),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f).padding(vertical = Space.S12)) {
                 if (value.isEmpty() && placeholder != null) {
-                    Text(placeholder, color = Ink.Disabled, style = GlowType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(placeholder, color = Ink.Disabled, style = AppType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value, onValueChange, Modifier.fillMaxWidth(), enabled = enabled,
-                    textStyle = GlowType.body.copy(color = Color.White), singleLine = true,
+                    textStyle = AppType.body.copy(color = Color.White), singleLine = true,
                     keyboardOptions = keyboardOptions, visualTransformation = visualTransformation,
                     cursorBrush = SolidColor(Color.White),
                 )
             }
             if (unit != null) {
                 Spacer(Modifier.width(Space.S8))
-                Text(unit, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+                Text(unit, color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
             }
             if (trailing != null) {
                 Spacer(Modifier.width(Space.S4))
@@ -198,7 +198,7 @@ fun PageField(
 fun StatusDot(text: String, dot: Color, modifier: Modifier = Modifier, dotAfter: Boolean = false) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
         if (!dotAfter) Canvas(Modifier.size(6.dp)) { drawCircle(dot) }
-        Text(text, color = GlowType.noteColor, style = GlowType.secondary, maxLines = 1)
+        Text(text, color = AppType.noteColor, style = AppType.secondary, maxLines = 1)
         if (dotAfter) Canvas(Modifier.size(6.dp)) { drawCircle(dot) }
     }
 }

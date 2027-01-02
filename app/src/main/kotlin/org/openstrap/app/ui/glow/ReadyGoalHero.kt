@@ -4,7 +4,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.layout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +59,7 @@ internal fun GoalHero(
         if (caption != null) HeroLine(caption, tint)
         if (number != null && input != null) TypedGoalNumber(number, unit, size, tint, input)
         else if (number != null) HaloBigNumber(number, size, unit = unit, unitColor = tint, fit = true)
-        else if (words != null) Text(words, color = Color.White, style = GlowType.sentence)
+        else if (words != null) Text(words, color = Color.White, style = AppType.sentence)
         control?.invoke()
         if (lineAction == null) { if (line != null) HeroLine(line, tint) } else {
             androidx.compose.foundation.layout.Row(
@@ -154,7 +154,7 @@ internal fun ReadyLastRow(last: ReadyLast?) {
     if (last == null) return
     Column(Modifier.fillMaxWidth().padding(top = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         Text(
-            stringResource(Res.string.glow_ready_last_caption, last.day), color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(Res.string.glow_ready_last_caption, last.day), color = AppType.noteColor, style = AppType.noteSmall,
             modifier = Modifier.padding(horizontal = Space.S4),
         )
         LiveFigures(last.figures.map { it.first to it.second })

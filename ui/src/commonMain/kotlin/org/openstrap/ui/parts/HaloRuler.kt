@@ -2,7 +2,7 @@
 
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -125,7 +125,7 @@ fun HaloRuler(
         }
     }
     val measurer = rememberTextMeasurer()
-    val labelStyle = GlowType.noteSmall
+    val labelStyle = AppType.noteSmall
     Spacer(
         modifier.padding(top = RulerSpec.TopGap).fillMaxWidth().height(RulerSpec.Height)
             .semantics {

@@ -1,7 +1,7 @@
 package org.openstrap.ui.parts
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -55,7 +55,7 @@ import org.openstrap.ui.words.*
 
 /*
  * The small labels (docs/design/halo/components.md): a tappable label is a [HaloChip],
- * a few words about the data are a [HaloTag], one of a few is [GlowSegments]. Every measurement is in [ChipSpec],
+ * a few words about the data are a [HaloTag], one of a few is [SegmentPicker]. Every measurement is in [ChipSpec],
  * [TagSpec] and [SegmentSpec]; every picked state is [OnSurface.picked] with the one ring, [ChipSpec.Ring].
  */
 
@@ -86,7 +86,7 @@ object ChipSpec {
     val DayStrip = 62.dp
     val DayCalendar = 54.dp
 
-    val Label: TextStyle = GlowType.chip
+    val Label: TextStyle = AppType.chip
 
     /** A disabled chip fades to this. */
     const val DISABLED = 0.4f
@@ -189,7 +189,7 @@ fun HaloChip(
 object TagSpec {
     val Height = 22.dp
     val Side = Space.S8
-    val Label: TextStyle = GlowType.tag
+    val Label: TextStyle = AppType.tag
 
     /** An outline tag's hairline. */
     val Outline = 1.dp
@@ -301,8 +301,8 @@ object SegmentSpec {
 
 /** A segmented control's height and its label: a sheet's or a page's 44, a detail's range 36 (section 5 row 13). */
 enum class SegmentSize(val height: Dp, val label: TextStyle) {
-    Regular(IconSize.TileM, GlowType.body),
-    Compact(ChipSpec.Height, GlowType.chip),
+    Regular(IconSize.TileM, AppType.body),
+    Compact(ChipSpec.Height, AppType.chip),
 }
 
 /**
@@ -313,7 +313,7 @@ enum class SegmentSize(val height: Dp, val label: TextStyle) {
  */
 // Every caller builds its labels in place, so a stable list type wouldn't let this skip any more often.
 @Composable
-fun GlowSegments(
+fun SegmentPicker(
     options: List<String>,
     selected: Int,
     onSelect: (Int) -> Unit,

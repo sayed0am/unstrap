@@ -12,7 +12,7 @@ import org.openstrap.ui.drawing.DotFont
 import org.openstrap.ui.parts.ChipSpec
 import org.openstrap.ui.parts.ChipVariant
 import org.openstrap.ui.parts.FigureSpec
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.NoteSpec
 import org.openstrap.ui.parts.NoteVariant
 import org.openstrap.ui.parts.ProgressSpec
@@ -55,7 +55,7 @@ class HaloSmallPartsTest {
         assertEquals(22.dp, TagSpec.Height)
         assertEquals(Space.S8, TagSpec.Side)
         assertEquals(11f, TagSpec.Label.fontSize.value)
-        assertEquals(GlowType.tag, TagSpec.Label)
+        assertEquals(AppType.tag, TagSpec.Label)
         assertEquals(listOf("Filled", "Outline", "Text", "Marker", "Quiet", "Status"), TagVariant.entries.map { it.name })
     }
 
@@ -64,7 +64,7 @@ class HaloSmallPartsTest {
         assertEquals(Space.S4, SegmentSpec.Pad)
         val detail = ui.code("glow/DetailTemplate.kt")
         assertTrue("the detail's range is Compact 36", "size = SegmentSize.Compact" in detail)
-        assertEquals("one segmented control", 1, ui.find(Regex("""fun GlowSegments\(""")).size)
+        assertEquals("one segmented control", 1, ui.find(Regex("""fun SegmentPicker\(""")).size)
     }
 
     @Test fun `a stepper's buttons are 44, its number 44 on a sheet and 26 in a row`() {

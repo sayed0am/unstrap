@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
@@ -109,7 +109,7 @@ fun Legend(
                 Box(Modifier.size(8.dp).background(color, swatch))
                 Spacer(Modifier.width(Space.S8))
                 androidx.compose.material3.Text(
-                    name, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1,
+                    name, color = Ink.Secondary, style = AppType.secondary, maxLines = 1,
                 )
             }
         }

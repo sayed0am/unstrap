@@ -242,7 +242,7 @@ private fun AlarmsPanel(
                     ItemRow(
                         listOfNotNull(digits, marker).joinToString(" "), daysLabel(a.days), divider = i > 0,
                         onClick = if (state.busy) null else ({ onEdit(a) }),
-                        trailing = { org.openstrap.ui.parts.GlowSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
+                        trailing = { org.openstrap.ui.parts.AppSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
                     )
                 }
             }

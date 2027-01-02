@@ -97,7 +97,7 @@ fun TodaySlot.lookOr(moment: Moment?, live: Boolean = false): CardLook = look ?:
 
 /**
  * Where each slot goes on a wide screen: the hero and strips span both columns, the rows between take turns (a Small
- * pair stays together), as [org.openstrap.ui.parts.GlowScreenList] lays them out. With [smallsAcross] (columns too
+ * pair stays together), as [org.openstrap.ui.parts.ScreenList] lays them out. With [smallsAcross] (columns too
  * narrow for Smalls) a Small pair spans both columns.
  */
 fun todayPanes(slots: List<TodaySlot>, smallsAcross: Boolean = false): List<Pane> = alternatingPanes(slots.map { it.size }, smallsAcross)

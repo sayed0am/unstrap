@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.sp
  * text in the app should use one of these, so a role changes in one place. Colours are the caller's, except the
  * roles drawn dimmed, which name their alpha.
  */
-object GlowType {
+object AppType {
     /** A shared [TypeScale] token in [family]: [weight] is a CSS weight, [size] and [line] sp. */
     private fun token(family: FontFamily, weight: Int, size: Float, line: Float) =
         TextStyle(fontFamily = family, fontWeight = FontWeight(weight), fontSize = size.sp, lineHeight = line.sp)

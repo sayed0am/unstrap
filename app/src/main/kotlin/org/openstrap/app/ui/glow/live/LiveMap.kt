@@ -5,7 +5,7 @@ import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.parts.HaloIconVariant
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -155,9 +155,9 @@ private fun LastSplit(route: List<Route.Point>, readings: List<Pair<Long, Int>>,
     // A strip, kept 48 high over the map: one line, its sides from the card rule.
     HaloCard(Modifier.height(48.dp), size = HaloCardSize.Strip) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(line, color = Color.White, style = GlowType.secondary.copy(fontFeatureSettings = "tnum"),
+            Text(line, color = Color.White, style = AppType.secondary.copy(fontFeatureSettings = "tnum"),
                 maxLines = 1, modifier = Modifier.weight(1f))
-            Text(ago, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+            Text(ago, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
         }
     }
 }

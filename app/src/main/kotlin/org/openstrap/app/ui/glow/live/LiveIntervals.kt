@@ -28,7 +28,7 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.theme.CardSpec
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
@@ -241,7 +241,7 @@ private fun HeartRow(
         val zone = WorkoutRecorder.liveZone(bpm ?: readings.lastOrNull()?.second, r.maxHeartRate, zones)
         val color = zone?.let { ZONE_COLORS[it] } ?: Color.White
         val described = stringResource(Res.string.workout_live_last_2_min_work)
-        val noBpmDot = GlowType.noteColor
+        val noBpmDot = AppType.noteColor
         Canvas(giveWay().fillMaxWidth().height(HiitChartHeight).semantics { contentDescription = described }) {
             val last = readings.lastOrNull()
             // As the whole workout's line: up to the latest reading, or with none, up to now with the gap left empty.
@@ -292,9 +292,9 @@ private fun RoundPeaks(rounds: List<AppWorkoutRound>, total: Int) {
     val described = stringResource(Res.string.workout_live_peaks_description, shown)
     LiveCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.workout_live_peaks_title), color = Color.White, style = GlowType.cardTitle,
+            Text(stringResource(Res.string.workout_live_peaks_title), color = Color.White, style = AppType.cardTitle,
                 maxLines = 1, modifier = Modifier.weight(1f))
-            Text(stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall)
+            Text(stringResource(Res.string.workout_live_unit_bpm), color = AppType.noteColor, style = AppType.noteSmall)
         }
         PeakBars(
             peaks, { MetricColors.heart },

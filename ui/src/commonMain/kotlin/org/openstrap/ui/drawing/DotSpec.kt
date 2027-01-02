@@ -95,7 +95,7 @@ fun dotLayout(text: String, size: DotSize, density: Float): DotLayout = dotLayou
  * the same kind of number is the same size on every screen.
  */
 enum class DotSize(val dot: Dp) {
-    /** Four or more figures side by side ([FigureRow]). List rows are plain text ([GlowType.rowValue]). */
+    /** Four or more figures side by side ([FigureRow]). List rows are plain text ([AppType.rowValue]). */
     Row(2.4.dp),
 
     /** Edge cards and Smalls. */

@@ -5,7 +5,7 @@ import org.openstrap.ui.drawing.glowLayers
 import org.openstrap.ui.drawing.drawGrain
 import org.openstrap.ui.drawing.drawImageOver
 import org.openstrap.ui.theme.CardTuning
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.cornerPadding
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.foundation.layout.Box
@@ -93,7 +93,7 @@ val LocalGlowPagePaused = staticCompositionLocalOf<() -> Boolean> { { false } }
  * The light of a lit [HaloCard] (its tones [CardTone.Lit] and [CardTone.LitLevel]): only [HaloCard] calls it. [padded]
  * insets [content] by the card rule ([cornerPadding]); a card that places its own content passes false.
  */
-// The glow's whole drawing in one place (moved here from GlowCard as it was): its branches are the light's layers.
+// The glow's whole drawing in one place: its branches are the light's layers.
 @Suppress("CyclomaticComplexMethod")
 @Composable
 internal fun LitSurface(
@@ -272,8 +272,8 @@ private val LAYER = Paint()
  * squircle of that radius (Halo System board: card 36, tile 27).
  */
 private fun cardShape(radius: androidx.compose.ui.unit.Dp): androidx.compose.ui.graphics.Shape = when (radius) {
-    GlowLayout.CardCorner, GlowLayout.TileCorner -> CardTuning.shape
-    else -> SquircleShape(radius = radius, smoothing = GlowLayout.SMOOTHING)
+    AppLayout.CardCorner, AppLayout.TileCorner -> CardTuning.shape
+    else -> SquircleShape(radius = radius, smoothing = AppLayout.SMOOTHING)
 }
 
 /** The hero's edge inside its shape: its own colour at 30%, 25% on a level tile (Halo System board, `inset 0 0 0 1px`). */

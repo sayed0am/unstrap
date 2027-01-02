@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -166,8 +166,8 @@ fun Medal(look: MedalLook, diameter: Dp, modifier: Modifier = Modifier, locked: 
 private fun BoxScope.MedalLabel(label: String, underPicture: Boolean, diameter: Dp, band: Rect, color: Color) {
     val large = diameter >= LARGE_FACE
     val style = when {
-        !underPicture -> if (large) GlowType.goalValue else GlowType.headerDate
-        else -> if (large) GlowType.smallValue else GlowType.secondary.copy(fontWeight = FontWeight.SemiBold)
+        !underPicture -> if (large) AppType.goalValue else AppType.headerDate
+        else -> if (large) AppType.smallValue else AppType.secondary.copy(fontWeight = FontWeight.SemiBold)
     }
     Box(
         Modifier.align(Alignment.TopStart).offset(diameter * (band.left / FRAME), diameter * (band.top / FRAME))

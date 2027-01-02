@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,8 +38,8 @@ object StepperSpec {
 
     /** A unit after the number: on a sheet a space then Body, in a row Secondary 4 after it. */
     val UnitGap = Space.S4
-    val UnitStyle: TextStyle = GlowType.body
-    val RowUnitStyle: TextStyle = GlowType.secondary
+    val UnitStyle: TextStyle = AppType.body
+    val RowUnitStyle: TextStyle = AppType.secondary
 
     /** How far a unit sits up from the number's foot, so both share a baseline-ish foot. */
     val SheetUnitLift = Space.S8
@@ -49,10 +49,10 @@ object StepperSpec {
 /** A stepper's size: its number's type. */
 enum class StepperSize(val number: TextStyle) {
     /** A picker sheet's or a page's one number: Display Light 44. */
-    Sheet(GlowType.goalValue),
+    Sheet(AppType.goalValue),
 
     /** A goal in a row: Display Light 26. */
-    Row(GlowType.goalValueMinor),
+    Row(AppType.goalValueMinor),
 }
 
 /**
@@ -105,12 +105,12 @@ fun StepperNumber(text: String, unit: String?, modifier: Modifier = Modifier, si
         if (unit != null) {
             if (size == StepperSize.Sheet) {
                 Text(
-                    " $unit", Modifier.padding(bottom = StepperSpec.SheetUnitLift), color = GlowType.noteColor,
+                    " $unit", Modifier.padding(bottom = StepperSpec.SheetUnitLift), color = AppType.noteColor,
                     style = StepperSpec.UnitStyle,
                 )
             } else {
                 Text(
-                    unit, Modifier.padding(start = StepperSpec.UnitGap, bottom = StepperSpec.RowUnitLift), color = GlowType.noteColor,
+                    unit, Modifier.padding(start = StepperSpec.UnitGap, bottom = StepperSpec.RowUnitLift), color = AppType.noteColor,
                     style = StepperSpec.RowUnitStyle, maxLines = 1,
                 )
             }

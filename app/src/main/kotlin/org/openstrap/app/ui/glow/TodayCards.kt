@@ -9,7 +9,7 @@ import org.openstrap.ui.parts.ListPanel
 import org.openstrap.ui.parts.MetricRow
 import org.openstrap.ui.parts.WidePictureHeight
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,8 +88,8 @@ internal fun WeekCard(
             week.days.forEach { (day, _) ->
                 Text(
                     day.dayOfWeek.toJavaDayOfWeek().getDisplayName(java.time.format.TextStyle.NARROW, locale),
-                    Modifier.weight(1f), color = if (day == state.date) Color.White else GlowType.footnoteColor,
-                    style = GlowType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
+                    Modifier.weight(1f), color = if (day == state.date) Color.White else AppType.footnoteColor,
+                    style = AppType.caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                 )
             }
         }

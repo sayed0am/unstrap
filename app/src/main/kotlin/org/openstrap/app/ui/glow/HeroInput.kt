@@ -4,7 +4,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Box
@@ -106,7 +106,7 @@ internal fun TypedGoalNumber(number: String, unit: String?, size: BigNumber, tin
             if (focused && !it.isFocused) done()
             focused = it.isFocused
         },
-        textStyle = GlowType.body.copy(color = Color.Transparent),
+        textStyle = AppType.body.copy(color = Color.Transparent),
         cursorBrush = SolidColor(Color.Transparent),
         singleLine = true,
         keyboardOptions = KeyboardOptions(

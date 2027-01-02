@@ -14,7 +14,7 @@ import org.openstrap.ui.parts.NoteVariant
 import org.openstrap.ui.parts.SportIconTint
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.layout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -609,7 +609,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
                     CountdownRing(share, color, Modifier.matchParentSize(), centred = true)
                     val hours = shown?.first?.toIntOrNull()
                     if (hours != null) DetailScoreNumber(hours)
-                    else Text(stringResource(Res.string.glow_activity_recover_ready), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+                    else Text(stringResource(Res.string.glow_activity_recover_ready), color = Color.White, style = AppType.cardTitle, maxLines = 1)
                 }
             }
         } else null,
@@ -713,7 +713,7 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
                             FillBar(CaloriesCopy.share(active, goal), color)
                             Text(
                                 CaloriesCopy.toGoal(active, goal), color = Ink.Secondary,
-                                style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8),
+                                style = AppType.secondary, modifier = Modifier.padding(top = Space.S8),
                             )
                         }
                         HourlyKcal(e, color) { h ->

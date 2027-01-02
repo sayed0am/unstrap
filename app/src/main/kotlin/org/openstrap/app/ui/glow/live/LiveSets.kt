@@ -56,8 +56,8 @@ import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.ButtonSpec
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
@@ -163,9 +163,9 @@ internal fun LiveStrengthScreen(
                     FallingHeart(falling, rule.belowBpm)
                     // Two lines, what the line is and then when rest ends, so they never run into one sentence.
                     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-                        Text(stringResource(Res.string.workout_live_sets_falling_description), color = GlowType.noteColor,
-                            style = GlowType.noteSmall)
-                        Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = GlowType.noteSmall)
+                        Text(stringResource(Res.string.workout_live_sets_falling_description), color = AppType.noteColor,
+                            style = AppType.noteSmall)
+                        Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = AppType.noteSmall)
                     }
                 }) {
                     LiveBpmRow(
@@ -209,8 +209,8 @@ internal fun LiveStrengthScreen(
         val target = r.workout.setsTarget
         if (!compact && target != null && moment.done >= target && !r.inSet) {
             Text(
-                pluralStringResource(Res.plurals.workout_live_sets_all_done, target, target), color = GlowType.noteColor,
-                style = GlowType.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                pluralStringResource(Res.plurals.workout_live_sets_all_done, target, target), color = AppType.noteColor,
+                style = AppType.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
             )
         }
         if (short) LiveCard {
@@ -361,7 +361,7 @@ private fun SetSegments(done: Int, target: Int?) {
 private fun ExercisePill(name: String?, onClick: () -> Unit) {
     val shape = CircleShape
     Text(
-        name ?: stringResource(Res.string.workout_live_sets_name_it), color = Color.White, style = GlowType.secondary, maxLines = 1,
+        name ?: stringResource(Res.string.workout_live_sets_name_it), color = Color.White, style = AppType.secondary, maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.minimumInteractiveComponentSize().clip(shape).background(Ink.Scrim).pressClickable(onClick, shape)
             .padding(horizontal = Space.S12, vertical = Space.S8),
@@ -387,12 +387,12 @@ private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, 
                 Modifier.fillMaxWidth().padding(vertical = Space.S8), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S12),
             ) {
-                Text(stringResource(Res.string.workout_live_sets_row, s.index + 1), color = GlowType.noteColor,
-                    style = GlowType.secondary, maxLines = 1)
+                Text(stringResource(Res.string.workout_live_sets_row, s.index + 1), color = AppType.noteColor,
+                    style = AppType.secondary, maxLines = 1)
                 val load = if (logSets && s.reps == null && s.index != pending) skippedWord else WorkoutCopy.setLoad(s)
-                Text(load, color = Color.White, style = GlowType.secondary, maxLines = 1,
+                Text(load, color = Color.White, style = AppType.secondary, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Text(workoutClock((s.end ?: s.start) - s.start), color = GlowType.noteColor, style = GlowType.secondary, maxLines = 1)
+                Text(workoutClock((s.end ?: s.start) - s.start), color = AppType.noteColor, style = AppType.secondary, maxLines = 1)
                 peaks[i]?.let { peak ->
                     val said = WorkoutCopy.setPeak(peak)
                     val dot = ZONE_COLORS[WorkoutRecorder.liveZoneOf(peak, maxHr, zones)]
@@ -401,7 +401,7 @@ private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, 
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S4),
                     ) {
                         Box(Modifier.size(6.dp).background(dot, CircleShape))
-                        Text("$peak", color = Color.White, style = GlowType.secondary, maxLines = 1)
+                        Text("$peak", color = Color.White, style = AppType.secondary, maxLines = 1)
                     }
                 }
             }
@@ -437,7 +437,7 @@ private fun LogCard(
         else -> stringResource(Res.string.workout_live_log_note, time)
     }
     HaloSheet(onSkip, stringResource(Res.string.workout_live_log_title, set.index + 1), note = note) {
-        Text(set.exercise ?: stringResource(Res.string.workout_live_log_numbered_set), color = Color.White, style = GlowType.body)
+        Text(set.exercise ?: stringResource(Res.string.workout_live_log_numbered_set), color = Color.White, style = AppType.body)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             LogCard(
                 stringResource(Res.string.workout_live_log_reps), reps.toString(), stringResource(Res.string.workout_live_log_fewer_reps),
@@ -454,7 +454,7 @@ private fun LogCard(
         Text(
             stringResource(if (hadLast) Res.string.workout_live_log_filled else Res.string.workout_live_log_unfilled), color =
                 Ink.Secondary,
-            style = GlowType.secondary,
+            style = AppType.secondary,
         )
         ButtonPair(
             stringResource(Res.string.workout_live_log_skip),
@@ -482,7 +482,7 @@ private fun LogCard(
     // Half a sheet wide, two steppers abreast: the card rule's inset would leave the 44 buttons no room, so it keeps 12.
     org.openstrap.ui.parts.HaloCard(modifier, fill = org.openstrap.ui.parts.CardFill.None) {
         Column(Modifier.padding(Space.S12), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-            Text(label, color = Ink.Secondary, style = GlowType.secondary)
+            Text(label, color = Ink.Secondary, style = AppType.secondary)
             org.openstrap.ui.parts.HaloStepper(less, more, onLess, onMore, Modifier.fillMaxWidth()) {
                 org.openstrap.ui.parts.StepperNumber(value, null, size = org.openstrap.ui.parts.StepperSize.Row)
             }
@@ -502,18 +502,18 @@ private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?
     ) {
         BasicTextField(
             typed, { typed = it }, Modifier.fillMaxWidth(), singleLine = true,
-            textStyle = GlowType.body.copy(color = Color.White), cursorBrush = SolidColor(Color.White),
+            textStyle = AppType.body.copy(color = Color.White), cursorBrush = SolidColor(Color.White),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (typed.isNotBlank()) onPick(typed) }),
             decorationBox = { field ->
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).clip(GlowLayout.TileShape).background(Raised).padding(horizontal = Space.S16),
+                    Modifier.fillMaxWidth().height(48.dp).clip(AppLayout.TileShape).background(Raised).padding(horizontal = Space.S16),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f)) {
                         if (typed.isEmpty()) Text(
                             stringResource(Res.string.workout_live_exercise_type), color = Ink.Secondary,
-                            style = GlowType.body,
+                            style = AppType.body,
                         )
                         field()
                     }

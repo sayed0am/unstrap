@@ -1,11 +1,11 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.drawing.GlowStage
+import org.openstrap.ui.drawing.StageStretch
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.CardTone
-import org.openstrap.ui.parts.GlowScreenList
+import org.openstrap.ui.parts.ScreenList
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
@@ -24,7 +24,7 @@ import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -129,7 +129,7 @@ fun GlowSleepScreen(
     var breathingInfo by rememberSaveable { mutableStateOf(false) }
     // The Sleep tab is always at night (spec 2.6): calm glow, light from below only.
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }, LocalGlowMood provides GlowMood.Night) {
-        GlowScreenList(contentPadding, list) {
+        ScreenList(contentPadding, list) {
             full { header() }
             // With naps and a breathing summary the two are a Small pair; alone, either is a Wide, which grows past its
             // height when a tag and a large font need more room, as every grid card does.
@@ -262,12 +262,12 @@ internal fun GlowSleepStages(spans: List<StageSpan>, height: Dp, compact: Boolea
  * A night's stage [spans] as hypnogram stages: rows Awake (0) to Deep ([DayViewModel.SLEEP_STAGE_ROWS]), times as
  * fractions of the night. The Sleep tab's, Today's and the Sleep widget's hypnogram.
  */
-internal fun sleepHypnogramStages(spans: List<StageSpan>): List<GlowStage> {
+internal fun sleepHypnogramStages(spans: List<StageSpan>): List<StageStretch> {
     if (spans.isEmpty()) return emptyList()
     val start = spans.minOf { it.start }
     val end = spans.maxOf { it.end }.coerceAtLeast(start + 1)
     val rows = DayViewModel.SLEEP_STAGE_ROWS
-    return spans.map { GlowStage((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }
+    return spans.map { StageStretch((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }
 }
 
 /** Each hypnogram row's stage colour, Awake at the top, Deep at the foot. */
@@ -327,7 +327,7 @@ private fun RegularityCard(state: DayUiState, reg: SleepRegularity.Result?, firs
             Row(Modifier.fillMaxWidth().padding(top = Space.S8)) {
                 w.nights.forEach { n ->
                     Text(
-                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = GlowType.caption,
+                        DayWords.weekdayShort(n.day), Modifier.weight(1f), color = Ink.Tertiary, style = AppType.caption,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Clip,
                     )
                 }

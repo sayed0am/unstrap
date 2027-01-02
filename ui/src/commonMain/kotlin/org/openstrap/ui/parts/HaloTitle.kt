@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -31,12 +31,12 @@ import org.openstrap.ui.theme.Space
 /** The title's measurements. */
 object TitleSpec {
     /** A card's title, 15, and a hero's, 16. */
-    val Text: TextStyle = GlowType.cardTitle
-    val Hero: TextStyle = GlowType.heroTitle
+    val Text: TextStyle = AppType.cardTitle
+    val Hero: TextStyle = AppType.heroTitle
 
     /** The note, 13, and a group's label, 13 grey. */
-    val Note: TextStyle = GlowType.secondary
-    val Group: TextStyle = GlowType.secondary
+    val Note: TextStyle = AppType.secondary
+    val Group: TextStyle = AppType.secondary
 
     /** Between the text and its note on one line, and from the text to a note dropped under it. */
     val NoteGap = Space.S12
@@ -86,7 +86,7 @@ fun HaloTitle(
         inCard && LocalCardHero.current -> TitleSpec.Hero
         else -> TitleSpec.Text
     }
-    val color = if (variant == TitleVariant.Group) GlowType.noteInk else Color.White
+    val color = if (variant == TitleVariant.Group) AppType.noteInk else Color.White
     val lines = if (inCard) TitleSpec.CARD_LINES else 1
     val chevron = inCard && LocalCardOpens.current && LocalTitleChevron.current
     val marked = marker != null || tag != null
@@ -128,7 +128,7 @@ fun HaloTitle(
  */
 @Composable
 private fun FittedLine(text: String, color: Color, style: TextStyle, maxLines: Int) {
-    val down = GlowType.secondary.copy(fontWeight = FontWeight.SemiBold)
+    val down = AppType.secondary.copy(fontWeight = FontWeight.SemiBold)
     val steps = if (style == TitleSpec.Group) listOf(style) else listOf(style, down)
     Layout(content = {
         steps.forEach { Text(text, color = color, style = it, maxLines = maxLines, overflow = TextOverflow.Ellipsis) }
@@ -142,7 +142,7 @@ private fun FittedLine(text: String, color: Color, style: TextStyle, maxLines: I
 /** A title's note: a way on ("All 9") with its caret when [onNote] is given, else plain Secondary. */
 @Composable
 private fun TitleNote(note: String, onNote: (() -> Unit)?) {
-    if (onNote == null) return Text(note, color = GlowType.noteInk, style = TitleSpec.Note, maxLines = 1)
+    if (onNote == null) return Text(note, color = AppType.noteInk, style = TitleSpec.Note, maxLines = 1)
     Row(
         // Tapped, the note grows into what it opens (spec 3.5).
         cardOpening(onNote).let { o -> Modifier.then(o?.modifier ?: Modifier).clickable(onClick = o?.onClick ?: onNote) }

@@ -23,41 +23,41 @@ class HaloRulesTest {
     }
 
     /**
-     * Plan section 1 and wave 0 (squircle shapes and radius tokens): a corner is never a dp literal outside GlowLayout and ui/theme/Scale.kt.
+     * Plan section 1 and wave 0 (squircle shapes and radius tokens): a corner is never a dp literal outside AppLayout and ui/theme/Scale.kt.
      * Card-sized corners are DesignTokenTest's. Small ones come from Corner (Inner, Chip, Pip and Pill).
      */
-    @Test fun `no corner literal outside GlowLayout and the theme corners`() {
-        val found = sources.keys.filter { it != "theme/GlowLayout.kt" && it != "theme/Scale.kt" }.flatMap { path ->
+    @Test fun `no corner literal outside AppLayout and the theme corners`() {
+        val found = sources.keys.filter { it != "theme/AppLayout.kt" && it != "theme/Scale.kt" }.flatMap { path ->
             ui.calls(Regex("RoundedCornerShape"), listOf(path)).filter { (_, _, args) -> Regex("""\d+(\.\d+)?\.dp""").containsMatchIn(args) }
                 .map { "${it.first}:${it.second}  RoundedCornerShape(${it.third.trim()})" }
         }
-        if (found.isNotEmpty()) fail("Corners come from GlowLayout's tokens or CircleShape (plan section 1):\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("Corners come from AppLayout's tokens or CircleShape (plan section 1):\n" + found.joinToString("\n"))
     }
 
     /**
      * Plan section 1 (drop: glass, any other blur; keep: the blurred tab bar). The only backdrop blur is the floating
-     * tab bar's, in components/Insights.kt. The light of a hero card is drawn, not blurred behind, and is not matched.
+     * tab bar's, in parts/NavBar.kt. The light of a hero card is drawn, not blurred behind, and is not matched.
      */
     @Test fun `no glass and no backdrop blur outside the tab bar`() {
-        val found = ui.find(Regex("""\.glass\(|\bfun Modifier\.glass\b|\bhazeBlur\b|\bhazeEffect\b|\bhazeChild\b|\.blur\(|\bRenderEffect\b|\bBlurEffect\b"""), setOf("parts/Insights.kt"))
+        val found = ui.find(Regex("""\.glass\(|\bfun Modifier\.glass\b|\bhazeBlur\b|\bhazeEffect\b|\bhazeChild\b|\.blur\(|\bRenderEffect\b|\bBlurEffect\b"""), setOf("parts/NavBar.kt"))
         if (found.isNotEmpty()) fail("Halo has glass and blur on the tab bar only (plan section 1):\n" + found.joinToString("\n"))
-        assertTrue("the tab bar keeps its blur", ui.code("parts/Insights.kt").contains("hazeBlur("))
+        assertTrue("the tab bar keeps its blur", ui.code("parts/NavBar.kt").contains("hazeBlur("))
     }
 
     /**
      * Workout rules section 5 and settings rules B3 (switches): on is a white track with a black knob, off is #2C2C2C
-     * with a grey knob, never a sport's colour. So the one switch is GlowSwitch, which wraps Material's Switch in those
+     * with a grey knob, never a sport's colour. So the one switch is AppSwitch, which wraps Material's Switch in those
      * colours, it takes no accent, and Material's Switch is used nowhere else.
      */
     @Test fun `switches have the white track`() {
-        val found = ui.find(Regex("""(?<![A-Za-z])Switch\(|\bSwitchDefaults\b|\bSwitchColors\b""")).filterNot { it.startsWith("parts/GlowParts.kt:") }
-        if (found.isNotEmpty()) fail("A switch is GlowSwitch (workout rules section 5):\n" + found.joinToString("\n"))
-        val accent = ui.calls(Regex("GlowSwitch")).filter { Regex("""\baccent\s*=""").containsMatchIn(it.third) }
+        val found = ui.find(Regex("""(?<![A-Za-z])Switch\(|\bSwitchDefaults\b|\bSwitchColors\b""")).filterNot { it.startsWith("parts/AppSwitch.kt:") }
+        if (found.isNotEmpty()) fail("A switch is AppSwitch (workout rules section 5):\n" + found.joinToString("\n"))
+        val accent = ui.calls(Regex("AppSwitch")).filter { Regex("""\baccent\s*=""").containsMatchIn(it.third) }
         if (accent.isNotEmpty()) fail("A switch track is never a sport colour (workout rules section 5):\n" + accent.joinToString("\n") { "${it.first}:${it.second}" })
-        val body = ui.code("parts/GlowParts.kt").substringAfter("fun GlowSwitch(").substringBefore("\n}\n")
-        assertTrue("GlowSwitch's track is white when on", "checkedTrackColor = Color.White" in body)
-        assertTrue("GlowSwitch's track is Greys.Control when off", "uncheckedTrackColor = Greys.Control" in body)
-        assertTrue("GlowSwitch's knob is black when on", "checkedThumbColor = Color.Black" in body)
+        val body = ui.code("parts/AppSwitch.kt").substringAfter("fun AppSwitch(").substringBefore("\n}\n")
+        assertTrue("AppSwitch's track is white when on", "checkedTrackColor = Color.White" in body)
+        assertTrue("AppSwitch's track is Greys.Control when off", "uncheckedTrackColor = Greys.Control" in body)
+        assertTrue("AppSwitch's knob is black when on", "checkedThumbColor = Color.Black" in body)
     }
 
     /**
@@ -81,7 +81,7 @@ class HaloRulesTest {
     @Test fun `the one dotted big number goes through HaloBigNumber or DotSpec`() {
         val doto = ui.find(Regex("""\bDoto\w*"""))
         if (doto.isNotEmpty()) fail("The big number is DotSpec dots, not the Doto font (type.md):\n" + doto.joinToString("\n"))
-        val homes = setOf("parts/BigNumber.kt", "parts/GlowParts.kt")
+        val homes = setOf("parts/BigNumber.kt", "parts/DotMatrixText.kt")
         val over = ui.calls(Regex("DotMatrixText")).filter { it.first !in homes }
         if (over.isNotEmpty()) fail("A screen's big number is HaloBigNumber (type.md):\n" + over.joinToString("\n") { "${it.first}:${it.second}" })
     }

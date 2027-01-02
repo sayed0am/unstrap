@@ -11,7 +11,7 @@ import org.openstrap.ui.parts.SheetTokenLine
 import org.openstrap.ui.parts.TagVariant
 import org.openstrap.ui.parts.TokenSize
 import org.openstrap.ui.parts.rememberLightRise
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,7 +58,7 @@ internal fun BadgeSheet(badge: Rewards.Badge, view: RewardsView, onDismiss: () -
         },
         footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
-        howToEarn(badge)?.let { SheetTokenLine(it, Ink.Strong, GlowType.body) }
+        howToEarn(badge)?.let { SheetTokenLine(it, Ink.Strong, AppType.body) }
         when {
             row != null -> HaloTag(
                 stringResource(Res.string.glow_goals_earned_on, RewardsCopy.dayLong(row.earnedAt)), variant =
@@ -74,7 +74,7 @@ internal fun BadgeSheet(badge: Rewards.Badge, view: RewardsView, onDismiss: () -
             else -> SheetTokenLine(stringResource(Res.string.glow_goals_not_earned))
         }
         if (countsWorkouts(badge)) {
-            SheetTokenLine(stringResource(Res.string.glow_goals_counts_rule), GlowType.footnoteColor, GlowType.footnote)
+            SheetTokenLine(stringResource(Res.string.glow_goals_counts_rule), AppType.footnoteColor, AppType.footnote)
         }
     }
 }
@@ -96,14 +96,14 @@ internal fun BestSheet(kind: String, view: RewardsView, onDismiss: () -> Unit) {
         footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         if (best != null) {
-            Text(RewardsCopy.bestValue(kind, best.value), color = Color.White, style = GlowType.goalValue, maxLines = 1)
+            Text(RewardsCopy.bestValue(kind, best.value), color = Color.White, style = AppType.goalValue, maxLines = 1)
             HaloTag(whenSet(best, view), variant = TagVariant.Status, color = bestInk(kind))
         } else {
             SheetTokenLine(stringResource(Res.string.glow_goals_not_set))
         }
         Column(Modifier.fillMaxWidth().padding(top = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(stringResource(Res.string.glow_goals_what_it_measures), color = GlowType.noteColor, style = GlowType.secondary)
-            Text(bestHow(kind), color = Ink.Strong, style = GlowType.body)
+            Text(stringResource(Res.string.glow_goals_what_it_measures), color = AppType.noteColor, style = AppType.secondary)
+            Text(bestHow(kind), color = Ink.Strong, style = AppType.body)
         }
     }
 }

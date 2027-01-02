@@ -15,7 +15,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.MetricColors
 
 /** The glow light's shared spec (widgets spec 6.2): what the cards and a widget's background are drawn with. */
@@ -43,7 +43,7 @@ class LightSpecTest {
         assertTrue(p.rims[0].dy < 0f)
         assertNull(p.rimClip)
         assertTrue(p.core is GlowCore.Shapes)
-        assertEquals(GlowLayout.CardCorner.value * density, p.radius, 1e-3f)
+        assertEquals(AppLayout.CardCorner.value * density, p.radius, 1e-3f)
     }
 
     @Test fun `the second glow starts at 70 percent and reaches the body by 28 percent`() {
@@ -101,7 +101,7 @@ class LightSpecTest {
     @Test fun `grain and hairline`() {
         val p = glowPaint(GlowStyle(MetricColors.heart), w, h, density)
         assertEquals((0.06f * 255).toInt(), p.grainAlpha)
-        assertEquals(Color.White.copy(alpha = GlowLayout.CardEdgeAlpha), p.hairline)
+        assertEquals(Color.White.copy(alpha = AppLayout.CardEdgeAlpha), p.hairline)
         assertEquals(0, glowPaint(GlowStyle(MetricColors.heart, grain = 0f), w, h, density).grainAlpha)
     }
 }

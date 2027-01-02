@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -179,7 +179,7 @@ fun PullSyncReveal() {
                 label, transitionSpec = { fadeIn(tween(LABEL_FADE_MS, delayMillis = LABEL_FADE_MS)) togetherWith fadeOut(tween(LABEL_FADE_MS)) },
                 label = "pull label",
             ) {
-                Text(it, style = GlowType.secondary, color = HintInk, maxLines = 1)
+                Text(it, style = AppType.secondary, color = HintInk, maxLines = 1)
             }
         }
     }

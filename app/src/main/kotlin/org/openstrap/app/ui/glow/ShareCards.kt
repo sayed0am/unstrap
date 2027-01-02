@@ -7,7 +7,7 @@ import org.openstrap.ui.parts.PlainLine
 import org.openstrap.ui.parts.ZoneBar
 import org.openstrap.ui.parts.drawCardLight
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -370,7 +370,7 @@ private val StoryHeroRoom = 230.dp
 private fun StoryStack(card: StoryCard, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(StoryGap.Part)) {
         Column(verticalArrangement = Arrangement.spacedBy(StoryGap.Inner)) {
-            Text(card.title, color = Color.White, style = GlowType.storyTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(card.title, color = Color.White, style = AppType.storyTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             StoryNumber(card.value, card.unit)
         }
         StoryDetail(card)
@@ -395,7 +395,7 @@ private fun StoryNumber(value: String, unit: String) {
         BigNumberText(value, BigNumber.Live, fitWidth = StoryHeroRoom)
         if (unit.isNotBlank()) Text(
             unit, Modifier.padding(start = 10.dp, bottom = 4.dp).weight(1f, fill = false), color = Ink.Strong,
-            style = GlowType.button.copy(fontWeight = FontWeight.Normal), maxLines = 1,
+            style = AppType.button.copy(fontWeight = FontWeight.Normal), maxLines = 1,
         )
     }
 }
@@ -409,10 +409,10 @@ private fun StoryDetail(card: StoryCard) {
                 if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Edge))
                 Row(Modifier.fillMaxWidth().padding(vertical = StoryGap.Inner), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        name, color = Color.White, style = GlowType.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        name, color = Color.White, style = AppType.body, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(end = 12.dp),
                     )
-                    Text(text, color = Ink.Strong, style = GlowType.body, maxLines = 1)
+                    Text(text, color = Ink.Strong, style = AppType.body, maxLines = 1)
                 }
             }
         }
@@ -446,18 +446,18 @@ private fun StatRow(stats: List<StoryStat>) {
                 // The value and its unit as one line on one baseline; a long one ("10:05 /km") shrinks the value to fit.
                 val text = buildAnnotatedString {
                     append(s.value)
-                    s.unit?.let { withStyle(GlowType.body.toSpanStyle()) { append(" $it") } }
+                    s.unit?.let { withStyle(AppType.body.toSpanStyle()) { append(" $it") } }
                 }
                 // Kept at the full line's height, so a shrunk value's label lines up with its neighbours'.
-                val line = with(LocalDensity.current) { GlowType.storyStat.lineHeight.toDp() }
+                val line = with(LocalDensity.current) { AppType.storyStat.lineHeight.toDp() }
                 Box(Modifier.height(line), contentAlignment = Alignment.BottomStart) {
                     BasicText(
-                        text, style = GlowType.storyStat.copy(color = Color.White), maxLines = 1, softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = StatMinSize, maxFontSize = GlowType.storyStat.fontSize),
+                        text, style = AppType.storyStat.copy(color = Color.White), maxLines = 1, softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = StatMinSize, maxFontSize = AppType.storyStat.fontSize),
                     )
                 }
                 Text(
-                    s.label, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1,
+                    s.label, color = Ink.Secondary, style = AppType.secondary, maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -556,7 +556,7 @@ private fun RouteLine(route: List<Route.Point>, modifier: Modifier) {
 private fun BrandRow(date: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { Wordmark() }
-        Text(date, color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+        Text(date, color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
     }
 }
 
@@ -573,5 +573,5 @@ private fun StoryChipView(chip: StoryChip) {
     }
 }
 
-private val ChipText = GlowType.secondary
+private val ChipText = AppType.secondary
 

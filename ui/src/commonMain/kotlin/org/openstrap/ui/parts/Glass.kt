@@ -146,7 +146,7 @@ fun GlassOverlay(host: GlassHost, haze: dev.chrisbanes.haze.HazeState) {
 
 /**
  * The low-level surface of every sheet ([org.openstrap.ui.parts.HaloSheet] is the one to call): a bottom sheet in the
- * overlay, at most [org.openstrap.ui.theme.GlowLayout.PageMaxWidth] wide and centred.
+ * overlay, at most [org.openstrap.ui.theme.AppLayout.PageMaxWidth] wide and centred.
  * Pulled down by its handle, or past the top of its list, it follows the
  * finger; let go far enough down (or flung) and it closes, otherwise it springs back.
  */
@@ -190,7 +190,7 @@ fun GlassSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         // At most a page's column wide, centred, on a wide screen (spec 2.4 Unfolded).
         Surface(
             shape = Corner.Sheet, color = SheetSpec.Fill, contentColor = Color.White,
-            modifier = Modifier.widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth).fillMaxWidth()
+            modifier = Modifier.widthIn(max = org.openstrap.ui.theme.AppLayout.PageMaxWidth).fillMaxWidth()
                 .graphicsLayer { translationY = pull.floatValue }
                 .nestedScroll(pullOnTop)
                 .draggable(

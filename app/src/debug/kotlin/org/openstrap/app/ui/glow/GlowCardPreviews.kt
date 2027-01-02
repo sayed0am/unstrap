@@ -3,8 +3,8 @@ package org.openstrap.app.ui.glow
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.DotMatrixText
 import org.openstrap.ui.parts.HaloCard
-import org.openstrap.ui.theme.GlowGrid
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,22 +29,22 @@ import org.openstrap.app.widget.WidgetSamples
 internal fun GlowCardPreview() {
     val recovery = WidgetSamples.recovery(PreviewDay, previewLocale())
     PreviewPage {
-        HaloCard(Modifier.fillMaxWidth().height(GlowGrid.UnitHeight), tone = CardTone.lit(GlowStyle.Ember.copy(lightLevel = 0.78f))) {
+        HaloCard(Modifier.fillMaxWidth().height(CardGrid.UnitHeight), tone = CardTone.lit(GlowStyle.Ember.copy(lightLevel = 0.78f))) {
             Column(Modifier.fillMaxSize()) {
-                Text(recovery.title, color = Color.White, style = GlowType.cardTitle)
+                Text(recovery.title, color = Color.White, style = AppType.cardTitle)
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
                     recovery.score?.let { DotMatrixText(it, dot = DotSize.Edge) }
-                    recovery.word?.let { Text(it, color = Color.White, style = GlowType.secondary) }
+                    recovery.word?.let { Text(it, color = Color.White, style = AppType.secondary) }
                 }
             }
         }
-        Spacer(Modifier.height(GlowGrid.Gap))
+        Spacer(Modifier.height(CardGrid.Gap))
         HaloCard(
-            Modifier.fillMaxWidth().height(GlowGrid.UnitHeight),
+            Modifier.fillMaxWidth().height(CardGrid.UnitHeight),
             tone = CardTone.lit(GlowStyle.Ember.copy(lightLevel = 0.62f, second = true)),
         ) {
-            Text(say("Energy", "الطاقة"), color = Color.White, style = GlowType.cardTitle)
+            Text(say("Energy", "الطاقة"), color = Color.White, style = AppType.cardTitle)
         }
     }
 }

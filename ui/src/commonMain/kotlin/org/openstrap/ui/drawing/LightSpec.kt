@@ -5,12 +5,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import kotlin.math.abs
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 /*
  * The light of the glow cards as plain numbers: where each gradient runs, its colours and stops, the rim
  * shadows, the core and the hairline. Nothing here draws. A card in the app and a widget's bitmap both read these, so
- * the two can't drift apart (widgets spec 6.2): GlowCard paints them in Compose, CanvasDraw paints them on
- * an android.graphics.Canvas. Sizes are in px, from a [density] in px per dp, worked out the way the cards always did.
+ * the two can't drift apart (widgets spec 6.2): LightDraw paints them
+ * for both. Sizes are in px, from a [density] in px per dp, worked out the way the cards always did.
  */
 
 /** A linear gradient from (x0, y0) to (x1, y1), clamped past its ends. Null [stops] spreads the colours evenly. */
@@ -75,7 +75,7 @@ data class GlowPaint(
     val coreMargin: Float,
     val coreOpacity: Float,
     val gloss: GlossSpec,
-    /** The 1 dp edge round the card, white at [GlowLayout.CardEdgeAlpha]. */
+    /** The 1 dp edge round the card, white at [AppLayout.CardEdgeAlpha]. */
     val hairline: Color,
     val hairlineWidth: Float,
     /** Film grain, 0..255 of the grain tile, or 0 for none. */
@@ -90,7 +90,7 @@ private const val OUTLINE_WIDTH_DP = 1.5f
 private const val OUTLINE_ALPHA = 0.7f
 
 /**
- * How [style] is drawn on a card [w] by [h] px at [density]. The style's mood must already be set, as GlowCard does
+ * How [style] is drawn on a card [w] by [h] px at [density]. The style's mood must already be set, as LitSurface does
  * from LocalGlowMood.
  */
 fun glowPaint(style: GlowStyle, w: Float, h: Float, density: Float): GlowPaint {
@@ -201,7 +201,7 @@ fun glowPaint(style: GlowStyle, w: Float, h: Float, density: Float): GlowPaint {
         coreMargin = margin,
         coreOpacity = style.coreOpacity,
         gloss = gloss,
-        hairline = Color.White.copy(alpha = GlowLayout.CardEdgeAlpha),
+        hairline = Color.White.copy(alpha = AppLayout.CardEdgeAlpha),
         hairlineWidth = 1f * density,
         // No grain on a level card: its white and black specks grey the colour, and the design system's Levels have none.
         grainAlpha = if (style.grain > 0f && light.level == null) (style.grain.coerceIn(0f, 1f) * 255).toInt() else 0,

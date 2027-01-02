@@ -2,12 +2,12 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.movingBorder
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,22 +83,22 @@ internal fun CheckInStrip(feeling: Int?, onCheckIn: (Int?) -> Unit, modifier: Mo
     TodayStrip(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.glow_today_check_in_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                stringResource(Res.string.glow_today_check_in_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
-            if (feeling != null) Text(CheckIn.label(feeling), color = Ink.Secondary, style = GlowType.secondary)
+            if (feeling != null) Text(CheckIn.label(feeling), color = Ink.Secondary, style = AppType.secondary)
         }
         Spacer(Modifier.height(Space.S12))
         // Tapping the chosen one again takes the answer back.
         val values = (CheckIn.MIN..CheckIn.MAX).toList()
-        GlowSegments(values.map { "$it" }, feeling?.let(values::indexOf) ?: -1, { onCheckIn(values[it].takeIf { v -> v != feeling }) })
+        SegmentPicker(values.map { "$it" }, feeling?.let(values::indexOf) ?: -1, { onCheckIn(values[it].takeIf { v -> v != feeling }) })
         // Words at both ends, so before answering it's clear which end is good.
         Row(
             Modifier.fillMaxWidth().padding(top = Space.S8, start = Space.S8, end = Space.S8),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(CheckIn.label(CheckIn.MIN), color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
-            Text(CheckIn.label(CheckIn.MAX), color = Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+            Text(CheckIn.label(CheckIn.MIN), color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
+            Text(CheckIn.label(CheckIn.MAX), color = Ink.Secondary, style = AppType.secondary, maxLines = 1)
         }
     }
 
@@ -115,14 +115,14 @@ internal fun StartWorkoutStrip(sport: Int, onStart: (Int) -> Unit, modifier: Mod
     TodayStrip(modifier, onClick = { onStart(sport) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S2)) {
-                Text(stringResource(Res.string.glow_today_start_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+                Text(stringResource(Res.string.glow_today_start_title), color = Color.White, style = AppType.cardTitle, maxLines = 1)
                 Text(
                     stringResource(
                         Res.string.glow_today_start_usual,
                         name.split(" ").joinToString(" ") { w -> if (w.all { it.isUpperCase() || it.isDigit() }) w else w.lowercase() },
                     ),
                     color = Ink.Secondary,
-                    style = GlowType.secondary, maxLines = 1,
+                    style = AppType.secondary, maxLines = 1,
                 )
             }
             Spacer(Modifier.width(Space.S12))
@@ -164,7 +164,7 @@ internal fun AlertsStrip(alerts: List<HealthAlertRow>, onOpenMetric: (Metric) ->
             } else {
                 stringResource(Res.string.glow_today_alert_line, alertText(newest))
             },
-            color = Ink.Strong, style = GlowType.secondary,
+            color = Ink.Strong, style = AppType.secondary,
         )
         // The wellness disclaimer is a footnote: it lives on the page the strip opens, not in a strip.
     }

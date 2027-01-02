@@ -38,7 +38,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ButtonPair
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBanner
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloCard
@@ -380,16 +380,16 @@ private fun ConfirmInstall(image: FirmwareImage, blockers: List<String>, onDismi
 @Composable
 private fun Busy(label: String, fraction: Float?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
-        Text(label, style = GlowType.body, color = Color.White, modifier = Modifier.weight(1f))
+        Text(label, style = AppType.body, color = Color.White, modifier = Modifier.weight(1f))
         fraction?.let {
-            Text(stringResource(Res.string.you_firmware_percent, (it * 100).toInt()), style = GlowType.body, color = Color.White)
+            Text(stringResource(Res.string.you_firmware_percent, (it * 100).toInt()), style = AppType.body, color = Color.White)
         }
     }
     HaloProgress(fraction)
 }
 
 @Composable
-private fun Body(text: String) = Text(text, style = GlowType.body, color = Ink.Secondary)
+private fun Body(text: String) = Text(text, style = AppType.body, color = Ink.Secondary)
 
 /** One line of the privacy card: icon, short title, one sentence. */
 @Composable
@@ -398,7 +398,7 @@ private fun Point(icon: ImageVector, title: String, body: String) {
         Icon(icon, null, Modifier.padding(top = Space.S2).size(20.dp), tint = Ink.Secondary)
         Spacer(Modifier.width(Space.S12))
         Column {
-            Text(title, style = GlowType.body, color = Color.White)
+            Text(title, style = AppType.body, color = Color.White)
             HaloNote(body)
         }
     }

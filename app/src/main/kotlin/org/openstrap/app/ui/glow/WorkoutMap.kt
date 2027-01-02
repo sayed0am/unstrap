@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -185,7 +185,7 @@ private fun MapCredit(shown: Boolean, bottom: Dp, modifier: Modifier = Modifier)
     val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(Motion.QUICK), label = "map credit")
     if (alpha <= 0f) return
     Text(
-        stringResource(Res.string.glow_map_credit), color = Color.White, style = GlowType.noteSmall, maxLines = 1,
+        stringResource(Res.string.glow_map_credit), color = Color.White, style = AppType.noteSmall, maxLines = 1,
         modifier = modifier
             .padding(end = CREDIT_INFO_MARGIN + CREDIT_INFO_WIDTH, bottom = bottom + CREDIT_LIFT)
             .graphicsLayer { this.alpha = alpha }

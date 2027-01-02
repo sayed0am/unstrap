@@ -17,7 +17,7 @@ import org.openstrap.ui.parts.RowLine
 import org.openstrap.ui.parts.RowTrail
 import org.openstrap.ui.parts.ZoneBar
 import org.openstrap.ui.parts.drawZoneLine
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -227,7 +227,7 @@ internal fun GlowStretchScreen(
     ) {
         val inside = series.filter { it.first in from until to }.map { it.second }
         Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(Ranges.times(from, to), color = Color.White, style = GlowType.figure, maxLines = 1)
+            Text(Ranges.times(from, to), color = Color.White, style = AppType.figure, maxLines = 1)
             val minutes = ((to - from) / 60).toInt()
             HaloNote(
                 if (inside.isEmpty()) stringResource(Res.string.glow_workout_add_range_length, minutes)
@@ -252,7 +252,7 @@ internal fun GlowStretchScreen(
             }
             Text(
                 stringResource(if (overlaps) Res.string.glow_workout_add_taken else Res.string.glow_workout_suggestion_hint),
-                color = if (overlaps) Ink.Strong else GlowType.noteColor, style = GlowType.secondary,
+                color = if (overlaps) Ink.Strong else AppType.noteColor, style = AppType.secondary,
             )
             ZoneShare(remember(series, from, to, maxHr, heartZones) { ZoneSeconds(zoneSecondsIn(series, from, to, maxHr, heartZones)) })
         }

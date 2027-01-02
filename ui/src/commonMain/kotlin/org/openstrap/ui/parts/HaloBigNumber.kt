@@ -3,7 +3,7 @@
 package org.openstrap.ui.parts
 
 import org.openstrap.ui.presentation.DOT_GROUP_SPACE
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.LocalSmallTile
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -68,10 +68,10 @@ fun HaloBigNumber(
     modifier: Modifier = Modifier,
     color: Color = Color.White,
     unit: String? = null,
-    unitColor: Color = GlowType.noteColor,
+    unitColor: Color = AppType.noteColor,
     unitLines: Int = 1,
     fit: Boolean = false,
-    wordStyle: TextStyle = GlowType.body,
+    wordStyle: TextStyle = AppType.body,
 ) {
     if (fit) {
         BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -101,19 +101,19 @@ private fun NumberLine(
             when {
                 part[0] in '0'..'9' -> BigNumberText(part, size, color = color)
                 part == "/" -> Text(
-                    "/", Modifier.padding(horizontal = BigNumberSpec.SlashSide), color = Ink.Secondary, style = GlowType.figureLarge,
+                    "/", Modifier.padding(horizontal = BigNumberSpec.SlashSide), color = Ink.Secondary, style = AppType.figureLarge,
                 )
                 part.isBlank() -> Unit
                 else -> Text(
                     part.trim(), Modifier.padding(horizontal = BigNumberSpec.WordSide, vertical = BigNumberSpec.WordLift),
-                    color = GlowType.noteColor, style = wordStyle, maxLines = 1,
+                    color = AppType.noteColor, style = wordStyle, maxLines = 1,
                 )
             }
         }
         if (!unit.isNullOrBlank()) {
             Text(
                 unit, Modifier.padding(start = BigNumberSpec.UnitGap).weight(1f, fill = false), color = unitColor,
-                style = GlowType.body, maxLines = unitLines,
+                style = AppType.body, maxLines = unitLines,
             )
         }
     }

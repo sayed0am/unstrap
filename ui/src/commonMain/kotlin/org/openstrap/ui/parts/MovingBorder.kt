@@ -1,7 +1,7 @@
 package org.openstrap.ui.parts
 
 import org.openstrap.ui.drawing.ringShader
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +37,7 @@ import org.openstrap.ui.theme.MetricColors
  * the system's animations off the ring rests where it starts.
  */
 @Composable
-fun Modifier.movingBorder(shape: androidx.compose.ui.graphics.Shape = GlowLayout.CardShape): Modifier {
+fun Modifier.movingBorder(shape: androidx.compose.ui.graphics.Shape = AppLayout.CardShape): Modifier {
     val animate = rememberAnimationsOn()
     // Read through state, so the running loop follows a newly provided lambda rather than the first one it saw.
     val listPaused by rememberUpdatedState(LocalGlowPaused.current)

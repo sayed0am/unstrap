@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.ui.dashboard.PictureKind
 import org.openstrap.ui.parts.DotMatrixText
-import org.openstrap.ui.theme.GlowGrid
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.theme.Ink
@@ -42,28 +42,28 @@ class PictureSample(
 @Composable
 internal fun PictureGallery() {
     val samples = LinePictureSamples + LevelPictureSamples
-    Text("Pictures, ${samples.size} of ${PictureKind.entries.size - 1} kinds", color = Color.White, style = GlowType.cardTitle)
-    Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-        HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) { Sample("Usual", "62", null, null) }
-        HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) { Sample("Off", "41", null, "Below usual") }
+    Text("Pictures, ${samples.size} of ${PictureKind.entries.size - 1} kinds", color = Color.White, style = AppType.cardTitle)
+    Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+        HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) { Sample("Usual", "62", null, null) }
+        HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) { Sample("Off", "41", null, "Below usual") }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-        HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) { Sample("Above normal", "+0.6", "°C", "Above normal") }
-        HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) { Sample("Short", "5:52", null, "Short") }
+    Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+        HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) { Sample("Above normal", "+0.6", "°C", "Above normal") }
+        HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) { Sample("Short", "5:52", null, "Short") }
     }
     samples.forEach { s ->
-        Text(s.kind.name, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(top = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(GlowGrid.Gap)) {
-            for (off in listOf(false, true)) HaloCard(Modifier.weight(1f).height(GlowGrid.UnitHeight)) {
-                Text(s.title, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+        Text(s.kind.name, color = Ink.Secondary, style = AppType.secondary, modifier = Modifier.padding(top = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
+            for (off in listOf(false, true)) HaloCard(Modifier.weight(1f).height(CardGrid.UnitHeight)) {
+                Text(s.title, color = Color.White, style = AppType.cardTitle, maxLines = 1)
                 Spacer(Modifier.height(12.dp))
                 s.draw(PictureSize.Small, off, Modifier.fillMaxWidth().weight(1f))
                 Spacer(Modifier.height(8.dp))
                 Number(s.value, s.unit, if (off) s.tag else null)
             }
         }
-        for (off in listOf(false, true)) HaloCard(Modifier.height(GlowGrid.UnitHeight)) {
-            Text(s.title, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+        for (off in listOf(false, true)) HaloCard(Modifier.height(CardGrid.UnitHeight)) {
+            Text(s.title, color = Color.White, style = AppType.cardTitle, maxLines = 1)
             Spacer(Modifier.height(12.dp))
             s.draw(PictureSize.Wide, off, Modifier.fillMaxWidth().weight(1f))
             Spacer(Modifier.height(8.dp))
@@ -74,7 +74,7 @@ internal fun PictureGallery() {
 
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.Sample(title: String, value: String, unit: String?, tag: String?) {
-    Text(title, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+    Text(title, color = Color.White, style = AppType.cardTitle, maxLines = 1)
     Spacer(Modifier.weight(1f))
     Number(value, unit, tag)
 }
@@ -84,7 +84,7 @@ private fun Number(value: String, unit: String?, tag: String?) {
     org.openstrap.ui.parts.NumberWithTag(tag?.let { NewsTag(it, goal = false) }) {
         Row(verticalAlignment = Alignment.Bottom) {
             DotMatrixText(value, dot = DotSize.Edge)
-            if (unit != null) Text(unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = 6.dp))
+            if (unit != null) Text(unit, color = Ink.Secondary, style = AppType.secondary, modifier = Modifier.padding(start = 6.dp))
         }
     }
 }

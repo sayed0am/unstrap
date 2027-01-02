@@ -5,8 +5,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.CardNumber
 import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.parts.CardTone
-import org.openstrap.ui.parts.GlowBlocks
-import org.openstrap.ui.parts.GlowScreenList
+import org.openstrap.ui.parts.ScreenBlocks
+import org.openstrap.ui.parts.ScreenList
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloRow
@@ -33,8 +33,8 @@ import org.openstrap.ui.parts.movingBorder
 import org.openstrap.ui.parts.nearestReading
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -197,8 +197,8 @@ fun GlowActivityScreen(
     if (partialInfo && wear != null) PartialDaySheet(wear, isToday, onDismiss = { partialInfo = false })
     androidx.compose.foundation.layout.Box(modifier) {
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
-        GlowScreenList(contentPadding, list) {
-            add(Pane.Full, GlowBlocks.HEADER) { header() }
+        ScreenList(contentPadding, list) {
+            add(Pane.Full, ScreenBlocks.HEADER) { header() }
             tabCards(slots) { card, m ->
                 when (card) {
                     ActivityCard.Start -> StartCard(sports, onStartWorkout, onAllSports)
@@ -261,7 +261,7 @@ private fun StartCard(sports: List<Int>, onStart: (Int) -> Unit, onAllSports: ()
     // Unlit (its look), with the rainbow light travelling round its border, as on Today.
     HaloCard(Modifier.movingBorder(), verticalArrangement = Arrangement.Top) {
         HaloTitle(stringResource(Res.string.glow_activity_start_workout))
-        Spacer(Modifier.height(GlowLayout.TitleGap))
+        Spacer(Modifier.height(AppLayout.TitleGap))
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             // Four on a phone; wider, as many as fit at a phone's column, so the tiles never spread apart, centred.
             val columns = maxOf(4, ((maxWidth + StartTileGap) / (StartTileColumn + StartTileGap)).toInt())
@@ -324,7 +324,7 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
             // The goal sits low with the number, not at the title's right: the lime light is brightest in the upper right
             // corner, where no white ink reaches 4.5:1.
             HaloTitle(stringResource(Res.string.glow_activity_steps), tag = tag)
-            Spacer(Modifier.height(GlowLayout.TitleGap))
+            Spacer(Modifier.height(AppLayout.TitleGap))
             HourPills(state.hourlySteps, hour) { hour = it }
             Spacer(Modifier.height(Space.S16))
             // A picked hour takes the number's place; one dotted number either way (spec 2.3). Its number stays the
@@ -338,11 +338,11 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
                 CardNumber(Units.count(count, Units.DOT_LOCALE), null, goalTag.takeIf { h == null || picked == null }, dot = DotSize.Second)
                 Text(
                     label,
-                    color = Ink.Secondary, style = GlowType.secondary, maxLines = 2,
+                    color = Ink.Secondary, style = AppType.secondary, maxLines = 2,
                 )
                 Text(
                     stringResource(Res.string.glow_activity_goal, Units.count(goal)),
-                    color = GlowType.noteInk, style = GlowType.secondary, maxLines = 1,
+                    color = AppType.noteInk, style = AppType.secondary, maxLines = 1,
                 )
             }
         }
@@ -372,7 +372,7 @@ private fun HourPills(hourly: List<Float>, picked: Int?, onPick: (Int?) -> Unit)
         }
         Row(Modifier.fillMaxWidth().padding(top = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf("00", "06", "12", "18", "24").forEach {
-                Text(it, color = Ink.Secondary, style = GlowType.caption)
+                Text(it, color = Ink.Secondary, style = AppType.caption)
             }
         }
     }
@@ -401,7 +401,7 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(stringResource(Res.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))
         if (load != null) {
-            Spacer(Modifier.height(GlowLayout.TitleGap))
+            Spacer(Modifier.height(AppLayout.TitleGap))
             LevelFill(load, band, MetricColors.load, PictureSize.Wide, Modifier.fillMaxWidth().height(LevelFillHeight))
         }
         CardNumber(
@@ -435,7 +435,7 @@ private fun HeartRateCard(state: DayUiState, live: Int?, resting: History.Normal
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
         HaloTitle(stringResource(Res.string.glow_today_heart_rate), note = restingNote(state))
         if (state.heartRate.size >= 2) {
-            Spacer(Modifier.height(GlowLayout.TitleGap))
+            Spacer(Modifier.height(AppLayout.TitleGap))
             DayLine(
                 values, resting?.let { it.low..it.high }, MetricColors.heart, PictureSize.Wide,
                 Modifier

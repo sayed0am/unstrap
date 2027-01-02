@@ -4,7 +4,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.ChipSize
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
 import org.openstrap.ui.parts.HaloButtonVariant
@@ -16,8 +16,8 @@ import org.openstrap.ui.parts.RowSpec
 import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.rowSides
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -245,7 +245,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
             val close = stringResource(Res.string.glow_close)
             Box(Modifier.align(Alignment.CenterStart)) { HaloIconButton(AppIcons.X, close, onClose) }
-            Text(stringResource(Res.string.glow_share), color = Color.White, style = GlowType.pageTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_share), color = Color.White, style = AppType.pageTitle, maxLines = 1)
             // The picture for Save and Share: the same card at 1080 by 1920, recorded but never drawn on screen.
             if (export != null) Box(
                 Modifier.layout { measurable, _ ->
@@ -265,7 +265,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
             val width = height * 9f / 16f
             val density = LocalDensity.current
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(width, height).clip(GlowLayout.TileShape)) {
+                Box(Modifier.size(width, height).clip(AppLayout.TileShape)) {
                     CompositionLocalProvider(LocalDensity provides Density(density.density * (width / StoryWidth), 1f)) {
                         StoryCardView(card, photo, shown)
                     }
@@ -286,7 +286,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                 if (photoState is SharePhoto.Failed) {
                     Text(
                         stringResource(Res.string.glow_share_photo_failed),
-                        color = Ink.Secondary, style = GlowType.secondary,
+                        color = Ink.Secondary, style = AppType.secondary,
                         modifier = Modifier.padding(top = Space.S8),
                     )
                 }
@@ -300,7 +300,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(Res.string.glow_share_route), color = GlowType.noteColor, style = GlowType.body,
+                        stringResource(Res.string.glow_share_route), color = AppType.noteColor, style = AppType.body,
                         maxLines = 1, modifier = Modifier.width(70.dp),
                     )
                     val routes = StoryRoute.entries
@@ -312,7 +312,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                             },
                         )
                     }
-                    GlowSegments(routeNames, routeMode.ordinal, { routeMode = routes[it] }, Modifier.weight(1f))
+                    SegmentPicker(routeNames, routeMode.ordinal, { routeMode = routes[it] }, Modifier.weight(1f))
                 }
                 // The card gives the switch row the same sides as the Route row above.
                 if (routeMode == StoryRoute.Line) SwitchRow(

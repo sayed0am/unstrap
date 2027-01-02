@@ -1,7 +1,7 @@
 package org.openstrap.ui.parts
 
 import org.openstrap.ui.theme.CardSpec
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,8 +36,8 @@ object BannerSpec {
     val LineGap = Space.S2
 
     /** The title 15, the note 13, the action a 36 pill. */
-    val Title = GlowType.cardTitle
-    val Note = GlowType.secondary
+    val Title = AppType.cardTitle
+    val Note = AppType.secondary
     val Action = HaloButtonSize.Small
 }
 
@@ -71,7 +71,7 @@ fun HaloBanner(
             HaloTile(icon, size = TileSize.Medium, tone = TileTone.Ink(kind.color))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BannerSpec.LineGap)) {
                 Text(title, color = Color.White, style = BannerSpec.Title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (note != null) Text(note, color = GlowType.noteColor, style = BannerSpec.Note)
+                if (note != null) Text(note, color = AppType.noteColor, style = BannerSpec.Note)
             }
             if (action != null && onAction != null) {
                 HaloButton(action, onAction, variant = HaloButtonVariant.Secondary, size = BannerSpec.Action)

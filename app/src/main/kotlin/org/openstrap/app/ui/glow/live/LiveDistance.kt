@@ -54,7 +54,7 @@ import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.theme.CardSpec
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.TrendBad
 import org.openstrap.ui.parts.TrendGood
@@ -336,7 +336,7 @@ private fun RepPage(
                         org.openstrap.app.ui.workout.StartCopy.structureName(structure),
                         org.openstrap.app.ui.workout.StartCopy.restText(structure.rest),
                     ),
-                    color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f),
+                    color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f),
                 )
             }
             val done = r.rounds.filter { it.workEnd != null }
@@ -350,10 +350,10 @@ private fun RepPage(
                             .padding(horizontal = Space.S16, vertical = Space.S12),
                         verticalArrangement = Arrangement.spacedBy(Space.S4),
                     ) {
-                        Text(stringResource(Res.string.workout_live_rep_chip, round.index + 1), color = GlowType.noteColor,
-                            style = GlowType.noteSmall, maxLines = 1)
+                        Text(stringResource(Res.string.workout_live_rep_chip, round.index + 1), color = AppType.noteColor,
+                            style = AppType.noteSmall, maxLines = 1)
                         Text(workoutClock(round.workEnd!! - round.workStart), color = Color.White,
-                            style = GlowType.figureInline, maxLines = 1)
+                            style = AppType.figureInline, maxLines = 1)
                     }
                 }
             }
@@ -407,7 +407,7 @@ private fun PaceHero(
 private fun AveragePace(averagePace: () -> Double?, speed: Boolean, tint: Color) {
     val average = averagePace()
     val avg = (if (speed) Units.speed(average) else Pace.clock(average))?.let { stringResource(Res.string.workout_live_avg, it) }
-    if (avg != null) Text(avg, color = tint, style = GlowType.secondary)
+    if (avg != null) Text(avg, color = tint, style = AppType.secondary)
 }
 
 private const val LARGEST_TEXT = 1.3f
@@ -419,11 +419,11 @@ private val BAR_GUESS = 170.dp
 @Composable
 private fun Splits(splits: List<Route.Split>) = Column(verticalArrangement = Arrangement.spacedBy(CardSpec.Gap)) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(Res.string.workout_live_splits_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+        Text(stringResource(Res.string.workout_live_splits_title), color = Color.White, style = AppType.cardTitle, maxLines = 1,
             modifier = Modifier.weight(1f))
         Text(
             stringResource(Units.res(Res.string.workout_live_splits_note, Res.string.workout_live_splits_note_mi)),
-            color = GlowType.noteColor, style = GlowType.noteSmall,
+            color = AppType.noteColor, style = AppType.noteSmall,
         )
     }
     KmSplitBars(splits)
@@ -466,7 +466,7 @@ private fun KmSplitBars(splits: List<Route.Split>) {
                 Text(
                     if (underWay) stringResource(Res.string.workout_live_split_now) else
                         stringResource(Units.res(Res.string.workout_live_split_km, Res.string.workout_live_split_mile), s.index + 1),
-                    color = if (underWay) Color.White else GlowType.noteColor, style = GlowType.caption, maxLines = 1,
+                    color = if (underWay) Color.White else AppType.noteColor, style = AppType.caption, maxLines = 1,
                 )
             }
         }

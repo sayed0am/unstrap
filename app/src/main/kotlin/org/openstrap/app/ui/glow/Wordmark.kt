@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +18,7 @@ import org.openstrap.ui.theme.MetricColors
  * ground only, where the red reads. A brand, not a word to translate.
  */
 @Composable
-fun Wordmark(modifier: Modifier = Modifier, style: TextStyle = GlowType.storyBrand, strap: Color = Color.White) {
+fun Wordmark(modifier: Modifier = Modifier, style: TextStyle = AppType.storyBrand, strap: Color = Color.White) {
     val text = buildAnnotatedString {
         withStyle(SpanStyle(color = MetricColors.heart)) { append("un") }
         withStyle(SpanStyle(color = strap)) { append("strap") }

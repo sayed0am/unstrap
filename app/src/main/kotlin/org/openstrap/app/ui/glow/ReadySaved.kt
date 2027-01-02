@@ -7,7 +7,7 @@ import org.openstrap.ui.parts.HaloButtonSize
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.NavRow
 import org.openstrap.ui.parts.PageField
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,7 +82,7 @@ private fun SaveIntervalsSheet(reps: Structure.Reps, onSave: (String) -> Unit, o
             )
         },
     ) {
-        Text(StartCopy.structureName(reps), color = Ink.Secondary, style = GlowType.body)
+        Text(StartCopy.structureName(reps), color = Ink.Secondary, style = AppType.body)
         PageField(name, { name = it.take(NAME_MAX) }, null, placeholder = stringResource(Res.string.ready_name_hint))
     }
 }

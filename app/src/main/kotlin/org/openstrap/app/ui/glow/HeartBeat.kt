@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -64,7 +64,7 @@ internal fun BeatingHeart(bpm: Int?, size: Dp, modifier: Modifier = Modifier, fu
     val beat = rememberHeartBeat(bpm)
     Icon(
         if (bpm != null) full else AppIcons.Heart, null,
-        tint = if (bpm != null) Color.White else GlowType.noteColor,
+        tint = if (bpm != null) Color.White else AppType.noteColor,
         modifier = modifier.then(
             Modifier.size(size).graphicsLayer {
                 val s = 1f + HEART_SWELL * beat()

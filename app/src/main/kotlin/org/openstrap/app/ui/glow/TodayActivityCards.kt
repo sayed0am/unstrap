@@ -9,7 +9,7 @@ import org.openstrap.ui.parts.HeroReading
 import org.openstrap.ui.parts.TitleTag
 import org.openstrap.ui.parts.TodayPictureCard
 import org.openstrap.ui.parts.ZoneBar
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -119,7 +119,7 @@ internal fun AfterWorkoutBody(w: org.openstrap.core.scores.WorkoutAnalysis) = Co
     Spacer(Modifier.height(Space.S12))
     ZoneBar(w.zoneSeconds, org.openstrap.app.ui.workout.ZONE_COLORS, Modifier)
     Text(
-        stringResource(Res.string.glow_today_after_zones), color = Ink.Secondary, style = GlowType.secondary,
+        stringResource(Res.string.glow_today_after_zones), color = Ink.Secondary, style = AppType.secondary,
         modifier = Modifier.padding(top = Space.S8), maxLines = 1,
     )
 }

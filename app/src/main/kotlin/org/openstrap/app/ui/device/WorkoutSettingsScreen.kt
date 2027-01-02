@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.ui.parts.ButtonPair
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
@@ -166,7 +166,7 @@ private fun AskToEndSheet(title: String, minutes: Int?, onSave: (Int?) -> Unit, 
             Text(
                 stringResource(Res.string.you_unit_min),
                 Modifier.padding(start = Space.S16).alpha(if (picked == AskToEnd.OFF) 0f else 1f),
-                color = GlowType.noteColor, style = GlowType.body,
+                color = AppType.noteColor, style = AppType.body,
             )
         }
         HaloNote(AskToEndCopy.sheetNote(picked.takeIf { it != AskToEnd.OFF }))

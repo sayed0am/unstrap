@@ -25,8 +25,8 @@ import org.openstrap.ui.parts.RowTrail
 import org.openstrap.ui.parts.TileSize
 import org.openstrap.ui.parts.TileTone
 import org.openstrap.ui.parts.TitleVariant
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -180,7 +180,7 @@ private fun ChooseBody(
         Row(verticalAlignment = Alignment.CenterVertically) {
             HaloIconButton(AppIcons.X, stringResource(Res.string.glow_close), onBack)
             Spacer(Modifier.width(Space.S12))
-            Text(stringResource(Res.string.glow_choose_title), color = Color.White, style = GlowType.pageTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_choose_title), color = Color.White, style = AppType.pageTitle, maxLines = 1)
         }
     }
     val top: @Composable ColumnScope.() -> Unit = {
@@ -204,10 +204,10 @@ private fun ChooseBody(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Unfolded (spec 2.4): the sections in a column of their own beside the strap, usual, search and Recent, each
         // side scrolling by itself.
-        if (maxWidth >= GlowLayout.TwoColumnWidth) CompositionLocalProvider(LocalPageColumn provides GlowLayout.MaxContentWidth) {
+        if (maxWidth >= AppLayout.TwoColumnWidth) CompositionLocalProvider(LocalPageColumn provides AppLayout.MaxContentWidth) {
             HaloPageColumn(contentPadding, scroll = false) {
                 header()
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlowLayout.ColumnGap * 2)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppLayout.ColumnGap * 2)) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(Space.S12), content = top)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -324,7 +324,7 @@ internal fun SportTile(
         // hyphen ("Cross-" over "training"), else at a hyphenation point, never between any two letters.
         Text(
             name.replace("-", "-\u200B"), color = Ink.Secondary,
-            style = GlowType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
+            style = AppType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -382,7 +382,7 @@ private fun SearchResults(query: String, onPick: (Int) -> Unit) {
     val focus = LocalFocusManager.current
     if (found.isEmpty()) Text(
         stringResource(Res.string.glow_choose_no_match, query.trim()), color = Ink.Secondary,
-        style = GlowType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
+        style = AppType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
     )
     else FoundRows(found) { keyboard?.hide(); focus.clearFocus(); onPick(it) }
 }
@@ -418,7 +418,7 @@ private fun groupColor(group: SportGroup): Color = when (group) {
     SportGroup.StrengthIntervals -> familyColor(Workouts.Family.Strength)
     SportGroup.MindBody -> familyColor(Workouts.Family.MindBody)
     SportGroup.Games -> familyColor(Workouts.Family.Games)
-    SportGroup.Other -> GlowType.footnoteColor
+    SportGroup.Other -> AppType.footnoteColor
 }
 
 /** A sport's own colour: its family's, or Other's grey. */
@@ -452,13 +452,13 @@ private fun SectionHeader(group: SportGroup, count: Int) {
         Box(Modifier.size(width = 4.dp, height = 28.dp).clip(Corner.Pill).background(groupColor(group)))
         Spacer(Modifier.width(Space.S8))
         Column(Modifier.weight(1f)) {
-            Text(groupTitle(group), color = Color.White, style = GlowType.pageTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(groupNote(group), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(groupTitle(group), color = Color.White, style = AppType.pageTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(groupNote(group), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(Space.S8))
         Text(
-            pluralStringResource(Res.plurals.glow_choose_sports_count, count, count), color = GlowType.footnoteColor,
-            style = GlowType.noteSmall,
+            pluralStringResource(Res.plurals.glow_choose_sports_count, count, count), color = AppType.footnoteColor,
+            style = AppType.noteSmall,
         )
     }
 }
@@ -485,7 +485,7 @@ private fun FamilyTile(type: Int, selected: Boolean, modifier: Modifier = Modifi
         // A name wider than the tile breaks after its hyphen ("Cross-" over "training"), never between two letters.
         Text(
             Workouts.shortName(type).replace("-", "-\u200B"), color = Ink.Secondary,
-            style = GlowType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
+            style = AppType.secondary.copy(hyphens = Hyphens.Auto), maxLines = 2,
             textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -509,13 +509,13 @@ private fun FoundRows(types: List<Int>, onPick: (Int) -> Unit) = ListPanel {
 @Composable
 private fun SearchEntry(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.fillMaxWidth().height(48.dp).clip(GlowLayout.TileShape).background(Greys.Control)
-            .pressClickable(onClick, GlowLayout.TileShape).semantics { role = Role.Button }.padding(horizontal = Space.S16),
+        modifier.fillMaxWidth().height(48.dp).clip(AppLayout.TileShape).background(Greys.Control)
+            .pressClickable(onClick, AppLayout.TileShape).semantics { role = Role.Button }.padding(horizontal = Space.S16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(SportIcons.Search, null, tint = Ink.Secondary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(Space.S8))
-        Text(hint, color = Ink.Secondary, style = GlowType.body, maxLines = 1)
+        Text(hint, color = Ink.Secondary, style = AppType.body, maxLines = 1)
     }
 }
 
@@ -564,7 +564,7 @@ private fun SearchPage(contentPadding: PaddingValues, onPick: (Int) -> Unit, onB
                     found.isEmpty() -> stringResource(Res.string.glow_choose_no_match, query.trim())
                     else -> pluralStringResource(Res.plurals.glow_choose_sports_count, found.size, found.size)
                 },
-                color = Ink.Secondary, style = GlowType.secondary,
+                color = Ink.Secondary, style = AppType.secondary,
                     modifier = Modifier.padding(start = Space.S4),
             )
         }

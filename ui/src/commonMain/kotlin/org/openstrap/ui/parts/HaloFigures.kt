@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
@@ -36,9 +36,9 @@ import org.openstrap.ui.theme.Space
 /** The figures' measurements (the HaloComponents board). */
 object FigureSpec {
     /** The value in Display Light 28, a unit after it in Secondary grey, the label under in 12. */
-    val Value: TextStyle = GlowType.figure
-    val Unit: TextStyle = GlowType.secondary
-    val Label: TextStyle = GlowType.noteSmall
+    val Value: TextStyle = AppType.figure
+    val Unit: TextStyle = AppType.secondary
+    val Label: TextStyle = AppType.noteSmall
 
     /** Value to label. */
     val Gap = Space.S4
@@ -88,7 +88,7 @@ fun HaloFigures(
     val live = variant == FiguresVariant.Live
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val unitInk = GlowType.noteInk
+    val unitInk = AppType.noteInk
     // A missing value's dash is as high as a value's line, at any font size, so the row never shrinks for it.
     val valueLine = with(density) { FigureSpec.Value.lineHeight.toDp() }
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = FigureSpec.Side)) {

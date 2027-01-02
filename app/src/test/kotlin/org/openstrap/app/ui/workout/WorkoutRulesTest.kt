@@ -168,13 +168,13 @@ class WorkoutRulesTest {
     @Test fun `the workout pages use the type roles and no Material parts`() {
         val files = listOf("GlowWorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "GlowWorkoutSummary.kt", "GlowWorkoutScreen.kt")
             .map { SourceTree.screens.getValue("glow/$it") } + SourceTree.screens.filterKeys { it.startsWith("glow/live/") }.values
-        val banned = Regex("""MaterialTheme\.typography|GlowType\.(headline|title|label)\b|OutlinedTextField|\bIconButton\b|headline\.fontSize""")
+        val banned = Regex("""MaterialTheme\.typography|AppType\.(headline|title|label)\b|OutlinedTextField|\bIconButton\b|headline\.fontSize""")
         val found = files.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, line ->
                 val code = line.substringBefore("//")
                 if (banned.containsMatchIn(code)) "${f.name}:${i + 1}  ${line.trim()}" else null
             }
         }
-        if (found.isNotEmpty()) fail("Workout pages take their type from GlowType's roles (spec 2.3, 6.3):\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("Workout pages take their type from AppType's roles (spec 2.3, 6.3):\n" + found.joinToString("\n"))
     }
 }

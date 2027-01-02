@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -106,16 +106,16 @@ enum class HaloButtonVariant {
 /** A text button's height, side padding and label, by size (the HaloComponents board). */
 enum class HaloButtonSize(val height: Dp, val side: Dp, val label: TextStyle) {
     /** The one white tap at the foot of a page: 64 tall, 17 semibold. */
-    Main(ButtonSpec.HeightMain, ButtonSpec.SideMain, GlowType.buttonMain),
+    Main(ButtonSpec.HeightMain, ButtonSpec.SideMain, AppType.buttonMain),
 
     /** A page's own buttons and a sheet's pair: 56 tall, 16 semibold. */
-    Page(ButtonSpec.HeightPage, ButtonSpec.SidePage, GlowType.button),
+    Page(ButtonSpec.HeightPage, ButtonSpec.SidePage, AppType.button),
 
     /** A button on a card (Start, Try again, Connect): 44 tall, 14 semibold. */
-    Card(ButtonSpec.HeightCard, ButtonSpec.SideCard, GlowType.buttonSmall),
+    Card(ButtonSpec.HeightCard, ButtonSpec.SideCard, AppType.buttonSmall),
 
     /** A small pill beside content (Save in a row, Trim, Undo): 36 tall, 13 semibold. */
-    Small(ButtonSpec.HeightSmall, ButtonSpec.SideSmall, GlowType.buttonMini),
+    Small(ButtonSpec.HeightSmall, ButtonSpec.SideSmall, AppType.buttonMini),
 }
 
 /** The lighter red a small destructive pill's label takes (HaloSummaryRun and HaloPastWorkout boards, #FF7A7E). */
@@ -142,7 +142,7 @@ fun HaloButton(
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(horizontal = ButtonSpec.TextSide),
             contentAlignment = Alignment.Center,
-        ) { Text(label, color = Ink.Secondary, style = GlowType.body, maxLines = 1) }
+        ) { Text(label, color = Ink.Secondary, style = AppType.body, maxLines = 1) }
         return
     }
     val ink = when (variant) {

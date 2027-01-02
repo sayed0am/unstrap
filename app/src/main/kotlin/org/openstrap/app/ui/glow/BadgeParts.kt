@@ -8,7 +8,7 @@ import org.openstrap.ui.parts.Medal
 import org.openstrap.ui.parts.RowTrail
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.TokenSize
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,8 +81,8 @@ internal fun NextBadgeCard(badge: Rewards.Badge, view: RewardsView, onOpen: (Rew
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
                 Medal(badgeLook(badge, view.face(badge)), TokenSize.Next.size, locked = true)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                    Text(badge.title, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
-                    Text(RewardsCopy.progressLine(have, need, badge.unit), color = GlowType.noteColor, style = GlowType.secondary)
+                    Text(badge.title, color = Color.White, style = AppType.cardTitle, maxLines = 1)
+                    Text(RewardsCopy.progressLine(have, need, badge.unit), color = AppType.noteColor, style = AppType.secondary)
                     HaloProgress(have.toFloat() / need, Modifier.fillMaxWidth(), ink)
                 }
                 RowTrail.Chevron()
@@ -122,7 +122,7 @@ internal fun BadgeCell(
     view: RewardsView,
     onOpen: (Rewards.Badge) -> Unit,
     modifier: Modifier = Modifier,
-    nameStyle: TextStyle = GlowType.footnote,
+    nameStyle: TextStyle = AppType.footnote,
 ) {
     val row = view.earned.firstOrNull { it.id == badge.id }
     val state = row?.let { stringResource(Res.string.glow_goals_earned_on, RewardsCopy.dayLong(it.earnedAt)) }
@@ -134,7 +134,7 @@ internal fun BadgeCell(
         bar = if (row == null) share(view, badge) else null, ink = badgeInk(badge), modifier = modifier,
     ) {
         Text(
-            badge.title, Modifier.fillMaxWidth(), color = if (row != null) Color.White else GlowType.noteColor, style = nameStyle,
+            badge.title, Modifier.fillMaxWidth(), color = if (row != null) Color.White else AppType.noteColor, style = nameStyle,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -152,11 +152,11 @@ private fun BestCell(kind: String, best: PersonalBest?, onOpen: (String) -> Unit
         bar = if (best == null) 0f else null, ink = bestInk(kind), modifier = modifier,
     ) {
         Text(
-            title, Modifier.fillMaxWidth(), color = if (best != null) Color.White else GlowType.noteColor, style = GlowType.footnote,
+            title, Modifier.fillMaxWidth(), color = if (best != null) Color.White else AppType.noteColor, style = AppType.footnote,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
         Text(
-            figure, color = if (best != null) Color.White else GlowType.footnoteColor, style = GlowType.secondary, maxLines = 1,
+            figure, color = if (best != null) Color.White else AppType.footnoteColor, style = AppType.secondary, maxLines = 1,
             textAlign = TextAlign.Center,
         )
     }

@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -149,7 +149,7 @@ object RowTrail {
     /** The switch: the row is the switch to a screen reader, so the knob isn't read a second time. */
     @Composable
     fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-        GlowSwitch(checked, onChange, modifier.clearAndSetSemantics {}, enabled = enabled)
+        AppSwitch(checked, onChange, modifier.clearAndSetSemantics {}, enabled = enabled)
 
     /** A tick for the chosen row of a list. */
     @Composable
@@ -200,7 +200,7 @@ fun HaloRow(
     line: (@Composable () -> Unit)? = null,
     value: String? = null,
     valueInk: Color = Ink.Strong,
-    valueStyle: TextStyle = GlowType.rowValue,
+    valueStyle: TextStyle = AppType.rowValue,
     dash: Boolean = false,
     trail: (@Composable () -> Unit)? = null,
     below: (@Composable () -> Unit)? = null,
@@ -280,13 +280,13 @@ private fun RowText(
     ) else Column(modifier, verticalArrangement = Arrangement.spacedBy(RowSpec.LineGap)) {
         if (suffix != null) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                title, Modifier.weight(1f, fill = false), color = titleInk, style = GlowType.body,
+                title, Modifier.weight(1f, fill = false), color = titleInk, style = AppType.body,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(Space.S8))
             suffix()
         } else if (titleLines > 1) {
-            Text(title, color = titleInk, style = GlowType.body, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+            Text(title, color = titleInk, style = AppType.body, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
         } else RowName(title, titleInk)
         line?.invoke()
     }
@@ -299,10 +299,10 @@ private fun RowValue(value: String?, ink: Color, style: TextStyle, dash: Boolean
     else if (dash) WaitingDash(modifier)
 }
 
-/** A row's line: grey [GlowType.secondary], up to two lines. */
+/** A row's line: grey [AppType.secondary], up to two lines. */
 @Composable
-fun RowLine(text: String, ink: Color = GlowType.noteInk) =
-    Text(text, color = ink, style = GlowType.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+fun RowLine(text: String, ink: Color = AppType.noteInk) =
+    Text(text, color = ink, style = AppType.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
 /** The tint of the [selected] row whose page is open beside the list, across the card. */
 private fun Modifier.rowSelected(selected: Boolean): Modifier =

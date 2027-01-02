@@ -19,8 +19,8 @@ import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardTuning
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -301,10 +301,10 @@ private fun PastSummary(
 private fun InYourDayCard(text: String, onOpen: (() -> Unit)?) {
     HaloCard(onClick = onOpen) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.glow_workout_in_your_day), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_workout_in_your_day), color = Color.White, style = AppType.cardTitle, maxLines = 1)
             if (onOpen != null) Icon(AppIcons.TapCaret, null, Modifier.size(IconSize.Caret), tint = Ink.Tertiary)
         }
-        Text(text, color = SoftInk, style = GlowType.buttonSmall.copy(fontWeight = FontWeight.Normal))
+        Text(text, color = SoftInk, style = AppType.buttonSmall.copy(fontWeight = FontWeight.Normal))
     }
 }
 
@@ -421,7 +421,7 @@ private fun ListSegment(first: Boolean, last: Boolean, content: @Composable Colu
                 val bottom = if (last) size.height else size.height + ListItemGap.toPx()
                 // The squircle drawn past the ends that join another stretch, then cut back to this one's span. Its
                 // size is that of a whole tall panel, so its corners are the card's own (the cap) (Halo System board, Solid card).
-                val r = GlowLayout.cornerPx(androidx.compose.ui.geometry.Size(size.width, size.width), this)
+                val r = AppLayout.cornerPx(androidx.compose.ui.geometry.Size(size.width, size.width), this)
                 val top = if (first) 0f else -r
                 val end = if (last) bottom else bottom + r
                 val panel = androidx.compose.ui.geometry.Size(size.width, end - top)
@@ -429,8 +429,8 @@ private fun ListSegment(first: Boolean, last: Boolean, content: @Composable Colu
                     translate(top = top) { drawOutline(CardTuning.shape.createOutline(panel, layoutDirection, this), Greys.Card) }
                 }
             }
-            .padding(horizontal = GlowLayout.CardInset)
-            .padding(top = if (first) GlowLayout.CardInset - GlowLayout.RowPadding else 0.dp, bottom = if (last) GlowLayout.CardInset - GlowLayout.RowPadding else 0.dp),
+            .padding(horizontal = AppLayout.CardInset)
+            .padding(top = if (first) AppLayout.CardInset - AppLayout.RowPadding else 0.dp, bottom = if (last) AppLayout.CardInset - AppLayout.RowPadding else 0.dp),
         content = content,
     )
 }

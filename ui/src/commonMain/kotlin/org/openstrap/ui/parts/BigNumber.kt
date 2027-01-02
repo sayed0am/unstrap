@@ -54,7 +54,7 @@ enum class BigNumber(val doto: Int) {
 /**
  * The one big number of a screen, drawn in DotSpec dots at the boards' Doto size for [size]. Use this, not DotMatrixText
  * with a DotSize, on every Halo screen. One per screen: the Today hero, a detail's header, a live workout's hero, a
- * summary's, a goal moment's. Everything else is [GlowType.figure] or plain text. With a [fitWidth] a number wider than
+ * summary's, a goal moment's. Everything else is [AppType.figure] or plain text. With a [fitWidth] a number wider than
  * it shrinks to fit, never grows past [size].
  */
 @Composable

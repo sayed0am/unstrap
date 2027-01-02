@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.ui.alarms.NumberWheels
 import org.openstrap.app.ui.alarms.Wheel
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.words.*
 
@@ -83,7 +83,7 @@ internal fun WeightWheels(pick: WeightPick, imperial: Boolean) {
             pick.range.toList(), pick.whole, { pick.whole = it }, { it.toString() },
             Modifier.width(wholeWidth).semantics { contentDescription = wholeName }, Alignment.End,
         )
-        Text(Units.decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = GlowType.wheelChosen)
+        Text(Units.decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = AppType.wheelChosen)
         Wheel(
             (0 until TENTHS).toList(), pick.tenths, { pick.tenths = it }, { it.toString() },
             Modifier.width(tenthsWidth).semantics { contentDescription = tenthsName }, Alignment.Start,

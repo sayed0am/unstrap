@@ -24,7 +24,7 @@ import org.openstrap.app.presentation.WeightCardFacts
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.parts.CardStatus
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.NumberWithUnit
@@ -53,7 +53,7 @@ internal fun WeightCard(
             HaloTitle(stringResource(Res.string.weight_title), note = facts?.let { copy.taken(it.now) })
             if (facts == null) {
                 Text(
-                    stringResource(Res.string.weight_none), Modifier.padding(top = Space.S12), color = Color.White, style = GlowType.figure,
+                    stringResource(Res.string.weight_none), Modifier.padding(top = Space.S12), color = Color.White, style = AppType.figure,
                 )
                 CardStatus(stringResource(Res.string.weight_card_none), Space.S8, 2)
             } else Row(Modifier.padding(top = Space.S12), verticalAlignment = Alignment.Bottom) {

@@ -20,7 +20,7 @@ import org.openstrap.ui.parts.StatusDot
 import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.parts.TrendBad
 import org.openstrap.ui.parts.TrendGood
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -338,12 +338,12 @@ private fun ReadyTopBar(type: Int, family: Workouts.Family, connection: Connecti
             if (bpm != null && connection is ConnectionState.Connected) Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S4)) {
                 Icon(AppIcons.Heartbeat, null, tint = org.openstrap.ui.theme.MetricColors.heart, modifier = Modifier.size(12.dp))
-                Text(stringResource(Res.string.workout_live_bpm, bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+                Text(stringResource(Res.string.workout_live_bpm, bpm), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
             }
             if (connection is ConnectionState.Connected) Text(
                 if (battery != null) stringResource(Res.string.workout_live_status_strap_battery,
                     battery) else stringResource(Res.string.workout_live_status_strap),
-                color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+                color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1,
             )
         }
     }

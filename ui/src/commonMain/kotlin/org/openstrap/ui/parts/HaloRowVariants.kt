@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -45,7 +45,7 @@ fun ContributorRow(
                 }
                 Spacer(Modifier.width(RowSpec.Gap))
                 if (tag != null) NewsTagView(tag)
-                else Text(word, color = if (offNormal) color else Ink.Secondary, style = GlowType.secondary, maxLines = 1)
+                else Text(word, color = if (offNormal) color else Ink.Secondary, style = AppType.secondary, maxLines = 1)
             }
         },
         trail = if (onClick != null) ({ RowTrail.Chevron() }) else null,
@@ -83,5 +83,5 @@ fun ChoiceRow(
  */
 @Composable
 fun FactRow(name: String, value: String, modifier: Modifier = Modifier) = HaloRow(
-    name, modifier, titleInk = GlowType.noteColor, value = value, valueInk = Color.White, compact = true, divider = false,
+    name, modifier, titleInk = AppType.noteColor, value = value, valueInk = Color.White, compact = true, divider = false,
 )

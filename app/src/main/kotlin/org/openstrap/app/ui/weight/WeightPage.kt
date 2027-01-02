@@ -38,9 +38,9 @@ import org.openstrap.app.ui.glow.DetailChart
 import org.openstrap.app.ui.glow.DetailEmpty
 import org.openstrap.app.ui.glow.DetailHero
 import org.openstrap.app.ui.glow.DetailSentence
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.parts.GlowSegments
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.parts.SegmentPicker
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonVariant
@@ -106,7 +106,7 @@ internal fun WeightPage(
     }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item {
-            DetailHero(MetricColors.weight, GlowLayout.Gutter) {
+            DetailHero(MetricColors.weight, AppLayout.Gutter) {
                 HaloPageHeader(stringResource(Res.string.weight_title), onBack, variant = HeaderVariant.Detail) {
                     HaloIconButton(
                         AppIcons.Info, stringResource(Res.string.glow_metrics_about, stringResource(Res.string.weight_title)),
@@ -117,7 +117,7 @@ internal fun WeightPage(
                 if (copy != null && newest != null) WeightHeadline(copy, newest, scrubbed, appName)
                 else if (entries != null) Text(
                     stringResource(Res.string.weight_none), Modifier.padding(start = Space.S4, end = Space.S4, top = HeadlineGap),
-                    color = Color.White, style = GlowType.figureLarge,
+                    color = Color.White, style = AppType.figureLarge,
                 )
             }
         }
@@ -193,11 +193,11 @@ private fun WeightHeadline(copy: WeightCopy, newest: WeighIn, scrubbed: WeightTr
     ) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             HaloBigNumber(copy.dots(scrubbed?.kg ?: newest.kg), BigNumber.Detail)
-            Text(copy.unit, Modifier.padding(bottom = Space.S8), color = Ink.Secondary, style = GlowType.body, maxLines = 1)
+            Text(copy.unit, Modifier.padding(bottom = Space.S8), color = Ink.Secondary, style = AppType.body, maxLines = 1)
         }
         Text(
             scrubbed?.let(copy::pointLabel) ?: copy.source(newest, newest.origin?.let(appName)), color = Ink.Secondary,
-            style = GlowType.secondary,
+            style = AppType.secondary,
         )
     }
 }
@@ -215,7 +215,7 @@ private fun WeightTrendSection(
     }
     val trend = remember(range, entries, today, zone) { WeightTrend(range, entries, today, zone) }
     Column(verticalArrangement = Arrangement.spacedBy(PageVariant.Detail.gap)) {
-        GlowSegments(
+        SegmentPicker(
             RANGES.map { it.label }, RANGES.indexOf(range), { onScrub(null); range = RANGES[it] },
             role = Role.Tab, size = SegmentSize.Compact,
         )

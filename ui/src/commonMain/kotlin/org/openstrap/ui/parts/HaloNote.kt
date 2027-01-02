@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.LocalLitInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,12 +32,12 @@ import org.openstrap.ui.theme.Space
 /** The note's measurements. */
 object NoteSpec {
     /** An inline note: Secondary 13 in the boards' grey, no inset. */
-    val Inline: TextStyle = GlowType.secondary
-    val InlineInk = GlowType.noteColor
+    val Inline: TextStyle = AppType.secondary
+    val InlineInk = AppType.noteColor
 
     /** A footnote: 12 on 17.4 in [Ink.Tertiary], 4 in from the sides, 8 under its group. */
-    val Footnote: TextStyle = GlowType.footnote
-    val FootnoteInk = GlowType.footnoteColor
+    val Footnote: TextStyle = AppType.footnote
+    val FootnoteInk = AppType.footnoteColor
     val FootnoteSide = Space.S4
     val FootnoteGap = Space.S8
 
@@ -80,8 +80,8 @@ fun HaloNote(
     textAlign: TextAlign? = null,
 ) {
     val ink = color ?: when (variant) {
-        NoteVariant.Inline -> GlowType.noteInk
-        NoteVariant.Footnote -> GlowType.footnoteInk
+        NoteVariant.Inline -> AppType.noteInk
+        NoteVariant.Footnote -> AppType.footnoteInk
         NoteVariant.Caveat -> LocalLitInk.current ?: variant.ink
     }
     when {

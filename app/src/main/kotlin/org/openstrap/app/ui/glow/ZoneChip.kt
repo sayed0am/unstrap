@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +39,7 @@ fun ZoneChip(zone: Int, modifier: Modifier = Modifier, large: Boolean = false) {
             drawCircle(color, radius = (if (large) 5.dp else 4.dp).toPx())
         }
         Text(
-            WorkoutCopy.zoneTitle(zone).first, color = Color.White, style = if (large) GlowType.cardTitle else GlowType.noteSmall,
+            WorkoutCopy.zoneTitle(zone).first, color = Color.White, style = if (large) AppType.cardTitle else AppType.noteSmall,
             maxLines = 1,
         )
     }

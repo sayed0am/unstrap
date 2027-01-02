@@ -83,8 +83,8 @@ import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.DestructiveInk
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBanner
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
@@ -495,10 +495,10 @@ internal fun StrapCard(
     HaloCard(modifier.fillMaxWidth(), tone = CardTone.lit(StrapGlow)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
             val text: @Composable ColumnScope.() -> Unit = {
-                Text(name, color = Color.White, style = GlowType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, color = Color.White, style = AppType.heroTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-                    Text(stateLine, color = Ink.Secondary, style = GlowType.secondary)
+                    Text(stateLine, color = Ink.Secondary, style = AppType.secondary)
                 }
                 if (battery != null) BatteryBar(battery, batteryOn, Modifier.padding(top = Space.S8))
             }
@@ -535,7 +535,7 @@ private fun BatteryBar(percent: Int, on: Boolean, modifier: Modifier = Modifier)
         Box(Modifier.size(width = 150.dp, height = 8.dp).clip(CircleShape).background(Ink.Edge)) {
             Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).fillMaxHeight().background(fill))
         }
-        Text("$percent%", color = if (on) Color.White else GlowType.noteColor, style = GlowType.body)
+        Text("$percent%", color = if (on) Color.White else AppType.noteColor, style = AppType.body)
     }
 }
 
@@ -602,25 +602,25 @@ internal fun StrapHero(
         detail = {
             if (sync is SyncState.Running) {
                 HaloProgress(null)
-                Text(sync.step, style = GlowType.secondary, color = Ink.Secondary)
+                Text(sync.step, style = AppType.secondary, color = Ink.Secondary)
             }
             when {
                 failed != null && !failed.keyRejected -> {
-                    Text(failed.reason, color = MetricColors.warn, style = GlowType.secondary)
+                    Text(failed.reason, color = MetricColors.warn, style = AppType.secondary)
                     // Only with a reconnect scheduled: after the rest nothing happens until the user acts (#149).
                     if (failed.retrying) Text(
                         stringResource(Res.string.you_strap_retrying),
-                        style = GlowType.secondary, color = Ink.Secondary,
+                        style = AppType.secondary, color = Ink.Secondary,
                     )
                 }
                 sync is SyncState.Failed -> {
                     Text(
                         stringResource(Res.string.you_strap_sync_stopped, sync.reason), color = MetricColors.warn,
-                        style = GlowType.secondary,
+                        style = AppType.secondary,
                     )
                     Text(
                         stringResource(Res.string.you_strap_sync_retry, DATA_ON_STRAP),
-                        style = GlowType.secondary, color = Ink.Secondary,
+                        style = AppType.secondary, color = Ink.Secondary,
                     )
                 }
             }
@@ -712,21 +712,21 @@ fun DiagnosticsScreen(lines: List<String>, contentPadding: PaddingValues, onBack
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(Res.string.you_diagnostics_log), color = GlowType.noteColor, style = GlowType.secondary)
+                    Text(stringResource(Res.string.you_diagnostics_log), color = AppType.noteColor, style = AppType.secondary)
                     Text(
                         pluralStringResource(Res.plurals.you_diagnostics_lines, lines.size, lines.size),
-                        color = GlowType.noteColor, style = GlowType.secondary,
+                        color = AppType.noteColor, style = AppType.secondary,
                     )
                 }
                 // The log is a black block in a panel, in monospace at 11.5 (the board's). Long lines wrap, so none runs past the edge.
                 HaloCard {
                     Box(
-                        Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(GlowLayout.TileShape).background(Color.Black)
+                        Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(AppLayout.TileShape).background(Color.Black)
                             .verticalScroll(rememberScrollState()).padding(Space.S12),
                     ) {
                         Text(
                             if (lines.isEmpty()) stringResource(Res.string.you_diagnostics_empty) else lines.joinToString("\n"),
-                            style = GlowType.caption.copy(fontFamily = FontFamily.Monospace),
+                            style = AppType.caption.copy(fontFamily = FontFamily.Monospace),
                             color = Ink.Secondary, textAlign = TextAlign.Start,
                         )
                     }
@@ -762,7 +762,7 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
     // The pairing steps in one plain panel with the one white tap, then the way in with a key you already have (HaloPair board).
     Column(verticalArrangement = Arrangement.spacedBy(Space.S24)) {
         HaloCard(verticalArrangement = Arrangement.spacedBy(Space.S20)) {
-            Text(stringResource(Res.string.you_pair_title), color = Color.White, style = GlowType.headerDate)
+            Text(stringResource(Res.string.you_pair_title), color = Color.White, style = AppType.headerDate)
             StepText(stringResource(Res.string.you_pair_intro))
             PairStep(1, stringResource(Res.string.you_pair_step_link)) {
                 StepText(stringResource(Res.string.you_pair_step_link_text))
@@ -799,11 +799,11 @@ internal fun PairStep(number: Int, title: String, content: @Composable () -> Uni
             Modifier.size(28.dp).border(1.5.dp, Greys.Line, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$number", style = GlowType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+            Text("$number", style = AppType.secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                 color = Color.White)
         }
         Column(Modifier.weight(1f).padding(top = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(title, style = GlowType.cardTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = AppType.cardTitle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             content()
         }
     }
@@ -812,8 +812,8 @@ internal fun PairStep(number: Int, title: String, content: @Composable () -> Uni
 /** A step's text at 14 in #C9CED6, or its note at 13 in #6E7480 when [muted]. */
 @Composable
 private fun StepText(text: String, muted: Boolean = false) {
-    if (muted) Text(text, style = GlowType.secondary, color = GlowType.footnoteColor)
-    else Text(text, style = GlowType.body, color = Ink.Strong)
+    if (muted) Text(text, style = AppType.secondary, color = AppType.footnoteColor)
+    else Text(text, style = AppType.body, color = Ink.Strong)
 }
 
 /** For keys read on a computer or from an earlier pairing: scan for the address, paste the key, pair. */
@@ -886,12 +886,12 @@ private fun ManualPairSheet(
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S2)) {
-                        Text(d.name, color = Color.White, style = GlowType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(d.address, color = GlowType.noteColor, style = GlowType.secondary.copy(fontFamily = FontFamily.Monospace))
+                        Text(d.name, color = Color.White, style = AppType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(d.address, color = AppType.noteColor, style = AppType.secondary.copy(fontFamily = FontFamily.Monospace))
                     }
                     Text(
                         if (selected) stringResource(Res.string.you_pair_chosen) else stringResource(Res.string.you_pair_rssi, d.rssi),
-                        color = if (selected) Color.White else GlowType.noteColor, style = GlowType.secondary,
+                        color = if (selected) Color.White else AppType.noteColor, style = AppType.secondary,
                     )
                 }
             }

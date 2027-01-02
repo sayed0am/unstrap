@@ -7,19 +7,19 @@ import androidx.compose.ui.graphics.Color
 import org.openstrap.core.db.SleepStage
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.MetricColors
 
 /*
  * The charts widgets share with their cards (widgets spec 6.2), as plain geometry: the points of a line and its end
  * dot, the bands of a hypnogram, the segments of the stage bar, the pill bars. Nothing here draws or measures text:
- * GlowCharts draws these in Compose with its labels, CanvasDraw on an android.graphics.Canvas. Sizes are in px from a
+ * LineCharts draws these in Compose with its labels, CanvasDraw on an android.graphics.Canvas. Sizes are in px from a
  * density in px per dp, worked out the way the charts always did so they land on the same pixels.
  */
 
 /** Solid chart marks (spec 2.7): grid rows and guides white at 8%, a target or goal at 40%. */
 object ChartInk {
-    val Grid = Color.White.copy(alpha = GlowLayout.HairlineAlpha)
+    val Grid = Color.White.copy(alpha = AppLayout.HairlineAlpha)
     val Target = Color.White.copy(alpha = 0.40f)
 
     /** Your normal behind a chart: a band of the ink at 12%. */
@@ -78,7 +78,7 @@ fun smoothOps(pts: List<Offset>): List<PathOp> {
 }
 
 /* ------------------------------------------------------------------------------------------------ */
-/* A day's line (heart rate day, GlowLineChart)                                                      */
+/* A day's line (heart rate day, LineChart)                                                      */
 /* ------------------------------------------------------------------------------------------------ */
 
 /** How a [LineChartGeometry] is drawn, in dp: a smooth line with a halo and a soft fill, a dot on the latest. */
@@ -224,7 +224,7 @@ fun ghostLineGeometry(today: List<Float?>, usual: List<Float>?, max: Float, widt
 
 /** One stage on a hypnogram: its round band's top left and size. */
 @Immutable
-class HypnogramBand(val stage: GlowStage, val topLeft: Offset, val size: Size, val corner: Float)
+class HypnogramBand(val stage: StageStretch, val topLeft: Offset, val size: Size, val corner: Float)
 
 /**
  * A night laid out as a hypnogram: a hairline per row from [gridX0] across, the stages as round bands on them, deepest
@@ -244,7 +244,7 @@ class HypnogramGeometry(
     fun xOf(f: Float) = nameWidth + f * plotWidth
 
     /** The stages in order of time. */
-    val sorted: List<GlowStage> get() = bands.map { it.stage }
+    val sorted: List<StageStretch> get() = bands.map { it.stage }
 }
 
 /** How a hypnogram is drawn. */
@@ -258,7 +258,7 @@ object HypnogramLook {
  * [stages] on [rows] rows (row 0 at the top, Awake), in a chart [width] by [height] px at [density]. [nameWidth] px
  * down the left holds the names, [axis] leaves room for times under it. Null with no stages.
  */
-fun hypnogramGeometry(stages: List<GlowStage>, rows: Int, width: Float, height: Float, density: Float, nameWidth: Float, axis: Boolean): HypnogramGeometry? {
+fun hypnogramGeometry(stages: List<StageStretch>, rows: Int, width: Float, height: Float, density: Float, nameWidth: Float, axis: Boolean): HypnogramGeometry? {
     if (stages.isEmpty()) return null
     val axisH = if (!axis) 0f else HypnogramLook.AXIS_DP * density
     val h = height - axisH

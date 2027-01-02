@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.CardGrid
 import org.openstrap.ui.theme.GridRow
 import org.openstrap.ui.theme.packGrid
 import androidx.compose.ui.unit.dp
@@ -61,14 +61,14 @@ class GlowGridTest {
 
     @Test fun `unit width on a phone`() {
         // (390 - 32 - 12) / 2, the mockups' 173.
-        assertEquals(173f, GlowGrid.unitWidthIn(358.dp).value, 1e-4f)
+        assertEquals(173f, CardGrid.unitWidthIn(358.dp).value, 1e-4f)
     }
 
     @Test fun `heights line up across rows`() {
         // A tall is two units and the gap, 332, and the two smalls beside it split that less the gap: 160 each.
-        assertEquals(332f, GlowGrid.height(CardSize.Tall)!!.value, 1e-4f)
-        assertEquals(160f, GlowGrid.StackedHeight.value, 1e-4f)
-        assertEquals(64f, GlowGrid.height(CardSize.Strip)!!.value, 1e-4f)
-        assertEquals(null, GlowGrid.height(CardSize.List))
+        assertEquals(332f, CardGrid.height(CardSize.Tall)!!.value, 1e-4f)
+        assertEquals(160f, CardGrid.StackedHeight.value, 1e-4f)
+        assertEquals(64f, CardGrid.height(CardSize.Strip)!!.value, 1e-4f)
+        assertEquals(null, CardGrid.height(CardSize.List))
     }
 }

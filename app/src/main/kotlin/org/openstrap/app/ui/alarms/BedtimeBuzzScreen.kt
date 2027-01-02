@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.ui.parts.ButtonPair
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
@@ -154,7 +154,7 @@ internal fun BedtimeSheet(time: Int?, usual: Int?, onSave: (Int?) -> Unit, onDis
         },
     ) {
         Box(Modifier.padding(vertical = Space.S8)) {
-            GlowSegments(
+            SegmentPicker(
                 listOf(stringResource(Res.string.you_bedtime_my_usual), stringResource(Res.string.you_bedtime_set_time)),
                 if (own) 1 else 0, { own = it == 1 }, dimmed = if (usual == null) 0 else -1,
             )

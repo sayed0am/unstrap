@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.ui.drawing.GlowStage
+import org.openstrap.ui.drawing.StageStretch
 import org.openstrap.ui.parts.axis
 import org.openstrap.ui.parts.guide
 import org.openstrap.ui.parts.measureAll
@@ -75,7 +75,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageRuns(
  */
 @Composable
 fun GlowHypnogram(
-    stages: List<GlowStage>,
+    stages: List<StageStretch>,
     rowNames: List<String>,
     /** Each row's stage colour: every stage is a solid band in its colour with nothing joining them (the sleep hero, spec 2.7). */
     rowColors: List<Color>,
@@ -87,7 +87,7 @@ fun GlowHypnogram(
     /** The part kept, as fractions of the chart: what's either side is dimmed (a sleep whose times the user moved). */
     kept: ClosedFloatingPointRange<Float>? = null,
     /** Text for the touch readout on a stage; null turns scrubbing off. */
-    describe: ((GlowStage) -> String)? = null,
+    describe: ((StageStretch) -> String)? = null,
 ) {
     val m = rememberTextMeasurer()
     var touchX by remember { mutableStateOf<Float?>(null) }

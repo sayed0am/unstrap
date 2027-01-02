@@ -25,7 +25,7 @@ import org.openstrap.ui.parts.SheetSection
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.WeeklyGoalRing
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,8 +91,8 @@ private fun WeekCard(count: Int, goal: Int, caption: String, line: String, good:
             WeeklyGoalRing(shown, goal, 72.dp, pluralStringResource(Res.plurals.glow_goals_count_of_goal, goal, shown, goal))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
                 HaloBigNumber(stringResource(Res.string.glow_goals_count_big, shown, goal), BigNumber.Tile)
-                Text(caption, color = GlowType.noteColor, style = GlowType.secondary)
-                Text(line, color = if (good) GoodLine else GlowType.noteColor, style = GlowType.secondary)
+                Text(caption, color = AppType.noteColor, style = AppType.secondary)
+                Text(line, color = if (good) GoodLine else AppType.noteColor, style = AppType.secondary)
             }
         }
     }
@@ -184,15 +184,15 @@ fun WeeklyGoalSheet(goal: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(vertical = Space.S8),
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("$value", color = Color.White, style = GlowType.goalValue, maxLines = 1)
+                Text("$value", color = Color.White, style = AppType.goalValue, maxLines = 1)
                 Text(
                     pluralStringResource(Res.plurals.glow_goals_workouts_word, value),
                     Modifier.padding(start = Space.S8, bottom = Space.S8),
-                    color = GlowType.noteColor, style = GlowType.body, maxLines = 1,
+                    color = AppType.noteColor, style = AppType.body, maxLines = 1,
                 )
             }
         }
-        Text(stringResource(Res.string.glow_goals_sheet_note), color = GlowType.noteColor, style = GlowType.secondary)
+        Text(stringResource(Res.string.glow_goals_sheet_note), color = AppType.noteColor, style = AppType.secondary)
     }
 }
 

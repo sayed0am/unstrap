@@ -10,7 +10,7 @@ import org.openstrap.ui.parts.RowSpec
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,7 +121,7 @@ fun GlowHealthspanScreen(state: Healthspan.Outcome?, contentPadding: PaddingValu
 /** "Likely 29 to 33" under the headline. */
 @Composable
 private fun RangeLine(text: String) =
-    Text(text, color = Ink.Secondary, style = GlowType.secondary)
+    Text(text, color = Ink.Secondary, style = AppType.secondary)
 
 /**
  * Where the last 30 days sit against the 6-month habits: "Pace of aging" with its pace as the note, the scale from -1x to
@@ -144,7 +144,7 @@ private fun PacePanel(pace: Float?) {
                     else -> Res.string.glow_healthspan_pace_match
                 },
             ),
-            color = Color.White, style = GlowType.detailSentence, modifier = Modifier.padding(horizontal = Space.S4),
+            color = Color.White, style = AppType.detailSentence, modifier = Modifier.padding(horizontal = Space.S4),
         )
     }
 }
@@ -185,7 +185,7 @@ private fun TermsPanel(r: Healthspan.Result) {
                 t.habit.label, lead = RowLead.tile(icon, ink),
                 line = { RowLine(termDetail(t, r.age)) },
                 value = effectText(t.years), valueInk = effectInk(t.years),
-                valueStyle = GlowType.secondary.copy(textAlign = androidx.compose.ui.text.style.TextAlign.End),
+                valueStyle = AppType.secondary.copy(textAlign = androidx.compose.ui.text.style.TextAlign.End),
                 valueModifier = Modifier.widthIn(max = 96.dp),
                 below = { EffectBar(t.years, Modifier.fillMaxWidth()) },
                 divider = i > 0,
@@ -193,13 +193,13 @@ private fun TermsPanel(r: Healthspan.Result) {
         }
         Row(Modifier.fillMaxWidth().rowSides().padding(start = IconSize.TileS + RowSpec.Gap, bottom = Space.S12),
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(Res.string.glow_healthspan_scale_younger), color = DetailAxisInk, style = GlowType.caption)
-            Text(stringResource(Res.string.glow_healthspan_scale_older), color = DetailAxisInk, style = GlowType.caption)
+            Text(stringResource(Res.string.glow_healthspan_scale_younger), color = DetailAxisInk, style = AppType.caption)
+            Text(stringResource(Res.string.glow_healthspan_scale_older), color = DetailAxisInk, style = AppType.caption)
         }
     }
     if (r.fitnessCapped) Text(
         stringResource(Res.string.glow_healthspan_fitness_capped),
-        color = GlowType.footnoteColor, style = GlowType.footnote, modifier = Modifier.padding(horizontal = Space.S4),
+        color = AppType.footnoteColor, style = AppType.footnote, modifier = Modifier.padding(horizontal = Space.S4),
     )
 }
 
@@ -226,12 +226,12 @@ private fun ScaleLabels(start: String, middle: String, end: String, modifier: Mo
 @Composable
 internal fun BoxScope.ScaleLabel(text: String, at: Float, color: Color = Ink.Secondary) {
     // Centred on its point by aligning a share of the way across, as BiasAlignment does.
-    Text(text, color = color, style = GlowType.caption, modifier = Modifier.align(BiasAlignment((at * 2f - 1f).coerceIn(-1f, 1f), 0f)))
+    Text(text, color = color, style = AppType.caption, modifier = Modifier.align(BiasAlignment((at * 2f - 1f).coerceIn(-1f, 1f), 0f)))
 }
 
 /** A habit's effect in words: grey with none, the Habit Age tint when it takes years off, white when it adds. */
 private fun effectInk(years: Float): Color = when {
-    abs(years) < NO_EFFECT -> GlowType.noteColor
+    abs(years) < NO_EFFECT -> AppType.noteColor
     years < 0 -> statusTint(MetricColors.habitAge)
     else -> Ink.Strong
 }

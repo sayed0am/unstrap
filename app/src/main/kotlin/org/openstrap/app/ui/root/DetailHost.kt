@@ -35,7 +35,7 @@ import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
 import org.openstrap.app.ui.glow.GlowScoreDetailScreen
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
 import org.openstrap.app.ui.glow.GlowWorkoutsScreen
 import org.openstrap.ui.parts.HaloPageHeader
@@ -149,7 +149,7 @@ private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
         item {
             Text(
                 stringResource(Res.string.glow_workout_deleted),
-                color = Ink.Secondary, style = GlowType.secondary,
+                color = Ink.Secondary, style = AppType.secondary,
             )
         }
     }

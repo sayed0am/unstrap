@@ -9,8 +9,8 @@ object CardSpec {
     const val CORNER_PERCENT = CardTuning.CORNER
     val CornerCap = CardTuning.CORNER_CAP.dp
 
-    /** One smoothing for every card (it was 55 on grey and lit cards and 65 on [GlowLayout.CardShape]). */
-    const val SMOOTHING = GlowLayout.SMOOTHING
+    /** One smoothing for every card (it was 55 on grey and lit cards and 65 on [AppLayout.CardShape]). */
+    const val SMOOTHING = AppLayout.SMOOTHING
 
     /** Between the blocks of a free card. */
     val Gap = Space.S12

@@ -13,7 +13,7 @@ import org.openstrap.ui.parts.RowLine
 import org.openstrap.ui.parts.RowSpec
 import org.openstrap.ui.parts.RowTrail
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -113,8 +113,8 @@ internal fun GoalTabs(names: List<String>, picked: Int, onPick: (Int) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    name, color = if (on) Color.White else GlowType.noteColor,
-                    style = if (on) GlowType.body.copy(fontWeight = FontWeight.SemiBold) else GlowType.body, maxLines = 1,
+                    name, color = if (on) Color.White else AppType.noteColor,
+                    style = if (on) AppType.body.copy(fontWeight = FontWeight.SemiBold) else AppType.body, maxLines = 1,
                 )
             }
         }
@@ -130,7 +130,7 @@ internal fun GoalMenuRow(names: List<String>, picked: Int, onPick: (Int) -> Unit
         Modifier.fillMaxWidth().height(GoalTypeSpec.TabHeight).padding(horizontal = GoalTypeSpec.Side),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(Res.string.ready_goal), Modifier.weight(1f), color = GlowType.noteColor, style = GlowType.body)
+        Text(stringResource(Res.string.ready_goal), Modifier.weight(1f), color = AppType.noteColor, style = AppType.body)
         Box {
             HaloChip(names[picked], { open = true }, caret = true, description = change, role = Role.DropdownList)
             DropdownMenu(
@@ -141,7 +141,7 @@ internal fun GoalMenuRow(names: List<String>, picked: Int, onPick: (Int) -> Unit
                 names.forEachIndexed { i, name ->
                     val on = i == picked
                     DropdownMenuItem(
-                        text = { Text(name, style = GlowType.body, color = if (on) Color.White else Ink.Strong) },
+                        text = { Text(name, style = AppType.body, color = if (on) Color.White else Ink.Strong) },
                         onClick = { open = false; if (!on) onPick(i) },
                         trailingIcon = if (on) ({ RowTrail.Check() }) else null,
                         modifier = Modifier.widthIn(min = 180.dp).semantics { this.selected = on },
@@ -181,7 +181,7 @@ internal fun ZoneButtons(goal: WorkoutTarget.Zones, onGoal: (WorkoutTarget.Zones
             ) {
                 Text(
                     "${z + 1}", color = if (on) Color.Black else Color.White,
-                    style = if (on) GlowType.body.copy(fontWeight = FontWeight.SemiBold) else GlowType.body,
+                    style = if (on) AppType.body.copy(fontWeight = FontWeight.SemiBold) else AppType.body,
                 )
             }
         }
@@ -244,7 +244,7 @@ private fun PinTile(struck: Boolean) {
 }
 
 /** "Turn it on" in a row's line: underlined, as a link. */
-private val LinkStyle = GlowType.secondary.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+private val LinkStyle = AppType.secondary.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
 
 private const val SLASH_INSET = 0.28f
 private val SLASH_WIDTH = 1.5.dp

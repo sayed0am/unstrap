@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.parts.SwitchRow
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.PageGroup
@@ -150,30 +150,30 @@ private fun ReleaseNotesView(release: Release) {
     val blocks = remember(release.notes) { ReleaseNotes.parse(release.notes) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(release.versionName, color = Color.White, style = GlowType.body.copy(fontWeight = FontWeight.Medium),
+            Text(release.versionName, color = Color.White, style = AppType.body.copy(fontWeight = FontWeight.Medium),
                 modifier = Modifier.weight(1f))
             release.publishedAt?.let {
-                Text(UpdateCopy.date(it), color = Ink.Secondary, style = GlowType.secondary)
+                Text(UpdateCopy.date(it), color = Ink.Secondary, style = AppType.secondary)
             }
         }
         if (blocks.isEmpty()) {
             Text(
                 stringResource(Res.string.you_updates_no_notes), color = Ink.Secondary,
-                style = GlowType.secondary,
+                style = AppType.secondary,
             )
         }
         blocks.forEachIndexed { i, block -> when (block) {
             is NoteBlock.Heading -> Text(
-                spans(block.spans), color = Color.White, style = GlowType.body.copy(fontWeight = FontWeight.Medium),
+                spans(block.spans), color = Color.White, style = AppType.body.copy(fontWeight = FontWeight.Medium),
                     modifier = Modifier.padding(top = Space.S8),
             )
             // The opening paragraph leads, larger; any later one reads like the bullets.
             is NoteBlock.Paragraph ->
-                if (i == 0) Text(spans(block.spans), color = Ink.Strong, style = GlowType.body)
-                else Text(spans(block.spans), color = Ink.Strong, style = GlowType.secondary)
+                if (i == 0) Text(spans(block.spans), color = Ink.Strong, style = AppType.body)
+                else Text(spans(block.spans), color = Ink.Strong, style = AppType.secondary)
             is NoteBlock.Bullet -> Row {
-                Text("•", color = Ink.Tertiary, style = GlowType.body, modifier = Modifier.width(16.dp))
-                Text(spans(block.spans), color = Ink.Strong, style = GlowType.secondary,
+                Text("•", color = Ink.Tertiary, style = AppType.body, modifier = Modifier.width(16.dp))
+                Text(spans(block.spans), color = Ink.Strong, style = AppType.secondary,
                     modifier = Modifier.padding(top = 1.dp))
             }
         } }

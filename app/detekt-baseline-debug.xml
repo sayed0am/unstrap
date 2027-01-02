@@ -522,7 +522,7 @@
     <ID>MaxLineLength:GlowSleepScreen.kt:if (firstNights) TabCopy.FIRST_NIGHT_SLEEP else TabCopy.noNight(state.naps.isNotEmpty(), isToday, deleted = deleted != null)</ID>
     <ID>MaxLineLength:GlowSleepScreen.kt:private</ID>
     <ID>MaxLineLength:GlowSleepScreen.kt:rec</ID>
-    <ID>MaxLineLength:GlowSleepScreen.kt:return spans.map { GlowStage((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }</ID>
+    <ID>MaxLineLength:GlowSleepScreen.kt:return spans.map { StageStretch((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }</ID>
     <ID>MaxLineLength:GlowSleepScreen.kt:state</ID>
     <ID>MaxLineLength:GlowSleepScreen.kt:val slots = sleepCards(SleepFacts(breathing = breathing != null || firstNights, naps = state.naps.isNotEmpty(), hasNight = state.sleep != null))</ID>
     <ID>MaxLineLength:GlowTodayScreen.kt:/** Each day's steps and the best before, for the Steps card's goal tag ([ActivityHistory.stepsFacts]). Null climbs only to what the goal tells. */</ID>
@@ -656,7 +656,7 @@
     <ID>MaxLineLength:WidgetSamples.kt:WidgetSamples$val session = SleepSession(start, at(today, 6, 56), score = 82, wakeCount = 3, deepMinutes = 92, remMinutes = 101, lightMinutes = 267, awakeMinutes = 18)</ID>
     <ID>MaxLineLength:WidgetStatusLine.kt:TopRow.Companion$fun room</ID>
     <ID>MaxLineLength:WidgetWork.kt:WidgetWork$if (workerClassName == SessionWorker::class.java.name) SessionWorker(appContext, workerParameters, coroutineContext = dispatcher) else null</ID>
-    <ID>MaxLineLength:WorkoutCapsule.kt:Text(Workouts.sportName(sportType), color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:WorkoutCapsule.kt:Text(Workouts.sportName(sportType), color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))</ID>
     <ID>MaxLineLength:WorkoutCapsule.kt:Text(glance.line1, color = Color.White, style = MediumBody.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:WorkoutCapsule.kt:if</ID>
     <ID>MaxLineLength:WorkoutCapsule.kt:internal</ID>
@@ -864,7 +864,7 @@
     <ID>UnnecessaryLaunchedEffect:LiveHeart.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:WorkoutMap.kt:LaunchedEffect</ID>
     <ID>UnsafeCallOnNullableType:ActivityDetail.kt:shown.first!!</ID>
-    <ID>UnsafeCallOnNullableType:ComponentGalleryActivity.kt:GlowGrid.height(CardSize.Tall)!!</ID>
+    <ID>UnsafeCallOnNullableType:ComponentGalleryActivity.kt:CardGrid.height(CardSize.Tall)!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$last.workout.averageHeartRate!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$r.workEnd!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$s.end!!</ID>
@@ -881,7 +881,7 @@
     <ID>UnsafeCallOnNullableType:ShareCards.kt:mine.first().exercise!!</ID>
     <ID>UnsafeCallOnNullableType:StrapStatus.kt:lastSync!!</ID>
     <ID>UnsafeCallOnNullableType:TabCopy.kt:TabCopy$reg.band!!</ID>
-    <ID>UnsafeCallOnNullableType:TabParts.kt:GlowGrid.height(CardSize.Tall)!!</ID>
+    <ID>UnsafeCallOnNullableType:TabParts.kt:CardGrid.height(CardSize.Tall)!!</ID>
     <ID>UnsafeCallOnNullableType:TodayLooks.kt:it.look!!</ID>
     <ID>UnsafeCallOnNullableType:WeekStory.kt:WeekStory$it.steps!!</ID>
     <ID>UnsafeCallOnNullableType:WorkoutSession.kt:WorkoutSession$it.end!!</ID>

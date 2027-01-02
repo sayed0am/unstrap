@@ -13,8 +13,8 @@ import org.openstrap.ui.parts.HaloIconVariant
 import org.openstrap.ui.parts.LocalPageColumn
 import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -162,7 +162,7 @@ internal fun LiveFrame(
     BackHandler(onBack = controls.onMinimize)
     val landscape = LocalLiveLandscape.current
     // On its side the screen keeps a wider column than a page's, so the content and the controls fit side by side.
-    CompositionLocalProvider(LocalPageColumn provides if (landscape) GlowLayout.MaxContentWidth else LocalPageColumn.current) {
+    CompositionLocalProvider(LocalPageColumn provides if (landscape) AppLayout.MaxContentWidth else LocalPageColumn.current) {
         HaloPageColumn(contentPadding, scroll = false) {
             LiveTopBar(r, connected, controls, title, time, status, battery, quiet)
             if (landscape) {
@@ -289,7 +289,7 @@ private fun ColumnScope.FrameControls(
 /** A line under the controls saying how to use them, centred. Quieter on the dimmed mind screen ([alpha]). */
 @Composable
 private fun ControlsHint(text: String, alpha: Float = 1f) = Text(
-    text, color = HintInk.copy(alpha = alpha), style = GlowType.noteSmall,
+    text, color = HintInk.copy(alpha = alpha), style = AppType.noteSmall,
     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
 )
 
@@ -329,7 +329,7 @@ private fun Labelled(label: String, show: Boolean, button: @Composable () -> Uni
         // The side buttons are 60 tall, centred on Pause's 88 so the row reads as one line.
         Box(Modifier.height(88.dp), contentAlignment = Alignment.Center) { button() }
         if (show) Text(
-            label, color = LiveLabelInk, style = GlowType.noteSmall, maxLines = 1, softWrap = false,
+            label, color = LiveLabelInk, style = AppType.noteSmall, maxLines = 1, softWrap = false,
             modifier = Modifier.wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
         )
     }
@@ -358,8 +358,8 @@ private val HintInk = Ink.Disabled
 private fun TotalTime(time: () -> Long, paused: Boolean) {
     val clock = workoutClock(time())
     Text(
-        if (paused) stringResource(Res.string.workout_live_total_paused, clock) else clock, color = GlowType.noteColor,
-        style = GlowType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1,
+        if (paused) stringResource(Res.string.workout_live_total_paused, clock) else clock, color = AppType.noteColor,
+        style = AppType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1,
     )
 }
 
@@ -382,7 +382,7 @@ internal fun LiveTopBar(
                 Box(Modifier.size(8.dp).background(color, CircleShape))
                 Text(
                     title ?: Workouts.sportName(r.workout.sportType), color = color,
-                    style = GlowType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    style = AppType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 // Where it's done, beside the one name (board HaloRunNaming): Indoor on a treadmill or a bike indoors.
@@ -399,8 +399,8 @@ internal fun LiveTopBar(
                 battery != null -> stringResource(Res.string.workout_live_status_strap_battery, battery)
                 else -> stringResource(Res.string.workout_live_status_strap)
             }
-            strap?.let { Text(it, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
-            if (!r.paused) status.forEach { (text, _) -> Text(text, color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1) }
+            strap?.let { Text(it, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1) }
+            if (!r.paused) status.forEach { (text, _) -> Text(text, color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1) }
         }
     }
 }
@@ -444,7 +444,7 @@ internal fun LiveBottomBar(
         ControlsRow(r, controls, lap, labelled = true, Modifier.align(Alignment.CenterHorizontally))
     }
     if (LocalLiveLandscape.current) {
-        val end = contentPadding.calculateEndPadding(androidx.compose.ui.platform.LocalLayoutDirection.current) + GlowLayout.Gutter
+        val end = contentPadding.calculateEndPadding(androidx.compose.ui.platform.LocalLayoutDirection.current) + AppLayout.Gutter
         // Centred in the height, scrolling only when the stopped prompt makes it taller than the screen.
         ScrollPane(
             modifier.fillMaxHeight().statusBarsPadding()
@@ -455,8 +455,8 @@ internal fun LiveBottomBar(
         return
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = org.openstrap.ui.theme.GlowLayout.pageSide(maxWidth, org.openstrap.ui.parts.LocalPageColumn.current,
-            org.openstrap.ui.theme.GlowLayout.Gutter)
+        val side = org.openstrap.ui.theme.AppLayout.pageSide(maxWidth, org.openstrap.ui.parts.LocalPageColumn.current,
+            org.openstrap.ui.theme.AppLayout.Gutter)
         Column(
             Modifier.fillMaxWidth().padding(bottom = contentPadding.calculateBottomPadding())
                 .onSizeChanged { onHeight(with(density) { it.height.toDp() }) }
@@ -622,13 +622,13 @@ internal fun LitHeartPill(bpm: Int?, maxHr: Int?, paused: Boolean, connected: Bo
         horizontalArrangement = Arrangement.spacedBy(Space.S8),
     ) {
         if (bpm == null) {
-            Text(WorkoutCopy.noHeartRate(paused, connected), color = GlowType.noteColor, style = GlowType.secondary)
+            Text(WorkoutCopy.noHeartRate(paused, connected), color = AppType.noteColor, style = AppType.secondary)
             return@Row
         }
         BeatingHeart(bpm, IconSize.GlyphS, full = AppIcons.Heartbeat)
-        Text("$bpm", color = Color.White, style = GlowType.figureInline)
+        Text("$bpm", color = Color.White, style = AppType.figureInline)
         val zone = maxHr?.let { WorkoutRecorder.liveZone(bpm, it, heartZones) }
-        Text(stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+        Text(stringResource(Res.string.workout_live_unit_bpm), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
         zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, large = true) }
     }
 }

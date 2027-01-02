@@ -27,13 +27,13 @@ private const val PADDING_SETTLE_PASSES = 4
 /**
  * The card rule, one for every card, grey or lit (docs/design/halo/components.md): a squircle whose
  * corner is [CORNER] percent of the shorter side, never past [cornerCap], at [SMOOTHING]. The code once had 55 for
- * grey and lit cards here and 65 for [GlowLayout.CardShape]; it is 65 ([GlowLayout.SMOOTHING]) everywhere now, the
+ * grey and lit cards here and 65 for [AppLayout.CardShape]; it is 65 ([AppLayout.SMOOTHING]) everywhere now, the
  * sheet's corner included. Held as state so a tuning tool can move it live.
  */
 object CardTuning {
     /** 36% of the shorter side (HaloSystem board). */
-    const val CORNER = GlowLayout.CORNER_PERCENT.toFloat()
-    const val SMOOTHING = GlowLayout.SMOOTHING
+    const val CORNER = AppLayout.CORNER_PERCENT.toFloat()
+    const val SMOOTHING = AppLayout.SMOOTHING
 
     /** No corner is bigger than this, so a tall list or a tile keeps a card's corner, not a pill's. */
     const val CORNER_CAP = 64f

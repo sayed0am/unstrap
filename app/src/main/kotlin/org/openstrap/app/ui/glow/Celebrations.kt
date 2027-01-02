@@ -19,7 +19,7 @@ import org.openstrap.ui.parts.TokenSize
 import org.openstrap.ui.parts.WeeklyGoalRing
 import org.openstrap.ui.parts.rememberLightRise
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -130,7 +130,7 @@ private fun Modifier.momentGlow(ink: Color, size: Dp = MOMENT_GLOW): Modifier = 
 @Composable
 private fun MomentName(text: String) =
     Text(
-        text, color = Color.White, style = GlowType.goalValueMinor.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
+        text, color = Color.White, style = AppType.goalValueMinor.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -138,7 +138,7 @@ private fun MomentName(text: String) =
 @Composable
 private fun MomentLine(text: String, ink: Color) =
     Text(
-        text, color = lerp(ink, Color.White, LINE_TINT), style = GlowType.body, textAlign = TextAlign.Center,
+        text, color = lerp(ink, Color.White, LINE_TINT), style = AppType.body, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -164,7 +164,7 @@ fun BestCardScreen(
         MomentName(RewardsCopy.bestTitle(best.best.kind))
         MomentLine(RewardsCopy.beatLine(best, now), ink)
         Text(
-            RewardsCopy.whenSet(best.best.date, sportName), color = GlowType.noteColor, style = GlowType.secondary,
+            RewardsCopy.whenSet(best.best.date, sportName), color = AppType.noteColor, style = AppType.secondary,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -282,7 +282,7 @@ fun HistoryBadgesScreen(
         TokenGrid(badges, Modifier.padding(start = Space.S8, end = Space.S8, top = Space.S12)) { b, m ->
             Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Medal(badgeLook(b, face(b)), 72.dp)
-                Text(b.title, color = Color.White, style = GlowType.footnote, textAlign = TextAlign.Center, maxLines = 2)
+                Text(b.title, color = Color.White, style = AppType.footnote, textAlign = TextAlign.Center, maxLines = 2)
             }
         }
     }

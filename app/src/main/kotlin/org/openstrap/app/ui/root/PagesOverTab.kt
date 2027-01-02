@@ -82,7 +82,7 @@ import org.openstrap.app.ui.device.openHealthConnect
 import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.weight.WeightActions
@@ -199,7 +199,7 @@ private fun OverPages(
             ListDetail(
                 pages.drop(1), isOpen = { it.isNotEmpty() }, keys = { s -> s.map { it.name } },
                 minWidth = SidePaneWidth,
-                closedMaxWidth = GlowLayout.PageMaxWidth,
+                closedMaxWidth = AppLayout.PageMaxWidth,
                 detail = { stack -> page(stack.lastOrNull(), null) },
             ) { page(root, pages) }
         } else {

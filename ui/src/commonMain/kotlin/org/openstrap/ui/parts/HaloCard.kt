@@ -34,14 +34,14 @@ import org.openstrap.ui.theme.Space
 /*
  * The one card (docs/design/halo/components.md): a hero, a tile, a strip, a panel of rows or a
  * panel of free content are all [HaloCard] with a tone and a size. One corner rule, one smoothing, one padding rule,
- * one gap between blocks. The light of a lit card is drawn by [LitSurface] (GlowCard.kt) and the draw/ code under it,
+ * one gap between blocks. The light of a lit card is drawn by [LitSurface] (LitSurface.kt) and the draw/ code under it,
  * which the card hosts and does not redo.
  */
 
 /** What a card looks like. */
 @Immutable
 sealed interface CardTone {
-    /** Lit from an angle by its own colour: a hero. Its title is a size up ([GlowType.heroTitle]). */
+    /** Lit from an angle by its own colour: a hero. Its title is a size up ([AppType.heroTitle]). */
     data class Lit(val style: GlowStyle) : CardTone
 
     /** Lit up to a level, as Charge and Load are: a lit tile. */

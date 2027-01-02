@@ -3,12 +3,12 @@ package org.openstrap.app.ui.glow
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.CardTone
-import org.openstrap.ui.parts.GlowLineChart
+import org.openstrap.ui.parts.LineChart
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloTitle
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +43,7 @@ fun GlowTabletopHeart(
 ) {
     val now = live ?: state.latestHeartRate
     val style = GlowStyle.chart(MetricColors.heart).copy(motion = GlowMotion.Heartbeat(now ?: 62))
-    Column(modifier.statusBarsPadding().padding(horizontal = GlowLayout.Gutter, vertical = Space.S12)) {
+    Column(modifier.statusBarsPadding().padding(horizontal = AppLayout.Gutter, vertical = Space.S12)) {
         HaloCard(Modifier.fillMaxSize(), tone = CardTone.lit(style)) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                 HaloTitle(
@@ -54,14 +54,14 @@ fun GlowTabletopHeart(
                     HaloBigNumber(now?.toString() ?: "-", BigNumber.Tabletop)
                     Column(Modifier.padding(start = Space.S12).weight(1f)) {
                         Text(
-                            stringResource(Res.string.glow_unit_bpm), color = Ink.Secondary, style = GlowType.cardTitle,
+                            stringResource(Res.string.glow_unit_bpm), color = Ink.Secondary, style = AppType.cardTitle,
                             maxLines = 1,
                         )
                     }
                     state.restingHeartRate?.let {
                         Text(
                             stringResource(Res.string.glow_tabletop_resting, it), color = Ink.Strong,
-                            style = GlowType.body,
+                            style = AppType.body,
                         )
                     }
                 }
@@ -69,7 +69,7 @@ fun GlowTabletopHeart(
                     val values = remember(state.heartRate, state.dayStart, state.dayEnd) {
                         bucket(state.heartRate, state.dayStart..state.dayEnd, 5 * 60)
                     }
-                    GlowLineChart(values, height = GlowLayout.ChartHeight, labels = DayClock.HOUR_LABELS) { _, v ->
+                    LineChart(values, height = AppLayout.ChartHeight, labels = DayClock.HOUR_LABELS) { _, v ->
                         Strings.app.format(Res.string.glow_tabletop_bpm, v.toInt())
                     }
                 }

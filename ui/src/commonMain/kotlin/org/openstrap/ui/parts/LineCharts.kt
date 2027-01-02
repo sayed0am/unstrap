@@ -50,7 +50,7 @@ import org.openstrap.ui.words.*
  * average line and a glowing dot on the latest value. [values] are evenly spaced; nulls break the line.
  */
 @Composable
-fun GlowLineChart(
+fun LineChart(
     values: List<Float?>,
     modifier: Modifier = Modifier,
     height: Dp = 120.dp,

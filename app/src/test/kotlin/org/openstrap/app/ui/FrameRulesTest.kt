@@ -28,8 +28,8 @@ import org.openstrap.app.ui.dashboard.todayCards
 import org.openstrap.app.ui.dashboard.todayPanes
 import org.openstrap.app.ui.dashboard.varyLooks
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowGrid
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.CardGrid
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.parts.Pane
 import org.openstrap.ui.parts.valueBeside
 import org.openstrap.core.today.Moment
@@ -54,7 +54,7 @@ class FrameRulesTest {
     }
 
     @Test fun `the tab bar draws its fade`() {
-        val bar = source("ui/parts/Insights.kt")
+        val bar = source("ui/parts/NavBar.kt")
         val body = bar.substringAfter("fun FloatingNavBar(").substringBefore("fun FloatingNavRail(")
         assertTrue("FloatingNavBar draws TabBarFade behind the pill", "TabBarFade.brush(" in body && "drawBehind" in body)
     }
@@ -106,38 +106,38 @@ class FrameRulesTest {
     }
 
     @Test fun `tabs keep their phone gutters folded, and unfolded are at most 960 dp with a 24 dp gutter`() {
-        assertEquals(16.dp, GlowLayout.dashboardGutter(411.dp))
-        assertEquals(16.dp, GlowLayout.dashboardGutter(375.dp))
-        assertEquals(24.dp, GlowLayout.dashboardGutter(750.dp))
+        assertEquals(16.dp, AppLayout.dashboardGutter(411.dp))
+        assertEquals(16.dp, AppLayout.dashboardGutter(375.dp))
+        assertEquals(24.dp, AppLayout.dashboardGutter(750.dp))
         // A tablet: the content is 960 dp, centred.
-        assertEquals(120.dp, GlowLayout.dashboardGutter(1200.dp))
-        assertEquals(960.dp, GlowLayout.MaxContentWidth)
-        assertEquals(12.dp, GlowLayout.ColumnGap)
+        assertEquals(120.dp, AppLayout.dashboardGutter(1200.dp))
+        assertEquals(960.dp, AppLayout.MaxContentWidth)
+        assertEquals(12.dp, AppLayout.ColumnGap)
     }
 
     @Test fun `a page keeps to one centred column of at most 600 dp, and a phone's page is unchanged`() {
-        assertEquals(600.dp, GlowLayout.PageMaxWidth)
-        assertEquals(16.dp, GlowLayout.pageSide(411.dp, GlowLayout.PageMaxWidth, GlowLayout.Gutter))
-        val side = GlowLayout.pageSide(750.dp, GlowLayout.PageMaxWidth, GlowLayout.Gutter)
+        assertEquals(600.dp, AppLayout.PageMaxWidth)
+        assertEquals(16.dp, AppLayout.pageSide(411.dp, AppLayout.PageMaxWidth, AppLayout.Gutter))
+        val side = AppLayout.pageSide(750.dp, AppLayout.PageMaxWidth, AppLayout.Gutter)
         assertEquals(568.dp, 750.dp - side * 2)
         // A dashboard clears the column and lays out its own width.
-        assertEquals(16.dp, GlowLayout.pageSide(750.dp, androidx.compose.ui.unit.Dp.Unspecified, 16.dp))
+        assertEquals(16.dp, AppLayout.pageSide(750.dp, androidx.compose.ui.unit.Dp.Unspecified, 16.dp))
     }
 
     @Test fun `the last block of a column that ends far below the other moves to the shorter one`() {
         // Left: What drove it, Body signals, Habit Age; right: one card. Habit Age moves right.
-        assertEquals(listOf(0, 1) to listOf(3, 2), GlowLayout.balanceColumns(listOf(400, 300, 200), listOf(300), gap = 12))
+        assertEquals(listOf(0, 1) to listOf(3, 2), AppLayout.balanceColumns(listOf(400, 300, 200), listOf(300), gap = 12))
         // The right column longer: its last moves left.
-        assertEquals(listOf(0, 3) to listOf(1, 2), GlowLayout.balanceColumns(listOf(300), listOf(400, 300, 200), gap = 12))
+        assertEquals(listOf(0, 3) to listOf(1, 2), AppLayout.balanceColumns(listOf(300), listOf(400, 300, 200), gap = 12))
     }
 
     @Test fun `columns stay as they are when a move wouldn't bring their ends closer`() {
         // Moving the 500 would leave the right far longer.
-        assertEquals(listOf(0, 1) to listOf(2), GlowLayout.balanceColumns(listOf(100, 500), listOf(400), gap = 12))
+        assertEquals(listOf(0, 1) to listOf(2), AppLayout.balanceColumns(listOf(100, 500), listOf(400), gap = 12))
         // A column of one block never empties.
-        assertEquals(listOf(0) to listOf(1), GlowLayout.balanceColumns(listOf(900), listOf(100), gap = 12))
+        assertEquals(listOf(0) to listOf(1), AppLayout.balanceColumns(listOf(900), listOf(100), gap = 12))
         // Even columns stay.
-        assertEquals(listOf(0, 1) to listOf(2, 3), GlowLayout.balanceColumns(listOf(200, 200), listOf(200, 200), gap = 12))
+        assertEquals(listOf(0, 1) to listOf(2, 3), AppLayout.balanceColumns(listOf(200, 200), listOf(200, 200), gap = 12))
     }
 
     @Test fun `a row on the You or Strap page opens its page beside the list, in place of the one there`() {
@@ -154,12 +154,12 @@ class FrameRulesTest {
 
     @Test fun `sheets, workout pages and the Zepp sign-in keep to the page column`() {
         val glass = source("ui/parts/Glass.kt").substringAfter("fun GlassSheet(")
-        assertTrue("GlassSheet is at most PageMaxWidth", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
+        assertTrue("GlassSheet is at most PageMaxWidth", "widthIn(max = org.openstrap.ui.theme.AppLayout.PageMaxWidth)" in glass)
         val workout = source("ui/parts/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
         assertTrue("HaloPageColumn centres its content and its pinned buttons", Regex("""pageSide\(""").findAll(workout).count() == 1 && "start = side, end = side" in workout)
         // Profile's Save is the header's pill now (HaloProfile board), so it is in the page column with the header.
         val zepp = source("ui/zepp/ZeppSignIn.kt").substringAfter("fun ZeppSignInDialog(")
-        assertTrue("the Zepp sign-in keeps to the page column", "Column(Modifier.widthIn(max = GlowLayout.PageMaxWidth)" in zepp && "contentAlignment = Alignment.TopCenter" in zepp)
+        assertTrue("the Zepp sign-in keeps to the page column", "Column(Modifier.widthIn(max = AppLayout.PageMaxWidth)" in zepp && "contentAlignment = Alignment.TopCenter" in zepp)
         val screens = source("ui/parts/HaloPage.kt").substringAfter("fun HaloPageList(")
         assertTrue("HaloPageList centres a page", "LocalPageColumn.current" in screens)
     }
@@ -168,20 +168,20 @@ class FrameRulesTest {
 
     @Test fun `a Small is never narrower than two across on a folded phone`() {
         // Folded (411 dp, 16 dp gutters): about 180 dp each, the narrowest a Small gets.
-        assertTrue(GlowGrid.unitWidthIn(411.dp - 32.dp) >= GlowLayout.SmallMinWidth)
-        assertTrue(GlowLayout.SmallMinWidth >= 176.dp)
+        assertTrue(CardGrid.unitWidthIn(411.dp - 32.dp) >= AppLayout.SmallMinWidth)
+        assertTrue(AppLayout.SmallMinWidth >= 176.dp)
         // The Fold's inner screen: a 345 dp column would make each Small 166 dp, so a row of Smalls spans both columns.
-        assertTrue(GlowLayout.smallsAcross(750.dp))
-        assertTrue(GlowLayout.smallsAcross(GlowLayout.TwoColumnWidth))
+        assertTrue(AppLayout.smallsAcross(750.dp))
+        assertTrue(AppLayout.smallsAcross(AppLayout.TwoColumnWidth))
         // A phone has one column, and a tablet's 474 dp columns hold two Smalls of 231 dp.
-        assertTrue(!GlowLayout.smallsAcross(411.dp))
-        assertTrue(!GlowLayout.smallsAcross(1200.dp))
+        assertTrue(!AppLayout.smallsAcross(411.dp))
+        assertTrue(!AppLayout.smallsAcross(1200.dp))
         // Wherever Smalls stay in a column, each is at least the folded width.
         for (w in 600..1400 step 10) {
             val width = w.dp
-            if (width >= GlowLayout.TwoColumnWidth && !GlowLayout.smallsAcross(width)) {
-                val column = (width - GlowLayout.dashboardGutter(width) * 2 - GlowLayout.ColumnGap) / 2
-                assertTrue("Smalls at $w dp", GlowGrid.unitWidthIn(column) >= GlowLayout.SmallMinWidth)
+            if (width >= AppLayout.TwoColumnWidth && !AppLayout.smallsAcross(width)) {
+                val column = (width - AppLayout.dashboardGutter(width) * 2 - AppLayout.ColumnGap) / 2
+                assertTrue("Smalls at $w dp", CardGrid.unitWidthIn(column) >= AppLayout.SmallMinWidth)
             }
         }
     }
@@ -229,12 +229,12 @@ class FrameRulesTest {
     }
 
     @Test fun `the dashboards decide from their width whether Smalls span`() {
-        val layout = source("ui/parts/GlowScreenList.kt")
-        assertTrue("GlowScreenList tells its blocks", "GlowBlocks(smallsAcross = GlowLayout.smallsAcross(maxWidth))" in layout)
-        val tabs = source("ui/glow/TabParts.kt").substringAfter("fun <C> GlowBlocks.tabCards(").substringBefore("\n}\n")
+        val layout = source("ui/parts/ScreenList.kt")
+        assertTrue("ScreenList tells its blocks", "ScreenBlocks(smallsAcross = AppLayout.smallsAcross(maxWidth))" in layout)
+        val tabs = source("ui/glow/TabParts.kt").substringAfter("fun <C> ScreenBlocks.tabCards(").substringBefore("\n}\n")
         assertTrue("tabCards places rows by tabPanes", "tabPanes(slots, smallsAcross)" in tabs)
         val today = source("ui/glow/GlowTodayScreen.kt")
-        assertTrue("Today spans its Small pair too", "GlowLayout.smallsAcross(maxWidth)" in today && "todayPanes(slots, across)" in today)
+        assertTrue("Today spans its Small pair too", "AppLayout.smallsAcross(maxWidth)" in today && "todayPanes(slots, across)" in today)
     }
 
     /* ------------------------------------ A row name on one line (spec 2.3) ----------------------------------- */

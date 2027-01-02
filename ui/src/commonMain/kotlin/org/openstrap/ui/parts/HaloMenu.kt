@@ -2,7 +2,7 @@ package org.openstrap.ui.parts
 
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +56,7 @@ fun HaloMenuItem(
         else -> Ink.Strong
     }
     DropdownMenuItem(
-        text = { Text(stringResource(label), style = GlowType.body, color = ink) },
+        text = { Text(stringResource(label), style = AppType.body, color = ink) },
         onClick = onClick, enabled = enabled,
         leadingIcon = { Icon(icon, null, Modifier.size(20.dp), tint = ink) },
         modifier = Modifier.widthIn(min = 220.dp),

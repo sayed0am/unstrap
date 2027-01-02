@@ -1,8 +1,8 @@
 package org.openstrap.ui.parts
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.PageSpec
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -104,7 +104,7 @@ fun HaloPageList(
     LaunchedEffect(toTop) { if (toTop != handled) { handled = toTop; state.animateScrollToItem(0) } }
     val column = LocalPageColumn.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val side = GlowLayout.pageSide(maxWidth, column, gutter)
+        val side = AppLayout.pageSide(maxWidth, column, gutter)
         // The status bar gets an opaque strip so cards don't scroll underneath the clock.
         LazyColumn(
             Modifier.fillMaxSize().background(Color.Black).statusBarsPadding(),
@@ -137,7 +137,7 @@ fun HaloPageColumn(
         val density = LocalDensity.current
         var pinnedHeight by remember { mutableStateOf(0.dp) }
         // On a wide screen the page keeps to one centred column (spec 2.4 Unfolded).
-        val side = GlowLayout.pageSide(maxWidth, LocalPageColumn.current, PageSpec.Gutter)
+        val side = AppLayout.pageSide(maxWidth, LocalPageColumn.current, PageSpec.Gutter)
         // The content ends [PinnedFade.Ramp] above the pinned buttons (their box already counts the bottom padding),
         // or a little above the bottom padding without them.
         val padTop =
@@ -273,7 +273,7 @@ fun HaloPageHeader(
  */
 @Composable
 private fun FittedTitle(title: String, modifier: Modifier = Modifier) {
-    val steps = listOf(GlowType.pageTitle, GlowType.cardTitle, GlowType.secondary.copy(fontWeight = FontWeight.SemiBold))
+    val steps = listOf(AppType.pageTitle, AppType.cardTitle, AppType.secondary.copy(fontWeight = FontWeight.SemiBold))
     FittedText(
         title, TextSteps(steps), Color.White,
         modifier.clearAndSetSemantics {
@@ -286,7 +286,7 @@ private fun FittedTitle(title: String, modifier: Modifier = Modifier) {
 /** The subtitle under a title, a size down (Secondary, then the small note) before it ends in an ellipsis, as the title does. */
 @Composable
 private fun FittedSubtitle(subtitle: String) = FittedText(
-    subtitle, TextSteps(listOf(GlowType.secondary, GlowType.noteSmall)), Ink.Secondary,
+    subtitle, TextSteps(listOf(AppType.secondary, AppType.noteSmall)), Ink.Secondary,
 )
 
 /** The sizes a text steps down through, stable for compose. */

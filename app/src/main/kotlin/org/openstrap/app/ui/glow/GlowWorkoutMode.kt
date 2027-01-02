@@ -12,7 +12,7 @@ import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.NavRow
 import org.openstrap.ui.parts.drawZoneLine
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -81,7 +81,7 @@ internal val PausedColor = Color(WorkoutColors.PAUSED_GREY)
 internal val Raised = ControlSurface
 
 /** Body in Medium, for pills, chips and short live lines. */
-internal val MediumBody = GlowType.body.copy(fontWeight = FontWeight.Medium)
+internal val MediumBody = AppType.body.copy(fontWeight = FontWeight.Medium)
 
 /** The colour a workout takes: its live zone's in your [zones], or [PausedColor] with no reading. */
 internal fun zoneColor(bpm: Int?, maxHr: Int, zones: HeartZones): Color = WorkoutRecorder.liveZone(bpm, maxHr,
@@ -187,15 +187,15 @@ fun GlowAddWorkoutScreen(
             HaloNote(stringResource(Res.string.glow_workout_add_no_heart))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Text(stringResource(Res.string.glow_workout_add_when), color = GlowType.noteColor, style = GlowType.secondary,
+                Text(stringResource(Res.string.glow_workout_add_when), color = AppType.noteColor, style = AppType.secondary,
                     modifier = Modifier.padding(horizontal = Space.S4))
                 Column(Modifier.padding(horizontal = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-                    Text(Ranges.times(from, to), color = Color.White, style = GlowType.figure, maxLines = 1)
+                    Text(Ranges.times(from, to), color = Color.White, style = AppType.figure, maxLines = 1)
                     val inside = series.filter { it.first in from until to }.map { it.second }
                     Text(
                         if (inside.isEmpty()) stringResource(Res.string.glow_workout_add_range_length, ((to - from) / 60).toInt())
                         else stringResource(Res.string.glow_workout_add_range_note, ((to - from) / 60).toInt(), inside.average().toInt()),
-                        color = GlowType.noteColor, style = GlowType.secondary,
+                        color = AppType.noteColor, style = AppType.secondary,
                     )
                 }
             }
@@ -207,7 +207,7 @@ fun GlowAddWorkoutScreen(
             }
             Text(
                 stringResource(if (overlaps) Res.string.glow_workout_add_taken else Res.string.glow_workout_add_hint),
-                color = if (overlaps) Ink.Strong else GlowType.footnoteColor, style = GlowType.footnote,
+                color = if (overlaps) Ink.Strong else AppType.footnoteColor, style = AppType.footnote,
             )
             HaloCard(fill = CardFill.Rows) {
                 NavRow(stringResource(Res.string.glow_workout_add_sport), Workouts.sportName(sport),

@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloSheetVariant
 import org.openstrap.ui.parts.SheetSpec
 import org.openstrap.ui.theme.Corner
@@ -55,7 +55,7 @@ class HaloSheetTest {
 
     @Test fun `every variant's title is the 22 sheet title, a token's centred`() {
         assertEquals(22f, SheetSpec.Title.fontSize.value)
-        assertEquals(GlowType.sheetTitle, SheetSpec.Title)
+        assertEquals(AppType.sheetTitle, SheetSpec.Title)
         val sheet = ui.code("parts/HaloSheet.kt").substringAfter("fun HaloSheet(").substringBefore("fun HaloConfirmSheet(")
         assertEquals("the title is drawn once, for every variant", 1, Regex("""style = SheetSpec\.Title""").findAll(sheet).count())
         assertTrue("centred on a token, from the variant", "variant.centred" in sheet && "TextAlign.Center" in sheet)
@@ -70,7 +70,7 @@ class HaloSheetTest {
         assertTrue("scrolls past 88% of the screen", "heightIn(max = maxHeight).verticalScroll(" in sheet && "SheetSpec.MAX_HEIGHT" in sheet)
         assertTrue("clear of the navigation bar", "navigationBarsPadding()" in sheet)
         val glass = ui.code("parts/Glass.kt").substringAfter("fun GlassSheet(")
-        assertTrue("at most a page wide", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
+        assertTrue("at most a page wide", "widthIn(max = org.openstrap.ui.theme.AppLayout.PageMaxWidth)" in glass)
         assertTrue("pulls down to dismiss", "nestedScroll(pullOnTop)" in glass && "draggable(" in glass)
         assertTrue("the grabber's colour is Ink.Line and the fill SheetSpec.Fill", "color = SheetSpec.Fill" in glass)
         assertEquals(org.openstrap.ui.theme.Greys.Card, org.openstrap.ui.parts.SheetSpec.Fill)

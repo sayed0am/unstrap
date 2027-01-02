@@ -19,7 +19,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.ui.parts.ButtonPair
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloSheet
@@ -74,7 +74,7 @@ fun SleepGoalSheet(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
                     stringResource(Res.string.you_sleep_goal_need, Units.duration(MINUTES.toSeconds(needMinutes.toLong()))),
-                    color = NeedInk, style = GlowType.secondary, softWrap = false,
+                    color = NeedInk, style = AppType.secondary, softWrap = false,
                 )
                 // The need stays on one line, and the source after it takes what's left, wrapping when it's long.
                 HaloNote(modifier = Modifier.weight(1f), textAlign = TextAlign.End, text = stringResource(
@@ -86,13 +86,13 @@ fun SleepGoalSheet(
                     ))
             }
         }
-        Text(stringResource(Res.string.you_sleep_goal_note), color = GlowType.noteColor, style = GlowType.footnote)
+        Text(stringResource(Res.string.you_sleep_goal_note), color = AppType.noteColor, style = AppType.footnote)
     }
 }
 
 /** A wheel's unit, 36 wide beside it (board: 15, #9F9F9F). */
 @Composable
-private fun Unit(text: String) = Text(text, Modifier.width(36.dp), color = GlowType.noteColor, style = GlowType.body)
+private fun Unit(text: String) = Text(text, Modifier.width(36.dp), color = AppType.noteColor, style = AppType.body)
 
 private val NeedInk = Ink.Strong
 

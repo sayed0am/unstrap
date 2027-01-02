@@ -27,7 +27,7 @@ import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.BeatingHeart
 import org.openstrap.ui.parts.BigNumber
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.app.ui.glow.LargeChipPad
@@ -66,15 +66,15 @@ private fun ZoneOrReason(zone: Int?, seconds: ZoneSeconds?, connected: Boolean, 
             ZoneChip(zone, large = true)
             if (timed) Text(
                 stringResource(Res.string.workout_live_in_zone, workoutClock((seconds?.get(zone) ?: 0).toLong()), zone + 1),
-                color = LiveLabelInk, style = GlowType.secondary, maxLines = 1,
+                color = LiveLabelInk, style = AppType.secondary, maxLines = 1,
             )
         } else {
             // The chip's own padding, so this line stands as tall as the chip.
             Text(
                 noBpmTitle(connected), Modifier.padding(vertical = if (timed) LargeChipPad else 0.dp), color = Color.White,
-                style = GlowType.cardTitle, maxLines = 1,
+                style = AppType.cardTitle, maxLines = 1,
             )
-            Text(stringResource(Res.string.core_notif_still_recording), color = LiveLabelInk, style = GlowType.secondary, maxLines = 1)
+            Text(stringResource(Res.string.core_notif_still_recording), color = LiveLabelInk, style = AppType.secondary, maxLines = 1)
         }
     }
 }
@@ -100,10 +100,10 @@ internal fun LiveBpmRow(
             // The dashes say nothing to a screen reader: the lines at the right say why there's no number.
             Text(
                 bpm?.toString() ?: "--", if (bpm == null) Modifier.clearAndSetSemantics {} else Modifier,
-                color = if (bpm != null) Color.White else GlowType.noteColor, style = GlowType.figureLarge, maxLines = 1,
+                color = if (bpm != null) Color.White else AppType.noteColor, style = AppType.figureLarge, maxLines = 1,
             )
             Text(
-                unit ?: stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.secondary,
+                unit ?: stringResource(Res.string.workout_live_unit_bpm), color = AppType.noteColor, style = AppType.secondary,
                 maxLines = 1,
             )
         }
@@ -119,7 +119,7 @@ internal fun LiveZoneRow(title: String, bpm: Int?, maxHr: Int, connected: Boolea
         Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = Color.White, style = GlowType.cardTitle, maxLines = 2, modifier = Modifier.weight(1f))
+        Text(title, color = Color.White, style = AppType.cardTitle, maxLines = 2, modifier = Modifier.weight(1f))
         ZoneOrReason(zone, seconds, connected, timed = true)
     }
 }
@@ -146,7 +146,7 @@ internal fun LiveHeartChart(
 ) {
     val zones = LocalHeartZones.current
     val described = stringResource(Res.string.workout_live_chart_description)
-    val noBpmDot = GlowType.noteColor
+    val noBpmDot = AppType.noteColor
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         Canvas(giveWay().fillMaxWidth().height(height).semantics { contentDescription = described }) {
             val lit = WorkoutRecorder.liveZone(bpm, maxHr, zones)
@@ -178,8 +178,8 @@ internal fun LiveHeartChart(
 /** What a live chart runs from, at its left, and "Now" at its right. */
 @Composable
 internal fun ChartLabels(from: String) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
-    Text(from, color = GlowType.noteColor, style = GlowType.noteSmall, modifier = Modifier.weight(1f))
-    Text(stringResource(Res.string.workout_live_split_now), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+    Text(from, color = AppType.noteColor, style = AppType.noteSmall, modifier = Modifier.weight(1f))
+    Text(stringResource(Res.string.workout_live_split_now), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1)
 }
 
 /**
@@ -228,7 +228,7 @@ internal fun LiveTargetNote(r: WorkoutState.Recording, bpm: Int?, active: () -> 
                     if (bpm != null) Res.string.workout_live_target_zones_buzz else Res.string.workout_live_target_zones_no_buzz,
                     t.low + 1, t.high + 1,
                 ),
-                color = LiveLabelInk, style = GlowType.secondary.copy(fontWeight = FontWeight.Normal),
+                color = LiveLabelInk, style = AppType.secondary.copy(fontWeight = FontWeight.Normal),
             )
         }
         is WorkoutTarget.Time -> TimeTargetNote(active, t.seconds)

@@ -4,7 +4,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloSheet
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -312,7 +312,7 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         Text(
             SummaryCopy.trimHeader(clock(from), clock(to), to - from), color = Color.White,
-            style = GlowType.sentence,
+            style = AppType.sentence,
         )
         // Recorded is all it can reach for now: the core and the reach are one, so the bar only trims.
         TrimBar(
@@ -320,7 +320,7 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
             colorOf = { v -> WorkoutRecorder.liveZone(v.toInt(), a.maxHeartRate, heartZones)?.let { ZONE_COLORS[it] } },
             onChange = { f, t -> from = f; to = t },
         )
-        Text(SummaryCopy.TRIM_HINT, color = GlowType.noteColor, style = GlowType.secondary)
+        Text(SummaryCopy.TRIM_HINT, color = AppType.noteColor, style = AppType.secondary)
         ButtonPair(
             stringResource(Res.string.glow_cancel),
             onCancel,

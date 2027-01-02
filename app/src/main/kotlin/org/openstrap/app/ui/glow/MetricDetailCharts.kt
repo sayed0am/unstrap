@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,7 +87,7 @@ internal fun NightChart(metric: Metric, state: DayUiState, color: Color, onScrub
 private fun FirstReadingNote(first: Long, start: Long) {
     if (first - start > LATE_START_S) Text(
         stringResource(Res.string.glow_metrics_first_reading, clock(first)),
-        color = GlowType.noteInk, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8, start = Space.S4),
+        color = AppType.noteInk, style = AppType.secondary, modifier = Modifier.padding(top = Space.S8, start = Space.S4),
     )
 }
 
@@ -200,14 +200,14 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
 private fun StressKey(color: Color) {
     Row(Modifier.fillMaxWidth().padding(top = Space.S8), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(Res.string.glow_detail_stress_calm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+            stringResource(Res.string.glow_detail_stress_calm), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1,
         )
         Box(
             Modifier.weight(1f).padding(horizontal = Space.S8).height(Space.S8).clip(Corner.Pill)
                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(color.copy(alpha = 0.25f), color))),
         )
         Text(
-            stringResource(Res.string.glow_detail_stress_high), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+            stringResource(Res.string.glow_detail_stress_high), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1,
         )
     }
 }
@@ -249,7 +249,7 @@ internal fun HistoryChart(
         val few = values.size <= FEW_DAYS
         val showBandNote = normal != null && !few && !count && !signal
         if (showBandNote) Text(
-            stringResource(Res.string.glow_detail_band_note), color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(Res.string.glow_detail_band_note), color = AppType.noteColor, style = AppType.noteSmall,
             modifier = Modifier.padding(horizontal = Space.S4),
         )
         if (signal) DetailRanges(
@@ -264,7 +264,7 @@ internal fun HistoryChart(
         )
         if (normal == null && !count && !signal) Text(
             DetailCopy.learningNormal(stats.count { it.day in end.minusDays(History.NORMAL_DAYS - 1L)..end }, nightly),
-            color = Ink.Secondary, style = GlowType.secondary,
+            color = Ink.Secondary, style = AppType.secondary,
         )
     }
 }

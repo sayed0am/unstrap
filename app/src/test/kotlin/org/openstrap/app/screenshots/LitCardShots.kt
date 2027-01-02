@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.openstrap.ui.parts.CardTone
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloTitle
@@ -39,8 +39,8 @@ class LitCardShots : ScreenshotTest() {
     @Test fun hero() = shoot("lit_card", "lit_card_hero", grainy = true) {
         Column(Modifier.padding(Space.S16)) {
             HaloCard(Modifier.fillMaxWidth(), tone = CardTone.lit(style), size = HaloCardSize.Wide, title = { HaloTitle("Recovery") }) {
-                Text("78", color = androidx.compose.ui.graphics.Color.White, style = GlowType.verdict)
-                Text("A good day for effort", color = Ink.Secondary, style = GlowType.secondary)
+                Text("78", color = androidx.compose.ui.graphics.Color.White, style = AppType.verdict)
+                Text("A good day for effort", color = Ink.Secondary, style = AppType.secondary)
             }
         }
     }
@@ -48,10 +48,10 @@ class LitCardShots : ScreenshotTest() {
     @Test fun heroLongText() = shoot("lit_card", "lit_card_hero_long_text", grainy = true) {
         Column(Modifier.padding(Space.S16)) {
             HaloCard(Modifier.fillMaxWidth(), tone = CardTone.lit(style), size = HaloCardSize.Wide, title = { HaloTitle("Recovery") }) {
-                Text("78", color = androidx.compose.ui.graphics.Color.White, style = GlowType.verdict)
+                Text("78", color = androidx.compose.ui.graphics.Color.White, style = AppType.verdict)
                 Text(
                     "Your resting heart rate is a little under your usual and your sleep was long, so a good day for effort.",
-                    color = Ink.Secondary, style = GlowType.secondary,
+                    color = Ink.Secondary, style = AppType.secondary,
                 )
             }
         }

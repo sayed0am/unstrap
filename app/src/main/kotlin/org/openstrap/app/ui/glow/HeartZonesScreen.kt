@@ -17,7 +17,7 @@ import org.openstrap.ui.parts.StepperNumber
 import org.openstrap.ui.parts.StepperSize
 import org.openstrap.ui.parts.ZoneRow
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -143,7 +143,7 @@ private fun ZoneSheet(zone: Int, zones: HeartZones, maxHr: Int, onZones: (HeartZ
         // The zone's colour bar and its range under the title.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             Box(Modifier.size(10.dp, 26.dp).clip(Corner.Pip).background(ZONE_COLORS[zone]))
-            Text(HeartZonesCopy.zoneBpm(draft, zone, maxHr), color = ZoneRangeInk, style = GlowType.body)
+            Text(HeartZonesCopy.zoneBpm(draft, zone, maxHr), color = ZoneRangeInk, style = AppType.body)
         }
         BpmField(
             HeartZonesCopy.STARTS_AT, start.toString(), { draft = draft.withStart(zone, start - 1, maxHr) },
@@ -155,7 +155,7 @@ private fun ZoneSheet(zone: Int, zones: HeartZones, maxHr: Int, onZones: (HeartZ
                 { draft = draft.withEnd(zone, end + 1, maxHr) },
             )
         }
-        Text(HeartZonesCopy.edgesNote(zone), color = GlowType.noteColor, style = GlowType.secondary)
+        Text(HeartZonesCopy.edgesNote(zone), color = AppType.noteColor, style = AppType.secondary)
     }
 }
 
@@ -175,7 +175,7 @@ private fun BpmField(
     var typing by rememberSaveable { mutableStateOf(false) }
     val name = label ?: HeartZonesCopy.SET_TITLE
     Column(verticalArrangement = Arrangement.spacedBy(Space.S2)) {
-        if (label != null) Text(label, color = GlowType.noteColor, style = GlowType.secondary)
+        if (label != null) Text(label, color = AppType.noteColor, style = AppType.secondary)
         HaloStepper(
             stringResource(Res.string.glow_metrics_zone_lower, name), stringResource(Res.string.glow_metrics_zone_higher, name),
             onLess, onMore, Modifier.fillMaxWidth().padding(vertical = Space.S8), lessEnabled = enabled, moreEnabled = enabled,
@@ -221,7 +221,7 @@ private fun MaxSheet(max: MaxHeartRate, onMax: (Int?) -> Unit, onDismiss: () -> 
             null, text, { step(-1) }, { step(1) }, onType = { v -> text = v.filter { it.isDigit() }.take(3) },
             enabled = value != null,
         )
-        Text(HeartZonesCopy.SET_NOTE, color = GlowType.noteColor, style = GlowType.secondary)
+        Text(HeartZonesCopy.SET_NOTE, color = AppType.noteColor, style = AppType.secondary)
     }
 }
 

@@ -10,7 +10,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.GlowTints
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.today.Moment
@@ -83,7 +83,7 @@ fun momentMood(moment: Moment): GlowMood = when (moment) {
 @Immutable
 data class GlowStyle(
     val color: Color,
-    val radius: Dp = GlowLayout.CardCorner,
+    val radius: Dp = AppLayout.CardCorner,
     val coreShape: CoreShape = CoreShape.Rounded,
     val coreX: Float = 0.5f,
     val coreY: Float = 0.64f,
@@ -143,7 +143,7 @@ data class GlowStyle(
      * (pattern D1). Nothing is rendered for it but the edge.
      */
     val outline: Boolean = false,
-    /** Set by [GlowCard] from [LocalGlowMood]; leave it to the screen. */
+    /** Set by `LitSurface` from [LocalGlowMood]; leave it to the screen. */
     val mood: GlowMood = GlowMood.Day,
 ) {
     companion object {

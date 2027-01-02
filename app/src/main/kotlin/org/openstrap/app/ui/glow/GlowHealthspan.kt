@@ -8,7 +8,7 @@ import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.InfoButton
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -166,7 +166,7 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
         r?.let {
             Text(
                 TabCopy.habitAgeUpdated(dateOf(it.asOf)), color = Ink.Secondary,
-                style = GlowType.secondary, maxLines = 1,
+                style = AppType.secondary, maxLines = 1,
             )
         }
         val line = r?.let { TabCopy.habitAgeLine(it.estimate, state.lastWeek, it.low, it.high) }
@@ -207,7 +207,7 @@ private val AgeScaleInset = Space.S8
  */
 @Composable
 private fun AgeScale(age: Int, low: Int, high: Int, estimate: Float) {
-    val label = GlowType.footnoteColor
+    val label = AppType.footnoteColor
     fun at(a: Float) = ageScaleX(a, low.toFloat(), high.toFloat(), age.toFloat())
     Column(Modifier.fillMaxWidth()) {
         LabelAt(TabCopy.yourAge(age), at(age.toFloat()), label)
@@ -221,7 +221,7 @@ private fun AgeScale(age: Int, low: Int, high: Int, estimate: Float) {
 /** [text] in Caption centred on [share] of the scale (0 to 1, inside [AgeScaleInset] at each end), kept inside the row. */
 @Composable
 private fun LabelAt(text: String, share: Float, color: Color) {
-    Layout(content = { Text(text, color = color, style = GlowType.caption, maxLines = 1) }, modifier = Modifier.fillMaxWidth()) { measurables, cs ->
+    Layout(content = { Text(text, color = color, style = AppType.caption, maxLines = 1) }, modifier = Modifier.fillMaxWidth()) { measurables, cs ->
         val p = measurables.first().measure(cs.copy(minWidth = 0))
         val width = cs.maxWidth
         val inset = AgeScaleInset.roundToPx()

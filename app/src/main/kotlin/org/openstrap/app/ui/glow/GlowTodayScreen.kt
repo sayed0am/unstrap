@@ -4,8 +4,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.parts.CardOverride
 import org.openstrap.ui.parts.CardTone
-import org.openstrap.ui.parts.GlowBlocks
-import org.openstrap.ui.parts.GlowScreenList
+import org.openstrap.ui.parts.ScreenBlocks
+import org.openstrap.ui.parts.ScreenList
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonSize
 import org.openstrap.ui.parts.HaloButtonVariant
@@ -23,8 +23,8 @@ import org.openstrap.ui.parts.WaitingDash
 import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.parts.pictureSize
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.theme.packGrid
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -292,18 +292,18 @@ fun GlowTodayScreen(
     CompositionLocalProvider(LocalGlowPaused provides { list.isScrollInProgress }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // No two cards next to each other look the same (spec 2.4). On two columns, side by side counts too.
-            val wide = maxWidth >= GlowLayout.TwoColumnWidth
+            val wide = maxWidth >= AppLayout.TwoColumnWidth
             // On columns too narrow for Smalls (the Fold's inner screen) a Small pair spans both (spec 2.4 Unfolded).
-            val across = GlowLayout.smallsAcross(maxWidth)
+            val across = AppLayout.smallsAcross(maxWidth)
             val slots = varyLooks(applyEdits(todayCards(moment, facts, morning), edits, moment, unavailable), looksFor, live, wide, across)
             val panes = todayPanes(slots, across)
-            GlowScreenList(contentPadding, list) {
-                add(Pane.Full, GlowBlocks.HEADER) { header() }
+            ScreenList(contentPadding, list) {
+                add(Pane.Full, ScreenBlocks.HEADER) { header() }
                 if (loading) {
-                    add(Pane.Full, GlowBlocks.cardsKey(listOf(TodayCard.Hero))) {
+                    add(Pane.Full, ScreenBlocks.cardsKey(listOf(TodayCard.Hero))) {
                         LoadingHero(Modifier.fillMaxWidth().gridSize(CardSize.Wide))
                     }
-                    return@GlowScreenList
+                    return@ScreenList
                 }
                 // One block per grid row: a Small pair stays side by side, and on a wide screen in one column. Each is
                 // keyed on its cards, so its state stays with them when Edit Today hides or pins one above (audit K5).
@@ -367,7 +367,7 @@ fun GlowTodayScreen(
                         }
                     }
                     // The hero and strips span the width on a wide screen; the rows between take turns.
-                    add(panes[row.items().first()], GlowBlocks.cardsKey(row.items().map { slots[it].card }), block)
+                    add(panes[row.items().first()], ScreenBlocks.cardsKey(row.items().map { slots[it].card }), block)
                 }
             }
         }
@@ -679,7 +679,7 @@ private fun WindowHero(ctx: TodayContext, lightAngle: Float?, onStart: (Int) -> 
                     horizontalArrangement = Arrangement.spacedBy(Space.S16)) {
                     ctx.score?.let { HeroFigure(it.toString(), stringResource(Res.string.day_card_recovery), big = true) }
                     Column(Modifier.padding(bottom = Space.S2), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                        lines.forEach { Text(it, color = Color.White, style = GlowType.secondary, maxLines = 1) }
+                        lines.forEach { Text(it, color = Color.White, style = AppType.secondary, maxLines = 1) }
                     }
                 }
             }
@@ -781,7 +781,7 @@ private fun EveningHero(ctx: TodayContext, lightAngle: Float?, bedtime: LocalTim
             val energy = ctx.charge?.takeIf { energyHidden }
             if (energy != null) Text(
                 stringResource(Res.string.glow_today_energy_left, energy), color = Ink.Secondary,
-                style = GlowType.secondary,
+                style = AppType.secondary,
                 maxLines = 1, modifier = Modifier.padding(top = Space.S12),
             )
         }
@@ -814,7 +814,7 @@ private fun DuringHero(r: org.openstrap.app.device.WorkoutState.Recording, onOpe
             val b = c.boundsInWindow()
             onShown(b.height > 0f && b.bottom > 0f)
         },
-        verticalArrangement = Arrangement.spacedBy(GlowLayout.ColumnGap),
+        verticalArrangement = Arrangement.spacedBy(AppLayout.ColumnGap),
     ) {
         LiveHero(glance, r.workout.sportType, glance.clock, onOpen, hooks.onAction, modifier)
         glance.split?.let { (title, line) ->
@@ -823,8 +823,8 @@ private fun DuringHero(r: org.openstrap.app.device.WorkoutState.Recording, onOpe
                     Canvas(Modifier.size(8.dp)) { drawCircle(TrendGood) }
                     Spacer(Modifier.width(Space.S12))
                     Column {
-                        Text(title, color = Color.White, style = GlowType.body)
-                        line?.let { Text(it, color = Ink.Secondary, style = GlowType.secondary) }
+                        Text(title, color = Color.White, style = AppType.body)
+                        line?.let { Text(it, color = Ink.Secondary, style = AppType.secondary) }
                     }
                 }
             }
@@ -884,7 +884,7 @@ private fun StuckHero(ctx: TodayContext, strap: TodayStrap, onSyncNow: () -> Uni
         Column {
             HaloTitle(copy.title, note = lastTried(strap.record, ctx.zone))
             HeroSentence(copy.sentence)
-            Text(copy.line, color = Ink.Strong, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8))
+            Text(copy.line, color = Ink.Strong, style = AppType.secondary, modifier = Modifier.padding(top = Space.S8))
             Spacer(Modifier.height(Space.S32))
             HaloButton(
                 stringResource(Res.string.glow_today_sync_now),

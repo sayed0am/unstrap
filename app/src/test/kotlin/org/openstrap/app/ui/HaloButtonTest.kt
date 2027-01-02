@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.ui.parts.ButtonSpec
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloButtonSize
 import org.openstrap.ui.parts.HaloIconSize
 import org.openstrap.ui.parts.HaloIconVariant
@@ -31,7 +31,7 @@ class HaloButtonTest {
     @Test fun `a button's label is 17, 16, 14 or 13 semibold`() {
         assertEquals(listOf(17f, 16f, 14f, 13f), HaloButtonSize.entries.map { it.label.fontSize.value })
         assertTrue(HaloButtonSize.entries.all { it.label.fontWeight == FontWeight.SemiBold })
-        assertEquals(GlowType.button, HaloButtonSize.Page.label)
+        assertEquals(AppType.button, HaloButtonSize.Page.label)
     }
 
     @Test fun `a button pads 22, 18, 18 or 14 at each side`() {

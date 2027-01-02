@@ -27,7 +27,7 @@ object LitInk {
     private const val LUMINANCE_OFFSET = 0.05f
 }
 
-/** The ink secondary text takes inside the card, or null on a grey card (then [GlowType.noteColor]). Set by a lit [HaloCard]. */
+/** The ink secondary text takes inside the card, or null on a grey card (then [AppType.noteColor]). Set by a lit [HaloCard]. */
 // Like LocalCardHero: every note, unit and label in the card reads it, and no caller could thread it through.
 @Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
 val LocalLitInk = compositionLocalOf<Color?> { null }

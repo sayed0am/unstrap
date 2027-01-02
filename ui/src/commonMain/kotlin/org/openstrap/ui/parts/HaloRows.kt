@@ -1,6 +1,6 @@
 package org.openstrap.ui.parts
 
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
@@ -50,7 +50,7 @@ fun NavRow(
         titleSuffix = if (dot && stacked) ({ NoticeDot() }) else null,
         line = if (stacked && value != null) ({ RowLine(value) }) else null,
         value = value.takeIf { !stacked && trailing == null },
-        valueInk = if (info) GlowType.noteInk else Ink.Strong,
+        valueInk = if (info) AppType.noteInk else Ink.Strong,
         trail = trailing ?: if (onClick != null) ({ RowTrail.Chevron() }) else null,
         onClick = onClick, divider = divider, enabled = enabled, selected = selected,
     )
@@ -163,7 +163,7 @@ fun MetricRow(
         line = when {
             // Off your normal, the tag says it in place of the status, in the row's colour.
             tag != null && !waiting -> ({ HaloTag(tag.text, variant = TagVariant.Text, color = iconTint) })
-            status != null -> ({ RowLine(status, if (waiting) Ink.Tertiary else GlowType.noteInk) })
+            status != null -> ({ RowLine(status, if (waiting) Ink.Tertiary else AppType.noteInk) })
             else -> null
         },
         value = value, valueInk = Color.White, valueModifier = Modifier.cardNumber(value), dash = dash,

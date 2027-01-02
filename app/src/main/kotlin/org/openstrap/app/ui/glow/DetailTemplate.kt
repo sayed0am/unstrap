@@ -4,7 +4,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.ChipSpec
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloIconButton
@@ -20,8 +20,8 @@ import org.openstrap.ui.parts.SegmentSize
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.parts.topHairline
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -191,7 +191,7 @@ internal fun DetailTemplate(
     BackHandler(onBack = onBack)
     val list = rememberLazyListState()
     var switching by rememberSaveable { mutableStateOf(false) }
-    val gutter = GlowLayout.Gutter
+    val gutter = AppLayout.Gutter
     val day = LocalDetailDay.current
     // The pill follows the day picked at once, whatever day's figures the page still holds (P2).
     val days = remember(strip, day.picked) {
@@ -226,10 +226,10 @@ internal fun DetailTemplate(
                         gauge()
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                             if (shown.word != null && shown.value != null) Text(
-                                shown.word, color = statusTint(color), style = GlowType.verdict, maxLines = 2,
+                                shown.word, color = statusTint(color), style = AppType.verdict, maxLines = 2,
                             )
                             (context ?: shown.label.takeIf { it.isNotBlank() })?.let {
-                                Text(it, color = Ink.Secondary, style = GlowType.secondary)
+                                Text(it, color = Ink.Secondary, style = AppType.secondary)
                             }
                         }
                     } else Row(Modifier.fillMaxWidth().padding(top = HeadlineGap), verticalAlignment = Alignment.Top) {
@@ -244,21 +244,21 @@ internal fun DetailTemplate(
                                     HaloBigNumber("0", BigNumber.Detail, Modifier.alpha(0f).clearAndSetSemantics {})
                                     Text(
                                         shown.word ?: stringResource(Res.string.glow_no_reading_yet), color = Color.White,
-                                        style = GlowType.verdict, maxLines = 2,
+                                        style = AppType.verdict, maxLines = 2,
                                     )
                                 }
-                                Text(" ", style = GlowType.cardTitle, maxLines = 1)
-                                Text(shown.label.ifEmpty { " " }, color = Ink.Secondary, style = GlowType.secondary)
+                                Text(" ", style = AppType.cardTitle, maxLines = 1)
+                                Text(shown.label.ifEmpty { " " }, color = Ink.Secondary, style = AppType.secondary)
                             } else {
                                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                                     DayNumber(shown.value, headlineDay, Modifier.detailNumber(shown.value))
                                     if (unit != null) Text(
-                                        unit, color = Ink.Secondary, style = GlowType.body, maxLines = 1,
+                                        unit, color = Ink.Secondary, style = AppType.body, maxLines = 1,
                                         modifier = Modifier.padding(bottom = Space.S8),
                                     )
                                 }
-                                Text(shown.word ?: " ", color = statusTint(color), style = GlowType.cardTitle, maxLines = 1)
-                                Text(context?.ifEmpty { " " } ?: " ", color = Ink.Secondary, style = GlowType.secondary)
+                                Text(shown.word ?: " ", color = statusTint(color), style = AppType.cardTitle, maxLines = 1)
+                                Text(context?.ifEmpty { " " } ?: " ", color = Ink.Secondary, style = AppType.secondary)
                             }
                             heroBelow?.invoke()
                         }
@@ -270,7 +270,7 @@ internal fun DetailTemplate(
                 }
             }
             if (ranges.size > 1) item {
-                GlowSegments(
+                SegmentPicker(
                     ranges.map { it.label }, ranges.indexOf(range), { onRange(ranges[it]) }, role = Role.Tab, size = SegmentSize.Compact,
                 )
             }
@@ -296,7 +296,7 @@ private val HeadlineGap = 24.dp
 
 @Composable
 internal fun DetailHero(color: Color, gutter: Dp, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(bottomStart = GlowLayout.CardCorner, bottomEnd = GlowLayout.CardCorner)
+    val shape = RoundedCornerShape(bottomStart = AppLayout.CardCorner, bottomEnd = AppLayout.CardCorner)
     Column(
         Modifier
             // Out to the screen's edges, past the list's gutter.
@@ -355,8 +355,8 @@ private fun WeekStrip(days: List<DetailCopy.StripDay>, onDay: (LocalDate) -> Uni
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Space.S4, Alignment.CenterVertically),
             ) {
-                Text(d.label, color = ink.copy(alpha = 0.7f), style = GlowType.caption, maxLines = 1)
-                Text(d.date.dayOfMonth.toString(), color = ink, style = GlowType.cardTitle, maxLines = 1)
+                Text(d.label, color = ink.copy(alpha = 0.7f), style = AppType.caption, maxLines = 1)
+                Text(d.date.dayOfMonth.toString(), color = ink, style = AppType.cardTitle, maxLines = 1)
                 Box(Modifier.size(12.dp, 3.dp).background(bar, CircleShape))
             }
         }
@@ -386,9 +386,9 @@ private fun SwitcherSheet(siblings: List<DetailSibling>, color: Color, onDismiss
                     }
                     Text(
                         s.title, Modifier.weight(1f), color = Color.White,
-                        style = if (s.current) GlowType.cardTitle else GlowType.body, maxLines = 1,
+                        style = if (s.current) AppType.cardTitle else AppType.body, maxLines = 1,
                     )
-                    if (s.current) Text(stringResource(Res.string.glow_metrics_showing), color = color, style = GlowType.secondary)
+                    if (s.current) Text(stringResource(Res.string.glow_metrics_showing), color = color, style = AppType.secondary)
                 }
             }
         }
@@ -399,13 +399,13 @@ private fun SwitcherSheet(siblings: List<DetailSibling>, color: Color, onDismiss
 /** The one time-aware sentence under the chart. */
 @Composable
 internal fun DetailSentence(text: String) {
-    Text(text, color = Color.White, style = GlowType.detailSentence, modifier = Modifier.padding(horizontal = Space.S4))
+    Text(text, color = Color.White, style = AppType.detailSentence, modifier = Modifier.padding(horizontal = Space.S4))
 }
 
 /** What a chart says while there's nothing to draw, in the chart's own 200 dp so the page below it stays where it was (P1). */
 @Composable
 internal fun DetailEmpty(text: String) {
     Box(Modifier.fillMaxWidth().padding(top = Space.S8).height(DetailChartHeight), contentAlignment = Alignment.Center) {
-        Text(text, color = Ink.Secondary, style = GlowType.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, color = Ink.Secondary, style = AppType.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

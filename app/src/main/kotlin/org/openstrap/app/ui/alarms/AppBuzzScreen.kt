@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ActionRow
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
@@ -233,7 +233,7 @@ private fun appIcon(row: AppRow, load: suspend (String, Int) -> ImageBitmap?) = 
         val shown = icon
         if (shown != null) Image(shown, null, Modifier.size(IconSize.TileS).clip(Corner.Pill))
         else Box(Modifier.matchParentSize().clip(Corner.Pill).background(OnSurface.control), contentAlignment = Alignment.Center) {
-            Text(row.name.take(1).uppercase(), color = Ink.Strong, style = GlowType.buttonMini, maxLines = 1)
+            Text(row.name.take(1).uppercase(), color = Ink.Strong, style = AppType.buttonMini, maxLines = 1)
         }
     }
 }

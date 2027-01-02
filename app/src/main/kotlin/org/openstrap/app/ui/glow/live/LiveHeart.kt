@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppLayout
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -178,7 +178,7 @@ internal fun KmSplitLine(
     }
     if (line != null || keepRoom) Text(
         line?.text.orEmpty(), color = color,
-            style = if (center) MediumBody.copy(fontFeatureSettings = "tnum") else GlowType.secondary.copy(fontFeatureSettings = "tnum"),
+            style = if (center) MediumBody.copy(fontFeatureSettings = "tnum") else AppType.secondary.copy(fontFeatureSettings = "tnum"),
         modifier = Modifier.fillMaxWidth(), textAlign = if (center) TextAlign.Center else TextAlign.Start,
     )
 }
@@ -212,7 +212,7 @@ internal fun WorkoutHeartCard(
             )
             zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, Modifier.padding(bottom = Space.S8), large = true) }
         }
-        else Text(WorkoutCopy.noHeartRate(r.paused, connected), color = Color.White, style = GlowType.sentence)
+        else Text(WorkoutCopy.noHeartRate(r.paused, connected), color = Color.White, style = AppType.sentence)
         if (zone != null) {
             val (name, _) = WorkoutCopy.zoneTitle(zone)
             HeroLine("$name, ${zoneRange(zone, r.maxHeartRate)}", tint)
@@ -241,7 +241,7 @@ fun GlowWorkoutGlance(
     kcal: WorkoutRecorder.Kcal? = null,
 ) {
     val connected = connection is ConnectionState.Connected
-    Box(modifier.background(Color.Black).statusBarsPadding().padding(horizontal = GlowLayout.Gutter, vertical = Space.S12)) {
+    Box(modifier.background(Color.Black).statusBarsPadding().padding(horizontal = AppLayout.Gutter, vertical = Space.S12)) {
         WorkoutHeartCard(r, liveHeartRate, zoneSeconds, connected, Modifier.fillMaxSize())
     }
 }

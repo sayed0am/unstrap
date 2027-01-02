@@ -13,7 +13,7 @@ import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.parts.topHairline
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,13 +122,13 @@ private const val SECONDS_PER_MIN = 60L
 @Composable
 private fun ChartTitle(title: String, note: String?, modifier: Modifier = Modifier, scrubbed: DetailHeadline? = null) {
     Row(modifier.fillMaxWidth().padding(top = Space.S16, bottom = Space.S8), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, style = GlowType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(title, color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))
         // While the line is scrubbed, its reading takes the note's place, in white so it reads as the live value.
         if (scrubbed != null) Text(
             stringResource(Res.string.glow_sleep_scrubbed, scrubbed.value.toString(), scrubbed.label), color = Color.White,
-            style = GlowType.secondary, maxLines = 1,
+            style = AppType.secondary, maxLines = 1,
         )
-        else if (note != null) Text(note, color = Ink.Secondary, style = GlowType.secondary)
+        else if (note != null) Text(note, color = Ink.Secondary, style = AppType.secondary)
     }
 }
 
@@ -411,7 +411,7 @@ private fun DeleteSleepSheet(title: String, times: String, onDelete: () -> Unit,
     ) {
         Text(
             stringResource(Res.string.glow_sleep_delete_text, times, SleepCopy.DELETE_WHAT), color = Ink.Strong,
-            style = GlowType.body,
+            style = AppType.body,
         )
         HaloNote(SleepCopy.DELETE_RESTORE)
     }
@@ -421,8 +421,8 @@ private fun DeleteSleepSheet(title: String, times: String, onDelete: () -> Unit,
 @Composable
 private fun DeletedNight(text: String, onRestore: () -> Unit) {
     HaloCard(Modifier.padding(top = Space.S8), tone = CardTone.Outline, verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-        Text(SleepCopy.NO_SLEEP_TITLE, color = Color.White, style = GlowType.cardTitle, maxLines = 1)
-        Text(text, color = Ink.Strong, style = GlowType.body)
+        Text(SleepCopy.NO_SLEEP_TITLE, color = Color.White, style = AppType.cardTitle, maxLines = 1)
+        Text(text, color = Ink.Strong, style = AppType.body)
         HaloButton(
             stringResource(Res.string.glow_sleep_restore), onRestore, Modifier.padding(top = Space.S4), icon =
                 AppIcons.ArrowCounterClockwise,
@@ -449,7 +449,7 @@ private fun UndoHost(message: String?, contentPadding: PaddingValues, onUndo: ()
                     .fillMaxWidth().height(56.dp).background(SnackbarSurface, CircleShape).padding(start = Space.S20, end = Space.S8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(message, color = Color.Black, style = GlowType.body, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(message, color = Color.Black, style = AppType.body, maxLines = 1, modifier = Modifier.weight(1f))
                 Row(
                     Modifier.height(40.dp).clip(CircleShape).background(Color.Black).pressClickable(onUndo, CircleShape)
                         .semantics { role = Role.Button }.padding(horizontal = Space.S16),
@@ -458,7 +458,7 @@ private fun UndoHost(message: String?, contentPadding: PaddingValues, onUndo: ()
                     androidx.compose.material3.Icon(AppIcons.ArrowCounterClockwise, null, Modifier.size(IconSize.GlyphS),
                         tint = Color.White)
                     Text(
-                        stringResource(Res.string.glow_sleep_undo), color = Color.White, style = GlowType.body,
+                        stringResource(Res.string.glow_sleep_undo), color = Color.White, style = AppType.body,
                         modifier = Modifier.padding(start = Space.S8),
                     )
                 }
@@ -782,7 +782,7 @@ internal fun SleepTrim(
     val changed = start != shown.start || end != shown.end
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         // As the workout's trim: the times and length above the bar.
-        Text(SleepCopy.trimLine(detected.nap, clock(start), clock(end), end - start), color = Color.White, style = GlowType.body)
+        Text(SleepCopy.trimLine(detected.nap, clock(start), clock(end), end - start), color = Color.White, style = AppType.body)
         // Sleep's heart rate sits below zone 2, so the bars are zone 1's colour.
         TrimBar(
             points, core = detected.start..detected.end, reach = reach, from = start, to = end,
@@ -792,7 +792,7 @@ internal fun SleepTrim(
             else SleepEdits.SLEEP_MIN_SECONDS..SleepEdits.SLEEP_MAX_SECONDS,
         )
         if (problem != null) HaloNote(problem, color = MetricColors.warn)
-        else Text(SleepCopy.TIMES_HINT, color = Ink.Secondary, style = GlowType.secondary)
+        else Text(SleepCopy.TIMES_HINT, color = Ink.Secondary, style = AppType.secondary)
         ButtonPair(
             stringResource(Res.string.glow_cancel),
             onCancel,

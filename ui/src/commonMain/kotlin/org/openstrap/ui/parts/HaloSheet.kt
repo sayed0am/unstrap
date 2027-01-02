@@ -1,7 +1,7 @@
 package org.openstrap.ui.parts
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +104,7 @@ object SheetSpec {
     const val MAX_HEIGHT = 0.88f
 
     /** The title's type, and how many lines each variant lets it have. */
-    val Title = GlowType.sheetTitle
+    val Title = AppType.sheetTitle
 }
 
 /** Which kind of sheet: it sets the sides, the gap between blocks, how the column aligns and how many lines a title may take. */
@@ -171,7 +171,7 @@ fun HaloSheet(
                     }
                 }
                 if (note != null) {
-                    Text(note, Modifier.fillMaxWidth(), color = Ink.Secondary, style = GlowType.secondary, textAlign = align)
+                    Text(note, Modifier.fillMaxWidth(), color = Ink.Secondary, style = AppType.secondary, textAlign = align)
                 }
             }
             content()
@@ -206,7 +206,7 @@ fun HaloConfirmSheet(
             )
         },
     ) {
-        if (text != null) Text(text, color = Ink.Strong, style = GlowType.body)
+        if (text != null) Text(text, color = Ink.Strong, style = AppType.body)
         content?.invoke(this)
     }
 }
@@ -215,14 +215,14 @@ fun HaloConfirmSheet(
 @Composable
 fun SheetSection(title: String, body: String) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SheetSpec.SectionGap)) {
-        Text(title, color = GlowType.noteColor, style = GlowType.secondary)
-        Text(body, color = Ink.Primary, style = GlowType.body.copy(lineHeight = SheetSpec.ReadingLine))
+        Text(title, color = AppType.noteColor, style = AppType.secondary)
+        Text(body, color = Ink.Primary, style = AppType.body.copy(lineHeight = SheetSpec.ReadingLine))
     }
 }
 
 /** A centred line of a token sheet: its group and the notes in Secondary, what it is in Body, the rule in Footnote. */
 @Composable
-fun SheetTokenLine(text: String, color: Color = GlowType.noteColor, style: TextStyle = GlowType.secondary) =
+fun SheetTokenLine(text: String, color: Color = AppType.noteColor, style: TextStyle = AppType.secondary) =
     Text(
         text, color = color, style = style, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(horizontal = SheetSpec.TokenLineSide),
@@ -239,7 +239,7 @@ fun SheetScale(labels: List<String>, color: Color, here: Int?, modifier: Modifie
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val cell = ((constraints.maxWidth - with(LocalDensity.current) { gap.roundToPx() } * (labels.size - 1)) / labels.size)
-        val style = remember(labels, cell) { fitWords(labels, listOf(GlowType.secondary, GlowType.caption), cell, measurer) }
+        val style = remember(labels, cell) { fitWords(labels, listOf(AppType.secondary, AppType.caption), cell, measurer) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
             labels.forEachIndexed { i, label ->
                 val on = i == here

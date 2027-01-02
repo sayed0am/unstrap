@@ -6,7 +6,7 @@ import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.drawZoneLine
 import org.openstrap.ui.parts.nearestReading
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +79,7 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
         HaloTitle(stringResource(Res.string.glow_summary_heart_rate), note = max)
         HeartFigure(w, at, a.end)
         if (a.heartRate.isEmpty()) Text(
-            stringResource(Res.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,
+            stringResource(Res.string.glow_workout_heart_none), color = AppType.noteColor, style = AppType.secondary,
         ) else {
             val times = zones?.takeIf { it.sum() > 0 }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
@@ -99,7 +99,7 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
                 stringResource(
                     Res.string.glow_workout_heart_dimmed, a.historyRanges.joinToString(", ") { Ranges.times(it.first, it.last + 1) },
                 ),
-                color = GlowType.noteColor, style = GlowType.secondary,
+                color = AppType.noteColor, style = AppType.secondary,
             )
         }
         trim?.let { TrimNote(it.summary, it.undo) }
@@ -123,13 +123,13 @@ private fun HeartFigure(w: Workout, at: Pair<Long, Int>?, end: Long) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-            Text(figure, color = Color.White, style = GlowType.figureLarge)
+            Text(figure, color = Color.White, style = AppType.figureLarge)
             Text(
                 stringResource(if (at != null) Res.string.glow_unit_bpm else Res.string.glow_workout_unit_bpm_average),
-                Modifier.padding(bottom = Space.S4), color = SoftInk, style = GlowType.secondary,
+                Modifier.padding(bottom = Space.S4), color = SoftInk, style = AppType.secondary,
             )
         }
-        if (under != null) Text(under, color = GlowType.noteColor, style = GlowType.noteSmall)
+        if (under != null) Text(under, color = AppType.noteColor, style = AppType.noteSmall)
     }
 }
 
@@ -149,8 +149,8 @@ private fun ZoneTimes(times: ZoneSeconds) {
             val time = workoutClock(times[z].toLong())
             val zone = stringResource(Res.string.glow_summary_zone, z + 1)
             Text(
-                time, Modifier.clearAndSetSemantics { contentDescription = "$zone, $time" }, maxLines = 1, style = GlowType.caption,
-                color = if (z == most) Color.White else if (times[z] <= 0) Ink.Disabled else GlowType.noteColor,
+                time, Modifier.clearAndSetSemantics { contentDescription = "$zone, $time" }, maxLines = 1, style = AppType.caption,
+                color = if (z == most) Color.White else if (times[z] <= 0) Ink.Disabled else AppType.noteColor,
             )
         }
     }

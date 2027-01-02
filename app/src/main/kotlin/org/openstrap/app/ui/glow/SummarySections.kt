@@ -17,7 +17,7 @@ import org.openstrap.ui.parts.PlainLine
 import org.openstrap.ui.parts.RowSpec
 import org.openstrap.ui.parts.ZoneBar
 import org.openstrap.ui.parts.text
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -286,18 +286,18 @@ internal fun SummaryHeroCard(
         Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    hero.title.orEmpty(), Modifier.weight(1f, fill = false), color = Color.White, style = GlowType.heroTitle, maxLines = 1,
+                    hero.title.orEmpty(), Modifier.weight(1f, fill = false), color = Color.White, style = AppType.heroTitle, maxLines = 1,
                 )
                 if (note != null) {
                     Text(
-                        note, Modifier.padding(start = Space.S12), color = GlowType.noteInk, style = GlowType.noteSmall, maxLines = 1,
+                        note, Modifier.padding(start = Space.S12), color = AppType.noteInk, style = AppType.noteSmall, maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            HaloBigNumber(hero.value, BigNumber.Detail, unit = hero.unit, unitColor = GlowType.noteInk, unitLines = 2, fit = true)
+            HaloBigNumber(hero.value, BigNumber.Detail, unit = hero.unit, unitColor = AppType.noteInk, unitLines = 2, fit = true)
             val sentence = hero.sentence ?: hero.line
-            if (sentence != null) Text(sentence, color = GlowType.noteInk, style = GlowType.secondary)
+            if (sentence != null) Text(sentence, color = AppType.noteInk, style = AppType.secondary)
         }
     }
 }
@@ -310,7 +310,7 @@ internal fun SummaryHeroCard(
 internal val SoftInk = Ink.Strong
 
 /** A caption under a chart (boards: 11 px #6E7480). */
-private val CaptionInk = GlowType.footnoteColor
+private val CaptionInk = AppType.footnoteColor
 
 /** The hairline between two parts of a card: one step above the surface ([OnSurface.line], section 5 row 19). */
 @Composable
@@ -319,15 +319,15 @@ internal fun CardDivider() = Box(Modifier.fillMaxWidth().height(RowSpec.Divider)
 /** A short sentence under a card part (boards: 13 px #C9CED6). */
 @Composable
 private fun CardSentence(text: String) =
-    Text(text, color = SoftInk, style = GlowType.secondary)
+    Text(text, color = SoftInk, style = AppType.secondary)
 
 /** A caption row with the clocks or words under a chart, [start] at the left and [end] at the right. */
 @Composable
 private fun CaptionRow(start: String, end: String, mid: String? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(start, color = CaptionInk, style = GlowType.caption)
-        if (mid != null) Text(mid, color = CaptionInk, style = GlowType.caption)
-        Text(end, color = CaptionInk, style = GlowType.caption)
+        Text(start, color = CaptionInk, style = AppType.caption)
+        if (mid != null) Text(mid, color = CaptionInk, style = AppType.caption)
+        Text(end, color = CaptionInk, style = AppType.caption)
     }
 }
 
@@ -494,7 +494,7 @@ private fun runCard(summary: PhoneSummary, liveRoute: List<Route.Point>): Boolea
 /** One row of the splits (board HaloSummaryRun): its name, a bar, its time and a dot in its zone's colour. A compact row. */
 @Composable
 private fun SplitLine(name: String, share: Float, time: String, dot: Color, bold: Boolean, bar: Color) = HaloRow(
-    name, titleInk = GlowType.noteColor, titleWidth = SplitNameWidth,
+    name, titleInk = AppType.noteColor, titleWidth = SplitNameWidth,
     middle = {
         Box(Modifier.weight(1f).height(Space.S8)) {
             if (share > 0f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape).background(bar))
@@ -537,10 +537,10 @@ private fun SplitBars(rows: List<SplitRow>, fastest: Int?, maxHr: Int) {
 private val SplitBarInk = Greys.SplitBar
 
 /** A value in a row of a card (boards: 14 px with tabular digits). */
-private val FigureText14 = GlowType.buttonSmall.copy(fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum")
+private val FigureText14 = AppType.buttonSmall.copy(fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum")
 
 /** A period's name and average heart rate (board HaloSummaryGames: 14 px regular). */
-private val PeriodText = GlowType.buttonSmall.copy(fontWeight = FontWeight.Normal)
+private val PeriodText = AppType.buttonSmall.copy(fontWeight = FontWeight.Normal)
 
 /**
  * Time in zones as the part of a card that opens it (boards HaloSummaryIndoor, HaloPastWorkout): the zone with the most
@@ -563,9 +563,9 @@ internal fun ZonesBlock(zones: ZoneSeconds, maxHr: Int) {
                         buildAnnotatedString {
                             append(stringResource(Res.string.glow_summary_zone, z + 1))
                             append(" ")
-                            withStyle(SpanStyle(color = GlowType.noteColor)) { append(zoneRange(z, maxHr)) }
+                            withStyle(SpanStyle(color = AppType.noteColor)) { append(zoneRange(z, maxHr)) }
                         },
-                        Modifier.weight(1f), color = Color.White, style = GlowType.secondary, maxLines = 1,
+                        Modifier.weight(1f), color = Color.White, style = AppType.secondary, maxLines = 1,
                     )
                     Text(workoutClock(zones[z].toLong()), color = Color.White, style = FigureText14, maxLines = 1)
                 }
@@ -583,7 +583,7 @@ private fun TargetCard(target: Pair<String, Boolean>) = HaloCard {
             Modifier.size(20.dp).background((if (reached) MetricColors.good else Color.White).copy(alpha = 0.16f), CircleShape),
             contentAlignment = Alignment.Center,
         ) { Icon(if (reached) AppIcons.Tick02 else AppIcons.Target, null, tint = if (reached) MetricColors.good else Color.White, modifier = Modifier.size(12.dp)) }
-        Text(text, color = Color.White, style = GlowType.secondary, modifier = Modifier.padding(start = Space.S8))
+        Text(text, color = Color.White, style = AppType.secondary, modifier = Modifier.padding(start = Space.S8))
     }
 }
 
@@ -594,10 +594,10 @@ private fun VersusLast(line: String) {
     val split = full.lastIndexOf(line).coerceAtLeast(0)
     Text(
         buildAnnotatedString {
-            withStyle(SpanStyle(color = GlowType.noteColor)) { append(full.substring(0, split)) }
+            withStyle(SpanStyle(color = AppType.noteColor)) { append(full.substring(0, split)) }
             append(full.substring(split))
         },
-        color = SoftInk, style = GlowType.secondary, modifier = Modifier.padding(horizontal = Space.S4),
+        color = SoftInk, style = AppType.secondary, modifier = Modifier.padding(horizontal = Space.S4),
     )
 }
 
@@ -623,12 +623,12 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = Space.S4), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        g.name, Modifier.weight(1f), color = Color.White, style = GlowType.buttonSmall, maxLines = 1,
+                        g.name, Modifier.weight(1f), color = Color.White, style = AppType.buttonSmall, maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (kg != null) Text(
                         stringResource(Res.string.glow_summary_exercise_total, Units.count(Math.round(kg))),
-                        Modifier.padding(start = Space.S12), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+                        Modifier.padding(start = Space.S12), color = AppType.noteColor, style = AppType.noteSmall, maxLines = 1,
                     )
                 }
             }
@@ -637,8 +637,8 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
                 // Heights and columns are minimums: at a large font a set's words and numbers take what they need.
                 Row(Modifier.fillMaxWidth().heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                    Text("${s.number}", Modifier.widthIn(min = 14.dp), color = CaptionInk, style = GlowType.secondary, maxLines = 1)
-                    Text(s.text, Modifier.widthIn(min = 80.dp), color = Color.White, style = GlowType.secondary, maxLines = 1)
+                    Text("${s.number}", Modifier.widthIn(min = 14.dp), color = CaptionInk, style = AppType.secondary, maxLines = 1)
+                    Text(s.text, Modifier.widthIn(min = 80.dp), color = Color.White, style = AppType.secondary, maxLines = 1)
                     Box(Modifier.weight(1f).height(6.dp)) {
                         if (share != null) {
                             val bar = zoneColor(s.peak, maxHr, heartZones)
@@ -647,7 +647,7 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
                     }
                     Text(
                         s.peak?.toString().orEmpty(), Modifier.widthIn(min = 30.dp), color = SoftInk,
-                        style = GlowType.secondary, maxLines = 1,
+                        style = AppType.secondary, maxLines = 1,
                         textAlign = TextAlign.End,
                     )
                 }
@@ -682,7 +682,7 @@ private fun RoundsBlock(lines: List<RoundLine>, title: String, maxHr: Int, struc
                     verticalArrangement = Arrangement.spacedBy(Space.S4)) {
                     if (labelled && r.peak != null) Text(
                         "${r.peak}", color = SoftInk, maxLines = 1,
-                        style = if (i == hardest) GlowType.caption.copy(fontWeight = FontWeight.SemiBold) else GlowType.caption,
+                        style = if (i == hardest) AppType.caption.copy(fontWeight = FontWeight.SemiBold) else AppType.caption,
                     )
                     shares[i]?.let { share ->
                         Box(
@@ -728,7 +728,7 @@ private fun RepTimesBlock(times: List<Long>) {
             times.forEachIndexed { i, t ->
                 Text(
                     workoutClock(t), color = if (i == best) Color.White else CaptionInk, maxLines = 1,
-                    style = if (i == best) GlowType.caption.copy(fontWeight = FontWeight.SemiBold) else GlowType.caption,
+                    style = if (i == best) AppType.caption.copy(fontWeight = FontWeight.SemiBold) else AppType.caption,
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
                 )
             }
@@ -758,7 +758,7 @@ private fun PeriodsBlock(periods: List<PeriodLine>, of: Int, read: String?, maxH
                     buildAnnotatedString {
                         append(p.name)
                         append(" ")
-                        withStyle(SpanStyle(color = GlowType.noteColor)) { append(workoutClock(p.seconds)) }
+                        withStyle(SpanStyle(color = AppType.noteColor)) { append(workoutClock(p.seconds)) }
                     },
                     color = Color.White, style = PeriodText, maxLines = 1,
                 )
@@ -821,10 +821,10 @@ internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: Lo
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 stringResource(if (thisWeek) Res.string.glow_summary_this_week else Res.string.glow_summary_that_week),
-                color = Color.White, style = GlowType.secondary.copy(fontWeight = FontWeight.SemiBold),
+                color = Color.White, style = AppType.secondary.copy(fontWeight = FontWeight.SemiBold),
             )
             val right = note ?: pluralStringResource(Res.plurals.glow_summary_week_sessions, n, n)
-            Text(right, color = GlowType.noteColor, style = GlowType.secondary)
+            Text(right, color = AppType.noteColor, style = AppType.secondary)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             days.forEach { (d, on) ->
@@ -837,7 +837,7 @@ internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: Lo
                     )
                     Text(
                         d.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
-                        color = if (isToday) Color.White else CaptionInk, style = GlowType.caption, textAlign = TextAlign.Center,
+                        color = if (isToday) Color.White else CaptionInk, style = AppType.caption, textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -864,7 +864,7 @@ internal fun WeekDots(
                     contentAlignment = Alignment.Center,
                 ) { if (on && ticks) Icon(AppIcons.Tick02, null, tint = Color.Black, modifier = Modifier.size(IconSize.GlyphS)) }
                 Text(
-                    letter, color = if (i == today) Color.White else Ink.Secondary, style = GlowType.caption,
+                    letter, color = if (i == today) Color.White else Ink.Secondary, style = AppType.caption,
                     textAlign = TextAlign.Center,
                 )
             }

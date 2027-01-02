@@ -3,7 +3,7 @@ package org.openstrap.app.ui.glow
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloFigures
-import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.AppType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -76,7 +76,7 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    SummaryCopy.loadTitle(a.workout.sportType), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                    SummaryCopy.loadTitle(a.workout.sportType), color = Color.White, style = AppType.cardTitle, maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (onInfo != null) Icon(
@@ -87,7 +87,7 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
             if (tag != null) Text(
                 tag, Modifier.padding(start = Space.S12).background(Greys.Control, CircleShape).padding(horizontal = Space.S8,
                     vertical = Space.S2),
-                color = SoftInk, style = GlowType.caption, maxLines = 1,
+                color = SoftInk, style = AppType.caption, maxLines = 1,
             )
         }
         if (load != null) {
@@ -103,11 +103,11 @@ internal fun WorkoutLoadCard(a: WorkoutAnalysis, usual: Float?, drop: String? = 
                 units = listOf(null, unit),
             )
             LoadBar(load.toFloat(), range)
-        } else Text(stringResource(Res.string.glow_summary_load_none), color = GlowType.noteColor, style = GlowType.secondary)
+        } else Text(stringResource(Res.string.glow_summary_load_none), color = AppType.noteColor, style = AppType.secondary)
         SummaryCopy.carriedOver(a.recoveryMinutes, a.ownRecoveryMinutes, a.workout.sportType)?.let {
-            Text(it, color = GlowType.noteColor, style = GlowType.noteSmall)
+            Text(it, color = AppType.noteColor, style = AppType.noteSmall)
         }
-        drop?.let { Text(it, color = GlowType.noteColor, style = GlowType.noteSmall) }
+        drop?.let { Text(it, color = AppType.noteColor, style = AppType.noteSmall) }
     }
 }
 

@@ -48,10 +48,10 @@ class PageRulesTest {
         if (found.isNotEmpty()) fail("Pages are built from HaloButton, PageField, HaloSheet and the rest (spec 3.4):\n" + found.joinToString("\n"))
     }
 
-    /** Type scale (type.md): page text uses a GlowType role. */
-    @Test fun `pages take their type from GlowType`() {
-        val found = scan(Regex("""MaterialTheme\.(typography|colorScheme)|\bfontSize\s*=|GlowType\.(label|title|headline)\b"""))
-        if (found.isNotEmpty()) fail("Page text uses a GlowType role and the page's colours (spec 2.3):\n" + found.joinToString("\n"))
+    /** Type scale (type.md): page text uses an AppType role. */
+    @Test fun `pages take their type from AppType`() {
+        val found = scan(Regex("""MaterialTheme\.(typography|colorScheme)|\bfontSize\s*=|AppType\.(label|title|headline)\b"""))
+        if (found.isNotEmpty()) fail("Page text uses an AppType role and the page's colours (spec 2.3):\n" + found.joinToString("\n"))
     }
 
     /** Settings rules B3, value row and nav row: the value under or beside the name stays one line. */

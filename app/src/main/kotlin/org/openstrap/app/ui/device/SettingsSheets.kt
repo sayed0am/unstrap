@@ -25,7 +25,7 @@ import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonVariant
 import org.openstrap.ui.parts.ChoiceRow
-import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.words.*
 
@@ -106,7 +106,7 @@ internal fun SegmentSheet(
             )
         },
     ) {
-        Box(Modifier.padding(vertical = Space.S8)) { GlowSegments(options, picked, { picked = it }) }
+        Box(Modifier.padding(vertical = Space.S8)) { SegmentPicker(options, picked, { picked = it }) }
         if (note != null) HaloNote(note)
         SheetClear(clearLabel, onClear)
     }
