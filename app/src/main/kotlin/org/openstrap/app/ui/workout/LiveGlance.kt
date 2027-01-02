@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.LiveWorkout
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -167,7 +167,7 @@ data class GlanceInput(
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 fun liveGlance(
-    session: WorkoutSession,
+    session: LiveWorkout,
     liveHeartRate: Flow<Int?>,
     connection: Flow<ConnectionState>,
     /** Your heart rate zones as stored. */
@@ -189,7 +189,7 @@ fun liveGlance(
 
 /** [liveGlance] while a workout records. */
 private fun glanceTicks(
-    session: WorkoutSession,
+    session: LiveWorkout,
     strap: Flow<Triple<Int?, Boolean, HeartZones>>,
     figures: Flow<Triple<List<Route.Point>, WorkoutRecorder.Kcal?, WorkoutRecorder.Stats?>>,
     ticks: Flow<Long>,

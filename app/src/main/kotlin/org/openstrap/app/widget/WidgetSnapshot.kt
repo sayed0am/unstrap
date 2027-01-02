@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import org.openstrap.core.scores.Weeks
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport

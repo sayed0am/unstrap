@@ -48,6 +48,7 @@ kotlin {
             api(libs.lifecycle.viewmodel.savedstate)
             // Screens stop listening while the app is in the background.
             api(libs.lifecycle.runtime.compose)
+            api(libs.lifecycle.viewmodel.compose)
             // The blur under the sheets and the floating bar.
             api(libs.haze.blur)
         }

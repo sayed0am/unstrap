@@ -2,6 +2,8 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.WorkoutMap
 import org.openstrap.core.scores.nowMillis
 import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.WorkoutRecorder
@@ -60,8 +62,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.openstrap.app.device.CalmDown
-import org.openstrap.app.device.WorkoutSession
+import org.openstrap.core.workout.CalmDown
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.RewardsCopy
@@ -94,7 +95,6 @@ import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
-import org.openstrap.ui.words.*
 
 /*
  * The summary right after a workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): back, the sport and
@@ -331,7 +331,7 @@ private fun CalmDownHero(summary: WorkoutSummaryData, live: CalmDown?, usualDrop
                 Text(stringResource(Res.string.glow_summary_drop_title), color = Color.White, style = AppType.cardTitle, maxLines = 1)
                 InfoButton(stringResource(Res.string.glow_summary_drop_about), onInfo)
             }
-            val shown = readings.filter { it.first in (a.end - BeforeS)..(a.end + WorkoutSession.CALM_S) }
+            val shown = readings.filter { it.first in (a.end - BeforeS)..(a.end + CalmDown.LASTS_S) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                     if (line.drop != null) Row(verticalAlignment = Alignment.Bottom,
@@ -368,7 +368,7 @@ private val DropTealInk = MetricColors.readinessPale
 @Composable
 private fun DropLine(readings: List<Pair<Long, Int>>, end: Long, after: Color, modifier: Modifier = Modifier) {
     val first = end - BeforeS
-    val span = (BeforeS + WorkoutSession.CALM_S).toFloat()
+    val span = (BeforeS + CalmDown.LASTS_S).toFloat()
     val lo = readings.minOf { it.second } - 5f
     val hi = readings.maxOf { it.second } + 5f
     Canvas(modifier.size(120.dp, 52.dp)) {

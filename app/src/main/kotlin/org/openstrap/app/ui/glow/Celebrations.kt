@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.today
 import org.openstrap.ui.presentation.NameLength
@@ -50,7 +51,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -201,7 +201,7 @@ fun GoalMomentScreen(
         HaloBigNumber("$count/$goal", BigNumber.Feature, Modifier.padding(top = Space.S4))
         MomentName(stringResource(Res.string.glow_celebrate_goal_met))
         MomentLine(RewardsCopy.momentLine(inARow), RewardLime)
-        val locale = LocalConfiguration.current.locales[0]
+        val locale = phoneLocale()
         DayPills(
             days.map { (d, on) -> d.dayOfWeek.written(NameLength.Narrow, locale) to on },
             today = days.indexOfFirst { it.first == today }.takeIf { it >= 0 },

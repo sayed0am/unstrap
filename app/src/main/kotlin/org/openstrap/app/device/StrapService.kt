@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.core.scores.RecoveryEngine
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.today

@@ -39,7 +39,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.theme.AppType

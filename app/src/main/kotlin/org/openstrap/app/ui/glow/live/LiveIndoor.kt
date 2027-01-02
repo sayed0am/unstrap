@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones

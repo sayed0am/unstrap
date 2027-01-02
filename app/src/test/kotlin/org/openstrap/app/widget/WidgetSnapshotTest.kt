@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.settings.openSettings
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute

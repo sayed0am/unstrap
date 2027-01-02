@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.logWarning
+import org.openstrap.ui.phone.LocalHideTabBar
+import org.openstrap.ui.phone.LocalPhone
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.ChipSize
@@ -18,20 +21,7 @@ import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import android.content.ClipData
-import android.content.ContentValues
-import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
-import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
-import android.util.Log
 import org.openstrap.ui.parts.OnBack
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -62,21 +52,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
-import java.io.File
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
@@ -93,8 +76,6 @@ import org.openstrap.ui.words.*
  * drawn at 1080 by 1920.
  */
 
-private const val TAG = "ShareScreen"
-
 /** The saved picture's size in px: three to each of the card's dp. */
 private const val STORY_PX_PER_DP = 3f
 
@@ -106,20 +87,20 @@ private const val SAVED_MS = 2_000L
 
 /**
  * The photo behind the card: none picked, being read (Save waits, or the card would export without it), ready, or
- * unreadable. Ready and Failed remember which [uri] they answer, so a newer pick reads as Loading at once.
+ * unreadable. Ready and Failed remember which [photo] they answer, so a newer pick reads as Loading at once.
  */
 internal sealed interface SharePhoto {
     data object None : SharePhoto
     data object Loading : SharePhoto
-    data class Ready(val uri: Uri, val bitmap: ImageBitmap) : SharePhoto
-    data class Failed(val uri: Uri) : SharePhoto
+    data class Ready(val photo: String, val bitmap: ImageBitmap) : SharePhoto
+    data class Failed(val photo: String) : SharePhoto
 }
 
-/** What to show for the picked [uri], given the latest [decoded] answer (which may still be for an earlier pick). */
-internal fun sharePhotoFor(uri: Uri?, decoded: SharePhoto): SharePhoto = when {
-    uri == null -> SharePhoto.None
-    decoded is SharePhoto.Ready && decoded.uri == uri -> decoded
-    decoded is SharePhoto.Failed && decoded.uri == uri -> decoded
+/** What to show for the picked [photo], given the latest [decoded] answer (which may still be for an earlier pick). */
+internal fun sharePhotoFor(photo: String?, decoded: SharePhoto): SharePhoto = when {
+    photo == null -> SharePhoto.None
+    decoded is SharePhoto.Ready && decoded.photo == photo -> decoded
+    decoded is SharePhoto.Failed && decoded.photo == photo -> decoded
     else -> SharePhoto.Loading
 }
 
@@ -143,12 +124,6 @@ internal fun WorkoutShareScreen(
     ShareScreen(card, route, "unstrap_${a.workout.start}.png", contentPadding, onClose)
 }
 
-/**
- * Hides the app's tab bar while it's given true: the share screen covers the whole screen, even from a page that sits
- * over the tabs (the weekly recap).
- */
-val LocalHideTabBar = androidx.compose.runtime.staticCompositionLocalOf<(Boolean) -> Unit> { {} }
-
 /** The share screen for a week's [card], from the recap's Share week. */
 @Composable
 internal fun WeekShareScreen(card: StoryCard.Week, fileName: String, onClose: () -> Unit) =
@@ -168,14 +143,14 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
         hideTabBar(true)
         onDispose { hideTabBar(false) }
     }
-    val context = LocalContext.current
-    var photoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
-    val decoded by produceState<SharePhoto>(SharePhoto.None, photoUri) {
-        value = photoUri?.let { uri ->
-            decodePhoto(context, uri)?.let { SharePhoto.Ready(uri, it) } ?: SharePhoto.Failed(uri)
+    val sharing = LocalPhone.current?.sharing
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val decoded by produceState<SharePhoto>(SharePhoto.None, picked) {
+        value = picked?.let { photo ->
+            sharing?.readPhoto(photo)?.let { SharePhoto.Ready(photo, it) } ?: SharePhoto.Failed(photo)
         } ?: SharePhoto.None
     }
-    val photoState = sharePhotoFor(photoUri, decoded)
+    val photoState = sharePhotoFor(picked, decoded)
     val photo = (photoState as? SharePhoto.Ready)?.bitmap
     val canExport = photoState !is SharePhoto.Loading
     var routeMode by rememberSaveable { mutableStateOf(StoryRoute.Line) }
@@ -184,7 +159,7 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
     val shown = remember(route, hasRoute, routeMode, hideEnds) {
         if (!hasRoute || routeMode == StoryRoute.Off) emptyList() else if (hideEnds) StoryRouteShape.trimEnds(route) else route
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) photoUri = uri }
+    val pick = sharing?.photoPicker { picked = it } ?: {}
 
     // Save and Share draw the card again off screen at 1080 by 1920, record it, and turn the recording into a PNG.
     var export by remember { mutableStateOf<Export?>(null) }
@@ -200,16 +175,10 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
         // Clearing export ends this effect, so it waits until the picture has gone where it's going.
         try {
             recorded.await()
-            val picture = catching { layer.toImageBitmap().asAndroidBitmap().let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it } }
-                .onFailure { Log.w(TAG, "drawing the card failed", it) }.getOrNull()
+            val picture = catching { layer.toImageBitmap() }.onFailure { logWarning("drawing the card to share failed: $it") }.getOrNull()
             when {
-                picture == null -> if (doing == Export.Save) saved = false
-                doing == Export.Save -> saved = withContext(Dispatchers.IO) { StoryFiles.saveToGallery(context, picture, fileName) }
-                else -> withContext(Dispatchers.IO) { StoryFiles.forSharing(context, picture) }?.let { uri ->
-                    val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).also { it.clipData = ClipData.newRawUri(null, uri) }
-                    context.startActivity(Intent.createChooser(send, null))
-                }
+                doing == Export.Save -> saved = picture != null && sharing?.savePicture(picture, fileName) == true
+                picture != null -> sharing?.picture(picture)
             }
         } finally {
             export = null
@@ -274,12 +243,12 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                     HaloChip(
                         stringResource(if (photo != null) Res.string.glow_share_change_photo else Res.string.glow_share_add_photo),
-                        { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, icon = AppIcons.Image,
+                        pick, icon = AppIcons.Image,
                         size = ChipSize.Main,
                     )
                     // Remove sits beside Change in red (board HaloSharePhoto).
                     if (photo != null) HaloButton(
-                        stringResource(Res.string.glow_share_remove_photo), { photoUri = null },
+                        stringResource(Res.string.glow_share_remove_photo), { picked = null },
                         size = HaloButtonSize.Card, variant = HaloButtonVariant.Destructive, icon = AppIcons.X,
                     )
                 }
@@ -328,58 +297,3 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
 
 /** The tallest the preview grows on a big screen. */
 private val MaxPreviewHeight = 560.dp
-
-/** [uri] from the photo picker as a bitmap no bigger than the saved picture needs, upright; null when it can't be read. */
-private suspend fun decodePhoto(context: Context, uri: Uri): ImageBitmap? = withContext(Dispatchers.IO) {
-    runCatching {
-        val source = ImageDecoder.createSource(context.contentResolver, uri)
-        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            val w = info.size.width
-            val h = info.size.height
-            // Enough to cover 1080 by 1920 once cropped, never more.
-            val scale = maxOf(1080f / w, 1920f / h)
-            if (scale < 1f) decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        }.asImageBitmap()
-    }.onFailure { Log.w(TAG, "reading the photo failed", it) }.getOrNull()
-}
-
-/** Where a card's picture goes: the gallery, or a cached file another app can read for a moment. */
-internal object StoryFiles {
-    /** The gallery folder, under Pictures. */
-    const val FOLDER = "unstrap"
-
-    /** The FileProvider's authority after the package name, as in the manifest. */
-    const val AUTHORITY_SUFFIX = ".share"
-
-    /** Writes [bitmap] as a PNG named [name] to Pictures/OpenStrap, and true once it's there. */
-    fun saveToGallery(context: Context, bitmap: Bitmap, name: String): Boolean = runCatching {
-        val resolver = context.contentResolver
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + FOLDER)
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-        }
-        val uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values) ?: return false
-        // A half written picture is removed, and the failure goes on to the log below.
-        var done = false
-        try {
-            val written = resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } == true
-            check(written) { "nothing written" }
-            resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
-            done = true
-        } finally {
-            if (!done) resolver.delete(uri, null, null)
-        }
-        true
-    }.onFailure { Log.w(TAG, "saving the card failed", it) }.getOrDefault(false)
-
-    /** [bitmap] as a PNG in the cache, behind the app's FileProvider; null when it can't be written. */
-    fun forSharing(context: Context, bitmap: Bitmap): Uri? = runCatching {
-        val dir = File(context.cacheDir, "share").apply { mkdirs() }
-        val file = File(dir, "workout.png")
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        FileProvider.getUriForFile(context, context.packageName + AUTHORITY_SUFFIX, file)
-    }.onFailure { Log.w(TAG, "writing the card to share failed", it) }.getOrNull()
-}

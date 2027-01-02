@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.parts.HaloButton

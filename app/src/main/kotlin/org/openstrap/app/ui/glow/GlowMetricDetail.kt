@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HoldLiveHeartRate
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays
@@ -95,7 +97,7 @@ fun GlowMetricDetailScreen(
     // Live only on today's heart rate by day, and only with the strap connected.
     val heartToday = !night && metric == Metric.HeartRate && isToday
     val live = liveHeartRate.takeIf { heartToday && canUseLive }
-    org.openstrap.app.ui.components.HoldLiveHeartRate(heartToday && canUseLive)
+    HoldLiveHeartRate(heartToday && canUseLive)
     var scrub by remember(metric, night, range, end) { mutableStateOf<DetailHeadline?>(null) }
     var info by rememberSaveable(metric, night) { mutableStateOf(false) }
     // A count's goal bar shows on the day (board HaloDetailSteps).
@@ -371,7 +373,7 @@ private fun detailFigures(
     normal: History.Normal?, value: Float?, weekAverage: Float?, nightly: Boolean, goal: Int, countDays: List<DayStat>,
 ): List<Pair<String?, String>>? {
     // Figures are text, not dots: a count keeps the language's grouping, as the rows and "of 8,000" beside it do.
-    val locale = if (metric == Metric.Steps) androidx.compose.ui.platform.LocalConfiguration.current.locales[0] else Units.DOT_LOCALE
+    val locale = if (metric == Metric.Steps) phoneLocale() else Units.DOT_LOCALE
     fun show(v: Float?) = v?.let { "${metric.format(it, locale)} ${metric.unit}".trim() }
     return when {
         metric in SIGNALS -> {

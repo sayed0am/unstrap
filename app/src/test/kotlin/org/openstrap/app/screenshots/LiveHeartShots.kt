@@ -6,7 +6,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Before
 import org.junit.Test
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen

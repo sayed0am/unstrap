@@ -45,7 +45,7 @@ import androidx.glance.unit.ColorProvider
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutColors

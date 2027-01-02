@@ -18,7 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.flowOf
 import org.openstrap.app.AppContainer
 import org.openstrap.core.scores.Days
-import org.openstrap.app.data.settings.age
+import org.openstrap.core.settings.age
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.Score

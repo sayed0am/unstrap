@@ -32,7 +32,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import okio.buffer
 import okio.sink
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.core.backup.DataJobs
 import org.openstrap.core.catching
 import org.openstrap.core.phone.BackupOutcome

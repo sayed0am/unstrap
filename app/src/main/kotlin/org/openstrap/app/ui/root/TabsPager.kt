@@ -4,6 +4,8 @@
 
 package org.openstrap.app.ui.root
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import kotlinx.datetime.LocalTime
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.DragInteraction
@@ -31,7 +33,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import org.openstrap.app.AppContainer
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.ui.parts.GrowProgress
@@ -179,16 +181,16 @@ internal fun TabsPager(
 ) {
     val tab = nav.tab.current
     val pager = rememberPagerState(initialPage = tab) { Tab.entries.size }
-    val swiped = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    var swiped by remember { mutableStateOf(false) }
     LaunchedEffect(tab) {
         if (pager.currentPage != tab) {
-            swiped.set(false)
+            swiped = false
             pager.animateScrollToPage(tab, animationSpec = tween(Motion.SWIFT, easing = Motion.easing))
         }
     }
     LaunchedEffect(pager) {
-        launch { pager.interactionSource.interactions.collect { if (it is DragInteraction.Start) swiped.set(true) } }
-        snapshotFlow { pager.settledPage }.collect { nav.settled(it, swiped.get()) }
+        launch { pager.interactionSource.interactions.collect { if (it is DragInteraction.Start) swiped = true } }
+        snapshotFlow { pager.settledPage }.collect { nav.settled(it, swiped) }
     }
     val currentDetail = nav.stack(nav.current).lastOrNull()
     LaunchedEffect(currentDetail) {

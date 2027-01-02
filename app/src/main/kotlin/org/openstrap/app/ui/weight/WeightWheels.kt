@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.weight
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.decimalMark
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -17,8 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.data.settings.Units
+import org.openstrap.app.presentation.BodyUnits
 import org.openstrap.app.ui.alarms.NumberWheels
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.ui.theme.AppType
@@ -43,7 +44,7 @@ private val TenthsWheelWidth = 32.sp
 @Stable
 internal class WeightPick(private val initial: Float?, private val imperial: Boolean, saved: Int? = null) {
     val range = if (imperial) WEIGHT_LB else WEIGHT_KG
-    private val shown: Int? = initial?.let { Units.tenths(if (imperial) Units.kgToLb(it) else it) }
+    private val shown: Int? = initial?.let { BodyUnits.tenths(if (imperial) BodyUnits.kgToLb(it) else it) }
     private val start: Int = (saved ?: shown ?: ((if (imperial) DEFAULT_WEIGHT_LB else DEFAULT_WEIGHT_KG) * TENTHS))
         .coerceIn(range.first * TENTHS, range.last * TENTHS)
     var whole by mutableIntStateOf(start / TENTHS)
@@ -55,7 +56,7 @@ internal class WeightPick(private val initial: Float?, private val imperial: Boo
     val kg: Float
         get() {
             val value = picked / TENTHS.toFloat()
-            return if (initial != null && picked == shown) initial else if (imperial) Units.lbToKg(value) else value
+            return if (initial != null && picked == shown) initial else if (imperial) BodyUnits.lbToKg(value) else value
         }
 
     companion object {
@@ -83,7 +84,7 @@ internal fun WeightWheels(pick: WeightPick, imperial: Boolean) {
             pick.range.toList(), pick.whole, { pick.whole = it }, { it.toString() },
             Modifier.width(wholeWidth).semantics { contentDescription = wholeName }, Alignment.End,
         )
-        Text(Units.decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = AppType.wheelChosen)
+        Text(decimalMark().toString(), Modifier.padding(horizontal = Space.S4), color = Color.White, style = AppType.wheelChosen)
         Wheel(
             (0 until TENTHS).toList(), pick.tenths, { pick.tenths = it }, { it.toString() },
             Modifier.width(tenthsWidth).semantics { contentDescription = tenthsName }, Alignment.Start,

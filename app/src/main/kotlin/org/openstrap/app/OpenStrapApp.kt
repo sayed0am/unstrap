@@ -96,10 +96,10 @@ class AppContainer(val app: Application) {
     )
     /** The buzz before bed (issue #87). */
     val bedtimeBuzz = org.openstrap.app.device.BedtimeBuzz(
-        app, appScope, settings, strap, health, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording },
+        app, appScope, settings, strap, health, recording = { workout.state.value is org.openstrap.core.workout.WorkoutState.Recording },
     )
     val updater = org.openstrap.app.update.AppUpdater(
-        app, settings, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording }, scope = appScope,
+        app, settings, recording = { workout.state.value is org.openstrap.core.workout.WorkoutState.Recording }, scope = appScope,
     )
     /** A GPS workout's route along the roads, for the route card; the road tiles it reads are kept in the cache dir. */
     val routeSnapper = org.openstrap.app.maps.RouteSnapper(

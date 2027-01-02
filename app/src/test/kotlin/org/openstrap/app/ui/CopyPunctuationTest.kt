@@ -23,6 +23,10 @@ class CopyPunctuationTest {
     /** Literals that are never shown, by file and exact text, each with why. Prefer fixing the string. */
     private val allowed = mapOf(
         ("ui/zepp/ZeppSignIn.kt" to "; ") to "Joins cookies into the Cookie header sent to Zepp, never shown",
+        ("ui/workout/GpxWriter.kt" to "&amp;") to "How a file for other apps spells a sign, never shown",
+        ("ui/workout/GpxWriter.kt" to "&lt;") to "How a file for other apps spells a sign, never shown",
+        ("ui/workout/GpxWriter.kt" to "&gt;") to "How a file for other apps spells a sign, never shown",
+        ("ui/workout/GpxWriter.kt" to "&quot;") to "How a file for other apps spells a sign, never shown",
     )
 
     private val root: File = SourceTree.root

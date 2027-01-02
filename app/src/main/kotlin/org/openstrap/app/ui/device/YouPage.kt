@@ -27,7 +27,6 @@ import org.openstrap.core.settings.BackupState
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.HealthConnectAuto
 import org.openstrap.core.settings.UserProfile
-import java.util.concurrent.TimeUnit.MINUTES
 import org.openstrap.ui.words.*
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
@@ -43,8 +42,8 @@ fun goalsLine(goals: Goals, locale: PhoneLocale = phoneLocale(), strings: String
 fun sleepGoalLine(goals: Goals, needMinutes: Int, strings: Strings = Strings.app): String =
     strings.format(
         Res.string.you_sleep_goal_line,
-        Units.duration(MINUTES.toSeconds(goals.sleepMinutes.toLong())),
-        Units.duration(MINUTES.toSeconds(needMinutes.toLong())),
+        Units.duration(goals.sleepMinutes * Units.MINUTE_S),
+        Units.duration(needMinutes * Units.MINUTE_S),
     )
 
 /**

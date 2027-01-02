@@ -49,7 +49,7 @@ class MomentWidget : LoadingWidget<MomentWidget.Shown>(WidgetKind.Moment) {
         val model = load(data, context.widgets)
         // While a workout records, Moment shows Start's recording card, so the two never disagree (workout-rules.md,
         // section 7, rule 1).
-        val recording = if (model.recording != null && data.start?.state is org.openstrap.app.device.WorkoutState.Recording) {
+        val recording = if (model.recording != null && data.start?.state is org.openstrap.core.workout.WorkoutState.Recording) {
             StartWidget.load(data)
         } else null
         return Shown(model, recording)

@@ -1,15 +1,15 @@
-package org.openstrap.app.data.settings
+package org.openstrap.app.presentation
 
 import org.openstrap.core.settings.UserProfile.Companion.CM_PER_INCH
 import org.openstrap.core.settings.UserProfile.Companion.KG_PER_LB
-import java.text.DecimalFormatSymbols
-import java.util.Locale
+import org.openstrap.ui.presentation.decimalMark
 import kotlin.math.roundToInt
 import org.openstrap.ui.words.*
 
 /** Body measurement conversions. The profile is stored metric; imperial is only for entry and display. */
-object Units {
+object BodyUnits {
     private const val TENTHS = 10
+    private const val INCHES_A_FOOT = 12
 
     fun kgToLb(kg: Float): Float = kg / KG_PER_LB
     fun lbToKg(lb: Float): Float = lb * KG_PER_LB
@@ -17,16 +17,13 @@ object Units {
     /** 178 cm -> 5 ft 10 in (rounded to the nearest inch, never "5 ft 12 in"). */
     fun cmToFeetInches(cm: Int): Pair<Int, Int> {
         val inches = (cm / CM_PER_INCH).roundToInt()
-        return inches / 12 to inches % 12
+        return inches / INCHES_A_FOOT to inches % INCHES_A_FOOT
     }
 
-    fun feetInchesToCm(feet: Int, inches: Int): Int = ((feet * 12 + inches) * CM_PER_INCH).roundToInt()
+    fun feetInchesToCm(feet: Int, inches: Int): Int = ((feet * INCHES_A_FOOT + inches) * CM_PER_INCH).roundToInt()
 
     /** A weight in whole tenths, as it is shown and picked: 78.44 is 784. */
     fun tenths(weight: Float): Int = (weight * TENTHS).roundToInt()
-
-    /** What goes before the tenths in the phone's language: "." or ",". */
-    fun decimalMark(locale: Locale = Locale.getDefault()): Char = DecimalFormatSymbols.getInstance(locale).decimalSeparator
 
     /** "78.4 kg" or "172.8 lb", and "78 kg" when there are no tenths. */
     fun formatWeight(kg: Float, imperial: Boolean, strings: Strings = Strings.app): String {

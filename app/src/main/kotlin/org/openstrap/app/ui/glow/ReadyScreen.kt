@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.phone.LocalPhone
+import org.openstrap.ui.parts.HoldLiveHeartRate
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ChipSize
 import org.openstrap.ui.parts.HaloBanner
@@ -21,8 +23,6 @@ import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.parts.TrendBad
 import org.openstrap.ui.parts.TrendGood
 import org.openstrap.ui.theme.AppType
-import android.content.Intent
-import android.provider.Settings
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,13 +42,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.device.WorkoutLocation
-import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.shortName
 import org.openstrap.ui.parts.HapticEvent
@@ -149,10 +145,10 @@ fun GlowWorkoutReadyScreen(
     var draft by rememberSaveable(key, settings.goal, settings.structure, structure, stateSaver = GoalDraftSaver) {
         mutableStateOf(goalDraft(settings, structure))
     }
-    val context = LocalContext.current
-    var locationOn by remember { mutableStateOf(locationAvailable(context)) }
+    val location = LocalPhone.current?.location
+    var locationOn by remember { mutableStateOf(location?.ready() == true) }
     LifecycleResumeEffect(Unit) {
-        locationOn = locationAvailable(context)
+        locationOn = location?.ready() == true
         onPauseOrDispose { }
     }
     val outdoor = Workouts.gpsOffered(sportType, indoor)
@@ -181,18 +177,17 @@ fun GlowWorkoutReadyScreen(
     }
     // GPS warms up while Ready shows, so the fix is often there by Start.
     var accuracy by remember(useGps) { mutableStateOf<Float?>(null) }
-    if (useGps) DisposableEffect(Unit) {
-        val location = WorkoutLocation(context) { accuracy = it.accuracy }
-        location.start()
-        onDispose { location.stop() }
+    if (useGps && location != null) DisposableEffect(Unit) {
+        val stop = location.listen { accuracy = it }
+        onDispose { stop() }
     }
     val haptics = rememberHaptics()
     // Keeps the live heart rate coming for the top bar.
-    org.openstrap.app.ui.components.HoldLiveHeartRate()
+    HoldLiveHeartRate()
     val nowMillis by rememberNowMillis()
     val turnOnLocation = {
-        if (!WorkoutLocation.granted(context)) onTurnOnLocation { locationOn = locationAvailable(context) }
-        else context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        if (location?.allowed() != true) onTurnOnLocation { locationOn = location?.ready() == true }
+        else location.openSettings()
     }
     // The sport picker opens like a deeper screen and a pick slides Ready back in on the new sport (user, 2026-11-06:
     // the swap was a cut both ways).
@@ -389,21 +384,21 @@ private val GoalDraftSaver = androidx.compose.runtime.saveable.listSaver<GoalDra
  */
 @Composable
 private fun StrapHeldNotice(connection: ConnectionState) {
-    val container = (LocalContext.current.applicationContext as? OpenStrapApp)?.container ?: return
-    val held by container.settings.heldDisconnected.collectAsStateWithLifecycle(false)
+    val phone = LocalPhone.current ?: return
+    val held by phone.settings.heldDisconnected.collectAsStateWithLifecycle(false)
     val away = connection == ConnectionState.Disconnected || connection == ConnectionState.BluetoothOff ||
         connection is ConnectionState.Failed
     if (!held || !away) return
     HaloBanner(
         BannerKind.Info, stringResource(Res.string.glow_ready_strap_disconnected), icon = AppIcons.Bluetooth,
-        action = stringResource(Res.string.glow_ready_connect), onAction = container.strap::connect,
+        action = stringResource(Res.string.glow_ready_connect), onAction = phone.strap::connect,
     )
 }
 
 /** The strap in one line with its dot, on Choose: "Strap ready, 72 bpm". */
 @Composable
 internal fun StrapLine(connection: ConnectionState, liveHeartRate: Int?) {
-    org.openstrap.app.ui.components.HoldLiveHeartRate()
+    HoldLiveHeartRate()
     StatusDot(
         StartCopy.strapLine(connection, liveHeartRate), if (connection is ConnectionState.Connected) TrendGood else TrendBad,
         Modifier.padding(horizontal = Space.S4),

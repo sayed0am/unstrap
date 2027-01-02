@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HoldLiveHeartRate
 import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.UsualSteps
@@ -192,7 +193,7 @@ fun GlowActivityScreen(
     val heartPoints = state.pai?.total ?: stored[state.date]?.total
     val r = recovery
     val live = liveHeartRate?.takeIf { isToday }
-    org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
+    HoldLiveHeartRate(isToday)
     val slots = activityCards(ActivityFacts(isToday = isToday, suggestion = suggestion != null, live = live != null))
     val restingRange = rememberNormal(Metric.RestingHr, state.date, history)
     // A partial day lowers the steps and the day's totals: those two cards carry the tag (spec 4.3).

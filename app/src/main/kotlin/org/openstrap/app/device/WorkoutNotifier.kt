@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.core.scores.phoneZone
 import android.app.Notification
 import android.app.NotificationChannel

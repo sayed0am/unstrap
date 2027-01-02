@@ -1,10 +1,10 @@
 package org.openstrap.app.ui.components
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.phone.rememberNotice
 import org.openstrap.ui.parts.HapticEvent
 import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.theme.Space
-import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,12 +49,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.device.SyncSkip
+import org.openstrap.core.strap.SyncSkip
 import org.openstrap.core.strap.SyncState
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.ui.theme.AppIcons
@@ -83,7 +82,7 @@ fun PullToSync(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val context = LocalContext.current
+    val say = rememberNotice()
     val syncFailed = stringResource(Res.string.day_pull_sync_failed, DATA_ON_STRAP)
     val notConnected = stringResource(Res.string.day_pull_not_connected)
     val haptics = LocalHapticFeedback.current
@@ -106,7 +105,7 @@ fun PullToSync(
                 started = false
                 if (syncNow is SyncState.Failed) {
                     feedback.perform(HapticEvent.SyncFailed)
-                    Toast.makeText(context, syncFailed, Toast.LENGTH_SHORT).show()
+                    say(syncFailed)
                 } else haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
             }
             // The strap busy or dropping: a sync that doesn't start soon just lets go.
@@ -121,7 +120,7 @@ fun PullToSync(
         onRefresh = {
             if (!connected) {
                 feedback.perform(HapticEvent.SyncFailed)
-                Toast.makeText(context, notConnected, Toast.LENGTH_SHORT).show()
+                say(notConnected)
             } else {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 pulled = true

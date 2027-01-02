@@ -23,8 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.datetime.LocalDate
-import org.openstrap.app.data.settings.Units
-import org.openstrap.app.data.settings.age
+import org.openstrap.app.presentation.BodyUnits
+import org.openstrap.core.settings.age
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.presentation.activityLevels
 import org.openstrap.ui.parts.HaloButton
@@ -57,8 +57,8 @@ fun UserProfile.summary(strings: Strings = Strings.app): String =
                 },
             )
         },
-        weightKg?.let { Units.formatWeight(it, usesImperial) },
-        heightCm?.let { Units.formatHeight(it, usesImperial) },
+        weightKg?.let { BodyUnits.formatWeight(it, usesImperial) },
+        heightCm?.let { BodyUnits.formatHeight(it, usesImperial) },
     ).joinToString(", ")
 
 /**
@@ -181,7 +181,7 @@ fun ProfileScreen(
                     trail = { RowTrail.Chevron() }, onClick = onWeight,
                 )
                 NavRow(
-                    stringResource(Res.string.you_profile_height), heightValue?.let { Units.formatHeight(it, imperial) } ?: notSet,
+                    stringResource(Res.string.you_profile_height), heightValue?.let { BodyUnits.formatHeight(it, imperial) } ?: notSet,
                     onClick = { sheet = "height" },
                 )
             }
@@ -244,11 +244,11 @@ fun ProfileScreen(
         )
         // Saving the number the sheet opened with leaves the height as it was, unrounded.
         "height" -> if (imperial) {
-            val shown = heightValue?.let { Units.cmToFeetInches(it).let { (f, i) -> f * 12 + i } }
+            val shown = heightValue?.let { BodyUnits.cmToFeetInches(it).let { (f, i) -> f * 12 + i } }
             StepperSheet(
                 stringResource(Res.string.you_profile_height), shown ?: DEFAULT_HEIGHT_IN, 40..98,
                 onSave = { total ->
-                    if (total != shown) heightCm = Units.feetInchesToCm(total / 12, total % 12)
+                    if (total != shown) heightCm = BodyUnits.feetInchesToCm(total / 12, total % 12)
                     sheet = null
                 },
                 onDismiss = { sheet = null }, format = { "${it / 12}′${it % 12}″" },

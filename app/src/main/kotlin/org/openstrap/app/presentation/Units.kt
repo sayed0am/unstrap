@@ -52,6 +52,9 @@ import org.openstrap.ui.words.*
 // One entry point for every number a person reads, so each format has one home and one rule.
 @Suppress("TooManyFunctions")
 object Units {
+    /** A minute, for lengths kept in minutes and written from seconds ([duration]). */
+    const val MINUTE_S = 60L
+
     /** The locale for text drawn in the dot font: ASCII digits and a dot decimal mark. */
     val DOT_LOCALE: PhoneLocale = PLAIN_LOCALE
 

@@ -22,7 +22,9 @@ import platform.Foundation.NSNumberFormatterRoundHalfUp
 import platform.Foundation.NSString
 import platform.Foundation.NSTimeZone
 import platform.Foundation.currentLocale
+import platform.Foundation.decimalSeparator
 import platform.Foundation.localeIdentifier
+import platform.Foundation.localizedStandardCompare
 import platform.Foundation.stringByFoldingWithOptions
 import platform.Foundation.timeZoneForSecondsFromGMT
 import platform.Foundation.uppercaseStringWithLocale
@@ -91,6 +93,13 @@ actual fun PhoneLocale.firstDay(): DayOfWeek {
     // Apple counts from Sunday, which is 1.
     return DayOfWeek((calendar.firstWeekday.toInt() + DAYS_A_WEEK - 2) % DAYS_A_WEEK + 1)
 }
+
+actual fun decimalMark(locale: PhoneLocale): Char = locale.ns.decimalSeparator.single()
+
+actual fun amPmNames(locale: PhoneLocale): List<String> = dates("", locale).run { listOf(AMSymbol, PMSymbol) }
+
+@Suppress("CAST_NEVER_SUCCEEDS")
+actual fun nameOrder(): Comparator<String> = Comparator { a, b -> (a as NSString).localizedStandardCompare(b).toInt() }
 
 private const val DAYS_A_WEEK = 7
 

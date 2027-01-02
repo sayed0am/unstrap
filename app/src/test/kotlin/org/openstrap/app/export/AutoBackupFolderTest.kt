@@ -33,7 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.phone.Restored

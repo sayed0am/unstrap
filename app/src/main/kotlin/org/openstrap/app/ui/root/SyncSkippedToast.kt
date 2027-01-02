@@ -1,29 +1,28 @@
 package org.openstrap.app.ui.root
 
-import android.widget.Toast
+import org.openstrap.ui.phone.rememberNotice
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.Flow
-import org.openstrap.app.device.SyncSkip
+import org.openstrap.core.strap.SyncSkip
 import org.openstrap.ui.words.*
 
 /** Says why a sync the user asked for, from a pull or a Sync now button, sent nothing. Once for the whole app. */
 @Composable
 internal fun SyncSkippedToast(skipped: Flow<SyncSkip>) {
-    val context = LocalContext.current
+    val say = rememberNotice()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(skipped, lifecycle, context) {
+    LaunchedEffect(skipped, lifecycle, say) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             skipped.collect {
                 val text = when (it) {
                     SyncSkip.UpToDate -> Res.string.day_pull_up_to_date
                     SyncSkip.JustTried -> Res.string.day_pull_just_tried
                 }
-                Toast.makeText(context, Strings.app.get(text), Toast.LENGTH_SHORT).show()
+                say(Strings.app.get(text))
             }
         }
     }

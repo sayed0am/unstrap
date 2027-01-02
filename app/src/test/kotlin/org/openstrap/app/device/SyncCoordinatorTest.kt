@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.strap.SyncSkip
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope

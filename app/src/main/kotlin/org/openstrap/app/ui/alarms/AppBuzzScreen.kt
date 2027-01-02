@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.alarms
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.searchable
+import org.openstrap.ui.presentation.nameOrder
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,8 +50,6 @@ import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.ui.alarms.AppBuzzViewModel
-import java.text.Collator
-import java.text.Normalizer
 import org.openstrap.ui.words.*
 
 /** An app as its row shows it. [name] is its package name once it's gone from the phone, so it can still be removed. */
@@ -77,14 +77,11 @@ internal fun appsToAdd(apps: AppBuzzes, names: Map<String, String>, query: Strin
         .map { (app, name) -> AppRow(app, name) }.byName()
 
 /** By name as the phone's language sorts, É next to E. */
-private fun List<AppRow>.byName(): List<AppRow> {
-    val collator = Collator.getInstance()
-    return sortedWith { a, b -> collator.compare(a.name, b.name) }
-}
+private fun List<AppRow>.byName(): List<AppRow> = sortedWith(compareBy(nameOrder()) { it.name })
 
 /** The heading [name] is listed under: its first letter, A to Z without an accent, or # for anything else. */
 internal fun appHeading(name: String): Char =
-    Normalizer.normalize(name.take(1), Normalizer.Form.NFD).firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
+    name.take(1).searchable().firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
 
 /**
  * Apps that buzz (issue #77, boards HaloAppBuzz and HaloAppBuzzSheet), opened from Phone alerts: the apps the person

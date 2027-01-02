@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.alarms
 
-import android.content.Context
-import android.view.accessibility.AccessibilityManager
+import org.openstrap.ui.parts.screenReaderOn
+import org.openstrap.ui.presentation.amPmNames
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.background
@@ -54,7 +54,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
@@ -67,7 +66,6 @@ import kotlinx.coroutines.flow.first
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import java.text.DateFormatSymbols
 import kotlin.math.abs
 
 /*
@@ -118,7 +116,7 @@ internal fun TimeWheels(initial: Int, onChange: (Int) -> Unit, modifier: Modifie
             Modifier.width(HourWheelWidth), round = true,
         )
         if (!use24Hour) {
-            val names = remember { DateFormatSymbols.getInstance().amPmStrings }
+            val names = remember { amPmNames() }
             Wheel(
                 listOf(0, 1), hour / HALF_DAY, { hour = hour % HALF_DAY + it * HALF_DAY }, { names[it] },
                 Modifier.width(MeridiemWheelWidth), follow = true,
@@ -227,9 +225,9 @@ internal fun WheelScope.Wheel(
     values: List<Int>, chosen: Int, onPick: (Int) -> Unit, label: (Int) -> String, modifier: Modifier = Modifier,
     align: Alignment.Horizontal = Alignment.CenterHorizontally, round: Boolean = false, follow: Boolean = false,
 ) {
-    val context = LocalContext.current
+    val reader = screenReaderOn()
     // TalkBack steps through the rows one by one, and would never get past a wheel without an end.
-    val laps = rememberSaveable { if (round && !touchExploration(context)) LAPS else 1 }
+    val laps = rememberSaveable { if (round && !reader) LAPS else 1 }
     val start = remember { laps / 2 * values.size + values.indexOf(chosen).coerceAtLeast(0) }
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val rows = remember(state, values, laps) { WheelRows(state, values, laps) }
@@ -311,7 +309,3 @@ private class WheelRows(private val state: LazyListState, private val values: Li
 /** The rows from [from] to [to] on a wheel of [size]: down is positive, and the short way when it goes [round]. */
 internal fun turn(from: Int, to: Int, size: Int, round: Boolean): Int =
     if (round) (to - from + size + size / 2).mod(size) - size / 2 else to - from
-
-/** Whether a screen reader is on that moves through the page by touch, as TalkBack does. */
-private fun touchExploration(context: Context): Boolean =
-    context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true

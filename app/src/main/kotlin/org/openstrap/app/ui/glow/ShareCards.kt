@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.drawing.drawSoftLine
 import org.openstrap.core.scores.radians
 import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.phoneZone
@@ -43,11 +44,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.buildAnnotatedString
@@ -527,6 +525,9 @@ private fun PhotoFade() {
     }
 }
 
+/** How strong the glow round the route is. */
+private const val ROUTE_GLOW = 150 / 255f
+
 /** The route as a white line with a soft white glow round it, fitted into the space it's given. */
 @Composable
 private fun RouteLine(route: List<Route.Point>, modifier: Modifier) {
@@ -535,17 +536,7 @@ private fun RouteLine(route: List<Route.Point>, modifier: Modifier) {
         if (points.size < 2) return@Canvas
         val path = Path().apply { moveTo(points[0].x, points[0].y); points.drop(1).forEach { lineTo(it.x, it.y) } }
         // The glow: one blurred stroke under the line, so it fades smoothly instead of in steps.
-        drawIntoCanvas { canvas ->
-            val glow = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                style = android.graphics.Paint.Style.STROKE
-                strokeWidth = 8.dp.toPx()
-                strokeCap = android.graphics.Paint.Cap.ROUND
-                strokeJoin = android.graphics.Paint.Join.ROUND
-                color = android.graphics.Color.argb(150, 255, 255, 255)
-                maskFilter = android.graphics.BlurMaskFilter(8.dp.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
-            }
-            canvas.nativeCanvas.drawPath(path.asAndroidPath(), glow)
-        }
+        drawSoftLine(path, Color.White.copy(alpha = ROUTE_GLOW), width = 8.dp.toPx(), blur = 8.dp.toPx())
         drawPath(path, Color.White, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

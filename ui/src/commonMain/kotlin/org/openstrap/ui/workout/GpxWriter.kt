@@ -1,9 +1,10 @@
-package org.openstrap.app.export
+package org.openstrap.ui.workout
 
-import java.time.Instant
-import java.util.Locale
 import kotlin.math.abs
+import kotlin.time.Instant
 import org.openstrap.core.scores.Route
+import org.openstrap.ui.presentation.PLAIN_LOCALE
+import org.openstrap.ui.presentation.decimalNumber
 
 /** A workout's route as GPX 1.1 with Garmin's heart-rate extension, for sharing to other apps. */
 object GpxWriter {
@@ -42,8 +43,8 @@ object GpxWriter {
             prev = p
             gap = false
             sb.append("<trkpt lat=\"").append(coord(p.lat)).append("\" lon=\"").append(coord(p.lon)).append("\">")
-            p.altitude?.let { sb.append("<ele>").append(String.format(Locale.ROOT, "%.1f", it)).append("</ele>") }
-            sb.append("<time>").append(Instant.ofEpochSecond(p.t)).append("</time>")
+            p.altitude?.let { sb.append("<ele>").append(decimalNumber(it, 1, PLAIN_LOCALE)).append("</ele>") }
+            sb.append("<time>").append(Instant.fromEpochSeconds(p.t)).append("</time>")
             hrAt(p.t)?.let {
                 sb.append("<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>").append(it)
                 sb.append("</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>")
@@ -55,7 +56,10 @@ object GpxWriter {
         return sb.toString()
     }
 
-    private fun coord(v: Double) = String.format(Locale.ROOT, "%.7f", v)
+    /** About a centimetre. */
+    private const val DEGREE_PLACES = 7
+
+    private fun coord(v: Double) = decimalNumber(v, DEGREE_PLACES, PLAIN_LOCALE)
 
     private fun escape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }

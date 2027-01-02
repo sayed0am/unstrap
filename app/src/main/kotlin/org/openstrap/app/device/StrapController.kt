@@ -1,9 +1,10 @@
 package org.openstrap.app.device
 
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.strap.SyncSkip
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.strap.StepTotals
 import org.openstrap.core.strap.StrapInfo
@@ -12,14 +13,6 @@ import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsGroup
-
-/** Why a sync the user asked for sent nothing. */
-enum class SyncSkip {
-    /** The last good sync was under 2 minutes ago. */
-    UpToDate,
-    /** The last sync started under a minute ago and didn't end well. */
-    JustTried,
-}
 
 /**
  * Settings group 0x00 as read at connect time, whose resource versions the firmware check sends (codemap 07 §1.4). Null

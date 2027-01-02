@@ -37,8 +37,8 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.emptyFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.device.inProgress
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.workout.inProgress
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.SummaryRewards

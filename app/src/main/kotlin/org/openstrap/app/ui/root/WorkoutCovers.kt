@@ -5,7 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 
 /**
  * Whether the workout layer hides everything under it: the live screen (not when tucked into its capsule), the summary,

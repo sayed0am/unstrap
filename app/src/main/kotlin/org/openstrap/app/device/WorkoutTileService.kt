@@ -1,5 +1,7 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.inProgress
+import org.openstrap.core.workout.WorkoutState
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build

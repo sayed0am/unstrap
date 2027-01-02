@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HoldLiveHeartRate
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.Healthspan
@@ -206,7 +207,7 @@ fun GlowTodayScreen(
     /** Opens the ready screen on its sport list. */
     onOtherSport: () -> Unit = {},
     /** A workout recording now: the hero during a workout leads back to it ([WorkoutShortcut]). */
-    running: org.openstrap.app.device.WorkoutState.Recording? = null,
+    running: org.openstrap.core.workout.WorkoutState.Recording? = null,
     onOpenRunning: () -> Unit = {},
     /** The live workout's glance and what its hero does (workouts spec 2.10). */
     liveHero: LiveHeroHooks = LiveHeroHooks(),
@@ -249,7 +250,7 @@ fun GlowTodayScreen(
     val zone = phoneZone()
     val now = Clock.System.now()
     val isToday = state.date == now.toLocalDateTime(zone).date
-    org.openstrap.app.ui.components.HoldLiveHeartRate(isToday)
+    HoldLiveHeartRate(isToday)
     val rec = recovery
     val lastWorkout = workouts.maxByOrNull { it.end }
     val ctx = TodayContext(
@@ -511,7 +512,7 @@ private fun LoadingHero(modifier: Modifier) {
 @Composable
 private fun Hero(
     ctx: TodayContext, strap: TodayStrap, pairing: PairStep?, lightAngle: Float?, bedtime: LocalTime?,
-    running: org.openstrap.app.device.WorkoutState.Recording?, onOpenRunning: () -> Unit, liveHero: LiveHeroHooks,
+    running: org.openstrap.core.workout.WorkoutState.Recording?, onOpenRunning: () -> Unit, liveHero: LiveHeroHooks,
     onStartSport: (Int) -> Unit, onOtherSport: () -> Unit, onPair: () -> Unit, onSyncNow: () -> Unit,
     onOpenRecovery: () -> Unit, onOpenWorkout: (Long) -> Unit, onRetryRecovery: () -> Unit,
     /**
@@ -810,7 +811,7 @@ class LiveHeroHooks(
  * quiet strip, so the two never look alike. Says when it's on screen, for the floating bar.
  */
 @Composable
-private fun DuringHero(r: org.openstrap.app.device.WorkoutState.Recording, onOpen: () -> Unit, hooks: LiveHeroHooks, modifier: Modifier) {
+private fun DuringHero(r: org.openstrap.core.workout.WorkoutState.Recording, onOpen: () -> Unit, hooks: LiveHeroHooks, modifier: Modifier) {
     val glance = hooks.glance() ?: return
     val onShown by rememberUpdatedState(hooks.onShown)
     DisposableEffect(Unit) { onDispose { onShown(false) } }

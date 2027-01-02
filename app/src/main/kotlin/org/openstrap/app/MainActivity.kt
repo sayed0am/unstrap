@@ -1,5 +1,9 @@
 package org.openstrap.app
 
+import org.openstrap.app.ui.root.AndroidPhone
+import org.openstrap.app.ui.glow.MapLibreWorkoutMap
+import org.openstrap.ui.workout.LocalWorkoutMap
+import org.openstrap.ui.phone.LocalPhone
 import org.openstrap.core.scores.today
 import android.content.Intent
 import android.os.Bundle
@@ -46,7 +50,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.WorkoutLocation
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.shortcuts.AppShortcutPublisher
 import org.openstrap.ui.parts.FloatingNavBar
 import org.openstrap.ui.parts.FloatingNavRail
@@ -65,7 +69,7 @@ import org.openstrap.app.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.ui.dashboard.StrapPreview
 import org.openstrap.app.ui.dashboard.syncStopped
 import org.openstrap.app.ui.glow.LiveHeroHooks
-import org.openstrap.app.ui.glow.LocalHideTabBar
+import org.openstrap.ui.phone.LocalHideTabBar
 import org.openstrap.app.ui.glow.TodayStrap
 import org.openstrap.ui.drawing.LocalPlainNumbers
 import org.openstrap.app.ui.root.AddWorkoutHost
@@ -141,9 +145,14 @@ class MainActivity : ComponentActivity() {
         // pile the old request on top of where the user had got to.
         if (savedInstanceState == null && !launchedFromHistory(intent)) showWorkoutFromIntent()
         setContent {
+            val phone = remember { AndroidPhone(this, container) }
             val plainNumbers by container.settings.plainNumbers.collectAsStateWithLifecycle(false)
             OpenStrapTheme {
-                CompositionLocalProvider(LocalPlainNumbers provides plainNumbers) {
+                CompositionLocalProvider(
+                    LocalPlainNumbers provides plainNumbers,
+                    LocalPhone provides phone,
+                    LocalWorkoutMap provides MapLibreWorkoutMap,
+                ) {
                     AppRoot(container, navRequests, previews, pendingStrap)
                 }
             }

@@ -1,6 +1,13 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.phone.rememberNotice
+import org.openstrap.ui.phone.LocalHideTabBar
+import org.openstrap.ui.phone.LocalPhone
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.GpxWriter
+import org.openstrap.core.phone.RouteRoads
+import org.openstrap.ui.workout.WorkoutMap
 import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
@@ -8,7 +15,6 @@ import org.openstrap.ui.parts.HaloChip
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.parts.HaloIconVariant
 import org.openstrap.ui.theme.AppType
-import android.widget.Toast
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -56,9 +61,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.openstrap.app.export.GpxShare
-import org.openstrap.app.export.GpxWriter
-import org.openstrap.app.maps.RouteSnapper
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
@@ -72,7 +74,6 @@ import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
-import org.openstrap.ui.words.*
 
 /*
  * A finished GPS workout's route map (boards HaloRouteMap to HaloRouteMapNotOnRoads), opened from the route card in the
@@ -109,7 +110,7 @@ internal fun RouteMapPage(summary: WorkoutSummaryData, model: RouteMapModel, con
                 line.stretches, model.routeOnly, Modifier.fillMaxSize(),
                 fitPadding = PaddingValues(start = Space.S24, top = top + 64.dp, end = 76.dp, bottom = PANEL_OVERLAP + Space.S32),
                 creditBottom = PANEL_OVERLAP + 14.dp,
-                follow = follow, onPanned = { follow = false },
+                follow = follow, onPan = { follow = false },
                 kmMarkers = line.kmMarkers,
                 highlight = selected?.let { line.legs[it].points }.orEmpty(),
             )
@@ -173,10 +174,11 @@ private fun TopBar(summary: WorkoutSummaryData, onClose: () -> Unit, modifier: M
     }
 }
 
-/** Hands the recorded route to another app as GPX ([GpxWriter]); a toast when the file can't be written. */
+/** Hands the recorded route to another app as GPX ([GpxWriter]), and says so when the file can't be written. */
 @Composable
 private fun GpxButton(summary: WorkoutSummaryData, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+    val phone = LocalPhone.current
+    val say = rememberNotice()
     val scope = rememberCoroutineScope()
     val failed = stringResource(Res.string.glow_route_map_gpx_failed)
     val a = summary.analysis
@@ -184,12 +186,8 @@ private fun GpxButton(summary: WorkoutSummaryData, modifier: Modifier = Modifier
         stringResource(Res.string.glow_route_map_gpx),
         {
             scope.launch {
-                @Suppress("InjectDispatcher") // a one-off file write from a tap, nothing to test it with
-                val uri = withContext(Dispatchers.IO) {
-                    val gpx = GpxWriter.write(a.sportName, summary.route, summary.history, summary.pauses)
-                    GpxShare.forSharing(context, GpxShare.fileName(a.workout.start), gpx)
-                }
-                if (uri != null) GpxShare.send(context, uri) else Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+                val gpx = withContext(Dispatchers.Default) { GpxWriter.write(a.sportName, summary.route, summary.history, summary.pauses) }
+                if (phone?.sharing?.route(a.workout.start, gpx) != true) say(failed)
             }
         },
         modifier, icon = AppIcons.UploadSimple,
@@ -313,8 +311,8 @@ private fun LineChoice(line: RouteLine) {
         val note = when {
             !roads -> Res.string.glow_route_map_note_gps
             line.matching -> Res.string.glow_route_map_note_matching
-            line.outcome is RouteSnapper.Outcome.Snapped -> Res.string.glow_route_map_note_roads
-            line.outcome == RouteSnapper.Outcome.NotOnRoads -> Res.string.glow_route_map_note_not_on_roads
+            line.outcome is RouteRoads.Outcome.Snapped -> Res.string.glow_route_map_note_roads
+            line.outcome == RouteRoads.Outcome.NotOnRoads -> Res.string.glow_route_map_note_not_on_roads
             else -> Res.string.glow_route_map_note_offline
         }
         Text(

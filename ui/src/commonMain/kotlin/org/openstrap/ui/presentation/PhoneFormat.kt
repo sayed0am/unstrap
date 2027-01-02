@@ -54,3 +54,12 @@ expect fun String.searchable(): String
 
 /** The first day of the week where [this] is from: Monday in most of the world, Sunday in the US. */
 expect fun PhoneLocale.firstDay(): DayOfWeek
+
+/** What goes before the tenths in [locale]: "." or ",". */
+expect fun decimalMark(locale: PhoneLocale = phoneLocale()): Char
+
+/** What [locale] writes for the morning and the afternoon on a 12 hour clock: "AM" and "PM". */
+expect fun amPmNames(locale: PhoneLocale = phoneLocale()): List<String>
+
+/** Names as the phone's language sorts them, É next to E. */
+expect fun nameOrder(): Comparator<String>

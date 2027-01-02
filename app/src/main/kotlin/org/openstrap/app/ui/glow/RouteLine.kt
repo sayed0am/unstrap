@@ -1,17 +1,16 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.phone.LocalPhone
+import org.openstrap.core.phone.RouteRoads
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.maps.RouteSnapper
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.core.repositories.WorkoutSummaryData
@@ -30,7 +29,7 @@ internal class RouteLine(
     /** The Roads or GPS choice, null until read (and with no app around it: a preview or a test). */
     val roads: Boolean?,
     /** What matching gave, null while it runs or with GPS chosen. */
-    val outcome: RouteSnapper.Outcome?,
+    val outcome: RouteRoads.Outcome?,
     /** Sets the choice; null without the app. */
     val choose: ((Boolean) -> Unit)?,
 ) {
@@ -38,7 +37,7 @@ internal class RouteLine(
     val matching: Boolean get() = roads == true && outcome == null
 
     /** The line on the map is along the roads (or on its way to be): Roads is chosen and matching didn't fall back to GPS. */
-    val drawnAsRoads: Boolean get() = roads == true && (outcome == null || outcome is RouteSnapper.Outcome.Snapped)
+    val drawnAsRoads: Boolean get() = roads == true && (outcome == null || outcome is RouteRoads.Outcome.Snapped)
 
     /** Each whole kilometre's (or mile's) number at its end. */
     val kmMarkers: List<Pair<Int, Route.Point>>
@@ -49,17 +48,17 @@ internal class RouteLine(
 @Composable
 internal fun rememberRouteLine(summary: WorkoutSummaryData): RouteLine {
     val heartZones = LocalHeartZones.current
-    val container = (LocalContext.current.applicationContext as? OpenStrapApp)?.container
-    val setting = remember(container) { container?.settings?.routeRoads ?: flowOf(null) }
+    val phone = LocalPhone.current
+    val setting = remember(phone) { phone?.settings?.routeRoads ?: flowOf(null) }
     val roads by setting.collectAsStateWithLifecycle(initialValue = null as Boolean?)
-    val outcome by produceState<RouteSnapper.Outcome?>(null, summary.route, roads, container) {
+    val outcome by produceState<RouteRoads.Outcome?>(null, summary.route, roads, phone) {
         value = null
-        if (roads == true && container != null) value = container.routeSnapper.snap(summary.route)
+        if (roads == true && phone != null) value = phone.roads.snap(summary.route)
     }
-    val snapped = (outcome as? RouteSnapper.Outcome.Snapped)?.line?.takeIf { roads == true }
+    val snapped = (outcome as? RouteRoads.Outcome.Snapped)?.line?.takeIf { roads == true }
     val scope = rememberCoroutineScope()
-    val choose: ((Boolean) -> Unit)? = remember(container, scope) {
-        container?.let { c -> { on: Boolean -> scope.launch { c.settings.setRouteRoads(on) }; Unit } }
+    val choose: ((Boolean) -> Unit)? = remember(phone, scope) {
+        phone?.let { c -> { on: Boolean -> scope.launch { c.settings.setRouteRoads(on) }; Unit } }
     }
     val stretches = remember(summary, heartZones, snapped) {
         val maxHr = summary.analysis.maxHeartRate

@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.ui.glow.live.LiveControls
 import org.openstrap.app.ui.glow.live.LiveMindScreen
 import org.openstrap.core.db.AppWorkout

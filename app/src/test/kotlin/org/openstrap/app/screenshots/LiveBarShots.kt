@@ -5,7 +5,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import org.junit.Test
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.ui.glow.live.LapButton
 import org.openstrap.app.ui.glow.live.LiveBottomBar

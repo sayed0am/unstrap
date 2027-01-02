@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.DayOfWeek
 import org.openstrap.app.AppContainer
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.device.GoalsSheet

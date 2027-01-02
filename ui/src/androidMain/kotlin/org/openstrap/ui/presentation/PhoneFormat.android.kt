@@ -1,5 +1,10 @@
+@file:Suppress("TooManyFunctions") // As the shared side.
+
 package org.openstrap.ui.presentation
 
+import java.text.Collator
+import java.text.DateFormatSymbols
+import java.text.DecimalFormatSymbols
 import java.text.Normalizer
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
@@ -48,6 +53,12 @@ private val MARKS = Regex("\\p{Mn}+")
 actual fun String.searchable(): String = Normalizer.normalize(this, Normalizer.Form.NFD).replace(MARKS, "").lowercase()
 
 actual fun PhoneLocale.firstDay(): DayOfWeek = WeekFields.of(this).firstDayOfWeek.toKotlinDayOfWeek()
+
+actual fun decimalMark(locale: PhoneLocale): Char = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+
+actual fun amPmNames(locale: PhoneLocale): List<String> = DateFormatSymbols.getInstance(locale).amPmStrings.toList()
+
+actual fun nameOrder(): Comparator<String> = Collator.getInstance().let { c -> Comparator { a, b -> c.compare(a, b) } }
 
 /**
  * Date and time formatters by pattern and locale, built once each. They write the locale's own digits

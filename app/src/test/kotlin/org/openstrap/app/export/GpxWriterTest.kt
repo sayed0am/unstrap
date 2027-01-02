@@ -1,5 +1,6 @@
 package org.openstrap.app.export
 
+import org.openstrap.ui.workout.GpxWriter
 import java.io.ByteArrayInputStream
 import kotlin.time.Instant
 import java.util.Locale

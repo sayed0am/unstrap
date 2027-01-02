@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.WorkoutMap
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloIconButton
@@ -39,7 +41,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.*
@@ -48,7 +50,6 @@ import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Route
-import org.openstrap.ui.words.*
 
 /**
  * A distance workout's map page (board Map view): the map from the top of the screen, with the frame's top bar (minimize,
@@ -95,7 +96,7 @@ internal fun LiveMapScreen(
                 fitPadding = PaddingValues(start = Space.S24, top = top + 112.dp, end = 76.dp, bottom = PANEL_OVERLAP + Space.S32),
                 creditBottom = PANEL_OVERLAP + 14.dp,
                 hereColor = liveColor(r),
-                follow = follow, onPanned = { follow = false },
+                follow = follow, onPan = { follow = false },
             )
             // The frame's own top bar over the map (sport, time, strap and GPS), on a scrim so it reads on any map, and
             // the heart rate under it.

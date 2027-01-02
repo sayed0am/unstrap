@@ -41,8 +41,8 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.data.SampleData
-import org.openstrap.app.data.settings.age
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.settings.age
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.device.appLabel
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.WeightCopy

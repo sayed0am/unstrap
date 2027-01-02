@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.core.scores.RewardsKeeper
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock

@@ -39,7 +39,7 @@ import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.export.PhoneBackups
 import org.openstrap.app.health.HealthConnectAutoSync

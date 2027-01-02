@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.decimalNumber
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.PhoneMap
+import org.openstrap.ui.workout.WorkoutMapLook
+import org.openstrap.ui.workout.WorkoutMap
 import org.openstrap.ui.presentation.PLAIN_LOCALE
 import org.openstrap.ui.theme.AppType
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,7 +33,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -59,46 +63,26 @@ import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Route
-import org.openstrap.ui.words.*
 
 /** OpenFreeMap's dark style: no API key, no cookies; attribution is shown by the map's own button. */
 private const val TILES_STYLE = "https://tiles.openfreemap.org/styles/dark"
 
-/** The black of [BLANK_STYLE], for a map that can't be drawn. */
-private val RouteOnlyBlack = Greys.Tint
-
 /** "Route only": no tile requests at all, just the line on black. */
 private const val BLANK_STYLE = """{"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#0B0B0D"}}]}"""
 
-/**
- * A workout's route on a map, each stretch in its heart-rate zone's colour ([Route.byZone]), with a white dot where
- * you are (or ended): [here] when given, so it shows before there's a line (standing still makes none), else the
- * line's end, ringed in [hereColor] when given; the start is a hollow dot. [routeOnly] loads no map tiles: the tile
- * server never learns where the map is. While [follow], the camera fits the whole route as it grows inside
- * [fitPadding] (clear of what's drawn over the map), or centres on the dot until then; a drag on the map calls
- * [onPanned], so the caller can stop following. [kmMarkers] puts a numbered circle at each kilometre's end; a
- * [highlight] of two or more points is drawn with a white casing under the line, and fitted instead of the route.
- * Bottom to top: the dark casing, the highlight, the route line, the kilometre markers, then the dots.
- */
-// Callers remember their lists, so a stable list type wouldn't let this skip any more often.
+/** [WorkoutMap] as Android draws it, with MapLibre's own view. */
+internal object MapLibreWorkoutMap : PhoneMap {
+    @Composable
+    override fun Draw(look: WorkoutMapLook, onPan: () -> Unit, modifier: Modifier) = MapLibreMapView(look, onPan, modifier)
+}
+
 @Composable
-fun WorkoutMap(
-    stretches: List<Pair<List<Route.Point>, Int>>, routeOnly: Boolean, modifier: Modifier = Modifier, here: Route.Point? = null,
-    fitPadding: PaddingValues = PaddingValues(horizontal = Space.S24, vertical = Space.S24),
-    /** How far up from the map's bottom edge the OpenStreetMap credit sits, clear of a panel drawn over it. */
-    creditBottom: Dp = 18.dp,
-    hereColor: Color? = null,
-    follow: Boolean = true,
-    onPanned: () -> Unit = {},
-    kmMarkers: List<Pair<Int, Route.Point>> = emptyList(),
-    highlight: List<Route.Point> = emptyList(),
-) {
-    // A preview or a layout test has no native map library: the route only map's black stands in for it.
-    if (LocalInspectionMode.current) {
-        Box(modifier.background(RouteOnlyBlack))
-        return
-    }
-    val panned by rememberUpdatedState(onPanned)
+private fun MapLibreMapView(look: WorkoutMapLook, onPan: () -> Unit, modifier: Modifier = Modifier) {
+    val stretches = look.stretches
+    val routeOnly = look.routeOnly
+    val here = look.here
+    val highlight = look.highlight
+    val panned by rememberUpdatedState(onPan)
     // The credit text shows when the map opens and goes after a few seconds or the first pan; the (i) stays.
     var creditShown by remember { mutableStateOf(true) }
     val density = LocalDensity.current
@@ -135,9 +119,9 @@ fun WorkoutMap(
         }
     }
     // In the bottom-right corner, inset to clear the card's rounded edge; set again when what's under it changes height.
-    LaunchedEffect(map, creditBottom) {
+    LaunchedEffect(map, look.creditBottom) {
         val inset = (18 * context.resources.displayMetrics.density).toInt()
-        map?.uiSettings?.setAttributionMargins(0, 0, inset, with(density) { creditBottom.roundToPx() })
+        map?.uiSettings?.setAttributionMargins(0, 0, inset, with(density) { look.creditBottom.roundToPx() })
     }
     LaunchedEffect(map, routeOnly) {
         val m = map ?: return@LaunchedEffect
@@ -148,24 +132,24 @@ fun WorkoutMap(
             style = s
         }
     }
-    LaunchedEffect(style, hereColor) { style?.showHalo(hereColor) }
+    LaunchedEffect(style, look.hereColor) { style?.showHalo(look.hereColor) }
     // Again for each new style: switching Route only replaces the style, and its images with it.
-    LaunchedEffect(style, kmMarkers) { style?.showKmMarkers(kmMarkers, density.density) }
+    LaunchedEffect(style, look.kmMarkers) { style?.showKmMarkers(look.kmMarkers, density.density) }
     LaunchedEffect(style, highlight) {
         style?.getSourceAs<GeoJsonSource>(HIGHLIGHT_SRC)?.setGeoJson(highlightGeoJson(highlight))
     }
-    LaunchedEffect(style, stretches, here, follow, highlight, fitPadding, mapSize) {
+    LaunchedEffect(style, stretches, here, look.follow, highlight, look.fitPadding, mapSize) {
         val s = style ?: return@LaunchedEffect
         s.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson(stretches))
         val last = here ?: stretches.lastOrNull()?.first?.lastOrNull()
         s.getSourceAs<GeoJsonSource>(HERE)?.setGeoJson(point(last))
         val all = stretches.flatMap { it.first }
         s.getSourceAs<GeoJsonSource>(START)?.setGeoJson(point(all.firstOrNull()?.takeIf { all.size >= 2 }))
-        if (!follow) return@LaunchedEffect
+        if (!look.follow) return@LaunchedEffect
         val fit = if (highlight.size >= 2) highlight else all
         // Nothing to fit into until the map has a size, and padding that leaves no room would throw the camera off.
         if (mapSize.width <= 0 || mapSize.height <= 0) return@LaunchedEffect
-        map?.let { fitCamera(it, fit, last, fitPadding, mapSize, density) }
+        map?.let { fitCamera(it, fit, last, look.fitPadding, mapSize, density) }
     }
     LaunchedEffect(Unit) {
         delay(CREDIT_SHOWN_MS)
@@ -174,7 +158,7 @@ fun WorkoutMap(
     Box(modifier) {
         AndroidView({ view }, Modifier.fillMaxSize().onSizeChanged { mapSize = it })
         if (!routeOnly) {
-            MapCredit(creditShown, creditBottom, Modifier.align(Alignment.BottomEnd))
+            MapCredit(creditShown, look.creditBottom, Modifier.align(Alignment.BottomEnd))
         }
     }
 }
@@ -360,7 +344,7 @@ private fun point(p: Route.Point?): String =
     p?.let { """{"type":"Feature","geometry":{"type":"Point","coordinates":[${coord(it)}]},"properties":{}}""" }
         ?: """{"type":"FeatureCollection","features":[]}"""
 
-internal fun coord(p: Route.Point) = String.format(PLAIN_LOCALE, "%.7f,%.7f", p.lon, p.lat)
+internal fun coord(p: Route.Point) = "${decimalNumber(p.lon, 7, PLAIN_LOCALE)},${decimalNumber(p.lat, 7, PLAIN_LOCALE)}"
 
 /** Each stretch a LineString feature with its zone's colour (grey without heart rate). */
 private fun geoJson(stretches: List<Pair<List<Route.Point>, Int>>): String = buildString {
@@ -378,9 +362,9 @@ private fun geoJson(stretches: List<Pair<List<Route.Point>, Int>>): String = bui
 
 /**
  * A route map's fixed settings: no rotate, tilt or compass, a street level zoom limit, the credit bottom right, and
- * [onPanned] on a drag.
+ * [onPan] on a drag.
  */
-private fun MapLibreMap.setUpForRoutes(onPanned: () -> Unit) {
+private fun MapLibreMap.setUpForRoutes(onPan: () -> Unit) {
     uiSettings.isRotateGesturesEnabled = false
     uiSettings.isTiltGesturesEnabled = false
     uiSettings.isCompassEnabled = false
@@ -390,6 +374,6 @@ private fun MapLibreMap.setUpForRoutes(onPanned: () -> Unit) {
     uiSettings.isLogoEnabled = false
     uiSettings.attributionGravity = android.view.Gravity.BOTTOM or android.view.Gravity.END
     addOnCameraMoveStartedListener { reason ->
-        if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) onPanned()
+        if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) onPan()
     }
 }

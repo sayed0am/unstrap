@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.data.settings.label
+import org.openstrap.app.presentation.label
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.StrapNotificationListener
 import org.openstrap.app.presentation.Ranges

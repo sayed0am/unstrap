@@ -1,6 +1,7 @@
 package org.openstrap.app.presentation
 
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.ui.presentation.decimalMark
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays
@@ -18,7 +19,6 @@ import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.Weeks
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.scores.Weights
-import org.openstrap.app.data.settings.Units as BodyUnits
 import org.openstrap.ui.words.*
 
 /**
@@ -43,7 +43,7 @@ internal class WeightCopy(
     private fun tenths(kg: Float): Int = BodyUnits.tenths(value(kg))
 
     /** "78.4", and "79.0", so a column of weights lines up. */
-    fun number(kg: Float): String = written(tenths(kg), BodyUnits.decimalMark(locale))
+    fun number(kg: Float): String = written(tenths(kg), decimalMark(locale))
 
     /** [number] in dots, whose decimal mark is a point in every language. */
     fun dots(kg: Float): String = written(tenths(kg), '.')
@@ -101,10 +101,10 @@ internal class WeightCopy(
     fun change(from: WeighIn, to: WeighIn): String {
         val t = tenths(to.kg) - tenths(from.kg)
         val sign = if (t < 0) "−" else if (t > 0) "+" else ""
-        return sign + written(abs(t), BodyUnits.decimalMark(locale))
+        return sign + written(abs(t), decimalMark(locale))
     }
 
-    private fun size(from: WeighIn, to: WeighIn) = unitAfter(written(abs(tenths(to.kg) - tenths(from.kg)), BodyUnits.decimalMark(locale)))
+    private fun size(from: WeighIn, to: WeighIn) = unitAfter(written(abs(tenths(to.kg) - tenths(from.kg)), decimalMark(locale)))
 
     /** "Down 1.2 kg since 16 October." */
     fun sentence(from: WeighIn, to: WeighIn): String {
@@ -186,7 +186,7 @@ internal class WeightCopy(
 
     /** A gridline's value: whole, or with its tenth when the lines are closer than one apart. */
     fun tick(value: Float, whole: Boolean): String =
-        if (whole) "${rounded(value)}" else written(BodyUnits.tenths(value), BodyUnits.decimalMark(locale))
+        if (whole) "${rounded(value)}" else written(BodyUnits.tenths(value), decimalMark(locale))
 
     fun chartDescription(from: WeighIn, to: WeighIn): String = strings.format(
         Res.string.weight_chart, withUnit(from.kg), dayMonth(date(from)), withUnit(to.kg), dayMonth(date(to)),

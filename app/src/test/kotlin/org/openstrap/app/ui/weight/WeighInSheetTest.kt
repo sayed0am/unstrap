@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.Units
+import org.openstrap.app.presentation.BodyUnits
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.ui.parts.GlassHost
@@ -76,9 +76,9 @@ class WeighInSheetTest {
     }
 
     @Test fun `tenths of a pound are kept`() {
-        open(Units.lbToKg(172f), imperial = true)
+        open(BodyUnits.lbToKg(172f), imperial = true)
         scroll("Tenths", 8)
-        assertEquals(172.8f, Units.kgToLb(save()), 0.01f)
+        assertEquals(172.8f, BodyUnits.kgToLb(save()), 0.01f)
     }
 
     @Test fun `nothing over 300 kg is saved, which the log would turn down`() {

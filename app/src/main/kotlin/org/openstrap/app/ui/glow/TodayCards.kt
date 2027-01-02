@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.plusDays
 import org.openstrap.core.scores.Weeks
@@ -58,7 +59,7 @@ internal fun WeekCard(
     onClick: (() -> Unit)? = null,
 ) {
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val locale = phoneLocale()
     // The phone's own week, as everywhere else and on the page it opens ([TodayCopy.thisWeek]).
     val firstDay = remember { Weeks.firstDay() }
     val start = Weeks.start(state.date, firstDay)

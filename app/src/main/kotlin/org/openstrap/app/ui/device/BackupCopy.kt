@@ -72,13 +72,6 @@ object BackupCopy {
         Stamp.of(epochSeconds, now, zone, locale = locale)
 
     /**
-     * Where the folder picker opens when backup is first turned on. The top of the phone's storage can't be chosen
-     * ("Can't use this folder"), Documents can, and a folder made inside it too.
-     */
-    val DOCUMENTS: android.net.Uri
-        get() = android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")
-
-    /**
      * What a restore says, short enough for a toast: what came back, and rows that couldn't be read. Records already on
      * this phone aren't counted, since restoring only fills gaps.
      */

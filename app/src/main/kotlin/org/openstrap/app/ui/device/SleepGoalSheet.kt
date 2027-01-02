@@ -26,7 +26,6 @@ import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.Goals
-import java.util.concurrent.TimeUnit.MINUTES
 import org.openstrap.ui.words.*
 
 /**
@@ -73,7 +72,7 @@ fun SleepGoalSheet(
         HaloCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
-                    stringResource(Res.string.you_sleep_goal_need, Units.duration(MINUTES.toSeconds(needMinutes.toLong()))),
+                    stringResource(Res.string.you_sleep_goal_need, Units.duration(needMinutes * Units.MINUTE_S)),
                     color = NeedInk, style = AppType.secondary, softWrap = false,
                 )
                 // The need stays on one line, and the source after it takes what's left, wrapping when it's long.

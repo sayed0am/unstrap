@@ -1,5 +1,7 @@
 package org.openstrap.app.device
 
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.strap.SyncSkip
 import android.content.Context
 import android.os.PowerManager
 import android.util.Log
@@ -21,7 +23,6 @@ import org.openstrap.app.R
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.GattDfuLink
 import org.openstrap.app.ble.StrapUuids
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.db.HealthDao

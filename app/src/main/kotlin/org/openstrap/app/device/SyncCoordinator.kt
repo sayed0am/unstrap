@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.strap.SyncSkip
 import org.openstrap.core.scores.DayKey
 import org.openstrap.core.scores.WorkoutEffectEngine
 import org.openstrap.core.scores.DailyCaloriesHistory
