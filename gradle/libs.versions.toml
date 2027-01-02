@@ -13,6 +13,10 @@ datastore = "1.3.0"
 healthConnect = "1.1.0"
 coroutines = "1.11.0"
 datetime = "0.9.1"
+# Built with Kotlin 2.4.10. Only its JSON elements are used, which need no compiler plugin.
+serialization = "1.13.0"
+# The version DataStore is built with.
+okio = "3.17.0"
 junit = "4.13.2"
 orgJson = "20260814"
 robolectric = "4.17"
@@ -74,6 +78,8 @@ benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 maplibre = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
 datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
+serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }

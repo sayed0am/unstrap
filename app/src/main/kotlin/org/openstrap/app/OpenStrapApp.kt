@@ -17,7 +17,6 @@ import org.openstrap.app.device.PhoneAlerts
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.device.Straps
-import org.openstrap.app.export.CsvExporter
 import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.ResourceStrings
 import org.openstrap.app.i18n.Strings
@@ -62,7 +61,6 @@ class AppContainer(val app: Application) {
     /** Every weigh-in, and the only way to change one: your weight in the profile follows it. */
     val weightLog = org.openstrap.core.scores.WeightLog(database.healthDao(), settings, appScope)
     val scanner = BleScanner(app, Straps.kinds)
-    val csv = CsvExporter(database.healthDao())
     val healthConnect = HealthConnectExporter(app, database.healthDao())
     val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope)
     val companion = CompanionLink(app, settings)
@@ -102,8 +100,18 @@ class AppContainer(val app: Application) {
         org.openstrap.app.maps.RoadTiles(java.io.File(app.cacheDir, "road-tiles"), "unstrap/${BuildConfig.VERSION_NAME}"),
     )
     /** Save a copy, Restore and automatic backup's zip. What a restore couldn't do goes to Diagnostics. */
-    val backups: org.openstrap.app.data.BackupRepository =
-        org.openstrap.app.export.CsvBackups(app, database, settings, csv, weightLog, log = { (strap as? StrapManager)?.log(it) })
+    val backups: org.openstrap.core.repositories.BackupRepository = org.openstrap.core.backup.CsvBackups(
+        database, settings, weightLog,
+        org.openstrap.core.backup.CsvBackups.Phone(
+            app = BuildConfig.VERSION_NAME,
+            copies = org.openstrap.app.export.BackupSnapshot(app, database),
+            schedule = { org.openstrap.app.export.AutoBackup.schedule(app, it) },
+            warn = {
+                Log.w("unstrap", it)
+                (strap as? StrapManager)?.log(it)
+            },
+        ),
+    )
     /**
      * Today's steps with the strap's live counter on top: one anchor, so Today and the widgets count alike (audit A5).
      * It follows the strap's readings to know the day each came on.

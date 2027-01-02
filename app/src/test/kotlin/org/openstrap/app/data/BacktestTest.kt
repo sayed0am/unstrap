@@ -2,9 +2,6 @@ package org.openstrap.app.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
@@ -15,7 +12,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.export.CsvImporter
+import org.openstrap.app.testing.restoreInto
 import org.openstrap.core.db.CheckInRow
 import org.openstrap.core.db.DayTagRow
 import org.openstrap.core.db.HeartRateSample
@@ -29,6 +26,9 @@ import org.openstrap.core.scores.softScore
 import org.openstrap.core.settings.UserProfile
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** The backtest harness against a real database: one row per day, with the strap's score, check-in and tags beside ours. */
 @RunWith(RobolectricTestRunner::class)
@@ -120,7 +120,7 @@ class BacktestTest {
         assumeTrue("set -Pbacktest=<openstrap.db or backup .zip> to run", path != null)
         val source = File(path!!)
         val target = if (source.extension == "zip") {
-            CsvImporter(db).importZip(source.inputStream())
+            restoreInto(db, source.inputStream())
             db
         } else {
             // Work on a copy (with its WAL beside it), so Room's migration never touches the original.

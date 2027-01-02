@@ -96,7 +96,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Shared tests on an iPhone simulator
-        run: ./gradlew :core:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :iphone:detektCommonMainSourceSet :iphone:detektAppleMainSourceSet :iphone:detektIosMainSourceSet :iphone:detektIosSimulatorArm64MainSourceSet :bluetooth-test:compileKotlinMacosArm64
+        run: ./gradlew :core:iosSimulatorArm64Test :ui:iosSimulatorArm64Test :protocol:iosSimulatorArm64Test :straps:heartrate:iosSimulatorArm64Test :iphone:iosSimulatorArm64Test :core:detektAppleMainSourceSet :protocol:detektAppleMainSourceSet :bluetooth-test:detektAppleMainSourceSet :iphone:detektCommonMainSourceSet :iphone:detektAppleMainSourceSet :iphone:detektIosMainSourceSet :iphone:detektIosSimulatorArm64MainSourceSet :bluetooth-test:compileKotlinMacosArm64
 
       # The app itself, for an iPhone and unsigned: nothing here has a signing key.
       - name: Build the iPhone app

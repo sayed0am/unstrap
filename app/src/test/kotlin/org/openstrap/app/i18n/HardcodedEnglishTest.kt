@@ -109,7 +109,6 @@ class HardcodedEnglishTest {
             ("device/WorkoutSession.kt" to "buzz") to "Buzz reasons named in the diagnostics log",
             ("device/WorkoutSession.kt" to "End") to "Why a workout left recording was ended, for the diagnostics log",
             ("export/BackupFiles.kt" to "if") to "Matches the system's own No space error message",
-            ("export/CsvBackups.kt" to "warn") to "Backup warnings for the diagnostics log",
             ("health/AutoHealthConnect.kt" to "guarded") to "Write names for the diagnostics log",
             ("ui/dashboard/Narrative.kt" to "") to "The sleep contributors' keys, matched by SleepCopy.factors and never shown",
             ("ui/dashboard/Routes.kt" to "") to "The screens an open_metric link names, matched and never shown",

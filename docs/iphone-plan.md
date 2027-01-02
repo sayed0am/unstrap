@@ -98,7 +98,7 @@ This is people's real history, and it can't be downloaded again.
 - A strap's alarms and health settings are `StrapAlarms` and `StrapHealthSettings` in `org.openstrap.core.strap`, in plain types that fit any strap. The Helio Strap's own numbers, and which settings it changes together, stay in `protocol/`.
 - A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
 - A view model never holds words for the screen. When something fails it gives the strap's own reason or none, and the screen says it.
-- `BackupRepository` is still in `app/`, as it takes Android's file addresses.
+- The backup zip, what goes in it and how it comes back are in `org.openstrap.core.backup`. Each phone opens the file, makes the copy of the database it is read from (`DatabaseCopies`) and sets the timer of automatic backup. Android uses Java's zip and the iPhone one of its own, and `ZipTest` checks that each opens the other's.
 - A class that moves to `core` or `ui` and is passed to a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 
 ## Step 5: screens

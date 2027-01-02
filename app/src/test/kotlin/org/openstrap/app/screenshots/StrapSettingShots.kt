@@ -1,7 +1,6 @@
 package org.openstrap.app.screenshots
 
 import android.app.Application
-import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
-import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,10 +20,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import okio.BufferedSink
+import okio.BufferedSource
 import org.junit.After
 import org.junit.Test
-import org.openstrap.app.data.BackupRepository
-import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.WorkoutState
@@ -43,12 +40,15 @@ import org.openstrap.app.ui.alarms.MoveReminderScreen
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.DeviceScreen
+import org.openstrap.core.phone.Restored
+import org.openstrap.core.repositories.BackupRepository
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.PairedDevice
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.device.DeviceViewModel
 import org.robolectric.annotation.Config
+import java.io.File
 
 /** Pins the Strap page with Move reminder and Share heart rate, and the Move reminder page (#91, #83). */
 class StrapSettingShots : ScreenshotTest() {
@@ -71,7 +71,7 @@ class StrapSettingShots : ScreenshotTest() {
         val companion = CompanionLink(context, settings)
         val vm = DeviceViewModel(
             settings, HelioLink(strap.controller), companion, { emptyFlow() },
-            PhoneBackups(Backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), Backups)),
+            PhoneBackups(context.contentResolver, Backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), Backups)),
             HealthConnectStore(
                 exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, log, scope),
                 HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName),
@@ -121,11 +121,8 @@ class StrapSettingShots : ScreenshotTest() {
     @Test @Config(qualifiers = "+zh-rCN") fun chineseMoveReminder() = move("move_reminder_zh")
 
     private object Backups : BackupRepository {
-        override suspend fun exportCsv(to: Uri) = BackupResult.Saved
-        override suspend fun importCsv(from: Uri) = BackupResult.Saved
-        override suspend fun exportSettings(to: Uri) = BackupResult.Saved
-        override suspend fun importSettings(from: Uri) = BackupResult.Saved
-        override suspend fun writeZip(out: OutputStream) = Unit
+        override suspend fun write(to: BufferedSink) = to.close()
+        override suspend fun restore(from: BufferedSource) = Restored(0, settings = false, skipped = 0)
     }
 
     private companion object {

@@ -16,7 +16,6 @@ import org.openstrap.core.scores.WorkoutHeartRateCheck
 import org.openstrap.core.scores.WorkoutMatch
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
-import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
 
 /**
@@ -98,22 +97,6 @@ class WorkoutHeartRateRepair(
     }
 
     companion object {
-        /** Bump to have every stored workout checked again; kept under [CHECKED_KEY]. */
-        const val RULE = 1
-        /** Settings key ([SettingsStore.lastSync]): the [RULE] every workout was last checked with. */
-        const val CHECKED_KEY = "workout_hr_check"
-
-        /**
-         * Has the next sync check every workout again, after a restore brought some. A mark of its own each time, so a sync
-         * already running can't save [RULE] over it ([saveChecked]).
-         */
-        suspend fun checkAll(settings: SettingsStore, nowMs: Long = System.currentTimeMillis()) =
-            settings.setLastSync(CHECKED_KEY, -nowMs)
-
-        /** After every workout was checked with [RULE], from [seen] (what [CHECKED_KEY] held as it began). */
-        suspend fun saveChecked(settings: SettingsStore, seen: Long?): Boolean =
-            settings.setLastSyncIf(CHECKED_KEY, seen, RULE.toLong())
-
         /** The strap's history reaches back about this far, so an older workout has nothing new to be checked against. */
         private const val LOOKBACK_S = 7 * 86_400L
         private const val MINUTE_S = 60L

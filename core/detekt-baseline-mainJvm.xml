@@ -14,6 +14,7 @@
     <ID>DestructuringDeclarationWithTooManyEntries:Phases.kt:Structure.Companion$(v, unit, r, n)</ID>
     <ID>DoubleMutabilityForCollection:WorkoutSuggestions.kt:WorkoutSuggestions$var run = mutableListOf&lt;Pair&lt;Long, Int&gt;&gt;()</ID>
     <ID>ForbiddenComment:Recovery.kt:Recovery$* Not-worn drift per minute: the mean of Zepp's default no-wear slopes for its two pools (native 03 §4.7), physical * −0.04596 with mental −0.0505 at or above 50 and −0.02386 below: about −2.9 an hour above 50, −2.1 below. * Zepp learns per-user slopes from rest minutes; OpenStrap keeps the defaults. * * TODO: learn the user's own drift rate from their history, as Zepp does (native 03 §4.7): each day, measure the * mean per-minute change of Charge over quiet, awake, worn minutes; once about 30 days and enough minutes have * built up, replace these defaults with the minute-weighted mean of those days, keeping the defaults until then.</ID>
+    <ID>ImplicitDefaultLocale:CsvTables.kt:"%02x".format(it)</ID>
     <ID>ImplicitDefaultLocale:SleepRegularity.kt:SleepRegularity$"%02d:%02d".format(minutes / 60, abs(minutes % 60))</ID>
     <ID>InjectDispatcher:MaxHeartRates.kt:MaxHeartRates$Default</ID>
     <ID>InjectDispatcher:RewardsKeeper.kt:RewardsKeeper$Default</ID>
@@ -27,6 +28,9 @@
     <ID>MagicNumber:Coaching.kt:Cue.AboveTarget$120</ID>
     <ID>MagicNumber:Coaching.kt:Cue.BackInTarget$200</ID>
     <ID>MagicNumber:Coaching.kt:Cue.BelowTarget$700</ID>
+    <ID>MagicNumber:CsvExporter.kt:CsvExporter.Companion$3</ID>
+    <ID>MagicNumber:CsvImporter.kt:CsvImporter$2_000</ID>
+    <ID>MagicNumber:CsvTables.kt:CsvRow$16</ID>
     <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$0.2f</ID>
     <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$10f</ID>
     <ID>MagicNumber:EnergyExpenditure.kt:EnergyExpenditure$1440f</ID>
@@ -138,6 +142,23 @@
     <ID>MapGetWithNotNullAssertionOperator:EnergyExpenditure.kt:EnergyExpenditure$hrSum[m.t]!!</ID>
     <ID>MaxLineLength:BodySignals.kt:BodySignals$while (k &gt; 0 &amp;&amp; out[k].flags.none { it.core } &amp;&amp; out[k].state == State.Alert &amp;&amp; nightsBetween(sorted[k - 1].day, sorted[k].day) - 1 &lt;= 1) { clearRun++; k-- }</ID>
     <ID>MaxLineLength:Coaching.kt:WorkoutTarget.Companion$Zones(1, 1)</ID>
+    <ID>MaxLineLength:CsvTables.kt:"start,start_epoch,end_epoch,sport_type,source,pauses,end_reason,avg_hr,max_hr,ask_to_end,recorded_end_epoch,shown_start_epoch,target,"</ID>
+    <ID>MaxLineLength:CsvTables.kt:AppWorkoutRound</ID>
+    <ID>MaxLineLength:CsvTables.kt:AppWorkoutRoutePoint</ID>
+    <ID>MaxLineLength:CsvTables.kt:AppWorkoutSet</ID>
+    <ID>MaxLineLength:CsvTables.kt:CsvTable</ID>
+    <ID>MaxLineLength:CsvTables.kt:aerobicTrainingEffect = it.floatOrNull("aerobic_te")</ID>
+    <ID>MaxLineLength:CsvTables.kt:distanceMeters = it.floatOrNull("distance_m")</ID>
+    <ID>MaxLineLength:CsvTables.kt:if (it.has("pauses")) it.string("pauses") else ""</ID>
+    <ID>MaxLineLength:CsvTables.kt:it.floatOrNull("speed_ms")</ID>
+    <ID>MaxLineLength:CsvTables.kt:it.rest</ID>
+    <ID>MaxLineLength:CsvTables.kt:targetReachedAt = it.longOrNull("target_reached_epoch")</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ AppWorkoutHeartRate(it.long("workout_start_epoch"), it.long("epoch"), it.int("bpm"), it.has("from_history") &amp;&amp; it.bool("from_history")) }</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ DeletedWorkout(it.long("start_epoch"), it.longOrNull("effect_end_epoch"), it.longOrNull("deleted_epoch") ?: it.long("start_epoch")) }</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ PaiSample(it.long("epoch"), it.float("daily"), it.float("total"), it.int("resting_hr"), it.int("max_hr"), it.floatOrNull("tomorrow_total")) }</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ d, f, t -&gt; d.paiOnce(f, t) }</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ listOf(iso(it.timestamp), it.timestamp, it.floors, it.run, it.fatBurn, it.stand, it.walk, it.sit, it.steps, it.calories, it.distanceCm) }</ID>
+    <ID>MaxLineLength:CsvTables.kt:{ listOf(it.workoutStart, it.timestamp, it.lat, it.lon, it.accuracy, it.speed, it.bearing, it.altitude, it.speedAccuracy, it.bearingAccuracy) }</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"AND (EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` + 60) "</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$"WHERE NOT EXISTS (SELECT 1 FROM sleep_stage n WHERE n.sessionStart = sleep_stage.sessionStart AND n.start = sleep_stage.`end` AND n.start &gt; sleep_stage.start) "</ID>
     <ID>MaxLineLength:Daos.kt:HealthDao$@Query("DELETE FROM sleep_session WHERE nap = 1 AND EXISTS (SELECT 1 FROM sleep_session m WHERE m.nap = 0 AND sleep_session.start &lt; m.`end` AND sleep_session.`end` &gt; m.start)")</ID>
@@ -255,6 +276,7 @@
     <ID>ReturnCount:Workouts.kt:Workouts$fun activeKcal: Int?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$fun indoorSide: Boolean?</ID>
     <ID>ReturnCount:Workouts.kt:Workouts$private fun recovery: Int?</ID>
+    <ID>TooManyFunctions:CsvTables.kt:CsvRow</ID>
     <ID>TooManyFunctions:HealthRepository.kt:HealthRepository</ID>
     <ID>TooManyFunctions:Healthspan.kt:Healthspan</ID>
     <ID>TooManyFunctions:RecoveryEngine.kt:RecoveryEngine</ID>
@@ -265,6 +287,7 @@
     <ID>TooManyFunctions:SleepSource.kt:SleepSource</ID>
     <ID>TooManyFunctions:WorkoutRecorder.kt:WorkoutRecorder</ID>
     <ID>TooManyFunctions:Workouts.kt:Workouts</ID>
+    <ID>UnsafeCallOnNullableType:CsvTables.kt:CsvRow$cell(name)!!</ID>
     <ID>UnsafeCallOnNullableType:EnergyExpenditure.kt:EnergyExpenditure$hrSum[m.t]!!</ID>
     <ID>UnsafeCallOnNullableType:EnergyExpenditure.kt:EnergyExpenditure$m.hrr!!</ID>
     <ID>UnsafeCallOnNullableType:Phases.kt:Phases$r.workEnd!!</ID>
@@ -287,6 +310,7 @@
     <ID>UnsafeCallOnNullableType:WorkoutEffectEngine.kt:WorkoutEffectEngine$p.end!!</ID>
     <ID>UnsafeCallOnNullableType:WorkoutEffectEngine.kt:WorkoutEffectEngine$w.end!!</ID>
     <ID>UnusedParameter:Rewards.kt:Rewards$days: List&lt;Day&gt;</ID>
+    <ID>UseOrEmpty:CsvExporter.kt:CsvExporter.Companion$v?.toString()?.let(::escape) ?: ""</ID>
     <ID>VarCouldBeVal:Route.kt:Route$var i = times.binarySearch(t).let { if (it &lt; 0) -it - 1 else it }</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -1,22 +1,26 @@
 package org.openstrap.app.export
 
 import kotlinx.coroutines.test.runTest
+import okio.Buffer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.export.CsvExporter.Companion.writeCsv
 import org.openstrap.app.testing.SourceTree
+import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.app.testing.restoreInto
+import org.openstrap.core.backup.CSV_TABLES
+import org.openstrap.core.backup.CsvExporter
+import org.openstrap.core.backup.CsvReader
+import org.openstrap.core.backup.CsvRow
+import org.openstrap.core.backup.CsvTable
 import org.openstrap.core.db.DayKeyMerge
 import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.StringWriter
 import java.lang.reflect.Modifier
 
 /**
@@ -118,8 +122,8 @@ class CsvRoundTripTest {
             // Booleans both ways, so one whose default is true is caught too.
             for (pass in 0..1) {
                 if (pass == 1) flipBooleans(row)
-                val csv = StringWriter().also { it.writeCsv(t.header, listOf(table.row(row))) }.toString()
-                val records = CsvReader(csv.reader()).all()
+                val csv = CsvExporter.csv(t.header, listOf(table.row(row)))
+                val records = CsvReader(Buffer().writeUtf8(csv)).all()
                 assertEquals("${t.file}: one header and one row", 2, records.size)
                 val index = records[0].withIndex().associate { (i, n) -> n to i }
                 assertEquals(t.file, fields(t.key.table, row), fields(t.key.table, table.parse(CsvRow(index, records[1]))))
@@ -129,8 +133,8 @@ class CsvRoundTripTest {
 
     @Test fun `a backup of every table restores into an empty database row for row`() = runTest {
         seed(source)
-        val zip = ByteArrayOutputStream().also { CsvExporter(source.healthDao()).exportZip(it) }.toByteArray()
-        val result = CsvImporter(target).importZip(ByteArrayInputStream(zip))
+        val zip = backupOf(source.healthDao())
+        val result = restoreInto(target, zip.inputStream())
         assertEquals(0, result.skipped)
         for (t in CSV_TABLES) {
             val before = rows(source, t)

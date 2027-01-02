@@ -1,6 +1,15 @@
-package org.openstrap.app.export
+package org.openstrap.core.backup
 
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
 import org.openstrap.core.settings.SettingsKeys
 
 /**
@@ -87,12 +96,17 @@ object SettingsBackup {
 
     /** The backed-up keys of [values] as JSON; anything else in it is left out. */
     fun toJson(values: Map<String, Any>): String {
-        val settings = JSONObject()
-        for ((key, v) in values) {
-            val type = typeOf(key) ?: continue
-            if (convert(v, type) != null) settings.put(key, v)
+        val settings = buildJsonObject {
+            for ((key, v) in values) {
+                val type = typeOf(key) ?: continue
+                when (val value = convert(v, type)) {
+                    is Number -> put(key, value)
+                    is Boolean -> put(key, value)
+                    is String -> put(key, value)
+                }
+            }
         }
-        return JSONObject().put("version", VERSION).put("settings", settings).toString(2)
+        return buildJsonObject { put("version", VERSION); put("settings", settings) }.pretty()
     }
 
     /**
@@ -100,17 +114,22 @@ object SettingsBackup {
      * type, are skipped, so a newer or damaged file restores what it can.
      */
     fun fromJson(json: String): Map<String, Any> {
-        val settings = JSONObject(json).optJSONObject("settings") ?: return emptyMap()
+        val settings = Json.parseToJsonElement(json).jsonObject["settings"] as? JsonObject ?: return emptyMap()
         return buildMap {
-            for (key in settings.keys()) {
+            for ((key, element) in settings) {
                 val type = typeOf(key) ?: continue
-                convert(settings.get(key), type)?.let { put(key, it) }
+                valueOf(element)?.let { convert(it, type) }?.let { put(key, it) }
             }
         }
     }
 
     /** What a restore writes: the settings this phone has never set ([present] are the keys it has). */
     fun missing(backup: Map<String, Any>, present: Set<String>): Map<String, Any> = backup.filterKeys { it !in present }
+
+    /** What [element] holds, a whole number as a Long and any other as a Double; null for null, a list or an object. */
+    private fun valueOf(element: JsonElement): Any? = (element as? JsonPrimitive)?.let {
+        if (it.isString) it.content else it.booleanOrNull ?: it.longOrNull ?: it.doubleOrNull
+    }
 
     private fun convert(v: Any, type: Type): Any? = when (type) {
         Type.INT -> (v as? Number)?.takeIf { it.toDouble() == it.toInt().toDouble() }?.toInt()
@@ -120,3 +139,8 @@ object SettingsBackup {
         Type.STRING -> v as? String
     }
 }
+
+private val PRETTY = Json { prettyPrint = true }
+
+/** As text with a line for each value, for people who open the zip. */
+internal fun JsonObject.pretty(): String = PRETTY.encodeToString(JsonObject.serializer(), this)

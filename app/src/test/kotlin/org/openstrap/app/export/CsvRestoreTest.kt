@@ -14,6 +14,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
+import org.openstrap.app.testing.backupOf
+import org.openstrap.app.testing.restoreInto
+import org.openstrap.core.backup.CsvExporter
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.AppWorkoutRound
@@ -65,8 +68,8 @@ class CsvRestoreTest {
     @Before fun open() { old = db(); phone = db() }
     @After fun close() { old.close(); phone.close() }
 
-    private suspend fun backup(db: OpenStrapDatabase) = ByteArrayOutputStream().also { CsvExporter(db.healthDao()).exportZip(it) }.toByteArray()
-    private suspend fun restore(zip: ByteArray) = CsvImporter(phone).importZip(ByteArrayInputStream(zip))
+    private suspend fun backup(db: OpenStrapDatabase) = backupOf(db.healthDao())
+    private suspend fun restore(zip: ByteArray) = restoreInto(phone, zip.inputStream())
 
     /** Every file of an export, by name, for comparing two databases in full. */
     private suspend fun contents(db: OpenStrapDatabase): Map<String, String> {

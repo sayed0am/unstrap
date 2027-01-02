@@ -19,6 +19,7 @@ import org.openstrap.app.data.of
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.scores.WorkoutHeartRateCheck
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.SyncRecord
 import org.openstrap.core.strap.SyncState
@@ -281,8 +282,8 @@ internal class SyncCoordinator(
 
     /** Puts phone workouts with a wrong heart rate right, all of them the first time, and their days' calories with them. */
     private suspend fun repairWorkouts() {
-        val seen = settings.lastSync(WorkoutHeartRateRepair.CHECKED_KEY)
-        val all = seen != WorkoutHeartRateRepair.RULE.toLong()
+        val seen = settings.lastSync(WorkoutHeartRateCheck.CHECKED_KEY)
+        val all = seen != WorkoutHeartRateCheck.RULE.toLong()
         val done = WorkoutHeartRateRepair(dao, log = log) { settings.profile.first() }.run(all)
         for (w in done.right) {
             catching {
@@ -292,7 +293,7 @@ internal class SyncCoordinator(
             workoutsCorrected.tryEmit(w.start)
         }
         // Not over the mark of a restore made meanwhile.
-        if (all && done.complete) WorkoutHeartRateRepair.saveChecked(settings, seen)
+        if (all && done.complete) WorkoutHeartRateCheck.saveChecked(settings, seen)
     }
 
     /**

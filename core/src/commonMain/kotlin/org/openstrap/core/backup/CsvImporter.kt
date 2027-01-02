@@ -1,16 +1,18 @@
-package org.openstrap.app.export
+package org.openstrap.core.backup
 
-import androidx.room.withTransaction
-import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.data.DayKey
+import androidx.room.useWriterConnection
+import androidx.sqlite.SQLiteStatement
+import kotlinx.datetime.TimeZone
+import okio.Buffer
+import okio.BufferedSource
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.DayKeyMerge
 import org.openstrap.core.db.DismissedWorkout
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.WorkoutMatch
-import java.io.InputStream
-import java.time.ZoneId
-import java.util.zip.ZipInputStream
+import org.openstrap.core.scores.phoneZone
 
 /**
  * Restores a zip made by [CsvExporter] into what the phone is missing: every row whose key the phone has no row for
@@ -48,13 +50,18 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
     /** A file's rows as read, waiting to be written, and how many were unreadable. */
     private class Pending<T>(val table: CsvTable<T>, val rows: List<Parsed<T>>, val bad: Int)
 
-    suspend fun importZip(input: InputStream): Result = db.withTransaction {
-        // Read before the zip's own: one zip is one snapshot, so a range it holds never covers a workout it holds.
-        val restore = Restore(db.healthDao().dismissedWorkoutsAll())
-        ZipInputStream(input).use { zip ->
-            while (true) restore.file((zip.nextEntry ?: break).name.substringAfterLast('/'), zip)
+    /** Restores the zip in [input], which is closed. */
+    suspend fun importZip(input: BufferedSource): Result {
+        var result: Result? = null
+        db.healthDao().inTransaction {
+            // Read before the zip's own: one zip is one snapshot, so a range it holds never covers a workout it holds.
+            val restore = Restore(db.healthDao().dismissedWorkoutsAll())
+            zipReader(input).use { zip ->
+                while (true) restore.file((zip.next() ?: break).substringAfterLast('/'), zip.contents)
+            }
+            result = restore.finish()
         }
-        restore.finish()
+        return checkNotNull(result)
     }
 
     /** One restore's state as its files come in, and what it does once they are all read ([finish]). */
@@ -85,14 +92,14 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
             skipped += o.bad
         }
 
-        /** The zip's entry [name], read from [zip] as it streams: the reader is never closed, so the zip stays open. */
-        suspend fun file(name: String, zip: ZipInputStream) {
+        /** The zip's file [name], read from [contents] as it streams. */
+        suspend fun file(name: String, contents: BufferedSource) {
             if (name == SettingsBackup.FILE) {
-                settings = zip.readBytes().toString(Charsets.UTF_8)
+                settings = contents.readUtf8()
                 return
             }
             val table = tables[name] ?: return
-            val records = CsvReader(zip.reader(Charsets.UTF_8))
+            val records = CsvReader(contents)
             val key = table.key
             val parent = key.parent
             val starts = parent?.let { added[it] ?: candidates[it] }
@@ -139,7 +146,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
 
         /**
          * Starts of the phone workouts read that lie inside a range the phone had [dismissed]: a Discard deletes the
-         * row and keeps its [WorkoutMatch.phoneRange] ([org.openstrap.app.device.SavedWorkoutEditor.discard]), so an older
+         * row and keeps its [WorkoutMatch.phoneRange] (SavedWorkoutEditor.discard in the app), so an older
          * zip would bring it back. Only inside, so a workout that merely touches a "Not a workout" range comes back.
          */
         private fun discarded(): Set<Long> =
@@ -164,7 +171,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         }
 
         /** The times (starts) of [rows] the phone has no row for by key: a deletable parent's candidates. */
-        private fun absent(key: Key, rows: List<Parsed<*>>): Set<Long> {
+        private suspend fun absent(key: Key, rows: List<Parsed<*>>): Set<Long> {
             if (rows.isEmpty()) return emptySet()
             val sql = "SELECT ${key.column} FROM ${key.table} WHERE ${key.column} BETWEEN ? AND ?"
             val have = query(sql, rows.minOf { it.time }, rows.maxOf { it.time }) { it.getLong(0) }.toHashSet()
@@ -175,8 +182,11 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
          * Takes out a child table's rows of the parents at [starts], written early ([stream]) for a parent the restore
          * then left out (a deleted workout, or one that overlaps the phone's). How many went.
          */
-        private fun removeChildren(key: Key, starts: Set<Long>): Int =
-            starts.sumOf { db.openHelper.writableDatabase.delete(key.table, "${key.column} = ?", arrayOf<Any?>(it)) }
+        private suspend fun removeChildren(key: Key, starts: Set<Long>): Int = starts.sumOf { start ->
+            val rows = query("SELECT COUNT(*) FROM ${key.table} WHERE ${key.column} = ?", start) { it.getLong(0) }.single()
+            if (rows > 0) query("DELETE FROM ${key.table} WHERE ${key.column} = ?", start) { }
+            rows.toInt()
+        }
     }
 
     /** This table's rows from [records], the header first; null for an empty file. */
@@ -184,7 +194,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         val index = header(records) ?: return null
         var bad = 0
         val rows = mutableListOf<Parsed<T>>()
-        val zone = ZoneId.systemDefault()
+        val zone = phoneZone()
         while (true) {
             val cells = records.next() ?: break
             parsed(index, cells, zone)?.let { rows += it } ?: bad++
@@ -196,9 +206,11 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
      * This table's rows from [records] (the header first), [batch] at a time: [keep] picks those to write from each. Null
      * for an empty file. Rows [keep] leaves out count as present, as [backfill] counts them.
      */
-    private suspend fun <T> CsvTable<T>.stream(records: CsvReader, keep: (List<Parsed<T>>) -> List<Parsed<T>>): Outcome? {
+    private suspend fun <T> CsvTable<T>.stream(
+        records: CsvReader, keep: suspend (List<Parsed<T>>) -> List<Parsed<T>>,
+    ): Outcome? {
         val index = header(records) ?: return null
-        val zone = ZoneId.systemDefault()
+        val zone = phoneZone()
         var stored = 0
         var present = 0
         var bad = 0
@@ -225,10 +237,10 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         records.next()?.withIndex()?.associate { (i, name) -> name to i }
 
     /** One record of this table, or null when it can't be read. */
-    private fun <T> CsvTable<T>.parsed(index: Map<String, Int>, record: List<String>, zone: ZoneId): Parsed<T>? = runCatching {
+    private fun <T> CsvTable<T>.parsed(index: Map<String, Int>, record: List<String>, zone: TimeZone): Parsed<T>? = runCatching {
         val cells = CsvRow(index, record, zone)
         val day = key.day
-        val time = if (day != null) DayKey.of(cells.date(day).toJavaLocalDate()) else cells.long(key.epoch)
+        val time = if (day != null) DayKey.of(cells.date(day)) else cells.long(key.epoch)
         val id = (key.unique ?: key.part)?.let { cells.string(it.csv) }
         Parsed(time, key.span?.let { cells.long(it.epoch) } ?: time, id, parse(cells), day?.let(cells::legacy))
     }.getOrNull()
@@ -237,11 +249,11 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
      * A day file's rows, one per day (and tag): an older backup's local midnights from two zones can be one date
      * here, and the row kept is picked by the migration's rules ([DayKeyMerge]), not by the order of the file.
      */
-    private fun <T> oneADay(key: Key, rows: List<Parsed<T>>, zone: ZoneId): List<Parsed<T>> {
+    private fun <T> oneADay(key: Key, rows: List<Parsed<T>>, zone: TimeZone): List<Parsed<T>> {
         val rule = DayKeyMerge.TABLES.first { it.name == key.table }.rule
         return rows.groupBy { it.time to it.id }.values.map { same ->
             if (same.size == 1) return@map same.single()
-            val midnight = DayKey.legacyMidnight(DayKey.date(same.first().time), zone)
+            val midnight = Days.start(DayKey.date(same.first().time), zone)
             val old = { p: Parsed<T> -> p.legacy ?: midnight }
             val keep = if (rule == DayKeyMerge.Rule.UNION) DayKeyMerge.unionKeep(same.map(old))
             else DayKeyMerge.winner(rule, same.map { DayKeyMerge.Candidate(old(it), DayKeyMerge.valueOf(it.value)) }, midnight)
@@ -269,7 +281,7 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
      * the strap's or the user's. A span also leaves out one that overlaps a span on the phone, still recording included,
      * since the strap can re-send a night with another start.
      */
-    private fun <T> missing(key: Key, rows: List<Parsed<T>>): List<Parsed<T>> {
+    private suspend fun <T> missing(key: Key, rows: List<Parsed<T>>): List<Parsed<T>> {
         val from = rows.minOf { it.time }
         val to = rows.maxOf { it.end }
         val unique = key.unique
@@ -277,12 +289,12 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         val inRange = "WHERE ${key.column} BETWEEN ? AND ?"
         val absent = when {
             unique != null -> {
-                val have = query("SELECT ${unique.column} FROM ${key.table}") { it.getString(0) }.toHashSet()
+                val have = query("SELECT ${unique.column} FROM ${key.table}") { it.getText(0) }.toHashSet()
                 rows.filter { it.id !in have }
             }
             part != null -> {
                 val sql = "SELECT ${key.column}, ${part.column} FROM ${key.table} $inRange"
-                val have = query(sql, from, to) { it.getLong(0) to it.getString(1) }.toHashSet()
+                val have = query(sql, from, to) { it.getLong(0) to it.getText(1) }.toHashSet()
                 rows.filter { (it.time to it.id) !in have }
             }
             else -> {
@@ -298,8 +310,14 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         return absent.filter { row -> have.none { (s, e) -> s < row.end && e > row.time } }
     }
 
-    private fun <R> query(sql: String, vararg args: Any, read: (android.database.Cursor) -> R): List<R> =
-        db.openHelper.writableDatabase.query(sql, args).use { c -> buildList { while (c.moveToNext()) add(read(c)) } }
+    /** The rows [sql] gives with [args], on the connection of the restore's own transaction. */
+    private suspend fun <R> query(sql: String, vararg args: Long, read: (SQLiteStatement) -> R): List<R> =
+        db.useWriterConnection { connection ->
+            connection.usePrepared(sql) { s ->
+                args.forEachIndexed { i, arg -> s.bindLong(i + 1, arg) }
+                buildList { while (s.step()) add(read(s)) }
+            }
+        }
 
     companion object {
         /**
@@ -309,6 +327,6 @@ class CsvImporter(private val db: OpenStrapDatabase, private val batch: Int = CS
         private val DELETABLE = setOf("workout", "sport_effect", "app_workout")
 
         /** One CSV line into cells, as [CsvReader] reads it. */
-        fun parseLine(line: String): List<String> = CsvReader(line.reader()).next() ?: listOf("")
+        fun parseLine(line: String): List<String> = CsvReader(Buffer().writeUtf8(line)).next() ?: listOf("")
     }
 }

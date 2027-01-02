@@ -11,7 +11,9 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.DayKey
 import org.openstrap.app.data.Days
 import org.openstrap.app.testing.ZoneRule
+import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.app.testing.restoreInto
 import org.openstrap.core.db.CheckInRow
 import org.openstrap.core.db.DailyCaloriesRow
 import org.openstrap.core.db.DayTagRow
@@ -63,7 +65,7 @@ class CsvDayKeyTest {
         return buildMap { while (true) { val e = z.nextEntry ?: break; put(e.name, z.readBytes().toString(Charsets.UTF_8)) } }
     }
 
-    private suspend fun restore(zip: ByteArray) = CsvImporter(phone).importZip(ByteArrayInputStream(zip))
+    private suspend fun restore(zip: ByteArray) = restoreInto(phone, zip.inputStream())
 
     private fun midnight(date: LocalDate, zone: ZoneId) = Days.start(date, zone)
     private fun iso(epoch: Long) = Instant.ofEpochSecond(epoch).toString()
@@ -128,7 +130,7 @@ class CsvDayKeyTest {
         o.insertDailyCalories(listOf(DailyCaloriesRow(d.toKotlinLocalDate(), 2000, 2100f, 450f, 1650f, 1440, false, 0f, 200f, List(24) { "1.5" }.joinToString(","))))
         o.insertSleepSessions(listOf(SleepSession(midnight(d, auckland) - 3 * 3600, midnight(d, auckland) + 7 * 3600, DayKey.of(d), score = 70)))
         inZone(auckland)
-        val zip = ByteArrayOutputStream().also { CsvExporter(o).exportZip(it) }.toByteArray()
+        val zip = backupOf(o)
 
         // The older columns still hold Auckland's local midnights, for a 2.2.2 that restores it.
         val resting = files(zip).getValue("resting_hr.csv").lines()

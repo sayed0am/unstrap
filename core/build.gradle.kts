@@ -58,7 +58,12 @@ kotlin {
             api(libs.room.runtime)
             // The settings (settings/). Each phone opens its own file.
             api(libs.datastore.preferences.core)
+            // What a backup is written to and read from (backup/).
+            api(libs.okio)
+            implementation(libs.serialization.json)
         }
+        // Java's zip, for Android and the JVM. Two targets can't share a source set that uses Java, so each compiles it.
+        listOf(androidMain, jvmMain).forEach { it.configure { kotlin.srcDir("src/javaMain/kotlin") } }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)

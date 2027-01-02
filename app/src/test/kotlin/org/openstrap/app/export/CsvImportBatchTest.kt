@@ -6,7 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.app.testing.restoreInto
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
@@ -35,7 +37,7 @@ class CsvImportBatchTest {
 
     /** [from]'s export, its entries in [order] first, stored without compression so reading it takes many small reads. */
     private suspend fun zip(order: List<String> = emptyList()): ByteArray {
-        val packed = ByteArrayOutputStream().also { CsvExporter(from.healthDao()).exportZip(it) }.toByteArray()
+        val packed = backupOf(from.healthDao())
         val entries = linkedMapOf<String, ByteArray>()
         ZipInputStream(packed.inputStream()).use { z -> while (true) entries[(z.nextEntry ?: break).name] = z.readBytes() }
         val sorted = order.filter { it in entries } + entries.keys.filter { it !in order }
@@ -69,7 +71,7 @@ class CsvImportBatchTest {
                 return super.read(b, off, len)
             }
         }
-        val result = CsvImporter(to, batch = 100).importZip(input)
+        val result = restoreInto(to, input, batch = 100)
         assertEquals(n, result.rows["heart_rate.csv"])
         assertEquals(n.toLong(), count("heart_rate"))
         // Some rows were in while the rest were still being read: read whole first, the count would jump from 0 to all.
@@ -80,7 +82,7 @@ class CsvImportBatchTest {
         val sleeps = (0 until 3).map { SleepSession(1_790_000_000L + it * 86_400L, 1_790_000_000L + it * 86_400L + 8 * 3600) }
         from.healthDao().insertSleepSessions(sleeps)
         from.healthDao().insertSleepStages(sleeps.map { SleepStage(it.start, it.end, it.start, SleepStage.LIGHT) })
-        val result = CsvImporter(to, batch = 2).importZip(zip(order = listOf("sleep_stage.csv")).inputStream())
+        val result = restoreInto(to, zip(order = listOf("sleep_stage.csv")).inputStream(), batch = 2)
         assertEquals(3, result.rows["sleep_session.csv"])
         assertEquals(3, result.rows["sleep_stage.csv"])
         assertEquals(3L, count("sleep_stage"))
