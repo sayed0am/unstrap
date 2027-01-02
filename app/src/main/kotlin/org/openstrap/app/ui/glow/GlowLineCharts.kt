@@ -38,7 +38,6 @@ import org.openstrap.app.ui.glow.draw.lineChartPaths
 import org.openstrap.app.ui.glow.draw.ghostLineGeometry
 import org.openstrap.app.ui.glow.draw.lineChartGeometry
 import kotlin.math.roundToInt
-import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.words.*
 
@@ -209,16 +208,15 @@ fun TrendDots(values: List<Int?>, modifier: Modifier = Modifier, height: Dp = 52
 
 /**
  * A detail's chart over days (chart kit, trend dots on a detail): each day's value as a dot on a line in [color], your
- * normal as a dim band behind them with its [bandLabel], days inside it dim and days outside it lit with a halo
- * ([levels]). At a gap in the days the line stops and starts again, nothing joins it. [labels] go under each dot when there's one a day,
+ * normal as a dim band behind them with its [bandLabel], days inside it dim and days [outside] it lit with a halo. At a
+ * gap in the days the line stops and starts again, nothing joins it. [labels] go under each dot when there's one a day,
  * otherwise spread across. Holding scrubs: [onScrub] gets the point under the finger, or null on release, so the
  * headline can follow it (spec 2.7).
  */
 @Composable
 internal fun NormalTrend(
     values: List<Float?>,
-    // Arrives whole with each day and never changes in place, as before its type moved to presentation.
-    levels: List<DetailCopy.Level?>,
+    outside: List<Boolean>,
     color: Color,
     modifier: Modifier = Modifier,
     height: Dp = 230.dp,
@@ -290,18 +288,13 @@ internal fun NormalTrend(
                         if (j - i == 1) drawLine(color.copy(alpha = 0.85f), a, b, stroke, StrokeCap.Round)
                     }
                     pts.forEach { (i, p) ->
-                        when (levels.getOrNull(i)) {
-                            org.openstrap.app.presentation.DetailCopy.Level.Above,
-                            org.openstrap.app.presentation.DetailCopy.Level.Below,
-                            -> {
-                                val lit = lerp(color, Color.White, 0.3f)
-                                drawCircle(lit.copy(alpha = 0.35f), 14.dp.toPx() * scale, p)
-                                drawCircle(lit, 7.dp.toPx() * scale, p)
-                            }
-                            else -> {
-                                drawCircle(dim, 5.dp.toPx() * scale, p)
-                                drawCircle(color, 5.dp.toPx() * scale, p, style = Stroke(2.dp.toPx() * scale.coerceAtLeast(0.6f)))
-                            }
+                        if (outside.getOrElse(i) { false }) {
+                            val lit = lerp(color, Color.White, 0.3f)
+                            drawCircle(lit.copy(alpha = 0.35f), 14.dp.toPx() * scale, p)
+                            drawCircle(lit, 7.dp.toPx() * scale, p)
+                        } else {
+                            drawCircle(dim, 5.dp.toPx() * scale, p)
+                            drawCircle(color, 5.dp.toPx() * scale, p, style = Stroke(2.dp.toPx() * scale.coerceAtLeast(0.6f)))
                         }
                     }
 

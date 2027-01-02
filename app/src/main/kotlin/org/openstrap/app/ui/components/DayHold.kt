@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import kotlinx.coroutines.delay
-import java.time.LocalDate
 
 /**
  * How long a switch to another day keeps the last day up, dimmed, before the new day's placeholder shows. Long enough
@@ -33,7 +32,7 @@ class DayHold<T : Any>(val value: T?, val pending: Boolean)
  * - a day that [failed] keeps nothing: its value is never coming.
  */
 @Composable
-fun <T : Any> rememberDayHold(value: T?, day: LocalDate, failed: Boolean = false): DayHold<T> {
+fun <T : Any> rememberDayHold(value: T?, day: Any, failed: Boolean = false): DayHold<T> {
     val last = remember { LastOfDay<T>() }
     var gaveUp by remember(day) { mutableStateOf(false) }
     LaunchedEffect(day, value == null) {
@@ -63,6 +62,6 @@ fun <T : Any> rememberDayHold(value: T?, day: LocalDate, failed: Boolean = false
 fun Modifier.dayHeld(pending: Boolean): Modifier = if (pending) alpha(DAY_HELD_ALPHA) else this
 
 private class LastOfDay<T : Any> {
-    var day: LocalDate? = null
+    var day: Any? = null
     var value: T? = null
 }

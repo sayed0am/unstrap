@@ -214,9 +214,6 @@ fun GlowAddWorkoutScreen(
 internal fun pickedType(type: Int, sides: Map<Int, Boolean>): Int =
     Workouts.sidesOf(type)?.let { s -> s.type(Workouts.indoorSide(type, sides) ?: false) } ?: type
 
-/** Room either side of a range chart, so its handles sit whole inside it. */
-internal val HandleInset = 14.dp
-
 /** How high a range chart is. */
 internal val RangeChartHeight = 120.dp
 

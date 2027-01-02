@@ -4,7 +4,6 @@ import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
-import org.openstrap.app.presentation.TimeOfDay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +49,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
-import java.time.ZoneId
 
 /*
  * The settings pages (the Strap page and what it opens, Profile, You) in the glow language's quiet tier: black, with
@@ -245,6 +243,3 @@ internal fun RowSpinner(color: Color) {
 /** A list row's divider: a 1 dp [color] line along its top, when [show] (every row but the first). */
 internal fun Modifier.topHairline(show: Boolean, color: Color): Modifier =
     if (show) drawBehind { drawLine(color, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) } else this
-
-/** A time of day from [epoch] seconds in the phone's zone, "07:45" or "7:45 AM" by the phone's setting. */
-internal fun clock(epoch: Long): String = TimeOfDay.format(epoch, ZoneId.systemDefault())

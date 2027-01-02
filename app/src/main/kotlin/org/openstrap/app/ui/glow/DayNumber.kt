@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.presentation.DOT_GROUP_SPACE
+import org.openstrap.ui.presentation.dotGrouped
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -133,7 +135,7 @@ private class PlainNumber(val number: Float, decimals: Int, grouped: Boolean) {
     private val grouped = grouped
 
     /** Grouped the dot font's way ([Units.dotGrouped]) when the figure was. */
-    fun write(n: Float): String = format.format(n.toDouble()).let { if (grouped) Units.dotGrouped(it) else it }
+    fun write(n: Float): String = format.format(n.toDouble()).let { if (grouped) dotGrouped(it) else it }
 
     companion object {
         private val SHAPE = Regex("""^(\d{1,3}([, \u2009]\d{3})+|\d+)(\.\d+)?$""")
@@ -141,7 +143,7 @@ private class PlainNumber(val number: Float, decimals: Int, grouped: Boolean) {
         fun parse(text: String): PlainNumber? =
             if (!SHAPE.matches(text)) null
             // Grouped when it has a mark, or is long enough that the dot font would group it.
-            else text.replace(",", "").replace(" ", "").replace(Units.DOT_GROUP_SPACE.toString(), "").let {
+            else text.replace(",", "").replace(" ", "").replace(DOT_GROUP_SPACE.toString(), "").let {
                 PlainNumber(it.toFloat(), text.substringAfter('.', "").length, it.substringBefore('.').length >= GROUPED_FROM_DIGITS)
             }
     }

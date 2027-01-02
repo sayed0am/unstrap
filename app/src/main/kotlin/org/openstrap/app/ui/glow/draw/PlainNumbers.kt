@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.presentation.DOT_GROUP_SPACE
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,7 +9,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
-import org.openstrap.app.presentation.Units
 
 /*
  * The big numbers as plain digits, for whoever turns "Plain numbers" on: Funnel Display Light, tabular, in the box the
@@ -28,7 +28,7 @@ private const val OVERSHOOT_EM = 0.01f
  * [text] as plain digits draw it: Funnel has no thin space, and the phone's stand-in all but closes the gap that groups
  * thousands, so Funnel's own space takes its place.
  */
-fun plainText(text: String): String = text.replace(Units.DOT_GROUP_SPACE, ' ')
+fun plainText(text: String): String = text.replace(DOT_GROUP_SPACE, ' ')
 
 /** The baseline that puts [paint]'s digits, round ones too, inside a box [height] px high. */
 fun plainBaseline(paint: Paint, height: Float): Float = height - paint.textSize * OVERSHOOT_EM

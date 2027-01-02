@@ -62,9 +62,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageRuns(
     }
 }
 
-/** A stretch of sleep on a [GlowHypnogram]: start and end as fractions of the night, and its row. */
-data class GlowStage(val from: Float, val to: Float, val row: Int)
-
 /**
  * Sleep stages as solid bands in the stage colours ([rowColors]) on rows (row 0 at the top, e.g. Awake), each row a
  * track the runs fill.

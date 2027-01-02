@@ -1,6 +1,5 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.compose.runtime.Immutable
 import java.util.Locale
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.GoalFacts
@@ -22,10 +21,6 @@ enum class OffStatus { Usual, Above, Below;
         fun of(sign: Int): OffStatus = when { sign > 0 -> Above; sign < 0 -> Below; else -> Usual }
     }
 }
-
-/** A tag's words and whether it's about a goal (true) or a value off your normal. */
-@Immutable
-data class NewsTag(val text: String, val goal: Boolean)
 
 /** The goal ladder, highest first (spec 2.5, Goal tags). */
 enum class GoalRung { PersonalBest, BestThisMonth, DoubleGoal, PastGoal, InARow, GoalMet }

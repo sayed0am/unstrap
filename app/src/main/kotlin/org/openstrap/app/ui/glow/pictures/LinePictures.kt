@@ -17,12 +17,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
-import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.stageColor
@@ -201,7 +201,7 @@ internal fun dialFit(width: Float, height: Float, margin: Float): DialFit {
 
 /** The point on a dial of [fit] at [angle] degrees, [inset] in from the arc. */
 internal fun dialPoint(fit: DialFit, angle: Float, inset: Float = 0f): Offset {
-    val a = Math.toRadians(angle.toDouble())
+    val a = angle * PI / HALF_TURN
     val r = fit.radius - inset
     return Offset(fit.center.x + (r * cos(a)).toFloat(), fit.center.y - (r * sin(a)).toFloat())
 }

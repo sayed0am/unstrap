@@ -3,7 +3,8 @@ package org.openstrap.app.ui.dashboard
 import androidx.compose.ui.graphics.Color
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toKotlinLocalTime
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import org.openstrap.app.data.day
@@ -175,8 +176,8 @@ private const val MINUTE_SECONDS = 60L
  * times ([SleepWeek.usual]) the same way, null while there are none.
  */
 internal fun bedWakeWeek(week: SleepWeek, zone: ZoneId): Pair<List<BedWake?>, BedWake?> {
-    fun at(epoch: Long) = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime()
-    fun clock(minutes: Int) = SleepHistory.clockMinutes(minutes).let { LocalTime.of(it / 60, it % 60) }
+    fun at(epoch: Long) = Instant.ofEpochSecond(epoch).atZone(zone).toLocalTime().toKotlinLocalTime()
+    fun clock(minutes: Int) = SleepHistory.clockMinutes(minutes).let { LocalTime(it / 60, it % 60) }
     val nights = week.nights.map { n -> n.session?.let { BedWake(at(it.start), at(it.end)) } }
     val usual = week.usual?.let { BedWake(clock(it.bedtime), clock(it.wake)) }
     return nights to usual

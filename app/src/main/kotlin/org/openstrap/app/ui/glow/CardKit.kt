@@ -17,7 +17,6 @@ import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -145,9 +144,6 @@ internal fun EdgeValue(
     if (value != null || waiting) NumberWithUnit(value, unit, Modifier.padding(top = Space.S12), dot)
     if (status != null) CardStatus(status, Space.S8, 2, color = statusColor)
 }
-
-/** A length of time for a big figure: dot digits with the unit words between them, "7 h 40". Text uses [Units.duration]. */
-internal fun clockDuration(seconds: Long): String = Units.clockDuration(seconds, Units.DOT_LOCALE)
 
 /* ------------------------------------------ Picture cards ------------------------------------------- */
 

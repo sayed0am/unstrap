@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.ui.presentation.StageSpan
 import java.io.File
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 
 /** The line pictures' geometry and (spec 2.7). */
 class LinePicturesTest {
@@ -75,15 +75,15 @@ class LinePicturesTest {
     }
 
     @Test fun nightsNeverWrapAtMidnight() {
-        assertEquals(11 * 60 + 30 to 19 * 60, sinceNoon(BedWake(LocalTime.of(23, 30), LocalTime.of(7, 0))))
-        assertEquals(12 * 60 + 30 to 18 * 60, sinceNoon(BedWake(LocalTime.of(0, 30), LocalTime.of(6, 0))))
+        assertEquals(11 * 60 + 30 to 19 * 60, sinceNoon(BedWake(LocalTime(23, 30), LocalTime(7, 0))))
+        assertEquals(12 * 60 + 30 to 18 * 60, sinceNoon(BedWake(LocalTime(0, 30), LocalTime(6, 0))))
         // A late wake past noon still sits after bed.
-        val (b, w) = sinceNoon(BedWake(LocalTime.of(4, 0), LocalTime.of(12, 30)))
+        val (b, w) = sinceNoon(BedWake(LocalTime(4, 0), LocalTime(12, 30)))
         assertTrue(w > b)
     }
 
-    private val usual = BedWake(LocalTime.of(23, 0), LocalTime.of(7, 0))
-    private fun night(bh: Int, bm: Int, wh: Int, wm: Int) = BedWake(LocalTime.of(bh, bm), LocalTime.of(wh, wm))
+    private val usual = BedWake(LocalTime(23, 0), LocalTime(7, 0))
+    private fun night(bh: Int, bm: Int, wh: Int, wm: Int) = BedWake(LocalTime(bh, bm), LocalTime(wh, wm))
 
     @Test fun offNightsAreOutsideTheBandEitherWay() {
         val week = listOf(

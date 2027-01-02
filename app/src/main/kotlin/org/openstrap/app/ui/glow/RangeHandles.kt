@@ -20,6 +20,9 @@ import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.words.*
 
+/** Room either side of a range chart, so its handles sit whole inside it. */
+internal val HandleInset = 14.dp
+
 /** How wide each handle is to a screen reader, whatever it looks like. */
 private val HandleTouch = 48.dp
 
