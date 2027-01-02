@@ -17,14 +17,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.components.LocalCardNumbers
 import org.openstrap.app.ui.components.cardOpening
 import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.glow.draw.GlowPalette
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Ink
@@ -39,36 +35,6 @@ import org.openstrap.app.ui.theme.Space
  * one gap between blocks. The light of a lit card is drawn by [LitSurface] (GlowCard.kt) and the draw/ code under it,
  * which the card hosts and does not redo.
  */
-
-/** The card's measurements. The corner and the padding follow the card rule in [CardTuning]. */
-internal object CardSpec {
-    /** The corner: 36% of the card's shorter side, at most 64 ([CardTuning]). */
-    const val CORNER_PERCENT = CardTuning.CORNER
-    val CornerCap = CardTuning.CORNER_CAP.dp
-
-    /** One smoothing for every card (it was 55 on grey and lit cards and 65 on [GlowLayout.CardShape]). */
-    const val SMOOTHING = GlowLayout.SMOOTHING
-
-    /** Between the blocks of a free card. */
-    val Gap = Space.S12
-
-    /** The fixed sizes' least heights. */
-    val SmallHeight = 200.dp
-    val WideHeight = 160.dp
-    val StripHeight = 64.dp
-
-    /** An outline card's ring. */
-    val OutlineWidth = 1.5.dp
-
-    /** From the card's edge to its content: 16 plus 15% of the card's own corner, so 22 to 26 ([Inset.card]). */
-    fun inset(cornerDp: Float): Dp = Inset.card(cornerDp)
-
-    /** A strip's sides: the inset of a card as high as a strip. Above and below its words it keeps [StripPad]. */
-    val StripInset: Dp get() = inset(StripHeight.value * CORNER_PERCENT / PERCENT)
-    val StripPad = Space.S12
-
-    private const val PERCENT = 100f
-}
 
 /** What a card looks like. */
 @Immutable
@@ -125,34 +91,6 @@ internal enum class CardFill {
     /** Nothing: the content places itself (a map, a picture to the edge). */
     None,
 }
-
-/**
- * The ink of secondary text (notes, units, labels, footnotes) on a lit card. The grey of a dark card ([Ink.Secondary],
- * 65% white) falls to 1.2 to 2.5:1 where the light is bright, so a lit card's secondary text is solid white: the most
- * contrast an ink can have on a light, and at least 4.5:1 on the card's body, which the luminance cap
- * ([GlowPalette.MID_MAX_LUMINANCE]) keeps dark enough for white. The very rim of a lime or mint light is brighter than
- * any white ink can meet, so text keeps off it. LitInkTest holds the numbers.
- */
-internal object LitInk {
-    val Secondary: Color = Ink.Primary
-
-    /** The least contrast text needs against its backdrop (WCAG 1.4.3). */
-    const val MIN_CONTRAST = 4.5f
-
-    /** The contrast ratio of [ink] over the opaque [backdrop]. */
-    fun contrast(ink: Color, backdrop: Color): Float {
-        val a = ink.luminance()
-        val b = backdrop.luminance()
-        return (maxOf(a, b) + LUMINANCE_OFFSET) / (minOf(a, b) + LUMINANCE_OFFSET)
-    }
-
-    private const val LUMINANCE_OFFSET = 0.05f
-}
-
-/** The ink secondary text takes inside the card, or null on a grey card (then [GlowType.noteColor]). Set by a lit [HaloCard]. */
-// Like LocalCardHero: every note, unit and label in the card reads it, and no caller could thread it through.
-@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
-internal val LocalLitInk = compositionLocalOf<Color?> { null }
 
 /** True inside a [CardTone.Lit] card, so its title is a hero's. */
 // Like LocalCardOpens: every title in the card reads it, and no title's caller could thread it through.
