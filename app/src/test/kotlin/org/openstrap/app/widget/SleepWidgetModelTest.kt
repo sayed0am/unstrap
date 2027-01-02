@@ -12,10 +12,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.drawing.SleepStageOrder
 import org.openstrap.ui.drawing.stageBarSegments
 import org.openstrap.core.db.SleepSession

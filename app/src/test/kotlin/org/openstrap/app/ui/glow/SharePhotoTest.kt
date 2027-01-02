@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.SharePhoto
+import org.openstrap.ui.workout.sharePhotoFor
 import androidx.compose.ui.graphics.asImageBitmap
 import org.junit.Assert.assertEquals
 import org.junit.Test

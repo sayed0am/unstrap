@@ -1,7 +1,7 @@
 package org.openstrap.app.data.settings
 
 import org.openstrap.ui.presentation.decimalMark
-import org.openstrap.app.presentation.BodyUnits
+import org.openstrap.ui.presentation.BodyUnits
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

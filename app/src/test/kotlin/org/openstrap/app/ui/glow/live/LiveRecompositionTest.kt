@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.workout.live.LiveControls
+import org.openstrap.ui.workout.live.LiveIndoorScreen
+import org.openstrap.ui.workout.live.LiveStrengthScreen
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +28,7 @@ import org.junit.runner.RunWith
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.ZoneSeconds
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf

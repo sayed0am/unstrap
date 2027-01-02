@@ -1,5 +1,7 @@
 package org.openstrap.app
 
+import org.openstrap.app.ui.glow.debugRecoveryScore
+import org.openstrap.ui.phone.LocalRecoveryToTry
 import org.openstrap.app.ui.root.AndroidPhone
 import org.openstrap.app.ui.glow.MapLibreWorkoutMap
 import org.openstrap.ui.workout.LocalWorkoutMap
@@ -61,23 +63,23 @@ import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.ui.parts.LocalGrowOrigin
 import org.openstrap.ui.parts.SideBySideWidth
 import org.openstrap.ui.parts.rememberGrowProgress
-import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.LocalGoals
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.dashboard.Reselect
-import org.openstrap.app.ui.dashboard.STALE_AFTER_S
-import org.openstrap.app.ui.dashboard.StrapPreview
-import org.openstrap.app.ui.dashboard.syncStopped
-import org.openstrap.app.ui.glow.LiveHeroHooks
+import org.openstrap.ui.dashboard.DataPreview
+import org.openstrap.ui.dashboard.LocalGoals
+import org.openstrap.ui.dashboard.LocalHeartZones
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.STALE_AFTER_S
+import org.openstrap.ui.dashboard.StrapPreview
+import org.openstrap.ui.dashboard.syncStopped
+import org.openstrap.ui.today.LiveHeroHooks
 import org.openstrap.ui.phone.LocalHideTabBar
-import org.openstrap.app.ui.glow.TodayStrap
+import org.openstrap.ui.today.TodayStrap
 import org.openstrap.ui.drawing.LocalPlainNumbers
 import org.openstrap.app.ui.root.AddWorkoutHost
 import org.openstrap.app.ui.root.AllMetricsHost
 import org.openstrap.app.ui.root.AppNavState
 import org.openstrap.app.ui.root.BackResult
 import org.openstrap.app.ui.root.BluetoothBlockedDialog
-import org.openstrap.app.ui.root.DebugPreviews
+import org.openstrap.ui.root.DebugPreviews
 import org.openstrap.app.ui.root.DetailHost
 import org.openstrap.app.ui.root.DeviceMessages
 import org.openstrap.app.ui.root.GoalsSheetHost
@@ -92,7 +94,7 @@ import org.openstrap.app.ui.root.PageHooks
 import org.openstrap.app.ui.root.PagesOverTab
 import org.openstrap.app.ui.root.SaveStretchHost
 import org.openstrap.app.ui.root.ScrollRequests
-import org.openstrap.app.ui.root.SyncSkippedToast
+import org.openstrap.ui.root.SyncSkippedToast
 import org.openstrap.app.ui.root.Tab
 import org.openstrap.app.ui.root.TabletopTop
 import org.openstrap.app.ui.root.TabsPager
@@ -112,7 +114,7 @@ import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.ui.theme.OpenStrapTheme
-import org.openstrap.app.ui.workout.LiveGlanceViewModel
+import org.openstrap.ui.workout.LiveGlanceViewModel
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.device.DeviceViewModel
@@ -152,6 +154,7 @@ class MainActivity : ComponentActivity() {
                     LocalPlainNumbers provides plainNumbers,
                     LocalPhone provides phone,
                     LocalWorkoutMap provides MapLibreWorkoutMap,
+                    LocalRecoveryToTry provides debugRecoveryScore(),
                 ) {
                     AppRoot(container, navRequests, previews, pendingStrap)
                 }
@@ -287,7 +290,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_READY_PICK = "ready_pick"
         const val EXTRA_OPEN_WORKOUT = "open_workout"
 
-        /** A metric's detail by [org.openstrap.app.presentation.Metric] name ("Hrv"), or "Recovery" or "Sleep". */
+        /** A metric's detail by [org.openstrap.ui.presentation.Metric] name ("Hrv"), or "Recovery" or "Sleep". */
         const val EXTRA_OPEN_METRIC = "open_metric"
 
         /** The day for [EXTRA_OPEN_METRIC], as an ISO date ("2026-10-23"); without it the day showing stays. */

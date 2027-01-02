@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.first
 import org.openstrap.core.scores.Weeks
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.presentation.usualSport
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
+import org.openstrap.ui.presentation.usualSport
 import org.openstrap.core.catching
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout

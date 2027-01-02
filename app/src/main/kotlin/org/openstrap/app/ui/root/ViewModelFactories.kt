@@ -23,7 +23,7 @@ import org.openstrap.app.export.PhoneBackups
 import org.openstrap.app.firmware.FirmwareCloud
 import org.openstrap.app.health.HealthConnectStore
 import org.openstrap.app.ui.alarms.InstalledAppIcons
-import org.openstrap.app.ui.workout.LiveGlanceViewModel
+import org.openstrap.ui.workout.LiveGlanceViewModel
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.AppBuzzViewModel

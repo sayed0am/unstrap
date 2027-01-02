@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.StressLevel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

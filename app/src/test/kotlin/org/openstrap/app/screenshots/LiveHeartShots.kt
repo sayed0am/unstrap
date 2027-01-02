@@ -9,9 +9,9 @@ import org.junit.Test
 import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
-import org.openstrap.app.ui.glow.live.LocalLiveClock
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.live.GlowWorkoutLiveScreen
+import org.openstrap.ui.workout.live.LocalLiveClock
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.HeartTrace

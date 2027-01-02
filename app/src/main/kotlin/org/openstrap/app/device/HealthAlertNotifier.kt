@@ -14,8 +14,8 @@ import androidx.core.app.NotificationCompat
 import kotlinx.datetime.TimeZone
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.presentation.BodySignalsCopy
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.BodySignalsCopy
+import org.openstrap.ui.presentation.TimeOfDay
 import org.openstrap.core.scores.BodySignals
 import org.openstrap.protocol.services.HealthAlert
 

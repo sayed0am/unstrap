@@ -44,14 +44,14 @@ import org.openstrap.app.data.SampleData
 import org.openstrap.core.settings.age
 import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.device.appLabel
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.alarms.AlarmsScreen
-import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
-import org.openstrap.app.ui.alarms.HealthAlertsScreen
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.WeightCopy
+import org.openstrap.ui.alarms.AlarmsScreen
+import org.openstrap.ui.alarms.BedtimeBuzzScreen
+import org.openstrap.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
-import org.openstrap.app.ui.alarms.bedtimeSummary
+import org.openstrap.ui.alarms.bedtimeSummary
 import org.openstrap.ui.parts.GrowFromButton
 import org.openstrap.ui.parts.GrowProgress
 import org.openstrap.ui.parts.ListDetail
@@ -59,21 +59,21 @@ import org.openstrap.ui.parts.NavRailWidth
 import org.openstrap.ui.parts.OledSurfaces
 import org.openstrap.ui.parts.PushContent
 import org.openstrap.ui.parts.SidePaneWidth
-import org.openstrap.app.ui.dashboard.StrapView
-import org.openstrap.app.ui.device.AppShortcutsPage
-import org.openstrap.app.ui.device.AppearancePage
+import org.openstrap.ui.dashboard.StrapView
+import org.openstrap.ui.device.AppShortcutsPage
+import org.openstrap.ui.device.AppearancePage
 import org.openstrap.app.ui.device.BackupPage
-import org.openstrap.app.ui.device.DeletedSleepPage
+import org.openstrap.ui.device.DeletedSleepPage
 import org.openstrap.app.ui.device.DeviceScreen
 import org.openstrap.app.ui.device.DiagnosticsScreen
 import org.openstrap.app.ui.device.HC_STORE_FAILED
 import org.openstrap.app.ui.device.HealthConnectPage
-import org.openstrap.app.ui.device.ProfileScreen
-import org.openstrap.app.ui.device.ShortcutList
-import org.openstrap.app.ui.device.ShortcutLook
+import org.openstrap.ui.device.ProfileScreen
+import org.openstrap.ui.device.ShortcutList
+import org.openstrap.ui.device.ShortcutLook
 import org.openstrap.app.ui.device.SleepGoalSheet
 import org.openstrap.app.ui.device.UpdatesPage
-import org.openstrap.app.ui.device.WorkoutSettingsScreen
+import org.openstrap.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.device.YouPage
 import org.openstrap.app.ui.device.installHealthConnect
 import org.openstrap.app.ui.device.openHealthConnect
@@ -83,9 +83,10 @@ import org.openstrap.app.ui.firmware.ZeppAccountScreen
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.SportIcons
-import org.openstrap.app.ui.weight.WeightActions
-import org.openstrap.app.ui.weight.WeightPage
-import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.ui.weight.WeightActions
+import org.openstrap.ui.weight.WeightPage
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.sportFamilyColor
 import org.openstrap.app.update.Releases
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.sleepNeed
@@ -95,7 +96,6 @@ import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.root.AppRootViewModel
-import org.openstrap.ui.words.*
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that

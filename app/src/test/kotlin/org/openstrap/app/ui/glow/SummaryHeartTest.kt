@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.GlowWorkoutDetailScreen
+import org.openstrap.ui.workout.GlowWorkoutSummaryScreen
 import org.openstrap.ui.parts.text
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.mutableStateOf

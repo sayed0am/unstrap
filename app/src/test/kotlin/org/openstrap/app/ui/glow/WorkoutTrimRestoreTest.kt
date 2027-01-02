@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.clock
+import org.openstrap.ui.sleep.HaloTrimContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
@@ -16,7 +18,7 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.core.repositories.WorkoutSummaryData
-import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.ui.workout.SummaryCopy
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.WorkoutHeartRate

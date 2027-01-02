@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.Ranges
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.epochSeconds
 import org.junit.After

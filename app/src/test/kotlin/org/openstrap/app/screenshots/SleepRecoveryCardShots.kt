@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.openstrap.ui.parts.NewsTag
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.app.ui.glow.SleepPictureCard
+import org.openstrap.ui.sleep.SleepPictureCard
 import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.pictures.TempDial

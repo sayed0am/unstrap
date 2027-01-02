@@ -1,5 +1,11 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.Pace
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.WorkoutWords
+import org.openstrap.ui.presentation.label
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -9,11 +15,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.Units.Precision
+import org.openstrap.ui.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
-import org.openstrap.app.ui.glow.typedMeters
-import org.openstrap.app.ui.workout.StartCopy
-import org.openstrap.app.ui.workout.SummaryCopy
+import org.openstrap.ui.workout.typedMeters
+import org.openstrap.ui.workout.StartCopy
+import org.openstrap.ui.workout.SummaryCopy
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.settings.UnitSetting

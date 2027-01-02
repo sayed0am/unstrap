@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.rewards.badgeLook
+import org.openstrap.ui.rewards.bestLook
+import org.openstrap.ui.rewards.face
 import org.openstrap.ui.parts.Medal
 import org.openstrap.ui.parts.MedalLook
 import org.openstrap.ui.parts.MedalShape

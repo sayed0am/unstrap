@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.summary
 import org.openstrap.core.scores.epochSeconds
 import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals

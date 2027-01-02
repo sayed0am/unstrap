@@ -1,11 +1,15 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.StoryCard
+import org.openstrap.ui.workout.StoryRouteShape
+import org.openstrap.ui.workout.storyCard
+import org.openstrap.ui.workout.summaryHero
 import org.openstrap.ui.parts.nothing
 import org.openstrap.ui.parts.text
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.EarnedLine
+import org.openstrap.ui.presentation.EarnedLine
 import org.openstrap.core.repositories.WorkoutSummaryData
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
@@ -89,8 +93,8 @@ class ShareCardsTest {
         val recorded = hr.map { org.openstrap.core.db.WorkoutHeartRate(start, it.timestamp, it.bpm) }
         val calm = WorkoutSummaryData(WorkoutRecorder.analyse(w, hr, 190, HeartZones.STANDARD), recorded, start, start + 1800, null)
         val readings = recorded.map { it.timestamp to it.bpm }
-        assertEquals(readings, org.openstrap.app.ui.workout.FamilySummary.readings(calm))
-        val (from, to) = org.openstrap.app.ui.workout.FamilySummary.settled(readings, start, start + 1800)!!
+        assertEquals(readings, org.openstrap.ui.workout.FamilySummary.readings(calm))
+        val (from, to) = org.openstrap.ui.workout.FamilySummary.settled(readings, start, start + 1800)!!
         val card = storyCard(Workouts.Family.MindBody, calm, summaryHero(Workouts.Family.MindBody, calm, null), emptyList()) as StoryCard.Calm
         assertEquals(listOf("$from", "$to"), card.stats.map { it.value })
         assertEquals("Your heart settled from $from to $to.", summaryHero(Workouts.Family.MindBody, calm, null).sentence)

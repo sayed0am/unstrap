@@ -21,11 +21,11 @@ import org.junit.Test
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.core.today.MomentInputs
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.ui.drawing.AFTER_RIM
 import org.openstrap.ui.drawing.EVENING_BODY
 import org.openstrap.ui.drawing.GlowMood

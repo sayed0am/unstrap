@@ -17,7 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.HeartRate

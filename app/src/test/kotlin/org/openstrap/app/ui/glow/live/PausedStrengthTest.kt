@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.workout.live.LiveControls
+import org.openstrap.ui.workout.live.LiveStrengthScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Rule

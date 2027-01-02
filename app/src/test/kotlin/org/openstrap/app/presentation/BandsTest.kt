@@ -1,13 +1,21 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.ActivityCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.LoadBands
+import org.openstrap.ui.presentation.RecoveryBands
+import org.openstrap.ui.presentation.SleepBands
+import org.openstrap.ui.presentation.StrapBands
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.ui.dashboard.STALE_AFTER_S
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.widget.syncStale
 
 /** The bands are the ones the screens wrote by hand, at every score. */

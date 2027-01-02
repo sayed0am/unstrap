@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.detail.steppedScale
 import org.openstrap.ui.parts.axis
 import org.junit.Assert.assertEquals
 import org.junit.Test

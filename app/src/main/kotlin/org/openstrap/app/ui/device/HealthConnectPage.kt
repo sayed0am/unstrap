@@ -25,7 +25,7 @@ import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.presentation.DayWords
+import org.openstrap.ui.presentation.DayWords
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonVariant

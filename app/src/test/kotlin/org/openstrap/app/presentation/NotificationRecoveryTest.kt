@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.NotificationCopy
+import org.openstrap.ui.presentation.TodayCopy
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

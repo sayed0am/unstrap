@@ -24,10 +24,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
-import org.openstrap.app.ui.glow.StoryCard
-import org.openstrap.app.ui.glow.StoryCardView
-import org.openstrap.app.ui.glow.StoryChip
-import org.openstrap.app.ui.glow.StoryStat
+import org.openstrap.ui.workout.StoryCard
+import org.openstrap.ui.workout.StoryCardView
+import org.openstrap.ui.workout.StoryChip
+import org.openstrap.ui.workout.StoryStat
 import org.openstrap.core.scores.Route
 
 /**

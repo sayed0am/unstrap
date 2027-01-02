@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.CaloriesCopy
 import org.openstrap.core.scores.minusDays
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.Days
@@ -9,9 +10,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.presentation.Range
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.ActivityCopy
+import org.openstrap.ui.presentation.Range
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.WorkoutAnalysis
@@ -58,15 +59,15 @@ class CaloriesCopyTest {
     }
 
     @Test fun `hours follow the phone's clock`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         try {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             val hours = List(24) { if (it == 7) 228.4f else it.toFloat() }
             assertEquals("Peak at 7:00 AM, 228 kcal", CaloriesCopy.peak(hours, Locale.US))
             assertEquals("active kcal, 11:00 PM to 12:00 AM", CaloriesCopy.hourLabel(23, Locale.US))
             assertEquals("steps, 9:00 AM to 10:00 AM", ActivityCopy.hourLabel(9, Locale.US))
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
         }
     }
 

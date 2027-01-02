@@ -1,10 +1,11 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.namesUsed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutAnalysis

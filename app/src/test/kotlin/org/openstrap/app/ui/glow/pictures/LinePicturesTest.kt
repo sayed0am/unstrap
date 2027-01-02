@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.pictures
 
+import org.openstrap.app.testing.SourceTree
 import org.openstrap.ui.pictures.BedWake
 import org.openstrap.ui.pictures.DIAL_RANGE
 import org.openstrap.ui.pictures.Nap
@@ -17,12 +18,10 @@ import org.openstrap.ui.pictures.stressAlpha
 import org.openstrap.ui.pictures.stripStretches
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.ui.presentation.StageSpan
-import java.io.File
 import kotlinx.datetime.LocalTime
 
 /** The line pictures' geometry and (spec 2.7). */
@@ -135,8 +134,6 @@ class LinePicturesTest {
     }
 
     @Test fun nothingIsDashedOrDotted() {
-        val src = File("src/main/kotlin/org/openstrap/app/ui/pictures/LinePictures.kt")
-        assertNotNull(src)
-        if (src.exists()) assertFalse(src.readText().contains("dashPathEffect"))
+        assertFalse(SourceTree.screens.getValue("pictures/LinePictures.kt").readText().contains("dashPathEffect"))
     }
 }

@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.workout.live.GlowWorkoutLiveScreen
+import org.openstrap.ui.workout.live.workSpans
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -14,7 +16,7 @@ import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.strap.ConnectionState
 import org.robolectric.RobolectricTestRunner

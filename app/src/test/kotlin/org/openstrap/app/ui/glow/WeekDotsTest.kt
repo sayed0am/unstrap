@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.activeSeconds
+import org.openstrap.ui.workout.goalWeekStarts
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.testing.workout

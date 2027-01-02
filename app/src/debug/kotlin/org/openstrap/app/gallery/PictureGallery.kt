@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.parts.NewsTag
-import org.openstrap.app.ui.dashboard.PictureKind
+import org.openstrap.ui.dashboard.PictureKind
 import org.openstrap.ui.parts.DotMatrixText
 import org.openstrap.ui.theme.CardGrid
 import org.openstrap.ui.theme.AppType

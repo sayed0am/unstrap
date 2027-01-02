@@ -1,6 +1,6 @@
 package org.openstrap.app.gallery
 
-import org.openstrap.app.ui.dashboard.PictureKind
+import org.openstrap.ui.dashboard.PictureKind
 import org.openstrap.ui.pictures.AgeScalePicture
 import org.openstrap.ui.pictures.Blocks
 import org.openstrap.ui.pictures.CountdownRing

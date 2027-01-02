@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.SleepCopy
+import org.openstrap.ui.dashboard.WeekStory
+import org.openstrap.ui.dashboard.sleepHours
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays
 import kotlinx.datetime.TimeZone

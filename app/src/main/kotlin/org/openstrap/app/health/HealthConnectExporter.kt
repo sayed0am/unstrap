@@ -43,7 +43,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.openstrap.core.scores.DayKey
 import org.openstrap.core.scores.Days
-import org.openstrap.app.presentation.exactName
+import org.openstrap.ui.presentation.exactName
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.HeartRateSample

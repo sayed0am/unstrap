@@ -1,5 +1,9 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.NotificationCopy
+import org.openstrap.ui.presentation.WorkoutCard
+import org.openstrap.ui.presentation.WorkoutColors
+import org.openstrap.ui.presentation.WorkoutWords
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

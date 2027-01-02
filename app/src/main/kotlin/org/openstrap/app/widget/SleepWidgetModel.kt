@@ -6,11 +6,11 @@ import org.openstrap.core.scores.phoneZone
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.openstrap.app.R
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.SLEEP_NAMES
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.drawing.stageTotals
 import org.openstrap.core.db.SleepSession

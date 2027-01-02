@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.rewards.BadgeArt
+import org.openstrap.ui.rewards.GOAL_FIRST
+import org.openstrap.ui.rewards.badgeArt
+import org.openstrap.ui.rewards.badgeInk
 import org.openstrap.ui.parts.Emblems
 import org.openstrap.ui.parts.RewardLime
 import org.junit.Assert.assertEquals

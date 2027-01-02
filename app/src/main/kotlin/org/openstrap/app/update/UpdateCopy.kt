@@ -7,8 +7,8 @@ import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.app.R
-import org.openstrap.app.presentation.Stamp
-import org.openstrap.app.presentation.DayWords
+import org.openstrap.ui.presentation.Stamp
+import org.openstrap.ui.presentation.DayWords
 import kotlinx.datetime.TimeZone
 
 /**

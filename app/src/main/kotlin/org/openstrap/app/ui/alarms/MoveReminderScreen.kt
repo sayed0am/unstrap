@@ -2,6 +2,7 @@ package org.openstrap.app.ui.alarms
 
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.alarms.text
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable

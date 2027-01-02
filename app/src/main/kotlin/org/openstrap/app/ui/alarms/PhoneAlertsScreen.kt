@@ -1,10 +1,13 @@
 package org.openstrap.app.ui.alarms
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.alarms.BuzzLengthSheet
+import org.openstrap.ui.alarms.TimeWheels
+import org.openstrap.ui.alarms.text
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,12 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.presentation.label
+import org.openstrap.ui.presentation.label
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.StrapNotificationListener
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.ui.device.SegmentSheet
+import org.openstrap.ui.presentation.Ranges
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.device.SegmentSheet
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloNote

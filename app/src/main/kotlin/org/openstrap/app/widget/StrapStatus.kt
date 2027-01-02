@@ -5,9 +5,9 @@ import org.openstrap.core.scores.Days
 import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.app.R
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.StrapBands
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.StrapBands
+import org.openstrap.ui.presentation.TimeOfDay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 

@@ -10,11 +10,11 @@ import androidx.compose.runtime.setValue
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.NavRequest
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.Reselect
-import org.openstrap.app.ui.dashboard.TabNav
-import org.openstrap.app.ui.dashboard.openBeside
-import org.openstrap.app.ui.device.PageRowKeys
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.TabNav
+import org.openstrap.ui.dashboard.openBeside
+import org.openstrap.ui.device.PageRowKeys
 import org.openstrap.ui.words.*
 
 /** The four tabs, in the bar's order. Their icons and colours are in [tabItems]. */

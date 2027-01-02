@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.BackupCopy
+import org.openstrap.ui.device.summary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.phone.BackupOutcome
@@ -54,14 +56,14 @@ class BackupCopyTest {
     }
 
     @Test fun `a backup's time follows the phone's clock`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         try {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             val line = status(on.copy(lastDone = 1792195200L + 3 * 3600 + 12 * 60))
             assertEquals("last backup 3:12 am", line.lowercase(Locale.ROOT))
             org.openstrap.app.testing.assertCleanCopy(line)
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
         }
     }
 }

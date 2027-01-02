@@ -29,11 +29,11 @@ import org.junit.After
 import org.junit.Test
 import org.openstrap.app.testing.BuzzStrap
 import org.openstrap.app.testing.alarmsViewModel
-import org.openstrap.app.ui.alarms.AlarmsScreen
-import org.openstrap.app.ui.alarms.AppBuzzScreen
-import org.openstrap.app.ui.alarms.AppBuzzSheet
-import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
-import org.openstrap.app.ui.alarms.BedtimeSheet
+import org.openstrap.ui.alarms.AlarmsScreen
+import org.openstrap.ui.alarms.AppBuzzScreen
+import org.openstrap.ui.alarms.AppBuzzSheet
+import org.openstrap.ui.alarms.BedtimeBuzzScreen
+import org.openstrap.ui.alarms.BedtimeSheet
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.core.phone.BuzzAlerts

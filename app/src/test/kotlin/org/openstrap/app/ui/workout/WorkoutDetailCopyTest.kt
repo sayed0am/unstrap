@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.EffectFigures
+import org.openstrap.ui.workout.SummaryCopy
+import org.openstrap.ui.workout.WorkoutDetailCopy
+import org.openstrap.ui.workout.WorkoutFact
 import kotlinx.datetime.atTime
 import org.openstrap.core.scores.minusDays
 import kotlinx.datetime.TimeZone
@@ -11,7 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.workout.WorkoutDetailCopy.Effort
+import org.openstrap.ui.workout.WorkoutDetailCopy.Effort
 
 /** The page of a past workout: its sentence, facts, heart rate drop and the (i) on Load (spec 6.3). */
 class WorkoutDetailCopyTest {

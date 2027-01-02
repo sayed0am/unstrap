@@ -14,7 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.StartSport
+import org.openstrap.ui.presentation.StartSport
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutAnalysis

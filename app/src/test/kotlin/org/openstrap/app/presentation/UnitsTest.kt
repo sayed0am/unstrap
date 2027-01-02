@@ -1,5 +1,10 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.Pace
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.dotDecimal
 import org.openstrap.ui.presentation.groupedNumber
 import org.openstrap.ui.presentation.wholeNumber
 import java.time.format.DateTimeFormatter
@@ -14,7 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import org.openstrap.app.presentation.Units.Precision
+import org.openstrap.ui.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy

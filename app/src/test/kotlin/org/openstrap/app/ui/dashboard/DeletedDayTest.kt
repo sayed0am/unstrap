@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.SleepCopy
 import kotlinx.datetime.atTime
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays

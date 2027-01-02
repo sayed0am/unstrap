@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.clock
+import org.openstrap.ui.sleep.SleepTrim
+import org.openstrap.ui.sleep.TRIM_BAR_TAG
+import org.openstrap.ui.sleep.Trim
+import org.openstrap.ui.sleep.TrimSide
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.parts.nothing
 import org.openstrap.ui.parts.text
@@ -17,7 +22,7 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.SleepEditCopy
+import org.openstrap.ui.presentation.SleepEditCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.core.db.SleepSession
@@ -162,8 +167,8 @@ class SleepTrimTest {
 
     @Test fun `the times and the span in bed sit above the bar`() {
         show { _, _ -> }
-        val line = "${org.openstrap.app.presentation.Ranges.of(clock(night.start), clock(night.end))}, " +
-            "${org.openstrap.app.presentation.Units.duration(night.end - night.start)} in bed"
+        val line = "${org.openstrap.ui.presentation.Ranges.of(clock(night.start), clock(night.end))}, " +
+            "${org.openstrap.ui.presentation.Units.duration(night.end - night.start)} in bed"
         val above = compose.compose.onNodeWithText(line).fetchSemanticsNode().boundsInRoot
         assertTrue(above.bottom <= compose.compose.onNodeWithTag(TRIM_BAR_TAG).fetchSemanticsNode().boundsInRoot.top)
     }
@@ -171,8 +176,8 @@ class SleepTrimTest {
     @Test fun `a nap's line gives its plain length`() {
         val nap = SleepSession(start, start + 25 * 60, nap = true)
         show(shown = nap, detected = nap) { _, _ -> }
-        val line = "${org.openstrap.app.presentation.Ranges.of(clock(nap.start), clock(nap.end))}, " +
-            org.openstrap.app.presentation.Units.duration(nap.end - nap.start)
+        val line = "${org.openstrap.ui.presentation.Ranges.of(clock(nap.start), clock(nap.end))}, " +
+            org.openstrap.ui.presentation.Units.duration(nap.end - nap.start)
         compose.compose.onNodeWithText(line).assertExists()
     }
 }

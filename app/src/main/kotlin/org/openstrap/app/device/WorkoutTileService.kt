@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.scores.Workouts
 
 /**

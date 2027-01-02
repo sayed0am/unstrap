@@ -8,8 +8,8 @@ import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.presentation.written
 import org.openstrap.app.R
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.TimeOfDay
 import kotlinx.datetime.TimeZone
 
 /**

@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.typedCount
+import org.openstrap.ui.workout.typedMeters
+import org.openstrap.ui.workout.typedSeconds
 import org.openstrap.ui.parts.sticky
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

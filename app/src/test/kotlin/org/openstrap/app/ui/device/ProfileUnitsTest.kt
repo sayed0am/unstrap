@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.ProfileScreen
 import org.openstrap.core.scores.today
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider

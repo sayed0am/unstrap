@@ -1,10 +1,14 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.detail.DetailHeadline
+import org.openstrap.ui.detail.DetailSibling
+import org.openstrap.ui.detail.DetailTemplate
+import org.openstrap.ui.detail.siblings
 import org.openstrap.core.scores.minusDays
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.presentation.Range
+import org.openstrap.ui.presentation.DetailCopy
+import org.openstrap.ui.presentation.Range
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.OpenStrapTheme
 import org.openstrap.app.widget.WidgetSamples

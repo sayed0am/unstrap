@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.beatMs
+import org.openstrap.ui.parts.rememberHeartBeat
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import org.junit.Assert.assertEquals

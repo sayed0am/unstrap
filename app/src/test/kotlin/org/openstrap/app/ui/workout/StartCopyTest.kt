@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.HeartZonesCopy
+import org.openstrap.ui.workout.StartCopy
 import org.openstrap.core.scores.HeartZones
 import kotlinx.datetime.atTime
 import org.openstrap.core.scores.minusDays

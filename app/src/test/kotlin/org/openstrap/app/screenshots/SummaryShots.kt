@@ -11,7 +11,7 @@ import org.junit.Test
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.testing.SummaryWorkouts
 import org.openstrap.app.testing.ZoneRule
-import org.openstrap.app.ui.glow.GlowWorkoutSummaryScreen
+import org.openstrap.ui.workout.GlowWorkoutSummaryScreen
 import org.openstrap.core.repositories.WorkoutSummaryData
 
 /** Pins the summary's heart rate card (#94) on rowing, a treadmill run and padel. */

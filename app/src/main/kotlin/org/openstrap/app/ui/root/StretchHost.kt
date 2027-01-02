@@ -18,9 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.AppContainer
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.app.ui.glow.GlowStretchScreen
-import org.openstrap.app.ui.glow.PickerSports
-import org.openstrap.app.ui.glow.STRETCH_ROOM_S
+import org.openstrap.ui.activity.GlowStretchScreen
+import org.openstrap.ui.activity.PickerSports
+import org.openstrap.ui.activity.STRETCH_ROOM_S
 import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 

@@ -1,5 +1,21 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.ActivityCard
+import org.openstrap.ui.dashboard.ActivityFacts
+import org.openstrap.ui.dashboard.CardLook
+import org.openstrap.ui.dashboard.Hue
+import org.openstrap.ui.dashboard.PictureKind
+import org.openstrap.ui.dashboard.RecoveryCard
+import org.openstrap.ui.dashboard.RecoveryFacts
+import org.openstrap.ui.dashboard.SleepCard
+import org.openstrap.ui.dashboard.SleepFacts
+import org.openstrap.ui.dashboard.TabSlot
+import org.openstrap.ui.dashboard.Tier
+import org.openstrap.ui.dashboard.activityCards
+import org.openstrap.ui.dashboard.neighbours
+import org.openstrap.ui.dashboard.recoveryCards
+import org.openstrap.ui.dashboard.sleepCards
+import org.openstrap.ui.dashboard.tabClashes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

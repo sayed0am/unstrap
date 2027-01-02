@@ -1,5 +1,22 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.detail.dayName
+import org.openstrap.ui.detail.series
+import org.openstrap.ui.parts.ADD_PROFILE
+import org.openstrap.ui.parts.AFTER_NEXT_SYNC
+import org.openstrap.ui.parts.NO_NIGHT_VALUE
+import org.openstrap.ui.parts.NO_READING
+import org.openstrap.ui.parts.NO_VALUE
+import org.openstrap.ui.parts.bucket
+import org.openstrap.ui.parts.clock
+import org.openstrap.ui.parts.clockDuration
+import org.openstrap.ui.parts.latestRecoveryEstimate
+import org.openstrap.ui.recovery.termDetail
+import org.openstrap.ui.workout.dotClock
+import org.openstrap.ui.workout.kcalFigure
+import org.openstrap.ui.workout.minutesFigure
+import org.openstrap.ui.workout.summaryHero
+import org.openstrap.ui.workout.workoutClock
 import org.openstrap.core.scores.DayStat
 import kotlinx.datetime.DayOfWeek
 import org.openstrap.ui.presentation.written
@@ -20,11 +37,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.Metric
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.Metric
 import org.openstrap.app.presentation.TEST_LOCALES
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.Units
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.testing.workout
@@ -178,7 +195,7 @@ class GlowFormatTest {
         val days = generateSequence(start) { it.plusDays(1) }.takeWhile { it <= end }
             .map { DayStat(it, 50f, 50f, 50f, 1) }.toList()
         for ((locale, first) in listOf(Locale.US to DayOfWeek.SUNDAY, Locale.GERMANY to DayOfWeek.MONDAY)) inLocale(locale) {
-            val (values, _, dates) = series(org.openstrap.app.presentation.Range.Year, days, start, end)
+            val (values, _, dates) = series(org.openstrap.ui.presentation.Range.Year, days, start, end)
             assertTrue(dates.all { it.dayOfWeek == first })
             // Every week finds its average: the chart and History start weeks on the same day.
             assertTrue(values.all { it == 50f })

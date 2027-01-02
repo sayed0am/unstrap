@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.Signed
+import org.openstrap.ui.presentation.summary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.update.Check

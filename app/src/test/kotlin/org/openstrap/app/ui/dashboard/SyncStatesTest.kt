@@ -1,5 +1,16 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.STALE_AFTER_S
+import org.openstrap.ui.dashboard.STUCK_AFTER_S
+import org.openstrap.ui.dashboard.StrapPreview
+import org.openstrap.ui.dashboard.StrapView
+import org.openstrap.ui.dashboard.lastTried
+import org.openstrap.ui.dashboard.previewed
+import org.openstrap.ui.dashboard.strapChip
+import org.openstrap.ui.dashboard.stuckCopy
+import org.openstrap.ui.dashboard.syncStopped
+import org.openstrap.ui.dashboard.syncStuck
+import org.openstrap.ui.dashboard.upToMarker
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.epochSeconds
 import kotlinx.datetime.LocalDateTime
@@ -9,7 +20,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.TimeOfDay
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncRecord
 import org.openstrap.core.strap.SyncState

@@ -11,8 +11,8 @@ import androidx.core.app.NotificationCompat
 import kotlinx.datetime.TimeZone
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.Ranges
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Workouts
 
@@ -56,7 +56,7 @@ class AutoDetectNotifier(private val context: Context) {
 
         /**
          * "Running detected, 10:02 to 10:40", in the phone's clock as every time is (decision 4 in
-         * [org.openstrap.app.presentation.Units]).
+         * [org.openstrap.ui.presentation.Units]).
          */
         fun title(w: Workout, zone: TimeZone = phoneZone(), strings: PhoneStrings = PhoneStrings.app): String =
             strings.format(R.string.system_auto_detected_title, Workouts.sportName(w.sportType), Ranges.times(w.start, w.end, zone))

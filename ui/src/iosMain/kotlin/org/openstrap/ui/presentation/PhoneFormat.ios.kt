@@ -2,6 +2,7 @@
 
 package org.openstrap.ui.presentation
 
+import platform.Foundation.lowercaseStringWithLocale
 import kotlin.concurrent.AtomicReference
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -82,6 +83,9 @@ actual fun DayOfWeek.written(length: NameLength, locale: PhoneLocale): String {
 @Suppress("CAST_NEVER_SUCCEEDS") // A Kotlin String is an NSString on the iPhone.
 actual fun String.startUpper(locale: PhoneLocale): String =
     if (isEmpty()) this else (take(1) as NSString).uppercaseStringWithLocale(locale.ns) + drop(1)
+
+@Suppress("CAST_NEVER_SUCCEEDS")
+actual fun String.lower(locale: PhoneLocale): String = (this as NSString).lowercaseStringWithLocale(locale.ns)
 
 @Suppress("CAST_NEVER_SUCCEEDS")
 actual fun String.searchable(): String =

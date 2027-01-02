@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.liveGlance
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import java.lang.reflect.Proxy

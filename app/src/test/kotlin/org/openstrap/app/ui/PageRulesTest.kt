@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
-import org.openstrap.app.ui.alarms.ROW_VALUE_MAX
-import org.openstrap.app.ui.alarms.healthAlertsSummary
+import org.openstrap.ui.alarms.ROW_VALUE_MAX
+import org.openstrap.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.device.StrapGlow
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapChoice
@@ -24,7 +24,7 @@ class PageRulesTest {
     private val pages = listOf(
         "alarms/AlarmsScreen.kt", "alarms/PhoneAlertsScreen.kt", "alarms/AppBuzzScreen.kt", "alarms/AppBuzzSheet.kt",
         "alarms/BedtimeBuzzScreen.kt",
-        "device/DeviceScreen.kt", "device/GoalsSheet.kt", "device/ProfileScreen.kt", "device/YouPage.kt", "firmware/FirmwareScreen.kt", "glow/EditTodaySheet.kt",
+        "device/DeviceScreen.kt", "device/GoalsSheet.kt", "device/ProfileScreen.kt", "device/YouPage.kt", "firmware/FirmwareScreen.kt", "today/EditTodaySheet.kt",
         "parts/PageParts.kt", "zepp/ZeppSignIn.kt",
         "weight/WeightPage.kt", "weight/WeightSheets.kt", "weight/WeightWheels.kt",
     )

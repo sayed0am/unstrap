@@ -55,6 +55,9 @@ expect fun String.searchable(): String
 /** The first day of the week where [this] is from: Monday in most of the world, Sunday in the US. */
 expect fun PhoneLocale.firstDay(): DayOfWeek
 
+/** All of it in small letters, as [locale] writes them. */
+expect fun String.lower(locale: PhoneLocale = phoneLocale()): String
+
 /** What goes before the tenths in [locale]: "." or ",". */
 expect fun decimalMark(locale: PhoneLocale = phoneLocale()): Char
 

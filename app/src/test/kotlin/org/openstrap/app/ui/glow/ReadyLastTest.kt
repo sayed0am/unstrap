@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.readyLast
 import kotlinx.datetime.atTime
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.epochSeconds

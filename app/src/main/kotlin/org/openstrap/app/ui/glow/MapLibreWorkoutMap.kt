@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.presentation.decimalNumber
 import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.PausedColor
+import org.openstrap.ui.presentation.decimalNumber
 import org.openstrap.ui.workout.PhoneMap
 import org.openstrap.ui.workout.WorkoutMapLook
 import org.openstrap.ui.workout.WorkoutMap
@@ -61,7 +62,7 @@ import org.openstrap.ui.parts.Motion
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Route
 
 /** OpenFreeMap's dark style: no API key, no cookies; attribution is shown by the map's own button. */

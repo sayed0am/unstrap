@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.Score
 import kotlinx.datetime.DayOfWeek
 import org.openstrap.core.scores.epochSeconds
 import kotlinx.datetime.LocalDateTime
@@ -11,9 +12,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.TodayCopy
 
 /** Today's hero sentences and small facts (spec 4.2, 4.3, 7). */
 class TodayCopyTest {
@@ -167,13 +168,13 @@ class TodayCopyTest {
     }
 
     @Test fun `ready by follows the phone's clock`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         try {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             assertEquals("2" to "Hours left, ready by 8:30 PM", TodayCopy.recoverText(90 * 60L, at(19), zone, Locale.US))
             assertCleanCopy(TodayCopy.recoverText(90 * 60L, at(19), zone, Locale.US).second)
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
         }
     }
 

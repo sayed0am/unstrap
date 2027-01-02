@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.DayWords
 import org.openstrap.ui.presentation.written
 import java.time.format.DateTimeFormatter
 import kotlinx.datetime.toJavaLocalDate

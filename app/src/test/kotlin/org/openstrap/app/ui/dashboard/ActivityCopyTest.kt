@@ -9,9 +9,9 @@ import org.junit.Test
 import org.openstrap.core.scores.UsualSteps
 import kotlinx.datetime.LocalDate
 import java.util.Locale
-import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.presentation.Range
+import org.openstrap.ui.presentation.ActivityCopy
+import org.openstrap.ui.presentation.DetailCopy
+import org.openstrap.ui.presentation.Range
 import org.openstrap.core.scores.Activity
 
 /** The Activity details' words (spec 5.3, 6.1 and 7). */

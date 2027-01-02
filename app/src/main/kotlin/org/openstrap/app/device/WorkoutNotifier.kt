@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.WorkoutRecorder

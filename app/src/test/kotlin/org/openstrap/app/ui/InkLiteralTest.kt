@@ -17,8 +17,8 @@ class InkLiteralTest {
     private val drawingAlphas = mapOf(
         "glow/draw/" to "the widgets' drawing of the same specs",
         "drawing/" to "the glow, light and chart drawing specs: gloss stops, card edges and bar dims are rendering maths",
-        "glow/live/LiveMind.kt" to "the mind clock's veil: a black scaled by an animated fade",
-        "glow/ShareCards.kt" to "the share picture's black gradients over the user's photo (bitmap art, not UI)",
+        "workout/live/LiveMind.kt" to "the mind clock's veil: a black scaled by an animated fade",
+        "workout/ShareCards.kt" to "the share picture's black gradients over the user's photo (bitmap art, not UI)",
     )
 
     /** Coloured literals that are not a metric's, a sport's or a surface's colour: none today. */

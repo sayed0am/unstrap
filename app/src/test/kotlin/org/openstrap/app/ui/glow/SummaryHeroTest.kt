@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.workout.showsKcal
+import org.openstrap.ui.workout.summaryHero
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -11,8 +11,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.TimeOfDay
 import org.openstrap.app.testing.SourceTree
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf

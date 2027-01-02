@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.sleepWeek
 import org.openstrap.core.scores.minusDays
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.Days
@@ -8,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.TimeOfDay
 import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
@@ -43,7 +45,7 @@ class SleepWeekTest {
         assertTrue(InfoCopy.regularityNotes(result).single().startsWith("This week compares"))
         // Usual times still come from the nights.
         assertEquals("23:30", TimeOfDay.minutes(w.usual!!.bedtime))
-        assertEquals("07:00", TimeOfDay.minutes(w.usual.wake))
+        assertEquals("07:00", TimeOfDay.minutes(checkNotNull(w.usual).wake))
     }
 
     @Test fun `withheld SRI shows no score and says why`() {

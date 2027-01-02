@@ -46,9 +46,9 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.WorkoutColors
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.WorkoutColors
 import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.app.ui.glow.draw.drawIcon
 import org.openstrap.ui.drawing.heroStyle
@@ -124,7 +124,7 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
 internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: LiveWorkoutFigures?): List<Pair<String, String>> {
     val s = org.openstrap.ui.words.Strings.app
     val kcal = live?.activeKcal?.toInt()?.toString() to s.get(Res.string.workout_live_figure_active_kcal)
-    val meters = r.workout.distanceMeters?.takeIf { it >= org.openstrap.app.presentation.Units.SHOWN_FROM_METERS }
+    val meters = r.workout.distanceMeters?.takeIf { it >= org.openstrap.ui.presentation.Units.SHOWN_FROM_METERS }
     val all = when {
         r.strength -> listOf(
             r.setsCounted.toString() to s.get(Res.string.workout_live_figure_sets),
@@ -134,7 +134,7 @@ internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: Liv
         )
         meters != null -> listOf(
             Units.major(meters, Units.Precision.Workout) + " " + Units.majorUnit(s) to s.get(Res.string.workout_live_figure_distance),
-            org.openstrap.app.presentation.Pace.clock(
+            org.openstrap.ui.presentation.Pace.clock(
                 active / (meters / METERS_PER_KM_D),
             ) to s.get(Res.string.workout_live_figure_avg_pace),
             kcal,

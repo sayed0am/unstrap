@@ -8,10 +8,10 @@ import java.text.DecimalFormatSymbols
 import kotlinx.datetime.LocalDate
 import org.openstrap.app.R
 import org.openstrap.core.scores.Weeks
-import org.openstrap.app.presentation.ActivityCopy
-import org.openstrap.app.presentation.DayClock
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.ActivityCopy
+import org.openstrap.ui.presentation.DayClock
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.core.scores.Summaries

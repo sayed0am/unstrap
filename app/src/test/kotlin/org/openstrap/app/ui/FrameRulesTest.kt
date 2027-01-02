@@ -11,22 +11,22 @@ import org.openstrap.app.testing.SourceTree
 import org.openstrap.ui.parts.GrowMotion
 import org.openstrap.ui.parts.PinnedFade
 import org.openstrap.ui.parts.TabBarFade
-import org.openstrap.app.ui.dashboard.ActivityCard
-import org.openstrap.app.ui.dashboard.ActivityFacts
-import org.openstrap.app.ui.dashboard.RecoveryFacts
-import org.openstrap.app.ui.dashboard.SleepFacts
-import org.openstrap.app.ui.dashboard.TabSlot
-import org.openstrap.app.ui.dashboard.TodayFacts
-import org.openstrap.app.ui.dashboard.activityCards
-import org.openstrap.app.ui.dashboard.lookClashes
-import org.openstrap.app.ui.dashboard.openBeside
-import org.openstrap.app.ui.dashboard.recoveryCards
-import org.openstrap.app.ui.dashboard.sleepCards
-import org.openstrap.app.ui.dashboard.tabClashes
-import org.openstrap.app.ui.dashboard.tabPanes
-import org.openstrap.app.ui.dashboard.todayCards
-import org.openstrap.app.ui.dashboard.todayPanes
-import org.openstrap.app.ui.dashboard.varyLooks
+import org.openstrap.ui.dashboard.ActivityCard
+import org.openstrap.ui.dashboard.ActivityFacts
+import org.openstrap.ui.dashboard.RecoveryFacts
+import org.openstrap.ui.dashboard.SleepFacts
+import org.openstrap.ui.dashboard.TabSlot
+import org.openstrap.ui.dashboard.TodayFacts
+import org.openstrap.ui.dashboard.activityCards
+import org.openstrap.ui.dashboard.lookClashes
+import org.openstrap.ui.dashboard.openBeside
+import org.openstrap.ui.dashboard.recoveryCards
+import org.openstrap.ui.dashboard.sleepCards
+import org.openstrap.ui.dashboard.tabClashes
+import org.openstrap.ui.dashboard.tabPanes
+import org.openstrap.ui.dashboard.todayCards
+import org.openstrap.ui.dashboard.todayPanes
+import org.openstrap.ui.dashboard.varyLooks
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.CardGrid
 import org.openstrap.ui.theme.AppLayout
@@ -148,7 +148,7 @@ class FrameRulesTest {
 
     @Test fun `the sync line under the header shows one line at a time`() {
         // Audit section 5: the pull hint drew over "Syncing strap…". The new line fades in only once the old is out.
-        val reveal = source("ui/components/PullToSync.kt").substringAfter("fun PullSyncReveal(")
+        val reveal = source("ui/parts/PullToSync.kt").substringAfter("fun PullSyncReveal(")
         assertTrue("the label fades out, then in", "fadeIn(tween(LABEL_FADE_MS, delayMillis = LABEL_FADE_MS)) togetherWith fadeOut(tween(LABEL_FADE_MS))" in reveal)
     }
 
@@ -231,9 +231,9 @@ class FrameRulesTest {
     @Test fun `the dashboards decide from their width whether Smalls span`() {
         val layout = source("ui/parts/ScreenList.kt")
         assertTrue("ScreenList tells its blocks", "ScreenBlocks(smallsAcross = AppLayout.smallsAcross(maxWidth))" in layout)
-        val tabs = source("ui/glow/TabParts.kt").substringAfter("fun <C> ScreenBlocks.tabCards(").substringBefore("\n}\n")
+        val tabs = source("ui/parts/TabParts.kt").substringAfter("fun <C> ScreenBlocks.tabCards(").substringBefore("\n}\n")
         assertTrue("tabCards places rows by tabPanes", "tabPanes(slots, smallsAcross)" in tabs)
-        val today = source("ui/glow/GlowTodayScreen.kt")
+        val today = source("ui/today/GlowTodayScreen.kt")
         assertTrue("Today spans its Small pair too", "AppLayout.smallsAcross(maxWidth)" in today && "todayPanes(slots, across)" in today)
     }
 
@@ -282,7 +282,7 @@ class FrameRulesTest {
         assertTrue("HaloPageColumn's content ends clear of them", "PinnedFade.listClearance(pinnedHeight)" in workout)
         assertTrue("HaloPageColumn's old short fade is gone", "0.25f to Color.Black" !in workout)
         // Every page with pinned buttons uses HaloPageColumn's.
-        for (f in listOf("ui/glow/GlowWorkoutMode.kt", "ui/glow/ReadyScreen.kt", "ui/glow/ChooseScreen.kt", "ui/glow/GlowWorkoutSummary.kt")) {
+        for (f in listOf("ui/workout/GlowWorkoutMode.kt", "ui/workout/ReadyScreen.kt", "ui/workout/ChooseScreen.kt", "ui/workout/GlowWorkoutSummary.kt")) {
             val src = source(f)
             assertTrue("$f pins its buttons through HaloPageColumn", "pinned = {" !in src || "HaloPageColumn(" in src)
         }

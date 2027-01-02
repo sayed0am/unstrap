@@ -1,5 +1,14 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.detail.HomeTab
+import org.openstrap.ui.detail.IndexGroup
+import org.openstrap.ui.detail.IndexRow
+import org.openstrap.ui.detail.IndexTarget
+import org.openstrap.ui.detail.filterIndex
+import org.openstrap.ui.detail.habitAgeRow
+import org.openstrap.ui.detail.metricIndex
+import org.openstrap.ui.detail.recoveryStatus
+import org.openstrap.ui.parts.NO_VALUE
 import org.openstrap.core.scores.Recovery
 import kotlinx.datetime.LocalDate
 import org.openstrap.core.scores.Healthspan
@@ -10,12 +19,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.chargeShown
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.chargeShown
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.sleepNight
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.SleepCopy
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.SleepCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.SleepNight
 import org.openstrap.ui.dashboard.DayUiState

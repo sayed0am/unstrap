@@ -7,9 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.ui.drawing.weekBars
 import org.openstrap.core.scores.Recovery

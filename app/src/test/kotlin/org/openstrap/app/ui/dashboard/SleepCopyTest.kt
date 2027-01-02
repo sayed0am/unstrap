@@ -1,5 +1,13 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.LatestReading
+import org.openstrap.ui.dashboard.NIGHT_VITALS
+import org.openstrap.ui.dashboard.Narrative
+import org.openstrap.ui.dashboard.NightVital
+import org.openstrap.ui.dashboard.SleepCopy
+import org.openstrap.ui.dashboard.label
+import org.openstrap.ui.dashboard.nightVitals
 import org.openstrap.core.scores.minusDays
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.Days
@@ -9,13 +17,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.DaySource
-import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.Range
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.DaySource
+import org.openstrap.ui.presentation.DetailCopy
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.Range
+import org.openstrap.ui.presentation.Ranges
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.app.testing.sleepNight
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.DailyMetric

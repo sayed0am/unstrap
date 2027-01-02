@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.label
 import org.openstrap.core.scores.Recovery
 import kotlinx.datetime.LocalDate
 import java.util.Locale
@@ -7,15 +9,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.DaySource
-import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.presentation.DetailCopy.Latest
-import org.openstrap.app.presentation.DetailCopy.Level
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.Range
-import org.openstrap.app.presentation.StressLevel
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.presentation.daySource
+import org.openstrap.ui.presentation.DaySource
+import org.openstrap.ui.presentation.DetailCopy
+import org.openstrap.ui.presentation.DetailCopy.Latest
+import org.openstrap.ui.presentation.DetailCopy.Level
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.Range
+import org.openstrap.ui.presentation.StressLevel
+import org.openstrap.ui.presentation.TodayCopy
+import org.openstrap.ui.presentation.daySource
 import org.openstrap.app.presentation.localNumber
 import org.openstrap.core.scores.History
 

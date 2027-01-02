@@ -34,8 +34,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import org.openstrap.app.presentation.GoalCopy
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.GoalCopy
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.HaloButton

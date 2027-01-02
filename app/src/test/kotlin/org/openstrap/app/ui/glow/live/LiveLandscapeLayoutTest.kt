@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.workout.live.GlowWorkoutLiveScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,10 +18,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.WorkoutCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.strap.ConnectionState

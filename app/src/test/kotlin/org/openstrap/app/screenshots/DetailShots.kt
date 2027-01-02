@@ -9,14 +9,14 @@ import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.ui.dashboard.DailyHistory
-import org.openstrap.app.ui.glow.GlowMetricDetailScreen
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.dashboard.DailyHistory
+import org.openstrap.ui.detail.GlowMetricDetailScreen
 import org.openstrap.core.scores.DayStat
 import org.openstrap.ui.dashboard.DayUiState
 
 /**
- * Pins the detail template ([org.openstrap.app.ui.glow.DetailTemplate]) through the real Resting heart rate detail
+ * Pins the detail template ([org.openstrap.ui.detail.DetailTemplate]) through the real Resting heart rate detail
  * ([GlowMetricDetailScreen]), which needs only a [DayUiState] and a history function, so no ViewModel or database is
  * involved. Four states: with a value (and your normal known), while learning (a value, but only three days of history,
  * so no word against your normal yet), with no data, and loading (the Week range chosen while its history has not

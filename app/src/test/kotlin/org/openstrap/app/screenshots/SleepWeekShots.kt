@@ -12,9 +12,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
 import org.openstrap.app.testing.sleepNight
-import org.openstrap.app.ui.dashboard.LocalGoals
-import org.openstrap.app.ui.glow.SleepEditing
-import org.openstrap.app.ui.glow.SleepScoreDetail
+import org.openstrap.ui.dashboard.LocalGoals
+import org.openstrap.ui.sleep.SleepEditing
+import org.openstrap.ui.sleep.SleepScoreDetail
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.settings.Goals
 import org.openstrap.ui.dashboard.DayUiState

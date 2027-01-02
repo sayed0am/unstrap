@@ -4,6 +4,7 @@ package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.device.PageRowKeys
 import org.openstrap.core.scores.nowSeconds
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -71,14 +72,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
-import org.openstrap.app.ui.alarms.alarmsSummary
-import org.openstrap.app.ui.alarms.healthAlertsSummary
+import org.openstrap.ui.alarms.alarmsSummary
+import org.openstrap.ui.alarms.healthAlertsSummary
 import org.openstrap.app.ui.alarms.moveReminderSummary
 import org.openstrap.app.ui.alarms.phoneAlertsSummary
-import org.openstrap.app.ui.alarms.text
-import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
-import org.openstrap.app.ui.dashboard.StrapView
-import org.openstrap.app.ui.dashboard.agoText
+import org.openstrap.ui.alarms.text
+import org.openstrap.ui.dashboard.DATA_ON_STRAP
+import org.openstrap.ui.dashboard.StrapView
+import org.openstrap.ui.dashboard.agoText
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ButtonPair
@@ -104,7 +105,7 @@ import org.openstrap.ui.parts.NoteVariant
 import org.openstrap.ui.parts.PageField
 import org.openstrap.ui.parts.PageGroup
 import org.openstrap.ui.parts.PageVariant
-import org.openstrap.app.ui.glow.StrapDrawing
+import org.openstrap.ui.parts.StrapDrawing
 import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.drawing.LightAngle
 import org.openstrap.ui.theme.AppIcons
@@ -189,7 +190,7 @@ fun DeviceScreen(
     onFirmware: () -> Unit,
     onZeppAccount: () -> Unit,
     onBack: () -> Unit,
-    /** Debug: a previewed strap state, shown on the strap card only ([org.openstrap.app.ui.dashboard.StrapPreview]). */
+    /** Debug: a previewed strap state, shown on the strap card only ([org.openstrap.ui.dashboard.StrapPreview]). */
     preview: StrapView? = null,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
@@ -692,7 +693,7 @@ private fun RowScope.HeroActions(
  * The strap's card: the silver hero lit from below, so it doesn't read as any metric (Halo Strap and Pair boards,
  * `rgba(201,206,214)` from the bottom).
  */
-internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.app.ui.glow.StrapSilver, LightAngle.Below)
+internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.ui.parts.StrapSilver, LightAngle.Below)
 
 /** The protocol log, for bug reports, opened from the You page; the whole log can be copied (HaloDiagnostics board). */
 @Composable

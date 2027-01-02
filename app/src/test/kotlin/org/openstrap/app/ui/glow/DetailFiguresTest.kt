@@ -1,10 +1,13 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.detail.rangeStats
+import org.openstrap.ui.detail.signedFigure
+import org.openstrap.ui.detail.vsNormal
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.presentation.Range
+import org.openstrap.ui.presentation.Range
 import org.openstrap.core.scores.DayStat
 
 /** The figures under a detail's chart agree with its headline: "vs normal" is the shown day's value against the normal. */

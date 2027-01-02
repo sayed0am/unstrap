@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.alarms.Wheel
-import org.openstrap.app.ui.alarms.WheelBand
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.alarms.Wheel
+import org.openstrap.ui.alarms.WheelBand
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloCard

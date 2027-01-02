@@ -3,9 +3,9 @@ package org.openstrap.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.chooseSections
-import org.openstrap.app.presentation.offered
-import org.openstrap.app.presentation.shortName
+import org.openstrap.ui.presentation.chooseSections
+import org.openstrap.ui.presentation.offered
+import org.openstrap.ui.presentation.shortName
 import org.openstrap.core.scores.Run
 import org.openstrap.core.scores.SportGroup
 import org.openstrap.core.scores.SportGroups

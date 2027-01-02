@@ -38,7 +38,7 @@ import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.launchForBroadcast
-import org.openstrap.app.presentation.StrapBands
+import org.openstrap.ui.presentation.StrapBands
 import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.workoutSides

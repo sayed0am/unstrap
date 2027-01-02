@@ -2,6 +2,10 @@ package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.device.AskToEndCopy
+import org.openstrap.ui.device.BackupCopy
+import org.openstrap.ui.device.PageRowKeys
+import org.openstrap.ui.device.summary
 import org.openstrap.core.scores.nowSeconds
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.phoneZone
@@ -13,8 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.presentation.Stamp
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.Stamp
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.ui.parts.NavRow
@@ -163,7 +167,7 @@ fun YouPage(
                     selected = selected == PageRowKeys.WEIGHT,
                 )
                 NavRow(
-                    org.openstrap.app.ui.workout.HeartZonesCopy.TITLE, org.openstrap.app.ui.workout.HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,
+                    org.openstrap.ui.workout.HeartZonesCopy.TITLE, org.openstrap.ui.workout.HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEART_ZONES,
                 )
                 NavRow(stringResource(Res.string.you_row_goals), goalsLine(goals), onClick = onGoals, below = true, icon = AppIcons.Target)
@@ -199,7 +203,7 @@ fun YouPage(
                     icon = AppIcons.ShieldCheck, selected = selected == PageRowKeys.BACKUP,
                 )
                 if (deletedSleep > 0) NavRow(
-                    stringResource(Res.string.you_row_deleted_sleep), org.openstrap.app.ui.dashboard.SleepCopy.deletedCount(deletedSleep),
+                    stringResource(Res.string.you_row_deleted_sleep), org.openstrap.ui.dashboard.SleepCopy.deletedCount(deletedSleep),
                     onClick = onDeletedSleep, below = true,
                     icon = AppIcons.Trash, selected = selected == PageRowKeys.DELETED_SLEEP,
                 )

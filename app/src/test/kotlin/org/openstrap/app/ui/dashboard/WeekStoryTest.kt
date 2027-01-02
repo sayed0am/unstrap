@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.WeekStory
+import org.openstrap.ui.dashboard.label
 import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,0 +1,34 @@
+package org.openstrap.ui.device
+
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.words.*
+
+/** The Appearance page, opened from the You page: how the app and its widgets look. */
+@Composable
+fun AppearancePage(
+    plainNumbers: Boolean,
+    contentPadding: PaddingValues,
+    onPlainNumbers: (Boolean) -> Unit,
+    onBack: () -> Unit,
+) {
+    OnBack(back = onBack)
+    HaloPageList(contentPadding, variant = PageVariant.Settings) {
+        item { HaloPageHeader(stringResource(Res.string.you_row_appearance), onBack) }
+        item {
+            PageGroup {
+                SwitchRow(
+                    stringResource(Res.string.you_row_plain_numbers), stringResource(Res.string.you_row_plain_numbers_note),
+                    plainNumbers, onPlainNumbers, divider = false,
+                )
+            }
+        }
+    }
+}

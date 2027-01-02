@@ -70,7 +70,7 @@ class HaloRulesTest {
             "AppIcons.Trash" in args && !Regex("""\bHaloButtonVariant\.Destructive\b|\bdestructive\s*=\s*true\b""").containsMatchIn(args)
         }
         if (bare.isNotEmpty()) fail("A delete button is dark with red text, destructive = true (board HaloDeleteSleepSheet):\n" + bare.joinToString("\n") { "${it.first}:${it.second}  ${it.third.trim().take(80)}" })
-        val red = ui.find(Regex("""0xFFFF5A5F|0xFFFF7A7E"""), setOf("parts/PageParts.kt", "theme/Theme.kt", "parts/Medals.kt", "workout/WorkoutStyle.kt"))
+        val red = ui.find(Regex("""0xFFFF5A5F|0xFFFF7A7E"""), setOf("parts/PageParts.kt", "theme/Theme.kt", "parts/Medals.kt", "workout/WorkoutStyle.kt", "presentation/WorkoutColors.kt"))
         if (red.isNotEmpty()) fail("A destructive red is DestructiveInk from PageParts (settings rules B3):\n" + red.joinToString("\n"))
     }
 
@@ -118,7 +118,7 @@ class HaloRulesTest {
      * list: counts and progress to a goal on cards, none on details). The detail pictures are solid lines, bars and bands.
      */
     @Test fun `no dotted chart inside the detail pictures`() {
-        val files = listOf("glow/DetailPicture.kt", "glow/DetailSleepPictures.kt", "glow/LoadUsual.kt", "glow/ActivityDetail.kt", "glow/SleepDetail.kt", "glow/ScoreDetail.kt")
+        val files = listOf("detail/DetailPicture.kt", "sleep/DetailSleepPictures.kt", "workout/LoadUsual.kt", "activity/ActivityDetail.kt", "sleep/SleepDetail.kt", "detail/ScoreDetail.kt")
         files.forEach { assertTrue("missing $it", it in sources) }
         val hits = files.flatMap { path ->
             sources.getValue(path).mapIndexedNotNull { i, line ->

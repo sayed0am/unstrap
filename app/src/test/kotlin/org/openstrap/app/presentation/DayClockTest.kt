@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.DayClock
+import org.openstrap.ui.presentation.SECONDS_PER_MINUTE
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -21,20 +21,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.DayOfWeek
 import org.openstrap.app.AppContainer
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.ui.dashboard.LocalHeartZones
+import org.openstrap.ui.presentation.RewardsCopy
+import org.openstrap.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.device.GoalsSheet
-import org.openstrap.app.ui.glow.AllBadgesPage
-import org.openstrap.app.ui.glow.CelebrationsSheet
-import org.openstrap.app.ui.glow.GoalsAndBestsPage
-import org.openstrap.app.ui.glow.HeartZonesScreen
-import org.openstrap.app.ui.glow.HistoryBadgesScreen
-import org.openstrap.app.ui.glow.WeeklyGoalSheet
-import org.openstrap.app.ui.glow.WeeklyRecapPage
+import org.openstrap.ui.rewards.AllBadgesPage
+import org.openstrap.ui.rewards.CelebrationsSheet
+import org.openstrap.ui.rewards.GoalsAndBestsPage
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.HeartZonesScreen
+import org.openstrap.ui.rewards.HistoryBadgesScreen
+import org.openstrap.ui.rewards.WeeklyGoalSheet
+import org.openstrap.ui.rewards.WeeklyRecapPage
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
 import org.openstrap.ui.root.AppRootViewModel
-import org.openstrap.ui.words.*
 
 /**
  * The Goals and bests page, All badges and the weekly recap (workouts spec 3.5), from what's stored and every workout,

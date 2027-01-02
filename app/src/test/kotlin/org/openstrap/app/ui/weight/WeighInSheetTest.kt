@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.weight
 
+import org.openstrap.ui.weight.WeighInSheet
 import kotlinx.datetime.TimeZone
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -12,8 +13,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.presentation.BodyUnits
-import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.ui.presentation.BodyUnits
+import org.openstrap.ui.presentation.WeightCopy
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost

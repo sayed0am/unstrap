@@ -34,7 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.ButtonPair

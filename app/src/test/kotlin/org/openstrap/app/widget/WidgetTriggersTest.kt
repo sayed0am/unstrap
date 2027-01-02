@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.presentation.StrapBands
+import org.openstrap.ui.presentation.StrapBands
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.testing.profile
 import org.openstrap.core.db.SleepEdit

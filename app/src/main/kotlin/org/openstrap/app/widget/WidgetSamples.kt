@@ -18,9 +18,9 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.Weeks
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Workout
@@ -143,10 +143,10 @@ object WidgetSamples {
             SportTypes.WALK, start, 24 * 60L, false, bpm = 112, zone = 1,
             figures = org.openstrap.ui.words.Strings.app.let { t ->
                 listOf(
-                    org.openstrap.app.presentation.Units.distance(
-                        2310f, org.openstrap.app.presentation.Units.Precision.Workout,
+                    org.openstrap.ui.presentation.Units.distance(
+                        2310f, org.openstrap.ui.presentation.Units.Precision.Workout,
                     ).orEmpty() to t.get(Res.string.workout_live_figure_distance),
-                    org.openstrap.app.presentation.Pace.clock(org.openstrap.app.presentation.Pace.of(2310f, 24 * 60L)).orEmpty() to
+                    org.openstrap.ui.presentation.Pace.clock(org.openstrap.ui.presentation.Pace.of(2310f, 24 * 60L)).orEmpty() to
                         t.get(Res.string.workout_live_figure_avg_pace),
                     "96" to t.get(Res.string.workout_live_figure_active_kcal),
                 )

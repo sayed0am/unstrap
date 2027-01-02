@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.NavRequest
 import org.openstrap.app.NavigationRequests
 import org.openstrap.core.workout.WorkoutState
-import org.openstrap.app.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.Detail
 import kotlinx.coroutines.flow.StateFlow
 
 /**

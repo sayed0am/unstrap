@@ -4,12 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.GoalCopy
+import org.openstrap.ui.presentation.GoalCopy
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.core.settings.CalorieGoal
 import org.openstrap.core.settings.Goals
 
-/** In English: the German words are in [org.openstrap.app.presentation.DataCopyTest]. */
+/** In English: the German words are in [org.openstrap.ui.presentation.DataCopyTest]. */
 class CalorieGoalTest {
     @get:Rule val locale = LocaleRule()
 

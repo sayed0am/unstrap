@@ -25,7 +25,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.coroutines.delay
-import org.openstrap.app.ui.dashboard.layoutMoment
+import org.openstrap.ui.dashboard.layoutMoment
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.today.Moment

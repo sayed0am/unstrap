@@ -1,5 +1,10 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.short
+import org.openstrap.ui.presentation.title
+import org.openstrap.ui.presentation.EarnedLine
+import org.openstrap.ui.presentation.RewardsCopy
+import org.openstrap.ui.presentation.summary
 import org.openstrap.core.scores.epochSeconds
 import kotlinx.datetime.atTime
 import kotlinx.datetime.TimeZone

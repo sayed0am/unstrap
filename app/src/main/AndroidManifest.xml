@@ -257,7 +257,7 @@
                 android:name="android.service.notification.disabled_filter_types"
                 android:value="ongoing|silent" />
         </service>
-        <!-- A workout's share card, handed to another app from the cache (ui/glow/ShareScreen.kt). -->
+        <!-- A workout's share card, handed to another app from the cache (ui/root/AndroidPhone.kt). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.share"

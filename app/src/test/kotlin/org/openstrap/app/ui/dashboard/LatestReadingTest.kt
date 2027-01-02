@@ -1,13 +1,14 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.LatestReading
 import org.openstrap.ui.parts.NewsTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.StressLevel
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.StressLevel
 import org.openstrap.core.db.SleepSession
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint

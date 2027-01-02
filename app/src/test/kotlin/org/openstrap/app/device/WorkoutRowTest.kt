@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.ClockSetting
+import org.openstrap.ui.presentation.ClockSetting
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.core.db.Workout
 import org.openstrap.protocol.history.WorkoutSummary

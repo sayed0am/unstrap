@@ -5,11 +5,11 @@ import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import kotlinx.datetime.LocalDate
 import org.openstrap.app.R
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult

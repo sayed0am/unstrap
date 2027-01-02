@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.SummaryCopy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,16 +8,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
-import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.presentation.exactName
-import org.openstrap.app.presentation.indoorName
-import org.openstrap.app.presentation.moreSports
-import org.openstrap.app.presentation.outdoorName
-import org.openstrap.app.presentation.search
-import org.openstrap.app.presentation.shortName
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.presentation.sports
-import org.openstrap.app.ui.glow.pickedType
+import org.openstrap.ui.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.exactName
+import org.openstrap.ui.presentation.indoorName
+import org.openstrap.ui.presentation.moreSports
+import org.openstrap.ui.presentation.outdoorName
+import org.openstrap.ui.presentation.search
+import org.openstrap.ui.presentation.shortName
+import org.openstrap.ui.presentation.sportName
+import org.openstrap.ui.presentation.sports
+import org.openstrap.ui.workout.pickedType
 import org.openstrap.core.scores.Workouts
 
 /**
@@ -167,7 +168,7 @@ class WorkoutRulesTest {
 
     @Test fun `the workout pages use the type roles and no Material parts`() {
         val files = listOf("GlowWorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "GlowWorkoutSummary.kt", "GlowWorkoutScreen.kt")
-            .map { SourceTree.screens.getValue("glow/$it") } + SourceTree.screens.filterKeys { it.startsWith("glow/live/") }.values
+            .map { SourceTree.screens.getValue("workout/$it") } + SourceTree.screens.filterKeys { it.startsWith("workout/live/") }.values
         val banned = Regex("""MaterialTheme\.typography|AppType\.(headline|title|label)\b|OutlinedTextField|\bIconButton\b|headline\.fontSize""")
         val found = files.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, line ->

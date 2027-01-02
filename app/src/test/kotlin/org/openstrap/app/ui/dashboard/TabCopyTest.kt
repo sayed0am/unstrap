@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.wear
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalDate
 import org.openstrap.core.scores.epochSeconds
@@ -12,8 +14,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.presentation.TabCopy
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.TabCopy
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.core.scores.Recovery

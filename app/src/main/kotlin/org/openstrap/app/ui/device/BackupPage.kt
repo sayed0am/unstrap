@@ -2,6 +2,7 @@ package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.device.BackupCopy
 import org.openstrap.core.scores.nowSeconds
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues

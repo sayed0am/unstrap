@@ -48,6 +48,8 @@ actual fun DayOfWeek.written(length: NameLength, locale: PhoneLocale): String = 
 
 actual fun String.startUpper(locale: PhoneLocale): String = replaceFirstChar { it.titlecase(locale) }
 
+actual fun String.lower(locale: PhoneLocale): String = lowercase(locale)
+
 private val MARKS = Regex("\\p{Mn}+")
 
 actual fun String.searchable(): String = Normalizer.normalize(this, Normalizer.Form.NFD).replace(MARKS, "").lowercase()

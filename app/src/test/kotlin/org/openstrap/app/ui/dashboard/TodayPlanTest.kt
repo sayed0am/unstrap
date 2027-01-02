@@ -1,5 +1,12 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.TodayFacts
+import org.openstrap.ui.dashboard.TodaySlot
+import org.openstrap.ui.dashboard.applyEdits
+import org.openstrap.ui.dashboard.fitRows
+import org.openstrap.ui.dashboard.habitAgeNew
+import org.openstrap.ui.dashboard.layoutMoment
+import org.openstrap.ui.dashboard.todayCards
 import kotlinx.datetime.LocalDate
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays
@@ -7,7 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.usualSport
+import org.openstrap.ui.presentation.usualSport
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GridRow
 import org.openstrap.ui.theme.packGrid

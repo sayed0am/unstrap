@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.first
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.presentation.RewardsCopy
+import org.openstrap.ui.presentation.RewardsCopy
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Rewards
 

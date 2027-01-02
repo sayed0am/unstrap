@@ -1,12 +1,16 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.NotificationCopy
+import org.openstrap.ui.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.WorkoutWords
+import org.openstrap.ui.presentation.label
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.ui.workout.Glance
+import org.openstrap.ui.workout.Glance
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutTarget
 
