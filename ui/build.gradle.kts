@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.library)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.detekt)
 }
 
@@ -31,6 +33,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
+            api(libs.cmp.runtime)
+            api(libs.cmp.foundation)
+            api(libs.cmp.ui)
+            api(libs.cmp.material3)
             api(libs.lifecycle.viewmodel)
             // Keeps the day picked while the phone closes the app in the background.
             api(libs.lifecycle.viewmodel.savedstate)
