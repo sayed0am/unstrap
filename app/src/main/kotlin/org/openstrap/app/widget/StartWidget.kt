@@ -50,9 +50,9 @@ import org.openstrap.ui.presentation.StartSport
 import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.presentation.WorkoutColors
 import org.openstrap.ui.drawing.GlowMood
-import org.openstrap.app.ui.glow.draw.drawIcon
+import org.openstrap.app.ui.draw.drawIcon
 import org.openstrap.ui.drawing.heroStyle
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.theme.Ink

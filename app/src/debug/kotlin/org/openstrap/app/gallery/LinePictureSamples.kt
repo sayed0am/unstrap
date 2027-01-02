@@ -69,7 +69,7 @@ private val Naps = listOf(
     Nap(DAY_START + 12 * H, DAY_START + 12 * H + 20 * 60),
 )
 
-/** The line-like pictures (ui/glow/pictures/LinePictures.kt) with fake data, for [PictureGallery]. */
+/** The line-like pictures (ui/pictures/LinePictures.kt) with fake data, for [PictureGallery]. */
 internal val LinePictureSamples: List<PictureSample> = listOf(
     PictureSample(
         PictureKind.Line, "Heart rate", "84", "bpm", MetricColors.heart, "Above usual",

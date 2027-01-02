@@ -80,10 +80,10 @@ import org.openstrap.ui.words.*
 
 /**
  * The detail of [score] for the day shown. [recovery] is the day's result (another day's is ignored), [strapScore] the
- * strap's own Recovery for the day, for the info sheet. The rest as [GlowMetricDetailScreen].
+ * strap's own Recovery for the day, for the info sheet. The rest as [MetricDetailScreen].
  */
 @Composable
-fun GlowScoreDetailScreen(
+fun ScoreDetailScreen(
     score: Score,
     state: DayUiState,
     recovery: RecoveryResult?,

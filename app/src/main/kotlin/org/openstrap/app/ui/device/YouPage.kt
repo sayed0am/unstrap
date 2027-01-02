@@ -2,6 +2,8 @@ package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.HeartZonesCopy
 import org.openstrap.ui.device.AskToEndCopy
 import org.openstrap.ui.device.BackupCopy
 import org.openstrap.ui.device.PageRowKeys
@@ -31,7 +33,6 @@ import org.openstrap.core.settings.BackupState
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.HealthConnectAuto
 import org.openstrap.core.settings.UserProfile
-import org.openstrap.ui.words.*
 
 /** The Goals row's value: "8,000 steps, 300 active kcal, 8 active hours". */
 fun goalsLine(goals: Goals, locale: PhoneLocale = phoneLocale(), strings: Strings = Strings.app): String =
@@ -167,7 +168,7 @@ fun YouPage(
                     selected = selected == PageRowKeys.WEIGHT,
                 )
                 NavRow(
-                    org.openstrap.ui.workout.HeartZonesCopy.TITLE, org.openstrap.ui.workout.HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,
+                    HeartZonesCopy.TITLE, HeartZonesCopy.youLine(maxHeartRate), onClick = onHeartZones,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEART_ZONES,
                 )
                 NavRow(stringResource(Res.string.you_row_goals), goalsLine(goals), onClick = onGoals, below = true, icon = AppIcons.Target)

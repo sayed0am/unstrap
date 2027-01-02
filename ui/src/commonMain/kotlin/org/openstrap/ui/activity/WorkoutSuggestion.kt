@@ -191,7 +191,7 @@ private const val PICKING_TO_SAVE = 2
  * [onNotWorkout] stops the stretch being offered.
  */
 @Composable
-fun GlowStretchScreen(
+fun StretchScreen(
     stretch: LongRange,
     minuteHr: FixedList<Pair<Long, Int>>?,
     maxHr: Int,

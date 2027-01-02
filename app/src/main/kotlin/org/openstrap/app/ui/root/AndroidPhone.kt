@@ -79,7 +79,9 @@ private class AndroidSharing(private val context: Context, private val io: Corou
 
     @Composable
     override fun photoPicker(onPick: (String) -> Unit): () -> Unit {
-        val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) onPick(uri.toString()) }
+        val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) onPick(uri.toString())
+        }
         return { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     }
 

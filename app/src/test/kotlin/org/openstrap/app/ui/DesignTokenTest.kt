@@ -115,12 +115,12 @@ class DesignTokenTest {
         val dotted = Regex("""\b(HeroReading|HeroFigure|DotMatrixText|EdgeValue|FigureRow)\((?!\s*null\b)""")
         fun cards(vararg names: String) = Regex("""fun (${names.joinToString("|")})\(""")
         listOf(
-            "today/GlowTodayScreen.kt" to Regex("""private fun (\w+Hero)\("""),
+            "today/TodayScreen.kt" to Regex("""private fun (\w+Hero)\("""),
             "today/TodayCards.kt" to cards("WeekCard"),
-            "recovery/GlowRecoveryScreen.kt" to cards("RecoveryHero", "RecoveryFailedHero", "ChargeTall", "ChargeSmall"),
-            "sleep/GlowSleepScreen.kt" to cards("NightHero", "RegularityCard", "BreathingCard"),
-            "activity/GlowActivityScreen.kt" to cards("StartCard", "StepsGlow", "DayLoadCard"),
-            "recovery/GlowHealthspan.kt" to cards("HabitAgeEdgeCard"),
+            "recovery/RecoveryScreen.kt" to cards("RecoveryHero", "RecoveryFailedHero", "ChargeTall", "ChargeSmall"),
+            "sleep/SleepScreen.kt" to cards("NightHero", "RegularityCard", "BreathingCard"),
+            "activity/ActivityScreen.kt" to cards("StartCard", "StepsGlow", "DayLoadCard"),
+            "recovery/HealthspanParts.kt" to cards("HabitAgeEdgeCard"),
         ).forEach { (path, fn) ->
             val code = sources.getValue(path).joinToString("\n")
             val heads = fn.findAll(code).toList()
@@ -138,26 +138,26 @@ class DesignTokenTest {
     @Test fun `the sleep hero has no arc and Habit Age no How it works`() {
         // Spec 5.2: the score reads as a number and a word, no arc. The horizon arc is the Sleep score detail's only. Spec 2.5 and 5.4: an explanation is behind
         // (i) in the card, never a How it works panel on the screen.
-        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "sleep/GlowSleepScreen.kt") +
-            find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("recovery/GlowHealthspanScreen.kt", "recovery/GlowHealthspan.kt"))
+        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "sleep/SleepScreen.kt") +
+            find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("recovery/HealthspanScreen.kt", "recovery/HealthspanParts.kt"))
         if (found.isNotEmpty()) fail("No arc on the sleep hero, no How it works on Habit Age:\n" + found.joinToString("\n"))
-        assertTrue(sources.getValue("recovery/GlowHealthspan.kt").any { "InfoButton(" in it })
+        assertTrue(sources.getValue("recovery/HealthspanParts.kt").any { "InfoButton(" in it })
     }
 
     /** Detail rules, Record and Estimate pictures and board HaloSleep: every hypnogram uses the stage colours. */
     @Test fun `every hypnogram is drawn in the stage colours`() {
         // Spec 2.7: Last night on Today, the sleep hero and the Sleep detail all draw bands in the stage colours.
-        val stages = sources.getValue("sleep/GlowSleepScreen.kt").joinToString("\n").substringAfter("fun GlowSleepStages(").substringBefore("\n}\n")
-        assertTrue("GlowSleepStages always passes the stage colours", "rowColors = colors" in stages && "colored" !in stages)
-        val calls = find(Regex("""\bGlowHypnogram\(""")).filter { "fun GlowHypnogram" !in it }
-        assertEquals("GlowHypnogram is drawn only through GlowSleepStages: $calls", 1, calls.size)
+        val stages = sources.getValue("sleep/SleepScreen.kt").joinToString("\n").substringAfter("fun SleepStages(").substringBefore("\n}\n")
+        assertTrue("SleepStages always passes the stage colours", "rowColors = colors" in stages && "colored" !in stages)
+        val calls = find(Regex("""\bHypnogram\(""")).filter { "fun Hypnogram" !in it }
+        assertEquals("Hypnogram is drawn only through SleepStages: $calls", 1, calls.size)
     }
 
     /** Detail rules section 2 (Estimate kind), board HaloDetailHabitAge. */
     @Test fun `the Habit Age page lists its pace and what moves it`() {
         // Board HaloDetailHabitAge: the pace is a heading over a scale, what moves it one plain detail panel of habit rows
         // with an icon tile each, and nothing to open so no carets and no taps.
-        val page = sources.getValue("recovery/GlowHealthspanScreen.kt").joinToString("\n")
+        val page = sources.getValue("recovery/HealthspanScreen.kt").joinToString("\n")
         assertEquals(1, Regex("""\bDetailPanel\(""").findAll(page).count())
         assertTrue("no free card on the Habit Age page", "HaloCard(" !in page && "MaterialTheme" !in page)
         assertTrue("every habit has its icon and opens nothing", "habitIcon(" in page && !Regex("""onClick\s*=(?!\s*null)""").containsMatchIn(page))

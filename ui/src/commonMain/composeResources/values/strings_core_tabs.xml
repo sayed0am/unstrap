@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The Recovery, Sleep and Activity tabs: their heroes, cards and rows, the workout list's lines and Habit Age
-  (presentation/TabCopy.kt). The widgets show some of them too.
+  (ui/presentation/TabCopy.kt). The widgets show some of them too.
   Recovery, Energy, Load and Habit Age are the names of the app's scores. HRV and REM stay as they are unless the
   language has its own short form. kcal and bpm are units.
 -->

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The weekly goal, personal bests and badges (presentation/RewardsCopy.kt): the Earned rows on a workout summary, the best
+  The weekly goal, personal bests and badges (ui/presentation/RewardsCopy.kt): the Earned rows on a workout summary, the best
   card, the goal moment, the weekly recap notification and the Goals and bests page.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

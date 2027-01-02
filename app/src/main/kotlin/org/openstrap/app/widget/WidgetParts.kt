@@ -71,13 +71,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.MainActivity
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.ui.glow.draw.drawIcon
+import org.openstrap.app.ui.draw.drawIcon
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.drawing.momentMood
-import org.openstrap.app.ui.glow.draw.cardSquirclePath
+import org.openstrap.app.ui.draw.cardSquirclePath
 import org.openstrap.ui.theme.Greys
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
@@ -87,13 +87,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.ui.drawing.drawGlow
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.drawing.WeekBarsLook
 import kotlinx.coroutines.flow.first
 import org.openstrap.ui.drawing.LocalPlainNumbers
 import org.openstrap.ui.drawing.dotLayout
-import org.openstrap.app.ui.glow.draw.renderPlainNumber
-import org.openstrap.app.ui.glow.draw.renderDots
+import org.openstrap.app.ui.draw.renderPlainNumber
+import org.openstrap.app.ui.draw.renderDots
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 

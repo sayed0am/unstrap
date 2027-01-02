@@ -1,8 +1,6 @@
 package org.openstrap.ui.today
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.activeSeconds
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.clockNow
 import org.openstrap.core.scores.today
@@ -36,6 +34,7 @@ import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.GoalFacts
+import org.openstrap.ui.words.*
 
 /*
  * Today's activity cards: steps and the workout just done.

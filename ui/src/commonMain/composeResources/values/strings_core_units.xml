@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Units and ranges every screen, widget and notification writes (presentation/Units.kt, presentation/Ranges.kt,
+  Units and ranges every screen, widget and notification writes (ui/presentation/Units.kt, ui/presentation/Ranges.kt,
   data/settings/Units.kt). The numbers come in already written in the phone's digits, so only the unit and its place
   are here. Keep the units short: they sit beside big figures and in chips.
 -->

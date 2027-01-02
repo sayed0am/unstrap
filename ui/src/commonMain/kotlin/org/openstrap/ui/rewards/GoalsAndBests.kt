@@ -2,14 +2,11 @@ package org.openstrap.ui.rewards
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.parts.clockDuration
-import org.openstrap.ui.today.WeekCard
 import org.openstrap.ui.words.*
 import org.openstrap.ui.workout.StoryCard
 import org.openstrap.ui.workout.StoryChip
 import org.openstrap.ui.workout.StoryStat
 import org.openstrap.ui.workout.WeekShareScreen
-import org.openstrap.ui.workout.activeSeconds
 import org.openstrap.core.scores.plusDays
 import org.openstrap.core.scores.rounded
 import org.openstrap.core.scores.Days

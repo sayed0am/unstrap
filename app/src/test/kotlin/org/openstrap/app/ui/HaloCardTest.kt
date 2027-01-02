@@ -107,7 +107,7 @@ class HaloCardTest {
         assertEquals(96.dp, PageSpec.HeaderSide)
         assertEquals(44.dp, PageSpec.HeaderButton)
         assertTrue("the tab header takes its height from PageSpec", "PageSpec.TabHeaderHeight" in ui.code("dashboard/MomentHeader.kt"))
-        for (f in listOf("workout/ReadyScreen.kt", "workout/live/LiveFrame.kt", "workout/GlowWorkoutSummary.kt")) {
+        for (f in listOf("workout/ReadyScreen.kt", "workout/live/LiveFrame.kt", "workout/WorkoutSummary.kt")) {
             assertTrue("$f's top bar is HaloPageHeader", "HaloPageHeader(" in ui.code(f))
         }
     }

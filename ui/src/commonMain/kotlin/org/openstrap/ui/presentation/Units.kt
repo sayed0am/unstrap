@@ -31,11 +31,11 @@ import org.openstrap.ui.words.*
  *    60 min a km ([Pace]). Speed, where it shows, is km/h or mph ([speed]).
  * 6. Day words. "Today", "Yesterday", the weekday for the rest of the last 7 days, then "Tue 21 Oct", with the year
  *    from an earlier year. Lowercase after other words ("yesterday 10:42"). Charts keep "Tue 21 Oct" ([DayWords]).
- * 7. Week start. The phone's locale decides the first day of every week, in one place ([org.openstrap.app.data.Weeks]).
+ * 7. Week start. The phone's locale decides the first day of every week, in one place ([org.openstrap.core.scores.Weeks]).
  * 8. Score bands. Recovery 85 and 70, sleep 90, 80 and 60, words unchanged, defined once. Load follows Today's rule
  *    ([LoadBands]).
  * 9. Valid heart rate. 30 to 230 bpm everywhere, database queries and workouts included
- *    ([org.openstrap.app.data.HeartRate]).
+ *    ([org.openstrap.core.scores.HeartRate]).
  * 10. Strap out of date. One threshold, 3 hours, and one low battery level, 15% ([StrapBands]).
  *
  * Every function takes the locale it writes in, the phone's by default. Text drawn in the dot font passes [DOT_LOCALE]

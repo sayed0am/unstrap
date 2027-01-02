@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.AppContainer
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.ui.activity.GlowStretchScreen
+import org.openstrap.ui.activity.StretchScreen
 import org.openstrap.ui.activity.PickerSports
 import org.openstrap.ui.activity.STRETCH_ROOM_S
 import org.openstrap.ui.root.AppRootViewModel
@@ -47,7 +47,7 @@ internal fun SaveStretchHost(nav: AppNavState, container: AppContainer, workouts
         val (recent, sides) = pickerSports(workoutsVm, rootVm)
         // The stretch as it was offered, whatever the handles say, so what they leave out isn't offered after.
         val answered = { container.workout.dismissSuggestion(s.first, s.last) }
-        GlowStretchScreen(
+        StretchScreen(
             s, series, maxHr ?: FALLBACK_MAX_HR, takenTimes(workoutsVm), WindowInsets.navigationBars.asPaddingValues(),
             onSave = { from, to, sport ->
                 container.workout.saveFromHistory(from, to, sport)

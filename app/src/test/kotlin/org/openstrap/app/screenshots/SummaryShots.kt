@@ -11,7 +11,7 @@ import org.junit.Test
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.app.testing.SummaryWorkouts
 import org.openstrap.app.testing.ZoneRule
-import org.openstrap.ui.workout.GlowWorkoutSummaryScreen
+import org.openstrap.ui.workout.WorkoutSummaryScreen
 import org.openstrap.core.repositories.WorkoutSummaryData
 
 /** Pins the summary's heart rate card (#94) on rowing, a treadmill run and padel. */
@@ -20,7 +20,7 @@ class SummaryShots : ScreenshotTest() {
 
     private fun summary(name: String, s: WorkoutSummaryData) = shoot("summary", name, grainy = true, prepare = ::awaitLight) {
         Box(Modifier.fillMaxWidth().height(914.dp)) {
-            GlowWorkoutSummaryScreen(
+            WorkoutSummaryScreen(
                 s, null, emptyList(), listOf(s.analysis), null, PaddingValues(),
                 onDone = {}, onDelete = {}, onTrim = { _, _ -> }, onUndoTrim = {},
             )

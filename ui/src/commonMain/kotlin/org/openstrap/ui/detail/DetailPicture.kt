@@ -2,8 +2,6 @@
 
 package org.openstrap.ui.detail
 
-import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.Raised
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.rounded
 import org.openstrap.ui.parts.CardFill
@@ -78,6 +76,7 @@ import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * A card's own picture on the page it opens (spec 2.7, "Each metric draws its own picture"): the page draws the same

@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.core.workout.WorkoutState
 import org.openstrap.ui.presentation.WorkoutCopy
 import org.openstrap.ui.dashboard.LocalHeartZones
-import org.openstrap.ui.workout.*
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink

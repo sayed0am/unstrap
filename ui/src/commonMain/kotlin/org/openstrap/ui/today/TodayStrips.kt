@@ -3,8 +3,6 @@ package org.openstrap.ui.today
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.clock
-import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.Raised
 import org.openstrap.ui.parts.SegmentPicker
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloCardSize
@@ -47,6 +45,7 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.scores.CheckIn
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The full-width strips on Today: last night, check-in, start a workout and the strap's alerts.

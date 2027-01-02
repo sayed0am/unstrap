@@ -89,7 +89,6 @@ import org.openstrap.ui.parts.HapticEvent
 import org.openstrap.ui.parts.pressClickable
 import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.dashboard.LocalHeartZones
-import org.openstrap.ui.workout.*
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.HaloBanner
 import org.openstrap.ui.parts.HaloIconButton
@@ -197,7 +196,7 @@ fun LiveFrame(
 
 /**
  * The live screen is on its side and whole (not half of a folded phone): [LiveFrame] puts the controls beside the
- * content instead of under it. Set by [GlowWorkoutLiveScreen].
+ * content instead of under it. Set by [WorkoutLiveScreen].
  */
 @Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
 val LocalLiveLandscape = staticCompositionLocalOf { false }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The words of a workout on the Ready and live screens, the summary and the workout notification
-  (presentation/WorkoutWords.kt, presentation/WorkoutCopy.kt). The live screens are glanced at mid workout, so keep
+  (ui/presentation/WorkoutWords.kt, ui/presentation/WorkoutCopy.kt). The live screens are glanced at mid workout, so keep
   every line as short as the English.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

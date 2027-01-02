@@ -167,7 +167,7 @@ class WorkoutRulesTest {
     }
 
     @Test fun `the workout pages use the type roles and no Material parts`() {
-        val files = listOf("GlowWorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "GlowWorkoutSummary.kt", "GlowWorkoutScreen.kt")
+        val files = listOf("WorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "WorkoutSummary.kt", "WorkoutsScreen.kt")
             .map { SourceTree.screens.getValue("workout/$it") } + SourceTree.screens.filterKeys { it.startsWith("workout/live/") }.values
         val banned = Regex("""MaterialTheme\.typography|AppType\.(headline|title|label)\b|OutlinedTextField|\bIconButton\b|headline\.fontSize""")
         val found = files.flatMap { f ->

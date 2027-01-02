@@ -55,10 +55,10 @@ import org.openstrap.ui.dashboard.StrapChip
 import org.openstrap.ui.dashboard.Wear
 import org.openstrap.ui.dashboard.heroLightAngle
 import org.openstrap.ui.detail.AllMetricsSheet
-import org.openstrap.ui.activity.GlowActivityScreen
-import org.openstrap.ui.recovery.GlowRecoveryScreen
-import org.openstrap.ui.sleep.GlowSleepScreen
-import org.openstrap.ui.today.GlowTodayScreen
+import org.openstrap.ui.activity.ActivityScreen
+import org.openstrap.ui.recovery.RecoveryScreen
+import org.openstrap.ui.sleep.SleepScreen
+import org.openstrap.ui.today.TodayScreen
 import org.openstrap.ui.detail.HomeTab
 import org.openstrap.ui.detail.IndexTarget
 import org.openstrap.ui.today.LiveHeroHooks
@@ -278,7 +278,7 @@ private fun TabRoot(
             val edits by rootVm.todayEdits.collectAsStateWithLifecycle()
             val habitAgeSeen by rootVm.habitAgeSeenAsOf.collectAsStateWithLifecycle()
             val weight by rootVm.weighIns.collectAsStateWithLifecycle()
-            GlowTodayScreen(
+            TodayScreen(
                 day, live.bpm, header = { TabHeader(Tab.Today, header) }, contentPadding = padding, moment = today.moment,
                 onOpenMetric = { openStack(Tab.Today, Detail.OfMetric(it)) },
                 onOpen = { openStack(Tab.Today, it) }, usualSteps = usualSteps, activity = activity,
@@ -316,7 +316,7 @@ private fun TabRoot(
                 weight = weight, onOpenWeight = { onOpenPage(Page.Weight) },
             )
         }
-        Tab.Recovery -> GlowRecoveryScreen(
+        Tab.Recovery -> RecoveryScreen(
             day, shown.recovery, header = { TabHeader(Tab.Recovery, header) }, contentPadding = padding,
             onOpenMetric = { openStack(Tab.Recovery, Detail.OfMetric(it, night = it in SleepCopy.NIGHT_FIGURES)) },
             onOpenScore = { openStack(Tab.Recovery, Detail.OfScore(it)) },
@@ -328,12 +328,12 @@ private fun TabRoot(
             recoveryFailure = shown.recoveryFailure, onRetryRecovery = dayVm::retryRecovery,
             wear = shown.wear, firstScore = shown.firstScore, history = histories.daily,
         )
-        Tab.Sleep -> GlowSleepScreen(
+        Tab.Sleep -> SleepScreen(
             day, header = { TabHeader(Tab.Sleep, header) }, contentPadding = padding,
             onOpen = { openStack(Tab.Sleep, it) }, onRestore = dayVm::restoreSleep,
             recovery = shown.recovery,
         )
-        Tab.Activity -> GlowActivityScreen(
+        Tab.Activity -> ActivityScreen(
             day, shown.recovery, workouts, activity,
             header = { TabHeader(Tab.Activity, header) }, contentPadding = padding,
             onOpenMetric = { openStack(Tab.Activity, Detail.OfMetric(it)) },

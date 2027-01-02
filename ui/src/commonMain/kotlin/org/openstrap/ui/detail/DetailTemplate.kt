@@ -2,8 +2,6 @@ package org.openstrap.ui.detail
 
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.DayNumber
-import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.Raised
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.CardFill
 import org.openstrap.ui.parts.ChipSpec
@@ -86,6 +84,7 @@ import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /* ---------------------------------------------- Template --------------------------------------------- */
 
@@ -143,7 +142,9 @@ class DetailDay(val picked: LocalDate?, val pending: Boolean)
 val LocalDetailDay = androidx.compose.runtime.compositionLocalOf { DetailDay(null, false) }
 
 /** A detail the switcher can move to: its [title], and whether it's the one showing. */
-class DetailSibling(val title: String, val current: Boolean, val icon: androidx.compose.ui.graphics.vector.ImageVector?, val open: () -> Unit)
+class DetailSibling(
+    val title: String, val current: Boolean, val icon: androidx.compose.ui.graphics.vector.ImageVector?, val open: () -> Unit,
+)
 
 /** The siblings of [detail] for its switcher, each opening in its place through [onSwitch]. */
 fun siblings(detail: Detail, onSwitch: (Detail) -> Unit): List<DetailSibling> = siblingsOf(detail).map { d ->

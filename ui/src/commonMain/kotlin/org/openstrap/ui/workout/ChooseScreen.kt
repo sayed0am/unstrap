@@ -117,7 +117,7 @@ data class ChooseSport(val type: Int, val line: String)
  * and Run, Walk and Strength as recent.
  */
 @Composable
-fun GlowChooseScreen(
+fun ChooseScreen(
     usual: ChooseSport?,
     recent: List<RecentChip>,
     connection: ConnectionState,

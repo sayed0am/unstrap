@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sharing a workout (ui/glow/ShareCards.kt, ShareScreen.kt): the story cards drawn into a 9 by 16 picture, and the Share
+  Sharing a workout (ui/workout/ShareCards.kt, ShareScreen.kt): the story cards drawn into a 9 by 16 picture, and the Share
   screen around them. A card's text is drawn into the picture, so it has one line of room unless a comment says otherwise.
   unstrap is the app's name, written in lowercase even at the start of a sentence and stands on every card. Keep it as it is.
 -->

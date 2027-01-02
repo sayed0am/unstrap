@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Today: the hero's sentences, its small facts and the header's title (presentation/TodayCopy.kt, HeaderCopy.kt and
+  Today: the hero's sentences, its small facts and the header's title (ui/presentation/TodayCopy.kt, HeaderCopy.kt and
   FirstNightCopy.kt). The widgets and the Recovery and Sleep tabs show some of them too.
   Recovery, Energy and Load are the names of the app's scores, written
   with a capital where they stand for the score.

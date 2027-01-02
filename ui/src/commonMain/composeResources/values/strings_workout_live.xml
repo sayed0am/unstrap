@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The live workout screens (ui/glow/live/): what shows while a workout records, read at a glance mid workout, often
+  The live workout screens (ui/workout/live/): what shows while a workout records, read at a glance mid workout, often
   at arm's length or from a step away. Keep every line short: most sit under a big number or in a row of three
   figures, and a longer one is cut. Numbers in the dot font stay as they are and come in through placeholders.
   Times like "5:42" are a clock, minutes and seconds. km, m, kg, kcal and bpm are units: translate them only if your

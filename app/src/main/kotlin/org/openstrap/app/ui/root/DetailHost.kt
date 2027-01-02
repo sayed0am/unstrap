@@ -25,13 +25,13 @@ import org.openstrap.ui.dashboard.Score
 import org.openstrap.ui.dashboard.SleepCopy
 import org.openstrap.ui.activity.ActivityDetailContext
 import org.openstrap.ui.detail.DetailDay
-import org.openstrap.ui.recovery.GlowHealthspanScreen
-import org.openstrap.ui.detail.GlowMetricDetailScreen
-import org.openstrap.ui.detail.GlowScoreDetailScreen
+import org.openstrap.ui.recovery.HealthspanScreen
+import org.openstrap.ui.detail.MetricDetailScreen
+import org.openstrap.ui.detail.ScoreDetailScreen
 import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.GlowWorkoutDetailScreen
-import org.openstrap.ui.workout.GlowWorkoutsScreen
+import org.openstrap.ui.workout.WorkoutDetailScreen
+import org.openstrap.ui.workout.WorkoutsScreen
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.ui.detail.LocalDetailDay
@@ -78,7 +78,7 @@ internal fun DetailHost(
     // shows the last day's figures ([LocalDetailDay]).
     val picked by dayVm.screen.collectAsStateWithLifecycle()
     val scoreDetail: @Composable (Score) -> Unit = { score ->
-        GlowScoreDetailScreen(
+        ScoreDetailScreen(
             score, day, shown.recovery, shown.strapScore, histories.daily,
             onOpen = push, onSwitch = onSwitch, onSelectDay = dayVm::select,
             contentPadding = padding, onBack = pop,
@@ -90,7 +90,7 @@ internal fun DetailHost(
     CompositionLocalProvider(LocalDetailDay provides DetailDay(picked.date, shown.pending)) { when (detail) {
         // A night signal's detail is always the night's, as its rows read it (SleepCopy.NIGHT_SIGNALS). Blood oxygen's
         // is the night's only when the Sleep or Recovery tab opened it, so it comes with its own scope.
-        is Detail.OfMetric -> GlowMetricDetailScreen(
+        is Detail.OfMetric -> MetricDetailScreen(
             detail.metric, detail.night || detail.metric in SleepCopy.NIGHT_SIGNALS, day, histories.daily, live.bpm, live.canUse,
             push, onSwitch, dayVm::select, padding, pop, recovery = shown.recovery,
         )
@@ -122,8 +122,8 @@ internal fun DetailHost(
                 onOpenDay = { d -> dayVm.select(d); push(Detail.OfScore(Score.Calories)) },
             )
         }
-        Detail.AllWorkouts -> GlowWorkoutsScreen(workouts, padding, onOpen = { push(Detail.Workout(it)) }, onBack = pop)
-        Detail.Healthspan -> GlowHealthspanScreen(shown.healthspan, padding, onBack = pop)
+        Detail.AllWorkouts -> WorkoutsScreen(workouts, padding, onOpen = { push(Detail.Workout(it)) }, onBack = pop)
+        Detail.Healthspan -> HealthspanScreen(shown.healthspan, padding, onBack = pop)
         // A card about Recovery or Sleep opens that score's detail page, on the same template as every detail, not the tab's cards.
         Detail.Recovery -> scoreDetail(Score.Recovery)
         Detail.Sleep -> scoreDetail(Score.Sleep)
@@ -148,7 +148,7 @@ private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
     }
 }
 
-/** A workout's detail: one page for the strap's and the phone's ([GlowWorkoutDetailScreen]). */
+/** A workout's detail: one page for the strap's and the phone's ([WorkoutDetailScreen]). */
 @Composable
 private fun WorkoutDetail(
     a: WorkoutAnalysis?,
@@ -177,7 +177,7 @@ private fun WorkoutDetail(
         date?.let { d -> days.dailyCalories(d, d) } ?: flowOf(emptyMap())
     }.collectAsStateWithLifecycle(emptyMap())
     val dayActive = recovery?.takeIf { it.date == date }?.calories?.activeKcal ?: date?.let { stored[it]?.activeKcal }
-    GlowWorkoutDetailScreen(
+    WorkoutDetailScreen(
         a, summary, workouts, usualDrop, contentPadding, onBack,
         onDelete = if (fromPhone) onDelete else ({ start?.let(workoutsVm::deleteStrapWorkout); onBack() }),
         onTrim = { from, to -> start?.let { session.trim(it, from, to) } }, onUndoTrim = { start?.let(session::undoTrim) },

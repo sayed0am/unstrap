@@ -86,7 +86,7 @@ import org.openstrap.ui.words.*
  * the workout to record and the settings to open on next time.
  */
 @Composable
-fun GlowWorkoutReadyScreen(
+fun WorkoutReadyScreen(
     sportType: Int,
     pickSport: Boolean,
     connection: ConnectionState,

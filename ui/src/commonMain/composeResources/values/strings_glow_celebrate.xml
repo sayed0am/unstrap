@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Celebrations: the personal best card, the weekly goal moment, the badges history earned and the Celebrations
-  settings sheet (ui/glow/Celebrations.kt).
+  settings sheet (ui/rewards/Celebrations.kt).
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- The small label at the top of the full screen personal best card. -->

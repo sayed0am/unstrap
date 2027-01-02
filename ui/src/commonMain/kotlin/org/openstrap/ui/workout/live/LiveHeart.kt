@@ -2,7 +2,6 @@ package org.openstrap.ui.workout.live
 
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.words.*
-import org.openstrap.ui.workout.LiveHero
 import org.openstrap.ui.workout.MediumBody
 import org.openstrap.ui.workout.ZoneChip
 import org.openstrap.ui.workout.workoutClock
@@ -43,7 +42,6 @@ import org.openstrap.ui.parts.FixedList
 import org.openstrap.ui.parts.HapticEvent
 import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.dashboard.LocalHeartZones
-import org.openstrap.ui.workout.*
 import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.ui.parts.HaloNote
@@ -61,11 +59,11 @@ import org.openstrap.core.strap.ConnectionState
  * last ten minutes behind the number; the zone, its range and the time spent in it sit under the arc. A GPS workout
  * swipes between that card and the map, which keeps the heart rate on a chip, and opens on the view used last
  * ([liveView], saved through [onLiveView]). Back tucks it away; ending takes a one-second hold on the square so a
- * pocket can't end it. With [split] the heart card is on the other half of a folded phone ([GlowWorkoutGlance]), so
+ * pocket can't end it. With [split] the heart card is on the other half of a folded phone ([WorkoutGlance]), so
  * this half keeps the kind's own screen, without the heart rate where that's its hero, and all its controls.
  */
 @Composable
-fun GlowWorkoutLiveScreen(
+fun WorkoutLiveScreen(
     r: WorkoutState.Recording,
     liveHeartRate: Int?,
     recent: List<Pair<Long, Int>>,
@@ -236,7 +234,7 @@ fun WorkoutHeartCard(
  */
 @Suppress("UnusedParameter")
 @Composable
-fun GlowWorkoutGlance(
+fun WorkoutGlance(
     r: WorkoutState.Recording,
     liveHeartRate: Int?,
     recent: List<Pair<Long, Int>>,

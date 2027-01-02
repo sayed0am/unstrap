@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Metrics: the All metrics sheet (ui/glow/AllMetricsScreen.kt), a metric's detail page (ui/glow/GlowMetricDetail.kt),
-  the line chart's average label (ui/glow/GlowCharts.kt) and the Heart rate zones page (ui/glow/HeartZonesScreen.kt).
+  Metrics: the All metrics sheet (ui/detail/AllMetricsScreen.kt), a metric's detail page (ui/detail/MetricDetail.kt),
+  the line chart's average label (ui/parts/ChartParts.kt) and the Heart rate zones page (ui/workout/HeartZonesScreen.kt).
   A detail's headline is a big dotted number with a short label beside it, so those labels stay short.
   Habit Age is the app's name for its estimate of your age from your habits.
 -->

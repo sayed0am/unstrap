@@ -17,7 +17,7 @@ import org.openstrap.app.device.StrapService
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.ui.dashboard.DataPreview
 import org.openstrap.ui.dashboard.StrapPreview
-import org.openstrap.app.ui.glow.debugRecoveryScoreState
+import org.openstrap.app.ui.debug.debugRecoveryScoreState
 import org.openstrap.ui.root.DebugPreviews
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Cue

@@ -54,7 +54,7 @@ import org.openstrap.core.scores.Summaries
 /*
  * The Sleep detail's pictures with no card (rules, Record and Vital kinds): the night's stages as four slim rows, the
  * stage shares as one segmented bar with its legend (board HaloSleep, Last night), and the week's bed and wake bars on
- * the detail chart frame. Private copies of what the Sleep tab and GlowSleepScreen draw on cards.
+ * the detail chart frame. Private copies of what the Sleep tab and SleepScreen draw on cards.
  */
 
 /** The stage rows' track (board HaloSleep: white 0.06). */

@@ -65,7 +65,9 @@ class DayViewModelClockTest {
         db.close()
     }
 
+    /** The view model's own work is waited for too ([endMain]): it still hops through Main while it cancels. */
     private fun DayViewModel.watched(): DayViewModel = also { vm ->
+        vm.viewModelScope.coroutineContext[Job]?.let { collectors += it }
         collectors += CoroutineScope(Dispatchers.Main).launch { vm.state.collect {} }
     }
 
@@ -90,7 +92,6 @@ class DayViewModelClockTest {
         val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps(), steps), clock = clock.phoneClock).watched()
         vm.awaitDay(jan15)
         assertTrue("read on $threads", threads.isNotEmpty() && threads.all { it.startsWith("DefaultDispatcher") })
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a screen left open on today moves to the new day at midnight`() {
@@ -99,7 +100,6 @@ class DayViewModelClockTest {
         nextMinute()
         val s = vm.awaitDay(jan15.plusDays(1))
         assertEquals(clock.today, s.date)
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a day picked in the past stays put at midnight, and next day stops at the new today`() {
@@ -114,7 +114,6 @@ class DayViewModelClockTest {
         vm.awaitDay(jan15.plusDays(1))
         vm.nextDay()
         assertEquals(jan15.plusDays(1), vm.awaitDay(jan15.plusDays(1)).date)
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     private companion object {

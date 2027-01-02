@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Activity: the Activity tab's details and its cards' lines (presentation/ActivityCopy.kt). Steps against your usual,
+  Activity: the Activity tab's details and its cards' lines (ui/presentation/ActivityCopy.kt). Steps against your usual,
   Heart points, active minutes, Load, VO2 max, time to recover, calories and distance. Load and Heart points are the
   app's names for two measures, keep them capitalised as names.
 -->

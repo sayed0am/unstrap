@@ -30,10 +30,10 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import org.openstrap.app.MainActivity
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.ui.glow.draw.drawGhostLine
-import org.openstrap.app.ui.glow.draw.drawStageStrip
+import org.openstrap.app.ui.draw.drawGhostLine
+import org.openstrap.app.ui.draw.drawStageStrip
 import org.openstrap.ui.drawing.ghostLineGeometry
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.SportIcons
 

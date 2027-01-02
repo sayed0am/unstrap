@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  When a day was, in words (presentation/DayWords.kt). The weekday and month names come from the phone's language and
+  When a day was, in words (ui/presentation/DayWords.kt). The weekday and month names come from the phone's language and
   aren't here.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

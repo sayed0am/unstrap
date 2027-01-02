@@ -87,7 +87,7 @@ class DetailRulesTest {
     private companion object {
         /** The detail screens in the metric detail template (spec 6.1). */
         val DETAILS = listOf(
-            "detail/GlowMetricDetail.kt", "detail/DetailTemplate.kt", "parts/DayNumber.kt", "detail/MetricDetailCharts.kt", "detail/MetricDetailWords.kt",
+            "detail/MetricDetail.kt", "detail/DetailTemplate.kt", "parts/DayNumber.kt", "detail/MetricDetailCharts.kt", "detail/MetricDetailWords.kt",
             "detail/RelatedRows.kt", "detail/ScoreDetail.kt", "sleep/SleepDetail.kt", "activity/ActivityDetail.kt")
 
         /** Workout pages that still draw their own back arrow, until step 9 moves them to PageHeader. */

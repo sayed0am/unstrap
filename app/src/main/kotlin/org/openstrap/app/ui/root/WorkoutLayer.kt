@@ -47,16 +47,16 @@ import org.openstrap.core.catching
 import org.openstrap.core.scores.RewardsKeeper
 import org.openstrap.ui.rewards.Celebrations
 import org.openstrap.ui.workout.ChooseSport
-import org.openstrap.ui.workout.GlowAddWorkoutScreen
-import org.openstrap.ui.workout.GlowChooseScreen
-import org.openstrap.ui.workout.GlowTabletopHeart
-import org.openstrap.ui.workout.GlowWorkoutReadyScreen
-import org.openstrap.ui.workout.GlowWorkoutSummaryScreen
+import org.openstrap.ui.workout.AddWorkoutScreen
+import org.openstrap.ui.workout.ChooseScreen
+import org.openstrap.ui.workout.TabletopHeart
+import org.openstrap.ui.workout.WorkoutReadyScreen
+import org.openstrap.ui.workout.WorkoutSummaryScreen
 import org.openstrap.ui.workout.PushOverlay
 import org.openstrap.ui.workout.WorkoutCapsule
 import org.openstrap.ui.workout.WorkoutMorph
-import org.openstrap.ui.workout.live.GlowWorkoutGlance
-import org.openstrap.ui.workout.live.GlowWorkoutLiveScreen
+import org.openstrap.ui.workout.live.WorkoutGlance
+import org.openstrap.ui.workout.live.WorkoutLiveScreen
 import org.openstrap.ui.workout.readyLast
 import org.openstrap.ui.workout.GlanceAction
 import org.openstrap.ui.workout.LiveGlance
@@ -132,9 +132,9 @@ internal fun TabletopTop(
         val zoneList by container.workout.zoneSeconds.collectAsStateWithLifecycle()
         val zoneSeconds = remember(zoneList) { ZoneSeconds(zoneList) }
         val kcal by container.workout.kcal.collectAsStateWithLifecycle()
-        GlowWorkoutGlance(workoutOnTop, live, recent, zoneSeconds, connection, top, kcal)
+        WorkoutGlance(workoutOnTop, live, recent, zoneSeconds, connection, top, kcal)
     } else {
-        GlowTabletopHeart(day, live.takeIf { connection is ConnectionState.Connected }, top)
+        TabletopHeart(day, live.takeIf { connection is ConnectionState.Connected }, top)
     }
     Spacer(Modifier.height(with(density) { hinge.bounds.height().toDp() }))
 }
@@ -162,7 +162,7 @@ internal fun AddWorkoutHost(nav: AppNavState, container: AppContainer, workoutsV
         val series by produceState<List<Pair<Long, Int>>?>(null, date) { value = workoutsVm.dayMinuteHeartRate(date) }
         val maxHr by workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
         val (recent, sides) = pickerSports(workoutsVm, rootVm)
-        GlowAddWorkoutScreen(
+        AddWorkoutScreen(
             date, series, maxHr ?: FALLBACK_MAX_HR, WindowInsets.navigationBars.asPaddingValues(),
             onSave = { from, to, sport ->
                 container.workout.saveFromHistory(from, to, sport)
@@ -273,7 +273,7 @@ private fun LiveWorkout(
             // up like a book, the left half here.
             val liveScreen: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier) {
-                    GlowWorkoutLiveScreen(
+                    WorkoutLiveScreen(
                         state, hooks.live, recent, stats, zoneSeconds, hooks.connection, padding,
                         onPause = session::pause, onResume = session::resume, onEnd = session::end,
                         onMinimize = minimize,
@@ -293,7 +293,7 @@ private fun LiveWorkout(
             if (book != null) {
                 val density = LocalDensity.current
                 Row(Modifier.fillMaxSize()) {
-                    GlowWorkoutGlance(
+                    WorkoutGlance(
                         state, hooks.live, recent, zoneSeconds, hooks.connection,
                         Modifier.width(with(density) { book.bounds.left.toDp() }).fillMaxHeight(), kcal,
                     )
@@ -332,7 +332,7 @@ private fun WorkoutSummary(
         value = catching { keeper.summary(state.start, workoutsVm.workouts.value, rootVm.goals.value.workoutsPerWeek) }.getOrNull()
     }
     val celebrations by rootVm.celebrations.collectAsStateWithLifecycle()
-    GlowWorkoutSummaryScreen(
+    WorkoutSummaryScreen(
         summary, calmDown.takeIf { !state.preview }, if (state.preview) emptyList() else route, workouts, usualDrop, padding,
         onDone = session::dismissSummary, onDelete = { session.discard(state.start) },
         onTrim = { from, to -> session.trim(state.start, from, to) }, onUndoTrim = { session.undoTrim(state.start) },
@@ -374,7 +374,7 @@ private fun ChooseOverlay(
     }
     val saved = savedWorkouts()
     val recent = remember(sports, saved) { WorkoutSetup.recentChips(sports.recent, saved) }
-    GlowChooseScreen(
+    ChooseScreen(
         usual, recent, hooks.connection, hooks.live, padding,
         onStartUsual = { type ->
             val settings = sportSettings()[type] ?: SportSettings()
@@ -412,7 +412,7 @@ private fun ReadyOverlay(
     val zone = phoneZone()
     val last = remember(lastOne) { lastOne?.let { readyLast(it, today(zone), zone) } }
     val lastPace = remember(lastOne) { lastOne?.let { Pace.of(it.distanceMeters, it.activeSeconds) } }
-    GlowWorkoutReadyScreen(
+    WorkoutReadyScreen(
         sport, ready?.picking == true, hooks.connection, hooks.live, padding,
         settings = sportSettings()[key] ?: SportSettings(),
         saved = saved, onSaveIntervals = { name, code -> session.saveWorkout(name, sport, code) }, structure = ready?.structure,

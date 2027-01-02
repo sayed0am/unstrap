@@ -233,7 +233,7 @@ class FrameRulesTest {
         assertTrue("ScreenList tells its blocks", "ScreenBlocks(smallsAcross = AppLayout.smallsAcross(maxWidth))" in layout)
         val tabs = source("ui/parts/TabParts.kt").substringAfter("fun <C> ScreenBlocks.tabCards(").substringBefore("\n}\n")
         assertTrue("tabCards places rows by tabPanes", "tabPanes(slots, smallsAcross)" in tabs)
-        val today = source("ui/today/GlowTodayScreen.kt")
+        val today = source("ui/today/TodayScreen.kt")
         assertTrue("Today spans its Small pair too", "AppLayout.smallsAcross(maxWidth)" in today && "todayPanes(slots, across)" in today)
     }
 
@@ -282,7 +282,7 @@ class FrameRulesTest {
         assertTrue("HaloPageColumn's content ends clear of them", "PinnedFade.listClearance(pinnedHeight)" in workout)
         assertTrue("HaloPageColumn's old short fade is gone", "0.25f to Color.Black" !in workout)
         // Every page with pinned buttons uses HaloPageColumn's.
-        for (f in listOf("ui/workout/GlowWorkoutMode.kt", "ui/workout/ReadyScreen.kt", "ui/workout/ChooseScreen.kt", "ui/workout/GlowWorkoutSummary.kt")) {
+        for (f in listOf("ui/workout/WorkoutMode.kt", "ui/workout/ReadyScreen.kt", "ui/workout/ChooseScreen.kt", "ui/workout/WorkoutSummary.kt")) {
             val src = source(f)
             assertTrue("$f pins its buttons through HaloPageColumn", "pinned = {" !in src || "HaloPageColumn(" in src)
         }

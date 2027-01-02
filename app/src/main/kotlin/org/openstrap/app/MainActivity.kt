@@ -1,9 +1,9 @@
 package org.openstrap.app
 
-import org.openstrap.app.ui.glow.debugRecoveryScore
+import org.openstrap.app.ui.debug.debugRecoveryScore
 import org.openstrap.ui.phone.LocalRecoveryToTry
 import org.openstrap.app.ui.root.AndroidPhone
-import org.openstrap.app.ui.glow.MapLibreWorkoutMap
+import org.openstrap.app.ui.map.MapLibreWorkoutMap
 import org.openstrap.ui.workout.LocalWorkoutMap
 import org.openstrap.ui.phone.LocalPhone
 import org.openstrap.core.scores.today

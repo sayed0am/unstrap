@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.ui.presentation.StartSport
-import org.openstrap.app.ui.glow.draw.drawIcon
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.drawIcon
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.theme.SportIcons

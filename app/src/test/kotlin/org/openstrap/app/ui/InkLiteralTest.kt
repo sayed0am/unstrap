@@ -15,7 +15,7 @@ class InkLiteralTest {
 
     /** White and black alphas that are glow and light rendering, not an ink: the file's path from ui/ and why. */
     private val drawingAlphas = mapOf(
-        "glow/draw/" to "the widgets' drawing of the same specs",
+        "draw/" to "the widgets' drawing of the same specs",
         "drawing/" to "the glow, light and chart drawing specs: gloss stops, card edges and bar dims are rendering maths",
         "workout/live/LiveMind.kt" to "the mind clock's veil: a black scaled by an animated fade",
         "workout/ShareCards.kt" to "the share picture's black gradients over the user's photo (bitmap art, not UI)",

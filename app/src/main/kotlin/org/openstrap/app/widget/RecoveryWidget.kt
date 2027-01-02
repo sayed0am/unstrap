@@ -25,8 +25,8 @@ import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.ui.drawing.WeekBarsLook
-import org.openstrap.app.ui.glow.draw.drawWeekDots
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.drawWeekDots
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.MetricColors
 
 /**
