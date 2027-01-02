@@ -1,5 +1,13 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.TitleVariant
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.flow.flowOf
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
 import org.openstrap.app.presentation.DayClock
@@ -30,8 +37,8 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.chargeShown
-import org.openstrap.app.ui.components.detailNumber
-import org.openstrap.app.ui.components.rememberDayHold
+import org.openstrap.ui.parts.detailNumber
+import org.openstrap.ui.parts.rememberDayHold
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.Detail

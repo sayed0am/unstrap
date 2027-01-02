@@ -39,9 +39,9 @@ class HaloRulesTest {
      * tab bar's, in components/Insights.kt. The light of a hero card is drawn, not blurred behind, and is not matched.
      */
     @Test fun `no glass and no backdrop blur outside the tab bar`() {
-        val found = ui.find(Regex("""\.glass\(|\bfun Modifier\.glass\b|\bhazeBlur\b|\bhazeEffect\b|\bhazeChild\b|\.blur\(|\bRenderEffect\b|\bBlurEffect\b"""), setOf("components/Insights.kt"))
+        val found = ui.find(Regex("""\.glass\(|\bfun Modifier\.glass\b|\bhazeBlur\b|\bhazeEffect\b|\bhazeChild\b|\.blur\(|\bRenderEffect\b|\bBlurEffect\b"""), setOf("parts/Insights.kt"))
         if (found.isNotEmpty()) fail("Halo has glass and blur on the tab bar only (plan section 1):\n" + found.joinToString("\n"))
-        assertTrue("the tab bar keeps its blur", ui.code("components/Insights.kt").contains("hazeBlur("))
+        assertTrue("the tab bar keeps its blur", ui.code("parts/Insights.kt").contains("hazeBlur("))
     }
 
     /**
@@ -50,11 +50,11 @@ class HaloRulesTest {
      * colours, it takes no accent, and Material's Switch is used nowhere else.
      */
     @Test fun `switches have the white track`() {
-        val found = ui.find(Regex("""(?<![A-Za-z])Switch\(|\bSwitchDefaults\b|\bSwitchColors\b""")).filterNot { it.startsWith("glow/GlowParts.kt:") }
+        val found = ui.find(Regex("""(?<![A-Za-z])Switch\(|\bSwitchDefaults\b|\bSwitchColors\b""")).filterNot { it.startsWith("parts/GlowParts.kt:") }
         if (found.isNotEmpty()) fail("A switch is GlowSwitch (workout rules section 5):\n" + found.joinToString("\n"))
         val accent = ui.calls(Regex("GlowSwitch")).filter { Regex("""\baccent\s*=""").containsMatchIn(it.third) }
         if (accent.isNotEmpty()) fail("A switch track is never a sport colour (workout rules section 5):\n" + accent.joinToString("\n") { "${it.first}:${it.second}" })
-        val body = ui.code("glow/GlowParts.kt").substringAfter("fun GlowSwitch(").substringBefore("\n}\n")
+        val body = ui.code("parts/GlowParts.kt").substringAfter("fun GlowSwitch(").substringBefore("\n}\n")
         assertTrue("GlowSwitch's track is white when on", "checkedTrackColor = Color.White" in body)
         assertTrue("GlowSwitch's track is Greys.Control when off", "uncheckedTrackColor = Greys.Control" in body)
         assertTrue("GlowSwitch's knob is black when on", "checkedThumbColor = Color.Black" in body)
@@ -70,7 +70,7 @@ class HaloRulesTest {
             "AppIcons.Trash" in args && !Regex("""\bHaloButtonVariant\.Destructive\b|\bdestructive\s*=\s*true\b""").containsMatchIn(args)
         }
         if (bare.isNotEmpty()) fail("A delete button is dark with red text, destructive = true (board HaloDeleteSleepSheet):\n" + bare.joinToString("\n") { "${it.first}:${it.second}  ${it.third.trim().take(80)}" })
-        val red = ui.find(Regex("""0xFFFF5A5F|0xFFFF7A7E"""), setOf("glow/PageParts.kt", "theme/Theme.kt", "glow/Medals.kt", "workout/WorkoutStyle.kt"))
+        val red = ui.find(Regex("""0xFFFF5A5F|0xFFFF7A7E"""), setOf("parts/PageParts.kt", "theme/Theme.kt", "parts/Medals.kt", "workout/WorkoutStyle.kt"))
         if (red.isNotEmpty()) fail("A destructive red is DestructiveInk from PageParts (settings rules B3):\n" + red.joinToString("\n"))
     }
 
@@ -81,7 +81,7 @@ class HaloRulesTest {
     @Test fun `the one dotted big number goes through HaloBigNumber or DotSpec`() {
         val doto = ui.find(Regex("""\bDoto\w*"""))
         if (doto.isNotEmpty()) fail("The big number is DotSpec dots, not the Doto font (type.md):\n" + doto.joinToString("\n"))
-        val homes = setOf("glow/BigNumber.kt", "glow/GlowParts.kt")
+        val homes = setOf("parts/BigNumber.kt", "parts/GlowParts.kt")
         val over = ui.calls(Regex("DotMatrixText")).filter { it.first !in homes }
         if (over.isNotEmpty()) fail("A screen's big number is HaloBigNumber (type.md):\n" + over.joinToString("\n") { "${it.first}:${it.second}" })
     }
@@ -94,7 +94,7 @@ class HaloRulesTest {
     @Test fun `sheets are HaloSheet and a sheet with Save has Cancel`() {
         val material = ui.find(Regex("""\b(ModalBottomSheet|BottomSheetScaffold|AlertDialog|ModalDrawerSheet)\b"""))
         if (material.isNotEmpty()) fail("A sheet is HaloSheet (rewards and settings rules B4):\n" + material.joinToString("\n"))
-        val glass = ui.find(Regex("""\bGlassSheet\("""), setOf("components/Glass.kt")).filter { !it.startsWith("glow/HaloSheet.kt:") }
+        val glass = ui.find(Regex("""\bGlassSheet\("""), setOf("parts/Glass.kt")).filter { !it.startsWith("parts/HaloSheet.kt:") }
         if (glass.isNotEmpty()) fail("GlassSheet is HaloSheet's alone (rewards and settings rules B4):\n" + glass.joinToString("\n"))
         val found = mutableListOf<String>()
         sources.forEach { (path, lines) ->

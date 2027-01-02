@@ -24,8 +24,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.bedtime
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawWeekDots
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.ui.theme.MetricColors

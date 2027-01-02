@@ -2,6 +2,21 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.ChipSpec
+import org.openstrap.ui.parts.EdgeNeutral
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.LineDots
+import org.openstrap.ui.parts.PlainLine
+import org.openstrap.ui.parts.RowSpec
+import org.openstrap.ui.parts.ZoneBar
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,8 +60,8 @@ import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.heroStyle
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys

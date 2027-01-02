@@ -1,5 +1,18 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.ChipVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.TitleVariant
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,9 +48,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.label
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink

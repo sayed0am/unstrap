@@ -30,7 +30,7 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.ui.glow.draw.drawGhostLine
 import org.openstrap.app.ui.glow.draw.drawStageStrip
-import org.openstrap.app.ui.glow.draw.ghostLineGeometry
+import org.openstrap.ui.drawing.ghostLineGeometry
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.SportIcons

@@ -2,7 +2,7 @@ package org.openstrap.app.ui.dashboard
 
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GridRow
-import org.openstrap.app.ui.glow.Pane
+import org.openstrap.ui.parts.Pane
 import org.openstrap.ui.theme.packGrid
 
 /*
@@ -104,7 +104,7 @@ enum class PictureKind {
 
 /**
  * Where each card goes on a wide screen when nothing says otherwise: Large cards and strips span both columns, the
- * rows between take turns, as [org.openstrap.app.ui.glow.GlowScreenList] lays them out. A row of two Smalls, or of a
+ * rows between take turns, as [org.openstrap.ui.parts.GlowScreenList] lays them out. A row of two Smalls, or of a
  * Tall and its Smalls, stays together in one column ([packGrid]). With [smallsAcross] (columns too narrow for Smalls,
  * [org.openstrap.ui.theme.GlowLayout.smallsAcross]) it spans both columns instead and takes no turn.
  */
@@ -164,7 +164,7 @@ private sealed interface Band {
  * The pairs of cards (by index, earlier first) that sit next to each other, given each card's [panes] and [sizes] (all
  * Wide when null): one after the other in reading order, side by side in a row of Smalls, one over the other, and on a
  * [wide] screen also side by side and one over the other in a column, laid out as
- * [org.openstrap.app.ui.glow.GlowScreenList] does with each grid row its own block. A row of two Smalls touches every
+ * [org.openstrap.ui.parts.GlowScreenList] does with each grid row its own block. A row of two Smalls touches every
  * card over and under it. With [fullTouchesColumns], a full-width card also touches the top card of each column under
  * it and the last card of each column over it.
  */

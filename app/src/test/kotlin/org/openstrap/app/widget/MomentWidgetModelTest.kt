@@ -21,11 +21,11 @@ import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.glow.draw.AFTER_RIM
-import org.openstrap.app.ui.glow.draw.EVENING_BODY
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.WINDOW_RIM
+import org.openstrap.ui.drawing.AFTER_RIM
+import org.openstrap.ui.drawing.EVENING_BODY
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.WINDOW_RIM
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage

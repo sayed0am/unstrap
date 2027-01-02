@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloBigNumber
+import org.openstrap.ui.parts.HaloBigNumber
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.IconSize
@@ -70,13 +70,13 @@ internal fun ColumnScope.LivePaused(r: WorkoutState.Recording, liveHeartRate: In
 
 /**
  * A row of plain live figures (value over label), no card (workout-rules.md, section 2; board HaloLiveRun): a pure
- * rename of [org.openstrap.app.ui.glow.HaloFigures] with [org.openstrap.app.ui.glow.FiguresVariant.Live], kept so the
+ * rename of [org.openstrap.ui.parts.HaloFigures] with [org.openstrap.ui.parts.FiguresVariant.Live], kept so the
  * nine live screens read as before.
  */
 @androidx.compose.runtime.NonRestartableComposable
 @Composable
 internal fun LiveFigures(figures: List<Pair<String?, String>>, modifier: Modifier = Modifier) =
-    org.openstrap.app.ui.glow.HaloFigures(figures, modifier, org.openstrap.app.ui.glow.FiguresVariant.Live)
+    org.openstrap.ui.parts.HaloFigures(figures, modifier, org.openstrap.ui.parts.FiguresVariant.Live)
 
 /**
  * The label of the live Active kcal figure: its name, or why there is none. Kcal needs weight, height and age, so

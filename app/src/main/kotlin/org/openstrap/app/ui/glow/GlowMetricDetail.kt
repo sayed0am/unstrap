@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloFigures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -13,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.day
 import org.openstrap.app.data.normal
 import org.openstrap.app.data.summary

@@ -1,18 +1,19 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.TodayPictureCard
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import java.time.Instant
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.ui.dashboard.DayUiState
-import org.openstrap.app.ui.glow.pictures.DayLine
-import org.openstrap.app.ui.glow.pictures.DayStrip
-import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.pictures.DayLine
+import org.openstrap.ui.pictures.DayStrip
+import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.words.*
 

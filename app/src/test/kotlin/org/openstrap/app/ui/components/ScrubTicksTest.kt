@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.components
 
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.ScrubTicks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

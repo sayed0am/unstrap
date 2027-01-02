@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.Medal
+import org.openstrap.ui.parts.MedalLook
+import org.openstrap.ui.parts.MedalShape
+import org.openstrap.ui.parts.text
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState

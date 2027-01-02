@@ -1,11 +1,19 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.drawing.PathOp
+import org.openstrap.ui.drawing.ghostLineGeometry
+import org.openstrap.ui.drawing.hypnogramGeometry
+import org.openstrap.ui.drawing.lineChartGeometry
+import org.openstrap.ui.drawing.pillBar
+import org.openstrap.ui.drawing.smoothOps
+import org.openstrap.ui.drawing.stageBarSegments
+import org.openstrap.ui.drawing.stageTotals
 import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.GlowStage
+import org.openstrap.ui.drawing.GlowStage
 import org.openstrap.core.db.SleepStage
 
 /** The charts' shared geometry (widgets spec 6.2): what the cards and a widget's chart bitmaps both draw. */

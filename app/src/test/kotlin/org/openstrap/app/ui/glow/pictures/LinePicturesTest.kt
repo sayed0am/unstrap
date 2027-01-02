@@ -1,5 +1,20 @@
 package org.openstrap.app.ui.glow.pictures
 
+import org.openstrap.ui.pictures.BedWake
+import org.openstrap.ui.pictures.DIAL_RANGE
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.USUAL_BAND_MINUTES
+import org.openstrap.ui.pictures.bedWakeSpan
+import org.openstrap.ui.pictures.dialAngle
+import org.openstrap.ui.pictures.dialFit
+import org.openstrap.ui.pictures.dialPoint
+import org.openstrap.ui.pictures.dialRange
+import org.openstrap.ui.pictures.lineScale
+import org.openstrap.ui.pictures.napPlaces
+import org.openstrap.ui.pictures.offNights
+import org.openstrap.ui.pictures.sinceNoon
+import org.openstrap.ui.pictures.stressAlpha
+import org.openstrap.ui.pictures.stripStretches
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -120,7 +135,7 @@ class LinePicturesTest {
     }
 
     @Test fun nothingIsDashedOrDotted() {
-        val src = File("src/main/kotlin/org/openstrap/app/ui/glow/pictures/LinePictures.kt")
+        val src = File("src/main/kotlin/org/openstrap/app/ui/pictures/LinePictures.kt")
         assertNotNull(src)
         if (src.exists()) assertFalse(src.readText().contains("dashPathEffect"))
     }

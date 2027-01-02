@@ -1,6 +1,11 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.drawZoneLine
+import org.openstrap.ui.parts.nearestReading
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +33,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.components.rememberScrubHaptics
-import org.openstrap.app.ui.components.scrub
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.parts.rememberScrubHaptics
+import org.openstrap.ui.parts.scrub
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space

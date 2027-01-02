@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.DotMatrixText
+import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.theme.GlowGrid
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
@@ -13,8 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.app.widget.WidgetSamples
 
 /**

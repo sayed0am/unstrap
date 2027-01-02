@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.draw.GlowPalette
-import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.ui.drawing.GlowPalette
+import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 

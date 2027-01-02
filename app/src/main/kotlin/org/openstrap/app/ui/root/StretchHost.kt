@@ -17,7 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import java.time.ZoneId
 import org.openstrap.app.AppContainer
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.glow.GlowStretchScreen
 import org.openstrap.app.ui.glow.PickerSports
 import org.openstrap.app.ui.glow.STRETCH_ROOM_S

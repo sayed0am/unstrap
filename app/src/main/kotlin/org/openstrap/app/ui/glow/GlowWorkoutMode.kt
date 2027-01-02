@@ -1,6 +1,17 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.drawZoneLine
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -45,7 +56,7 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface
@@ -351,7 +362,7 @@ internal fun trimNote(summary: PhoneSummary, strings: Strings = Strings.app): St
 }
 
 /**
- * A screen over the app that comes and goes like every other screen ([org.openstrap.app.ui.components.PushContent]):
+ * A screen over the app that comes and goes like every other screen ([org.openstrap.ui.parts.PushContent]):
  * in from the right a quarter of the width with a fade, out the same way, kept on screen until it has gone. [cut]
  * drops it at once instead, for when what replaces it (a workout starting) shouldn't watch it leave.
  */
@@ -361,13 +372,13 @@ fun <T : Any> PushOverlay(value: T?, cut: Boolean, content: @Composable (T) -> U
     LaunchedEffect(value) { if (value != null) last = value }
     if (cut) return
     val move = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(
-        org.openstrap.app.ui.components.Motion.SWIFT, easing = org.openstrap.app.ui.components.Motion.easing,
+        org.openstrap.ui.parts.Motion.SWIFT, easing = org.openstrap.ui.parts.Motion.easing,
     )
     androidx.compose.animation.AnimatedVisibility(
         value != null,
         enter = androidx.compose.animation.slideInHorizontally(move) { it / 4 } +
-            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(org.openstrap.app.ui.components.Motion.SWIFT)),
+            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(org.openstrap.ui.parts.Motion.SWIFT)),
         exit = androidx.compose.animation.slideOutHorizontally(move) { it / 4 } +
-            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.app.ui.components.Motion.QUICK)),
+            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.ui.parts.Motion.QUICK)),
     ) { (value ?: last)?.let { content(it) } }
 }

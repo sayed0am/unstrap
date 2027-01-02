@@ -2,6 +2,22 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.FactRow
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloTag
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalGlowPaused
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.WorkoutMenu
+import org.openstrap.ui.parts.layout
+import org.openstrap.ui.parts.rowSides
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardTuning
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
@@ -46,7 +62,7 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Greys

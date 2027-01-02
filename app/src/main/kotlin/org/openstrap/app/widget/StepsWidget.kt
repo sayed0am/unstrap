@@ -27,8 +27,8 @@ import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.hourlySteps
 import org.openstrap.app.data.of
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawStepsHourDots
 import org.openstrap.app.ui.glow.draw.drawWeekRingsDotted
 import org.openstrap.app.ui.glow.draw.renderToBitmap

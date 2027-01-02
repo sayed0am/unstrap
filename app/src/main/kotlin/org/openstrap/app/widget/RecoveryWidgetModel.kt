@@ -187,7 +187,7 @@ object RecoveryLayout {
      */
     fun weekColumn(content: Float, dots: Float, word: String?, fontScale: Float = 1f, days: Int = 7): Float {
         val room = content - dots - WORD_GAP_DP - textWidth(word, WORD_SP, fontScale) - WEEK_GAP_DP
-        val gaps = (days - 1).coerceAtLeast(0) * org.openstrap.app.ui.glow.draw.WeekBarsLook.GAP_DP
+        val gaps = (days - 1).coerceAtLeast(0) * org.openstrap.ui.drawing.WeekBarsLook.GAP_DP
         return ((room - gaps) / days.coerceAtLeast(1)).coerceIn(DOTS_MIN_COLUMN_DP, DOTS_COLUMN_DP)
     }
 
@@ -271,7 +271,7 @@ object RecoveryLayout {
             val d = WidgetDots.fit(score, width - wordW, dot)
             val column = weekColumn(width, WidgetDots.width(score, d), m.word, fontScale, m.week.size.coerceAtLeast(1))
             val week = withWeek && m.week.isNotEmpty() &&
-                rowWidth(m, d, fontScale) + WEEK_GAP_DP + org.openstrap.app.ui.glow.draw.WeekBarsLook.width(m.week.size, column) <= width + 0.01f
+                rowWidth(m, d, fontScale) + WEEK_GAP_DP + org.openstrap.ui.drawing.WeekBarsLook.width(m.week.size, column) <= width + 0.01f
             val row = maxOf(WidgetDots.height(d), WidgetText.line(WORD_SP, fontScale), if (week) weekHeight(fontScale, letters) else 0f)
             return Fit(
                 top, d, m.word != null, Spread.of(top.height, row, if (figures) figuresHeight(fontScale) else null),
@@ -297,7 +297,7 @@ object RecoveryLayout {
         val wordW = m.word?.let { WORD_GAP_DP + textWidth(it, WORD_SP, fontScale) } ?: 0f
         // The week of dots on a row of its own across the card, as wide as the days allow.
         val days = m.week.size.coerceAtLeast(1)
-        val column = ((width - (days - 1) * org.openstrap.app.ui.glow.draw.WeekBarsLook.GAP_DP) / days).coerceAtMost(LARGE_DOTS_COLUMN_DP)
+        val column = ((width - (days - 1) * org.openstrap.ui.drawing.WeekBarsLook.GAP_DP) / days).coerceAtMost(LARGE_DOTS_COLUMN_DP)
         fun at(dot: Float, sp: Float, sentence: Boolean, figures: Boolean, withWeek: Boolean = true, letters: Boolean = true): Fit? {
             val d = WidgetDots.fit(score, width - wordW, dot)
             val lines = if (sentence) m.sentence?.let { WidgetText.wrappedLines(it, sp, width, fontScale) }?.takeIf { it <= SENTENCE_LINES } ?: return null else 0

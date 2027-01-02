@@ -2,8 +2,8 @@ package org.openstrap.app.widget
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.draw.DotFont
-import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.ui.drawing.DotFont
+import org.openstrap.ui.drawing.DotSize
 import org.openstrap.ui.theme.TypeScale
 
 /**

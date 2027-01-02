@@ -4,18 +4,18 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.BannerSpec
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.BannerSpec
 import org.openstrap.ui.theme.CardSpec
 import org.openstrap.ui.theme.CardTuning
 import org.openstrap.ui.theme.GlowGrid
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloCardSize
+import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.theme.PageSpec
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.TitleSpec
-import org.openstrap.app.ui.glow.TitleVariant
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.TitleSpec
+import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Inset
@@ -57,14 +57,14 @@ class HaloCardTest {
     }
 
     @Test fun `the card is drawn once, its light hosted not redrawn`() {
-        val card = ui.code("glow/HaloCard.kt").substringAfter("internal fun HaloCard(")
+        val card = ui.code("parts/HaloCard.kt").substringAfter("fun HaloCard(")
         assertTrue("one shape for grey and outline", "CardTuning.shape" in card)
         assertTrue("the grey fill one step above its surface and the outline ring", "OnSurface.panel" in card && "CardSpec.OutlineWidth" in card)
         assertTrue("padding by the card rule", "cornerPadding { CardTuning.corner }" in card)
         assertTrue("rows take the list inset", "LocalRowInset provides Inset.list" in card)
         assertTrue("a lit card is LitSurface", "LitSurface(" in card)
         assertTrue("a tapped card grows into what it opens", "cardOpening(onClick, shape)" in card && "pressClickable(" in card)
-        val calls = ui.find(Regex("""\bLitSurface\(""")).filter { !it.startsWith("glow/HaloCard.kt:") && !it.startsWith("glow/GlowCard.kt:") }
+        val calls = ui.find(Regex("""\bLitSurface\(""")).filter { !it.startsWith("parts/HaloCard.kt:") && !it.startsWith("parts/GlowCard.kt:") }
         assertTrue("Only HaloCard draws a lit card:\n" + calls.joinToString("\n"), calls.isEmpty())
     }
 
@@ -89,7 +89,7 @@ class HaloCardTest {
         assertEquals(15f, BannerSpec.Title.fontSize.value)
         assertEquals(13f, BannerSpec.Note.fontSize.value)
         assertEquals(listOf("Good", "Warn", "Problem", "Info"), BannerKind.entries.map { it.name })
-        assertTrue("a banner is a HaloCard", "HaloCard(modifier" in ui.code("glow/HaloBanner.kt"))
+        assertTrue("a banner is a HaloCard", "HaloCard(modifier" in ui.code("parts/HaloBanner.kt"))
     }
 
     @Test fun `a page is 16 from the edges with its family's gap`() {
@@ -97,7 +97,7 @@ class HaloCardTest {
         assertEquals(GlowLayout.Gutter, PageSpec.Gutter)
         assertEquals(listOf(12.dp, 16.dp, 24.dp, 12.dp), PageVariant.entries.map { it.gap })
         assertEquals(listOf("Tab", "Detail", "Settings", "Workout"), PageVariant.entries.map { it.name })
-        val page = ui.code("glow/HaloPage.kt")
+        val page = ui.code("parts/HaloPage.kt")
         assertTrue("the gap is the variant's", Regex("""spacedBy\(variant\.gap\)""").findAll(page).count() == 2)
     }
 

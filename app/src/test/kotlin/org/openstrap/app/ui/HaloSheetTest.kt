@@ -2,14 +2,13 @@ package org.openstrap.app.ui
 
 import org.openstrap.ui.theme.LocalSurface
 import androidx.compose.ui.text.style.TextAlign
-
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloSheetVariant
-import org.openstrap.app.ui.glow.SheetSpec
+import org.openstrap.ui.parts.HaloSheetVariant
+import org.openstrap.ui.parts.SheetSpec
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 
@@ -23,7 +22,7 @@ class HaloSheetTest {
 
     @Test fun `a sheet has a top corner of 32`() {
         assertEquals(32.dp, Corner.SheetRadius)
-        assertTrue("the surface is Corner.Sheet", "shape = Corner.Sheet" in ui.code("components/Glass.kt").substringAfter("fun GlassSheet("))
+        assertTrue("the surface is Corner.Sheet", "shape = Corner.Sheet" in ui.code("parts/Glass.kt").substringAfter("fun GlassSheet("))
         assertTrue("no other sheet corner", ui.find(Regex("""\bSheetCorner\b|\bSheetShape\b""")).isEmpty())
     }
 
@@ -31,7 +30,7 @@ class HaloSheetTest {
         assertEquals(36.dp, SheetSpec.GrabberWidth)
         assertEquals(4.dp, SheetSpec.GrabberHeight)
         assertEquals(10.dp, SheetSpec.Top)
-        val sheet = ui.code("components/Glass.kt").substringAfter("fun GlassSheet(")
+        val sheet = ui.code("parts/Glass.kt").substringAfter("fun GlassSheet(")
         assertTrue("size, top and colour from the spec", "SheetSpec.GrabberWidth, SheetSpec.GrabberHeight" in sheet && "padding(top = SheetSpec.Top)" in sheet && "Ink.Line" in sheet)
         assertTrue("no grabber literal", "40.dp" !in sheet && "5.dp" !in sheet)
     }
@@ -57,7 +56,7 @@ class HaloSheetTest {
     @Test fun `every variant's title is the 22 sheet title, a token's centred`() {
         assertEquals(22f, SheetSpec.Title.fontSize.value)
         assertEquals(GlowType.sheetTitle, SheetSpec.Title)
-        val sheet = ui.code("glow/HaloSheet.kt").substringAfter("internal fun HaloSheet(").substringBefore("internal fun HaloConfirmSheet(")
+        val sheet = ui.code("parts/HaloSheet.kt").substringAfter("fun HaloSheet(").substringBefore("fun HaloConfirmSheet(")
         assertEquals("the title is drawn once, for every variant", 1, Regex("""style = SheetSpec\.Title""").findAll(sheet).count())
         assertTrue("centred on a token, from the variant", "variant.centred" in sheet && "TextAlign.Center" in sheet)
         assertTrue("sides, gap and lines from the variant", "variant.side" in sheet && "variant.gap" in sheet && "variant.titleLines" in sheet)
@@ -66,22 +65,22 @@ class HaloSheetTest {
     }
 
     @Test fun `a sheet keeps its scrolling, its width cap, its pull and its insets`() {
-        val sheet = ui.code("glow/HaloSheet.kt")
+        val sheet = ui.code("parts/HaloSheet.kt")
         assertEquals(0.88f, SheetSpec.MAX_HEIGHT)
         assertTrue("scrolls past 88% of the screen", "heightIn(max = maxHeight).verticalScroll(" in sheet && "SheetSpec.MAX_HEIGHT" in sheet)
         assertTrue("clear of the navigation bar", "navigationBarsPadding()" in sheet)
-        val glass = ui.code("components/Glass.kt").substringAfter("fun GlassSheet(")
+        val glass = ui.code("parts/Glass.kt").substringAfter("fun GlassSheet(")
         assertTrue("at most a page wide", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
         assertTrue("pulls down to dismiss", "nestedScroll(pullOnTop)" in glass && "draggable(" in glass)
         assertTrue("the grabber's colour is Ink.Line and the fill SheetSpec.Fill", "color = SheetSpec.Fill" in glass)
-        assertEquals(org.openstrap.ui.theme.Greys.Card, org.openstrap.app.ui.glow.SheetSpec.Fill)
+        assertEquals(org.openstrap.ui.theme.Greys.Card, org.openstrap.ui.parts.SheetSpec.Fill)
         assertTrue("the sheet is the surface what sits on it steps up from", "LocalSurface provides SheetSpec.Fill" in glass)
     }
 
     @Test fun `the footer is the sheet's last block and the confirm sheet is a pair`() {
-        val sheet = ui.code("glow/HaloSheet.kt")
+        val sheet = ui.code("parts/HaloSheet.kt")
         assertTrue("content then footer", Regex("""content\(\)\s+footer\?\.invoke\(\)""").containsMatchIn(sheet))
-        val confirm = sheet.substringAfter("internal fun HaloConfirmSheet(").substringBefore("internal fun SheetSection(")
+        val confirm = sheet.substringAfter("fun HaloConfirmSheet(").substringBefore("fun SheetSection(")
         assertTrue("Cancel and the confirm are a ButtonPair", "ButtonPair(" in confirm && "HaloButtonVariant.Destructive" in confirm)
     }
 
@@ -94,7 +93,7 @@ class HaloSheetTest {
     }
 
     @Test fun `GlassSheet is called by HaloSheet alone`() {
-        val calls = ui.find(Regex("""\bGlassSheet\("""), setOf("components/Glass.kt")).filter { !it.startsWith("glow/HaloSheet.kt:") }
+        val calls = ui.find(Regex("""\bGlassSheet\("""), setOf("parts/Glass.kt")).filter { !it.startsWith("parts/HaloSheet.kt:") }
         assertTrue("A sheet is HaloSheet:\n" + calls.joinToString("\n"), calls.isEmpty())
     }
 }

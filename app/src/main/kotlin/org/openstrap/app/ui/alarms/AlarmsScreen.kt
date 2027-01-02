@@ -2,17 +2,17 @@ package org.openstrap.app.ui.alarms
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.TitleVariant
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.HaloConfirmSheet
-import org.openstrap.app.ui.glow.ItemRow
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.HaloConfirmSheet
+import org.openstrap.ui.parts.ItemRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapAlarm
@@ -242,7 +242,7 @@ private fun AlarmsPanel(
                     ItemRow(
                         listOfNotNull(digits, marker).joinToString(" "), daysLabel(a.days), divider = i > 0,
                         onClick = if (state.busy) null else ({ onEdit(a) }),
-                        trailing = { org.openstrap.app.ui.glow.GlowSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
+                        trailing = { org.openstrap.ui.parts.GlowSwitch(a.enabled, { onToggle(a, it) }, enabled = !state.busy) },
                     )
                 }
             }

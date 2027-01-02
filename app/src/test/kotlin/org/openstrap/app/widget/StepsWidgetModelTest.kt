@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.openstrap.app.testing.LocaleRule
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.ui.drawing.WeekBarsLook
 import org.openstrap.core.scores.Summaries
 
 /** Widgets spec 3.3: what the Steps widget shows in each state, from the app's own sums and copy, and how it fits. */
@@ -93,7 +93,7 @@ class StepsWidgetModelTest {
         // Arabic digits and mark are not in the dot font: ASCII digits, and its mark only when it is a comma.
         for (l in listOf(Locale.GERMANY, Locale.US, Locale.forLanguageTag("ar-EG"), Locale.forLanguageTag("fa-IR"))) {
             val text = StepsWidgetModel.short(12_345, l)
-            assertTrue("$l: $text", text.all(org.openstrap.app.ui.glow.draw.DotFont::has))
+            assertTrue("$l: $text", text.all(org.openstrap.ui.drawing.DotFont::has))
         }
     }
 

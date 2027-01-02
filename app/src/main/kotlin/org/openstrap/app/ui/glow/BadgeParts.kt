@@ -1,6 +1,13 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloProgress
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.Medal
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.TokenSize
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.ui.parts.pressClickable
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards

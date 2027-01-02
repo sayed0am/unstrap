@@ -1,11 +1,17 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloSheetVariant
+import org.openstrap.ui.parts.SheetScale
+import org.openstrap.ui.parts.SheetSection
+import org.openstrap.ui.parts.text
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.dashboard.Info
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.words.*

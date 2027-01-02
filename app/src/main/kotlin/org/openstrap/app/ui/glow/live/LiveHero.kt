@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow.live
 
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.ui.drawing.heroStyle
 import org.openstrap.ui.theme.Ink
 import org.openstrap.app.ui.workout.PausedGrey
 import org.openstrap.app.ui.workout.colorFamily
@@ -80,8 +80,8 @@ internal fun HeroTitle(title: String, note: String?, tint: Color, trailing: (@Co
 internal fun HeroLine(text: String, tint: Color) =
     Text(text, color = GlowType.noteInk, style = GlowType.secondary)
 
-/** The sport's own card on a live screen: a grey [org.openstrap.app.ui.glow.HaloCard] (kept as a name: 20 call sites). */
+/** The sport's own card on a live screen: a grey [org.openstrap.ui.parts.HaloCard] (kept as a name: 20 call sites). */
 @androidx.compose.runtime.NonRestartableComposable
 @Composable
 internal fun LiveCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    org.openstrap.app.ui.glow.HaloCard(modifier, content = content)
+    org.openstrap.ui.parts.HaloCard(modifier, content = content)

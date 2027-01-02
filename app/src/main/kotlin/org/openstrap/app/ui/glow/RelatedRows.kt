@@ -1,11 +1,12 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.MetricRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
@@ -181,5 +182,5 @@ internal fun RelatedMetricRow(
 }
 
 /** A related row's tag: stress is judged by the level of its reading [v] (High is tagged), the rest by [status] against their normal. */
-private fun relatedTag(m: Metric, v: Float?, status: Int?): org.openstrap.app.ui.dashboard.NewsTag? =
+private fun relatedTag(m: Metric, v: Float?, status: Int?): org.openstrap.ui.parts.NewsTag? =
     if (m == Metric.Stress) v?.let { LatestReading.stressTag(StressLevel.of(it)) } else org.openstrap.app.ui.dashboard.bodyTag(m, status)

@@ -28,14 +28,14 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.presentation.wakingLead
-import org.openstrap.app.ui.glow.draw.AFTER_RIM
-import org.openstrap.app.ui.glow.draw.EVENING_BODY
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.WINDOW_RIM
-import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.glow.draw.momentMood
+import org.openstrap.ui.drawing.AFTER_RIM
+import org.openstrap.ui.drawing.EVENING_BODY
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.WINDOW_RIM
+import org.openstrap.ui.drawing.heroStyle
+import org.openstrap.ui.drawing.momentMood
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepHistory
@@ -124,7 +124,7 @@ enum class MomentChartKind {
     /** The night's stages laid flat, as the app's nap strip. */
     Stages,
 
-    /** A solid white line ending in its dot, as the Steps widget's ([org.openstrap.app.ui.glow.draw.ghostLineGeometry]). */
+    /** A solid white line ending in its dot, as the Steps widget's ([org.openstrap.ui.drawing.ghostLineGeometry]). */
     Line,
 }
 

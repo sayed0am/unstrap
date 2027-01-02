@@ -16,8 +16,8 @@ import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.draw.SleepStageOrder
-import org.openstrap.app.ui.glow.draw.stageBarSegments
+import org.openstrap.ui.drawing.SleepStageOrder
+import org.openstrap.ui.drawing.stageBarSegments
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.SleepHistory

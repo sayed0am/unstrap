@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.ui.drawing.GlowMood
 
 /**
  * Tells a running widget its data changed. Glance calls a widget's `provideGlance` once per session and recomposes

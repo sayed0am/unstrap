@@ -11,7 +11,7 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.todayTitle
-import org.openstrap.app.ui.glow.draw.momentMood
+import org.openstrap.ui.drawing.momentMood
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncState
@@ -305,9 +305,9 @@ class FrameTest {
     @Test fun `evening dims, night is almost unlit, the rest is day`() {
         for (m in org.openstrap.core.today.Moment.entries) {
             val want = when (m) {
-                org.openstrap.core.today.Moment.Evening -> org.openstrap.app.ui.glow.draw.GlowMood.Evening
-                org.openstrap.core.today.Moment.Night -> org.openstrap.app.ui.glow.draw.GlowMood.Night
-                else -> org.openstrap.app.ui.glow.draw.GlowMood.Day
+                org.openstrap.core.today.Moment.Evening -> org.openstrap.ui.drawing.GlowMood.Evening
+                org.openstrap.core.today.Moment.Night -> org.openstrap.ui.drawing.GlowMood.Night
+                else -> org.openstrap.ui.drawing.GlowMood.Day
             }
             assertEquals(m.name, want, momentMood(m))
         }

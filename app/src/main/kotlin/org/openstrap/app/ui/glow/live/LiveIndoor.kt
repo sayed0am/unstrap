@@ -12,10 +12,10 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.Segment
-import org.openstrap.app.ui.glow.SegmentBar
+import org.openstrap.ui.parts.Segment
+import org.openstrap.ui.parts.SegmentBar
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutColor
 import org.openstrap.ui.theme.Ink

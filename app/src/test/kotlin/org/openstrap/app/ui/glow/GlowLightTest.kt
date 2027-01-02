@@ -6,22 +6,22 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.draw.LightFrom
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.MIN_LIGHT_LEVEL
-import org.openstrap.app.ui.glow.draw.glowLevel
-import org.openstrap.app.ui.glow.draw.lightVector
-import org.openstrap.app.ui.glow.draw.CoreBox
-import org.openstrap.app.ui.glow.draw.angleCore
-import org.openstrap.app.ui.glow.draw.levelEdge
-import org.openstrap.app.ui.glow.draw.LEVEL_STEP
-import org.openstrap.app.ui.glow.draw.LEVEL_FILL_REACH
-import org.openstrap.app.ui.glow.draw.levelCore
-import org.openstrap.app.ui.glow.draw.levelFade
-import org.openstrap.app.ui.glow.draw.FillStop
-import org.openstrap.app.ui.glow.draw.light
+import org.openstrap.ui.drawing.LightFrom
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.MIN_LIGHT_LEVEL
+import org.openstrap.ui.drawing.glowLevel
+import org.openstrap.ui.drawing.lightVector
+import org.openstrap.ui.drawing.CoreBox
+import org.openstrap.ui.drawing.angleCore
+import org.openstrap.ui.drawing.levelEdge
+import org.openstrap.ui.drawing.LEVEL_STEP
+import org.openstrap.ui.drawing.LEVEL_FILL_REACH
+import org.openstrap.ui.drawing.levelCore
+import org.openstrap.ui.drawing.levelFade
+import org.openstrap.ui.drawing.FillStop
+import org.openstrap.ui.drawing.light
 
 class GlowLightTest {
     private val style = GlowStyle(color = Color(0xFF7CF2C9))

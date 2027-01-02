@@ -44,6 +44,12 @@ kotlin {
             api(libs.lifecycle.viewmodel)
             // Keeps the day picked while the phone closes the app in the background.
             api(libs.lifecycle.viewmodel.savedstate)
+            // The blur under the sheets and the floating bar.
+            api(libs.haze.blur)
+        }
+        androidMain.dependencies {
+            // Android's back gesture.
+            implementation(libs.activity.compose)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -77,4 +83,6 @@ tasks.named<dev.detekt.gradle.Detekt>("detektMainAndroid") {
     classpath.setFrom(compile.flatMap { it.destinationDirectory }, compile.map { it.libraries })
 }
 // The accessors Compose writes for the fonts and the words aren't ours to style, so detekt reads them compiled.
-tasks.withType<dev.detekt.gradle.Detekt>().configureEach { exclude("**/Res.kt", "**/*.*Main.kt", "**/*ResourceCollectors.kt") }
+val generated = listOf("**/Res.kt", "**/*.*Main.kt", "**/*ResourceCollectors.kt")
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach { exclude(generated) }
+tasks.withType<dev.detekt.gradle.DetektCreateBaselineTask>().configureEach { exclude(generated) }

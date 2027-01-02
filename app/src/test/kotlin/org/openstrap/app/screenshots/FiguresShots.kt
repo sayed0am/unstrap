@@ -3,7 +3,7 @@ package org.openstrap.app.screenshots
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import org.junit.Test
-import org.openstrap.app.ui.glow.HaloFigures
+import org.openstrap.ui.parts.HaloFigures
 import org.openstrap.ui.theme.Space
 
 /**

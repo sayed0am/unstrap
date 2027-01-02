@@ -23,12 +23,12 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.WeightCardFacts
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.app.ui.glow.CardStatus
+import org.openstrap.ui.parts.CardStatus
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloTitle
-import org.openstrap.app.ui.glow.NumberWithUnit
-import org.openstrap.app.ui.glow.gridSize
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.NumberWithUnit
+import org.openstrap.ui.parts.gridSize
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.weight.WeighIns

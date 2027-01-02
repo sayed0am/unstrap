@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.weight.DeleteWeighInSheet
 import org.openstrap.app.ui.weight.ImportedWeighInSheet
 import org.openstrap.app.ui.weight.WeighInSheet

@@ -4,11 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.glow.SwitchRow
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.words.*
 
 /** The Appearance page, opened from the You page: how the app and its widgets look. */

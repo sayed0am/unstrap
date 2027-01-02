@@ -40,7 +40,7 @@ import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.ui.drawing.stageColor
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space

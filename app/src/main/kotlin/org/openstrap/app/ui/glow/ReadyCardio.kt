@@ -3,6 +3,16 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloTile
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowSpec
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -41,9 +51,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.IconSize

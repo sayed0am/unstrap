@@ -2,10 +2,10 @@ package org.openstrap.app.screenshots
 
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HeaderVariant
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HeaderVariant
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.words.*
 

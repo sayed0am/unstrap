@@ -3,12 +3,12 @@
 package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloStepper
-import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.glow.StepperNumber
-import org.openstrap.app.ui.glow.CardFill
-import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.StepperSize
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -21,12 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.ChoiceRow
-import org.openstrap.app.ui.glow.GlowSegments
-import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.ChoiceRow
+import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.words.*
 
 /*

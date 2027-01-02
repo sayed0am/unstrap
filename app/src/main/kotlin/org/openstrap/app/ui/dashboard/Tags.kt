@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.parts.NewsTag
 import java.util.Locale
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.GoalFacts

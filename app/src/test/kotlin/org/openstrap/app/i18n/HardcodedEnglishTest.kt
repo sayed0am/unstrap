@@ -115,7 +115,7 @@ class HardcodedEnglishTest {
             ("ui/dashboard/Routes.kt" to "Energy") to "The name a saved detail stack knows Energy by, never shown",
             ("ui/dashboard/SyncStates.kt" to "Failed") to "The debug strap preview's sync failure reason, never shown",
             ("health/HealthConnectExporter.kt" to "Device") to "The strap's maker and model as Health Connect records them",
-            ("ui/glow/draw/GlowStyle.kt" to "listOf") to "Names of the glow presets, kept for tuning and never shown",
+            ("ui/drawing/GlowStyle.kt" to "listOf") to "Names of the glow presets, kept for tuning and never shown",
             ("zepp/ZeppCloud.kt" to "") to "The strap's product name, saved as a new strap's name, the same in every language",
             ("ui/zepp/ZeppSignIn.kt" to "mapOf") to "Sign-in providers' brand names, the same in every language",
             ("ui/device/DeviceViewModel.kt" to "failed") to "What failed, for the diagnostics log",

@@ -1,6 +1,12 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.Legend
+import org.openstrap.ui.parts.LegendLayout
+import org.openstrap.ui.parts.Segment
+import org.openstrap.ui.parts.SegmentBar
+import org.openstrap.ui.parts.TodayPictureCard
+import org.openstrap.ui.parts.layout
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
@@ -17,11 +23,11 @@ import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
 import org.openstrap.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.glow.draw.level
-import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.drawing.level
+import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.words.*
 
 /*
@@ -69,19 +75,19 @@ internal fun LastNightCard(
     val score = s?.score
     val off = org.openstrap.app.ui.dashboard.offStatus(asleep?.toFloat(), state.sleepLengthNormal)
     val tag = offTag(OffWords.Length, off)
-    val totals = night?.breakdown?.let { org.openstrap.app.ui.glow.draw.stageTotals(it.byStage) }.orEmpty()
+    val totals = night?.breakdown?.let { org.openstrap.ui.drawing.stageTotals(it.byStage) }.orEmpty()
     val picture: (@Composable (Modifier) -> Unit)? = if (totals.isEmpty()) null else { m ->
         // A Wide names each stage with its length under the bar, so the colours never carry the meaning alone. A Small has
         // no room for the names, and its bar is its picture.
         Column(m, verticalArrangement = if (size == PictureSize.Small) Arrangement.Center else Arrangement.spacedBy(Space.S12)) {
             SegmentBar(
-                totals.map { (stage, seconds) -> Segment(seconds.toFloat(), org.openstrap.app.ui.glow.draw.stageColor(stage)) },
-                height = org.openstrap.app.ui.glow.draw.StageBarLook.HEIGHT_DP.dp, gap = org.openstrap.app.ui.glow.draw.StageBarLook.GAP_DP.dp,
-                corner = org.openstrap.app.ui.glow.draw.StageBarLook.CORNER_DP.dp,
+                totals.map { (stage, seconds) -> Segment(seconds.toFloat(), org.openstrap.ui.drawing.stageColor(stage)) },
+                height = org.openstrap.ui.drawing.StageBarLook.HEIGHT_DP.dp, gap = org.openstrap.ui.drawing.StageBarLook.GAP_DP.dp,
+                corner = org.openstrap.ui.drawing.StageBarLook.CORNER_DP.dp,
             )
             if (size != PictureSize.Small) Legend(
                 totals.map { (stage, seconds) ->
-                    org.openstrap.app.presentation.TabCopy.stageTotal(stage, seconds) to org.openstrap.app.ui.glow.draw.stageColor(stage)
+                    org.openstrap.app.presentation.TabCopy.stageTotal(stage, seconds) to org.openstrap.ui.drawing.stageColor(stage)
                 },
                 swatch = Corner.Pip, layout = LegendLayout.Flow,
             )

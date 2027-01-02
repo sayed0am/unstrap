@@ -1,15 +1,20 @@
 package org.openstrap.app.ui.glow.draw
 
+import org.openstrap.ui.drawing.DotLayout
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.GhostLineGeometry
+import org.openstrap.ui.drawing.GhostLineLook
+import org.openstrap.ui.drawing.PathOp
+import org.openstrap.ui.drawing.StageBarLook
+import org.openstrap.ui.drawing.dotLayout
+import org.openstrap.ui.drawing.polylineOps
+import org.openstrap.ui.drawing.stageBarSegments
+import org.openstrap.ui.drawing.stageColor
+import org.openstrap.ui.drawing.stageStripSegments
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
-import android.graphics.Shader
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
@@ -20,154 +25,12 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.graphics.toArgb
-import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.random.Random
 /*
- * The shared drawing on an android.graphics.Canvas: the same light, dots and charts the app's cards draw, for places
- * Compose can't draw, the home screen widgets (widgets spec 6.2). GlowCard renders its cached layers with these very
- * functions; the rest paint the same specs the Compose side does. Everything is in px.
+ * The shared drawing on an android.graphics.Canvas: the same dots, charts and icons the app's cards draw, for places
+ * Compose can't draw, the home screen widgets (widgets spec 6.2). The light itself is drawn by drawGlow for both.
+ * Everything is in px.
  */
-
-/* ------------------------------------------------------------------------------------------------ */
-/* Glow light                                                                                        */
-/* ------------------------------------------------------------------------------------------------ */
-
-/** The glow card's base on [canvas], in card coordinates: the fill, then the rim light and bevel. */
-fun drawGlowBase(canvas: Canvas, paint: GlowPaint) {
-    canvas.drawRect(0f, 0f, paint.width, paint.height, Paint().apply { shader = paint.fill.shader() })
-    if (paint.rims.isEmpty()) return
-    paint.rimClip?.let { canvas.clipRect(it.left, it.top, it.right, it.bottom) }
-    paint.rims.forEach { rim ->
-        val (path, p) = insetShadow(paint.width, paint.height, paint.radius, rim)
-        canvas.drawPath(path, p)
-    }
-}
-
-/**
- * The glow card's dark core and its second-tone band on [canvas], in card coordinates; the layer reaches
- * [GlowPaint.coreMargin] past the card. Drawn at rest: the heartbeat's motion is the card's own.
- */
-fun drawGlowCore(canvas: Canvas, paint: GlowPaint) {
-    when (val core = paint.core) {
-        is GlowCore.Level -> {
-            val m = paint.coreMargin
-            canvas.drawRect(-m, -m, paint.width + m, paint.height + m, Paint().apply { shader = core.gradient.shader() })
-        }
-        is GlowCore.Shapes -> {
-            val blur = blurFilter(core.blur)
-            val tonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = core.toneColor.toArgb(); maskFilter = blur }
-            val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = core.coreColor.toArgb(); maskFilter = blur }
-            core.tone?.let { t ->
-                val toneRect = RectF(t.left, t.top, t.right, t.bottom)
-                when (core.shape) {
-                    CoreShape.Rounded -> canvas.drawRoundRect(toneRect, core.toneRadius, core.toneRadius, tonePaint)
-                    CoreShape.Radial -> canvas.drawOval(toneRect, tonePaint)
-                }
-            }
-            val box = RectF(core.core.left, core.core.top, core.core.right, core.core.bottom)
-            when (core.shape) {
-                CoreShape.Rounded -> canvas.drawRoundRect(box, core.coreRadius, core.coreRadius, corePaint)
-                CoreShape.Radial -> canvas.drawOval(box, corePaint)
-            }
-        }
-    }
-}
-
-/**
- * The glow card's top layer on [canvas]: film grain from [grainSeed]'s spot in the tile, the hairline and its gloss;
- * on hold only the outline. The card's clip is the caller's.
- */
-fun drawGlowEdge(canvas: Canvas, paint: GlowPaint, grainSeed: Int = 0) {
-    val w = paint.width
-    val h = paint.height
-    val r = paint.radius
-    paint.outline?.let { color ->
-        canvas.drawRoundRect(0f, 0f, w, h, r, r, stroke(color, paint.outlineWidth))
-        return
-    }
-    if (paint.grainAlpha > 0) canvas.drawPaint(Paint().apply { shader = grainShader(grainSeed); alpha = paint.grainAlpha })
-    canvas.drawRoundRect(0f, 0f, w, h, r, r, stroke(paint.hairline, paint.hairlineWidth))
-    val g = paint.gloss
-    val gloss = LinearGradient(0f, 0f, if (g.across) w else 0f, if (g.across) 0f else h, g.stops.map { it.second.toArgb() }.toIntArray(), g.stops.map { it.first }.toFloatArray(), Shader.TileMode.CLAMP)
-    canvas.drawRoundRect(0f, 0f, w, h, r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = paint.hairlineWidth; shader = gloss })
-}
-
-/**
- * A whole glow card's background, [style] on a card [width] by [height] px at [density], clipped to its corners:
- * what a GlowCard shows behind its content, the core at rest. The style's mood must be set.
- */
-fun drawGlow(canvas: Canvas, style: GlowStyle, width: Float, height: Float, density: Float, grainSeed: Int = 0) {
-    val paint = glowPaint(style, width, height, density)
-    canvas.save()
-    canvas.clipPath(Path().apply { addRoundRect(0f, 0f, width, height, paint.radius, paint.radius, Path.Direction.CW) })
-    if (paint.outline != null) {
-        canvas.drawColor(android.graphics.Color.BLACK)
-    } else {
-        canvas.save()
-        drawGlowBase(canvas, paint)
-        canvas.restore()
-        val layered = paint.coreOpacity < 1f
-        if (layered) canvas.saveLayerAlpha(null, (paint.coreOpacity.coerceIn(0f, 1f) * 255).toInt())
-        drawGlowCore(canvas, paint)
-        if (layered) canvas.restore()
-    }
-    drawGlowEdge(canvas, paint, grainSeed)
-    canvas.restore()
-}
-
-/** The everything-outside-the-hole path of an [InsetShadow] on a card [w] by [h] px with corners [radius], and its paint. */
-private fun insetShadow(w: Float, h: Float, radius: Float, s: InsetShadow): Pair<Path, Paint> {
-    val pad = s.blur * 2 + abs(s.dx) + abs(s.dy) + abs(s.spread) + 4f
-    val holeRadius = (radius - s.spread).coerceAtLeast(0f)
-    val path = Path().apply {
-        fillType = Path.FillType.EVEN_ODD
-        addRect(-pad, -pad, w + pad, h + pad, Path.Direction.CW)
-        addRoundRect(s.spread + s.dx, s.spread + s.dy, w - s.spread + s.dx, h - s.spread + s.dy, holeRadius, holeRadius, Path.Direction.CW)
-    }
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = s.color.toArgb()
-        maskFilter = blurFilter(s.blur / 2f) // CSS shadow blur is twice the standard deviation
-    }
-    return path to paint
-}
-
-/** A Gaussian blur with standard deviation [sigma] px (Android's radius is ~1.73 × sigma). */
-private fun blurFilter(sigma: Float): BlurMaskFilter? =
-    if (sigma > 0.5f) BlurMaskFilter((sigma - 0.5f) / 0.57735f, BlurMaskFilter.Blur.NORMAL) else null
-
-/** The Android shader for a gradient spec. */
-fun LinearGradientSpec.shader(): Shader =
-    if (stops == null && colors.size == 2) LinearGradient(x0, y0, x1, y1, colors[0].toArgb(), colors[1].toArgb(), Shader.TileMode.CLAMP)
-    else LinearGradient(x0, y0, x1, y1, colors.map { it.toArgb() }.toIntArray(), stops?.toFloatArray(), Shader.TileMode.CLAMP)
-
-private const val GRAIN_TILE = 512
-
-/** Where a card starts in the grain tile, so neighbouring cards never share a pattern. */
-fun randomGrainSeed(random: Random = Random): Int = random.nextInt(GRAIN_TILE * GRAIN_TILE)
-
-/**
- * Film grain: a large tile of sparse specks, one device pixel each, so it reads as texture rather than dots. [seed]
- * shifts where each card starts in the tile, which hides the repeat.
- */
-internal fun grainShader(seed: Int): Shader =
-    BitmapShader(grainBitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
-        setLocalMatrix(Matrix().apply { setTranslate((seed % GRAIN_TILE).toFloat(), (seed / GRAIN_TILE).toFloat()) })
-    }
-
-private val grainBitmap: Bitmap by lazy {
-    val n = GRAIN_TILE
-    val random = Random(7)
-    val pixels = IntArray(n * n) {
-        // Most pixels stay clear; the rest get a random strength, and some darken instead of lighten.
-        val v = random.nextFloat()
-        if (v < 0.55f) 0 else {
-            val alpha = (((v - 0.55f) / 0.45f) * 255).toInt().coerceIn(0, 255)
-            (alpha shl 24) or (if (random.nextFloat() < 0.35f) 0x000000 else 0xFFFFFF)
-        }
-    }
-    Bitmap.createBitmap(pixels, n, n, Bitmap.Config.ARGB_8888)
-}
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Dots                                                                                              */

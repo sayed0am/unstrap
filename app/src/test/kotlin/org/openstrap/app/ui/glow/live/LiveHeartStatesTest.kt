@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.strap.ConnectionState

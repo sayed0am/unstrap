@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.PendingAction
 import org.openstrap.app.PendingStrapAction
 import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.ui.glow.HaloConfirmSheet
+import org.openstrap.ui.parts.HaloConfirmSheet
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WorkoutPlan
 import org.openstrap.ui.words.*

@@ -7,11 +7,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
-import org.openstrap.app.ui.glow.draw.DotSize
+import org.openstrap.ui.drawing.DotSize
 import androidx.compose.ui.graphics.luminance
 import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.app.ui.glow.draw.GlowPalette
-import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.ui.drawing.GlowPalette
+import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.ui.theme.MetricColors
 
 /**
@@ -189,8 +189,8 @@ class DesignTokenTest {
     @Test fun `a hero's light and a lit panel are each built in one place`() {
         // The summary, the past workout and the heart rate drop light by effortGlow, Ready's heart and the max heart
         // rate's hero draw drawCardLight in CardLight.kt (component consolidation, 2026-11-04). The share cards light a whole image, not a panel.
-        val found = find(Regex("""lightAngle\s*=\s*LightAngle\.Below,\s*lightLevel"""), except = setOf("glow/CardLight.kt")) +
-            find(Regex("""\bdrawCardLight\("""), except = setOf("glow/CardLight.kt", "glow/ShareCards.kt"))
+        val found = find(Regex("""lightAngle\s*=\s*LightAngle\.Below,\s*lightLevel"""), except = setOf("parts/CardLight.kt")) +
+            find(Regex("""\bdrawCardLight\("""), except = setOf("parts/CardLight.kt", "glow/ShareCards.kt"))
         if (found.isNotEmpty()) fail("Use effortGlow and drawCardLight:\n" + found.joinToString("\n"))
     }
 
@@ -234,17 +234,20 @@ class DesignTokenTest {
 
     /** Type scale (type.md) and plan section 3: no Material type or controls on the Halo screens. */
     @Test fun `the Halo screens and the app's frame take no type or colour from Material`() {
-        // Material's roles are another product's type (spec 2.3). The theme glue in components/Glass.kt and the
+        // Material's roles are another product's type (spec 2.3). The theme glue in parts/Glass.kt and the
         // colorScheme.background blacks behind whole screens stay.
-        val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "components/Insights.kt")
+        val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "parts/Insights.kt")
         val found = find(
             Regex("""MaterialTheme\.(typography|colorScheme)|\b(IconButton|TextButton|Surface)\(|material3\.Surface\b"""),
-            except = sources.keys.filterNot { (it.startsWith("glow/") || it in frame) && it !in materialNotMigrated }.toSet(),
+            except = sources.keys.filterNot { (SHARED.any(it::startsWith) || it in frame) && it != "parts/Glass.kt" && it !in materialNotMigrated }.toSet(),
         )
         if (found.isNotEmpty()) fail("Text takes a GlowType role, controls come from PageParts (spec 2.3, 2.4):\n" + found.joinToString("\n"))
     }
 
     private companion object {
+        /** Where the screens and the parts they share are. */
+        val SHARED = listOf("glow/", "parts/", "pictures/", "drawing/")
+
         /** Glow files still on Material type. Empty since the charts moved ScaleLabel onto ScaleLabels. */
         val materialNotMigrated = emptySet<String>()
 
@@ -268,7 +271,7 @@ class DesignTokenTest {
          * (audit section 4). The list shrinks with each step and never grows.
          */
         val typeNotMigrated = mapOf(
-            "glow/GlowCharts.kt" to 3,
+            "parts/GlowCharts.kt" to 3,
         )
     }
 }

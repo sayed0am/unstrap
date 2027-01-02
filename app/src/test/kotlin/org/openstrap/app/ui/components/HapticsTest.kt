@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.components
 
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.Haptics
+import org.openstrap.ui.parts.TickThrottle
+import org.openstrap.ui.parts.feedbackType
+import org.openstrap.ui.parts.scrub
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import org.junit.Assert.assertEquals

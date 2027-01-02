@@ -10,9 +10,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.device.RadioSheet
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.SwitchRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.core.strap.HealthChange
 import org.openstrap.core.strap.StrapChoice
 import org.openstrap.ui.alarms.AlarmsUiState

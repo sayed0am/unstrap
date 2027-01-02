@@ -6,11 +6,11 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.ButtonSpec
+import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloIconSize
-import org.openstrap.app.ui.glow.HaloIconVariant
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloIconSize
+import org.openstrap.ui.parts.HaloIconVariant
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Space
@@ -61,11 +61,11 @@ class HaloButtonTest {
     }
 
     @Test fun `buttons are pills and icon buttons circles, written once`() {
-        val code = ui.code("glow/HaloButton.kt")
-        val button = code.substringAfter("internal fun HaloButton(").substringBefore("internal enum class HaloIconVariant")
+        val code = ui.code("parts/HaloButton.kt")
+        val button = code.substringAfter("fun HaloButton(").substringBefore("enum class HaloIconVariant")
         assertTrue("a pill", "Corner.Pill" in button && "CircleShape" !in button && "RoundedCornerShape" !in button && "SquircleShape" !in button)
         assertTrue("height, sides and type from the size", "size.height" in button && "size.side" in button && "size.label" in button)
-        val surface = code.substringAfter("internal fun HaloIconSurface(").substringBefore("internal fun HaloIconButton(")
+        val surface = code.substringAfter("fun HaloIconSurface(").substringBefore("fun HaloIconButton(")
         assertTrue("a circle of the size", "Corner.Pill" in surface && "size.size" in surface)
         assertTrue("a notice dot on the top right", "NoticeDot(Modifier.align(Alignment.TopEnd)" in code)
         assertTrue("a button is a button to a screen reader", "Role.Button" in code)

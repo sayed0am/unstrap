@@ -2,6 +2,29 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloPageColumn
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSearchField
+import org.openstrap.ui.parts.HaloTile
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalPageColumn
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.TileSize
+import org.openstrap.ui.parts.TileTone
+import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
@@ -65,8 +88,8 @@ import org.openstrap.app.presentation.offered
 import org.openstrap.app.presentation.search
 import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.pressClickable
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
@@ -206,7 +229,7 @@ private fun ChooseBody(
 @Composable
 private fun UsualRow(s: ChooseSport, onStart: () -> Unit, onOpen: () -> Unit) {
     val color = sportFamilyColor(s.type)
-    val haptics = org.openstrap.app.ui.components.rememberHaptics()
+    val haptics = org.openstrap.ui.parts.rememberHaptics()
     HaloCard(fill = CardFill.Rows, onClick = onOpen) {
         HaloRow(
             Workouts.sportName(s.type), lead = RowLead.sport(SportIcons.of(s.type), color), divider = false,
@@ -219,7 +242,7 @@ private fun UsualRow(s: ChooseSport, onStart: () -> Unit, onOpen: () -> Unit) {
             trail = {
                 HaloButton(
                     stringResource(Res.string.glow_choose_start),
-                    { haptics.perform(org.openstrap.app.ui.components.HapticEvent.WorkoutStart); onStart() },
+                    { haptics.perform(org.openstrap.ui.parts.HapticEvent.WorkoutStart); onStart() },
                     variant = HaloButtonVariant.Primary, icon = AppIcons.PlayFill,
                 )
             },

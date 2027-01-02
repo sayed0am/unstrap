@@ -13,7 +13,7 @@ import org.openstrap.app.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.ui.glow.draw.DotFont
+import org.openstrap.ui.drawing.DotFont
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId

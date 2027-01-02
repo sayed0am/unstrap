@@ -1,6 +1,22 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowTrail
+import org.openstrap.ui.parts.ZoneBar
+import org.openstrap.ui.parts.drawZoneLine
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,7 +54,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.FixedList
+import org.openstrap.ui.parts.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink

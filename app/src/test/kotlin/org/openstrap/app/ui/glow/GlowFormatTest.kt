@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.text
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
@@ -18,7 +19,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.testing.workout
-import org.openstrap.app.ui.glow.draw.DotFont
+import org.openstrap.ui.drawing.DotFont
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.Healthspan

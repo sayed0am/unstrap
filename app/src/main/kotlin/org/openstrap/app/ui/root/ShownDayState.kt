@@ -14,7 +14,7 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
-import org.openstrap.app.ui.components.rememberDayHold
+import org.openstrap.ui.parts.rememberDayHold
 import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.FirstScore
 import org.openstrap.app.ui.dashboard.StrapPreview

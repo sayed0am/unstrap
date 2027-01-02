@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.drawing.GlowStage
 import org.openstrap.app.presentation.SECONDS_PER_MINUTE
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.ui.dashboard.DayUiState

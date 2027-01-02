@@ -5,10 +5,10 @@ import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.OnSurface
-import org.openstrap.app.ui.glow.ChipSpec
+import org.openstrap.ui.parts.ChipSpec
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.fillMaxSize
-import org.openstrap.app.ui.components.Motion
+import org.openstrap.ui.parts.Motion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,8 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,8 +47,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.HaloIconButton
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
 import java.time.DayOfWeek
 import java.time.LocalDate

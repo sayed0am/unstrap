@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.BuzzLengthSheet
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.app.ui.weight.WeighInSheet
 import org.openstrap.core.settings.CallBuzz

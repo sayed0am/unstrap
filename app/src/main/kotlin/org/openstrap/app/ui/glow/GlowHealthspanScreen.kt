@@ -2,6 +2,14 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.RowLead
+import org.openstrap.ui.parts.RowLine
+import org.openstrap.ui.parts.RowSpec
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.rowSides
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement

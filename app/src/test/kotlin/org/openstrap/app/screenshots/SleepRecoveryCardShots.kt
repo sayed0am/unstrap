@@ -8,13 +8,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.junit.Test
-import org.openstrap.app.ui.dashboard.NewsTag
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.app.ui.glow.SleepPictureCard
-import org.openstrap.app.ui.glow.gridSize
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.TempDial
-import org.openstrap.app.ui.glow.pictures.WeekOfDots
+import org.openstrap.ui.parts.gridSize
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.TempDial
+import org.openstrap.ui.pictures.WeekOfDots
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 

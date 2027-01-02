@@ -4,7 +4,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.HaloChip
+import org.openstrap.ui.parts.HaloChip
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.words.*

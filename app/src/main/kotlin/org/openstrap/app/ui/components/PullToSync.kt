@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.components
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.theme.Space
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent

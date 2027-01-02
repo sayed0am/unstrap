@@ -18,11 +18,11 @@ import org.junit.runner.RunWith
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.LocalGlowPagePaused
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.GlowStyle
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.LocalGlowPagePaused
+import org.openstrap.ui.drawing.GlowMotion
+import org.openstrap.ui.drawing.GlowStyle
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

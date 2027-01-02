@@ -2,6 +2,12 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.parts.topHairline
 import org.openstrap.ui.theme.CardSpec
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.Animatable
@@ -60,10 +66,10 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.components.rememberScrubHaptics
-import org.openstrap.app.ui.components.scrub
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.rememberAnimationsOn
+import org.openstrap.ui.parts.rememberScrubHaptics
+import org.openstrap.ui.parts.scrub
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface

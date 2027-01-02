@@ -2,6 +2,11 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.movingBorder
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

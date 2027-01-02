@@ -1,6 +1,14 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HeroValue
+import org.openstrap.ui.parts.WaitingDash
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -29,15 +37,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.drawing.GlowMotion
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.heroStyle
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.theme.Corner
@@ -282,10 +292,10 @@ fun WorkoutMorph(
     capsule: @Composable (Modifier) -> Unit,
     capsuleHidden: Boolean = false,
 ) {
-    val swift = org.openstrap.app.ui.components.Motion.SWIFT
-    val move = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(swift, easing = org.openstrap.app.ui.components.Motion.easing)
+    val swift = org.openstrap.ui.parts.Motion.SWIFT
+    val move = tween<IntOffset>(swift, easing = Motion.easing)
     val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(swift))
-    val fadeOut = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.app.ui.components.Motion.QUICK))
+    val fadeOut = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(org.openstrap.ui.parts.Motion.QUICK))
     Box(Modifier.fillMaxSize()) {
         androidx.compose.animation.AnimatedVisibility(
             !minimized, Modifier.fillMaxSize(),

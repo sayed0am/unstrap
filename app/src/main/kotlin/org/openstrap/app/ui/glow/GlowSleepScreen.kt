@@ -1,6 +1,28 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.drawing.GlowStage
+import org.openstrap.ui.parts.CardNumber
+import org.openstrap.ui.parts.CardStatus
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.GlowScreenList
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.HeroReading
+import org.openstrap.ui.parts.HeroSentence
+import org.openstrap.ui.parts.Legend
+import org.openstrap.ui.parts.LegendLayout
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalGlowMood
+import org.openstrap.ui.parts.LocalGlowPaused
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.Segment
+import org.openstrap.ui.parts.SegmentBar
+import org.openstrap.ui.parts.gridSize
+import org.openstrap.ui.parts.layout
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +64,7 @@ import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
-import org.openstrap.app.ui.dashboard.NewsTag
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCard
@@ -56,16 +78,16 @@ import org.openstrap.app.ui.dashboard.nightVitals
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.dashboard.sleepCards
 import org.openstrap.app.ui.dashboard.sleepWeek
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.StageBarLook
-import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.ui.glow.draw.stageTotals
-import org.openstrap.app.ui.glow.pictures.BedWakeBars
-import org.openstrap.app.ui.glow.pictures.Nap
-import org.openstrap.app.ui.glow.pictures.NapDay
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.WeekOfDots
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.StageBarLook
+import org.openstrap.ui.drawing.stageColor
+import org.openstrap.ui.drawing.stageTotals
+import org.openstrap.ui.pictures.BedWakeBars
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.NapDay
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.WeekOfDots
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink
@@ -138,7 +160,7 @@ fun GlowSleepScreen(
 /* ------------------------------------------------------------------------------------------------ */
 
 /** Sleep glows midnight blue, lit from below at 0.85 (board HaloSleep), the same hero as Today's night. */
-internal val SleepGlow = org.openstrap.app.ui.glow.draw.heroStyle(MetricColors.sleepDeep, LightAngle.Below, rim = 0.85f)
+internal val SleepGlow = org.openstrap.ui.drawing.heroStyle(MetricColors.sleepDeep, LightAngle.Below, rim = 0.85f)
 
 /**
  * The night (spec 5.2, the sleep hero): how long, against the rest of the week, then the score in dots with its word

@@ -46,9 +46,9 @@ import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutColors
-import org.openstrap.app.ui.glow.draw.GlowMood
+import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.app.ui.glow.draw.drawIcon
-import org.openstrap.app.ui.glow.draw.heroStyle
+import org.openstrap.ui.drawing.heroStyle
 import org.openstrap.app.ui.glow.draw.renderToBitmap
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface

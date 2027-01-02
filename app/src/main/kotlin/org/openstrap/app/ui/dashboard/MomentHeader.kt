@@ -39,9 +39,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import org.openstrap.app.ui.components.growClick
+import org.openstrap.ui.parts.growClick
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloIconButton
+import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.words.*

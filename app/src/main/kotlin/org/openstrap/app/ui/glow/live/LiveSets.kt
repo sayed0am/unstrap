@@ -48,23 +48,23 @@ import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.commonLifts
-import org.openstrap.app.ui.components.FixedList
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.FixedList
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.ButtonSpec
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.HaloStepper
-import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.NavRow
 import org.openstrap.app.ui.glow.Raised
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
@@ -353,7 +353,7 @@ private fun SetSegments(done: Int, target: Int?) {
         pluralStringResource(Res.plurals.workout_live_sets_dots_description_to_go, done, done, (it - done).coerceAtLeast(0))
     }
         ?: pluralStringResource(Res.plurals.workout_live_sets_dots_description, done, done)
-    org.openstrap.app.ui.glow.HaloProgressSegments(total, done, Modifier.semantics { contentDescription = described })
+    org.openstrap.ui.parts.HaloProgressSegments(total, done, Modifier.semantics { contentDescription = described })
 }
 
 /** The exercise as a dark pill to tap, or "Name it" while the sets are only numbered. */
@@ -480,11 +480,11 @@ private fun LogCard(
     onMore: () -> Unit,
 ) {
     // Half a sheet wide, two steppers abreast: the card rule's inset would leave the 44 buttons no room, so it keeps 12.
-    org.openstrap.app.ui.glow.HaloCard(modifier, fill = org.openstrap.app.ui.glow.CardFill.None) {
+    org.openstrap.ui.parts.HaloCard(modifier, fill = org.openstrap.ui.parts.CardFill.None) {
         Column(Modifier.padding(Space.S12), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
             Text(label, color = Ink.Secondary, style = GlowType.secondary)
-            org.openstrap.app.ui.glow.HaloStepper(less, more, onLess, onMore, Modifier.fillMaxWidth()) {
-                org.openstrap.app.ui.glow.StepperNumber(value, null, size = org.openstrap.app.ui.glow.StepperSize.Row)
+            org.openstrap.ui.parts.HaloStepper(less, more, onLess, onMore, Modifier.fillMaxWidth()) {
+                org.openstrap.ui.parts.StepperNumber(value, null, size = org.openstrap.ui.parts.StepperSize.Row)
             }
         }
     }

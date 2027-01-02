@@ -1,5 +1,19 @@
 package org.openstrap.app.ui.glow.pictures
 
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.ageScaleSpan
+import org.openstrap.ui.pictures.ageScaleX
+import org.openstrap.ui.pictures.blockCount
+import org.openstrap.ui.pictures.blockRows
+import org.openstrap.ui.pictures.blocksFilled
+import org.openstrap.ui.pictures.countdownSweep
+import org.openstrap.ui.pictures.dayBarsGeometry
+import org.openstrap.ui.pictures.levelFillGeometry
+import org.openstrap.ui.pictures.rangeFillGeometry
+import org.openstrap.ui.pictures.splitAlpha
+import org.openstrap.ui.pictures.splitBarParts
+import org.openstrap.ui.pictures.weekDotsGeometry
+import org.openstrap.ui.pictures.weekRingsGeometry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,7 +36,7 @@ class LevelPicturesTest {
         val g = weekDotsGeometry(listOf(50f, 80f), 60f..70f)
         assertTrue(g.ys[1]!! < g.ys[0]!!)
         assertTrue(g.bandTop!! < g.bandBottom!!)
-        assertTrue(g.ys[1]!! < g.bandTop && g.ys[0]!! > g.bandBottom)
+        assertTrue(g.ys[1]!! < g.bandTop!! && g.ys[0]!! > g.bandBottom!!)
         assertTrue(g.ys.all { it!! in 0f..1f })
     }
 
@@ -43,7 +57,7 @@ class LevelPicturesTest {
         val g = levelFillGeometry(420f, 315f..525f)
         assertEquals(315f / (525f * 1.6f), g.bandStart!!, eps)
         assertEquals(1f / 1.6f, g.bandEnd!!, eps)
-        assertTrue(g.value in g.bandStart..g.bandEnd)
+        assertTrue(g.value in g.bandStart!!..g.bandEnd!!)
     }
 
     @Test fun aValuePastTheScaleStretchesIt() {
@@ -98,7 +112,7 @@ class LevelPicturesTest {
     @Test fun aTargetAboveEveryDayStillFits() {
         val g = dayBarsGeometry(listOf(5f, 6f), 50f)
         assertEquals(1f / 1.1f, g.target!!, eps)
-        assertTrue(g.heights.all { it < g.target })
+        assertTrue(g.heights.all { it < g.target!! })
     }
 
     @Test fun emptyDayBarsDoNotDivideByZero() {

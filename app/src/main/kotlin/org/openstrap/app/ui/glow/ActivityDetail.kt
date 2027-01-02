@@ -2,6 +2,18 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.EdgeNeutral
+import org.openstrap.ui.parts.FillBar
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.Legend
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.SportIconTint
+import org.openstrap.ui.parts.TitleVariant
+import org.openstrap.ui.parts.layout
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +63,7 @@ import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.Vo2maxCopy
 import org.openstrap.app.presentation.sportName
-import org.openstrap.app.ui.components.scrub
+import org.openstrap.ui.parts.scrub
 import org.openstrap.app.ui.dashboard.CaloriesCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.Detail
@@ -64,7 +76,7 @@ import org.openstrap.app.ui.dashboard.caloriesOn
 import org.openstrap.app.ui.dashboard.heartPointsDates
 import org.openstrap.app.ui.dashboard.heartPointsOn
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.glow.pictures.CountdownRing
+import org.openstrap.ui.pictures.CountdownRing
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors

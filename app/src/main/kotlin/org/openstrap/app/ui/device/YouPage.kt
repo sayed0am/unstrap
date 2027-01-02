@@ -10,11 +10,11 @@ import org.openstrap.app.BuildConfig
 import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.core.settings.AppShortcuts

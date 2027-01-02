@@ -33,4 +33,12 @@ class LayersTest {
     fun presentationStandsOnItsOwn() {
         assertEquals(emptyList<String>(), offenders("presentation", ui + "org.openstrap.app.device."))
     }
+
+    /** The shared parts are the screens' building blocks: nothing under the screens, nor a widget, draws with them. */
+    @Test
+    fun onlyTheScreensUseTheSharedParts() {
+        val parts = listOf("org.openstrap.ui.parts", "org.openstrap.ui.pictures")
+        val below = SourceTree.kotlin.listFiles { f -> f.isDirectory && f.name != "ui" }.orEmpty().map { it.name }
+        for (dir in below) assertEquals(emptyList<String>(), offenders(dir, parts))
+    }
 }

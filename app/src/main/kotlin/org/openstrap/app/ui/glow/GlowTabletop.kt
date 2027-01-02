@@ -1,6 +1,12 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.GlowLineChart
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.presentation.DayClock
@@ -19,9 +25,9 @@ import androidx.compose.ui.Modifier
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.chart
+import org.openstrap.ui.drawing.GlowMotion
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.chart
 import org.openstrap.ui.words.*
 
 /**

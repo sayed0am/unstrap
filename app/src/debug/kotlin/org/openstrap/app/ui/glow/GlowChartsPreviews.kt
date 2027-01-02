@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.NormalTrend
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.openstrap.ui.theme.MetricColors

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.presentation.StressLevel
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint

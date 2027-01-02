@@ -2,6 +2,17 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.ContributorRow
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloFigures
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.parts.topHairline
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +65,7 @@ import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.label
-import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.ui.parts.pressClickable
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.ui.dashboard.InfoCopy
@@ -66,9 +77,9 @@ import org.openstrap.app.ui.dashboard.SleepHours
 import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.sleepHours
 import org.openstrap.app.ui.dashboard.sleepWeek
-import org.openstrap.app.ui.glow.pictures.Nap
-import org.openstrap.app.ui.glow.pictures.NapDay
-import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.pictures.Nap
+import org.openstrap.ui.pictures.NapDay
+import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Ink

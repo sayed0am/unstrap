@@ -15,8 +15,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.openstrap.app.export.BackupFiles
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.app.ui.device.BackupPage
 import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery

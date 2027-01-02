@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.text
+
 /* The search on All metrics (board HaloAllMetrics, "Search metrics"): the filter over the index. */
 
 /** [text] lowercased with accents and other combining marks removed, so "Résting" and "resting" are the same word. */

@@ -78,34 +78,34 @@ import org.openstrap.app.ui.alarms.text
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
-import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.DestructiveInk
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.DestructiveInk
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonSize
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloConfirmSheet
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.HaloProgress
-import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.PageField
-import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloConfirmSheet
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloProgress
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.parts.PageField
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
 import org.openstrap.app.ui.glow.StrapDrawing
-import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.drawing.LightAngle
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
@@ -691,7 +691,7 @@ private fun RowScope.HeroActions(
  * The strap's card: the silver hero lit from below, so it doesn't read as any metric (Halo Strap and Pair boards,
  * `rgba(201,206,214)` from the bottom).
  */
-internal val StrapGlow = org.openstrap.app.ui.glow.draw.heroStyle(org.openstrap.app.ui.glow.StrapSilver, LightAngle.Below)
+internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.app.ui.glow.StrapSilver, LightAngle.Below)
 
 /** The protocol log, for bug reports, opened from the You page; the whole log can be copied (HaloDiagnostics board). */
 @Composable

@@ -65,7 +65,7 @@ class DetailRulesTest {
     /** Detail rules section 1.2 and settings rules B1: back is the 44 squircle from PageHeader, never a page's own arrow. */
     @Test fun `every page has the one page header`() {
         // Spec 3.4: the round back button and the page title, from PageHeader. No bare arrow of a page's own.
-        val found = sources.filterKeys { it != "glow/HaloPage.kt" && it !in HEADER_NOT_MIGRATED }.flatMap { (path, code) ->
+        val found = sources.filterKeys { it != "parts/HaloPage.kt" && it !in HEADER_NOT_MIGRATED }.flatMap { (path, code) ->
             Regex("""\bAppIcons\.ArrowLeft\b""").findAll(code).map { "$path:${lineOf(code, it.range.first)}" }.toList()
         }
         if (found.isNotEmpty()) fail("A page's way back is PageHeader's back button (spec 3.4):\n" + found.joinToString("\n"))

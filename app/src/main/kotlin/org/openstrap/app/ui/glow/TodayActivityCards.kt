@@ -1,6 +1,14 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.EdgeValue
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.HeroReading
+import org.openstrap.ui.parts.TitleTag
+import org.openstrap.ui.parts.TodayPictureCard
+import org.openstrap.ui.parts.ZoneBar
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +25,8 @@ import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.GoalMetric
 import org.openstrap.app.ui.dashboard.goalTag
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.drawHourDots
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.drawHourDots
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space

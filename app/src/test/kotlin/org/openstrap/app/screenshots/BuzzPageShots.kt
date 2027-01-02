@@ -34,8 +34,8 @@ import org.openstrap.app.ui.alarms.AppBuzzScreen
 import org.openstrap.app.ui.alarms.AppBuzzSheet
 import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
 import org.openstrap.app.ui.alarms.BedtimeSheet
-import org.openstrap.app.ui.components.GlassHost
-import org.openstrap.app.ui.components.LocalGlassHost
+import org.openstrap.ui.parts.GlassHost
+import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.core.phone.BuzzAlerts
 import org.openstrap.core.phone.PhoneApps
 import org.openstrap.core.settings.AppBuzz

@@ -29,26 +29,26 @@ import androidx.compose.ui.unit.sp
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutWords
 import org.openstrap.ui.theme.CardSize
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.DotMatrixText
+import org.openstrap.ui.parts.CardTone
+import org.openstrap.ui.parts.DotMatrixText
 import org.openstrap.ui.theme.GlowGrid
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.LineDots
-import org.openstrap.app.ui.glow.ListPanel
-import org.openstrap.app.ui.glow.LocalGlowMood
-import org.openstrap.app.ui.glow.MetricRow
-import org.openstrap.app.ui.glow.PeakBars
-import org.openstrap.app.ui.glow.PlainLine
-import org.openstrap.app.ui.glow.StatusDot
-import org.openstrap.app.ui.glow.TrendBad
-import org.openstrap.app.ui.glow.TrendGood
-import org.openstrap.app.ui.glow.draw.CoreShape
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.GlowMotion
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.LineDots
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.LocalGlowMood
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.PeakBars
+import org.openstrap.ui.parts.PlainLine
+import org.openstrap.ui.parts.StatusDot
+import org.openstrap.ui.parts.TrendBad
+import org.openstrap.ui.parts.TrendGood
+import org.openstrap.ui.drawing.CoreShape
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.GlowMotion
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.LightAngle
 import org.openstrap.app.ui.glow.live.LiveBpmRow
 import org.openstrap.app.ui.glow.live.RoundBar
 import org.openstrap.app.ui.glow.live.WorkoutHeartCard
@@ -184,7 +184,7 @@ private fun Gallery(liveOnly: Boolean, picturesOnly: Boolean = false) {
             MetricRow("Resting heart rate", MetricColors.heart, "52", "Usual", onClick = {})
             MetricRow(
                 "HRV", MetricColors.hrv, "41", "Below your normal",
-                tag = org.openstrap.app.ui.dashboard.NewsTag("Below normal", goal = false), onClick = {},
+                tag = org.openstrap.ui.parts.NewsTag("Below normal", goal = false), onClick = {},
             )
             MetricRow("Blood oxygen", MetricColors.spo2, "97%", "Usual", onClick = {})
             MetricRow("Breathing rate", MetricColors.sleepLight, null, "After your first night")

@@ -34,19 +34,19 @@ import org.openstrap.app.AppContainer
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.todayTitle
-import org.openstrap.app.ui.components.GrowProgress
-import org.openstrap.app.ui.components.ListDetail
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.NavItem
-import org.openstrap.app.ui.components.NavRailWidth
+import org.openstrap.ui.parts.GrowProgress
+import org.openstrap.ui.parts.ListDetail
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.NavItem
+import org.openstrap.ui.parts.NavRailWidth
 import org.openstrap.app.ui.components.PullToSync
-import org.openstrap.app.ui.components.SideBySideWidth
-import org.openstrap.app.ui.components.dayHeld
-import org.openstrap.app.ui.components.sinkBehind
+import org.openstrap.ui.parts.SideBySideWidth
+import org.openstrap.ui.parts.dayHeld
+import org.openstrap.ui.parts.sinkBehind
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.DayPicker
 import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.LocalScrollToTop
+import org.openstrap.ui.parts.LocalScrollToTop
 import org.openstrap.app.ui.dashboard.MomentHeader
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.StrapChip
@@ -62,13 +62,13 @@ import org.openstrap.app.ui.glow.GlowTodayScreen
 import org.openstrap.app.ui.glow.HomeTab
 import org.openstrap.app.ui.glow.IndexTarget
 import org.openstrap.app.ui.glow.LiveHeroHooks
-import org.openstrap.app.ui.glow.LocalGlowMood
-import org.openstrap.app.ui.glow.LocalGlowPagePaused
-import org.openstrap.app.ui.glow.LocalHeroLightAngle
+import org.openstrap.ui.parts.LocalGlowMood
+import org.openstrap.ui.parts.LocalGlowPagePaused
+import org.openstrap.ui.parts.LocalHeroLightAngle
 import org.openstrap.app.ui.glow.TodayStrap
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.glow.draw.momentMood
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.LightAngle
+import org.openstrap.ui.drawing.momentMood
 import org.openstrap.app.ui.glow.metricIndex
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.MetricColors
@@ -108,7 +108,7 @@ class ShownDay(
     val firstScore: Boolean,
     /** The day's rows haven't arrived yet: the screens show their placeholders, never another day's numbers. */
     val loading: Boolean = false,
-    /** The last day, kept for a moment while this one loads ([org.openstrap.app.ui.components.rememberDayHold]): drawn dimmed. */
+    /** The last day, kept for a moment while this one loads ([org.openstrap.ui.parts.rememberDayHold]): drawn dimmed. */
     val pending: Boolean = false,
     /** Your usual steps by hour for the day shown, null until there are enough worn days. */
     val usualSteps: List<Float>? = null,

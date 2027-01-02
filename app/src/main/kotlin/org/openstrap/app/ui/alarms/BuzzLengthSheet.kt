@@ -16,10 +16,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.GlowSegments
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.GlowSegments
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.ui.words.*

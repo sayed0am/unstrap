@@ -14,7 +14,7 @@ import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.ui.glow.pictures.BedWake
+import org.openstrap.ui.pictures.BedWake
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.SleepHistory
@@ -171,7 +171,7 @@ internal fun sleepHours(state: DayUiState, goalSeconds: Long): SleepHours? {
 private const val MINUTE_SECONDS = 60L
 
 /**
- * The week's nights as Sleep regularity's bed and wake bars ([org.openstrap.app.ui.glow.pictures.BedWakeBars]): each
+ * The week's nights as Sleep regularity's bed and wake bars ([org.openstrap.ui.pictures.BedWakeBars]): each
  * night's falling asleep and waking as clock times, null for a night with no sleep, oldest first, and your usual
  * times ([SleepWeek.usual]) the same way, null while there are none.
  */
@@ -183,7 +183,7 @@ internal fun bedWakeWeek(week: SleepWeek, zone: ZoneId): Pair<List<BedWake?>, Be
     return nights to usual
 }
 
-/** The hours of the day the naps picture spans ([org.openstrap.app.ui.glow.pictures.NapDay]), from and to. */
+/** The hours of the day the naps picture spans ([org.openstrap.ui.pictures.NapDay]), from and to. */
 internal const val NAP_DAY_FROM_HOUR = 6
 internal const val NAP_DAY_TO_HOUR = 22
 

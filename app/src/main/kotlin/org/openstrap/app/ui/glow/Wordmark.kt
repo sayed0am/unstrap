@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

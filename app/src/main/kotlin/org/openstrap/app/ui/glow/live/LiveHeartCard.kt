@@ -13,7 +13,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.HaloCardSize
+import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.theme.Space
 
 /**

@@ -6,7 +6,7 @@ import org.junit.Test
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GridRow
 import org.openstrap.ui.theme.packGrid
-import org.openstrap.app.ui.glow.Pane
+import org.openstrap.ui.parts.Pane
 
 /**
  * No two neighbouring cards on the Recovery, Sleep and Activity tabs look the same (spec 2.4), with every optional

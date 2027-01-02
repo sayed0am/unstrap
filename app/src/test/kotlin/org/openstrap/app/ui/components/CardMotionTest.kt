@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.components
 
+import org.openstrap.ui.parts.CardMotion
+import org.openstrap.ui.parts.CardTap
+import org.openstrap.ui.parts.StackMotion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

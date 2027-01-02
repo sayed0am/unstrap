@@ -2,6 +2,13 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloCardSize
+import org.openstrap.ui.parts.HaloTitle
+import org.openstrap.ui.parts.ListPanel
+import org.openstrap.ui.parts.MetricRow
+import org.openstrap.ui.parts.WidePictureHeight
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +32,8 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.dashboard.DailyHistory
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.glow.pictures.WeekRings
+import org.openstrap.ui.pictures.PictureSize
+import org.openstrap.ui.pictures.WeekRings
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.dashboard.DayUiState

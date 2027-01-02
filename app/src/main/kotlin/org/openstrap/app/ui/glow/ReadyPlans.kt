@@ -2,9 +2,15 @@
 
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloRow
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.StepperSize
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.words.*
 
 /*

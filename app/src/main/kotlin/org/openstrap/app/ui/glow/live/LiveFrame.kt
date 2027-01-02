@@ -3,6 +3,16 @@
 package org.openstrap.app.ui.glow.live
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.ButtonSpec
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloIconSize
+import org.openstrap.ui.parts.HaloIconSurface
+import org.openstrap.ui.parts.HaloIconVariant
+import org.openstrap.ui.parts.LocalPageColumn
+import org.openstrap.ui.parts.layout
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
@@ -68,18 +78,18 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.sportNoun
-import org.openstrap.app.ui.components.HapticEvent
-import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.components.rememberHaptics
+import org.openstrap.ui.parts.HapticEvent
+import org.openstrap.ui.parts.pressClickable
+import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.*
-import org.openstrap.app.ui.glow.BannerKind
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloPageColumn
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HeaderVariant
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloIconButton
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageColumn
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HeaderVariant
 import org.openstrap.app.ui.glow.SideTag
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Greys
@@ -445,7 +455,7 @@ internal fun LiveBottomBar(
         return
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = org.openstrap.ui.theme.GlowLayout.pageSide(maxWidth, org.openstrap.app.ui.glow.LocalPageColumn.current,
+        val side = org.openstrap.ui.theme.GlowLayout.pageSide(maxWidth, org.openstrap.ui.parts.LocalPageColumn.current,
             org.openstrap.ui.theme.GlowLayout.Gutter)
         Column(
             Modifier.fillMaxWidth().padding(bottom = contentPadding.calculateBottomPadding())

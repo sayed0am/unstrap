@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.presentation.DOT_GROUP_SPACE
 import org.openstrap.ui.presentation.dotGrouped
 import androidx.compose.animation.AnimatedContent
@@ -24,8 +27,8 @@ import androidx.compose.ui.unit.IntOffset
 import java.time.LocalDate
 import kotlin.math.abs
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.components.Motion
-import org.openstrap.app.ui.components.rememberAnimationsOn
+import org.openstrap.ui.parts.Motion
+import org.openstrap.ui.parts.rememberAnimationsOn
 
 /**
  * The hero's figure in dots, moving to the next day's rather than cutting. A figure that is a plain number counts from

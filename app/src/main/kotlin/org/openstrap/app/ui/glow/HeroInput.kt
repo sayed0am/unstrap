@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.BigNumber
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.GlowType
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Units
@@ -34,7 +37,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.components.pressClickable
+import org.openstrap.ui.parts.pressClickable
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.words.*

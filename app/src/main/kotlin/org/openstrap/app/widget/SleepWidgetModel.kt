@@ -10,8 +10,8 @@ import org.openstrap.app.presentation.SLEEP_NAMES
 import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.draw.stageTotals
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.drawing.stageTotals
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.SleepHistory

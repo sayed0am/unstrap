@@ -1,6 +1,6 @@
 package org.openstrap.app.gallery
 
-import org.openstrap.app.ui.glow.HaloCard
+import org.openstrap.ui.parts.HaloCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -14,13 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.dashboard.NewsTag
+import org.openstrap.ui.parts.NewsTag
 import org.openstrap.app.ui.dashboard.PictureKind
-import org.openstrap.app.ui.glow.DotMatrixText
+import org.openstrap.ui.parts.DotMatrixText
 import org.openstrap.ui.theme.GlowGrid
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.drawing.DotSize
+import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.theme.Ink
 
 /**
@@ -81,7 +81,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Sample(title: String,
 
 @Composable
 private fun Number(value: String, unit: String?, tag: String?) {
-    org.openstrap.app.ui.glow.NumberWithTag(tag?.let { NewsTag(it, goal = false) }) {
+    org.openstrap.ui.parts.NumberWithTag(tag?.let { NewsTag(it, goal = false) }) {
         Row(verticalAlignment = Alignment.Bottom) {
             DotMatrixText(value, dot = DotSize.Edge)
             if (unit != null) Text(unit, color = Ink.Secondary, style = GlowType.secondary, modifier = Modifier.padding(start = 6.dp))

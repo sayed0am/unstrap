@@ -39,11 +39,11 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
-import org.openstrap.app.ui.glow.BigNumber
+import org.openstrap.ui.parts.BigNumber
 import org.openstrap.ui.theme.GlowType
-import org.openstrap.app.ui.glow.HaloBigNumber
-import org.openstrap.app.ui.glow.LineDots
-import org.openstrap.app.ui.glow.PlainLine
+import org.openstrap.ui.parts.HaloBigNumber
+import org.openstrap.ui.parts.LineDots
+import org.openstrap.ui.parts.PlainLine
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.core.scores.WorkoutTarget

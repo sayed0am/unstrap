@@ -1,11 +1,14 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.HaloTag
+import org.openstrap.ui.parts.TagSpec
+import org.openstrap.ui.parts.TagVariant
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.core.scores.Workouts
 import org.openstrap.ui.words.*

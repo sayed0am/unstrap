@@ -1,11 +1,11 @@
 package org.openstrap.app.ui.alarms
 
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.HaloChip
-import org.openstrap.app.ui.glow.ChipVariant
-import org.openstrap.app.ui.glow.ChipSize
-import org.openstrap.app.ui.glow.ButtonPair
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloChip
+import org.openstrap.ui.parts.ChipVariant
+import org.openstrap.ui.parts.ChipSize
+import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +18,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
-import org.openstrap.app.ui.glow.HaloButton
-import org.openstrap.app.ui.glow.HaloButtonVariant
-import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonVariant
+import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.core.strap.StrapAlarm
 import org.openstrap.ui.words.*
 

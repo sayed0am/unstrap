@@ -38,10 +38,10 @@ import org.openstrap.app.ui.glow.GlowScoreDetailScreen
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
 import org.openstrap.app.ui.glow.GlowWorkoutsScreen
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.app.ui.glow.LocalDetailDay
-import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.ui.parts.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
 import org.openstrap.ui.theme.Ink

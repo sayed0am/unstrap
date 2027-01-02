@@ -34,8 +34,8 @@ import org.openstrap.app.ui.dashboard.LatestReading
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.trendLabel
-import org.openstrap.app.ui.glow.pictures.DayStrip
-import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.pictures.DayStrip
+import org.openstrap.ui.pictures.PictureSize
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space

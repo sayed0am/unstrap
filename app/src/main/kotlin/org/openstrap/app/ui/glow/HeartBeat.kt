@@ -21,7 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
-import org.openstrap.app.ui.components.rememberAnimationsOn
+import org.openstrap.ui.parts.rememberAnimationsOn
 import org.openstrap.ui.theme.AppIcons
 
 /**

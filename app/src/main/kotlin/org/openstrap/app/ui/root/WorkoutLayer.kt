@@ -267,7 +267,7 @@ private fun LiveWorkout(
             val route by session.route.collectAsStateWithLifecycle()
             val history by session.history.collectAsStateWithLifecycle()
             val heartLine by session.heartLine.collectAsStateWithLifecycle()
-            val chartLine = remember(heartLine) { org.openstrap.app.ui.components.FixedList(heartLine) }
+            val chartLine = remember(heartLine) { org.openstrap.ui.parts.FixedList(heartLine) }
             val exercises by remember { session.exercises() }.collectAsStateWithLifecycle(emptyList())
             // Folded, the heart card has the standing half: above the fold (drawn with the tabletop heart) or, stood
             // up like a book, the left half here.

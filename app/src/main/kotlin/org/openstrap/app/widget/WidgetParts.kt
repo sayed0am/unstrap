@@ -75,7 +75,7 @@ import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.ControlSurface
-import org.openstrap.app.ui.glow.draw.momentMood
+import org.openstrap.ui.drawing.momentMood
 import org.openstrap.app.ui.glow.draw.cardSquirclePath
 import org.openstrap.ui.theme.Greys
 import androidx.compose.ui.geometry.Size
@@ -83,14 +83,14 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import org.openstrap.app.ui.glow.draw.GlowMood
-import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.glow.draw.drawGlow
+import org.openstrap.ui.drawing.GlowMood
+import org.openstrap.ui.drawing.GlowStyle
+import org.openstrap.ui.drawing.drawGlow
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.glow.draw.WeekBarsLook
+import org.openstrap.ui.drawing.WeekBarsLook
 import kotlinx.coroutines.flow.first
-import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
-import org.openstrap.app.ui.glow.draw.dotLayout
+import org.openstrap.ui.drawing.LocalPlainNumbers
+import org.openstrap.ui.drawing.dotLayout
 import org.openstrap.app.ui.glow.draw.renderPlainNumber
 import org.openstrap.app.ui.glow.draw.renderDots
 import java.time.LocalDate
@@ -451,7 +451,7 @@ private fun glowBackground(style: GlowStyle, w: Float, h: Float, density: Float)
     val ph = h * density
     val lit = renderToBitmap(pw, ph) {
         it.clipPath(cardSquirclePath(w * density, h * density, density))
-        drawGlow(it, style.copy(radius = 0.dp), pw, ph, density)
+        drawGlow(androidx.compose.ui.graphics.Canvas(it), style.copy(radius = 0.dp), pw, ph, density)
     }
     return limitLuminance(lit, (WidgetSizes.PADDING_DP - TEXT_REACH_DP) * density, TEXT_FEATHER_DP * density)
 }

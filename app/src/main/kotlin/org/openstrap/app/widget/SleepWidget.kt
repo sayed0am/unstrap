@@ -34,7 +34,7 @@ import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.ui.glow.draw.drawStageBar
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.glow.draw.stageColor
+import org.openstrap.ui.drawing.stageColor
 import org.openstrap.ui.theme.Ink
 
 /**

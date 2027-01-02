@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import org.openstrap.ui.theme.CardTuning
 import org.openstrap.ui.theme.PercentSquircle
-import org.openstrap.app.ui.glow.pictures.drawHourDots
-import org.openstrap.app.ui.glow.pictures.drawWeekRingDots
+import org.openstrap.ui.pictures.drawHourDots
+import org.openstrap.ui.pictures.drawWeekRingDots
 
 /*
  * The app's pictures the home screen widgets draw too (board HaloWidgets), here where the widget layer may reach them.

@@ -1,7 +1,12 @@
 package org.openstrap.app.ui.glow
 
-import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.ui.parts.Emblem
+import org.openstrap.ui.parts.Emblems
+import org.openstrap.ui.parts.MedalLook
+import org.openstrap.ui.parts.MedalShape
+import org.openstrap.ui.parts.RewardLime
+import androidx.compose.ui.graphics.Color
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.ui.theme.SportColors
 import org.openstrap.core.scores.Rewards

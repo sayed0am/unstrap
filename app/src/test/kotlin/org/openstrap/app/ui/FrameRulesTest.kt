@@ -8,9 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
-import org.openstrap.app.ui.components.GrowMotion
-import org.openstrap.app.ui.components.PinnedFade
-import org.openstrap.app.ui.components.TabBarFade
+import org.openstrap.ui.parts.GrowMotion
+import org.openstrap.ui.parts.PinnedFade
+import org.openstrap.ui.parts.TabBarFade
 import org.openstrap.app.ui.dashboard.ActivityCard
 import org.openstrap.app.ui.dashboard.ActivityFacts
 import org.openstrap.app.ui.dashboard.RecoveryFacts
@@ -30,8 +30,8 @@ import org.openstrap.app.ui.dashboard.varyLooks
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GlowGrid
 import org.openstrap.ui.theme.GlowLayout
-import org.openstrap.app.ui.glow.Pane
-import org.openstrap.app.ui.glow.valueBeside
+import org.openstrap.ui.parts.Pane
+import org.openstrap.ui.parts.valueBeside
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard
 
@@ -54,7 +54,7 @@ class FrameRulesTest {
     }
 
     @Test fun `the tab bar draws its fade`() {
-        val bar = source("ui/components/Insights.kt")
+        val bar = source("ui/parts/Insights.kt")
         val body = bar.substringAfter("fun FloatingNavBar(").substringBefore("fun FloatingNavRail(")
         assertTrue("FloatingNavBar draws TabBarFade behind the pill", "TabBarFade.brush(" in body && "drawBehind" in body)
     }
@@ -153,14 +153,14 @@ class FrameRulesTest {
     }
 
     @Test fun `sheets, workout pages and the Zepp sign-in keep to the page column`() {
-        val glass = source("ui/components/Glass.kt").substringAfter("fun GlassSheet(")
+        val glass = source("ui/parts/Glass.kt").substringAfter("fun GlassSheet(")
         assertTrue("GlassSheet is at most PageMaxWidth", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
-        val workout = source("ui/glow/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
+        val workout = source("ui/parts/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
         assertTrue("HaloPageColumn centres its content and its pinned buttons", Regex("""pageSide\(""").findAll(workout).count() == 1 && "start = side, end = side" in workout)
         // Profile's Save is the header's pill now (HaloProfile board), so it is in the page column with the header.
         val zepp = source("ui/zepp/ZeppSignIn.kt").substringAfter("fun ZeppSignInDialog(")
         assertTrue("the Zepp sign-in keeps to the page column", "Column(Modifier.widthIn(max = GlowLayout.PageMaxWidth)" in zepp && "contentAlignment = Alignment.TopCenter" in zepp)
-        val screens = source("ui/glow/HaloPage.kt").substringAfter("fun HaloPageList(")
+        val screens = source("ui/parts/HaloPage.kt").substringAfter("fun HaloPageList(")
         assertTrue("HaloPageList centres a page", "LocalPageColumn.current" in screens)
     }
 
@@ -229,7 +229,7 @@ class FrameRulesTest {
     }
 
     @Test fun `the dashboards decide from their width whether Smalls span`() {
-        val layout = source("ui/glow/GlowScreenList.kt")
+        val layout = source("ui/parts/GlowScreenList.kt")
         assertTrue("GlowScreenList tells its blocks", "GlowBlocks(smallsAcross = GlowLayout.smallsAcross(maxWidth))" in layout)
         val tabs = source("ui/glow/TabParts.kt").substringAfter("fun <C> GlowBlocks.tabCards(").substringBefore("\n}\n")
         assertTrue("tabCards places rows by tabPanes", "tabPanes(slots, smallsAcross)" in tabs)
@@ -249,12 +249,12 @@ class FrameRulesTest {
 
     /** Settings rules B3 (row types): the name is one line in every row type. */
     @Test fun `row names keep to one line in every list row`() {
-        val parts = source("ui/glow/PageParts.kt")
-        val name = parts.substringAfter("internal fun RowName(").substringBefore("\n\n")
+        val parts = source("ui/parts/PageParts.kt")
+        val name = parts.substringAfter("fun RowName(").substringBefore("\n\n")
         assertTrue("RowName is one line", "maxLines = 1" in name && "TextOverflow.Ellipsis" in name)
         // Every row is HaloRow: its title is RowName (or the same one-line text beside a suffix), and a value without a
         // line shares the title's column through RowNameValue, so the title never wraps.
-        val row = source("ui/glow/HaloRow.kt")
+        val row = source("ui/parts/HaloRow.kt")
         val text = row.substringAfter("private fun RowText(").substringBefore("\n}\n")
         assertTrue("HaloRow lays out title and value with RowNameValue", "RowNameValue(" in text && "RowName(title, titleInk)" in text)
         assertTrue("a title beside a suffix is one line too", "maxLines = 1" in text && "TextOverflow.Ellipsis" in text)
@@ -277,7 +277,7 @@ class FrameRulesTest {
 
     /** Workout rules section 1: the 120 px fade behind every bottom bar (Ready, Live, Summary). */
     @Test fun `every pinned button has the fade behind it and the page ends clear of it`() {
-        val workout = source("ui/glow/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
+        val workout = source("ui/parts/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
         assertTrue("HaloPageColumn's pinned buttons (Start, Done, Choose the sport) have the fade", ".pinnedFade()" in workout)
         assertTrue("HaloPageColumn's content ends clear of them", "PinnedFade.listClearance(pinnedHeight)" in workout)
         assertTrue("HaloPageColumn's old short fade is gone", "0.25f to Color.Black" !in workout)
