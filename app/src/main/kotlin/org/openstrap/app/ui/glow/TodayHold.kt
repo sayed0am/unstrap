@@ -12,15 +12,15 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayEdits
 import kotlin.math.abs
+import org.openstrap.ui.words.*
 
 /*
  * Holding a card on Today (board HaloTodayHold): the card lifts and a menu opens beside it, to pin it under the top
@@ -73,9 +73,9 @@ internal class TodayHoldActions(card: TodayCard, edits: TodayEdits, onEdits: (To
 @Composable
 internal fun Modifier.holdActions(card: TodayCard, actions: TodayHoldActions?): Modifier {
     if (actions == null || !card.editable) return this
-    val pin = stringResource(if (actions.pinned) R.string.glow_today_hold_unpin else R.string.glow_today_hold_pin)
-    val hide = stringResource(R.string.glow_today_hold_hide)
-    val edit = stringResource(R.string.glow_today_edit)
+    val pin = stringResource(if (actions.pinned) Res.string.glow_today_hold_unpin else Res.string.glow_today_hold_pin)
+    val hide = stringResource(Res.string.glow_today_hold_hide)
+    val edit = stringResource(Res.string.glow_today_edit)
     val a by rememberUpdatedState(actions)
     return semantics {
         customActions = listOfNotNull(
@@ -94,10 +94,10 @@ internal fun Modifier.holdActions(card: TodayCard, actions: TodayHoldActions?): 
 internal fun TodayHoldMenu(open: Boolean, actions: TodayHoldActions, onDismiss: () -> Unit) {
     HaloMenu(open, onDismiss) {
         if (actions.pinnable) HaloMenuItem(
-            if (actions.pinned) R.string.glow_today_hold_unpin else R.string.glow_today_hold_pin, AppIcons.Pin,
+            if (actions.pinned) Res.string.glow_today_hold_unpin else Res.string.glow_today_hold_pin, AppIcons.Pin,
             enabled = actions.canPin,
         ) { onDismiss(); actions.pin() }
-        HaloMenuItem(R.string.glow_today_hold_hide, AppIcons.ViewOff) { onDismiss(); actions.hide() }
-        HaloMenuItem(R.string.glow_today_edit, AppIcons.SlidersHorizontal) { onDismiss(); actions.editToday() }
+        HaloMenuItem(Res.string.glow_today_hold_hide, AppIcons.ViewOff) { onDismiss(); actions.hide() }
+        HaloMenuItem(Res.string.glow_today_edit, AppIcons.SlidersHorizontal) { onDismiss(); actions.editToday() }
     }
 }

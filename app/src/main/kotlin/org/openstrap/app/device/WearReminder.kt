@@ -11,7 +11,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.WearEventRow
 
@@ -43,7 +43,7 @@ class WearNotifier(private val context: Context) {
 
     init {
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, Strings.app.get(R.string.system_channel_wear), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL, PhoneStrings.app.get(R.string.system_channel_wear), NotificationManager.IMPORTANCE_DEFAULT),
         )
         // Left from before the app was stopped: whether the strap is still off isn't known now.
         manager.cancel(NOTIFICATION_ID)
@@ -72,8 +72,8 @@ class WearNotifier(private val context: Context) {
     }
 
     companion object {
-        val TITLE: String get() = Strings.app.get(R.string.system_wear_title)
-        val TEXT: String get() = Strings.app.get(R.string.system_wear_text)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.system_wear_title)
+        val TEXT: String get() = PhoneStrings.app.get(R.string.system_wear_text)
         private const val CHANNEL = "wear"
         /** Zepp's id for this notification. */
         private const val NOTIFICATION_ID = 17

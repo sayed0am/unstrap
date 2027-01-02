@@ -1,20 +1,19 @@
 package org.openstrap.app.presentation
 
-import androidx.annotation.StringRes
 import kotlin.math.roundToInt
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
+import org.openstrap.ui.words.*
 
 /**
  * How stressed a stress reading is, in Zepp's bands: relaxed 0 to 39, normal 40 to 59, medium 60 to 79, high 80 to 100
  * (the same bands [org.openstrap.core.scores.Recovery.STRESS_FROM] documents). A reading is judged by the level of the
  * number shown, not against your usual.
  */
-enum class StressLevel(@StringRes private val id: Int) {
-    Relaxed(R.string.glow_stress_relaxed),
-    Normal(R.string.glow_stress_normal),
-    Medium(R.string.glow_stress_medium),
-    High(R.string.glow_stress_high),
+enum class StressLevel(private val id: StringResource) {
+    Relaxed(Res.string.glow_stress_relaxed),
+    Normal(Res.string.glow_stress_normal),
+    Medium(Res.string.glow_stress_medium),
+    High(Res.string.glow_stress_high),
     ;
 
     /** The level's name: "Relaxed", "Normal", "Medium" or "High". */

@@ -22,10 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.TimeWheels
 import org.openstrap.app.ui.dashboard.DayCalendarSheet
@@ -50,6 +49,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import org.openstrap.ui.words.*
 
 private const val MINUTES_AN_HOUR = 60
 
@@ -90,24 +90,24 @@ internal fun WeighInSheet(
     val time = if (day == openedDay && minutes == openedMinutes) opened else epochOf(day, minutes, zone)
     val future = time > clock()
     HaloSheet(
-        onDismiss, stringResource(if (entry == null) R.string.weight_log else R.string.weight_edit),
+        onDismiss, stringResource(if (entry == null) Res.string.weight_log else Res.string.weight_edit),
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save),
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save),
                 { onSave(time, pick.kg) }, rightEnabled = !future,
             )
         },
     ) {
         WeightWheels(pick, imperial)
         HaloCard(fill = CardFill.Rows) {
-            NavRow(stringResource(R.string.weight_day), copy.day(day), onClick = { picking = "day" }, divider = false)
-            NavRow(stringResource(R.string.weight_time), copy.clock(time), onClick = { picking = "time" })
+            NavRow(stringResource(Res.string.weight_day), copy.day(day), onClick = { picking = "day" }, divider = false)
+            NavRow(stringResource(Res.string.weight_time), copy.clock(time), onClick = { picking = "time" })
         }
         when {
-            future -> HaloNote(stringResource(R.string.weight_log_future), color = MetricColors.heartLight)
-            entry == null -> HaloNote(stringResource(R.string.weight_log_note))
+            future -> HaloNote(stringResource(Res.string.weight_log_future), color = MetricColors.heartLight)
+            entry == null -> HaloNote(stringResource(Res.string.weight_log_note))
         }
-        if (onDelete != null) RemoveRow(stringResource(R.string.weight_delete_row), onDelete)
+        if (onDelete != null) RemoveRow(stringResource(Res.string.weight_delete_row), onDelete)
     }
     when (picking) {
         "day" -> {
@@ -126,10 +126,10 @@ internal fun WeighInSheet(
 private fun TimeSheet(minutes: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var picked by remember { mutableIntStateOf(minutes) }
     HaloSheet(
-        onDismiss, stringResource(R.string.weight_time),
+        onDismiss, stringResource(Res.string.weight_time),
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
             )
         },
     ) { TimeWheels(minutes, { picked = it }) }
@@ -153,8 +153,8 @@ private fun ColumnScope.RemoveRow(label: String, onClick: () -> Unit) {
 internal fun DeleteWeighInSheet(entry: WeighIn, data: WeighIns, copy: WeightCopy, onDelete: () -> Unit, onDismiss: () -> Unit) {
     val effect = remember(entry, data, copy) { copy.deleteEffect(data.entries, entry) }
     HaloConfirmSheet(
-        stringResource(R.string.weight_delete_title), copy.deleteText(entry),
-        confirm = stringResource(R.string.weight_delete_confirm), onConfirm = onDelete, onDismiss = onDismiss, destructive = true,
+        stringResource(Res.string.weight_delete_title), copy.deleteText(entry),
+        confirm = stringResource(Res.string.weight_delete_confirm), onConfirm = onDelete, onDismiss = onDismiss, destructive = true,
     ) { if (effect != null) HaloNote(effect) }
 }
 
@@ -166,19 +166,21 @@ internal fun DeleteWeighInSheet(entry: WeighIn, data: WeighIns, copy: WeightCopy
 internal fun ImportedWeighInSheet(entry: WeighIn, app: String?, copy: WeightCopy, onRemove: () -> Unit, onDismiss: () -> Unit) {
     HaloSheet(
         onDismiss, copy.taken(entry),
-        footer = { HaloButton(stringResource(R.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
+        footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             Text(copy.number(entry.kg), color = Color.White, style = GlowType.wheelChosen, maxLines = 1)
             Text(copy.unit, Modifier.padding(bottom = Space.S8), color = GlowType.noteColor, style = GlowType.body, maxLines = 1)
         }
         Text(
-            if (app != null) stringResource(R.string.weight_imported_from, app) else stringResource(R.string.weight_imported_from_unknown),
+            if (app != null) stringResource(Res.string.weight_imported_from, app)
+            else stringResource(Res.string.weight_imported_from_unknown),
             color = Ink.Strong, style = GlowType.body,
         )
         HaloNote(
-            if (app != null) stringResource(R.string.weight_imported_note, app) else stringResource(R.string.weight_imported_note_unknown),
+            if (app != null) stringResource(Res.string.weight_imported_note, app)
+            else stringResource(Res.string.weight_imported_note_unknown),
         )
-        RemoveRow(stringResource(R.string.weight_imported_remove), onRemove)
+        RemoveRow(stringResource(Res.string.weight_imported_remove), onRemove)
     }
 }

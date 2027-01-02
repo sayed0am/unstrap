@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -28,11 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink
@@ -43,6 +42,7 @@ import org.openstrap.app.ui.workout.ZONE_NAMES
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.MaxHeartRate
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /**
  * Heart rate zones (board SettingsHeartZones), from Ready's Your zones and the You page: your max heart rate as the
@@ -68,17 +68,17 @@ fun HeartZonesScreen(
         item {
             HaloCard(fill = CardFill.Rows) {
                 NavRow(
-                    HeartZonesCopy.MAX_TITLE, max?.let { stringResource(R.string.glow_zones_bpm_value, it.bpm) },
+                    HeartZonesCopy.MAX_TITLE, max?.let { stringResource(Res.string.glow_zones_bpm_value, it.bpm) },
                     onClick = { if (max != null) settingMax = true }, divider = false,
                 )
-                if (max != null) InfoRow(stringResource(R.string.glow_zones_worked_out_from), HeartZonesCopy.source(max))
+                if (max != null) InfoRow(stringResource(Res.string.glow_zones_worked_out_from), HeartZonesCopy.source(max))
             }
         }
         item {
-            PageGroup(heading = stringResource(R.string.glow_zones_heading), footnote = HeartZonesCopy.NOTE) {
+            PageGroup(heading = stringResource(Res.string.glow_zones_heading), footnote = HeartZonesCopy.NOTE) {
                 (0 until Workouts.ZONES).forEach { z ->
                     ZoneRow(
-                        stringResource(R.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(z), ZONE_NAMES[z]), ZONE_COLORS[z],
+                        stringResource(Res.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(z), ZONE_NAMES[z]), ZONE_COLORS[z],
                         if (max != null) HeartZonesCopy.zoneBpm(zones, z, max.bpm) else "",
                         onClick = { if (max != null) editing = z }, divider = z > 0,
                     )
@@ -113,13 +113,13 @@ private val ZoneRangeInk = Ink.Strong
  */
 @Composable
 private fun ZoneSheet(zone: Int, zones: HeartZones, maxHr: Int, onZones: (HeartZones) -> Unit, onDismiss: () -> Unit) {
-    val title = stringResource(R.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(zone), ZONE_NAMES[zone])
+    val title = stringResource(Res.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(zone), ZONE_NAMES[zone])
     var draft by remember { mutableStateOf(zones) }
     HaloSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onZones(draft); onDismiss() },
+                stringResource(Res.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onZones(draft); onDismiss() },
             )
         },
     ) {
@@ -161,7 +161,7 @@ private fun BpmField(
     Column(verticalArrangement = Arrangement.spacedBy(Space.S2)) {
         if (label != null) Text(label, color = GlowType.noteColor, style = GlowType.secondary)
         HaloStepper(
-            stringResource(R.string.glow_metrics_zone_lower, name), stringResource(R.string.glow_metrics_zone_higher, name),
+            stringResource(Res.string.glow_metrics_zone_lower, name), stringResource(Res.string.glow_metrics_zone_higher, name),
             onLess, onMore, Modifier.fillMaxWidth().padding(vertical = Space.S8), lessEnabled = enabled, moreEnabled = enabled,
         ) {
             if (typing && onType != null) {
@@ -173,12 +173,12 @@ private fun BpmField(
                         singleLine = true, cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
-                    StepperNumber("", stringResource(R.string.glow_unit_bpm))
+                    StepperNumber("", stringResource(Res.string.glow_unit_bpm))
                 }
                 androidx.compose.runtime.SideEffect { focus.requestFocus() }
             } else {
                 StepperNumber(
-                    bpm, stringResource(R.string.glow_unit_bpm),
+                    bpm, stringResource(Res.string.glow_unit_bpm),
                     modifier = if (onType != null) Modifier.clickable { typing = true } else Modifier,
                 )
             }
@@ -196,7 +196,7 @@ private fun MaxSheet(max: MaxHeartRate, onMax: (Int?) -> Unit, onDismiss: () -> 
         onDismiss, HeartZonesCopy.SET_TITLE,
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onMax(value) },
+                stringResource(Res.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onMax(value) },
                 rightEnabled = value != null,
             )
         },

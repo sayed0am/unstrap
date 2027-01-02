@@ -5,7 +5,7 @@ import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
@@ -99,14 +99,14 @@ data class RecoveryWidgetModel(
 ) {
     /** What TalkBack reads for the dotted number: "78, Ready". */
     val scoreDescription: String?
-        get() = score?.let { s -> word?.let { Strings.app.format(R.string.system_widget_score_word, s, it) } ?: s }
+        get() = score?.let { s -> word?.let { PhoneStrings.app.format(R.string.system_widget_score_word, s, it) } ?: s }
 
     companion object {
-        val TITLE: String get() = Strings.app.get(R.string.widget_recovery_name)
-        val YESTERDAY: String get() = Strings.app.get(R.string.system_widget_recovery_yesterday)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.widget_recovery_name)
+        val YESTERDAY: String get() = PhoneStrings.app.get(R.string.system_widget_recovery_yesterday)
 
         /** A figure the night didn't give. */
-        val NO_READING: String get() = Strings.app.get(R.string.system_widget_recovery_no_reading)
+        val NO_READING: String get() = PhoneStrings.app.get(R.string.system_widget_recovery_no_reading)
 
         /**
          * The widget for [today], or [yesterday] with "Yesterday" as the note while this morning's score isn't in.
@@ -114,7 +114,7 @@ data class RecoveryWidgetModel(
          * not worked out (or that failed), which wait like a day with no night yet.
          */
         fun from(
-            today: RecoveryDay?, yesterday: RecoveryDay?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+            today: RecoveryDay?, yesterday: RecoveryDay?, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): RecoveryWidgetModel {
             today?.takeIf { it.shown.value != null }
                 ?.let { return scored(it, strings.get(R.string.system_widget_recovery_this_morning), locale, strings) }
@@ -129,7 +129,7 @@ data class RecoveryWidgetModel(
             return RecoveryWidgetModel(null, title, null, null, null, line, null, emptyList(), emptyList())
         }
 
-        private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: Strings): RecoveryWidgetModel {
+        private fun scored(d: RecoveryDay, note: String, locale: Locale, strings: PhoneStrings): RecoveryWidgetModel {
             val week = d.week.takeIf { w -> w.count { it.second != null } >= 2 }.orEmpty().mapIndexed { i, (day, score) ->
                 RecoveryWeekDay(DayWords.weekdayNarrow(day, locale), score, i == d.week.lastIndex)
             }
@@ -150,7 +150,7 @@ data class RecoveryWidgetModel(
         }
 
         /** Resting heart rate "52 bpm", HRV "64 ms", Sleep score "82". */
-        fun figures(d: RecoveryDay, strings: Strings = Strings.app): List<RecoveryFigure> {
+        fun figures(d: RecoveryDay, strings: PhoneStrings = PhoneStrings.app): List<RecoveryFigure> {
             val none = strings.get(R.string.system_widget_recovery_no_reading)
             fun value(v: String, unit: String) = strings.format(R.string.system_widget_recovery_figure, v, unit)
             return listOf(

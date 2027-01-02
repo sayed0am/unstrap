@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -27,7 +28,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -53,13 +53,13 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Route
+import org.openstrap.ui.words.*
 
 /** OpenFreeMap's dark style: no API key, no cookies; attribution is shown by the map's own button. */
 private const val TILES_STYLE = "https://tiles.openfreemap.org/styles/dark"
@@ -185,7 +185,7 @@ private fun MapCredit(shown: Boolean, bottom: Dp, modifier: Modifier = Modifier)
     val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(Motion.QUICK), label = "map credit")
     if (alpha <= 0f) return
     Text(
-        stringResource(R.string.glow_map_credit), color = Color.White, style = GlowType.noteSmall, maxLines = 1,
+        stringResource(Res.string.glow_map_credit), color = Color.White, style = GlowType.noteSmall, maxLines = 1,
         modifier = modifier
             .padding(end = CREDIT_INFO_MARGIN + CREDIT_INFO_WIDTH, bottom = bottom + CREDIT_LIFT)
             .graphicsLayer { this.alpha = alpha }

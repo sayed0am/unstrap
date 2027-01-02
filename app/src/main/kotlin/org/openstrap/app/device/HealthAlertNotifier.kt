@@ -10,7 +10,7 @@ import java.time.Instant
 import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.BodySignalsCopy
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.core.scores.BodySignals
@@ -25,7 +25,7 @@ class HealthAlertNotifier(private val context: Context) {
 
     init {
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, Strings.app.get(R.string.system_channel_health), NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(CHANNEL, PhoneStrings.app.get(R.string.system_channel_health), NotificationManager.IMPORTANCE_HIGH),
         )
     }
 
@@ -86,7 +86,7 @@ class HealthAlertNotifier(private val context: Context) {
     internal companion object {
         /** The alert's title and text, in the app's language. [at] is when it was raised, epoch seconds. */
         fun words(
-            alert: HealthAlert, at: Long, zone: ZoneId = ZoneId.systemDefault(), strings: Strings = Strings.app,
+            alert: HealthAlert, at: Long, zone: ZoneId = ZoneId.systemDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): Pair<String, String> {
             val (title, text) = when (alert.type) {
                 HealthAlert.Type.HIGH_HEART_RATE ->

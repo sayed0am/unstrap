@@ -49,8 +49,6 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.cos
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.presentation.Units
@@ -70,6 +68,7 @@ import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The story cards a workout shares as (workouts spec 2.9, one system for every kind in mockups/share-cards-system.html):
@@ -155,21 +154,21 @@ internal fun storyCard(
     val chips = listOfNotNull(
         earned.firstOrNull { it.kind == EarnedLine.Kind.Best }?.let { StoryChip(it.text, best = true, met = false) }
             ?: earned.firstOrNull { it.kind == EarnedLine.Kind.Goal }?.let {
-                val text = it.value?.let { v -> strings.format(R.string.glow_share_join, it.text, v) } ?: it.text
+                val text = it.value?.let { v -> strings.format(Res.string.glow_share_join, it.text, v) } ?: it.text
                 StoryChip(text, best = false, met = it.met)
             },
     )
-    val time = StoryStat(Units.length(active), null, strings.get(R.string.glow_share_stat_time))
-    val timeMinutes = StoryStat(minutes, minUnit, strings.get(R.string.glow_share_stat_time))
-    val avg = a.workout.averageHeartRate?.let { StoryStat("$it", null, strings.get(R.string.glow_share_stat_avg_bpm)) }
-    val peak = readings.maxOfOrNull { it.second }?.let { StoryStat("$it", null, strings.get(R.string.glow_share_stat_peak_bpm)) }
-    val kcal = kcalFigure(a)?.let { StoryStat(it, null, strings.get(R.string.glow_share_stat_active_kcal)) }
+    val time = StoryStat(Units.length(active), null, strings.get(Res.string.glow_share_stat_time))
+    val timeMinutes = StoryStat(minutes, minUnit, strings.get(Res.string.glow_share_stat_time))
+    val avg = a.workout.averageHeartRate?.let { StoryStat("$it", null, strings.get(Res.string.glow_share_stat_avg_bpm)) }
+    val peak = readings.maxOfOrNull { it.second }?.let { StoryStat("$it", null, strings.get(Res.string.glow_share_stat_peak_bpm)) }
+    val kcal = kcalFigure(a)?.let { StoryStat(it, null, strings.get(Res.string.glow_share_stat_active_kcal)) }
     return when (family) {
         Workouts.Family.Distance -> {
             val m = summary.distanceMeters?.takeIf { it > 0f }
             if (m != null) {
                 val pace = hero.pace?.let {
-                    StoryStat(it, Units.paceUnit(strings), strings.get(R.string.glow_share_stat_pace))
+                    StoryStat(it, Units.paceUnit(strings), strings.get(Res.string.glow_share_stat_pace))
                 }
                 StoryCard.Run(date, sport, hero.value, hero.unit, listOfNotNull(time, pace, avg), chips)
             } else {
@@ -180,9 +179,9 @@ internal fun storyCard(
         Workouts.Family.Strength -> {
             val lifted = Strength.kgLifted(summary.sets)
             val done = FamilySummary.setsDone(summary.sets)
-            val sets = StoryStat("$done", null, strings.get(R.string.glow_share_stat_sets)).takeIf { done > 0 }
+            val sets = StoryStat("$done", null, strings.get(Res.string.glow_share_stat_sets)).takeIf { done > 0 }
             StoryCard.Lift(
-                date, sport, hero.value, if (lifted != null) strings.get(R.string.glow_share_unit_kg) else hero.unit,
+                date, sport, hero.value, if (lifted != null) strings.get(Res.string.glow_share_unit_kg) else hero.unit,
                 exerciseRows(summary.sets, strings).take(MAX_EXERCISES), listOfNotNull(timeMinutes, sets, avg), chips,
             )
         }
@@ -193,14 +192,14 @@ internal fun storyCard(
             val settled = FamilySummary.settled(readings, a.shownStart, a.end)
             val stats = settled?.let { (from, to) ->
                 listOf(
-                    StoryStat("$from", null, strings.get(R.string.glow_share_stat_bpm_start)),
-                    StoryStat("$to", null, strings.get(R.string.glow_share_stat_bpm_end)),
+                    StoryStat("$from", null, strings.get(Res.string.glow_share_stat_bpm_start)),
+                    StoryStat("$to", null, strings.get(Res.string.glow_share_stat_bpm_end)),
                 )
             } ?: listOfNotNull(avg)
             StoryCard.Calm(date, sport, minutes, minUnit, heartLine(readings), stats, chips)
         }
         Workouts.Family.Games -> {
-            val load = a.workout.trainingLoad?.let { StoryStat("$it", null, strings.get(R.string.glow_share_stat_load)) }
+            val load = a.workout.trainingLoad?.let { StoryStat("$it", null, strings.get(Res.string.glow_share_stat_load)) }
             StoryCard.Game(date, sport, minutes, minUnit, listOfNotNull(load, peak, avg), chips)
         }
     }
@@ -221,21 +220,21 @@ private fun roundsCard(
     val readings = FamilySummary.readings(summary)
     val lines = FamilySummary.rounds(summary.rounds, readings)
     val roundsPeak = lines.mapNotNull { it.peak }.maxOrNull()
-    val peakStat = roundsPeak?.let { StoryStat("$it", null, strings.get(R.string.glow_share_stat_peak_bpm)) } ?: peak.firstOrNull()
+    val peakStat = roundsPeak?.let { StoryStat("$it", null, strings.get(Res.string.glow_share_stat_peak_bpm)) } ?: peak.firstOrNull()
     if (done == 0) {
         val stats = listOfNotNull(peakStat, time)
         return StoryCard.Rounds(date, a.sportName, minutes.first, minutes.second, emptyList(), a.maxHeartRate, stats, chips)
     }
     val work = FamilySummary.workSeconds(summary.rounds)
     val workStat = if (work >= 60) {
-        StoryStat("${work / 60}", strings.get(R.string.glow_unit_min), strings.get(R.string.glow_share_stat_work))
+        StoryStat("${work / 60}", strings.get(Res.string.glow_unit_min), strings.get(Res.string.glow_share_stat_work))
     } else {
-        StoryStat("$work", strings.get(R.string.glow_summary_unit_s), strings.get(R.string.glow_share_stat_work))
+        StoryStat("$work", strings.get(Res.string.glow_summary_unit_s), strings.get(Res.string.glow_share_stat_work))
     }
     val unit = when {
         planned != null && planned >= done ->
-            strings.plural(if (reps) R.plurals.glow_share_unit_of_reps else R.plurals.glow_share_unit_of_rounds, planned, planned)
-        else -> strings.get(if (reps) R.string.glow_share_unit_reps else R.string.glow_share_unit_rounds)
+            strings.plural(if (reps) Res.plurals.glow_share_unit_of_reps else Res.plurals.glow_share_unit_of_rounds, planned, planned)
+        else -> strings.get(if (reps) Res.string.glow_share_unit_reps else Res.string.glow_share_unit_rounds)
     }
     val stats = listOfNotNull(peakStat, workStat, time)
     return StoryCard.Rounds(date, a.sportName, "$done", unit, lines.map { it.peak }, a.maxHeartRate, stats, chips)
@@ -255,11 +254,11 @@ internal fun exerciseRows(sets: List<org.openstrap.core.db.AppWorkoutSet>, strin
         val reps = mine.map { it.reps }.distinct().singleOrNull()
         val top = mine.mapNotNull { it.weightKg }.maxOrNull()
         val count = if (reps != null) {
-            strings.format(R.string.glow_share_row_reps, n, reps)
+            strings.format(Res.string.glow_share_row_reps, n, reps)
         } else {
-            strings.plural(R.plurals.glow_share_sets, n, n)
+            strings.plural(Res.plurals.glow_share_sets, n, n)
         }
-        mine.first().exercise!!.trim() to (top?.let { strings.format(R.string.glow_share_row_top, count, Strength.kgText(it)) } ?: count)
+        mine.first().exercise!!.trim() to (top?.let { strings.format(Res.string.glow_share_row_top, count, Strength.kgText(it)) } ?: count)
     }
 }
 

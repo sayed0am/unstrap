@@ -36,8 +36,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +43,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.commonLifts
@@ -83,6 +82,7 @@ import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 
 /**
@@ -145,9 +145,9 @@ internal fun LiveStrengthScreen(
         battery = (connection as? ConnectionState.Connected)?.batteryPercent, fill = true, pauseWhite = false,
         strapNote = compact && !short,
         paused = { LivePaused(r, liveHeartRate.takeIf { connected }, history, listOf(
-            r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
-            Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to stringResource(R.string.workout_live_figure_kg_lifted),
-            peakHeartRate?.toString() to stringResource(R.string.workout_live_figure_peak_bpm),
+            r.setsCounted.toString() to stringResource(Res.string.workout_live_figure_sets),
+            Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to stringResource(Res.string.workout_live_figure_kg_lifted),
+            peakHeartRate?.toString() to stringResource(Res.string.workout_live_figure_peak_bpm),
         )) },
     ) {
         val moment = steady
@@ -163,7 +163,7 @@ internal fun LiveStrengthScreen(
                     FallingHeart(falling, rule.belowBpm)
                     // Two lines, what the line is and then when rest ends, so they never run into one sentence.
                     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-                        Text(stringResource(R.string.workout_live_sets_falling_description), color = GlowType.noteColor,
+                        Text(stringResource(Res.string.workout_live_sets_falling_description), color = GlowType.noteColor,
                             style = GlowType.noteSmall)
                         Text(WorkoutCopy.restRule(rule.belowBpm), color = RestColor, style = GlowType.noteSmall)
                     }
@@ -171,7 +171,7 @@ internal fun LiveStrengthScreen(
                     LiveBpmRow(
                         bpm, r.maxHeartRate, connected, zoneSeconds,
                         unit = moment.drop?.takeIf { it > 0 && bpm != null }
-                            ?.let { stringResource(R.string.workout_live_bpm_down_unit, it) },
+                            ?.let { stringResource(Res.string.workout_live_bpm_down_unit, it) },
                     )
                 }
             } else if (!compact) LiveHeartCard(
@@ -184,24 +184,24 @@ internal fun LiveStrengthScreen(
                 val kg = Strength.kgLifted(r.sets)?.let { Strength.kgText(it) }
                 val avg = history.takeIf { it.isNotEmpty() }?.let { h -> h.sumOf { it.second } / h.size }
                 LiveFigures(listOf(
-                    kg to stringResource(R.string.workout_live_figure_kg_lifted),
-                    r.setsCounted.toString() to stringResource(R.string.workout_live_figure_sets),
-                    avg?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
+                    kg to stringResource(Res.string.workout_live_figure_kg_lifted),
+                    r.setsCounted.toString() to stringResource(Res.string.workout_live_figure_sets),
+                    avg?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm),
                 ))
             }
         }
         when {
             r.inSet -> HaloButton(
-                stringResource(R.string.workout_live_sets_set_done), { haptics.perform(HapticEvent.SetDone); onSetDone() },
+                stringResource(Res.string.workout_live_sets_set_done), { haptics.perform(HapticEvent.SetDone); onSetDone() },
                 Modifier.fillMaxWidth(), HaloButtonVariant.Primary, HaloButtonSize.Main, icon = AppIcons.Tick02,
             )
             else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonSpec.PairGap)) {
                 if (r.resting) HaloButton(
-                    stringResource(R.string.workout_live_sets_add_30_s), onExtendRest, Modifier.width(96.dp),
+                    stringResource(Res.string.workout_live_sets_add_30_s), onExtendRest, Modifier.width(96.dp),
                     HaloButtonVariant.Secondary, HaloButtonSize.Main,
                 )
                 HaloButton(
-                    stringResource(R.string.workout_live_sets_start_set, moment.setNumber), onStartSet, Modifier.weight(1f),
+                    stringResource(Res.string.workout_live_sets_start_set, moment.setNumber), onStartSet, Modifier.weight(1f),
                     HaloButtonVariant.Primary, HaloButtonSize.Main, icon = AppIcons.PlayFill,
                 )
             }
@@ -209,7 +209,7 @@ internal fun LiveStrengthScreen(
         val target = r.workout.setsTarget
         if (!compact && target != null && moment.done >= target && !r.inSet) {
             Text(
-                pluralStringResource(R.plurals.workout_live_sets_all_done, target, target), color = GlowType.noteColor,
+                pluralStringResource(Res.plurals.workout_live_sets_all_done, target, target), color = GlowType.noteColor,
                 style = GlowType.secondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
             )
         }
@@ -246,38 +246,40 @@ private fun StrengthHero(
         when {
             r.inSet -> HeroTitle(WorkoutCopy.setOf(moment.setNumber, r.workout.setsTarget), null, tint) { ExercisePill(r.exercise, onName) }
             resting -> HeroTitle(
-                stringResource(R.string.workout_live_sets_rest_title),
-                stringResource(R.string.workout_live_sets_after, WorkoutCopy.setOf(moment.done, r.workout.setsTarget)), tint,
+                stringResource(Res.string.workout_live_sets_rest_title),
+                stringResource(Res.string.workout_live_sets_after, WorkoutCopy.setOf(moment.done, r.workout.setsTarget)), tint,
             )
             else -> HeroTitle(
-                stringResource(if (moment.setNumber == 1) R.string.workout_live_sets_ready_first else R.string.workout_live_sets_rest_over),
+                stringResource(
+                    if (moment.setNumber == 1) Res.string.workout_live_sets_ready_first else Res.string.workout_live_sets_rest_over,
+                ),
                 null, tint,
             ) { ExercisePill(r.exercise, onName) }
         }
         SetSegments(r.sets.count { it.end != null }, r.workout.setsTarget)
         when {
             r.inSet -> {
-                DotClock({ dotClock(now().setSeconds) }, stringResource(R.string.workout_live_sets_in_this_set), tint)
+                DotClock({ dotClock(now().setSeconds) }, stringResource(Res.string.workout_live_sets_in_this_set), tint)
                 val rest = Strength.Rest.parse(r.workout.rest) ?: Strength.Rest.DEFAULT
-                HeroLine(stringResource(R.string.workout_live_sets_set_line,
+                HeroLine(stringResource(Res.string.workout_live_sets_set_line,
                     org.openstrap.app.ui.workout.StartCopy.restText(rest.seconds)), tint)
             }
             resting -> {
-                DotClock({ dotClock((now().restLeft ?: 0).coerceAtLeast(0)) }, stringResource(R.string.workout_live_unit_left), tint)
+                DotClock({ dotClock((now().restLeft ?: 0).coerceAtLeast(0)) }, stringResource(Res.string.workout_live_unit_left), tint)
                 val next = r.exercise?.lowercase()?.let { e -> listOfNotNull(e, moment.nextLoad).joinToString(" ") }
-                    ?.let { stringResource(R.string.workout_live_sets_next_set_exercise, moment.setNumber, it) }
-                    ?: stringResource(R.string.workout_live_sets_next_set, moment.setNumber)
+                    ?.let { stringResource(Res.string.workout_live_sets_next_set_exercise, moment.setNumber, it) }
+                    ?: stringResource(Res.string.workout_live_sets_next_set, moment.setNumber)
                 // Name it stays through the rest, where the next sets are named.
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Space.S12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.weight(1f)) { HeroLine(stringResource(R.string.workout_live_sets_next_line, next), tint) }
+                    Box(Modifier.weight(1f)) { HeroLine(stringResource(Res.string.workout_live_sets_next_line, next), tint) }
                     ExercisePill(r.exercise, onName)
                 }
             }
-            else -> HeroLine(stringResource(R.string.workout_live_sets_next_tap_start, WorkoutCopy.setOf(moment.setNumber,
+            else -> HeroLine(stringResource(Res.string.workout_live_sets_next_tap_start, WorkoutCopy.setOf(moment.setNumber,
                 r.workout.setsTarget)), tint)
         }
     }
@@ -298,7 +300,7 @@ private fun FallingHeart(readings: List<Pair<Long, Int>>, level: Int?) {
     val hi = readings.maxOf { it.second } + 5
     val from = readings.first().first
     val to = maxOf(readings.last().first, from + 60)
-    val described = stringResource(R.string.workout_live_sets_falling_description)
+    val described = stringResource(Res.string.workout_live_sets_falling_description)
     Canvas(Modifier.fillMaxWidth().height(72.dp).semantics { contentDescription = described }) {
         // With a level to reach the line takes the first 63 percent of the width and the rest is the run toward it;
         // without one (rest on the clock) there is no run, so the line spans the band.
@@ -348,9 +350,9 @@ private fun SetSegments(done: Int, target: Int?) {
     // With no set count, a couple more than done: a lone full-width bar would read as a finished set.
     val total = maxOf(target ?: (done + OPEN_SETS_AHEAD), done + 1)
     val described = target?.let {
-        pluralStringResource(R.plurals.workout_live_sets_dots_description_to_go, done, done, (it - done).coerceAtLeast(0))
+        pluralStringResource(Res.plurals.workout_live_sets_dots_description_to_go, done, done, (it - done).coerceAtLeast(0))
     }
-        ?: pluralStringResource(R.plurals.workout_live_sets_dots_description, done, done)
+        ?: pluralStringResource(Res.plurals.workout_live_sets_dots_description, done, done)
     org.openstrap.app.ui.glow.HaloProgressSegments(total, done, Modifier.semantics { contentDescription = described })
 }
 
@@ -359,7 +361,7 @@ private fun SetSegments(done: Int, target: Int?) {
 private fun ExercisePill(name: String?, onClick: () -> Unit) {
     val shape = CircleShape
     Text(
-        name ?: stringResource(R.string.workout_live_sets_name_it), color = Color.White, style = GlowType.secondary, maxLines = 1,
+        name ?: stringResource(Res.string.workout_live_sets_name_it), color = Color.White, style = GlowType.secondary, maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.minimumInteractiveComponentSize().clip(shape).background(Ink.Scrim).pressClickable(onClick, shape)
             .padding(horizontal = Space.S12, vertical = Space.S8),
@@ -377,7 +379,7 @@ private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, 
     // The peaks scan the readings, so they're worked out when a set or the readings change, not on every pass.
     val peaks = remember(done, history) { done.map { Strength.peak(history, it.start, it.end ?: it.start) } }
     // A set whose log card was skipped has no reps: say so rather than show only its time.
-    val skippedWord = stringResource(R.string.workout_live_sets_skipped)
+    val skippedWord = stringResource(Res.string.workout_live_sets_skipped)
     val zones = LocalHeartZones.current
     Column(Modifier.fillMaxWidth()) {
         done.forEachIndexed { i, s ->
@@ -385,7 +387,7 @@ private fun DoneSets(sets: List<AppWorkoutSet>, history: List<Pair<Long, Int>>, 
                 Modifier.fillMaxWidth().padding(vertical = Space.S8), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S12),
             ) {
-                Text(stringResource(R.string.workout_live_sets_row, s.index + 1), color = GlowType.noteColor,
+                Text(stringResource(Res.string.workout_live_sets_row, s.index + 1), color = GlowType.noteColor,
                     style = GlowType.secondary, maxLines = 1)
                 val load = if (logSets && s.reps == null && s.index != pending) skippedWord else WorkoutCopy.setLoad(s)
                 Text(load, color = Color.White, style = GlowType.secondary, maxLines = 1,
@@ -429,38 +431,40 @@ private fun LogCard(
     val time = workoutClock((set.end ?: set.start) - set.start)
     val left = restLeft()?.let { workoutClock(it.coerceAtLeast(0)) }
     val note = when {
-        peak != null && left != null -> stringResource(R.string.workout_live_log_note_peak_rest, time, peak, left)
-        peak != null -> stringResource(R.string.workout_live_log_note_peak, time, peak)
-        left != null -> stringResource(R.string.workout_live_log_note_rest, time, left)
-        else -> stringResource(R.string.workout_live_log_note, time)
+        peak != null && left != null -> stringResource(Res.string.workout_live_log_note_peak_rest, time, peak, left)
+        peak != null -> stringResource(Res.string.workout_live_log_note_peak, time, peak)
+        left != null -> stringResource(Res.string.workout_live_log_note_rest, time, left)
+        else -> stringResource(Res.string.workout_live_log_note, time)
     }
-    HaloSheet(onSkip, stringResource(R.string.workout_live_log_title, set.index + 1), note = note) {
-        Text(set.exercise ?: stringResource(R.string.workout_live_log_numbered_set), color = Color.White, style = GlowType.body)
+    HaloSheet(onSkip, stringResource(Res.string.workout_live_log_title, set.index + 1), note = note) {
+        Text(set.exercise ?: stringResource(Res.string.workout_live_log_numbered_set), color = Color.White, style = GlowType.body)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             LogCard(
-                stringResource(R.string.workout_live_log_reps), reps.toString(), stringResource(R.string.workout_live_log_fewer_reps),
-                stringResource(R.string.workout_live_log_more_reps), Modifier.weight(1f),
+                stringResource(Res.string.workout_live_log_reps), reps.toString(), stringResource(Res.string.workout_live_log_fewer_reps),
+                stringResource(Res.string.workout_live_log_more_reps), Modifier.weight(1f),
                 { reps = Strength.stepReps(reps, -1) }, { reps = Strength.stepReps(reps, 1) },
             )
             LogCard(
-                stringResource(R.string.workout_live_log_kg), Strength.kgText(kg), stringResource(R.string.workout_live_log_less_weight),
-                stringResource(R.string.workout_live_log_more_weight), Modifier.weight(1f),
+                stringResource(Res.string.workout_live_log_kg),
+                Strength.kgText(kg), stringResource(Res.string.workout_live_log_less_weight),
+                stringResource(Res.string.workout_live_log_more_weight), Modifier.weight(1f),
                 { kg = Strength.stepKg(kg, -1) }, { kg = Strength.stepKg(kg, 1) },
             )
         }
         Text(
-            stringResource(if (hadLast) R.string.workout_live_log_filled else R.string.workout_live_log_unfilled), color = Ink.Secondary,
+            stringResource(if (hadLast) Res.string.workout_live_log_filled else Res.string.workout_live_log_unfilled), color =
+                Ink.Secondary,
             style = GlowType.secondary,
         )
         ButtonPair(
-            stringResource(R.string.workout_live_log_skip),
+            stringResource(Res.string.workout_live_log_skip),
             onSkip,
-            stringResource(R.string.workout_live_log_save),
+            stringResource(Res.string.workout_live_log_save),
             { onSave(set.exercise, reps, kg) },
             leftIcon = AppIcons.X,
             rightIcon = AppIcons.Tick02,
         )
-        HaloButton(stringResource(R.string.workout_live_log_next_exercise), onNextExercise, Modifier.fillMaxWidth(), icon = AppIcons.Plus)
+        HaloButton(stringResource(Res.string.workout_live_log_next_exercise), onNextExercise, Modifier.fillMaxWidth(), icon = AppIcons.Plus)
     }
 }
 
@@ -493,7 +497,9 @@ private fun LogCard(
 @Composable
 private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
-    HaloSheet(onDismiss, stringResource(R.string.workout_live_exercise_title), note = stringResource(R.string.workout_live_exercise_note)) {
+    HaloSheet(
+        onDismiss, stringResource(Res.string.workout_live_exercise_title), note = stringResource(Res.string.workout_live_exercise_note),
+    ) {
         BasicTextField(
             typed, { typed = it }, Modifier.fillMaxWidth(), singleLine = true,
             textStyle = GlowType.body.copy(color = Color.White), cursorBrush = SolidColor(Color.White),
@@ -506,13 +512,13 @@ private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?
                 ) {
                     Box(Modifier.weight(1f)) {
                         if (typed.isEmpty()) Text(
-                            stringResource(R.string.workout_live_exercise_type), color = Ink.Secondary,
+                            stringResource(Res.string.workout_live_exercise_type), color = Ink.Secondary,
                             style = GlowType.body,
                         )
                         field()
                     }
                     if (typed.isNotBlank()) Icon(
-                        AppIcons.Tick02, stringResource(R.string.workout_live_exercise_use), tint = Color.White,
+                        AppIcons.Tick02, stringResource(Res.string.workout_live_exercise_use), tint = Color.White,
                         // 48 dp to tap, the mark drawn 20 dp as before, and moved out so it stays where it was.
                         modifier = Modifier.offset(x = 10.dp).size(48.dp).clip(CircleShape)
                             .pressClickable({ onPick(typed) }, CircleShape).padding(Space.S12),
@@ -522,7 +528,7 @@ private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?
         )
         val names = Strength.exerciseList(used, Strength.commonLifts)
             .filter { typed.isBlank() || it.contains(typed.trim(), ignoreCase = true) }
-        val nowLabel = stringResource(R.string.workout_live_exercise_now)
+        val nowLabel = stringResource(Res.string.workout_live_exercise_now)
         Column {
             names.forEachIndexed { i, name ->
                 val picked = name.equals(current, ignoreCase = true)
@@ -533,7 +539,7 @@ private fun ExerciseSheet(current: String?, used: List<String>, onPick: (String?
             }
         }
         if (current != null) HaloButton(
-            stringResource(R.string.workout_live_exercise_no_name), { onPick(null) }, Modifier.fillMaxWidth(), icon = AppIcons.X,
+            stringResource(Res.string.workout_live_exercise_no_name), { onPick(null) }, Modifier.fillMaxWidth(), icon = AppIcons.X,
         )
     }
 }

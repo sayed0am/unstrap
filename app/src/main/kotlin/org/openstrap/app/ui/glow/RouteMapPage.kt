@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -42,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,10 +50,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.openstrap.app.R
 import org.openstrap.app.export.GpxShare
 import org.openstrap.app.export.GpxWriter
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.maps.RouteSnapper
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
@@ -68,6 +66,7 @@ import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SplitRow
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.ui.words.*
 
 /*
  * A finished GPS workout's route map (boards HaloRouteMap to HaloRouteMapNotOnRoads), opened from the route card in the
@@ -111,14 +110,14 @@ internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPa
             TopBar(summary, model::close, Modifier.padding(top = top, start = Space.S16, end = Space.S16))
             if (!follow) {
                 HaloChip(
-                    stringResource(R.string.glow_route_map_fit), { follow = true },
+                    stringResource(Res.string.glow_route_map_fit), { follow = true },
                     Modifier.align(Alignment.TopCenter).padding(top = top + 60.dp), icon = AppIcons.Route01,
                 )
             }
             // White while it is on, translucent near black over the map otherwise, as on the live map.
             HaloIconButton(
                 AppIcons.MapFold,
-                stringResource(if (model.routeOnly) R.string.workout_live_map_show_map else R.string.workout_live_map_route_only),
+                stringResource(if (model.routeOnly) Res.string.workout_live_map_show_map else Res.string.workout_live_map_route_only),
                 { model.routeOnly = !model.routeOnly },
                 Modifier.align(Alignment.BottomEnd).padding(end = Space.S16, bottom = PANEL_OVERLAP + 44.dp),
                 variant = if (model.routeOnly) HaloIconVariant.Primary else HaloIconVariant.Glass,
@@ -148,7 +147,7 @@ internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPa
 private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(48.dp)) {
         HaloIconButton(
-            AppIcons.X, stringResource(R.string.glow_close), onClose,
+            AppIcons.X, stringResource(Res.string.glow_close), onClose,
             Modifier.align(Alignment.CenterStart), variant = HaloIconVariant.Glass,
         )
         val a = summary.analysis
@@ -158,7 +157,7 @@ private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifie
                 .padding(horizontal = Space.S12, vertical = Space.S4),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.glow_summary_route), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_summary_route), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
             Text(
                 listOfNotNull(a.sportName, distance).joinToString(", "), color = GlowType.noteColor, style = GlowType.noteSmall,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -173,10 +172,10 @@ private fun TopBar(summary: PhoneSummary, onClose: () -> Unit, modifier: Modifie
 private fun GpxButton(summary: PhoneSummary, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val failed = stringResource(R.string.glow_route_map_gpx_failed)
+    val failed = stringResource(Res.string.glow_route_map_gpx_failed)
     val a = summary.analysis
     HaloChip(
-        stringResource(R.string.glow_route_map_gpx),
+        stringResource(Res.string.glow_route_map_gpx),
         {
             scope.launch {
                 @Suppress("InjectDispatcher") // a one-off file write from a tap, nothing to test it with
@@ -199,12 +198,12 @@ private fun Splits(rows: List<SplitRow>, selected: Int?, maxHr: Int, onPick: (In
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.glow_summary_splits), color = Color.White, style = GlowType.cardTitle,
+                stringResource(Res.string.glow_summary_splits), color = Color.White, style = GlowType.cardTitle,
                 maxLines = 1,
             )
             Spacer(Modifier.width(Space.S12))
             Text(
-                stringResource(if (selected == null) R.string.glow_route_map_pick_hint else R.string.glow_route_map_unpick_hint),
+                stringResource(if (selected == null) Res.string.glow_route_map_pick_hint else Res.string.glow_route_map_unpick_hint),
                 color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End, modifier = Modifier.weight(1f),
             )
@@ -246,7 +245,7 @@ private fun PickedSplit(row: SplitRow, maxHr: Int) {
     HaloCard(Modifier.heightIn(min = 48.dp), size = HaloCardSize.Strip) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.glow_route_map_split_in, row.name, row.time), color = Color.White,
+                stringResource(Res.string.glow_route_map_split_in, row.name, row.time), color = Color.White,
                 style = GlowType.secondary.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
@@ -256,7 +255,7 @@ private fun PickedSplit(row: SplitRow, maxHr: Int) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(zoneColor(it, maxHr, heartZones)))
                 Spacer(Modifier.width(Space.S8))
                 Text(
-                    stringResource(R.string.glow_route_map_split_heart, it, HeartZonesCopy.zoneName(zone)), color = GlowType.noteColor,
+                    stringResource(Res.string.glow_route_map_split_heart, it, HeartZonesCopy.zoneName(zone)), color = GlowType.noteColor,
                     style = GlowType.noteSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1,
                 )
             }
@@ -284,7 +283,7 @@ private fun lastSplitRow(summary: PhoneSummary, legs: List<Route.Leg>, last: Rou
     val meters = measured?.let { it - Units.splitMeters.toFloat() * i }?.takeIf { it > 0f } ?: last.meters.toFloat()
     val distance = Units.distance(meters, Units.Precision.Workout) ?: Units.minorText(meters)
     return SplitRow(
-        Strings.app.format(R.string.workout_summary_split_last, distance), Units.workoutClock(last.seconds),
+        Strings.app.format(Res.string.workout_summary_split_last, distance), Units.workoutClock(last.seconds),
         WorkoutCopy.averageOver(summary.history, from, last.endT), last.seconds, SplitRow.Kind.Last,
     )
 }
@@ -297,20 +296,20 @@ private fun LineChoice(line: RouteLine) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.glow_route_map_line), color = GlowType.noteColor, style = GlowType.body,
+                stringResource(Res.string.glow_route_map_line), color = GlowType.noteColor, style = GlowType.body,
                 maxLines = 1, modifier = Modifier.width(56.dp),
             )
             GlowSegments(
-                listOf(stringResource(R.string.glow_route_map_roads), stringResource(R.string.glow_route_map_gps)),
+                listOf(stringResource(Res.string.glow_route_map_roads), stringResource(Res.string.glow_route_map_gps)),
                 if (line.drawnAsRoads) 0 else 1, { choose(it == 0) }, Modifier.weight(1f),
             )
         }
         val note = when {
-            !roads -> R.string.glow_route_map_note_gps
-            line.matching -> R.string.glow_route_map_note_matching
-            line.outcome is RouteSnapper.Outcome.Snapped -> R.string.glow_route_map_note_roads
-            line.outcome == RouteSnapper.Outcome.NotOnRoads -> R.string.glow_route_map_note_not_on_roads
-            else -> R.string.glow_route_map_note_offline
+            !roads -> Res.string.glow_route_map_note_gps
+            line.matching -> Res.string.glow_route_map_note_matching
+            line.outcome is RouteSnapper.Outcome.Snapped -> Res.string.glow_route_map_note_roads
+            line.outcome == RouteSnapper.Outcome.NotOnRoads -> Res.string.glow_route_map_note_not_on_roads
+            else -> Res.string.glow_route_map_note_offline
         }
         Text(
             stringResource(note), color = GlowType.noteColor, style = GlowType.noteSmall,

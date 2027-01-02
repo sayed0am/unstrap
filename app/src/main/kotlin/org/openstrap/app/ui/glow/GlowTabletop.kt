@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.presentation.DayClock
@@ -15,15 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.ui.glow.draw.GlowMotion
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.glow.draw.chart
+import org.openstrap.ui.words.*
 
 /**
  * The top half of a foldable standing half-open on a table: your heart rate, big enough to read from across
@@ -42,20 +41,20 @@ fun GlowTabletopHeart(
         HaloCard(Modifier.fillMaxSize(), tone = CardTone.lit(style)) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                 HaloTitle(
-                    stringResource(R.string.glow_tabletop_heart_rate),
-                    note = stringResource(if (live == null) R.string.glow_tabletop_latest else R.string.glow_tabletop_live),
+                    stringResource(Res.string.glow_tabletop_heart_rate),
+                    note = stringResource(if (live == null) Res.string.glow_tabletop_latest else Res.string.glow_tabletop_live),
                 )
                 Row(verticalAlignment = Alignment.Bottom) {
                     HaloBigNumber(now?.toString() ?: "-", BigNumber.Tabletop)
                     Column(Modifier.padding(start = Space.S12).weight(1f)) {
                         Text(
-                            stringResource(R.string.glow_unit_bpm), color = Ink.Secondary, style = GlowType.cardTitle,
+                            stringResource(Res.string.glow_unit_bpm), color = Ink.Secondary, style = GlowType.cardTitle,
                             maxLines = 1,
                         )
                     }
                     state.restingHeartRate?.let {
                         Text(
-                            stringResource(R.string.glow_tabletop_resting, it), color = Ink.Strong,
+                            stringResource(Res.string.glow_tabletop_resting, it), color = Ink.Strong,
                             style = GlowType.body,
                         )
                     }
@@ -64,9 +63,8 @@ fun GlowTabletopHeart(
                     val values = remember(state.heartRate, state.dayStart, state.dayEnd) {
                         bucket(state.heartRate, state.dayStart..state.dayEnd, 5 * 60)
                     }
-                    val resources = LocalResources.current
                     GlowLineChart(values, height = GlowLayout.ChartHeight, labels = DayClock.HOUR_LABELS) { _, v ->
-                        resources.getString(R.string.glow_tabletop_bpm, v.toInt())
+                        Strings.app.format(Res.string.glow_tabletop_bpm, v.toInt())
                     }
                 }
             }

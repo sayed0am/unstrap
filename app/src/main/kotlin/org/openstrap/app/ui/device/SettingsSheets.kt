@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloStepper
 import org.openstrap.app.ui.glow.StepperSize
@@ -20,14 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.ChoiceRow
 import org.openstrap.app.ui.glow.GlowSegments
 import org.openstrap.app.ui.glow.HaloSheet
+import org.openstrap.ui.words.*
 
 /*
  * The picker sheets of the settings pages (HaloProfileAgeSheet, HaloQuietHoursSheet and HaloSleepGoalSheet boards, rules B4):
@@ -69,12 +69,12 @@ internal fun StepperSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(value) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(value) },
             )
         },
     ) {
         HaloStepper(
-            stringResource(R.string.you_sheet_less), stringResource(R.string.you_sheet_more),
+            stringResource(Res.string.you_sheet_less), stringResource(Res.string.you_sheet_more),
             { value = (value - step).coerceIn(range) }, { value = (value + step).coerceIn(range) },
             modifier.fillMaxWidth().padding(vertical = Space.S8),
             lessEnabled = value > range.first, moreEnabled = value < range.last,
@@ -101,7 +101,7 @@ internal fun SegmentSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
                 rightEnabled = picked in options.indices,
             )
         },
@@ -129,7 +129,7 @@ internal fun RadioSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save), { onSave(picked) },
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
                 rightEnabled = picked in options.indices,
             )
         },

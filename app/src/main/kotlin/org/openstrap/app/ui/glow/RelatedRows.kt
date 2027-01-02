@@ -5,8 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.StressLevel
@@ -24,6 +23,7 @@ import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
 import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.words.*
 
 /**
  * Related metrics as list rows, each with the day's value and its word against your normal, opening its detail. With
@@ -54,7 +54,7 @@ internal fun RelatedList(
 /** The "Related" list at the foot of a detail: the details next to this one, each a row opening it. */
 @Composable
 internal fun RelatedPanel(content: @Composable ColumnScope.() -> Unit) =
-    DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_metrics_related), content = content)
+    DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_metrics_related), content = content)
 
 /** A score as a related row: its [value] and [word] beside its name and icon, opening its detail. */
 @Composable
@@ -95,7 +95,7 @@ private fun ActivityScoreRow(
                     org.openstrap.app.ui.dashboard.CaloriesCopy.rowLine(
                         active ?: 0, org.openstrap.app.ui.dashboard.LocalGoals.current.calories, kotlin.math.round(it.totalKcal).toInt(),
                     )
-                } ?: stringResource(R.string.glow_activity_add_profile_to_see),
+                } ?: stringResource(Res.string.glow_activity_add_profile_to_see),
                 divider, onOpen,
             )
         }
@@ -120,7 +120,7 @@ internal fun SleepScoreRow(state: DayUiState, divider: Boolean, onOpen: (Detail)
     ScoreRow(
         Score.Sleep, org.openstrap.ui.theme.MetricColors.sleepDeep, score?.toString(),
         score?.let(org.openstrap.app.presentation.TabCopy::sleepScoreWord)
-            ?: if (state.sleep != null) stringResource(R.string.glow_sleep_no_score) else NO_NIGHT_VALUE,
+            ?: if (state.sleep != null) stringResource(Res.string.glow_sleep_no_score) else NO_NIGHT_VALUE,
         divider, onOpen,
     )
 }
@@ -166,7 +166,7 @@ internal fun RelatedMetricRow(
         when {
             v == null -> NO_VALUE
             // Blood oxygen on a night page is the night's average.
-            night && m == Metric.Spo2 -> stringResource(R.string.glow_today_spo2_night_average)
+            night && m == Metric.Spo2 -> stringResource(Res.string.glow_today_spo2_night_average)
             // A night signal whose normal is still forming says so, with the count, as on every tab.
             night && normal == null -> SleepCopy.learning(state, m)
             // The time shows once the reading is an hour old or more.

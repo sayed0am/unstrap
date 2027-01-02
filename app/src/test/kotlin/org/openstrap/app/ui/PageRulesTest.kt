@@ -70,8 +70,8 @@ class PageRulesTest {
         // (HaloProfile board: Sex is a value row that opens Female and Male as segments, with Cancel and Save).
         val profile = SourceTree.screens.getValue("device/ProfileScreen.kt").readText()
         assertTrue("no round sex buttons", "SexToggle" !in profile && "GenderFemale" !in profile && "GenderMale" !in profile)
-        // The words are in res/values (i18n), so the segments read them from there.
-        val segments = Regex("""SegmentSheet\(\s*stringResource\(R\.string\.you_profile_row_sex\),\s*listOf\(stringResource\(R\.string\.you_profile_sex_female\), stringResource\(R\.string\.you_profile_sex_male\)\)""")
+        // The words are in :ui's resources, so the segments read them from there.
+        val segments = Regex("""SegmentSheet\(\s*stringResource\(Res\.string\.you_profile_row_sex\),\s*listOf\(stringResource\(Res\.string\.you_profile_sex_female\), stringResource\(Res\.string\.you_profile_sex_male\)\)""")
         assertTrue("Female and Male as segments", segments.containsMatchIn(profile))
     }
 

@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -28,7 +27,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.glow.draw.ChartInk
@@ -42,6 +40,7 @@ import org.openstrap.app.ui.glow.draw.lineChartGeometry
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /*
  * The line and trend charts: the day line, the ghost line, the trend dots, the plain line and the peak bars.
@@ -80,7 +79,6 @@ fun GlowLineChart(
 ) {
     val m = rememberTextMeasurer()
     // Read while drawing: the average is only known there.
-    val resources = LocalResources.current
     var touchX by remember { mutableStateOf<Float?>(null) }
     var width by remember { mutableStateOf(0f) }
     val inset = with(androidx.compose.ui.platform.LocalDensity.current) { 7.dp.toPx() }
@@ -104,7 +102,7 @@ fun GlowLineChart(
                 ) ?: return@drawWithCache nothing()
                 val paths = lineChartPaths(g, color, density)
                 val average = if (showAverage) {
-                    m.measure(resources.getString(R.string.glow_metrics_chart_average, format(g.average)), averageText)
+                    m.measure(Strings.app.format(Res.string.glow_metrics_chart_average, format(g.average)), averageText)
                 } else {
                     null
                 }

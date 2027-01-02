@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
@@ -78,14 +78,14 @@ data class StepsWidgetModel(
 
     /** What TalkBack reads for the dotted number, in the phone's language: "8,432 steps today, 84% of your goal". */
     val description: String
-        get() = Strings.app.plural(
+        get() = PhoneStrings.app.plural(
             R.plurals.system_widget_steps_description, steps, Units.count(steps.toLong()), share.replaceFirstChar { it.lowercase() },
         )
 
     companion object {
-        val TITLE: String get() = Strings.app.get(R.string.widget_steps_name)
-        val TODAY: String get() = Strings.app.get(R.string.system_widget_steps_today)
-        val THIS_WEEK: String get() = Strings.app.get(R.string.system_widget_this_week)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.widget_steps_name)
+        val TODAY: String get() = PhoneStrings.app.get(R.string.system_widget_steps_today)
+        val THIS_WEEK: String get() = PhoneStrings.app.get(R.string.system_widget_this_week)
 
         /**
          * The widget for [today] at [hour]: [steps] so far (the live total, as Today's card shows it), the day's
@@ -94,7 +94,7 @@ data class StepsWidgetModel(
          */
         fun from(
             today: LocalDate, steps: Int, hourly: List<Float>, hour: Int, goal: Int, past: Map<LocalDate, Int>,
-            locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+            locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): StepsWidgetModel {
             val line = Summaries.runningSteps(hourly, hour)
             val week = week(today, steps, goal, past, locale)
@@ -146,12 +146,12 @@ data class StepsWidgetModel(
         }
 
         /** "1,568 to go", or "Goal met" from the goal on. */
-        fun toGo(steps: Int, goal: Int, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
+        fun toGo(steps: Int, goal: Int, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app): String =
             if (steps >= goal) strings.get(R.string.system_widget_steps_goal_met)
             else strings.format(R.string.system_widget_steps_to_go, Units.count((goal - steps).toLong(), locale))
 
         /** "Goal met 2 of 6 days", "Goal met 0 of 1 day". */
-        fun weekLine(met: Int, of: Int, strings: Strings = Strings.app): String =
+        fun weekLine(met: Int, of: Int, strings: PhoneStrings = PhoneStrings.app): String =
             strings.format(R.string.system_widget_steps_week, met, strings.plural(R.plurals.system_widget_steps_days, of, of))
 
         /** The days of [today]'s week, from [locale]'s first day ([Weeks]), each as it stands against [goal]. */

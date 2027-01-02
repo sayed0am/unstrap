@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
@@ -23,6 +21,7 @@ import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * A badge or a personal best on its own, in a sheet over Goals and bests or All badges (rules A4, boards HaloBadgeSheet
@@ -47,12 +46,13 @@ internal fun BadgeSheet(badge: Rewards.Badge, view: RewardsView, onDismiss: () -
             Medal(badgeLook(badge, view.face(badge)), TokenSize.Sheet.size, locked = row == null, lit = lit)
             SheetTokenLine(groupName(badge.group))
         },
-        footer = { HaloButton(stringResource(R.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
+        footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         howToEarn(badge)?.let { SheetTokenLine(it, Ink.Strong, GlowType.body) }
         when {
             row != null -> HaloTag(
-                stringResource(R.string.glow_goals_earned_on, RewardsCopy.dayLong(row.earnedAt)), variant = TagVariant.Status, color = ink,
+                stringResource(Res.string.glow_goals_earned_on, RewardsCopy.dayLong(row.earnedAt)), variant =
+                    TagVariant.Status, color = ink,
             )
             progress != null -> Column(
                 Modifier.fillMaxWidth().padding(horizontal = Space.S24),
@@ -61,10 +61,10 @@ internal fun BadgeSheet(badge: Rewards.Badge, view: RewardsView, onDismiss: () -
                 HaloProgress(progress.first.toFloat() / progress.second, Modifier.fillMaxWidth(), ink)
                 SheetTokenLine(RewardsCopy.progressLine(progress.first, progress.second, badge.unit), Color.White)
             }
-            else -> SheetTokenLine(stringResource(R.string.glow_goals_not_earned))
+            else -> SheetTokenLine(stringResource(Res.string.glow_goals_not_earned))
         }
         if (countsWorkouts(badge)) {
-            SheetTokenLine(stringResource(R.string.glow_goals_counts_rule), GlowType.footnoteColor, GlowType.footnote)
+            SheetTokenLine(stringResource(Res.string.glow_goals_counts_rule), GlowType.footnoteColor, GlowType.footnote)
         }
     }
 }
@@ -81,18 +81,18 @@ internal fun BestSheet(kind: String, view: RewardsView, onDismiss: () -> Unit) {
         onDismiss, RewardsCopy.bestTitle(kind), variant = HaloSheetVariant.Token,
         lead = {
             Medal(bestLook(kind), TokenSize.Sheet.size, locked = best == null, lit = lit)
-            SheetTokenLine(stringResource(R.string.glow_goals_personal_bests))
+            SheetTokenLine(stringResource(Res.string.glow_goals_personal_bests))
         },
-        footer = { HaloButton(stringResource(R.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
+        footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         if (best != null) {
             Text(RewardsCopy.bestValue(kind, best.value), color = Color.White, style = GlowType.goalValue, maxLines = 1)
             HaloTag(whenSet(best, view), variant = TagVariant.Status, color = bestInk(kind))
         } else {
-            SheetTokenLine(stringResource(R.string.glow_goals_not_set))
+            SheetTokenLine(stringResource(Res.string.glow_goals_not_set))
         }
         Column(Modifier.fillMaxWidth().padding(top = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
-            Text(stringResource(R.string.glow_goals_what_it_measures), color = GlowType.noteColor, style = GlowType.secondary)
+            Text(stringResource(Res.string.glow_goals_what_it_measures), color = GlowType.noteColor, style = GlowType.secondary)
             Text(bestHow(kind), color = Ink.Strong, style = GlowType.body)
         }
     }
@@ -100,13 +100,12 @@ internal fun BestSheet(kind: String, view: RewardsView, onDismiss: () -> Unit) {
 
 /** A badge group's name: Firsts, Milestones, Weekly goal, Something new. */
 @Composable
-@ReadOnlyComposable
 internal fun groupName(group: Rewards.Group): String = stringResource(
     when (group) {
-        Rewards.Group.Firsts -> R.string.glow_goals_group_firsts
-        Rewards.Group.Milestones -> R.string.glow_goals_group_milestones
-        Rewards.Group.Weekly -> R.string.glow_goals_weekly_goal
-        Rewards.Group.Kinds -> R.string.glow_goals_group_kinds
+        Rewards.Group.Firsts -> Res.string.glow_goals_group_firsts
+        Rewards.Group.Milestones -> Res.string.glow_goals_group_milestones
+        Rewards.Group.Weekly -> Res.string.glow_goals_weekly_goal
+        Rewards.Group.Kinds -> Res.string.glow_goals_group_kinds
     },
 )
 
@@ -115,28 +114,26 @@ internal fun groupName(group: Rewards.Group): String = stringResource(
  * no sentence in [BadgeArt] yet: its sheet shows without one rather than crash.
  */
 @Composable
-@ReadOnlyComposable
 private fun howToEarn(b: Rewards.Badge): String? {
     val need = b.needs?.let { Units.count(it) }.orEmpty()
     return when {
-        b.id.startsWith(WORKOUTS_PREFIX) -> stringResource(R.string.core_badge_how_workouts, need)
-        b.id.startsWith(KM_PREFIX) -> stringResource(R.string.core_badge_how_km, need)
-        b.id.startsWith(GOAL_PREFIX) && b.id != GOAL_FIRST -> stringResource(R.string.core_badge_how_goal_run, need)
+        b.id.startsWith(WORKOUTS_PREFIX) -> stringResource(Res.string.core_badge_how_workouts, need)
+        b.id.startsWith(KM_PREFIX) -> stringResource(Res.string.core_badge_how_km, need)
+        b.id.startsWith(GOAL_PREFIX) && b.id != GOAL_FIRST -> stringResource(Res.string.core_badge_how_goal_run, need)
         else -> badgeArt(b.id)?.how?.let { stringResource(it) }
     }
 }
 
 /** A best of [kind]'s measure, in a sentence. */
 @Composable
-@ReadOnlyComposable
 private fun bestHow(kind: String): String {
-    Rewards.Kind.fastestMeters(kind)?.let { return stringResource(R.string.glow_goals_best_fastest_how, RewardsCopy.distanceName(it)) }
+    Rewards.Kind.fastestMeters(kind)?.let { return stringResource(Res.string.glow_goals_best_fastest_how, RewardsCopy.distanceName(it)) }
     return stringResource(
         when {
-            Rewards.Kind.liftName(kind) != null -> R.string.glow_goals_best_lift_how
-            kind == Rewards.Kind.LONGEST_RUN -> R.string.glow_goals_best_longest_run_how
-            kind == Rewards.Kind.MOST_STEPS -> R.string.glow_goals_best_steps_how
-            else -> R.string.glow_goals_best_longest_workout_how
+            Rewards.Kind.liftName(kind) != null -> Res.string.glow_goals_best_lift_how
+            kind == Rewards.Kind.LONGEST_RUN -> Res.string.glow_goals_best_longest_run_how
+            kind == Rewards.Kind.MOST_STEPS -> Res.string.glow_goals_best_steps_how
+            else -> Res.string.glow_goals_best_longest_workout_how
         },
     )
 }

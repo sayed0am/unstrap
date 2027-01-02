@@ -12,7 +12,7 @@ import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.momentLead
 import org.openstrap.app.data.resolve
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.LoadBand
@@ -204,7 +204,7 @@ data class MomentWidgetModel(
         /** How often a count of minutes on the widget moves on: every [TICK_MINUTES] on the clock. */
         const val TICK_MINUTES = 5L
 
-        val ENERGY_LEFT: String get() = Strings.app.get(R.string.system_widget_moment_energy_left)
+        val ENERGY_LEFT: String get() = PhoneStrings.app.get(R.string.system_widget_moment_energy_left)
 
         /**
          * The widget at [now]: the moment [org.openstrap.core.today.MomentResolver] gives for the [input] (or a
@@ -212,7 +212,7 @@ data class MomentWidgetModel(
          * lead has nothing to show), and everything in it.
          */
         fun from(
-            input: MomentWidgetInput, now: Instant, zone: ZoneId, forced: Moment? = null, strings: Strings = Strings.app,
+            input: MomentWidgetInput, now: Instant, zone: ZoneId, forced: Moment? = null, strings: PhoneStrings = PhoneStrings.app,
         ): MomentWidgetModel {
             val moment = forced ?: input.inputs.resolve(now, zone)
             val lead = lead(moment, input)
@@ -275,7 +275,7 @@ data class MomentWidgetModel(
     }
 
     /** Builds each lead's model from the [input] at [now]. */
-    private class Content(val input: MomentWidgetInput, val moment: Moment, val now: Instant, val zone: ZoneId, val strings: Strings) {
+    private class Content(val input: MomentWidgetInput, val moment: Moment, val now: Instant, val zone: ZoneId, val strings: PhoneStrings) {
         val t = now.epochSecond
         val energy = input.energy
 
@@ -661,7 +661,7 @@ object MomentLayout {
 
     /** Open, as Start's while recording. */
     const val OPEN_PAD_DP = 12f
-    val OPEN: String get() = Strings.app.get(R.string.system_widget_open)
+    val OPEN: String get() = PhoneStrings.app.get(R.string.system_widget_open)
 
     /** The least gap between blocks, and the most a tall cell should show. */
     const val MIN_GAP_DP = WidgetGrid.GAP_DP

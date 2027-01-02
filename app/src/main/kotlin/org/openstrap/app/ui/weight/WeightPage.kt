@@ -24,12 +24,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.presentation.WeightTrend
@@ -71,6 +70,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.datetime.toJavaLocalDate
+import org.openstrap.ui.words.*
 
 private val RANGES = listOf(Range.Week, Range.Month, Range.Year)
 
@@ -100,22 +100,23 @@ internal fun WeightPage(
     val newest = entries?.firstOrNull()
     val logs = @Composable {
         HaloButton(
-            stringResource(R.string.weight_log), { sheet = LOG }, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
+            stringResource(Res.string.weight_log), { sheet = LOG }, Modifier.fillMaxWidth(), HaloButtonVariant.Primary,
             icon = AppIcons.Plus,
         )
     }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item {
             DetailHero(MetricColors.weight, GlowLayout.Gutter) {
-                HaloPageHeader(stringResource(R.string.weight_title), onBack, variant = HeaderVariant.Detail) {
+                HaloPageHeader(stringResource(Res.string.weight_title), onBack, variant = HeaderVariant.Detail) {
                     HaloIconButton(
-                        AppIcons.Info, stringResource(R.string.glow_metrics_about, stringResource(R.string.weight_title)), { info = true },
+                        AppIcons.Info, stringResource(Res.string.glow_metrics_about, stringResource(Res.string.weight_title)),
+                        { info = true },
                         variant = HaloIconVariant.OverWash,
                     )
                 }
                 if (copy != null && newest != null) WeightHeadline(copy, newest, scrubbed, appName)
                 else if (entries != null) Text(
-                    stringResource(R.string.weight_none), Modifier.padding(start = Space.S4, end = Space.S4, top = HeadlineGap),
+                    stringResource(Res.string.weight_none), Modifier.padding(start = Space.S4, end = Space.S4, top = HeadlineGap),
                     color = Color.White, style = GlowType.figureLarge,
                 )
             }
@@ -123,17 +124,17 @@ internal fun WeightPage(
         when {
             entries == null || copy == null -> Unit
             newest == null -> {
-                item { DetailSentence(stringResource(R.string.weight_none_text)) }
+                item { DetailSentence(stringResource(Res.string.weight_none_text)) }
                 item { logs() }
                 item {
                     HaloButton(
-                        stringResource(R.string.weight_use_health_connect), onHealthConnect, Modifier.fillMaxWidth(),
+                        stringResource(Res.string.weight_use_health_connect), onHealthConnect, Modifier.fillMaxWidth(),
                         icon = AppIcons.Refresh04,
                     )
                 }
             }
             entries.size == 1 -> {
-                item { DetailSentence(stringResource(R.string.weight_one)) }
+                item { DetailSentence(stringResource(Res.string.weight_one)) }
                 item { logs() }
             }
             else -> {
@@ -219,15 +220,15 @@ private fun WeightTrendSection(
             role = Role.Tab, size = SegmentSize.Compact,
         )
         RangeCrossfade(trend) { t ->
-            if (t.entries.isEmpty()) DetailEmpty(stringResource(R.string.weight_none_in_range)) else WeightChart(t, copy, onScrub)
+            if (t.entries.isEmpty()) DetailEmpty(stringResource(Res.string.weight_none_in_range)) else WeightChart(t, copy, onScrub)
         }
         val ends = trend.ends
         if (ends != null) DetailSentence(copy.sentence(ends.first, ends.second))
-        else if (trend.entries.isNotEmpty()) DetailSentence(stringResource(R.string.weight_one_in_range))
+        else if (trend.entries.isNotEmpty()) DetailSentence(stringResource(Res.string.weight_one_in_range))
         val figures = listOf(
-            ends?.let { copy.change(it.first, it.second) } to stringResource(R.string.weight_change),
-            trend.lowest?.let { copy.number(it.kg) } to stringResource(R.string.weight_lowest),
-            trend.highest?.let { copy.number(it.kg) } to stringResource(R.string.weight_highest),
+            ends?.let { copy.change(it.first, it.second) } to stringResource(Res.string.weight_change),
+            trend.lowest?.let { copy.number(it.kg) } to stringResource(Res.string.weight_lowest),
+            trend.highest?.let { copy.number(it.kg) } to stringResource(Res.string.weight_highest),
         )
         HaloFigures(figures, units = figures.map { copy.unit })
     }
@@ -286,11 +287,11 @@ private fun LazyListScope.weighInLog(entries: List<WeighIn>, copy: WeightCopy, a
 @Composable
 private fun WeightInfo(onDismiss: () -> Unit) {
     InfoSheet(
-        Info(stringResource(R.string.weight_title), "", emptyList(), "", "", ""), MetricColors.weight, null, null, onDismiss,
+        Info(stringResource(Res.string.weight_title), "", emptyList(), "", "", ""), MetricColors.weight, null, null, onDismiss,
         rows = listOf(
-            stringResource(R.string.glow_info_what) to stringResource(R.string.weight_info_what),
-            stringResource(R.string.weight_info_uses_title) to stringResource(R.string.weight_info_uses),
-            stringResource(R.string.weight_info_moves_title) to stringResource(R.string.weight_info_moves),
+            stringResource(Res.string.glow_info_what) to stringResource(Res.string.weight_info_what),
+            stringResource(Res.string.weight_info_uses_title) to stringResource(Res.string.weight_info_uses),
+            stringResource(Res.string.weight_info_moves_title) to stringResource(Res.string.weight_info_moves),
         ),
     )
 }

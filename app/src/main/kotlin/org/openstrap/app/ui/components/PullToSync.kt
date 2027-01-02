@@ -1,8 +1,7 @@
 package org.openstrap.app.ui.components
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.Space
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -59,6 +58,7 @@ import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.ui.theme.AppIcons
 import kotlin.math.roundToInt
 import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /** How far the pull has gone (1 = far enough to sync) and whether a sync is running. */
 class PullSyncState(val fraction: () -> Float, val syncing: () -> Boolean)
@@ -82,8 +82,8 @@ fun PullToSync(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = LocalContext.current
-    val syncFailed = stringResource(R.string.day_pull_sync_failed, DATA_ON_STRAP)
-    val notConnected = stringResource(R.string.day_pull_not_connected)
+    val syncFailed = stringResource(Res.string.day_pull_sync_failed, DATA_ON_STRAP)
+    val notConnected = stringResource(Res.string.day_pull_not_connected)
     val haptics = LocalHapticFeedback.current
     val feedback = rememberHaptics()
     var pulled by remember { mutableStateOf(false) }
@@ -166,9 +166,9 @@ fun PullSyncReveal() {
             Spacer(Modifier.width(Space.S8))
             val label = stringResource(
                 when {
-                    syncing -> R.string.day_pull_syncing
-                    ready -> R.string.day_pull_release
-                    else -> R.string.day_pull_pull
+                    syncing -> Res.string.day_pull_syncing
+                    ready -> Res.string.day_pull_release
+                    else -> Res.string.day_pull_pull
                 },
             )
             // One line at a time: the old one fades out before the new one fades in, so "Pull to sync strap" never

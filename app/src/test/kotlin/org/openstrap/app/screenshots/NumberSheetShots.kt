@@ -7,10 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
-import org.openstrap.app.R
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.BuzzLengthSheet
 import org.openstrap.app.ui.components.GlassHost
@@ -19,6 +18,7 @@ import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.app.ui.weight.WeighInSheet
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
+import org.openstrap.ui.words.*
 import org.robolectric.annotation.Config
 
 /** Pins the sheets a number is scrolled to in: the weight and its tenths, and how long a call buzzes. */
@@ -54,8 +54,8 @@ class NumberSheetShots : ScreenshotTest() {
     /** The words are read in the composition, so each language's picture has its own. */
     @Composable
     private fun CallBuzzSheet() = SegmentSheet(
-        stringResource(R.string.you_phone_call_buzz),
-        listOf(R.string.core_settings_call_steady, R.string.core_settings_call_pulsed, R.string.core_settings_call_gentle)
+        stringResource(Res.string.you_phone_call_buzz),
+        listOf(Res.string.core_settings_call_steady, Res.string.core_settings_call_pulsed, Res.string.core_settings_call_gentle)
             .map { stringResource(it) },
         CallBuzz.GENTLE.ordinal, {}, {},
     )

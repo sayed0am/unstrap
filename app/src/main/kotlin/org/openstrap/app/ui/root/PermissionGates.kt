@@ -13,14 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.PendingAction
 import org.openstrap.app.PendingStrapAction
-import org.openstrap.app.R
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WorkoutPlan
+import org.openstrap.ui.words.*
 
 /** The Bluetooth, location and notification gates in front of a workout and the Strap page's actions. */
 internal class PermissionGates(
@@ -66,8 +66,8 @@ internal fun rememberPermissionGates(
     val activity = LocalActivity.current
     // Android 11 asks for location in place of Nearby devices (BlePermissions).
     val android11 = BlePermissions.scanNeedsLocationOn
-    val bluetoothRequired = stringResource(if (android11) R.string.day_bluetooth_required_location else R.string.day_bluetooth_required)
-    val locationDeclined = stringResource(R.string.day_location_declined)
+    val bluetoothRequired = stringResource(if (android11) Res.string.day_bluetooth_required_location else Res.string.day_bluetooth_required)
+    val locationDeclined = stringResource(Res.string.day_location_declined)
     var pending by rememberSaveable(stateSaver = PendingAction.Saver) { mutableStateOf<PendingAction?>(null) }
     val blocked = rememberSaveable { mutableStateOf<BlockedPermission?>(null) }
     val btLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -155,24 +155,24 @@ internal fun BluetoothBlockedDialog(gates: PermissionGates) {
     val context = LocalContext.current
     val location = BlePermissions.scanNeedsLocationOn
     val title = when (blocked) {
-        BlockedPermission.BLUETOOTH -> if (location) R.string.day_nearby_title_location else R.string.day_nearby_title
-        BlockedPermission.LOCATION -> R.string.day_nearby_title_location
-        BlockedPermission.NOTIFICATIONS -> R.string.day_notifications_blocked_title
+        BlockedPermission.BLUETOOTH -> if (location) Res.string.day_nearby_title_location else Res.string.day_nearby_title
+        BlockedPermission.LOCATION -> Res.string.day_nearby_title_location
+        BlockedPermission.NOTIFICATIONS -> Res.string.day_notifications_blocked_title
     }
     val text = when (blocked) {
-        BlockedPermission.BLUETOOTH -> if (location) R.string.day_nearby_text_location else R.string.day_nearby_text
-        BlockedPermission.LOCATION -> R.string.day_location_blocked_text
-        BlockedPermission.NOTIFICATIONS -> R.string.day_notifications_blocked_text
+        BlockedPermission.BLUETOOTH -> if (location) Res.string.day_nearby_text_location else Res.string.day_nearby_text
+        BlockedPermission.LOCATION -> Res.string.day_location_blocked_text
+        BlockedPermission.NOTIFICATIONS -> Res.string.day_notifications_blocked_text
     }
     HaloConfirmSheet(
         title = stringResource(title),
         text = stringResource(text),
-        confirm = stringResource(R.string.day_nearby_open_settings),
+        confirm = stringResource(Res.string.day_nearby_open_settings),
         onConfirm = {
             gates.dismissBlocked()
             context.startActivity(BlePermissions.settingsIntent(context))
         },
         onDismiss = gates::dismissBlocked,
-        dismiss = stringResource(R.string.day_nearby_not_now),
+        dismiss = stringResource(Res.string.day_nearby_not_now),
     )
 }

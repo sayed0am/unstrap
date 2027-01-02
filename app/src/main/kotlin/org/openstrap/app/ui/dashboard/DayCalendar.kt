@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
@@ -7,8 +8,6 @@ import org.openstrap.ui.theme.OnSurface
 import org.openstrap.app.ui.glow.ChipSpec
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.Motion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -60,6 +59,7 @@ import java.util.Locale
 import org.openstrap.app.data.Weeks
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.words.*
 
 /**
  * What the date header's calendar needs: the days that have data, and where a picked day goes. Immutable, so a header
@@ -95,11 +95,11 @@ fun DayCalendarSheet(
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 HaloIconButton(
-                    AppIcons.CaretLeft, stringResource(R.string.day_calendar_previous_month), { month = month.minusMonths(1) },
+                    AppIcons.CaretLeft, stringResource(Res.string.day_calendar_previous_month), { month = month.minusMonths(1) },
                     enabled = month > first,
                 )
                 HaloIconButton(
-                    AppIcons.CaretRight, stringResource(R.string.day_calendar_next_month), { month = month.plusMonths(1) },
+                    AppIcons.CaretRight, stringResource(Res.string.day_calendar_next_month), { month = month.plusMonths(1) },
                     enabled = month < last,
                 )
             }
@@ -134,16 +134,16 @@ fun DayCalendarSheet(
                 if (since == null) {
                     Box(Modifier.size(12.dp).background(Greys.Control, CircleShape))
                     Spacer(Modifier.width(Space.S8))
-                    Text(stringResource(R.string.day_calendar_has_data), style = GlowType.secondary, color = LegendInk)
+                    Text(stringResource(Res.string.day_calendar_has_data), style = GlowType.secondary, color = LegendInk)
                     Spacer(Modifier.width(Space.S12))
                 }
                 Box(Modifier.size(6.dp).background(TodayDot, CircleShape))
                 Spacer(Modifier.width(Space.S8))
-                Text(stringResource(R.string.day_calendar_today), style = GlowType.secondary, color = LegendInk)
+                Text(stringResource(Res.string.day_calendar_today), style = GlowType.secondary, color = LegendInk)
                 Spacer(Modifier.weight(1f))
                 if (selected != today) {
                     HaloButton(
-                        stringResource(R.string.day_calendar_go_to_today), { onPick(today); onDismiss() }, icon = AppIcons.CalendarBlank,
+                        stringResource(Res.string.day_calendar_go_to_today), { onPick(today); onDismiss() }, icon = AppIcons.CalendarBlank,
                         size = HaloButtonSize.Small,
                     )
                 }

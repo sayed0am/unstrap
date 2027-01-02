@@ -5,9 +5,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
-import org.openstrap.app.R
 import org.openstrap.ui.theme.SportColors
 import org.openstrap.core.scores.Rewards
+import org.openstrap.ui.words.*
 
 /** The badge art table has a row for every badge, and the rows say what the five old maps said. */
 class BadgeArtTest {
@@ -54,7 +54,7 @@ class BadgeArtTest {
             ),
             withHow,
         )
-        assertEquals(R.string.core_badge_how_goal_first, badgeArt(GOAL_FIRST)?.how)
+        assertEquals(Res.string.core_badge_how_goal_first, badgeArt(GOAL_FIRST)?.how)
     }
 
     @Test fun `steps badges are the two counted from the strap`() {

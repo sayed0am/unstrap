@@ -3,8 +3,6 @@ package org.openstrap.app.data.settings
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.LocalDate
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
@@ -13,6 +11,7 @@ import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.words.*
 
 // The app's side of the settings in :core: the file they are in, and what still needs java.time, the app's words or
 // workout types that haven't moved.
@@ -39,23 +38,23 @@ fun AskToEnd.stillSecondsFor(sportType: Int): Long? = if (!on) null else minutes
 val BuzzPattern.label: String
     get() = Strings.app.get(
         when (this) {
-            BuzzPattern.ONE_SHORT -> R.string.core_settings_buzz_single
-            BuzzPattern.TWO_SHORT -> R.string.core_settings_buzz_double
-            BuzzPattern.THREE_SHORT -> R.string.core_settings_buzz_triple
-            BuzzPattern.ONE_LONG -> R.string.core_settings_buzz_long
+            BuzzPattern.ONE_SHORT -> Res.string.core_settings_buzz_single
+            BuzzPattern.TWO_SHORT -> Res.string.core_settings_buzz_double
+            BuzzPattern.THREE_SHORT -> Res.string.core_settings_buzz_triple
+            BuzzPattern.ONE_LONG -> Res.string.core_settings_buzz_long
         },
     )
 
 val CallBuzz.label: String
     get() = Strings.app.get(
         when (this) {
-            CallBuzz.STEADY -> R.string.core_settings_call_steady
-            CallBuzz.PULSED -> R.string.core_settings_call_pulsed
-            CallBuzz.GENTLE -> R.string.core_settings_call_gentle
+            CallBuzz.STEADY -> Res.string.core_settings_call_steady
+            CallBuzz.PULSED -> Res.string.core_settings_call_pulsed
+            CallBuzz.GENTLE -> Res.string.core_settings_call_gentle
         },
     )
 
 /** "3 s", or "Until answered". */
 val CallBuzzLength.label: String
-    get() = seconds?.let { Strings.app.format(R.string.core_unit_seconds, it.toString()) }
-        ?: Strings.app.get(R.string.core_settings_call_until_answered)
+    get() = seconds?.let { Strings.app.format(Res.string.core_unit_seconds, it.toString()) }
+        ?: Strings.app.get(Res.string.core_settings_call_until_answered)

@@ -9,8 +9,7 @@ import kotlinx.datetime.toJavaDayOfWeek
 import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toKotlinDayOfWeek
 import kotlinx.datetime.toKotlinTimeZone
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
@@ -18,6 +17,7 @@ import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsKeeper
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.ui.words.*
 
 /*
  * What the weekly goal, bests and badges say (workouts spec 3): the Earned rows on a summary, the best card, the goal
@@ -47,22 +47,23 @@ data class SummaryRewards(
 object RewardsCopy {
     /** "Fastest 5 km", "Longest run", "Heaviest bench press", "Most steps in a day". */
     fun bestTitle(kind: String, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
-        Rewards.Kind.fastestMeters(kind)?.let { return strings.format(R.string.core_rewards_best_fastest, distanceName(it, strings)) }
-        Rewards.Kind.liftName(kind)?.let { return strings.format(R.string.core_rewards_best_heaviest, it.lowercase(locale)) }
+        Rewards.Kind.fastestMeters(kind)?.let { return strings.format(Res.string.core_rewards_best_fastest, distanceName(it, strings)) }
+        Rewards.Kind.liftName(kind)?.let { return strings.format(Res.string.core_rewards_best_heaviest, it.lowercase(locale)) }
         return strings.get(
             when (kind) {
-                Rewards.Kind.LONGEST_RUN -> R.string.core_rewards_best_longest_run
-                Rewards.Kind.LONGEST_WORKOUT -> R.string.core_rewards_best_longest_workout
-                Rewards.Kind.MOST_STEPS -> R.string.core_rewards_best_most_steps
-                Rewards.Kind.MOST_ROUNDS -> R.string.core_rewards_best_most_rounds
-                else -> R.string.core_rewards_best_personal
+                Rewards.Kind.LONGEST_RUN -> Res.string.core_rewards_best_longest_run
+                Rewards.Kind.LONGEST_WORKOUT -> Res.string.core_rewards_best_longest_workout
+                Rewards.Kind.MOST_STEPS -> Res.string.core_rewards_best_most_steps
+                Rewards.Kind.MOST_ROUNDS -> Res.string.core_rewards_best_most_rounds
+                else -> Res.string.core_rewards_best_personal
             },
         )
     }
 
     /** "1 km", "5 km", "half marathon". */
     fun distanceName(meters: Int, strings: Strings = Strings.app): String =
-        if (meters == 21097) strings.get(R.string.core_rewards_half_marathon) else strings.format(R.string.core_rewards_km, meters / 1000)
+        if (meters == 21097) strings.get(Res.string.core_rewards_half_marathon)
+        else strings.format(Res.string.core_rewards_km, meters / 1000)
 
     /** The badge art's short text for a best, drawn in dots, so ASCII digits always: "5K", "HM", "KG", "RUN". */
     fun bestShort(kind: String): String {
@@ -80,18 +81,18 @@ object RewardsCopy {
     fun bestValue(kind: String, value: Double, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when {
         Rewards.Kind.fastestMeters(kind) != null -> Units.workoutClock(Math.round(value), locale)
         Rewards.Kind.liftName(kind) != null ->
-            strings.format(R.string.core_rewards_kg, org.openstrap.core.scores.Strength.kgText(value.toFloat()))
+            strings.format(Res.string.core_rewards_kg, org.openstrap.core.scores.Strength.kgText(value.toFloat()))
         kind == Rewards.Kind.LONGEST_RUN -> workoutDistance(value, locale, strings)
         kind == Rewards.Kind.LONGEST_WORKOUT -> Units.duration(Math.round(value), locale)
         kind == Rewards.Kind.MOST_ROUNDS ->
-            strings.plural(R.plurals.core_rewards_rounds, Math.round(value).toInt(), Units.count(Math.round(value), locale))
+            strings.plural(Res.plurals.core_rewards_rounds, Math.round(value).toInt(), Units.count(Math.round(value), locale))
         else -> Units.count(Math.round(value), locale)
     }
 
     /** A run's distance as a workout shows it, and "0 m" for nothing, where a best has to show a figure. */
     private fun workoutDistance(meters: Double, locale: Locale, strings: Strings): String =
         Units.distance(meters.toFloat(), Units.Precision.Workout, locale = locale)
-            ?: strings.format(R.string.core_rewards_meters, String.format(locale, "%d", 0))
+            ?: strings.format(Res.string.core_rewards_meters, String.format(locale, "%d", 0))
 
     /**
      * What a badge's art reads: its short text, except the first weekly goal, which shows the goal it was met at
@@ -133,13 +134,13 @@ object RewardsCopy {
     }
 
     /** The ways a best beats the last, each as a note ("22 s faster") and as the best card's sentence. */
-    private enum class Beat(val short: Int, val line: Int) {
-        Faster(R.string.core_rewards_beat_faster, R.string.core_rewards_beat_line_faster),
-        KgMore(R.string.core_rewards_beat_kg_more, R.string.core_rewards_beat_line_kg_more),
-        Farther(R.string.core_rewards_beat_farther, R.string.core_rewards_beat_line_farther),
-        Longer(R.string.core_rewards_beat_longer, R.string.core_rewards_beat_line_longer),
-        More(R.string.core_rewards_beat_more, R.string.core_rewards_beat_line_more),
-        MoreRounds(R.string.core_rewards_beat_rounds, R.string.core_rewards_beat_line_rounds),
+    private enum class Beat(val short: StringResource, val line: StringResource) {
+        Faster(Res.string.core_rewards_beat_faster, Res.string.core_rewards_beat_line_faster),
+        KgMore(Res.string.core_rewards_beat_kg_more, Res.string.core_rewards_beat_line_kg_more),
+        Farther(Res.string.core_rewards_beat_farther, Res.string.core_rewards_beat_line_farther),
+        Longer(Res.string.core_rewards_beat_longer, Res.string.core_rewards_beat_line_longer),
+        More(Res.string.core_rewards_beat_more, Res.string.core_rewards_beat_line_more),
+        MoreRounds(Res.string.core_rewards_beat_rounds, Res.string.core_rewards_beat_line_rounds),
     }
 
     private const val LAST = 4
@@ -162,14 +163,14 @@ object RewardsCopy {
      */
     fun goalLine(week: Rewards.WeekLine, inARow: Int, strings: Strings = Strings.app): EarnedLine {
         val note = when {
-            week.metByThis && inARow > 1 -> strings.plural(R.plurals.core_rewards_goal_weeks_in_a_row, inARow, inARow)
-            week.count >= week.goal -> strings.get(R.string.core_rewards_goal_met_this_week)
-            else -> (week.goal - week.count).let { strings.plural(R.plurals.core_rewards_goal_to_go, it, it) }
+            week.metByThis && inARow > 1 -> strings.plural(Res.plurals.core_rewards_goal_weeks_in_a_row, inARow, inARow)
+            week.count >= week.goal -> strings.get(Res.string.core_rewards_goal_met_this_week)
+            else -> (week.goal - week.count).let { strings.plural(Res.plurals.core_rewards_goal_to_go, it, it) }
         }
         return EarnedLine(
             EarnedLine.Kind.Goal,
-            strings.get(if (week.metByThis) R.string.core_rewards_goal_met else R.string.core_rewards_goal),
-            strings.format(R.string.core_rewards_goal_count, week.count, week.goal),
+            strings.get(if (week.metByThis) Res.string.core_rewards_goal_met else Res.string.core_rewards_goal),
+            strings.format(Res.string.core_rewards_goal_count, week.count, week.goal),
             note,
             met = week.count >= week.goal,
         )
@@ -193,9 +194,9 @@ object RewardsCopy {
                 EarnedLine.Kind.Best,
                 bestTitle(n.best.kind, strings = strings),
                 bestValue(n.best.kind, n.best.value, strings = strings),
-                strings.format(R.string.core_rewards_new_best, beatBy(n.best, n.before, strings = strings)),
+                strings.format(Res.string.core_rewards_new_best, beatBy(n.best, n.before, strings = strings)),
             )
-        } + badges.map { EarnedLine(EarnedLine.Kind.Badge, it.title, null, strings.get(R.string.core_rewards_new_badge)) } +
+        } + badges.map { EarnedLine(EarnedLine.Kind.Badge, it.title, null, strings.get(Res.string.core_rewards_new_badge)) } +
             // The goal line only for a workout that counts toward it.
             listOfNotNull(goalLine(week, inARow, strings).takeIf { w.counts })
         return SummaryRewards(earned, leading(bests), week.metByThis, week, inARow, weekStart.toEpochDays())
@@ -203,8 +204,8 @@ object RewardsCopy {
 
     /** The goal moment's line: "6 weeks in a row. Rest days never count against you." */
     fun momentLine(inARow: Int, strings: Strings = Strings.app): String =
-        if (inARow > 1) strings.plural(R.plurals.core_rewards_moment_weeks, inARow, inARow)
-        else strings.get(R.string.core_rewards_moment_first)
+        if (inARow > 1) strings.plural(Res.plurals.core_rewards_moment_weeks, inARow, inARow)
+        else strings.get(Res.string.core_rewards_moment_first)
 
     /** "Tue 10 Nov, morning run": when a best was set, and what. */
     fun whenSet(
@@ -213,10 +214,10 @@ object RewardsCopy {
     ): String {
         val t = Instant.ofEpochSecond(date).atZone(zone)
         val part = when (t.hour) {
-            in 4..11 -> R.string.core_rewards_when_morning
-            in 12..16 -> R.string.core_rewards_when_afternoon
-            in 17..21 -> R.string.core_rewards_when_evening
-            else -> R.string.core_rewards_when_night
+            in 4..11 -> Res.string.core_rewards_when_morning
+            in 12..16 -> Res.string.core_rewards_when_afternoon
+            in 17..21 -> Res.string.core_rewards_when_evening
+            else -> Res.string.core_rewards_when_night
         }
         return strings.format(part, dayLong(date, zone, locale), sportName.lowercase(locale))
     }
@@ -235,10 +236,10 @@ object RewardsCopy {
     /** "Goal met 6 weeks in a row. Best is 9.", or without a run, what the best was. */
     fun runLine(inARow: Int, best: Int, strings: Strings = Strings.app): String = when {
         inARow > 0 && best > inARow ->
-            strings.plural(R.plurals.core_rewards_run_best_is, inARow, inARow, best)
-        inARow > 0 -> strings.plural(R.plurals.core_rewards_run_best_yet, inARow, inARow)
-        best > 0 -> strings.plural(R.plurals.core_rewards_run_best_was, best, best)
-        else -> strings.get(R.string.core_rewards_run_none)
+            strings.plural(Res.plurals.core_rewards_run_best_is, inARow, inARow, best)
+        inARow > 0 -> strings.plural(Res.plurals.core_rewards_run_best_yet, inARow, inARow)
+        best > 0 -> strings.plural(Res.plurals.core_rewards_run_best_was, best, best)
+        else -> strings.get(Res.string.core_rewards_run_none)
     }
 
     /**
@@ -249,17 +250,17 @@ object RewardsCopy {
     fun progressLine(have: Long, need: Long, unit: String, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
         when (unit) {
             "m" -> strings.format(
-                R.string.core_rewards_progress_km,
+                Res.string.core_rewards_progress_km,
                 Units.decimal(have / Units.METERS_PER_KM, 1, locale),
                 Units.count(need / 1000, locale),
             )
-            "km" -> strings.format(R.string.core_rewards_progress_km, Units.count(have, locale), Units.count(need, locale))
+            "km" -> strings.format(Res.string.core_rewards_progress_km, Units.count(have, locale), Units.count(need, locale))
             else -> {
                 // Plain strings, not plurals: the sentence has two counts, and the badges never need just one.
                 val id = when (unit) {
-                    "steps" -> R.string.core_rewards_progress_steps
-                    "workouts" -> R.string.core_rewards_progress_workouts
-                    else -> R.string.core_rewards_progress_weeks
+                    "steps" -> Res.string.core_rewards_progress_steps
+                    "workouts" -> Res.string.core_rewards_progress_workouts
+                    else -> Res.string.core_rewards_progress_weeks
                 }
                 strings.format(id, Units.count(have, locale), Units.count(need, locale))
             }
@@ -267,9 +268,9 @@ object RewardsCopy {
 
     /** The recap notification: "4 of 4 workouts, 6 weeks in a row" */
     fun recapText(week: WeekResult, inARow: Int, strings: Strings = Strings.app): String = when {
-        !week.met -> strings.plural(R.plurals.core_rewards_recap, week.goal, week.goal, week.count)
-        inARow > 1 -> strings.plural(R.plurals.core_rewards_recap_met_in_a_row, inARow, inARow, week.count, week.goal)
-        else -> strings.plural(R.plurals.core_rewards_recap_met, week.goal, week.count, week.goal)
+        !week.met -> strings.plural(Res.plurals.core_rewards_recap, week.goal, week.goal, week.count)
+        inARow > 1 -> strings.plural(Res.plurals.core_rewards_recap_met_in_a_row, inARow, inARow, week.count, week.goal)
+        else -> strings.plural(Res.plurals.core_rewards_recap_met, week.goal, week.count, week.goal)
     }
 }
 

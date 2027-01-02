@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -22,12 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.components.rememberScrubHaptics
@@ -40,6 +39,7 @@ import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutMatch
+import org.openstrap.ui.words.*
 
 /*
  * A workout's heart rate card, on its summary (boards HaloSummaryRunMore, HaloSummaryStrengthMore) and on the page of a
@@ -70,11 +70,11 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
     var scrubbed by remember { mutableStateOf<Int?>(null) }
     val at = scrubbed?.let { i -> values.getOrNull(i)?.let { v -> first + i * HEART_STEP to v.roundToInt() } }
     HaloCard {
-        val max = if (a.heartRate.isNotEmpty()) stringResource(R.string.glow_summary_zones_max, a.maxHeartRate) else null
-        HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = max)
+        val max = if (a.heartRate.isNotEmpty()) stringResource(Res.string.glow_summary_zones_max, a.maxHeartRate) else null
+        HaloTitle(stringResource(Res.string.glow_summary_heart_rate), note = max)
         HeartFigure(w, at, a.end)
         if (a.heartRate.isEmpty()) Text(
-            stringResource(R.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,
+            stringResource(Res.string.glow_workout_heart_none), color = GlowType.noteColor, style = GlowType.secondary,
         ) else {
             val times = zones?.takeIf { it.sum() > 0 }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
@@ -87,12 +87,12 @@ internal fun WorkoutHeartCard(a: WorkoutAnalysis, zones: ZoneSeconds?, trim: Wor
             Row(Modifier.fillMaxWidth()) {
                 HaloNote(clock(first))
                 Spacer(Modifier.weight(1f))
-                val after = stringResource(R.string.glow_workout_heart_drop_after, clock(a.end))
+                val after = stringResource(Res.string.glow_workout_heart_drop_after, clock(a.end))
                 HaloNote(if (last > a.end + HEART_STEP) after else clock(a.end))
             }
             if (a.historyRanges.isNotEmpty()) Text(
                 stringResource(
-                    R.string.glow_workout_heart_dimmed, a.historyRanges.joinToString(", ") { Ranges.times(it.first, it.last + 1) },
+                    Res.string.glow_workout_heart_dimmed, a.historyRanges.joinToString(", ") { Ranges.times(it.first, it.last + 1) },
                 ),
                 color = GlowType.noteColor, style = GlowType.secondary,
             )
@@ -109,18 +109,18 @@ private fun HeartFigure(w: Workout, at: Pair<Long, Int>?, end: Long) {
     val figure = (at?.second ?: w.averageHeartRate)?.toString() ?: return
     val under = when {
         at != null -> stringResource(
-            if (at.first > end) R.string.glow_workout_heart_at_after else R.string.glow_workout_heart_at, clock(at.first),
+            if (at.first > end) Res.string.glow_workout_heart_at_after else Res.string.glow_workout_heart_at, clock(at.first),
         )
-        high != null && low != null -> stringResource(R.string.glow_workout_heart_max_lowest, high, low)
-        high != null -> stringResource(R.string.glow_workout_heart_max, high)
-        low != null -> stringResource(R.string.glow_workout_heart_lowest, low)
+        high != null && low != null -> stringResource(Res.string.glow_workout_heart_max_lowest, high, low)
+        high != null -> stringResource(Res.string.glow_workout_heart_max, high)
+        low != null -> stringResource(Res.string.glow_workout_heart_lowest, low)
         else -> null
     }
     Column(verticalArrangement = Arrangement.spacedBy(Space.S4)) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             Text(figure, color = Color.White, style = GlowType.figureLarge)
             Text(
-                stringResource(if (at != null) R.string.glow_unit_bpm else R.string.glow_workout_unit_bpm_average),
+                stringResource(if (at != null) Res.string.glow_unit_bpm else Res.string.glow_workout_unit_bpm_average),
                 Modifier.padding(bottom = Space.S4), color = SoftInk, style = GlowType.secondary,
             )
         }
@@ -142,7 +142,7 @@ private fun ZoneTimes(times: ZoneSeconds) {
     Column(Modifier.height(HeartChartHeight)) {
         for (z in times.indices.reversed()) Box(Modifier.weight(1f).align(Alignment.End), contentAlignment = Alignment.CenterEnd) {
             val time = workoutClock(times[z].toLong())
-            val zone = stringResource(R.string.glow_summary_zone, z + 1)
+            val zone = stringResource(Res.string.glow_summary_zone, z + 1)
             Text(
                 time, Modifier.clearAndSetSemantics { contentDescription = "$zone, $time" }, maxLines = 1, style = GlowType.caption,
                 color = if (z == most) Color.White else if (times[z] <= 0) Ink.Disabled else GlowType.noteColor,

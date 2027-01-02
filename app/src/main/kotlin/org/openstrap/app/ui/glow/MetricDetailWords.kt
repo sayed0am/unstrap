@@ -3,11 +3,10 @@ package org.openstrap.app.ui.glow
 import androidx.compose.foundation.layout.size
 import java.time.LocalDate
 import kotlin.math.abs
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.day
 import org.openstrap.app.data.weekly
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Range
@@ -21,6 +20,7 @@ import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.avg
 import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
+import org.openstrap.ui.words.*
 
 /** [date] as a heading: "Today", "Yesterday", the weekday within the week, then the date ([DayWords.relative]). */
 internal fun dayName(date: LocalDate): String = DayWords.relative(date, LocalDate.now())
@@ -46,10 +46,10 @@ internal fun dayValue(metric: Metric, state: DayUiState, live: Int? = null): Flo
 internal const val CALM_BELOW_BPM = 100f
 
 /** Blood oxygen's word for a reading: from 95 % Normal, from 90 % Slightly low, else Low. */
-internal fun spo2Word(percent: Float): Int = when {
-    percent >= SPO2_NORMAL_FROM -> R.string.glow_detail_spo2_normal
-    percent >= SPO2_SLIGHTLY_LOW_FROM -> R.string.glow_detail_spo2_slightly_low
-    else -> R.string.glow_detail_spo2_low
+internal fun spo2Word(percent: Float): StringResource = when {
+    percent >= SPO2_NORMAL_FROM -> Res.string.glow_detail_spo2_normal
+    percent >= SPO2_SLIGHTLY_LOW_FROM -> Res.string.glow_detail_spo2_slightly_low
+    else -> Res.string.glow_detail_spo2_low
 }
 
 private const val SPO2_NORMAL_FROM = 95f
@@ -75,9 +75,9 @@ internal fun vsNormal(value: Float?, normal: Float?): Float? = if (value != null
 internal fun scrubAt(metric: Metric, v: Float, at: Long, slot: Long, strings: Strings = Strings.app) = DetailHeadline(
     metric.format(v, Units.DOT_LOCALE),
     if (metric.unit.isBlank()) {
-        strings.format(R.string.glow_metrics_average_from_time, slot / SECONDS_PER_MINUTE, clock(at))
+        strings.format(Res.string.glow_metrics_average_from_time, slot / SECONDS_PER_MINUTE, clock(at))
     } else {
-        strings.format(R.string.glow_metrics_unit_average_from_time, metric.unit, slot / SECONDS_PER_MINUTE, clock(at))
+        strings.format(Res.string.glow_metrics_unit_average_from_time, metric.unit, slot / SECONDS_PER_MINUTE, clock(at))
     },
     null,
 )
@@ -87,7 +87,7 @@ internal fun scrubAt(metric: Metric, v: Float, at: Long, slot: Long, strings: St
 internal fun hourSteps(hour: Int, steps: Float, strings: Strings = Strings.app): DetailHeadline {
     val (from, to) = TimeOfDay.minutes(hour * MINUTES_PER_HOUR) to TimeOfDay.minutes((hour + 1) * MINUTES_PER_HOUR)
     return DetailHeadline(
-        Units.count(Math.round(steps), Units.DOT_LOCALE), strings.format(R.string.glow_metrics_steps_hours, Ranges.of(from, to)), null,
+        Units.count(Math.round(steps), Units.DOT_LOCALE), strings.format(Res.string.glow_metrics_steps_hours, Ranges.of(from, to)), null,
     )
 }
 

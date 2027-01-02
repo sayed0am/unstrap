@@ -5,7 +5,7 @@ import java.time.ZoneId
 import java.util.Locale
 import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
@@ -15,6 +15,7 @@ import org.openstrap.app.presentation.topSports
 import org.openstrap.ui.theme.TypeScale
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /**
  * The workout recording, as the widget reads it from the session: its sport type, its start (epoch seconds), its
@@ -88,13 +89,13 @@ data class StartWidgetModel(
     val recording: StartRecording?,
 ) {
     companion object {
-        val USUAL: String get() = Strings.app.get(R.string.system_widget_start_usual)
-        val ALL_SPORTS: String get() = Strings.app.get(R.string.system_widget_start_all_sports)
-        val ALL_SPORTS_ACTION: String get() = Strings.app.get(R.string.system_widget_start_all_sports_action)
-        val THIS_WEEK: String get() = Strings.app.get(R.string.system_widget_this_week)
-        val OPEN: String get() = Strings.app.get(R.string.system_widget_open)
+        val USUAL: String get() = PhoneStrings.app.get(R.string.system_widget_start_usual)
+        val ALL_SPORTS: String get() = PhoneStrings.app.get(R.string.system_widget_start_all_sports)
+        val ALL_SPORTS_ACTION: String get() = PhoneStrings.app.get(R.string.system_widget_start_all_sports_action)
+        val THIS_WEEK: String get() = PhoneStrings.app.get(R.string.system_widget_this_week)
+        val OPEN: String get() = PhoneStrings.app.get(R.string.system_widget_open)
         /** The Wide's and Large's title row, only while the strap status shows (spec 5): the picker's name. */
-        val TITLE: String get() = Strings.app.get(R.string.widget_start_name)
+        val TITLE: String get() = PhoneStrings.app.get(R.string.widget_start_name)
 
         /** Other's sport type, whose last workout is "Last workout". */
         private const val OTHER = 5
@@ -110,7 +111,7 @@ data class StartWidgetModel(
          */
         fun from(
             workouts: List<WorkoutAnalysis>, sides: Map<Int, Boolean>, location: Boolean, recording: StartRecordingInput?,
-            now: Instant, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+            now: Instant, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
         ): StartWidgetModel {
             val sports = (topSports(workouts, BY_USE).map { it.sportType } + Workouts.EVERYDAY)
                 .map { StartSport.of(it, sides) }
@@ -153,8 +154,8 @@ data class StartWidgetModel(
                         strings.format(R.string.system_widget_since, TimeOfDay.format(r.start, zone, locale = locale)),
                         strings.get(statusWord(state)),
                         r.activeSeconds * 1000L, now.toEpochMilli(), r.paused,
-                        heart = r.bpm?.let { strings.format(R.string.core_notif_bpm, it) },
-                        zoneLabel = r.zone?.let { strings.format(R.string.core_workout_zone_number, it + 1) },
+                        heart = r.bpm?.let { Strings.app.format(Res.string.core_notif_bpm, it) },
+                        zoneLabel = r.zone?.let { Strings.app.format(Res.string.core_workout_zone_number, it + 1) },
                         zone = r.zone,
                         state = state,
                         figures = r.figures,
@@ -180,21 +181,21 @@ data class StartWidgetModel(
         }
 
         /** "2 workouts, 1 h 35", "1 workout, 40 min", "No workouts yet". */
-        fun weekLine(count: Int, seconds: Long, strings: Strings = Strings.app): String =
+        fun weekLine(count: Int, seconds: Long, strings: PhoneStrings = PhoneStrings.app): String =
             if (count == 0) strings.get(R.string.system_widget_start_no_workouts)
             else strings.plural(R.plurals.system_widget_start_week, count, count, Units.duration(seconds))
 
         /** "Last run" for a run outdoors or on a treadmill, "Last row", "Last HIIT", and "Last workout" for Other. */
-        fun lastLabel(sportType: Int, strings: Strings = Strings.app): String {
+        fun lastLabel(sportType: Int, strings: PhoneStrings = PhoneStrings.app): String {
             val tile = Workouts.tileType(sportType)
             if (tile == OTHER) return strings.get(R.string.system_widget_start_last_workout)
             // A noun where the sport has one ("Last row", "Last ride"), else its short name ("Last HIIT").
-            val name = sportNoun(sportType, strings) ?: Workouts.shortName(tile)
+            val name = sportNoun(sportType) ?: Workouts.shortName(tile)
             return strings.format(R.string.system_widget_start_last, if (name.any { it.isLowerCase() }) name.lowercase() else name)
         }
 
         /** A workout's one figure here: its distance ("5.2 km"), else its sets ("4 sets"), else how long it was. */
-        fun fact(a: WorkoutAnalysis, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
+        fun fact(a: WorkoutAnalysis, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app): String {
             a.distanceMeters?.let { Units.distance(it, Units.Precision.Day, a.distanceFromSteps, locale) }?.let { return it }
             a.sets?.takeIf { it > 0 }?.let { return strings.plural(R.plurals.system_widget_start_sets, it, it) }
             return Units.duration(a.activeSeconds)
@@ -349,7 +350,7 @@ object StartLayout {
     }
 
     /** The status Small's title: the picker's name, or "Start" when that won't fit beside the button. */
-    val SHORT_TITLE: String get() = Strings.app.get(R.string.system_widget_start_short_title)
+    val SHORT_TITLE: String get() = PhoneStrings.app.get(R.string.system_widget_start_short_title)
 
     /** The usual row (or the recording's): its [words] and its height. */
     data class UsualRow(val words: Words, val height: Float)

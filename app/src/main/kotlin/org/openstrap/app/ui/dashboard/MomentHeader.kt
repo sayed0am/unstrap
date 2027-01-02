@@ -1,8 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.Space
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -45,6 +44,7 @@ import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /** How far a swipe on the header has to travel to change the day. */
 private val SwipeDistance = 56.dp
@@ -83,9 +83,9 @@ fun MomentHeader(
                 growClick(onOpenYou).let { g ->
                     HaloIconButton(
                         AppIcons.User,
-                        stringResource(if (updateWaiting) R.string.day_header_you_update else R.string.day_header_you),
+                        stringResource(if (updateWaiting) Res.string.day_header_you_update else Res.string.day_header_you),
                         g.onClick, g.modifier,
-                        clickLabel = stringResource(R.string.day_header_open_you), dot = updateWaiting,
+                        clickLabel = stringResource(Res.string.day_header_open_you), dot = updateWaiting,
                     )
                 }
             },
@@ -94,8 +94,8 @@ fun MomentHeader(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onOpenAllMetrics != null) {
                         HaloIconButton(
-                            AppIcons.ChartBar, stringResource(R.string.day_header_all_metrics), onOpenAllMetrics,
-                            clickLabel = stringResource(R.string.day_header_open_all_metrics),
+                            AppIcons.ChartBar, stringResource(Res.string.day_header_all_metrics), onOpenAllMetrics,
+                            clickLabel = stringResource(Res.string.day_header_open_all_metrics),
                         )
                         Spacer(Modifier.width(Space.S8))
                     }
@@ -149,7 +149,7 @@ private fun DaySwitcher(
     val prev by rememberUpdatedState(onPrev)
     val next by rememberUpdatedState(onNext)
     val canNext by rememberUpdatedState(hasNext)
-    val description = stringResource(R.string.day_header_day_description, title, dateLine(date))
+    val description = stringResource(Res.string.day_header_day_description, title, dateLine(date))
     Row(
         modifier.height(org.openstrap.ui.theme.PageSpec.TabHeaderHeight)
             .pointerInput(threshold) {
@@ -174,7 +174,7 @@ private fun DaySwitcher(
         Peek(peekDay(date.minusDays(1)))
         Column(
             Modifier.padding(horizontal = Space.S16).widthIn(max = 200.dp).clip(CircleShape)
-                .clickable(onClickLabel = stringResource(R.string.day_header_pick_day), onClick = onPick)
+                .clickable(onClickLabel = stringResource(Res.string.day_header_pick_day), onClick = onPick)
                 .padding(horizontal = Space.S8, vertical = Space.S4)
                 .semantics { contentDescription = description },
             horizontalAlignment = Alignment.CenterHorizontally,

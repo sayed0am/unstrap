@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.FileStrings
+import org.openstrap.app.testing.englishTexts
 import org.openstrap.app.testing.KotlinLiterals
 import org.openstrap.app.testing.SourceTree
 import java.io.File
@@ -47,11 +48,8 @@ class CopyPunctuationTest {
                 if (key in allowed) used += key else found += "$path:${lit.line}  \"${lit.text}\""
             }
         }
-        // The text in res/values, as Android reads it (so an entity's semicolon doesn't count).
-        val values = FileStrings(folders = listOf(FileStrings.MAIN_VALUES))
-        val texts = values.strings.map { (name, text) -> name to text } +
-            values.plurals.flatMap { (name, items) -> items.map { (quantity, text) -> "$name/$quantity" to text } }
-        texts.forEach { (name, text) -> if (text.any { it in banned }) found += "res/values: $name  $text" }
+        // The English words, as the app reads them (so an entity's semicolon doesn't count).
+        englishTexts().forEach { (name, text) -> if (text.any { it in banned }) found += "values: $name  $text" }
         // The widgets' provider XML (widgets spec 8).
         File(root, "res/xml").listFiles().orEmpty().filter { it.name.startsWith("widget_") && it.extension == "xml" }.sortedBy { it.name }.forEach { f ->
             f.readLines().forEachIndexed { i, line -> if (line.any { it in banned }) found += "res/xml/${f.name}:${i + 1}  ${line.trim()}" }
@@ -104,9 +102,11 @@ class CopyPunctuationTest {
             assertTrue("found no source under $module", roots.sumOf { scan(it, "shared:") } > 0)
         }
         // Every resource the user can read: strings, the widgets' provider XML and the picker previews.
-        File(root, "res").walkTopDown().filter { it.isFile && it.extension == "xml" }.sortedBy { it.path }.forEach { f ->
-            f.readLines().forEachIndexed { i, line ->
-                if (line.any { it in dashes }) found += "res/${f.relativeTo(File(root, "res")).invariantSeparatorsPath}:${i + 1}  ${line.trim()}"
+        for (res in listOf(File(root, "res"), checkNotNull(FileStrings.ENGLISH.parentFile))) {
+            res.walkTopDown().filter { it.isFile && it.extension == "xml" }.sortedBy { it.path }.forEach { f ->
+                f.readLines().forEachIndexed { i, line ->
+                    if (line.any { it in dashes }) found += "${f.relativeTo(checkNotNull(res.parentFile)).invariantSeparatorsPath}:${i + 1}  ${line.trim()}"
+                }
             }
         }
         if (found.isNotEmpty()) fail("${found.size} strings use an en or em dash, write a range with \"to\":\n" + found.joinToString("\n"))

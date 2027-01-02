@@ -8,10 +8,9 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
-import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Recovery
+import org.openstrap.ui.words.*
 
 /*
  * The words on Today's hero and its small facts (spec 4.2 and 7). Built only from numbers the app already has: where
@@ -22,21 +21,21 @@ object TodayCopy {
     /** A value against your normal, from [org.openstrap.core.scores.History.status]: null is no normal yet. */
     fun normalWord(direction: Int?, strings: Strings = Strings.app): String = strings.get(
         when {
-            direction == null -> R.string.core_today_normal_learning
-            direction > 0 -> R.string.core_today_normal_above
-            direction < 0 -> R.string.core_today_normal_below
-            else -> R.string.core_today_normal_usual
+            direction == null -> Res.string.core_today_normal_learning
+            direction > 0 -> Res.string.core_today_normal_above
+            direction < 0 -> Res.string.core_today_normal_below
+            else -> Res.string.core_today_normal_usual
         },
     )
 
     /** What a Recovery score means for the day, in a sentence. */
     fun recoveryMeaning(score: Int, alert: Boolean, strings: Strings = Strings.app): String = strings.get(
         when {
-            alert -> R.string.core_today_meaning_alert
-            score >= RecoveryBands.READY_FOR_MORE_FROM -> R.string.core_today_meaning_ready_for_more
-            score >= RecoveryBands.READY_FROM -> R.string.core_today_meaning_ready
-            score >= RecoveryBands.MODERATE_FROM -> R.string.core_today_meaning_moderate
-            else -> R.string.core_today_meaning_low
+            alert -> Res.string.core_today_meaning_alert
+            score >= RecoveryBands.READY_FOR_MORE_FROM -> Res.string.core_today_meaning_ready_for_more
+            score >= RecoveryBands.READY_FROM -> Res.string.core_today_meaning_ready
+            score >= RecoveryBands.MODERATE_FROM -> Res.string.core_today_meaning_moderate
+            else -> Res.string.core_today_meaning_low
         },
     )
 
@@ -54,8 +53,8 @@ object TodayCopy {
 
     /** "unstrap is still learning your nights, 5 of 7." and the like. */
     fun noScoreLine(why: NoScore, strings: Strings = Strings.app): String = when (why) {
-        is NoScore.Learning -> strings.format(R.string.core_today_no_score_learning, why.nights, why.of)
-        NoScore.NoHeartData -> strings.get(R.string.core_today_no_score_heart)
+        is NoScore.Learning -> strings.format(Res.string.core_today_no_score_learning, why.nights, why.of)
+        NoScore.NoHeartData -> strings.get(Res.string.core_today_no_score_heart)
     }
 
     /**
@@ -67,12 +66,12 @@ object TodayCopy {
         asleepSeconds: Long?, score: Int?, alert: Boolean, noScore: NoScore?, firstNights: Boolean, isToday: Boolean,
         deleted: Boolean = false, strings: Strings = Strings.app,
     ): String {
-        if (firstNights) return strings.get(R.string.core_today_recovery_first_night)
+        if (firstNights) return strings.get(Res.string.core_today_recovery_first_night)
         if (asleepSeconds == null && deleted) return deletedNight(isToday, strings)
         if (asleepSeconds == null) {
-            return strings.get(if (isToday) R.string.core_today_no_sleep else R.string.core_today_no_sleep_that_night)
+            return strings.get(if (isToday) Res.string.core_today_no_sleep else Res.string.core_today_no_sleep_that_night)
         }
-        val slept = strings.format(R.string.core_today_slept, Units.duration(asleepSeconds))
+        val slept = strings.format(Res.string.core_today_slept, Units.duration(asleepSeconds))
         return when {
             score != null -> "$slept ${recoveryMeaning(score, alert, strings)}"
             // The strap's estimate stands under the sentence with its label, so the sentence doesn't repeat it.
@@ -82,14 +81,14 @@ object TodayCopy {
     }
 
     /** The Recovery heroes before the strap has seen a night (spec 4.3). */
-    val RECOVERY_FIRST_NIGHT: String get() = Strings.app.get(R.string.core_today_recovery_first_night)
+    val RECOVERY_FIRST_NIGHT: String get() = Strings.app.get(Res.string.core_today_recovery_first_night)
 
     /** Today's waking hero with no sleep recorded last night, and the Sleep tab's night (spec 4.3). */
-    val NO_SLEEP: String get() = Strings.app.get(R.string.core_today_no_sleep)
+    val NO_SLEEP: String get() = Strings.app.get(Res.string.core_today_no_sleep)
 
     /** In [NO_SLEEP]'s place when the user deleted the night themselves (sleep edit spec 4.3). */
     fun deletedNight(isToday: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (isToday) R.string.core_today_deleted_last_night else R.string.core_today_deleted_that_night)
+        strings.get(if (isToday) Res.string.core_today_deleted_last_night else Res.string.core_today_deleted_that_night)
 
     /** What a Recovery card shows: the number (null for a dash), the word beside it and the line under it. */
     data class RecoveryShown(val value: Int?, val word: String?, val line: String, val estimate: Boolean = false)
@@ -104,8 +103,8 @@ object TodayCopy {
         score != null -> RecoveryShown(score, recoveryWord(score, alert), recoveryMeaning(score, alert, strings))
         estimate != null -> RecoveryShown(
             estimate,
-            strings.get(R.string.core_today_strap_estimate),
-            noScore?.let { noScoreLine(it, strings) } ?: strings.get(R.string.core_today_own_score_not_ready),
+            strings.get(Res.string.core_today_strap_estimate),
+            noScore?.let { noScoreLine(it, strings) } ?: strings.get(Res.string.core_today_own_score_not_ready),
             estimate = true,
         )
         noScore != null -> RecoveryShown(null, null, noScoreLine(noScore, strings))
@@ -136,7 +135,7 @@ object TodayCopy {
      */
     fun charge(now: Int?, drained: Int?, anchored: Boolean, hour: Int, strings: Strings = Strings.app): String {
         if (now == null || !anchored) {
-            return strings.get(if (anchored) R.string.core_today_energy_none else R.string.core_today_energy_first_night)
+            return strings.get(if (anchored) Res.string.core_today_energy_none else Res.string.core_today_energy_first_night)
         }
         val level = energyLevel(now)
         // Each pair of sentences is one string, so a translator sees the whole line.
@@ -148,26 +147,26 @@ object TodayCopy {
         return if (whole != null) strings.format(whole, drained ?: 0) else strings.get(ENERGY_LEFT[level])
     }
 
-    private val MORNING_DRAINED = intArrayOf(
-        R.string.core_today_energy_morning_plenty, R.string.core_today_energy_morning_enough, R.string.core_today_energy_morning_low,
+    private val MORNING_DRAINED = listOf(
+        Res.string.core_today_energy_morning_plenty, Res.string.core_today_energy_morning_enough, Res.string.core_today_energy_morning_low,
     )
-    private val DAY_DRAINED = intArrayOf(
-        R.string.core_today_energy_day_plenty, R.string.core_today_energy_day_enough, R.string.core_today_energy_day_low,
+    private val DAY_DRAINED = listOf(
+        Res.string.core_today_energy_day_plenty, Res.string.core_today_energy_day_enough, Res.string.core_today_energy_day_low,
     )
-    private val NOTHING_DRAINED = intArrayOf(
-        R.string.core_today_energy_nothing_plenty, R.string.core_today_energy_nothing_enough, R.string.core_today_energy_nothing_low,
+    private val NOTHING_DRAINED = listOf(
+        Res.string.core_today_energy_nothing_plenty, Res.string.core_today_energy_nothing_enough, Res.string.core_today_energy_nothing_low,
     )
-    private val ENERGY_LEFT = intArrayOf(
-        R.string.core_today_energy_plenty, R.string.core_today_energy_enough, R.string.core_today_energy_low,
+    private val ENERGY_LEFT = listOf(
+        Res.string.core_today_energy_plenty, Res.string.core_today_energy_enough, Res.string.core_today_energy_low,
     )
 
     /** The workout window hero's title: what Recovery says about effort now. */
     fun windowTitle(score: Int?, strings: Strings = Strings.app): String = strings.get(
         when {
-            score == null -> R.string.core_today_window_title_usual
-            score >= RecoveryBands.READY_FROM -> R.string.core_today_window_title_ready
-            score >= RecoveryBands.MODERATE_FROM -> R.string.core_today_window_title_steady
-            else -> R.string.core_today_window_title_easy
+            score == null -> Res.string.core_today_window_title_usual
+            score >= RecoveryBands.READY_FROM -> Res.string.core_today_window_title_ready
+            score >= RecoveryBands.MODERATE_FROM -> Res.string.core_today_window_title_steady
+            else -> Res.string.core_today_window_title_easy
         },
     )
 
@@ -177,13 +176,13 @@ object TodayCopy {
      */
     fun windowUsualTitle(sportType: Int?, strings: Strings = Strings.app): String =
         strings.format(
-            R.string.core_today_window_title_sport,
-            sportType?.let { sportNoun(it, strings) } ?: strings.get(R.string.core_today_window_noun_workout),
+            Res.string.core_today_window_title_sport,
+            sportType?.let { sportNoun(it, strings) } ?: strings.get(Res.string.core_today_window_noun_workout),
         )
 
     /** "Usually around 17:30", beside the title. */
     fun windowAround(usual: LocalTime, strings: Strings = Strings.app): String =
-        strings.format(R.string.core_today_window_around, TimeOfDay.format(usual))
+        strings.format(Res.string.core_today_window_around, TimeOfDay.format(usual))
 
     /** "Last run 2 days ago": [lastStart] is when the last workout of the sport began, [now] both in epoch seconds. */
     fun windowLast(sportType: Int?, lastStart: Long, now: Long, zone: ZoneId, strings: Strings = Strings.app): String {
@@ -191,12 +190,12 @@ object TodayCopy {
             Instant.ofEpochSecond(lastStart).atZone(zone).toLocalDate(), Instant.ofEpochSecond(now).atZone(zone).toLocalDate(),
         ).toInt().coerceAtLeast(0)
         val ago = when (days) {
-            0 -> strings.get(R.string.core_day_today_in_sentence)
-            1 -> strings.get(R.string.core_day_yesterday_in_sentence)
-            else -> strings.plural(R.plurals.core_today_window_days_ago, days, days)
+            0 -> strings.get(Res.string.core_day_today_in_sentence)
+            1 -> strings.get(Res.string.core_day_yesterday_in_sentence)
+            else -> strings.plural(Res.plurals.core_today_window_days_ago, days, days)
         }
-        val noun = sportType?.let { sportNoun(it, strings) } ?: strings.get(R.string.core_today_window_noun_workout)
-        return strings.format(R.string.core_today_window_last, noun, ago)
+        val noun = sportType?.let { sportNoun(it, strings) } ?: strings.get(Res.string.core_today_window_noun_workout)
+        return strings.format(Res.string.core_today_window_last, noun, ago)
     }
 
     /** The workout window hero's sentence: what Recovery says about effort, then Energy left ([window]'s second half). */
@@ -216,8 +215,8 @@ object TodayCopy {
         return strings.get(
             when {
                 say >= 0 -> WINDOW_SAY[say]
-                firstNights -> R.string.core_today_window_first_night
-                else -> R.string.core_today_window_none
+                firstNights -> Res.string.core_today_window_first_night
+                else -> Res.string.core_today_window_none
             },
         )
     }
@@ -231,29 +230,29 @@ object TodayCopy {
     private const val ENERGY_PLENTY_FROM = 50
     private const val ENERGY_ENOUGH_FROM = 25
 
-    private val WINDOW_SAY = intArrayOf(
-        R.string.core_today_window_say_ready, R.string.core_today_window_say_steady, R.string.core_today_window_say_easy,
+    private val WINDOW_SAY = listOf(
+        Res.string.core_today_window_say_ready, Res.string.core_today_window_say_steady, Res.string.core_today_window_say_easy,
     )
-    private val WINDOW_ENERGY = intArrayOf(
-        R.string.core_today_window_energy_plenty, R.string.core_today_window_energy_enough, R.string.core_today_window_energy_low,
+    private val WINDOW_ENERGY = listOf(
+        Res.string.core_today_window_energy_plenty, Res.string.core_today_window_energy_enough, Res.string.core_today_window_energy_low,
     )
-    private val WINDOW_SAY_LEFT = arrayOf(
-        intArrayOf(
-            R.string.core_today_window_say_ready_plenty, R.string.core_today_window_say_ready_enough,
-            R.string.core_today_window_say_ready_low,
+    private val WINDOW_SAY_LEFT = listOf(
+        listOf(
+            Res.string.core_today_window_say_ready_plenty, Res.string.core_today_window_say_ready_enough,
+            Res.string.core_today_window_say_ready_low,
         ),
-        intArrayOf(
-            R.string.core_today_window_say_steady_plenty, R.string.core_today_window_say_steady_enough,
-            R.string.core_today_window_say_steady_low,
+        listOf(
+            Res.string.core_today_window_say_steady_plenty, Res.string.core_today_window_say_steady_enough,
+            Res.string.core_today_window_say_steady_low,
         ),
-        intArrayOf(
-            R.string.core_today_window_say_easy_plenty, R.string.core_today_window_say_easy_enough,
-            R.string.core_today_window_say_easy_low,
+        listOf(
+            Res.string.core_today_window_say_easy_plenty, Res.string.core_today_window_say_easy_enough,
+            Res.string.core_today_window_say_easy_low,
         ),
     )
-    private val WINDOW_USUALLY_ENERGY = intArrayOf(
-        R.string.core_today_window_usually_energy_plenty, R.string.core_today_window_usually_energy_enough,
-        R.string.core_today_window_usually_energy_low,
+    private val WINDOW_USUALLY_ENERGY = listOf(
+        Res.string.core_today_window_usually_energy_plenty, Res.string.core_today_window_usually_energy_enough,
+        Res.string.core_today_window_usually_energy_low,
     )
 
     /** "You usually run around now. Energy is 58, plenty left." [sportType] is the usual sport, null for none. */
@@ -264,10 +263,10 @@ object TodayCopy {
 
     /** After a workout: how the heart is coming down, from the latest reading against resting. */
     fun after(nowHr: Int?, resting: Int?, strings: Strings = Strings.app): String = when {
-        nowHr == null -> strings.get(R.string.core_today_after_waiting)
-        resting == null -> strings.format(R.string.core_today_after_now, nowHr)
-        nowHr <= resting + SETTLED_BPM -> strings.get(R.string.core_today_after_settled)
-        else -> strings.get(R.string.core_today_after_settling)
+        nowHr == null -> strings.get(Res.string.core_today_after_waiting)
+        resting == null -> strings.format(Res.string.core_today_after_now, nowHr)
+        nowHr <= resting + SETTLED_BPM -> strings.get(Res.string.core_today_after_settled)
+        else -> strings.get(Res.string.core_today_after_settling)
     }
 
     /** Within this many bpm of resting, the heart has settled. */
@@ -299,34 +298,34 @@ object TodayCopy {
     ): String {
         val head = when {
             read.counted > 0 && (steps >= stepGoal || load == LoadBand.Above) ->
-                if (read.night) R.string.core_today_night_full else R.string.core_today_evening_full
+                if (read.night) Res.string.core_today_night_full else Res.string.core_today_evening_full
             read.counted == 0 && steps < stepGoal / 2 ->
-                if (read.night) R.string.core_today_night_quiet else R.string.core_today_evening_quiet
-            else -> if (read.night) R.string.core_today_night_steady else R.string.core_today_evening_steady
+                if (read.night) Res.string.core_today_night_quiet else Res.string.core_today_evening_quiet
+            else -> if (read.night) Res.string.core_today_night_steady else Res.string.core_today_evening_steady
         }
         val parts = listOfNotNull(
             when (workouts.size) {
                 0 -> null
                 1 -> sportOne(workouts[0], strings)
-                else -> strings.plural(R.plurals.core_today_evening_workouts, workouts.size, workouts.size)
+                else -> strings.plural(Res.plurals.core_today_evening_workouts, workouts.size, workouts.size)
             },
             if (stepCount || stepGoal <= 0) {
-                strings.plural(R.plurals.core_today_evening_steps, steps, Units.count(steps.toLong(), locale))
+                strings.plural(Res.plurals.core_today_evening_steps, steps, Units.count(steps.toLong(), locale))
             } else {
                 stepsAgainstGoal(steps, stepGoal, strings)
             },
             when (load) {
-                LoadBand.Above -> strings.get(R.string.core_today_evening_load_above)
-                LoadBand.Below -> strings.get(R.string.core_today_evening_load_below)
-                LoadBand.Usual -> strings.get(R.string.core_today_evening_load_usual)
+                LoadBand.Above -> strings.get(Res.string.core_today_evening_load_above)
+                LoadBand.Below -> strings.get(Res.string.core_today_evening_load_below)
+                LoadBand.Usual -> strings.get(Res.string.core_today_evening_load_usual)
                 LoadBand.SoFar, null -> null
             },
         )
         val list = if (parts.size == 1) {
             parts[0]
         } else {
-            val lead = parts.dropLast(1).reduce { a, b -> strings.format(R.string.core_today_list_comma, a, b) }
-            strings.format(R.string.core_today_list_and, lead, parts.last())
+            val lead = parts.dropLast(1).reduce { a, b -> strings.format(Res.string.core_today_list_comma, a, b) }
+            strings.format(Res.string.core_today_list_and, lead, parts.last())
         }
         return strings.format(head, list.replaceFirstChar { it.uppercase() })
     }
@@ -337,10 +336,10 @@ object TodayCopy {
     /** The day's [steps] against the [goal] in words: under half is well short, from 80% close, the goal itself past. */
     fun stepsAgainstGoal(steps: Int, goal: Int, strings: Strings = Strings.app): String = strings.get(
         when {
-            steps >= goal -> R.string.core_today_goal_past
-            steps >= goal * 0.8 -> R.string.core_today_goal_close
-            steps >= goal / 2 -> R.string.core_today_goal_short
-            else -> R.string.core_today_goal_well_short
+            steps >= goal -> Res.string.core_today_goal_past
+            steps >= goal * 0.8 -> Res.string.core_today_goal_close
+            steps >= goal / 2 -> Res.string.core_today_goal_short
+            else -> Res.string.core_today_goal_well_short
         },
     )
 
@@ -348,7 +347,7 @@ object TodayCopy {
     fun bedtimeIn(now: LocalTime, bedtime: LocalTime?, strings: Strings = Strings.app): String? {
         bedtime ?: return null
         val minutes = afterNoon(bedtime) - afterNoon(now)
-        return if (minutes <= 0) null else strings.format(R.string.core_today_bedtime_in, Units.duration(minutes * 60L))
+        return if (minutes <= 0) null else strings.format(Res.string.core_today_bedtime_in, Units.duration(minutes * 60L))
     }
 
     private fun afterNoon(t: LocalTime): Int = Math.floorMod(t.toSecondOfDay() / 60 - 720, 1440)
@@ -369,7 +368,7 @@ object TodayCopy {
      * status of [recoverText] ("Hours left, ready by 20:30"), or alone as [recoverShort] says it ("Ready by 20:30").
      */
     private fun recover(left: Long, now: Long, zone: ZoneId, locale: Locale, short: Boolean, strings: Strings): Pair<String?, String> {
-        if (left <= 0) return null to strings.get(R.string.core_today_recovered)
+        if (left <= 0) return null to strings.get(Res.string.core_today_recovered)
         val hours = (left + 3599) / 3600
         val ready = Instant.ofEpochSecond(now + left).atZone(zone)
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
@@ -377,21 +376,21 @@ object TodayCopy {
         val status = when (ready.toLocalDate()) {
             today -> TimeOfDay.format(now + left, zone, locale = locale).let {
                 if (short) {
-                    strings.format(R.string.core_today_recover_short_by, it)
+                    strings.format(Res.string.core_today_recover_short_by, it)
                 } else {
-                    strings.plural(R.plurals.core_today_recover_by, n, it)
+                    strings.plural(Res.plurals.core_today_recover_by, n, it)
                 }
             }
             today.plusDays(1) -> if (short) {
-                strings.get(R.string.core_today_recover_short_tomorrow)
+                strings.get(Res.string.core_today_recover_short_tomorrow)
             } else {
-                strings.plural(R.plurals.core_today_recover_tomorrow, n)
+                strings.plural(Res.plurals.core_today_recover_tomorrow, n)
             }
             else -> ready.dayOfWeek.getDisplayName(TextStyle.FULL, locale).let {
                 if (short) {
-                    strings.format(R.string.core_today_recover_short_day, it)
+                    strings.format(Res.string.core_today_recover_short_day, it)
                 } else {
-                    strings.plural(R.plurals.core_today_recover_day, n, it)
+                    strings.plural(Res.plurals.core_today_recover_day, n, it)
                 }
             }
         }
@@ -403,7 +402,7 @@ object TodayCopy {
 
     /** [WEEK_FIRST] in [locale]: "Week on week comparisons start next Monday." */
     fun weekFirst(locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
-        strings.format(R.string.core_today_week_first, Weeks.firstDay(locale).getDisplayName(TextStyle.FULL, locale))
+        strings.format(Res.string.core_today_week_first, Weeks.firstDay(locale).getDisplayName(TextStyle.FULL, locale))
 
     /** [date]'s own week, the phone's first day to its last: the week Your week shows, on its card and its page. */
     fun thisWeek(date: LocalDate, firstDay: java.time.DayOfWeek = Weeks.firstDay()): ClosedRange<LocalDate> {
@@ -422,21 +421,21 @@ object TodayCopy {
     fun stepsChange(now: Double?, before: Double?, strings: Strings = Strings.app): String? {
         val pct = stepsPercent(now, before) ?: return null
         return when {
-            pct == 0 -> strings.get(R.string.core_today_steps_steady)
-            pct > 0 -> strings.format(R.string.core_today_steps_up, abs(pct))
-            else -> strings.format(R.string.core_today_steps_down, abs(pct))
+            pct == 0 -> strings.get(Res.string.core_today_steps_steady)
+            pct > 0 -> strings.format(Res.string.core_today_steps_up, abs(pct))
+            else -> strings.format(Res.string.core_today_steps_down, abs(pct))
         }
     }
 
     /** The Last night strip: "Score 83, 7 h 40", the score first as on the page it opens. */
     fun lastNight(asleepSeconds: Long?, score: Int?, strings: Strings = Strings.app): String? = asleepSeconds?.let {
         val d = Units.duration(it)
-        score?.let { s -> strings.format(R.string.core_today_last_night_score, d, s) } ?: d
+        score?.let { s -> strings.format(Res.string.core_today_last_night_score, d, s) } ?: d
     }
 
     /** A Small's word for Load against your usual: the [LoadBand]'s, or that the usual is still being learned. */
     fun loadWord(status: LoadBand?, strings: Strings = Strings.app): String =
-        status?.text ?: strings.get(R.string.core_today_load_word_learning)
+        status?.text ?: strings.get(Res.string.core_today_load_word_learning)
 
     /**
      * Time to recover as a Small says it: the hours as the value and when you're ready as the word. "14" and "Ready
@@ -447,12 +446,12 @@ object TodayCopy {
 
     /** How to read the heart rate line, with [band] when your resting range is drawn behind it. */
     fun heartLineNote(band: Boolean, strings: Strings = Strings.app): String =
-        strings.get(if (band) R.string.core_today_heart_note_band else R.string.core_today_heart_note)
+        strings.get(if (band) Res.string.core_today_heart_note_band else Res.string.core_today_heart_note)
 
     /** The heart rate card's line under its number: live, or when the reading shown was taken. */
     fun heartAt(live: Boolean, at: String?, strings: Strings = Strings.app): String = when {
-        live -> strings.get(R.string.core_today_heart_live)
-        at != null -> strings.format(R.string.core_today_heart_at, at)
-        else -> strings.get(R.string.core_today_heart_waiting)
+        live -> strings.get(Res.string.core_today_heart_live)
+        at != null -> strings.format(Res.string.core_today_heart_at, at)
+        else -> strings.get(Res.string.core_today_heart_waiting)
     }
 }

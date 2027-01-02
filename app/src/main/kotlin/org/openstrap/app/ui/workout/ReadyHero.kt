@@ -1,10 +1,9 @@
 package org.openstrap.app.ui.workout
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.WorkoutCopy.ReadyHero
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /*
  * Ready's hero from the strap's connection. Here rather than in [WorkoutCopy], since presentation reads nothing from
@@ -16,16 +15,16 @@ fun WorkoutCopy.readyHero(connection: ConnectionState, bpm: Int?, strings: Strin
     is ConnectionState.Connected -> {
         val low = connection.batteryPercent?.takeIf { it <= READY_LOW_BATTERY && !connection.charging }
         val line = when {
-            low == null -> strings.get(if (bpm != null) R.string.workout_ready_live else R.string.workout_ready_waiting)
-            bpm != null -> strings.format(R.string.workout_ready_live_battery, low)
-            else -> strings.format(R.string.workout_ready_waiting_battery, low)
+            low == null -> strings.get(if (bpm != null) Res.string.workout_ready_live else Res.string.workout_ready_waiting)
+            bpm != null -> strings.format(Res.string.workout_ready_live_battery, low)
+            else -> strings.format(Res.string.workout_ready_waiting_battery, low)
         }
-        ReadyHero(strings.get(R.string.workout_ready_connected), line, live = true)
+        ReadyHero(strings.get(Res.string.workout_ready_connected), line, live = true)
     }
     ConnectionState.Connecting, ConnectionState.Authenticating ->
-        ReadyHero(strings.get(R.string.workout_ready_connecting), strings.get(R.string.workout_ready_anyway), live = false)
+        ReadyHero(strings.get(Res.string.workout_ready_connecting), strings.get(Res.string.workout_ready_anyway), live = false)
     ConnectionState.NotPaired ->
-        ReadyHero(strings.get(R.string.workout_ready_not_paired), strings.get(R.string.workout_ready_anyway), live = false)
+        ReadyHero(strings.get(Res.string.workout_ready_not_paired), strings.get(Res.string.workout_ready_anyway), live = false)
     ConnectionState.Disconnected, ConnectionState.BluetoothOff, is ConnectionState.Failed ->
-        ReadyHero(strings.get(R.string.workout_ready_not_connected), strings.get(R.string.workout_ready_anyway), live = false)
+        ReadyHero(strings.get(Res.string.workout_ready_not_connected), strings.get(Res.string.workout_ready_anyway), live = false)
 }

@@ -12,14 +12,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import java.time.ZoneId
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.data.settings.age
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.presentation.activityLevels
 import org.openstrap.app.ui.glow.HaloButton
@@ -37,17 +35,18 @@ import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.ui.words.*
 
 /** One line for the settings row: "34 years, male, 72 kg, 178 cm", or a prompt when empty. */
 fun UserProfile.summary(strings: Strings = Strings.app): String =
-    if (isEmpty) strings.get(R.string.you_profile_empty)
+    if (isEmpty) strings.get(Res.string.you_profile_empty)
     else listOfNotNull(
-        age()?.let { strings.plural(R.plurals.you_profile_age, it, it) },
+        age()?.let { strings.plural(Res.plurals.you_profile_age, it, it) },
         sex?.let {
             strings.get(
                 when (it) {
-                    UserProfile.Sex.Female -> R.string.you_profile_summary_female
-                    UserProfile.Sex.Male -> R.string.you_profile_summary_male
+                    UserProfile.Sex.Female -> Res.string.you_profile_summary_female
+                    UserProfile.Sex.Male -> Res.string.you_profile_summary_male
                 },
             )
         },
@@ -94,10 +93,10 @@ fun ProfileScreen(
     BackHandler(onBack = back)
     if (confirmDiscard) {
         HaloConfirmSheet(
-            stringResource(R.string.you_profile_discard_title), stringResource(R.string.you_profile_discard_text),
-            confirm = stringResource(R.string.you_profile_discard), onConfirm = { confirmDiscard = false; onBack() },
+            stringResource(Res.string.you_profile_discard_title), stringResource(Res.string.you_profile_discard_text),
+            confirm = stringResource(Res.string.you_profile_discard), onConfirm = { confirmDiscard = false; onBack() },
             onDismiss = { confirmDiscard = false },
-            dismiss = stringResource(R.string.you_profile_keep_editing),
+            dismiss = stringResource(Res.string.you_profile_keep_editing),
         )
     }
     val save: () -> Unit = {
@@ -122,36 +121,36 @@ fun ProfileScreen(
     // only changes the page's draft; the header's Save pill, shown while there are edits, is what keeps them.
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     val copy = remember(imperial, today) { today?.let { WeightCopy(imperial, it, ZoneId.systemDefault()) } }
-    val notSet = stringResource(R.string.you_profile_not_set)
+    val notSet = stringResource(Res.string.you_profile_not_set)
     val levels = remember { org.openstrap.core.scores.Vo2max.activityLevels }
     // The row says a word for the level, the picker the whole description.
     val shortLevels = listOf(
-        R.string.you_profile_activity_short_inactive, R.string.you_profile_activity_short_light,
-        R.string.you_profile_activity_short_low, R.string.you_profile_activity_short_mid, R.string.you_profile_activity_short_high,
+        Res.string.you_profile_activity_short_inactive, Res.string.you_profile_activity_short_light,
+        Res.string.you_profile_activity_short_low, Res.string.you_profile_activity_short_mid, Res.string.you_profile_activity_short_high,
     ).map { stringResource(it) }
 
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item {
-            HaloPageHeader(stringResource(R.string.you_profile_title), back, trailing = if (dirty) ({ HaloButton(
-                        stringResource(R.string.you_action_save), save, Modifier,
+            HaloPageHeader(stringResource(Res.string.you_profile_title), back, trailing = if (dirty) ({ HaloButton(
+                        stringResource(Res.string.you_action_save), save, Modifier,
                         if (valid) HaloButtonVariant.Primary else HaloButtonVariant.Secondary, HaloButtonSize.Small, enabled = valid,
                     ) }) else null)
         }
         item {
             PageGroup(
-                heading = stringResource(R.string.you_profile_group_about),
-                footnote = stringResource(R.string.you_profile_foot_about),
+                heading = stringResource(Res.string.you_profile_group_about),
+                footnote = stringResource(Res.string.you_profile_foot_about),
             ) {
                 NavRow(
-                    stringResource(R.string.you_profile_age),
-                    ageValue?.let { pluralStringResource(R.plurals.you_profile_age, it, it) } ?: notSet,
+                    stringResource(Res.string.you_profile_age),
+                    ageValue?.let { pluralStringResource(Res.plurals.you_profile_age, it, it) } ?: notSet,
                     onClick = { sheet = "age" }, divider = false,
                 )
                 NavRow(
-                    stringResource(R.string.you_profile_row_sex),
+                    stringResource(Res.string.you_profile_row_sex),
                     when (sex) {
-                        0 -> stringResource(R.string.you_profile_sex_female)
-                        1 -> stringResource(R.string.you_profile_sex_male)
+                        0 -> stringResource(Res.string.you_profile_sex_female)
+                        1 -> stringResource(Res.string.you_profile_sex_male)
                         else -> notSet
                     },
                     onClick = { sheet = "sex" },
@@ -160,53 +159,53 @@ fun ProfileScreen(
         }
         item {
             PageGroup(
-                heading = stringResource(R.string.you_profile_group_body), footnote = stringResource(R.string.you_profile_units_covers),
+                heading = stringResource(Res.string.you_profile_group_body), footnote = stringResource(Res.string.you_profile_units_covers),
             ) {
                 NavRow(
-                    stringResource(R.string.you_profile_units),
-                    stringResource(if (imperial) R.string.you_profile_units_imperial else R.string.you_profile_units_metric),
+                    stringResource(Res.string.you_profile_units),
+                    stringResource(if (imperial) Res.string.you_profile_units_imperial else Res.string.you_profile_units_metric),
                     onClick = { sheet = "units" }, divider = false,
                 )
                 // Not part of the page's draft: weight has a log of its own, and Save here can't put back an older one.
                 HaloRow(
-                    stringResource(R.string.you_profile_weight),
+                    stringResource(Res.string.you_profile_weight),
                     line = if (weighIn == null || copy == null) null else ({ RowLine(copy.logged(weighIn)) }),
                     value = weighIn?.let { copy?.withUnit(it.kg) } ?: notSet,
                     trail = { RowTrail.Chevron() }, onClick = onWeight,
                 )
                 NavRow(
-                    stringResource(R.string.you_profile_height), heightValue?.let { Units.formatHeight(it, imperial) } ?: notSet,
+                    stringResource(Res.string.you_profile_height), heightValue?.let { Units.formatHeight(it, imperial) } ?: notSet,
                     onClick = { sheet = "height" },
                 )
             }
         }
         item {
             PageGroup(
-                heading = stringResource(R.string.you_profile_group_estimates),
-                footnote = stringResource(R.string.you_profile_foot_all),
+                heading = stringResource(Res.string.you_profile_group_estimates),
+                footnote = stringResource(Res.string.you_profile_foot_all),
             ) {
                 NavRow(
-                    stringResource(R.string.you_profile_row_activity), shortLevels.getOrNull(activity) ?: notSet,
+                    stringResource(Res.string.you_profile_row_activity), shortLevels.getOrNull(activity) ?: notSet,
                     onClick = { sheet = "activity" }, divider = false,
                 )
                 NavRow(
-                    stringResource(R.string.you_profile_row_sleep_need),
+                    stringResource(Res.string.you_profile_row_sleep_need),
                     sleepNeedValue?.let { org.openstrap.app.presentation.Units.duration(it * 60L) }
-                        ?: stringResource(R.string.you_profile_sleep_default),
+                        ?: stringResource(Res.string.you_profile_sleep_default),
                     onClick = { sheet = "sleep" },
                 )
                 SwitchRow(
-                    stringResource(R.string.you_profile_beta_blockers), stringResource(R.string.you_profile_beta_note),
+                    stringResource(Res.string.you_profile_beta_blockers), stringResource(Res.string.you_profile_beta_note),
                     betaBlocker, { betaBlocker = it },
                 )
                 SwitchRow(
-                    stringResource(R.string.you_profile_pregnant), stringResource(R.string.you_profile_pregnant_note),
+                    stringResource(Res.string.you_profile_pregnant), stringResource(Res.string.you_profile_pregnant_note),
                     pregnant, { pregnant = it },
                 )
                 // Your max is set on the Heart rate zones page, with the zones that follow it.
                 NavRow(
                     org.openstrap.app.ui.workout.HeartZonesCopy.MAX_ROW,
-                    if (profile.maxHeartRate == null && ageValue == null) stringResource(R.string.you_profile_max_no_age)
+                    if (profile.maxHeartRate == null && ageValue == null) stringResource(Res.string.you_profile_max_no_age)
                     else org.openstrap.app.ui.workout.HeartZonesCopy.profileLine(profile.maxHeartRate),
                     onClick = onHeartZones, below = true,
                 )
@@ -216,60 +215,60 @@ fun ProfileScreen(
 
     when (sheet) {
         "age" -> StepperSheet(
-            stringResource(R.string.you_profile_age), ageValue ?: DEFAULT_AGE, AGE_RANGE,
+            stringResource(Res.string.you_profile_age), ageValue ?: DEFAULT_AGE, AGE_RANGE,
             onSave = { age = it.toString(); sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (age.isNotBlank()) stringResource(R.string.you_profile_clear) else null, onClear = { age = ""; sheet = null },
-            note = stringResource(R.string.you_profile_age_note), unit = stringResource(R.string.you_profile_age_unit),
+            clearLabel = if (age.isNotBlank()) stringResource(Res.string.you_profile_clear) else null, onClear = { age = ""; sheet = null },
+            note = stringResource(Res.string.you_profile_age_note), unit = stringResource(Res.string.you_profile_age_unit),
         )
         "sex" -> SegmentSheet(
-            stringResource(R.string.you_profile_row_sex),
-            listOf(stringResource(R.string.you_profile_sex_female), stringResource(R.string.you_profile_sex_male)),
+            stringResource(Res.string.you_profile_row_sex),
+            listOf(stringResource(Res.string.you_profile_sex_female), stringResource(Res.string.you_profile_sex_male)),
             if (sex in 0..1) sex else -1,
             onSave = { sex = it; sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (sex in 0..1) stringResource(R.string.you_profile_clear) else null,
-            onClear = { sex = 2; sheet = null }, note = stringResource(R.string.you_profile_sex_sheet_note),
+            clearLabel = if (sex in 0..1) stringResource(Res.string.you_profile_clear) else null,
+            onClear = { sex = 2; sheet = null }, note = stringResource(Res.string.you_profile_sex_sheet_note),
         )
         "units" -> SegmentSheet(
-            stringResource(R.string.you_profile_units),
-            listOf(stringResource(R.string.you_profile_units_metric), stringResource(R.string.you_profile_units_imperial)),
+            stringResource(Res.string.you_profile_units),
+            listOf(stringResource(Res.string.you_profile_units_metric), stringResource(Res.string.you_profile_units_imperial)),
             if (imperial) 1 else 0,
             onSave = { imperial = it == 1; sheet = null }, onDismiss = { sheet = null },
-            note = stringResource(R.string.you_profile_units_covers),
+            note = stringResource(Res.string.you_profile_units_covers),
         )
         // Saving the number the sheet opened with leaves the height as it was, unrounded.
         "height" -> if (imperial) {
             val shown = heightValue?.let { Units.cmToFeetInches(it).let { (f, i) -> f * 12 + i } }
             StepperSheet(
-                stringResource(R.string.you_profile_height), shown ?: DEFAULT_HEIGHT_IN, 40..98,
+                stringResource(Res.string.you_profile_height), shown ?: DEFAULT_HEIGHT_IN, 40..98,
                 onSave = { total ->
                     if (total != shown) heightCm = Units.feetInchesToCm(total / 12, total % 12)
                     sheet = null
                 },
                 onDismiss = { sheet = null }, format = { "${it / 12}′${it % 12}″" },
-                clearLabel = if (heightCm != null) stringResource(R.string.you_profile_clear) else null,
+                clearLabel = if (heightCm != null) stringResource(Res.string.you_profile_clear) else null,
                 onClear = { heightCm = null; sheet = null },
             )
         } else StepperSheet(
-            stringResource(R.string.you_profile_height), heightValue ?: DEFAULT_HEIGHT_CM, 100..250,
+            stringResource(Res.string.you_profile_height), heightValue ?: DEFAULT_HEIGHT_CM, 100..250,
             onSave = { heightCm = it; sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (heightCm != null) stringResource(R.string.you_profile_clear) else null,
+            clearLabel = if (heightCm != null) stringResource(Res.string.you_profile_clear) else null,
             onClear = { heightCm = null; sheet = null },
-            unit = stringResource(R.string.you_profile_unit_cm),
+            unit = stringResource(Res.string.you_profile_unit_cm),
         )
         "activity" -> RadioSheet(
-            stringResource(R.string.you_profile_row_activity), levels, activity,
+            stringResource(Res.string.you_profile_row_activity), levels, activity,
             onSave = { activity = it; sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (activity in 0..4) stringResource(R.string.you_profile_clear) else null,
+            clearLabel = if (activity in 0..4) stringResource(Res.string.you_profile_clear) else null,
             onClear = { activity = -1; sheet = null },
-            note = stringResource(R.string.you_profile_activity_note),
+            note = stringResource(Res.string.you_profile_activity_note),
         )
         "sleep" -> StepperSheet(
-            stringResource(R.string.you_profile_row_sleep_need),
+            stringResource(Res.string.you_profile_row_sleep_need),
             sleepNeedValue?.let { Math.round(it / 30f) } ?: DEFAULT_SLEEP_HALF_HOURS, 14..18,
             onSave = { sleepNeed = formatNumber(it / 2f); sheet = null }, onDismiss = { sheet = null },
-            clearLabel = if (sleepNeed.isNotBlank()) stringResource(R.string.you_profile_sleep_use_usual) else null,
+            clearLabel = if (sleepNeed.isNotBlank()) stringResource(Res.string.you_profile_sleep_use_usual) else null,
             onClear = { sleepNeed = ""; sheet = null },
-            note = stringResource(R.string.you_profile_sleep_note), unit = stringResource(R.string.you_unit_h),
+            note = stringResource(Res.string.you_profile_sleep_note), unit = stringResource(Res.string.you_unit_h),
             format = { formatNumber(it / 2f) },
         )
     }

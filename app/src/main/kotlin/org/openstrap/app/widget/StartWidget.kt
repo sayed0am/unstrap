@@ -58,6 +58,7 @@ import org.openstrap.ui.theme.SportColors
 import org.openstrap.ui.theme.SportIcons
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /**
  * The Start a workout widget (widgets spec 3.5), the one action widget: home screen to Ready in one tap. The usual
@@ -118,24 +119,26 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
  * and peak heart rate and kcal. A figure not in yet is left out.
  */
 internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: LiveWorkoutFigures?): List<Pair<String, String>> {
-    val s = org.openstrap.app.i18n.Strings.app
-    val kcal = live?.activeKcal?.toInt()?.toString() to s.get(R.string.workout_live_figure_active_kcal)
+    val s = org.openstrap.ui.words.Strings.app
+    val kcal = live?.activeKcal?.toInt()?.toString() to s.get(Res.string.workout_live_figure_active_kcal)
     val meters = r.workout.distanceMeters?.takeIf { it >= org.openstrap.app.presentation.Units.SHOWN_FROM_METERS }
     val all = when {
         r.strength -> listOf(
-            r.setsCounted.toString() to s.get(R.string.workout_live_figure_sets),
+            r.setsCounted.toString() to s.get(Res.string.workout_live_figure_sets),
             org.openstrap.core.scores.Strength.kgLifted(r.sets)?.let { org.openstrap.core.scores.Strength.kgText(it) } to
-                s.get(R.string.workout_live_figure_kg_lifted),
+                s.get(Res.string.workout_live_figure_kg_lifted),
             kcal,
         )
         meters != null -> listOf(
-            Units.major(meters, Units.Precision.Workout) + " " + Units.majorUnit(s) to s.get(R.string.workout_live_figure_distance),
-            org.openstrap.app.presentation.Pace.clock(active / (meters / METERS_PER_KM_D)) to s.get(R.string.workout_live_figure_avg_pace),
+            Units.major(meters, Units.Precision.Workout) + " " + Units.majorUnit(s) to s.get(Res.string.workout_live_figure_distance),
+            org.openstrap.app.presentation.Pace.clock(
+                active / (meters / METERS_PER_KM_D),
+            ) to s.get(Res.string.workout_live_figure_avg_pace),
             kcal,
         )
         else -> listOf(
-            live?.averageBpm?.toString() to s.get(R.string.workout_live_figure_avg_bpm),
-            live?.peakBpm?.toString() to s.get(R.string.workout_live_figure_peak_bpm),
+            live?.averageBpm?.toString() to s.get(Res.string.workout_live_figure_avg_bpm),
+            live?.peakBpm?.toString() to s.get(Res.string.workout_live_figure_peak_bpm),
             kcal,
         )
     }

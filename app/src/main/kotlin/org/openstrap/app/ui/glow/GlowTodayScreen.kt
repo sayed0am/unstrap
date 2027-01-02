@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
@@ -42,14 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import org.openstrap.app.R
 import org.openstrap.app.data.usualWorkoutTime
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
@@ -117,6 +116,7 @@ import org.openstrap.core.today.TodayEdits
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.RecoveryFailure
 import org.openstrap.ui.weight.WeighIns
+import org.openstrap.ui.words.*
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with
@@ -330,7 +330,7 @@ fun GlowTodayScreen(
                                         ) {
                                             // A dark pill, no glass (board HaloTodayEvening, the foot of Today).
                                             HaloButton(
-                                                stringResource(R.string.glow_today_edit), { editing = true },
+                                                stringResource(Res.string.glow_today_edit), { editing = true },
                                                 icon = AppIcons.SlidersHorizontal, size = HaloButtonSize.Card,
                                             )
                                         }
@@ -429,12 +429,12 @@ private data class TodayContext(
 
     /** The word a Small says in a number's place while it waits ([waiting] is the phrase for rows and Wides). */
     val waitingWord: String
-        get() = org.openstrap.app.i18n.Strings.app.get(
+        get() = org.openstrap.ui.words.Strings.app.get(
             when {
-                firstNights -> R.string.glow_today_word_after_night
-                stuck -> R.string.glow_today_word_waiting
+                firstNights -> Res.string.glow_today_word_after_night
+                stuck -> Res.string.glow_today_word_waiting
                 // No night to score, as Last night says "No sleep" beside it.
-                else -> R.string.glow_today_word_no_score
+                else -> Res.string.glow_today_word_no_score
             },
         )
 
@@ -474,7 +474,7 @@ private data class TodayContext(
 private fun LoadingHero(modifier: Modifier) {
     HaloCard(modifier) {
         Column {
-            HaloTitle(stringResource(R.string.glow_today_title))
+            HaloTitle(stringResource(Res.string.glow_today_title))
             Spacer(Modifier.height(Space.S24))
             WaitingDash(onTile = true)
         }
@@ -556,7 +556,7 @@ private fun WakingHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
     HaloCard(modifier, tone = CardTone.lit(heroStyle(MetricColors.readiness, lightAngle)), onClick = onOpen) {
         Column {
             HaloTitle(
-                stringResource(R.string.glow_today_recovery_title),
+                stringResource(Res.string.glow_today_recovery_title),
                 note = score?.let { TabCopy.vsYesterday(it, before) },
                 tag = if (ctx.firstScore && score != null) TitleTag(FIRST_SCORE) else null,
             )
@@ -568,7 +568,7 @@ private fun WakingHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
                 shown.value?.toString(),
                 listOfNotNull(
                     shown.value?.let { shown.word ?: ctx.waiting },
-                    atWake?.let { stringResource(R.string.glow_today_energy_at_waking, it) },
+                    atWake?.let { stringResource(Res.string.glow_today_energy_at_waking, it) },
                 ),
             )
         }
@@ -587,8 +587,8 @@ private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
     HaloCard(modifier, tone = CardTone.lit(heroStyle(MetricColors.charge, lightAngle ?: LightAngle.Above)), onClick = onOpen) {
         Column {
             val start = c?.takeIf { it.anchored && !ctx.noNight }?.atWake?.toInt()
-            HaloTitle(stringResource(R.string.glow_today_energy_title), note = start?.let {
-                    stringResource(R.string.glow_today_energy_waking, it)
+            HaloTitle(stringResource(Res.string.glow_today_energy_title), note = start?.let {
+                    stringResource(Res.string.glow_today_energy_waking, it)
                 }, marker = ctx.mark(ctx.newest).takeIf { now != null }, tag = ctx.partial)
             // Charge is worked out with Recovery, so when that fails it says so rather than waiting for a first night.
             val failed = ctx.recoveryFailure != null
@@ -613,12 +613,12 @@ private fun ChargeHero(ctx: TodayContext, lightAngle: Float?, onOpen: () -> Unit
             HeroReading(
                 now.toString(),
                 if (c != null && c.anchored) listOf(
-                    stringResource(R.string.glow_today_recharged, c.recharged.toInt()),
+                    stringResource(Res.string.glow_today_recharged, c.recharged.toInt()),
                     // After "Drained" the amount needs no minus.
                     stringResource(
-                        R.string.glow_today_drained, TabCopy.drainedAmount(c.drainedExercise + c.drainedStress + c.drainedLiving),
+                        Res.string.glow_today_drained, TabCopy.drainedAmount(c.drainedExercise + c.drainedStress + c.drainedLiving),
                     ),
-                ) else listOf(stringResource(R.string.glow_today_now)),
+                ) else listOf(stringResource(Res.string.glow_today_now)),
                 // The ruler of the day's level, a white tick at now (HaloCharts, Energy level).
                 above = { EnergyRuler(
                     now.toFloat(), Ink.Strong, Modifier.fillMaxWidth().height(20.dp),
@@ -649,14 +649,14 @@ private fun WindowHero(ctx: TodayContext, lightAngle: Float?, onStart: (Int) -> 
             )
             HeroSentence(TodayCopy.windowSentence(ctx.score, ctx.charge, ctx.firstNights))
             val lines = listOfNotNull(
-                ctx.state.restingHeartRate?.let { stringResource(R.string.core_today_window_resting, it) },
+                ctx.state.restingHeartRate?.let { stringResource(Res.string.core_today_window_resting, it) },
                 last?.let { TodayCopy.windowLast(sport, it, ctx.now, ctx.zone) },
             )
             if (ctx.score != null || lines.isNotEmpty()) {
                 Spacer(Modifier.height(Space.S20))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(Space.S16)) {
-                    ctx.score?.let { HeroFigure(it.toString(), stringResource(R.string.day_card_recovery), big = true) }
+                    ctx.score?.let { HeroFigure(it.toString(), stringResource(Res.string.day_card_recovery), big = true) }
                     Column(Modifier.padding(bottom = Space.S2), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
                         lines.forEach { Text(it, color = Color.White, style = GlowType.secondary, maxLines = 1) }
                     }
@@ -664,8 +664,8 @@ private fun WindowHero(ctx: TodayContext, lightAngle: Float?, onStart: (Int) -> 
             }
             Spacer(Modifier.height(Space.S24))
             // The main button keeps its label whole: at large font sizes Other no longer shares its row, it goes under it.
-            val start = stringResource(R.string.glow_today_start_sport, Workouts.sportName(sport).lowercase())
-            val other = stringResource(R.string.glow_today_other_sport)
+            val start = stringResource(Res.string.glow_today_start_sport, Workouts.sportName(sport).lowercase())
+            val other = stringResource(Res.string.glow_today_other_sport)
             if (androidx.compose.ui.platform.LocalDensity.current.fontScale > STACK_BUTTONS_FROM) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ButtonSpec.PairGap)) {
                     HaloButton(
@@ -706,7 +706,7 @@ private fun AfterHero(ctx: TodayContext, lightAngle: Float?, onOpenWorkout: (Lon
         Column {
             HaloTitle(
                 w.sportName,
-                note = stringResource(R.string.glow_today_after_finished, Units.duration(ctx.now - w.end)),
+                note = stringResource(Res.string.glow_today_after_finished, Units.duration(ctx.now - w.end)),
             )
             HeroSentence(TodayCopy.after(nowHr, ctx.state.restingHeartRate))
             Spacer(Modifier.height(Space.S20))
@@ -732,13 +732,13 @@ private fun EveningHero(ctx: TodayContext, lightAngle: Float?, bedtime: LocalTim
     HaloCard(modifier, tone = CardTone.lit(if (night) style else style.copy(bodyLightness = EVENING_BODY)), onClick = onOpen) {
         Column {
             HaloTitle(
-                stringResource(R.string.glow_today_title), note = TodayCopy.bedtimeIn(LocalTime.now(), bedtime),
+                stringResource(Res.string.glow_today_title), note = TodayCopy.bedtimeIn(LocalTime.now(), bedtime),
                 marker = ctx.mark(ctx.newest), tag = ctx.partial,
             )
             // A day with nothing recorded isn't judged: no verdict on zero steps.
             val empty = ctx.state.steps == 0 && sports.isEmpty() && ctx.state.heartRate.isEmpty()
             if (empty) {
-                HeroSentence(stringResource(if (night) R.string.core_today_night_wind_down else R.string.core_today_evening_nothing))
+                HeroSentence(stringResource(if (night) Res.string.core_today_night_wind_down else Res.string.core_today_evening_nothing))
                 return@Column
             }
             // The count is in dots below, so the sentence says the steps against the goal instead.
@@ -748,8 +748,8 @@ private fun EveningHero(ctx: TodayContext, lightAngle: Float?, bedtime: LocalTim
             // The night winds down (board HaloTodayNight): the day in a sentence, then your usual bedtime as its figure
             // (the steps are the Steps card's, right under it). The evening says the steps in dots.
             HeroSentence(day)
-            val figure = if (night) bedtime?.let { TimeOfDay.format(it) to R.string.glow_today_usual_bedtime }
-                else Units.count(ctx.state.steps, Units.DOT_LOCALE) to R.string.glow_today_steps
+            val figure = if (night) bedtime?.let { TimeOfDay.format(it) to Res.string.glow_today_usual_bedtime }
+                else Units.count(ctx.state.steps, Units.DOT_LOCALE) to Res.string.glow_today_steps
             if (figure != null) {
                 Spacer(Modifier.height(Space.S24))
                 HeroReading(figure.first, listOf(stringResource(figure.second)))
@@ -759,7 +759,7 @@ private fun EveningHero(ctx: TodayContext, lightAngle: Float?, bedtime: LocalTim
             // hidden in Edit Today does Energy come back here, last and full width, never a lone dash.
             val energy = ctx.charge?.takeIf { energyHidden }
             if (energy != null) Text(
-                stringResource(R.string.glow_today_energy_left, energy), color = Ink.Secondary,
+                stringResource(Res.string.glow_today_energy_left, energy), color = Ink.Secondary,
                 style = GlowType.secondary,
                 maxLines = 1, modifier = Modifier.padding(top = Space.S12),
             )
@@ -824,7 +824,7 @@ private fun PairHero(step: PairStep, onPair: () -> Unit, modifier: Modifier) {
     val busy = step == PairStep.Searching || step == PairStep.Connecting
     HaloCard(modifier, tone = CardTone.lit(heroStyle(StrapSilver, LightAngle.Below)), onClick = onPair.takeIf { !busy }) {
         Column {
-            HaloTitle(stringResource(R.string.glow_today_pair_title))
+            HaloTitle(stringResource(Res.string.glow_today_pair_title))
             // The sentence keeps the room of the longest one (a failed pairing's), laid out unseen under it at the same width
             // and font size, so the hero is one height at every step and every font size and the cards under it never jump.
             Box {
@@ -837,7 +837,9 @@ private fun PairHero(step: PairStep, onPair: () -> Unit, modifier: Modifier) {
             Box(Modifier.fillMaxWidth().height(PairButtonSlot), contentAlignment = Alignment.CenterStart) {
                 // A failed pairing offers a different next step: the Strap page, which says how to free the strap from Zepp.
                 if (step != PairStep.Connected && !busy) HaloButton(
-                    stringResource(if (step == PairStep.Failed) R.string.glow_today_open_strap else R.string.glow_today_find_strap), onPair,
+                    stringResource(
+                        if (step == PairStep.Failed) Res.string.glow_today_open_strap else Res.string.glow_today_find_strap,
+                    ), onPair,
                     Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
                     variant = HaloButtonVariant.Primary, size = HaloButtonSize.Card,
                 )
@@ -864,7 +866,7 @@ private fun StuckHero(ctx: TodayContext, strap: TodayStrap, onSyncNow: () -> Uni
             Text(copy.line, color = Ink.Strong, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8))
             Spacer(Modifier.height(Space.S32))
             HaloButton(
-                stringResource(R.string.glow_today_sync_now),
+                stringResource(Res.string.glow_today_sync_now),
                 { if (strap.canSync) onSyncNow() else haptics.perform(HapticEvent.SyncFailed) },
                 variant = HaloButtonVariant.Primary, size = HaloButtonSize.Card,
             )
@@ -901,16 +903,16 @@ private fun TodayRow(
         TodayCard.Alerts -> AlertsStrip(s.alerts, onOpenMetric)
         TodayCard.CheckIn -> CheckInStrip(checkIn, onCheckIn)
         TodayCard.BodyMorning -> BodyList(
-            stringResource(if (ctx.bare) R.string.glow_today_body_today else R.string.glow_today_body_morning),
+            stringResource(if (ctx.bare) Res.string.glow_today_body_today else Res.string.glow_today_body_morning),
             listOf(
                 BodyRow(
-                    stringResource(R.string.glow_today_resting_hr), MetricColors.heart, s.restingHeartRate?.toFloat(),
+                    stringResource(Res.string.glow_today_resting_hr), MetricColors.heart, s.restingHeartRate?.toFloat(),
                     normal(Metric.RestingHr), "", Metric.RestingHr,
                     source = if (s.restingEstimated) BodyValue.Estimated else BodyValue.Plain,
                 ),
                 // Night signals: last night's against the nights before, as the Sleep tab and their details read them.
                 BodyRow(
-                    stringResource(R.string.glow_today_hrv), MetricColors.hrv, SleepCopy.nightValue(s, Metric.Hrv),
+                    stringResource(Res.string.glow_today_hrv), MetricColors.hrv, SleepCopy.nightValue(s, Metric.Hrv),
                     SleepCopy.nightNormal(s, Metric.Hrv), "", Metric.Hrv, SleepCopy.learning(s, Metric.Hrv),
                 ),
                 // Blood oxygen leads with the day's latest reading, said as daytime or asleep, with its time once an hour
@@ -918,7 +920,7 @@ private fun TodayRow(
                 // on the Sleep and Recovery tabs.
                 LatestReading.spo2(s).let { latest ->
                     BodyRow(
-                        stringResource(R.string.glow_today_blood_oxygen), MetricColors.spo2, latest?.y,
+                        stringResource(Res.string.glow_today_blood_oxygen), MetricColors.spo2, latest?.y,
                         null, "%", Metric.Spo2,
                         source = BodyValue.Latest(
                             latest?.let { LatestReading.spo2Line(it.x, LatestReading.sleepWindow(s), ctx.now, time = ::clock) }.orEmpty(),
@@ -926,7 +928,9 @@ private fun TodayRow(
                     )
                 },
                 BodyRow(
-                    stringResource(R.string.glow_today_breathing_rate), MetricColors.sleepLight, SleepCopy.nightValue(s, Metric.Breathing),
+                    stringResource(
+                        Res.string.glow_today_breathing_rate,
+                    ), MetricColors.sleepLight, SleepCopy.nightValue(s, Metric.Breathing),
                     SleepCopy.nightNormal(s, Metric.Breathing), "", Metric.Breathing, SleepCopy.learning(s, Metric.Breathing),
                 ),
             ),
@@ -962,9 +966,9 @@ private fun TodayRow(
             val status = when {
                 // Worked out with Recovery: when that failed, say so here too. The card opens Recovery and its Try again.
                 ctx.charge == null -> if (ctx.recoveryFailure != null) CHARGE_FAILED else ctx.waiting
-                ctx.endOfDay -> stringResource(R.string.glow_today_charge_fills_back)
-                drained != null && drained >= 1f -> stringResource(R.string.glow_today_drained, TabCopy.drainedAmount(drained))
-                else -> stringResource(R.string.glow_today_charge_steady)
+                ctx.endOfDay -> stringResource(Res.string.glow_today_charge_fills_back)
+                drained != null && drained >= 1f -> stringResource(Res.string.glow_today_drained, TabCopy.drainedAmount(drained))
+                else -> stringResource(Res.string.glow_today_charge_steady)
             }
             // The day's Charge so far beside the number, in the evening too, as on every other Charge card.
             val soFar = c?.takeIf { it.anchored && ctx.isToday }?.let { chargeSoFar(it.points, s.dayStart..s.dayEnd, ctx.now) }
@@ -972,16 +976,17 @@ private fun TodayRow(
                 ctx.charge, status, slot.secondGlow, { openScore(org.openstrap.app.ui.dashboard.Score.Energy) }, soFar = soFar,
                 upTo = ctx.mark(ctx.newest).takeIf { ctx.charge != null }, tag = ctx.partial, small = slot.size == CardSize.Small,
                 atWake = c?.takeIf { it.anchored && !ctx.noNight }?.atWake?.toInt(),
-                word = if (ctx.recoveryFailure != null) stringResource(R.string.glow_today_word_unavailable) else ctx.waitingWord,
+                word = if (ctx.recoveryFailure != null) stringResource(Res.string.glow_today_word_unavailable) else ctx.waitingWord,
             )
         }
         // Before and after a workout, as a pair: Load filling toward your usual, and the ring toward Ready.
         TodayCard.LoadToday -> LoadCard(
             ctx.rec?.load, ctx.rec?.chronicLoad, endOfDay = !ctx.isToday,
-            when { ctx.recoveryFailure != null -> FAILED_SHORT; ctx.rec == null -> ctx.waiting; else -> TodayCopy.loadWord(ctx.loadStatus) },
+
+                       when { ctx.recoveryFailure != null -> FAILED_SHORT; ctx.rec == null -> ctx.waiting; else -> TodayCopy.loadWord(ctx.loadStatus) },
             size, { openScore(org.openstrap.app.ui.dashboard.Score.Load) }, modifier,
             word = when {
-                ctx.recoveryFailure != null -> stringResource(R.string.glow_today_word_unavailable)
+                ctx.recoveryFailure != null -> stringResource(Res.string.glow_today_word_unavailable)
                 ctx.rec == null -> ctx.waitingWord
                 else -> null
             },

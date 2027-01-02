@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +26,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,12 +34,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.day
 import org.openstrap.app.data.loadsByDay
 import org.openstrap.app.data.mvpaByDay
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
@@ -78,6 +76,7 @@ import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.ui.dashboard.ActivityHistory
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.WeekLater
+import org.openstrap.ui.words.*
 
 /*
  * The Activity tab's details (spec 5.3 and 6.1) in the metric template: Heart points, active minutes, Load, VO2 max,
@@ -166,13 +165,15 @@ private fun HeartPointsDetail(ctx: ActivityDetailContext) {
     val headline = when {
         range == Range.Month && totals.any { it != null } ->
             DetailHeadline(
-                Math.round(totals.filterNotNull().average()).toString(), stringResource(R.string.glow_activity_points_week_average), null,
+                Math.round(totals.filterNotNull().average()).toString(), stringResource(Res.string.glow_activity_points_week_average), null,
             )
         range == Range.Month ->
-            DetailHeadline.none(stringResource(R.string.glow_activity_no_points), stringResource(R.string.glow_activity_last_30_days))
+            DetailHeadline.none(stringResource(Res.string.glow_activity_no_points), stringResource(Res.string.glow_activity_last_30_days))
         total != null ->
-            DetailHeadline(total.toString(), stringResource(R.string.glow_activity_points_last_7_days), ActivityCopy.heartPointsWord(total))
-        else -> DetailHeadline.none(stringResource(R.string.glow_activity_no_points_yet), AFTER_NEXT_SYNC)
+            DetailHeadline(
+                total.toString(), stringResource(Res.string.glow_activity_points_last_7_days), ActivityCopy.heartPointsWord(total),
+            )
+        else -> DetailHeadline.none(stringResource(Res.string.glow_activity_no_points_yet), AFTER_NEXT_SYNC)
     }
     // A dot only under a day the strap recorded points for: read for the whole strip, so it doesn't change with the day
     // shown, and not for a day it wasn't worn.
@@ -187,7 +188,7 @@ private fun HeartPointsDetail(ctx: ActivityDetailContext) {
         item {
             RangeCrossfade(range) { shown ->
                 if (shown == Range.Week) {
-                    if (daily.all { it == null }) DetailEmpty(stringResource(R.string.glow_activity_no_heart_points_week))
+                    if (daily.all { it == null }) DetailEmpty(stringResource(Res.string.glow_activity_no_heart_points_week))
                     else StackedBars(
                         remember(daily) { dayOnDay(daily.map { it ?: 0f }) }, dayOnDayColor(color, daily.lastIndex),
                         ActivityCopy.HEART_POINTS_TARGET.toFloat(), week.map { DayWords.weekdayShort(it) }, spread = false,
@@ -197,7 +198,7 @@ private fun HeartPointsDetail(ctx: ActivityDetailContext) {
                             DetailHeadline(Math.round(daily[it] ?: 0f).toString(), ActivityCopy.earnedLabel(DayWords.short(week[it])), null)
                         }
                     }
-                } else if (totals.all { it == null }) DetailEmpty(stringResource(R.string.glow_activity_no_heart_points_month))
+                } else if (totals.all { it == null }) DetailEmpty(stringResource(Res.string.glow_activity_no_heart_points_month))
                 else {
                     val values = totals.map { it?.toFloat() }
                     DetailColumns(
@@ -205,7 +206,7 @@ private fun HeartPointsDetail(ctx: ActivityDetailContext) {
                         alpha = 0.75f,
                         onScrub = { i ->
                             scrub = i?.let { totals[it] }?.let { v ->
-                                val label = Strings.app.format(R.string.glow_activity_week_total_on, DayWords.short(month[i]))
+                                val label = Strings.app.format(Res.string.glow_activity_week_total_on, DayWords.short(month[i]))
                                 DetailHeadline(v.toString(), label, ActivityCopy.heartPointsWord(v))
                             }
                         },
@@ -277,15 +278,16 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
     val day = byDay[date] ?: a?.mvpa
     val headline = when {
         a == null -> DetailHeadline.none(
-            stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_activity_needs_steps_heart),
+            stringResource(Res.string.glow_no_reading_yet), stringResource(Res.string.glow_activity_needs_steps_heart),
         )
         range == Range.Week -> DetailHeadline(
-            a.weekEquivalent.toString(), stringResource(R.string.glow_activity_minutes_last_7_days),
+            a.weekEquivalent.toString(), stringResource(Res.string.glow_activity_minutes_last_7_days),
             ActivityCopy.activeWord(a.weekEquivalent),
         )
         // The sentence says when ("So far today"), and which minutes.
-        day != null -> DetailHeadline(day.equivalent.toString(), stringResource(R.string.glow_activity_minutes), null)
-        else -> DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
+        day != null -> DetailHeadline(day.equivalent.toString(), stringResource(Res.string.glow_activity_minutes), null)
+        else ->
+            DetailHeadline.none(stringResource(Res.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
     }
     DetailTemplate(
         Score.ActiveMinutes.title, color, siblings(Detail.OfScore(Score.ActiveMinutes), ctx.onSwitch), onInfo = { info = true }, onBack = ctx.onBack,
@@ -298,7 +300,7 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
             {
                 DetailGoalBar(
                     a.weekEquivalent / Activity.MVPA_WEEKLY_TARGET.toFloat(), color,
-                    stringResource(R.string.glow_detail_of_goal, Activity.MVPA_WEEKLY_TARGET.toString()),
+                    stringResource(Res.string.glow_detail_of_goal, Activity.MVPA_WEEKLY_TARGET.toString()),
                 )
             }
         } else null,
@@ -310,7 +312,7 @@ private fun ActiveMinutesDetail(ctx: ActivityDetailContext) {
                     values, color, week.map { DayWords.weekdayShort(it) }, alpha = 0.75f, modifier = Modifier.padding(top = Space.S8),
                     onScrub = { i ->
                         scrub = i?.let {
-                            val label = Strings.app.format(R.string.glow_activity_minutes_on, DayWords.short(week[it]))
+                            val label = Strings.app.format(Res.string.glow_activity_minutes_on, DayWords.short(week[it]))
                             DetailHeadline(Math.round(values[it]).toString(), label, null)
                         }
                     },
@@ -355,21 +357,21 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
     val known = values.filterNotNull()
     val headline = when {
         r == null -> DetailHeadline.none(
-            stringResource(R.string.glow_no_reading_yet), stringResource(R.string.glow_activity_needs_heart_day),
+            stringResource(Res.string.glow_no_reading_yet), stringResource(Res.string.glow_activity_needs_heart_day),
         )
         // "So far today" and "learning your usual" are the sentence's to say, so the word is only a comparison.
         range == Range.Day -> DetailHeadline(
             Math.round(r.load).toString(),
-            stringResource(if (ctx.isToday) R.string.glow_activity_load_today else R.string.glow_activity_load_that_day),
+            stringResource(if (ctx.isToday) Res.string.glow_activity_load_today else Res.string.glow_activity_load_that_day),
             status?.takeIf { it != LoadBand.SoFar }?.text,
         )
         known.isNotEmpty() -> DetailHeadline(
-            Math.round(known.average()).toString(), pluralStringResource(R.plurals.glow_activity_load_average, range.days, range.days),
+            Math.round(known.average()).toString(), pluralStringResource(Res.plurals.glow_activity_load_average, range.days, range.days),
             balance.takeIf { range == Range.Week },
         )
         else -> DetailHeadline.none(
-            stringResource(R.string.glow_no_reading_yet),
-            pluralStringResource(R.plurals.glow_activity_in_last_days, range.days, range.days),
+            stringResource(Res.string.glow_no_reading_yet),
+            pluralStringResource(Res.plurals.glow_activity_in_last_days, range.days, range.days),
         )
     }
     // The strap's own weekly load (its EPOC over 7 days) and the range it calls productive, from its latest workout.
@@ -402,7 +404,7 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
                     val shownDays = (shown.days - 1 downTo 0).map { date.minusDays(it.toLong()) }
                     val shownValues = shownDays.map { byDay[it] }
                     if (shownValues.none { it != null }) {
-                        DetailEmpty(pluralStringResource(R.plurals.glow_activity_no_load, shown.days, shown.days))
+                        DetailEmpty(pluralStringResource(Res.plurals.glow_activity_no_load, shown.days, shown.days))
                     }
                     else DetailColumns(
                         shownValues, color,
@@ -423,9 +425,9 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
                 Column(Modifier.padding(top = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
                     HaloFigures(
                         listOf(
-                            Math.round(r.workoutLoad).toString() to stringResource(R.string.glow_activity_from_workouts),
-                            Math.round(r.everydayLoad).toString() to stringResource(R.string.glow_activity_moving_about),
-                            Units.decimal(r.strain, 1) to stringResource(R.string.glow_activity_strain),
+                            Math.round(r.workoutLoad).toString() to stringResource(Res.string.glow_activity_from_workouts),
+                            Math.round(r.everydayLoad).toString() to stringResource(Res.string.glow_activity_moving_about),
+                            Units.decimal(r.strain, 1) to stringResource(Res.string.glow_activity_strain),
                         ),
                     )
                     DetailSentence(ActivityCopy.loadDay(r.strainPercentile, ctx.isToday))
@@ -440,25 +442,25 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
         val t = r?.loadTrend
         if (t != null && t.ctl > 0f) item {
             // On Week the balance is the headline's word already.
-            val title = stringResource(R.string.glow_activity_this_week)
+            val title = stringResource(Res.string.glow_activity_this_week)
             DetailPanel(Modifier.padding(top = Space.S8), title = title, note = balance.takeIf { range != Range.Week }) {
                 MetricRow(
-                    stringResource(R.string.glow_activity_your_usual), color, Math.round(t.ctl).toString(),
-                    stringResource(R.string.glow_activity_your_usual_line), divider = false,
+                    stringResource(Res.string.glow_activity_your_usual), color, Math.round(t.ctl).toString(),
+                    stringResource(Res.string.glow_activity_your_usual_line), divider = false,
                 )
                 MetricRow(
-                    stringResource(R.string.glow_activity_last_7_days), color, Math.round(t.atl).toString(),
-                    stringResource(R.string.glow_activity_last_7_days_line),
+                    stringResource(Res.string.glow_activity_last_7_days), color, Math.round(t.atl).toString(),
+                    stringResource(Res.string.glow_activity_last_7_days_line),
                 )
                 strap?.let { e ->
                     val low = e.optimalLoadMin
                     val high = e.optimalLoadMax
                     MetricRow(
-                        stringResource(R.string.glow_activity_strap_weekly_load), color, e.weeklyLoad?.let(Math::round)?.toString(),
+                        stringResource(Res.string.glow_activity_strap_weekly_load), color, e.weeklyLoad?.let(Math::round)?.toString(),
                         if (low != null && high != null) {
                             ActivityCopy.strapRange(low, high)
                         } else {
-                            stringResource(R.string.glow_activity_from_the_strap)
+                            stringResource(Res.string.glow_activity_from_the_strap)
                         },
                     )
                 }
@@ -468,7 +470,7 @@ private fun LoadDetail(ctx: ActivityDetailContext) {
     }
     if (info) InfoSheet(
         InfoCopy.of(Score.Load), color, r?.let { ActivityCopy.loadBar(it.load, usual) },
-        usual?.let { stringResource(R.string.glow_activity_load_you_are_here, Math.round(it)) }, onDismiss = { info = false },
+        usual?.let { stringResource(Res.string.glow_activity_load_you_are_here, Math.round(it)) }, onDismiss = { info = false },
         notes = r?.let { InfoCopy.loadNotes(it.restingHr, it.maxHr, it.maxHrTested, it.acwr) }.orEmpty(),
     )
 }
@@ -502,12 +504,12 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
     val band = est?.band?.let(Vo2maxCopy::band)
     // The band is the profile estimate's, so it stands beside that number only.
     val headline = when {
-        latest != null -> DetailHeadline(latest.second.toString(), stringResource(R.string.glow_activity_vo2max_unit), null)
+        latest != null -> DetailHeadline(latest.second.toString(), stringResource(Res.string.glow_activity_vo2max_unit), null)
         est != null -> Vo2maxCopy.estimateHero(est.low, est.high).let { (dots, rest) ->
-            DetailHeadline(dots, rest, band?.let { stringResource(R.string.glow_activity_vo2max_band, it) })
+            DetailHeadline(dots, rest, band?.let { stringResource(Res.string.glow_activity_vo2max_band, it) })
         }
         else -> DetailHeadline.none(
-            stringResource(R.string.glow_activity_no_estimate), stringResource(R.string.glow_activity_vo2max_after_workout),
+            stringResource(Res.string.glow_activity_no_estimate), stringResource(Res.string.glow_activity_vo2max_after_workout),
         )
     }
     val withData = readings.map { Instant.ofEpochSecond(it.first.workout.start).atZone(zone).toLocalDate() }.toSet()
@@ -518,13 +520,13 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
     ) {
         if (latest != null || est != null) item { DetailSentence(ActivityCopy.vo2(latest != null)) }
         if (readings.isNotEmpty() || (latest != null && est != null)) item {
-            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_activity_where_it_comes_from)) {
+            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_activity_where_it_comes_from)) {
                 var first = true
                 readings.take(5).forEach { (w, v) ->
                     val start = Instant.ofEpochSecond(w.shownStart).atZone(zone)
                     MetricRow(
                         w.sportName, color, v.toString(),
-                        stringResource(R.string.glow_activity_day_time, DayWords.short(start.toLocalDate()), clockOf(start)),
+                        stringResource(Res.string.glow_activity_day_time, DayWords.short(start.toLocalDate()), clockOf(start)),
                         divider = !first,
                         onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
                     )
@@ -532,8 +534,8 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
                 }
                 if (latest != null && est != null) {
                     MetricRow(
-                        stringResource(R.string.glow_activity_from_your_profile), color, Vo2maxCopy.estimate(est.low, est.high),
-                        stringResource(R.string.glow_activity_estimated_weekly), divider = !first,
+                        stringResource(Res.string.glow_activity_from_your_profile), color, Vo2maxCopy.estimate(est.low, est.high),
+                        stringResource(Res.string.glow_activity_estimated_weekly), divider = !first,
                     )
                 }
             }
@@ -541,7 +543,7 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
         item { ActivityRelated(Score.Vo2Max, ctx, null) }
     }
     if (info) InfoSheet(
-        InfoCopy.of(Score.Vo2Max), color, null, band?.let { stringResource(R.string.glow_activity_vo2max_you_are_here, it) },
+        InfoCopy.of(Score.Vo2Max), color, null, band?.let { stringResource(Res.string.glow_activity_vo2max_you_are_here, it) },
         onDismiss = { info = false },
         notes = InfoCopy.vo2Notes(est, ctx.r?.vo2maxWithheld),
     )
@@ -569,16 +571,16 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
     }
     val headline = when {
         last == null -> DetailHeadline.none(
-            stringResource(R.string.glow_activity_no_estimate), stringResource(R.string.glow_activity_recover_after_workout),
+            stringResource(Res.string.glow_activity_no_estimate), stringResource(Res.string.glow_activity_recover_after_workout),
         )
         shown?.first == null -> DetailHeadline.none(
-            stringResource(R.string.glow_activity_recovered),
+            stringResource(Res.string.glow_activity_recovered),
             (source ?: last).let {
-                stringResource(R.string.glow_activity_recovered_after, it.name ?: it.sportName.lowercase(), ended.toString())
+                stringResource(Res.string.glow_activity_recovered_after, it.name ?: it.sportName.lowercase(), ended.toString())
             },
         )
         else -> DetailHeadline(
-            shown.first!!, pluralStringResource(R.plurals.glow_activity_hours_to_go, shown.first!!.toIntOrNull() ?: 0), shown.second,
+            shown.first!!, pluralStringResource(Res.plurals.glow_activity_hours_to_go, shown.first!!.toIntOrNull() ?: 0), shown.second,
         )
     }
     val withData = rated.map { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() }.toSet()
@@ -595,7 +597,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
                     CountdownRing(share, color, Modifier.matchParentSize(), centred = true)
                     val hours = shown?.first?.toIntOrNull()
                     if (hours != null) DetailScoreNumber(hours)
-                    else Text(stringResource(R.string.glow_activity_recover_ready), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+                    else Text(stringResource(Res.string.glow_activity_recover_ready), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
                 }
             }
         } else null,
@@ -605,15 +607,15 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
             item { DetailSentence(ActivityCopy.recover(source.sportName, ended, source.name)) }
         }
         if (rated.isNotEmpty()) item {
-            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_activity_recent_workouts)) {
+            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_activity_recent_workouts)) {
                 rated.take(5).forEachIndexed { i, w ->
                     val start = Instant.ofEpochSecond(w.shownStart).atZone(zone)
                     // Its own, not what earlier workouts left on top ([SummaryCopy.carriedOver]).
                     val own = org.openstrap.app.ui.workout.SummaryCopy.recoverSpan(w.ownRecoveryMinutes ?: w.recoveryMinutes)
-                        ?: stringResource(R.string.glow_activity_none)
+                        ?: stringResource(Res.string.glow_activity_none)
                     MetricRow(
                         w.sportName, color, own,
-                        stringResource(R.string.glow_activity_on_its_own, DayWords.short(start.toLocalDate()), clockOf(start)),
+                        stringResource(Res.string.glow_activity_on_its_own, DayWords.short(start.toLocalDate()), clockOf(start)),
                         divider = i > 0, onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
                     )
                 }
@@ -664,21 +666,24 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
     }
     val headline = when {
         ctx.r == null ->
-            DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
+            DetailHeadline.none(stringResource(Res.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
         e == null || active == null ->
-            DetailHeadline.none(stringResource(R.string.glow_activity_no_estimate), stringResource(R.string.glow_activity_needs_profile))
+            DetailHeadline.none(
+                stringResource(Res.string.glow_activity_no_estimate), stringResource(Res.string.glow_activity_needs_profile),
+            )
         range == Range.Day ->
             DetailHeadline(
                 Units.count(active, Units.DOT_LOCALE), CaloriesCopy.dayLabel(ctx.isToday),
-                stringResource(R.string.glow_activity_goal_met).takeIf { active >= goal },
+                stringResource(Res.string.glow_activity_goal_met).takeIf { active >= goal },
             )
-        summary == null -> DetailHeadline.none(stringResource(R.string.glow_loading), DetailCopy.noValue(Metric.Steps, range, ctx.isToday))
+        summary == null ->
+            DetailHeadline.none(stringResource(Res.string.glow_loading), DetailCopy.noValue(Metric.Steps, range, ctx.isToday))
         summary.activeADay != null ->
             DetailHeadline(
                 Units.count(summary.activeADay, Units.DOT_LOCALE), CaloriesCopy.rangeLabel(range), CaloriesCopy.goalDays(summary),
             )
         else -> DetailHeadline.none(
-            stringResource(R.string.glow_activity_no_full_days), DetailCopy.noValue(Metric.Steps, range, ctx.isToday),
+            stringResource(Res.string.glow_activity_no_full_days), DetailCopy.noValue(Metric.Steps, range, ctx.isToday),
         )
     }
     DetailTemplate(
@@ -707,9 +712,9 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
                         }
                     }
                 } else when {
-                    rows == null -> DetailEmpty(stringResource(R.string.glow_loading))
+                    rows == null -> DetailEmpty(stringResource(Res.string.glow_loading))
                     summary == null || rows.keys.none { it in start..date } ->
-                        DetailEmpty(stringResource(R.string.glow_activity_no_calories))
+                        DetailEmpty(stringResource(Res.string.glow_activity_no_calories))
                     else -> RangeKcal(rows, shown, start, date, goal, color) { scrub = it }
                 }
             }
@@ -724,11 +729,11 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
                     // So far today both are; the activity level only means something for a whole day, in the goal's place.
                     HaloFigures(
                         listOf(
-                            Units.count(Math.round(e.totalKcal)) to stringResource(R.string.glow_activity_total_kcal),
-                            Units.count(Math.round(e.totalKcal - e.activeKcal)) to stringResource(R.string.glow_activity_at_rest),
+                            Units.count(Math.round(e.totalKcal)) to stringResource(Res.string.glow_activity_total_kcal),
+                            Units.count(Math.round(e.totalKcal - e.activeKcal)) to stringResource(Res.string.glow_activity_at_rest),
                             e.pal?.takeIf { !ctx.isToday }
-                                ?.let { Units.decimal(it, 2) to stringResource(R.string.glow_activity_activity_level) }
-                                ?: (Units.count(goal) to stringResource(R.string.glow_activity_goal_label)),
+                                ?.let { Units.decimal(it, 2) to stringResource(Res.string.glow_activity_activity_level) }
+                                ?: (Units.count(goal) to stringResource(Res.string.glow_activity_goal_label)),
                         ),
                     )
                     DetailSentence(ActivityCopy.caloriesAtRest(Math.round(e.bmrKcal)))
@@ -742,7 +747,7 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
             item {
                 val zone = ZoneId.systemDefault()
                 val sources = remember(ctx.workouts, date, e) { CaloriesCopy.sources(ctx.workouts, date, e, e.bmrKcal / 1440f, zone) }
-                DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_activity_where_it_came_from)) {
+                DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_activity_where_it_came_from)) {
                     sources.forEachIndexed { i, s ->
                         val start = s.workoutStart
                         if (start != null) MetricRow(
@@ -761,8 +766,8 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
                 item {
                     HaloFigures(
                         listOfNotNull(
-                            Units.count(summary.activeTotal) to stringResource(R.string.glow_activity_active_kcal_in_all),
-                            summary.totalADay?.let { Units.count(it) to stringResource(R.string.glow_activity_total_a_day) },
+                            Units.count(summary.activeTotal) to stringResource(Res.string.glow_activity_active_kcal_in_all),
+                            summary.totalADay?.let { Units.count(it) to stringResource(Res.string.glow_activity_total_a_day) },
                             summary.vsBefore?.let { CaloriesCopy.signed(it) to CaloriesCopy.vsLabel(range) },
                         ),
                         Modifier.padding(top = Space.S16),
@@ -790,7 +795,7 @@ private fun HourlyKcal(e: org.openstrap.core.scores.EnergyExpenditure.Day, color
     val h = e.hourly
     val stacks = remember(h) { List(24) { listOf(h.workout[it], h.walking[it], h.everyday[it].coerceAtLeast(0f)) } }
     Column(Modifier.fillMaxWidth().padding(top = Space.S8)) {
-        HaloTitle(stringResource(R.string.glow_activity_by_the_hour), variant = TitleVariant.OutOfCard, note = CaloriesCopy.peak(h.total))
+        HaloTitle(stringResource(Res.string.glow_activity_by_the_hour), variant = TitleVariant.OutOfCard, note = CaloriesCopy.peak(h.total))
         val colors = listOf(color, WalkingKcal, EverydayKcal)
         StackedBars(
             stacks, { _, k -> colors[k] }, goal = null, labels = DayClock.HOUR_LABELS, spread = true,
@@ -798,9 +803,9 @@ private fun HourlyKcal(e: org.openstrap.core.scores.EnergyExpenditure.Day, color
         )
         Legend(
             listOf(
-                stringResource(R.string.glow_activity_workouts) to color,
-                stringResource(R.string.glow_activity_legend_walking) to WalkingKcal,
-                stringResource(R.string.glow_activity_legend_everyday) to EverydayKcal,
+                stringResource(Res.string.glow_activity_workouts) to color,
+                stringResource(Res.string.glow_activity_legend_walking) to WalkingKcal,
+                stringResource(Res.string.glow_activity_legend_everyday) to EverydayKcal,
             ),
             Modifier.padding(top = Space.S12),
         )
@@ -840,9 +845,9 @@ private fun RangeKcal(
                 onScrub(i?.let { bars[it] }?.let { (d, parts) ->
                     parts?.let {
                         val label = if (range == Range.Year) {
-                            Strings.app.format(R.string.glow_activity_kcal_week_of, DayWords.dayMonth(d))
+                            Strings.app.format(Res.string.glow_activity_kcal_week_of, DayWords.dayMonth(d))
                         } else {
-                            Strings.app.format(R.string.glow_activity_kcal_on, DayWords.short(d))
+                            Strings.app.format(Res.string.glow_activity_kcal_on, DayWords.short(d))
                         }
                         DetailHeadline(Units.count(Math.round(it.sum()), Units.DOT_LOCALE), label, null)
                     }
@@ -851,8 +856,8 @@ private fun RangeKcal(
         )
         Legend(
             listOf(
-                stringResource(R.string.glow_activity_workouts) to color,
-                stringResource(R.string.glow_activity_legend_rest) to WalkingKcal,
+                stringResource(Res.string.glow_activity_workouts) to color,
+                stringResource(Res.string.glow_activity_legend_rest) to WalkingKcal,
             ),
             Modifier.padding(top = Space.S12),
         )
@@ -918,7 +923,7 @@ private fun DistanceDetail(ctx: ActivityDetailContext) {
     val meters = dayDistance(ours, ctx.state.distanceMeters)
     val km = meters?.let { Units.major(it, Units.Precision.Day, Units.DOT_LOCALE) }
     val headline = if (km != null) DetailHeadline(km, ActivityCopy.distanceSource(ours != null), null)
-    else DetailHeadline.none(stringResource(R.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
+    else DetailHeadline.none(stringResource(Res.string.glow_no_reading_yet), DetailCopy.noValue(Metric.Steps, Range.Day, ctx.isToday))
     DetailTemplate(
         Score.Distance.title, color, siblings(Detail.OfScore(Score.Distance), ctx.onSwitch), onInfo = { info = true }, onBack = ctx.onBack,
         contentPadding = ctx.contentPadding, headline = headline, strip = stepsStrip(ctx), onDay = ctx.onSelectDay,
@@ -942,7 +947,7 @@ private fun ActivityRelated(current: Score, ctx: ActivityDetailContext, heartPoi
     val a = ctx.r?.activity
     val goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps
     val points = heartPoints ?: ctx.state.pai?.total?.let(Math::round)
-    DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_metrics_related)) {
+    DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_metrics_related)) {
         var first = true
         fun divider() = !first.also { first = false }
         MetricRow(
@@ -1024,13 +1029,13 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
     val headline = when {
         totals.stepsADay != null -> DetailHeadline(Units.count(totals.stepsADay, Units.DOT_LOCALE), WeekStory.label(whole), change)
         steps == null ->
-            DetailHeadline.none(stringResource(R.string.glow_loading), WeekStory.label(whole).replaceFirstChar { it.uppercase() })
+            DetailHeadline.none(stringResource(Res.string.glow_loading), WeekStory.label(whole).replaceFirstChar { it.uppercase() })
         else -> DetailHeadline.none(
-            stringResource(R.string.glow_activity_no_steps), WeekStory.label(whole).replaceFirstChar { it.uppercase() },
+            stringResource(Res.string.glow_activity_no_steps), WeekStory.label(whole).replaceFirstChar { it.uppercase() },
         )
     }
     DetailTemplate(
-        stringResource(R.string.glow_activity_your_week), color, emptyList(), onInfo = { info = true }, onBack = ctx.onBack,
+        stringResource(Res.string.glow_activity_your_week), color, emptyList(), onInfo = { info = true }, onBack = ctx.onBack,
         contentPadding = ctx.contentPadding,
         headline = headline, strip = emptyList(), onDay = {}, ranges = listOf(Range.Week), range = Range.Week, onRange = {},
         scrubbed = { scrub },
@@ -1042,7 +1047,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
                 goal = org.openstrap.app.ui.dashboard.LocalGoals.current.steps.toFloat(), modifier = Modifier.padding(top = Space.S8),
                 onScrub = { i ->
                     scrub = i?.let {
-                        val label = Strings.app.format(R.string.glow_activity_steps_on, DayWords.short(days[it].date))
+                        val label = Strings.app.format(Res.string.glow_activity_steps_on, DayWords.short(days[it].date))
                         DetailHeadline(Math.round(values[it]).toString(), label, null)
                     }
                 },
@@ -1051,9 +1056,9 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
         item {
             HaloFigures(
                 listOf(
-                    totals.activeMinutes?.toString() to stringResource(R.string.glow_activity_active_min_short),
-                    totals.workouts.toString() to stringResource(R.string.glow_activity_workouts),
-                    totals.asleepANight?.let { Units.duration(it) } to stringResource(R.string.glow_activity_asleep_a_night),
+                    totals.activeMinutes?.toString() to stringResource(Res.string.glow_activity_active_min_short),
+                    totals.workouts.toString() to stringResource(Res.string.glow_activity_workouts),
+                    totals.asleepANight?.let { Units.duration(it) } to stringResource(Res.string.glow_activity_asleep_a_night),
                 ).filter { it.first != null },
                 Modifier.padding(top = Space.S16),
             )
@@ -1061,7 +1066,7 @@ internal fun WeekDetail(ctx: ActivityDetailContext) {
         // The steps against the week before are the headline's word already, so the sentence leaves them out.
         WeekStory.sentence(days, null, workoutsBefore)?.let { item { DetailSentence(it) } }
         item {
-            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(R.string.glow_activity_day_by_day)) {
+            DetailPanel(Modifier.padding(top = Space.S8), title = stringResource(Res.string.glow_activity_day_by_day)) {
                 WeekStory.rows(days).forEachIndexed { i, r ->
                     MetricRow(r.title, MetricColors.steps, r.steps?.let { Units.count(it) }, r.line, divider = i > 0, dash = false)
                 }

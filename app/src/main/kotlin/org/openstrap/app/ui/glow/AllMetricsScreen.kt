@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,11 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import kotlin.math.roundToInt
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.Units
@@ -34,6 +32,7 @@ import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.words.*
 
 /*
  * All metrics (decision 3): a map of every number and screen the app already has, grouped by what it's about, so
@@ -77,13 +76,13 @@ internal fun recoveryStatus(r: org.openstrap.core.scores.Recovery.Readiness?, st
     r == null -> null
     r.score != null && r.phase == org.openstrap.core.scores.Recovery.Phase.Learning ->
         strings.plural(
-            R.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
+            Res.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
             r.baselineNights, org.openstrap.core.scores.Recovery.SETTLED_NIGHTS,
         )
-    r.score != null -> strings.get(R.string.glow_metrics_score_for_day)
+    r.score != null -> strings.get(Res.string.glow_metrics_score_for_day)
     r.withheld && r.phase == org.openstrap.core.scores.Recovery.Phase.Withheld ->
         strings.plural(
-            R.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
+            Res.plurals.glow_metrics_learning_nights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
             r.baselineNights, org.openstrap.core.scores.Recovery.SCORED_NIGHTS,
         )
     else -> null
@@ -96,10 +95,11 @@ internal fun recoveryStatus(r: org.openstrap.core.scores.Recovery.Readiness?, st
 internal fun habitAgeRow(outcome: Healthspan.Outcome?, strings: Strings = Strings.app): Pair<String?, String> {
     val r = outcome?.result
     return when {
-        r != null -> "${r.estimate.roundToInt()}" to strings.get(R.string.glow_metrics_updated_weekly)
-        outcome?.withheld?.learning == true && outcome.age != null -> "${outcome.age}" to strings.get(R.string.glow_metrics_starting_point)
-        outcome?.withheld?.profile == true -> null to strings.get(R.string.glow_metrics_needs_profile)
-        else -> null to strings.get(R.string.glow_metrics_not_worked_out)
+        r != null -> "${r.estimate.roundToInt()}" to strings.get(Res.string.glow_metrics_updated_weekly)
+        outcome?.withheld?.learning == true && outcome.age != null ->
+            "${outcome.age}" to strings.get(Res.string.glow_metrics_starting_point)
+        outcome?.withheld?.profile == true -> null to strings.get(Res.string.glow_metrics_needs_profile)
+        else -> null to strings.get(Res.string.glow_metrics_not_worked_out)
     }
 }
 
@@ -127,69 +127,69 @@ fun metricIndex(
     }
     return listOf(
         IndexGroup(
-            strings.get(R.string.glow_metrics_recovery),
+            strings.get(Res.string.glow_metrics_recovery),
             listOf(
                 recoveryStatus(rec?.readiness, strings).let { status ->
                     val shown = org.openstrap.app.presentation.TodayCopy.recoveryShown(rec?.readiness, strapScore, NO_VALUE)
                     row(
-                        strings.get(R.string.glow_metrics_recovery), MetricColors.readiness, shown.value?.toString(),
-                        shown.word.takeIf { shown.estimate } ?: status ?: strings.get(R.string.glow_metrics_score_for_day),
+                        strings.get(Res.string.glow_metrics_recovery), MetricColors.readiness, shown.value?.toString(),
+                        shown.word.takeIf { shown.estimate } ?: status ?: strings.get(Res.string.glow_metrics_score_for_day),
                         IndexTarget.Home(HomeTab.Recovery), waiting = status,
                     )
                 },
                 // Before the first night Charge is only the simulation's starting guess: a dash, as on the Recovery tab's battery.
                 row(
-                    strings.get(R.string.glow_metrics_energy), MetricColors.charge,
+                    strings.get(Res.string.glow_metrics_energy), MetricColors.charge,
                     rec?.charge?.takeIf { it.anchored }?.latest?.let(::chargeShown)?.toString(),
-                    strings.get(if (state.javaDate == today) R.string.glow_metrics_latest else R.string.glow_metrics_end_of_day),
+                    strings.get(if (state.javaDate == today) Res.string.glow_metrics_latest else Res.string.glow_metrics_end_of_day),
                     IndexTarget.Home(HomeTab.Recovery, charge = true),
                     waiting = org.openstrap.app.presentation.AFTER_FIRST_NIGHT.takeIf { rec?.charge?.anchored == false },
                 ),
                 row(
-                    strings.get(R.string.glow_metrics_habit_age), MetricColors.habitAge, habitValue, habitStatus,
+                    strings.get(Res.string.glow_metrics_habit_age), MetricColors.habitAge, habitValue, habitStatus,
                     IndexTarget.Open(Detail.Healthspan), waiting = habitStatus,
                 ),
             ),
         ),
         IndexGroup(
-            strings.get(R.string.glow_metrics_sleep),
+            strings.get(Res.string.glow_metrics_sleep),
             listOf(
                 row(
-                    strings.get(R.string.glow_metrics_sleep), MetricColors.sleepDeep, state.sleep?.score?.toString(),
-                    strings.get(R.string.glow_metrics_score_for_night), IndexTarget.Home(HomeTab.Sleep),
+                    strings.get(Res.string.glow_metrics_sleep), MetricColors.sleepDeep, state.sleep?.score?.toString(),
+                    strings.get(Res.string.glow_metrics_score_for_night), IndexTarget.Home(HomeTab.Sleep),
                 ),
             ),
         ),
     ) + signalGroups(state, now, strings) + listOf(
         IndexGroup(
-            strings.get(R.string.glow_metrics_group_activity),
+            strings.get(Res.string.glow_metrics_group_activity),
             listOf(
                 metric(
-                    strings, Metric.Steps, R.string.glow_metrics_steps, MetricColors.steps, state.steps.toFloat(),
-                    R.string.glow_metrics_for_the_day,
+                    strings, Metric.Steps, Res.string.glow_metrics_steps, MetricColors.steps, state.steps.toFloat(),
+                    Res.string.glow_metrics_for_the_day,
                 ),
                 // Heart points is the 7 day total its Activity card shows; Active kcal is the day's estimate and opens Calories.
                 row(
                     Score.HeartPoints.title(strings), MetricColors.heart, state.pai?.total?.let { Math.round(it).toString() },
-                    strings.get(R.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.HeartPoints)),
+                    strings.get(Res.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.HeartPoints)),
                 ),
                 row(
-                    strings.get(R.string.glow_metrics_active_kcal), MetricColors.calories,
+                    strings.get(Res.string.glow_metrics_active_kcal), MetricColors.calories,
                     rec?.calories?.activeKcal?.let { Units.count(Math.round(it)) },
-                    strings.get(R.string.glow_metrics_for_the_day_estimated), IndexTarget.Open(Detail.OfScore(Score.Calories)),
+                    strings.get(Res.string.glow_metrics_for_the_day_estimated), IndexTarget.Open(Detail.OfScore(Score.Calories)),
                 ),
                 row(
                     Score.Load.title(strings), MetricColors.load, rec?.load?.let { Math.round(it).toString() },
-                    strings.get(R.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.Load)),
+                    strings.get(Res.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.OfScore(Score.Load)),
                 ),
             ),
         ),
         IndexGroup(
-            strings.get(R.string.glow_metrics_workouts),
+            strings.get(Res.string.glow_metrics_workouts),
             listOf(
                 row(
-                    strings.get(R.string.glow_metrics_workouts), MetricColors.heart, week.toString(),
-                    strings.get(R.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.AllWorkouts),
+                    strings.get(Res.string.glow_metrics_workouts), MetricColors.heart, week.toString(),
+                    strings.get(Res.string.glow_metrics_last_7_days), IndexTarget.Open(Detail.AllWorkouts),
                 ),
             ),
         ),
@@ -204,10 +204,10 @@ private fun row(name: String, color: Color, value: String?, status: String, targ
 private fun metric(
     strings: Strings,
     m: Metric,
-    @StringRes name: Int,
+    name: StringResource,
     color: Color,
     value: Float?,
-    @StringRes status: Int = R.string.glow_metrics_day_average,
+    status: StringResource = Res.string.glow_metrics_day_average,
     suffix: String = "",
     /** The status as already worded, for a latest reading whose line depends on its time. */
     line: String? = null,
@@ -221,12 +221,12 @@ private fun skinTemperatureRow(state: DayUiState, strings: Strings): IndexRow {
     val m = Metric.SkinTemperature
     val v = SleepCopy.nightValue(state, m)
     val normal = SleepCopy.nightNormal(state, m)
-    val name = strings.get(R.string.glow_metrics_skin_temperature)
+    val name = strings.get(Res.string.glow_metrics_skin_temperature)
     val target = IndexTarget.Open(Detail.OfMetric(m, m in SleepCopy.NIGHT_SIGNALS))
     val status = if (v != null && normal != null) {
         DetailCopy.changeWithUnit(m, v - normal.mean)
     } else {
-        strings.get(R.string.glow_metrics_night_average)
+        strings.get(Res.string.glow_metrics_night_average)
     }
     return row(name, MetricColors.temperature, v?.let { m.format(it) }, status, target)
 }
@@ -234,41 +234,42 @@ private fun skinTemperatureRow(state: DayUiState, strings: Strings): IndexRow {
 /** The index's Heart and Body signals groups, a row for each of their metrics. */
 private fun signalGroups(state: DayUiState, now: Long, strings: Strings): List<IndexGroup> = listOf(
     IndexGroup(
-        strings.get(R.string.glow_metrics_group_heart),
+        strings.get(Res.string.glow_metrics_group_heart),
         listOf(
             metric(
-                strings, Metric.HeartRate, R.string.glow_metrics_heart_rate, MetricColors.heart, state.latestHeartRate?.toFloat(),
-                R.string.glow_metrics_latest_reading,
+                strings, Metric.HeartRate, Res.string.glow_metrics_heart_rate, MetricColors.heart, state.latestHeartRate?.toFloat(),
+                Res.string.glow_metrics_latest_reading,
             ),
             // Our own estimate says so when the strap sent none for the day.
             metric(
-                strings, Metric.RestingHr, R.string.glow_metrics_resting_heart_rate, MetricColors.heart, state.restingHeartRate?.toFloat(),
-                if (state.restingEstimated) R.string.glow_metrics_for_the_day_estimated else R.string.glow_metrics_for_the_day,
+                strings, Metric.RestingHr, Res.string.glow_metrics_resting_heart_rate, MetricColors.heart,
+                state.restingHeartRate?.toFloat(),
+                if (state.restingEstimated) Res.string.glow_metrics_for_the_day_estimated else Res.string.glow_metrics_for_the_day,
             ),
             metric(
-                strings, Metric.Hrv, R.string.glow_metrics_hrv, MetricColors.hrv, SleepCopy.nightValue(state, Metric.Hrv),
-                R.string.glow_metrics_night_average,
+                strings, Metric.Hrv, Res.string.glow_metrics_hrv, MetricColors.hrv, SleepCopy.nightValue(state, Metric.Hrv),
+                Res.string.glow_metrics_night_average,
             ),
         ),
     ),
     IndexGroup(
-        strings.get(R.string.glow_metrics_group_body),
+        strings.get(Res.string.glow_metrics_group_body),
         listOf(
             // Blood oxygen leads with the day's latest reading, as heart rate does, and opens the day's detail. The line says
             // whether it was taken awake or asleep, and when once it is an hour old.
             metric(
-                strings, Metric.Spo2, R.string.glow_metrics_blood_oxygen, MetricColors.spo2, LatestReading.spo2(state)?.y,
+                strings, Metric.Spo2, Res.string.glow_metrics_blood_oxygen, MetricColors.spo2, LatestReading.spo2(state)?.y,
                 suffix = "%", line = latestLine(Metric.Spo2, state, now, strings, time = ::clock),
             ),
             // Night signals: last night's, as every tab and detail shows them (SleepCopy.NIGHT_SIGNALS).
             skinTemperatureRow(state, strings),
             metric(
-                strings, Metric.Breathing, R.string.glow_metrics_breathing_rate, MetricColors.sleepLight,
-                SleepCopy.nightValue(state, Metric.Breathing), R.string.glow_metrics_night_average,
+                strings, Metric.Breathing, Res.string.glow_metrics_breathing_rate, MetricColors.sleepLight,
+                SleepCopy.nightValue(state, Metric.Breathing), Res.string.glow_metrics_night_average,
             ),
             // The latest reading, as on Today; its High tag and rim are on the Today and Recovery cards, so the line says the level.
             metric(
-                strings, Metric.Stress, R.string.glow_metrics_stress, MetricColors.stress, LatestReading.stress(state)?.y,
+                strings, Metric.Stress, Res.string.glow_metrics_stress, MetricColors.stress, LatestReading.stress(state)?.y,
                 line = latestLine(Metric.Stress, state, now, strings, time = ::clock),
             ),
         ),
@@ -291,10 +292,10 @@ fun AllMetricsSheet(
     // Back clears what's typed before it closes the sheet (this handler is the innermost, so it is asked first).
     BackHandler(enabled = query.isNotEmpty()) { query = "" }
     val shown = remember(groups, query) { filterIndex(groups, query) }
-    HaloSheet(onDismiss, stringResource(R.string.glow_metrics_all_metrics), dayName(date), variant = HaloSheetVariant.Grouped) {
-        HaloSearchField(query, stringResource(R.string.glow_metrics_search), { query = it })
+    HaloSheet(onDismiss, stringResource(Res.string.glow_metrics_all_metrics), dayName(date), variant = HaloSheetVariant.Grouped) {
+        HaloSearchField(query, stringResource(Res.string.glow_metrics_search), { query = it })
         if (shown.isEmpty()) Text(
-            stringResource(R.string.glow_metrics_no_match, query.trim()), color = Ink.Secondary,
+            stringResource(Res.string.glow_metrics_no_match, query.trim()), color = Ink.Secondary,
             style = GlowType.secondary, modifier = Modifier.padding(start = Space.S4, top = Space.S8),
         )
         shown.forEach { group ->

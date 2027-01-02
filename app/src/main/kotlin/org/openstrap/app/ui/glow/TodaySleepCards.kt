@@ -1,9 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.Space
-import androidx.compose.runtime.ReadOnlyComposable
-import org.openstrap.app.R
-import androidx.compose.ui.res.stringResource
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +22,7 @@ import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.offTag
 import org.openstrap.app.ui.glow.draw.level
 import org.openstrap.app.ui.glow.pictures.PictureSize
+import org.openstrap.ui.words.*
 
 /*
  * Today's sleep card: Last night.
@@ -31,20 +30,18 @@ import org.openstrap.app.ui.glow.pictures.PictureSize
 
 /** Waiting, still on the strap, or no sleep recorded: what Last night says without a night. */
 @Composable
-@ReadOnlyComposable
 private fun noNight(firstNights: Boolean, stuck: Boolean): String =
-    if (firstNights) AFTER_FIRST_NIGHT else if (stuck) WAITING_LAST_NIGHT else stringResource(R.string.glow_today_no_sleep)
+    if (firstNights) AFTER_FIRST_NIGHT else if (stuck) WAITING_LAST_NIGHT else stringResource(Res.string.glow_today_no_sleep)
 
 /** The word a Small says in a number's place without a night: waiting for the first, still on the strap, or none. */
 @Composable
-@ReadOnlyComposable
 private fun noNightWord(firstNights: Boolean, stuck: Boolean): String = stringResource(
     if (firstNights) {
-        R.string.glow_today_word_after_night
+        Res.string.glow_today_word_after_night
     } else if (stuck) {
-        R.string.glow_today_word_waiting
+        Res.string.glow_today_word_waiting
     } else {
-        R.string.glow_today_word_no_sleep
+        Res.string.glow_today_word_no_sleep
     },
 )
 
@@ -90,13 +87,13 @@ internal fun LastNightCard(
             )
         }
     }
-    val title = stringResource(R.string.glow_today_last_night)
+    val title = stringResource(Res.string.glow_today_last_night)
     if (size == PictureSize.Small) {
         TodayPictureCard(
             title, size, score?.toString() ?: asleep?.let(::clockDuration),
-            stringResource(R.string.glow_today_score_unit).takeIf { score != null }, tag,
+            stringResource(Res.string.glow_today_score_unit).takeIf { score != null }, tag,
             when {
-                asleep == null -> if (stuck && !firstNights) stringResource(R.string.glow_today_for_last_night) else null
+                asleep == null -> if (stuck && !firstNights) stringResource(Res.string.glow_today_for_last_night) else null
                 score != null -> Units.duration(asleep)
                 else -> null
             },
@@ -113,11 +110,12 @@ internal fun LastNightCard(
     // A night the strap gave no score shows the time asleep in its place, so its tag still has a number to sit by.
     TodayPictureCard(
         title, size, score?.toString() ?: asleep?.let(::clockDuration),
-        stringResource(R.string.glow_today_score_unit).takeIf { score != null }, tag,
+        stringResource(Res.string.glow_today_score_unit).takeIf { score != null }, tag,
         when {
             asleep == null -> noNight(firstNights, stuck)
             score != null -> stringResource(
-                R.string.glow_today_last_night_scored, org.openstrap.app.presentation.TabCopy.sleepScoreWord(score), Units.duration(asleep),
+                Res.string.glow_today_last_night_scored, org.openstrap.app.presentation.TabCopy.sleepScoreWord(score),
+                Units.duration(asleep),
             )
             else -> null
         },

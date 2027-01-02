@@ -1,7 +1,7 @@
 package org.openstrap.app.widget
 
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.app.presentation.TimeOfDay
@@ -78,7 +78,7 @@ fun strapStateChanged(
  * "Synced yesterday", the weekday within the week ("Synced Tuesday") and the date before that ("Synced Tue 21 Oct").
  */
 fun strapStatusLine(
-    status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app,
+    status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
 ): String = when (status) {
     StrapStatus.NotPaired -> strings.get(R.string.system_widget_status_not_paired)
     is StrapStatus.LowBattery -> strings.format(R.string.system_widget_status_low_battery, status.percent)

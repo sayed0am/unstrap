@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.Corner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -7,17 +8,16 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.words.*
 
 /*
  * The quiet tier of the glow language: a grouped list for small facts (body signals, time to recover, calories) and
@@ -99,7 +99,7 @@ internal fun Detail.rowIcon(): ImageVector? = when (this) {
  */
 @Composable
 fun WaitingDash(modifier: Modifier = Modifier, onTile: Boolean = false) {
-    val described = stringResource(R.string.glow_no_value_yet)
+    val described = stringResource(Res.string.glow_no_value_yet)
     Box(
         modifier
             .let { if (onTile) it.size(BigNumberSpec.DashWidth, BigNumberSpec.DashHeight) else it.size(14.dp, 3.dp) }

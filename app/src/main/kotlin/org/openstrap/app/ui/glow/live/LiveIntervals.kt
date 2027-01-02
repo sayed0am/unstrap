@@ -10,19 +10,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.dotFormat
@@ -56,6 +54,7 @@ import org.openstrap.core.scores.Phase
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /**
  * HIIT (workout-rules.md, HIIT; boards HaloLiveHiitWork and HaloLiveHiitRest): the phase's hero lit red for work and
@@ -118,19 +117,19 @@ internal fun LiveIntervalsScreen(
             if (!split && (m.phase is Phase.Rest || m.phase == Phase.Done)) RoundPeaks(r.rounds, m.rounds)
             if (!split && m.phase !is Phase.Rest) HeartRow(r, bpm, connected, readings, { now.value }, giveWay())
             LiveFigures(listOf(
-                "${r.roundsCounted}" to stringResource(R.string.workout_live_figure_rounds),
-                averageHeartRate?.toString() to stringResource(R.string.workout_live_figure_avg_bpm),
+                "${r.roundsCounted}" to stringResource(Res.string.workout_live_figure_rounds),
+                averageHeartRate?.toString() to stringResource(Res.string.workout_live_figure_avg_bpm),
                 kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
             ))
         }
         // The phase's own next step as the one white tap: Start rounds after a warm up, Done on every minute's work.
         when (m.phase) {
             Phase.WarmUp -> HaloButton(
-                stringResource(R.string.workout_live_start_rounds), onSkip, Modifier.fillMaxWidth(),
+                stringResource(Res.string.workout_live_start_rounds), onSkip, Modifier.fillMaxWidth(),
                 HaloButtonVariant.Primary, HaloButtonSize.Main, icon = AppIcons.PlayFill,
             )
             is Phase.Work -> if (m.everyMinute) HaloButton(
-                stringResource(R.string.workout_live_done_button), onSkip, Modifier.fillMaxWidth(),
+                stringResource(Res.string.workout_live_done_button), onSkip, Modifier.fillMaxWidth(),
                 HaloButtonVariant.Primary, HaloButtonSize.Main, icon = AppIcons.Tick02,
             )
             else -> Unit
@@ -148,12 +147,12 @@ private fun phaseLap(r: WorkoutState.Recording, phase: Phase, onSkip: () -> Unit
     val done = phase is Phase.Work && r.structure is org.openstrap.core.scores.Structure.EveryMinute
     return when (phase) {
         is Phase.Work -> {
-            val label = stringResource(if (done) R.string.workout_live_done_button else R.string.workout_live_skip)
+            val label = stringResource(if (done) Res.string.workout_live_done_button else Res.string.workout_live_skip)
             val action: @Composable () -> Unit = { SideAction(label, if (done) AppIcons.Tick02 else AppIcons.SkipFill, onSkip) }
             action
         }
         is Phase.Rest -> {
-            val label = stringResource(R.string.workout_live_add_10_s)
+            val label = stringResource(Res.string.workout_live_add_10_s)
             val action: @Composable () -> Unit = { SideAction(label, AppIcons.Plus, onAddRest) }
             action
         }
@@ -163,25 +162,23 @@ private fun phaseLap(r: WorkoutState.Recording, phase: Phase, onSkip: () -> Unit
 
 /** Where a paused round workout stopped: "Round 3 of 8, 12 s of work left", or without the time where none is counted. */
 @Composable
-@ReadOnlyComposable
 private fun pausedDetail(r: WorkoutState.Recording, now: Long): String? {
     val m = intervalMoment(r, now, null, emptyList(), emptyList())?.takeUnless { it.phase == Phase.WarmUp || it.phase == Phase.Done }
     val left = m?.left
     return when {
         m == null -> null
-        left == null -> stringResource(R.string.workout_live_round_of, m.round, m.rounds)
-        m.phase is Phase.Rest -> stringResource(R.string.workout_live_paused_round_rest, m.round, m.rounds, left)
-        else -> stringResource(R.string.workout_live_paused_round_work, m.round, m.rounds, left)
+        left == null -> stringResource(Res.string.workout_live_round_of, m.round, m.rounds)
+        m.phase is Phase.Rest -> stringResource(Res.string.workout_live_paused_round_rest, m.round, m.rounds, left)
+        else -> stringResource(Res.string.workout_live_paused_round_work, m.round, m.rounds, left)
     }
 }
 
 /** Rounds, Peak bpm and Active kcal (workout-rules.md, section 5), the figures row of the paused view. */
 @Composable
-@ReadOnlyComposable
 private fun roundFigures(r: WorkoutState.Recording, kcal: WorkoutRecorder.Kcal?): List<Pair<String?, String>> = listOf(
-    "${r.roundsCounted}" to stringResource(R.string.workout_live_figure_rounds),
+    "${r.roundsCounted}" to stringResource(Res.string.workout_live_figure_rounds),
     (r.rounds.mapNotNull { it.peakBpm }.maxOrNull() ?: r.workout.maxHeartRate)?.toString() to
-        stringResource(R.string.workout_live_figure_peak_bpm),
+        stringResource(Res.string.workout_live_figure_peak_bpm),
     kcal?.active?.toInt()?.toString() to activeKcalLabel(kcal != null),
 )
 
@@ -197,7 +194,7 @@ private fun PhaseHero(m: IntervalMoment, color: Color, angle: Float, bpm: Int?, 
         if (seconds != null) HaloBigNumber(seconds, BigNumber.Live, unit = stringResource(secondsUnit(m)), unitColor = tint)
         HeroLine(phaseLine(m, bpm), tint)
         if (m.phase is Phase.Rest) HaloButton(
-            stringResource(R.string.workout_live_skip_rest), onSkip, Modifier.fillMaxWidth(), size = HaloButtonSize.Card,
+            stringResource(Res.string.workout_live_skip_rest), onSkip, Modifier.fillMaxWidth(), size = HaloButtonSize.Card,
             variant = HaloButtonVariant.Glass,
         )
     }
@@ -214,7 +211,7 @@ internal fun RoundBar(m: IntervalMoment) {
         Phase.Done -> m.rounds
         Phase.WarmUp -> 0
     }
-    val described = pluralStringResource(R.plurals.workout_live_rounds_done_description, m.rounds, done, m.rounds)
+    val described = pluralStringResource(Res.plurals.workout_live_rounds_done_description, m.rounds, done, m.rounds)
     SegmentBar(
         List(m.rounds.coerceIn(1, MAX_ROUNDS_SHOWN)) { i ->
             // Done at 55 percent, the one under way white, the rest 18 percent (workout-rules.md, Progress); never dots.
@@ -243,7 +240,7 @@ private fun HeartRow(
         val zones = LocalHeartZones.current
         val zone = WorkoutRecorder.liveZone(bpm ?: readings.lastOrNull()?.second, r.maxHeartRate, zones)
         val color = zone?.let { ZONE_COLORS[it] } ?: Color.White
-        val described = stringResource(R.string.workout_live_last_2_min_work)
+        val described = stringResource(Res.string.workout_live_last_2_min_work)
         val noBpmDot = GlowType.noteColor
         Canvas(giveWay().fillMaxWidth().height(HiitChartHeight).semantics { contentDescription = described }) {
             val last = readings.lastOrNull()
@@ -292,12 +289,12 @@ private fun RoundPeaks(rounds: List<AppWorkoutRound>, total: Int) {
     val peaks = rounds.filter { it.workEnd != null }.map { it.peakBpm }
     if (peaks.all { it == null }) return
     val shown = peaks.filterNotNull().joinToString(", ")
-    val described = stringResource(R.string.workout_live_peaks_description, shown)
+    val described = stringResource(Res.string.workout_live_peaks_description, shown)
     LiveCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.workout_live_peaks_title), color = Color.White, style = GlowType.cardTitle,
+            Text(stringResource(Res.string.workout_live_peaks_title), color = Color.White, style = GlowType.cardTitle,
                 maxLines = 1, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall)
+            Text(stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.noteSmall)
         }
         PeakBars(
             peaks, { MetricColors.heart },
@@ -324,17 +321,18 @@ internal fun RepCard(r: WorkoutState.Recording, route: List<Route.Point>, readin
         val pace = if (m.phase is Phase.Work) org.openstrap.app.presentation.Pace.clock(Route.currentPace(route)) else null
         HeroTitle(
             when (m.phase) {
-                is Phase.Work -> stringResource(R.string.workout_live_rep_of, m.round, m.rounds)
-                is Phase.Rest -> stringResource(R.string.workout_live_rest_rep_next, m.round)
-                Phase.WarmUp -> stringResource(R.string.workout_live_warm_up)
-                Phase.Done -> pluralStringResource(R.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
+                is Phase.Work -> stringResource(Res.string.workout_live_rep_of, m.round, m.rounds)
+                is Phase.Rest -> stringResource(Res.string.workout_live_rest_rep_next, m.round)
+                Phase.WarmUp -> stringResource(Res.string.workout_live_warm_up)
+                Phase.Done -> pluralStringResource(Res.plurals.workout_live_all_reps_done, m.rounds, m.rounds)
             },
-            pace?.let { stringResource(Units.res(R.string.workout_live_pace_now, R.string.workout_live_pace_now_mi), it) }, tint,
+            pace?.let { stringResource(Units.res(Res.string.workout_live_pace_now, Res.string.workout_live_pace_now_mi), it) }, tint,
         )
         val (value, unit) = when {
-            m.metersLeft != null && m.phase is Phase.Work -> "${m.metersLeft.toInt()}" to stringResource(R.string.workout_live_unit_m_to_go)
+            m.metersLeft != null && m.phase is Phase.Work ->
+                "${m.metersLeft.toInt()}" to stringResource(Res.string.workout_live_unit_m_to_go)
             m.left != null -> dotClock(m.left) to stringResource(
-                if (resting) R.string.workout_live_unit_rest_left else R.string.workout_live_unit_left,
+                if (resting) Res.string.workout_live_unit_rest_left else Res.string.workout_live_unit_left,
             )
             else -> null to ""
         }
@@ -342,7 +340,7 @@ internal fun RepCard(r: WorkoutState.Recording, route: List<Route.Point>, readin
         val done = r.rounds.filter { it.workEnd != null }
         val line = when {
             done.isNotEmpty() -> done.takeLast(6).joinToString(", ") { "${it.index + 1}: ${workoutClock(it.workEnd!! - it.workStart)}" }
-            m.phase == Phase.WarmUp -> stringResource(R.string.workout_live_reps_start_hint)
+            m.phase == Phase.WarmUp -> stringResource(Res.string.workout_live_reps_start_hint)
             else -> ""
         }
         if (line.isNotEmpty()) HeroLine(line, tint)

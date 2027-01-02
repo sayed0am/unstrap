@@ -4,14 +4,14 @@ package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.util.Locale
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.workout.StartCopy
+import org.openstrap.ui.words.*
 
 /*
  * Ready's rulers (board HaloReadyEveryKind): a time, a distance or a count on [HaloRuler], each with its steps and its
@@ -38,14 +38,14 @@ internal fun TimeRuler(seconds: Long, onSeconds: (Long) -> Unit, tint: Color) {
         val m = (minutes % MINUTES_PER_HOUR).toInt()
         when {
             h == 0 -> "$m"
-            m == 0 -> stringResource(R.string.workout_start_hours, h)
-            else -> stringResource(R.string.workout_start_hours_minutes, h, m)
+            m == 0 -> stringResource(Res.string.workout_start_hours, h)
+            else -> stringResource(Res.string.workout_start_hours_minutes, h, m)
         }
     }
     val (n, unit) = timeFigure(seconds)
     HaloRuler(
         (seconds / TIME_STEP_S - 1).toInt().coerceIn(0, count - 1), count, { onSeconds((it + 1) * TIME_STEP_S) }, labels,
-        ReadyRulerSpec.TimeStep, "$n $unit", tint, description = stringResource(R.string.ready_goal),
+        ReadyRulerSpec.TimeStep, "$n $unit", tint, description = stringResource(Res.string.ready_goal),
     )
 }
 
@@ -64,7 +64,7 @@ internal fun DistanceRuler(meters: Int, onMeters: (Int) -> Unit, tint: Color) {
     HaloRuler(
         (Math.round(meters / step) - 1).coerceIn(0, count - 1), count, { onMeters(Math.round((it + 1) * step)) },
         labels, ReadyRulerSpec.DistanceStep, "${distanceFigure(meters)} ${Units.majorUnit()}", tint,
-        description = stringResource(R.string.ready_goal),
+        description = stringResource(Res.string.ready_goal),
     )
 }
 
@@ -80,18 +80,17 @@ internal fun CountRuler(
     val labels = (0 until count).filter { (range.first + it) % labelEvery == 0 }.associateWith { "${range.first + it}" }
     HaloRuler(
         (value - range.first).coerceIn(0, count - 1), count, { onValue(range.first + it) }, labels, stepWidth, valueText, tint,
-        description = stringResource(R.string.ready_goal),
+        description = stringResource(Res.string.ready_goal),
     )
 }
 
 /** A time goal as the big number and its unit: "30" min under an hour, else "1:15" h. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun timeFigure(seconds: Long): Pair<String, String> {
     val minutes = seconds / READY_S_PER_MIN
-    return if (minutes < MINUTES_PER_HOUR) "$minutes" to stringResource(R.string.glow_unit_min)
+    return if (minutes < MINUTES_PER_HOUR) "$minutes" to stringResource(Res.string.glow_unit_min)
     else String.format(Locale.ROOT, "%d:%02d", minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR) to
-        stringResource(R.string.glow_unit_h)
+        stringResource(Res.string.glow_unit_h)
 }
 
 /** A distance goal as the big number, to a tenth of a km or mile in the dots: "5.0", "12.5". */
@@ -99,9 +98,8 @@ internal fun distanceFigure(meters: Int): String = Units.major(meters.toFloat(),
 
 /** "6 reps of 400 m" after the count. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun repsUnit(reps: org.openstrap.core.scores.Structure.Reps): String =
-    pluralStringResource(R.plurals.ready_hero_reps_of, reps.rounds, StartCopy.repText(reps))
+    pluralStringResource(Res.plurals.ready_hero_reps_of, reps.rounds, StartCopy.repText(reps))
 
 private const val MINUTES_PER_HOUR = 60L
 private const val SECONDS_PER_HOUR = 3600L

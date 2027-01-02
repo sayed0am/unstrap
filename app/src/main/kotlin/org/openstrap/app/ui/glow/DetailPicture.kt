@@ -68,6 +68,7 @@ import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * A card's own picture on the page it opens (spec 2.7, "Each metric draws its own picture"): the page draws the same
@@ -577,7 +578,7 @@ internal fun DetailRanges(
 ) {
     val known = days.filterNotNull()
     if (known.isEmpty()) {
-        DetailEmpty(androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_metrics_none_in_range))
+        DetailEmpty(org.jetbrains.compose.resources.stringResource(Res.string.glow_metrics_none_in_range))
         return
     }
     val (scale, ticks) = remember(days) { niceScale(known.minOf { it.min }, known.maxOf { it.max }) }
@@ -703,11 +704,10 @@ private const val GOAL_MARK = 0.8f
 
 /** The three marks under a score's drivers: Worse, Your normal, Better. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun scaleWords(): Triple<String, String, String> = Triple(
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_worse),
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_your_normal),
-    androidx.compose.ui.res.stringResource(org.openstrap.app.R.string.glow_detail_better),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_worse),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_your_normal),
+    org.jetbrains.compose.resources.stringResource(Res.string.glow_detail_better),
 )
 
 /**

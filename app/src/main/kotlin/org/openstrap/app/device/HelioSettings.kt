@@ -2,9 +2,7 @@ package org.openstrap.app.device
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapNotNull
-import org.openstrap.app.R
 import org.openstrap.app.ble.GattTimeoutException
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.strap.AlarmsOnStrap
 import org.openstrap.core.strap.HealthChange
 import org.openstrap.core.strap.HealthSettings
@@ -16,6 +14,7 @@ import org.openstrap.protocol.services.HealthSettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
 import org.openstrap.protocol.services.plain
 import org.openstrap.protocol.services.toAlarm
+import org.openstrap.ui.words.*
 
 /** The Helio Strap's alarms, over the app's connection to it. */
 class HelioAlarms(private val strap: StrapController) : StrapAlarms {
@@ -45,7 +44,7 @@ class HelioHealthSettings(private val strap: StrapController) : StrapHealthSetti
         HealthSettingsCodec.read(asked { strap.readHealthSettings() }.also { held = it })
 
     override suspend fun change(change: HealthChange) {
-        val health = held ?: throw StrapRefusal(Strings.app.get(R.string.you_alarms_not_loaded))
+        val health = held ?: throw StrapRefusal(Strings.app.get(Res.string.you_alarms_not_loaded))
         asked { strap.writeHealthSettings(health.version, HealthSettingsCodec.write(health, change)) }
     }
 }
@@ -54,7 +53,7 @@ class HelioHealthSettings(private val strap: StrapController) : StrapHealthSetti
 internal suspend fun <T> asked(ask: suspend () -> T): T = try {
     ask()
 } catch (e: StrapCommandException) {
-    throw StrapRefusal(e.message ?: Strings.app.get(R.string.you_alarms_read_failed), e)
+    throw StrapRefusal(e.message ?: Strings.app.get(Res.string.you_alarms_read_failed), e)
 } catch (e: GattTimeoutException) {
-    throw StrapRefusal(Strings.app.get(R.string.you_error_no_answer), e)
+    throw StrapRefusal(Strings.app.get(Res.string.you_error_no_answer), e)
 }

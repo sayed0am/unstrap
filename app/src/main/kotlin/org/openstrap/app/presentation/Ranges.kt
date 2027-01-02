@@ -1,9 +1,8 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import java.time.ZoneId
 import java.util.Locale
+import org.openstrap.ui.words.*
 
 /**
  * How the app writes a range (user, 2026-11-03 and 2026-11-04): "11:05 PM to 8:16 AM", "20 to 60 minutes",
@@ -12,7 +11,7 @@ import java.util.Locale
  */
 object Ranges {
     /** [from] to [to], both already written: "18:02 to 18:40". */
-    fun of(from: String, to: String, strings: Strings = Strings.app): String = strings.format(R.string.core_range, from, to)
+    fun of(from: String, to: String, strings: Strings = Strings.app): String = strings.format(Res.string.core_range, from, to)
 
     /** Two moments as times of day in the phone's clock ([TimeOfDay]): "22:58 to 06:56", or "10:58 PM to 6:56 AM". */
     fun times(

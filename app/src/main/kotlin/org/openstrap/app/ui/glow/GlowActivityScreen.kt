@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
@@ -34,14 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.data.day
 import org.openstrap.app.presentation.ActivityCopy
 import org.openstrap.app.presentation.LoadBands
@@ -96,6 +95,7 @@ import org.openstrap.core.scores.Workouts
 import org.openstrap.ui.dashboard.ActivityHistory
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.GoalFacts
+import org.openstrap.ui.words.*
 
 /** Heart points' weekly aim: 100 or more over the last seven days. */
 private const val HEART_POINTS_TARGET = ActivityCopy.HEART_POINTS_TARGET
@@ -176,8 +176,8 @@ fun GlowActivityScreen(
                     ActivityCard.ActiveMinutes -> r?.activity.let { a ->
                         // Blocks toward the week's target, a block per 5 minutes. A target, never off.
                         PictureSmall(
-                            stringResource(R.string.glow_activity_active_minutes), a?.weekEquivalent?.toString(),
-                            stringResource(R.string.glow_unit_min).takeIf { a != null },
+                            stringResource(Res.string.glow_activity_active_minutes), a?.weekEquivalent?.toString(),
+                            stringResource(Res.string.glow_unit_min).takeIf { a != null },
                             a?.let { TabCopy.activeMinutes(it.weekEquivalent, Activity.MVPA_WEEKLY_TARGET) } ?: NO_READING,
                             onClick = { open(Score.ActiveMinutes) }, modifier = m,
                             picture = a?.let { w ->
@@ -191,7 +191,7 @@ fun GlowActivityScreen(
                         val week = remember(stored, state.javaDate, state.pai) { heartPointsWeek(state.javaDate, stored, state.pai?.daily) }
                         // The last 7 days as bars, today's in full ink. The aim is the week's total, so no line per day.
                         PictureSmall(
-                            stringResource(R.string.glow_activity_heart_points),
+                            stringResource(Res.string.glow_activity_heart_points),
                             heartPoints?.roundToInt()?.toString(), null,
                             heartPoints?.let { TabCopy.heartPoints(it.roundToInt(), HEART_POINTS_TARGET) } ?: AFTER_NEXT_SYNC,
                             onClick = { open(Score.HeartPoints) }, modifier = m,
@@ -230,7 +230,7 @@ fun GlowActivityScreen(
 private fun StartCard(sports: List<Int>, onStart: (Int) -> Unit, onAllSports: () -> Unit) {
     // Unlit (its look), with the rainbow light travelling round its border, as on Today.
     HaloCard(Modifier.movingBorder(), verticalArrangement = Arrangement.Top) {
-        HaloTitle(stringResource(R.string.glow_activity_start_workout))
+        HaloTitle(stringResource(Res.string.glow_activity_start_workout))
         Spacer(Modifier.height(GlowLayout.TitleGap))
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             // Four on a phone; wider, as many as fit at a phone's column, so the tiles never spread apart, centred.
@@ -247,7 +247,7 @@ private fun StartCard(sports: List<Int>, onStart: (Int) -> Unit, onAllSports: ()
                     ) { onStart(type) }
                 }
                 SportTile(
-                    AppIcons.MoreHorizontalCircle01, stringResource(R.string.glow_activity_all_sports), Modifier.weight(1f),
+                    AppIcons.MoreHorizontalCircle01, stringResource(Res.string.glow_activity_all_sports), Modifier.weight(1f),
                     outdoor = false, color = AllSportsInk, onClick = onAllSports,
                 )
             }
@@ -293,7 +293,7 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
         Column {
             // The goal sits low with the number, not at the title's right: the lime light is brightest in the upper right
             // corner, where no white ink reaches 4.5:1.
-            HaloTitle(stringResource(R.string.glow_activity_steps), tag = tag)
+            HaloTitle(stringResource(Res.string.glow_activity_steps), tag = tag)
             Spacer(Modifier.height(GlowLayout.TitleGap))
             HourPills(state.hourlySteps, hour) { hour = it }
             Spacer(Modifier.height(Space.S16))
@@ -311,7 +311,7 @@ private fun StepsGlow(state: DayUiState, usual: List<Float>?, history: ActivityH
                     color = Ink.Secondary, style = GlowType.secondary, maxLines = 2,
                 )
                 Text(
-                    stringResource(R.string.glow_activity_goal, Units.count(goal)),
+                    stringResource(Res.string.glow_activity_goal, Units.count(goal)),
                     color = GlowType.noteInk, style = GlowType.secondary, maxLines = 1,
                 )
             }
@@ -369,14 +369,14 @@ private fun DayLoadCard(r: RecoveryResult?, onClick: () -> Unit) {
     val past = r != null && r.day != LocalDate.now()
     val tag = offTag(OffWords.Usual, loadOffStatus(load, usual, endOfDay = past))
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
-        HaloTitle(stringResource(R.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))
+        HaloTitle(stringResource(Res.string.glow_activity_load), note = TabCopy.loadBalance(r?.loadTrend))
         if (load != null) {
             Spacer(Modifier.height(GlowLayout.TitleGap))
             LevelFill(load, band, MetricColors.load, PictureSize.Wide, Modifier.fillMaxWidth().height(LevelFillHeight))
         }
         CardNumber(
             load?.roundToInt()?.toString(),
-            stringResource(if (past) R.string.glow_activity_load_that_day else R.string.glow_activity_load_today), tag,
+            stringResource(if (past) Res.string.glow_activity_load_that_day else Res.string.glow_activity_load_today), tag,
             Modifier.padding(top = Space.S12),
         )
         CardStatus(if (r == null) NO_READING else band?.let(ActivityCopy::usualBandLabel) ?: TabCopy.loadUsual(usual), Space.S8, 2)
@@ -403,7 +403,7 @@ private fun HeartRateCard(state: DayUiState, live: Int?, resting: History.Normal
     val scrubbed = picked?.let { i -> values.getOrNull(i)?.let { it.roundToInt() to state.dayStart + i * step } }
     val now = scrubbed?.first ?: live ?: state.latestHeartRate
     HaloCard(size = HaloCardSize.Wide, onClick = onClick) {
-        HaloTitle(stringResource(R.string.glow_today_heart_rate), note = restingNote(state))
+        HaloTitle(stringResource(Res.string.glow_today_heart_rate), note = restingNote(state))
         if (state.heartRate.size >= 2) {
             Spacer(Modifier.height(GlowLayout.TitleGap))
             DayLine(
@@ -416,12 +416,14 @@ private fun HeartRateCard(state: DayUiState, live: Int?, resting: History.Normal
             )
         }
         CardNumber(
-            now?.toString(), stringResource(R.string.glow_unit_bpm), null, Modifier.padding(top = Space.S12),
+            now?.toString(), stringResource(Res.string.glow_unit_bpm), null, Modifier.padding(top = Space.S12),
         )
         val at = scrubbed?.second ?: state.heartRate.lastOrNull()?.x
         // A held point is the average of a 10-minute stretch, not one reading.
         CardStatus(
-            if (scrubbed != null) stringResource(R.string.core_today_heart_average_from, step / SECONDS_PER_MINUTE, clock(scrubbed.second))
+            if (scrubbed != null) stringResource(
+                Res.string.core_today_heart_average_from, step / SECONDS_PER_MINUTE, clock(scrubbed.second),
+            )
             else TodayCopy.heartAt(live != null, at?.let(::clock)),
             Space.S8, 2,
         )
@@ -494,21 +496,21 @@ private fun DayFactsList(
     tag: TitleTag? = null,
 ) {
     val waiting = NO_READING
-    val note = if (isToday) stringResource(R.string.glow_activity_so_far) else null
-    ListPanel(title = stringResource(R.string.glow_activity_today), note = note, tag = tag) {
+    val note = if (isToday) stringResource(Res.string.glow_activity_so_far) else null
+    ListPanel(title = stringResource(Res.string.glow_activity_today), note = note, tag = tag) {
         val a = r?.activity
         // The latest workout the strap read VO2 max from; the estimate from your profile otherwise.
         val fromWorkouts = workouts.sortedByDescending { it.workout.start }
             .firstNotNullOfOrNull { w -> (w.workout.vo2max ?: w.effect?.vo2max?.roundToInt())?.takeIf { it > 0 } }
         val est = r?.vo2max
         MetricRow(
-            stringResource(R.string.glow_activity_vo2max), MetricColors.heart,
+            stringResource(Res.string.glow_activity_vo2max), MetricColors.heart,
             fromWorkouts?.toString() ?: est?.let { Vo2maxCopy.estimate(it.low, it.high) },
             when {
-                fromWorkouts != null -> stringResource(R.string.glow_activity_vo2max_from_workouts)
-                est != null -> est.band?.let { stringResource(R.string.glow_activity_vo2max_band, Vo2maxCopy.band(it)) }
-                    ?: stringResource(R.string.glow_activity_vo2max_estimated)
-                else -> stringResource(R.string.glow_activity_vo2max_after_workout)
+                fromWorkouts != null -> stringResource(Res.string.glow_activity_vo2max_from_workouts)
+                est != null -> est.band?.let { stringResource(Res.string.glow_activity_vo2max_band, Vo2maxCopy.band(it)) }
+                    ?: stringResource(Res.string.glow_activity_vo2max_estimated)
+                else -> stringResource(Res.string.glow_activity_vo2max_after_workout)
             },
             divider = false, onClick = { open(Score.Vo2Max) }, icon = Score.Vo2Max.rowIcon(),
         )
@@ -518,8 +520,8 @@ private fun DayFactsList(
         }
         // Recovered is the whole answer: no number, no dash.
         MetricRow(
-            stringResource(R.string.glow_activity_time_to_recover), MetricColors.load, recover?.first,
-            recover?.second ?: stringResource(R.string.glow_activity_no_recent_workout), dash = recover?.first != null,
+            stringResource(Res.string.glow_activity_time_to_recover), MetricColors.load, recover?.first,
+            recover?.second ?: stringResource(Res.string.glow_activity_no_recent_workout), dash = recover?.first != null,
             onClick = { open(Score.Recover) }, icon = Score.Recover.rowIcon(),
         )
         // Active kcal leads, the total under it; the ring in the icon's place fills to the goal (calories spec 4.4).
@@ -534,9 +536,9 @@ private fun DayFactsList(
             )
         val caloriesTag = active?.let { goalTag(GoalMetric.Calories, GoalFacts(it, goal), easeOff) }
         MetricRow(
-            stringResource(R.string.glow_activity_calories), MetricColors.calories, active?.let { Units.count(it) },
+            stringResource(Res.string.glow_activity_calories), MetricColors.calories, active?.let { Units.count(it) },
             e?.let { CaloriesCopy.rowLine(active ?: 0, goal, it.totalKcal.roundToInt()) }
-                ?: stringResource(R.string.glow_activity_add_profile_to_see),
+                ?: stringResource(Res.string.glow_activity_add_profile_to_see),
             tag = caloriesTag,
             onClick = if (e == null && r != null) onEditProfile else { { open(Score.Calories) } },
             icon = Score.Calories.rowIcon(), ring = active?.let { CaloriesCopy.share(it, goal) },
@@ -544,7 +546,7 @@ private fun DayFactsList(
         // Ours from step length and height when we can; the strap's own figure otherwise. Always approximate.
         val distance = a?.distanceMeters ?: state.distanceMeters?.toFloat()
         MetricRow(
-            stringResource(R.string.glow_activity_distance), MetricColors.steps, distance?.let { Units.major(it, Units.Precision.Day) },
+            stringResource(Res.string.glow_activity_distance), MetricColors.steps, distance?.let { Units.major(it, Units.Precision.Day) },
             if (distance == null) waiting else ActivityCopy.distanceSource(a?.distanceMeters != null),
             onClick = { open(Score.Distance) }, icon = Score.Distance.rowIcon(),
         )
@@ -571,14 +573,14 @@ private fun WorkoutsList(
     val shown = today + before.take((LISTED_WORKOUTS - today.size).coerceAtLeast(0))
     // From every workout (newest first), so a row glows the same here and in All workouts.
     val usual = remember(workouts) { Workouts.usualLoad(workouts.map { it.workout.trainingLoad }) }
-    val note = if (today.isNotEmpty()) pluralStringResource(R.plurals.glow_activity_this_day, today.size, today.size) else null
-    ListPanel(title = stringResource(R.string.glow_activity_workouts), note = note) {
+    val note = if (today.isNotEmpty()) pluralStringResource(Res.plurals.glow_activity_this_day, today.size, today.size) else null
+    ListPanel(title = stringResource(Res.string.glow_activity_workouts), note = note) {
         var first = true
         fun divider() = !first.also { first = false }
         suggestion?.let { SuggestionRow(it, onSave, onDismiss, divider()) }
         if (shown.isEmpty()) MetricRow(
-            stringResource(R.string.glow_activity_no_workouts), MetricColors.heart, null,
-            stringResource(R.string.glow_activity_no_workouts_note), dash = false, divider = divider(),
+            stringResource(Res.string.glow_activity_no_workouts), MetricColors.heart, null,
+            stringResource(Res.string.glow_activity_no_workouts_note), dash = false, divider = divider(),
         )
         var day: LocalDate? = null
         shown.forEach { a ->
@@ -593,8 +595,8 @@ private fun WorkoutsList(
             }
             WorkoutRow(a, usual, divider()) { onOpen(a.workout.start) }
         }
-        NavRow(stringResource(R.string.glow_activity_add_workout), onClick = onAdd, divider = divider())
-        NavRow(stringResource(R.string.glow_activity_all_workouts), onClick = onAll)
+        NavRow(stringResource(Res.string.glow_activity_add_workout), onClick = onAdd, divider = divider())
+        NavRow(stringResource(Res.string.glow_activity_all_workouts), onClick = onAll)
     }
 }
 

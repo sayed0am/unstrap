@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloPageHeader
@@ -28,14 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.BannerKind
@@ -53,6 +52,7 @@ import org.openstrap.app.update.ReleaseNotes
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.update.Releases
 import org.openstrap.app.update.UpdateState
+import org.openstrap.ui.words.*
 
 /**
  * The Updates page, from the You page or an update notification: the newest release to install when there is one,
@@ -83,37 +83,38 @@ fun UpdatesPage(
     val ahead = latest != null && newer.isEmpty() && Releases.version(installed)?.let { Releases.compare(it, latest.version) > 0 } == true
     val busy = state.install is Install.Downloading || state.install is Install.Installing
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_updates_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_updates_title), onBack) }
         // An update ready is news, so it heads the page as a banner with Install (HaloUpdates board, B1).
         if (newest != null) item {
             val waits = busy || (recording && newest.apk != null)
             HaloBanner(
                 if (state.install is Install.Failed) BannerKind.Warn else BannerKind.Good,
-                stringResource(R.string.you_updates_ready, newest.versionName),
+                stringResource(Res.string.you_updates_ready, newest.versionName),
                 note = UpdateCopy.install(newest, state.install, recording),
-                action = if (waits) null else stringResource(R.string.you_updates_install),
+                action = if (waits) null else stringResource(Res.string.you_updates_install),
                 onAction = { onInstall(newest) }, icon = AppIcons.DownloadSimple,
             )
         }
         item {
             PageGroup(
                 footnote = if (ahead && latest != null) {
-                    stringResource(R.string.you_updates_footnote_ahead, UpdateCopy.checkStatus(state, now), installed, latest.versionName)
+                    stringResource(Res.string.you_updates_footnote_ahead, UpdateCopy.checkStatus(state, now), installed, latest.versionName)
                 } else {
                     UpdateCopy.footnote(state, installed, now)
                 },
             ) {
                 ActionRow(
-                    stringResource(R.string.you_updates_check_now), onCheck, icon = AppIcons.Refresh04,
+                    stringResource(Res.string.you_updates_check_now), onCheck, icon = AppIcons.Refresh04,
                     busy = state.check == Check.Checking, divider = false,
                 )
-                SwitchRow(stringResource(R.string.you_updates_daily), stringResource(R.string.you_updates_daily_note), auto, onAuto)
+                SwitchRow(stringResource(Res.string.you_updates_daily), stringResource(Res.string.you_updates_daily_note), auto, onAuto)
             }
         }
         item {
             PageGroup {
                 NavRow(
-                    stringResource(R.string.you_updates_all_releases), stringResource(R.string.you_updates_on_github), onClick = onGitHub,
+                    stringResource(Res.string.you_updates_all_releases), stringResource(Res.string.you_updates_on_github), onClick =
+                        onGitHub,
                     below = true, divider = false, icon = AppIcons.Info,
                 )
             }
@@ -124,9 +125,9 @@ fun UpdatesPage(
         if (shown.isNotEmpty()) item {
             val title = stringResource(
                 when {
-                    newer.isNotEmpty() -> R.string.you_updates_whats_new
-                    current != null -> R.string.you_updates_in_your_version
-                    else -> R.string.you_updates_latest
+                    newer.isNotEmpty() -> Res.string.you_updates_whats_new
+                    current != null -> Res.string.you_updates_in_your_version
+                    else -> Res.string.you_updates_latest
                 },
             )
             // The release notes are a text panel (rules B3, row type 7): a plain panel, no rows.
@@ -157,7 +158,7 @@ private fun ReleaseNotesView(release: Release) {
         }
         if (blocks.isEmpty()) {
             Text(
-                stringResource(R.string.you_updates_no_notes), color = Ink.Secondary,
+                stringResource(Res.string.you_updates_no_notes), color = Ink.Secondary,
                 style = GlowType.secondary,
             )
         }

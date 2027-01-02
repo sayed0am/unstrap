@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
@@ -26,15 +27,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.SportIcons
+import org.openstrap.ui.words.*
 
 /**
  * The search field Choose and All metrics share (spec 6.3): 48 dp on the Control surface with the tile's corners, the
@@ -61,7 +61,7 @@ internal fun HaloSearchField(query: String, hint: String, onChange: (String) -> 
                     field()
                 }
                 if (query.isNotEmpty()) Icon(
-                    AppIcons.X, stringResource(R.string.glow_choose_clear), tint = Ink.Secondary,
+                    AppIcons.X, stringResource(Res.string.glow_choose_clear), tint = Ink.Secondary,
                     // 48 dp to tap, the mark drawn 16 dp, and moved out so it stays where it was.
                     modifier = Modifier.offset(x = 10.dp).size(48.dp).clip(CircleShape).clickable { onChange("") }.padding(Space.S16),
                 )

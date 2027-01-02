@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
@@ -27,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,12 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.GlassSheet
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * The one sheet (docs/design/halo/components.md): a bottom sheet is [HaloSheet] with a variant, a title, an
@@ -193,7 +193,7 @@ internal fun HaloConfirmSheet(
     confirm: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismiss: String = stringResource(R.string.glow_cancel),
+    dismiss: String = stringResource(Res.string.glow_cancel),
     confirmEnabled: Boolean = true,
     destructive: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,

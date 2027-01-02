@@ -5,15 +5,15 @@ package org.openstrap.app.ui.glow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.glow.live.heroTint
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * Ready's hero for each kind of goal (board HaloReadyEveryKind): the big number, what sets it (a ruler, the zone
@@ -47,7 +47,7 @@ internal fun TimeGoalHero(seconds: Long, onSeconds: (Long) -> Unit, look: HeroLo
     val (n, unit) = timeFigure(seconds)
     LookHero(
         look, n, unit, endsAbout(seconds, nowMillis),
-        input = HeroInput("${seconds / SECONDS_A_MIN}", stringResource(R.string.glow_unit_min), decimal = false) { t ->
+        input = HeroInput("${seconds / SECONDS_A_MIN}", stringResource(Res.string.glow_unit_min), decimal = false) { t ->
             typedSeconds(t, StartCopy.MAX_HOURS)?.let(onSeconds)
         },
     ) { TimeRuler(seconds, onSeconds, look.tint) }
@@ -68,18 +68,19 @@ internal fun ZoneHero(
     onYourZones: () -> Unit,
 ) {
     val number = if (zones.low == zones.high) "${zones.low + 1}"
-        else stringResource(R.string.glow_ready_hero_zone_range, zones.low + 1, zones.high + 1)
+        else stringResource(Res.string.glow_ready_hero_zone_range, zones.low + 1, zones.high + 1)
     val line = if (maxHr == null) StartCopy.ZONE_NOTE else {
         val to = heart.endBpm(zones.high, maxHr)
         val from = heart.startBpm(zones.low, maxHr)
-        if (to != null) stringResource(R.string.ready_hero_zone_keep, from, to) else stringResource(R.string.ready_hero_zone_keep_up, from)
+        if (to != null) stringResource(Res.string.ready_hero_zone_keep, from, to)
+        else stringResource(Res.string.ready_hero_zone_keep_up, from)
     }
     LookHero(
-        look, number, pluralStringResource(R.plurals.ready_hero_heart_zones, zones.high - zones.low + 1), line, size = BigNumber.Feature,
+        look, number, pluralStringResource(Res.plurals.ready_hero_heart_zones, zones.high - zones.low + 1), line, size = BigNumber.Feature,
         control = { ZoneButtons(zones, onZones) },
         lineAction = {
             HaloButton(
-                stringResource(R.string.ready_your_zones), onYourZones, variant = HaloButtonVariant.Glass,
+                stringResource(Res.string.ready_your_zones), onYourZones, variant = HaloButtonVariant.Glass,
                 size = HaloButtonSize.Small, icon = org.openstrap.ui.theme.AppIcons.PencilEdit,
             )
         },
@@ -89,11 +90,11 @@ internal fun ZoneHero(
 /** HIIT's hero: the rounds, the ruler, and all of their time. */
 @Composable
 internal fun HiitHero(rounds: Structure, onRounds: (Structure) -> Unit, look: HeroLook) {
-    val unit = pluralStringResource(R.plurals.ready_hero_rounds, rounds.rounds)
+    val unit = pluralStringResource(Res.plurals.ready_hero_rounds, rounds.rounds)
     val all = StartCopy.timeValue(StartCopy.totalTime(rounds) ?: 0)
     LookHero(
         look, "${rounds.rounds}", unit,
-        stringResource(if (rounds is Structure.EveryMinute) R.string.ready_hero_every_in_all else R.string.ready_hero_in_all, all),
+        stringResource(if (rounds is Structure.EveryMinute) Res.string.ready_hero_every_in_all else Res.string.ready_hero_in_all, all),
         input = countInput(rounds.rounds, 1..StartCopy.MAX_ROUNDS) { n ->
             onRounds(
                 when (rounds) {
@@ -128,15 +129,15 @@ internal fun HiitHero(rounds: Structure, onRounds: (Structure) -> Unit, look: He
 internal fun LastTimeHero(cardio: Boolean, last: ReadyLast?, look: HeroLook, words: String) {
     val hero = last?.hero
     if (last == null || hero == null) {
-        val caption = stringResource(if (cardio) R.string.ready_no_goal else R.string.ready_no_plan)
+        val caption = stringResource(if (cardio) Res.string.ready_no_goal else Res.string.ready_no_plan)
         LookHero(look, null, null, null, caption = caption, words = words)
         return
     }
-    val caption = if (cardio) stringResource(R.string.ready_last_no_goal, last.day)
-        else stringResource(R.string.ready_last_no_plan, last.day)
+    val caption = if (cardio) stringResource(Res.string.ready_last_no_goal, last.day)
+        else stringResource(Res.string.ready_last_no_plan, last.day)
     // The big number is what this session will count, time from zero; last time is the line under it.
     val lastTime = listOfNotNull(listOfNotNull(hero.number, hero.unit).joinToString(" "), hero.line).joinToString(", ")
-    LookHero(look, dotClock(0), null, stringResource(R.string.ready_last_time_line, lastTime), caption = caption)
+    LookHero(look, dotClock(0), null, stringResource(Res.string.ready_last_time_line, lastTime), caption = caption)
 }
 
 /** What is recorded with no goal, by family, where there is no last time to show. */
@@ -150,12 +151,11 @@ internal fun noGoalWords(family: Workouts.Family, hasDistance: Boolean): String 
 
 /** Under run intervals: about how long the reps and rests take at your pace, or what the strap does where that can't be told. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun repsLine(reps: Structure.Reps, lastPace: Double?): String {
     val rep = reps.seconds?.toDouble() ?: reps.meters?.let { m -> lastPace?.let { m / HERO_METERS_PER_KM * it } }
         ?: return StartCopy.intervalsNote(reps)
     val total = reps.rounds * rep + (reps.rounds - 1) * reps.rest
-    return stringResource(R.string.ready_hero_reps_about, (total / READY_S_PER_MIN).toInt().coerceAtLeast(1))
+    return stringResource(Res.string.ready_hero_reps_about, (total / READY_S_PER_MIN).toInt().coerceAtLeast(1))
 }
 
 /**
@@ -163,11 +163,10 @@ internal fun repsLine(reps: Structure.Reps, lastPace: Double?): String {
  * promises nothing about where the distance comes from: Live keeps no distance there.
  */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 @Suppress("UnusedParameter")
 internal fun distanceLine(meters: Int, gps: Boolean, lastPace: Double?): String = when {
     lastPace != null -> stringResource(
-        R.string.ready_hero_pace_about, (meters / HERO_METERS_PER_KM * lastPace / READY_S_PER_MIN).toInt().coerceAtLeast(1),
+        Res.string.ready_hero_pace_about, (meters / HERO_METERS_PER_KM * lastPace / READY_S_PER_MIN).toInt().coerceAtLeast(1),
     )
     else -> StartCopy.distanceNote(meters)
 }

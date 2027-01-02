@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import org.openstrap.ui.theme.PageSpec
@@ -50,7 +51,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.PinnedFade
 import org.openstrap.app.ui.components.pinnedFade
 import org.openstrap.app.ui.dashboard.LocalScrollToTop
@@ -68,6 +67,7 @@ import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * The page frame (docs/design/halo/components.md): every page is a column 16 from the screen's edges with
@@ -232,12 +232,12 @@ internal fun HaloPageHeader(
     titleSuffix: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val switchLabel = titleLabel ?: stringResource(R.string.glow_page_switch)
+    val switchLabel = titleLabel ?: stringResource(Res.string.glow_page_switch)
     HaloPageHeader(
         modifier = modifier, variant = variant,
         start = {
             HaloIconButton(
-                AppIcons.ArrowLeft, stringResource(R.string.glow_back), onBack, variant = variant.button, enabled = backEnabled,
+                AppIcons.ArrowLeft, stringResource(Res.string.glow_back), onBack, variant = variant.button, enabled = backEnabled,
             )
         },
         centre = {

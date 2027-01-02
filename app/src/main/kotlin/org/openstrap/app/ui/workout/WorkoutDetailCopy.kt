@@ -1,12 +1,10 @@
 package org.openstrap.app.ui.workout
 
-import androidx.annotation.StringRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.LoadBands
 import org.openstrap.app.presentation.Units
@@ -15,6 +13,7 @@ import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.ui.dashboard.Info
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * What the page of a past workout says (spec 6.3, "Workout detail"): the sentence first ("Hard run, mostly in zone
@@ -47,9 +46,9 @@ object WorkoutDetailCopy {
     const val MIN_PAUSED_S = 60L
 
     /** The effort word, read from [Workouts.effort]: half is your usual Load, full twice it or more. */
-    enum class Effort(@StringRes private val id: Int) {
-        Easy(R.string.workout_detail_effort_easy), Steady(R.string.workout_detail_effort_steady),
-        Hard(R.string.workout_detail_effort_hard), VeryHard(R.string.workout_detail_effort_very_hard),
+    enum class Effort(private val id: StringResource) {
+        Easy(Res.string.workout_detail_effort_easy), Steady(Res.string.workout_detail_effort_steady),
+        Hard(Res.string.workout_detail_effort_hard), VeryHard(Res.string.workout_detail_effort_very_hard),
         ;
 
         val word: String get() = Strings.app.get(id)
@@ -94,20 +93,20 @@ object WorkoutDetailCopy {
         val sport = sport(sportType)
         // Each effort word is its own sentence, so a language can place and inflect it to suit the sport.
         val ids = when {
-            activeSeconds < SHORT_S -> R.string.workout_detail_sentence_short to R.string.workout_detail_sentence_short_zone
+            activeSeconds < SHORT_S -> Res.string.workout_detail_sentence_short to Res.string.workout_detail_sentence_short_zone
             else -> when (effort(load, usual)) {
-                Effort.Easy -> R.string.workout_detail_sentence_easy to R.string.workout_detail_sentence_easy_zone
-                Effort.Steady -> R.string.workout_detail_sentence_steady to R.string.workout_detail_sentence_steady_zone
-                Effort.Hard -> R.string.workout_detail_sentence_hard to R.string.workout_detail_sentence_hard_zone
-                Effort.VeryHard -> R.string.workout_detail_sentence_very_hard to R.string.workout_detail_sentence_very_hard_zone
+                Effort.Easy -> Res.string.workout_detail_sentence_easy to Res.string.workout_detail_sentence_easy_zone
+                Effort.Steady -> Res.string.workout_detail_sentence_steady to Res.string.workout_detail_sentence_steady_zone
+                Effort.Hard -> Res.string.workout_detail_sentence_hard to Res.string.workout_detail_sentence_hard_zone
+                Effort.VeryHard -> Res.string.workout_detail_sentence_very_hard to Res.string.workout_detail_sentence_very_hard_zone
                 null -> if (sportNoun(sportType) != null) {
-                    R.string.workout_detail_sentence_a to R.string.workout_detail_sentence_a_zone
+                    Res.string.workout_detail_sentence_a to Res.string.workout_detail_sentence_a_zone
                 } else {
-                    R.string.workout_detail_sentence_sport to R.string.workout_detail_sentence_sport_zone
+                    Res.string.workout_detail_sentence_sport to Res.string.workout_detail_sentence_sport_zone
                 }
             }
         }
-        val shown = if (ids.first == R.string.workout_detail_sentence_sport) sport.replaceFirstChar { it.uppercase() } else sport
+        val shown = if (ids.first == Res.string.workout_detail_sentence_sport) sport.replaceFirstChar { it.uppercase() } else sport
         return mostlyZone(zoneSeconds)?.let { strings.format(ids.second, shown, it + 1) } ?: strings.format(ids.first, shown)
     }
 
@@ -136,43 +135,47 @@ object WorkoutDetailCopy {
             meters?.takeIf { it >= Units.SHOWN_FROM_METERS }?.let { m ->
                 val major = Units.isMajor(m)
                 val unit = when {
-                    major && fromSteps -> Units.res(R.string.workout_detail_fact_km_from_steps, R.string.workout_detail_fact_mi_from_steps)
-                    major -> Units.res(R.string.workout_detail_fact_km, R.string.workout_detail_fact_mi)
-                    fromSteps -> Units.res(R.string.workout_detail_fact_m_from_steps, R.string.workout_detail_fact_ft_from_steps)
-                    else -> Units.res(R.string.workout_detail_fact_m, R.string.workout_detail_fact_ft)
+                    major && fromSteps ->
+                        Units.res(Res.string.workout_detail_fact_km_from_steps, Res.string.workout_detail_fact_mi_from_steps)
+                    major -> Units.res(Res.string.workout_detail_fact_km, Res.string.workout_detail_fact_mi)
+                    fromSteps -> Units.res(Res.string.workout_detail_fact_m_from_steps, Res.string.workout_detail_fact_ft_from_steps)
+                    else -> Units.res(Res.string.workout_detail_fact_m, Res.string.workout_detail_fact_ft)
                 }
                 // The value is drawn in the dot font, so it keeps the dot and ASCII digits.
                 val value = Units.figure(m, Units.Precision.Workout, Units.DOT_LOCALE)?.number.orEmpty()
-                WorkoutFact(strings.get(R.string.workout_detail_fact_distance), value, strings.get(unit), WorkoutFact.Kind.Distance)
+                WorkoutFact(strings.get(Res.string.workout_detail_fact_distance), value, strings.get(unit), WorkoutFact.Kind.Distance)
             },
             pausedSeconds.takeIf { it >= MIN_PAUSED_S }?.let {
                 WorkoutFact(
-                    strings.get(R.string.workout_detail_fact_paused), Units.workoutClock(it, Units.DOT_LOCALE),
-                    strings.get(R.string.workout_detail_fact_paused_note), WorkoutFact.Kind.Paused,
+                    strings.get(Res.string.workout_detail_fact_paused), Units.workoutClock(it, Units.DOT_LOCALE),
+                    strings.get(Res.string.workout_detail_fact_paused_note), WorkoutFact.Kind.Paused,
                 )
             },
             steps?.takeIf { it > 0 }?.let {
-                WorkoutFact(strings.get(R.string.workout_detail_fact_steps), Units.count(it, locale), null, WorkoutFact.Kind.Steps)
+                WorkoutFact(strings.get(Res.string.workout_detail_fact_steps), Units.count(it, locale), null, WorkoutFact.Kind.Steps)
             },
             calories?.takeIf { it > 0 }?.let { total ->
-                val name = strings.get(R.string.workout_detail_fact_calories)
+                val name = strings.get(Res.string.workout_detail_fact_calories)
                 if (activeKcal != null && activeKcal != total) {
                     WorkoutFact(
                         name, Units.count(activeKcal, locale),
-                        strings.format(R.string.workout_detail_fact_calories_total, Units.count(total, locale)), WorkoutFact.Kind.Calories,
+                        strings.format(Res.string.workout_detail_fact_calories_total, Units.count(total, locale)),
+                        WorkoutFact.Kind.Calories,
                     )
                 } else {
-                    WorkoutFact(name, Units.count(total, locale), strings.get(R.string.workout_detail_fact_kcal), WorkoutFact.Kind.Calories)
+                    WorkoutFact(
+                        name, Units.count(total, locale), strings.get(Res.string.workout_detail_fact_kcal), WorkoutFact.Kind.Calories,
+                    )
                 }
             },
         )
 
     /** A fact's value and status on one line of its row, calories as "320 kcal, Total 380". */
     fun factLine(f: WorkoutFact, strings: Strings = Strings.app): String {
-        val kcal = strings.get(R.string.workout_detail_fact_kcal)
+        val kcal = strings.get(Res.string.workout_detail_fact_kcal)
         val status = f.status
         return if (f.kind == WorkoutFact.Kind.Calories && status != null && status != kcal) {
-            strings.format(R.string.glow_summary_join, "${f.value} $kcal", status)
+            strings.format(Res.string.glow_summary_join, "${f.value} $kcal", status)
         } else listOfNotNull(f.value, status).joinToString(" ")
     }
 
@@ -185,15 +188,16 @@ object WorkoutDetailCopy {
     ): WorkoutFact? {
         val k = WorkoutTarget.parse(target) as? WorkoutTarget.Kcal ?: return null
         val status = when {
-            reachedSeconds != null -> strings.format(R.string.workout_detail_target_reached_at, Units.workoutClock(reachedSeconds, locale))
-            activeKcal != null && activeKcal >= k.kcal -> strings.get(R.string.workout_detail_target_reached)
+            reachedSeconds != null ->
+                strings.format(Res.string.workout_detail_target_reached_at, Units.workoutClock(reachedSeconds, locale))
+            activeKcal != null && activeKcal >= k.kcal -> strings.get(Res.string.workout_detail_target_reached)
             activeKcal != null ->
-                strings.format(R.string.workout_detail_target_short, Units.count(activeKcal, locale), Units.count(k.kcal, locale))
-            else -> strings.get(R.string.workout_detail_target_not_reached)
+                strings.format(Res.string.workout_detail_target_short, Units.count(activeKcal, locale), Units.count(k.kcal, locale))
+            else -> strings.get(Res.string.workout_detail_target_not_reached)
         }
         return WorkoutFact(
-            strings.get(R.string.workout_detail_fact_target),
-            strings.format(R.string.workout_detail_target_kcal, Units.count(k.kcal, locale)), status, WorkoutFact.Kind.Target,
+            strings.get(Res.string.workout_detail_fact_target),
+            strings.format(Res.string.workout_detail_target_kcal, Units.count(k.kcal, locale)), status, WorkoutFact.Kind.Target,
         )
     }
 
@@ -204,10 +208,10 @@ object WorkoutDetailCopy {
     fun dropLine(drop: Int?, meaningful: Boolean, usual: Int?, strings: Strings = Strings.app): String? {
         if (drop == null || drop <= 0 || !meaningful) return null
         val id = when {
-            usual == null -> R.string.workout_detail_drop
-            drop >= usual + SummaryCopy.DROP_BAND -> R.string.workout_detail_drop_quick
-            drop <= usual - SummaryCopy.DROP_BAND -> R.string.workout_detail_drop_slow
-            else -> R.string.workout_detail_drop_usual
+            usual == null -> Res.string.workout_detail_drop
+            drop >= usual + SummaryCopy.DROP_BAND -> Res.string.workout_detail_drop_quick
+            drop <= usual - SummaryCopy.DROP_BAND -> Res.string.workout_detail_drop_slow
+            else -> Res.string.workout_detail_drop_usual
         }
         return strings.format(id, drop)
     }
@@ -216,8 +220,8 @@ object WorkoutDetailCopy {
     val EFFECT_SCALE: List<String> get() = effectScale(Strings.app)
 
     private fun effectScale(strings: Strings): List<String> = listOf(
-        R.string.workout_detail_scale_light, R.string.workout_detail_scale_keeps, R.string.workout_detail_scale_builds,
-        R.string.workout_detail_scale_builds_a_lot, R.string.workout_detail_scale_overreach,
+        Res.string.workout_detail_scale_light, Res.string.workout_detail_scale_keeps, Res.string.workout_detail_scale_builds,
+        Res.string.workout_detail_scale_builds_a_lot, Res.string.workout_detail_scale_overreach,
     ).map(strings::get)
 
     /** Which bar of [EFFECT_SCALE] a training effect is in. */
@@ -237,20 +241,20 @@ object WorkoutDetailCopy {
      */
     private fun strapLine(strap: List<EffectFigures>, strings: Strings): String? {
         fun figures(s: EffectFigures) = listOfNotNull(
-            s.aerobic?.let { strings.format(R.string.workout_detail_figure_aerobic, one(it)) },
-            s.anaerobic?.let { strings.format(R.string.workout_detail_figure_anaerobic, one(it)) },
-            s.load?.let { strings.format(R.string.workout_detail_figure_load, it) },
-            SummaryCopy.recoverSpan(s.recoveryMinutes, strings)?.let { strings.format(R.string.workout_detail_figure_recover, it) },
+            s.aerobic?.let { strings.format(Res.string.workout_detail_figure_aerobic, one(it)) },
+            s.anaerobic?.let { strings.format(Res.string.workout_detail_figure_anaerobic, one(it)) },
+            s.load?.let { strings.format(Res.string.workout_detail_figure_load, it) },
+            SummaryCopy.recoverSpan(s.recoveryMinutes, strings)?.let { strings.format(Res.string.workout_detail_figure_recover, it) },
         ).joinToString(", ")
         val each = strap.map { it to figures(it) }.filter { it.second.isNotEmpty() }
         return when {
             each.isEmpty() -> null
-            strap.size == 1 -> strings.format(R.string.workout_detail_strap_one, each.single().second)
+            strap.size == 1 -> strings.format(Res.string.workout_detail_strap_one, each.single().second)
             else -> (
-                listOf(strings.plural(R.plurals.workout_detail_strap_many, strap.size, strap.size)) +
+                listOf(strings.plural(Res.plurals.workout_detail_strap_many, strap.size, strap.size)) +
                     each.map { (s, f) ->
-                        s.from?.let { strings.format(R.string.workout_detail_strap_from, it, f) }
-                            ?: strings.format(R.string.workout_detail_strap_from_start, f)
+                        s.from?.let { strings.format(Res.string.workout_detail_strap_from, it, f) }
+                            ?: strings.format(Res.string.workout_detail_strap_from_start, f)
                     }
                 ).reduce { a, b -> sentences(a, b, strings) }
         }
@@ -258,7 +262,7 @@ object WorkoutDetailCopy {
 
     /** Two sentences one after the other, as the language writes them. */
     private fun sentences(first: String, second: String, strings: Strings): String =
-        strings.format(R.string.workout_sentences, first, second)
+        strings.format(Res.string.workout_sentences, first, second)
 
     /**
      * The (i) on the Load card: Load (EPOC), training effect on its 0 to 5 scales, time to recover, the heart rate drop
@@ -275,53 +279,53 @@ object WorkoutDetailCopy {
     ): EffectSheet {
         val rows = listOfNotNull(
             load?.let { l ->
-                strings.get(R.string.workout_detail_row_load) to (
-                    usualLoad?.let { strings.format(R.string.workout_detail_load_text_usual, l, Math.round(it)) }
-                        ?: strings.format(R.string.workout_detail_load_text, l)
+                strings.get(Res.string.workout_detail_row_load) to (
+                    usualLoad?.let { strings.format(Res.string.workout_detail_load_text_usual, l, Math.round(it)) }
+                        ?: strings.format(Res.string.workout_detail_load_text, l)
                     )
             },
             if (aerobic != null || anaerobic != null) {
                 val figures = listOfNotNull(
-                    aerobic?.let { strings.format(R.string.workout_detail_figure_aerobic, one(it)) },
-                    anaerobic?.let { strings.format(R.string.workout_detail_figure_anaerobic, one(it)) },
+                    aerobic?.let { strings.format(Res.string.workout_detail_figure_aerobic, one(it)) },
+                    anaerobic?.let { strings.format(Res.string.workout_detail_figure_anaerobic, one(it)) },
                 ).joinToString(", ")
-                strings.get(R.string.workout_detail_row_effect) to strings.format(R.string.workout_detail_effect_text, figures)
+                strings.get(Res.string.workout_detail_row_effect) to strings.format(Res.string.workout_detail_effect_text, figures)
             } else null,
             SummaryCopy.recoverSpan(recoveryMinutes, strings)?.let {
-                strings.get(R.string.workout_detail_row_recover) to strings.format(
-                    R.string.workout_detail_recover_text,
+                strings.get(Res.string.workout_detail_row_recover) to strings.format(
+                    Res.string.workout_detail_recover_text,
                     SummaryCopy.carriedOver(recoveryMinutes, ownRecoveryMinutes, sportType, strings) ?: it,
                 )
             },
             drop60?.let { d ->
                 val value = when {
-                    !meaningfulDrop -> strings.format(R.string.workout_detail_drop_not_rated, endBpm ?: d)
-                    drop120 != null -> strings.format(R.string.workout_detail_drop_value_two, d, drop120)
-                    else -> strings.format(R.string.workout_detail_drop_value, d)
+                    !meaningfulDrop -> strings.format(Res.string.workout_detail_drop_not_rated, endBpm ?: d)
+                    drop120 != null -> strings.format(Res.string.workout_detail_drop_value_two, d, drop120)
+                    else -> strings.format(Res.string.workout_detail_drop_value, d)
                 }
-                val meaning = strings.get(R.string.workout_summary_drop_meaning)
-                strings.get(R.string.workout_detail_row_drop) to sentences(meaning, value, strings)
+                val meaning = strings.get(Res.string.workout_summary_drop_meaning)
+                strings.get(Res.string.workout_detail_row_drop) to sentences(meaning, value, strings)
             },
             vo2max?.let {
-                strings.get(R.string.workout_detail_row_vo2max) to strings.format(R.string.workout_detail_vo2max_text, Math.round(it))
+                strings.get(Res.string.workout_detail_row_vo2max) to strings.format(Res.string.workout_detail_vo2max_text, Math.round(it))
             },
-            strings.get(R.string.workout_detail_row_where) to strings.get(
+            strings.get(Res.string.workout_detail_row_where) to strings.get(
                 when {
-                    effectFromStrap -> R.string.workout_detail_where_strap_too
-                    fromPhone -> R.string.workout_detail_where_phone
-                    else -> R.string.workout_detail_where_strap
+                    effectFromStrap -> Res.string.workout_detail_where_strap_too
+                    fromPhone -> Res.string.workout_detail_where_phone
+                    else -> Res.string.workout_detail_where_strap
                 },
             ).let { where -> (if (effectFromStrap) null else strapLine(strap, strings))?.let { sentences(where, it, strings) } ?: where },
         )
         val info = Info(
-            name = strings.get(R.string.workout_detail_info_name),
-            meaning = strings.get(R.string.workout_detail_info_meaning),
+            name = strings.get(Res.string.workout_detail_info_name),
+            meaning = strings.get(Res.string.workout_detail_info_meaning),
             scale = if (aerobic != null) effectScale(strings) else emptyList(),
             how = "", moves = "", off = "",
         )
         return EffectSheet(
             info, aerobic?.let(::effectBand),
-            aerobic?.let { strings.format(R.string.workout_detail_here, one(it)) },
+            aerobic?.let { strings.format(Res.string.workout_detail_here, one(it)) },
             rows,
         )
     }

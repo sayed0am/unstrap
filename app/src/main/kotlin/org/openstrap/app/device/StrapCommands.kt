@@ -5,7 +5,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.withLock
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.services.Alarm
@@ -107,14 +107,14 @@ internal class StrapCommands(
         val reply = settingsQuery(SettingsCodec.GROUP_HEALTH)
         return SettingsCodec.parse(reply, protocol?.version)
             ?: throw StrapCommandException(
-                Strings.app.format(R.string.system_command_settings_unread_code, "${SettingsCodec.replyCode(reply)}"),
+                PhoneStrings.app.format(R.string.system_command_settings_unread_code, "${SettingsCodec.replyCode(reply)}"),
             )
     }
 
     suspend fun writeHealthSettings(version: Int, settings: List<Setting>) {
         val reply = command(Endpoints.SETTINGS, SettingsCodec.write(SettingsCodec.GROUP_HEALTH, version, settings))
         if (!SettingsCodec.isWriteSuccess(reply)) {
-            throw StrapCommandException(Strings.app.format(R.string.system_command_setting_refused, "${reply.getOrNull(1)}"))
+            throw StrapCommandException(PhoneStrings.app.format(R.string.system_command_setting_refused, "${reply.getOrNull(1)}"))
         }
     }
 
@@ -130,7 +130,7 @@ internal class StrapCommands(
         val reply = catching { command(Endpoints.SETTINGS, request) }
             .getOrElse { e -> if (link.activeSession == null) { log("restart: link dropped before the ack"); return } else throw e }
         if (!SettingsCodec.isWriteSuccess(reply)) {
-            throw StrapCommandException(Strings.app.format(R.string.system_command_restart_refused, "${reply.getOrNull(1)}"))
+            throw StrapCommandException(PhoneStrings.app.format(R.string.system_command_restart_refused, "${reply.getOrNull(1)}"))
         }
     }
 

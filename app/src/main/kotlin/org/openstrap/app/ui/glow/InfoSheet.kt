@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.dashboard.Info
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * The info sheet (spec 6.2): what a number means, the scale it's read on with where you are, and how it's worked out,
@@ -30,13 +30,13 @@ fun InfoSheet(
     // The metric's colour is only the 4 px bar beside the title (board HaloInfoSheet).
     HaloSheet(
         onDismiss, info.name, variant = HaloSheetVariant.Info, accent = color,
-        footer = { HaloButton(stringResource(R.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
+        footer = { HaloButton(stringResource(Res.string.glow_close), onDismiss, Modifier.fillMaxWidth()) },
     ) {
         val sections = rows ?: listOf(
-            stringResource(R.string.glow_info_what) to info.meaning,
-            stringResource(R.string.glow_info_how) to info.how,
-            stringResource(R.string.glow_info_normal) to listOfNotNull(hereLine, info.moves).joinToString(" "),
-            stringResource(R.string.glow_info_off) to (listOf(info.off) + notes).joinToString("\n\n"),
+            stringResource(Res.string.glow_info_what) to info.meaning,
+            stringResource(Res.string.glow_info_how) to info.how,
+            stringResource(Res.string.glow_info_normal) to listOfNotNull(hereLine, info.moves).joinToString(" "),
+            stringResource(Res.string.glow_info_off) to (listOf(info.off) + notes).joinToString("\n\n"),
         )
         sections.forEachIndexed { i, (title, text) ->
             SheetSection(title, text)

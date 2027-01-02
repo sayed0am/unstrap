@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -20,7 +20,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.components.pressClickable
@@ -28,6 +27,7 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
+import org.openstrap.ui.words.*
 
 /*
  * The parts of Goals and bests and All badges (boards HaloGoalsBests and HaloAllBadges): a section head with its note,
@@ -46,8 +46,8 @@ internal fun BestsPanel(view: RewardsView, onOpen: (String) -> Unit) {
     val kinds = (ALL_BESTS + view.bests.map { it.kind }.filter { Rewards.Kind.liftName(it) != null }).sortedBy(::order)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         HaloTitle(
-            stringResource(R.string.glow_goals_personal_bests), variant = TitleVariant.OutOfCard,
-            note = stringResource(R.string.glow_goals_set_count, kinds.count { it in set }, kinds.size),
+            stringResource(Res.string.glow_goals_personal_bests), variant = TitleVariant.OutOfCard,
+            note = stringResource(Res.string.glow_goals_set_count, kinds.count { it in set }, kinds.size),
         )
         TokenGrid(kinds) { kind, m -> BestCell(kind, set[kind], onOpen, m) }
     }
@@ -69,7 +69,7 @@ internal fun NextBadgeCard(badge: Rewards.Badge, view: RewardsView, onOpen: (Rew
     val ink = badgeInk(badge)
     val (have, need) = view.progress[badge.id] ?: (0L to 1L)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
-        HaloTitle(stringResource(R.string.glow_goals_next_badge), variant = TitleVariant.OutOfCard)
+        HaloTitle(stringResource(Res.string.glow_goals_next_badge), variant = TitleVariant.OutOfCard)
         HaloCard(onClick = { onOpen(badge) }) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
                 Medal(badgeLook(badge, view.face(badge)), TokenSize.Next.size, locked = true)
@@ -95,8 +95,8 @@ internal fun BadgesPanel(view: RewardsView, onOpen: (Rewards.Badge) -> Unit) {
     val next = Rewards.BADGES.filter { it.id !in got }.sortedByDescending { share(view, it) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S16)) {
         HaloTitle(
-            stringResource(R.string.glow_goals_badges), variant = TitleVariant.OutOfCard,
-            note = stringResource(R.string.glow_goals_earned_count, view.earned.size, Rewards.BADGES.size),
+            stringResource(Res.string.glow_goals_badges), variant = TitleVariant.OutOfCard,
+            note = stringResource(Res.string.glow_goals_earned_count, view.earned.size, Rewards.BADGES.size),
         )
         TokenGrid((earned + next).take(PANEL_BADGES)) { b, m -> BadgeCell(b, view, onOpen, modifier = m) }
     }
@@ -118,9 +118,9 @@ internal fun BadgeCell(
     nameStyle: TextStyle = GlowType.footnote,
 ) {
     val row = view.earned.firstOrNull { it.id == badge.id }
-    val state = row?.let { stringResource(R.string.glow_goals_earned_on, RewardsCopy.dayLong(it.earnedAt)) }
-        ?: stringResource(R.string.glow_goals_not_earned)
-    val described = stringResource(R.string.glow_goals_badge_described, badge.title, state)
+    val state = row?.let { stringResource(Res.string.glow_goals_earned_on, RewardsCopy.dayLong(it.earnedAt)) }
+        ?: stringResource(Res.string.glow_goals_not_earned)
+    val described = stringResource(Res.string.glow_goals_badge_described, badge.title, state)
     TokenCell(
         { onOpen(badge) }, described,
         token = { Medal(badgeLook(badge, view.face(badge)), TokenSize.Grid.size, locked = row == null) },
@@ -137,8 +137,8 @@ internal fun BadgeCell(
 @Composable
 private fun BestCell(kind: String, best: PersonalBest?, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     val title = RewardsCopy.bestTitle(kind)
-    val figure = best?.let { RewardsCopy.bestValue(kind, it.value) } ?: stringResource(R.string.glow_goals_not_set)
-    val described = stringResource(R.string.glow_goals_badge_described, title, figure)
+    val figure = best?.let { RewardsCopy.bestValue(kind, it.value) } ?: stringResource(Res.string.glow_goals_not_set)
+    val described = stringResource(Res.string.glow_goals_badge_described, title, figure)
     TokenCell(
         { onOpen(kind) }, described,
         token = { Medal(bestLook(kind), TokenSize.Grid.size, locked = best == null) },

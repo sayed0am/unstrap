@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,12 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.Units
@@ -36,6 +34,7 @@ import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.ui.words.*
 
 /** Habit Age's ink, orchid: warm enough to stay clear of Sleep's blue. */
 private val Orchid = MetricColors.habitAge
@@ -43,27 +42,27 @@ private val Orchid = MetricColors.habitAge
 /** "Steady" at 1x, "Slower" below, "Faster" above; "Learning" until there's enough history. */
 internal fun paceLabel(pace: Float?, strings: Strings = Strings.app): String = strings.get(
     when {
-        pace == null -> R.string.glow_healthspan_pace_learning
-        pace < 1f -> R.string.glow_healthspan_pace_slower
-        pace > 1f -> R.string.glow_healthspan_pace_faster
-        else -> R.string.glow_healthspan_pace_steady
+        pace == null -> Res.string.glow_healthspan_pace_learning
+        pace < 1f -> Res.string.glow_healthspan_pace_slower
+        pace > 1f -> Res.string.glow_healthspan_pace_faster
+        else -> Res.string.glow_healthspan_pace_steady
     },
 )
 
 /** "1x", "0.5x", "-1x". */
 internal fun paceText(pace: Float, strings: Strings = Strings.app): String =
-    strings.format(R.string.glow_healthspan_pace_times, if (pace % 1f == 0f) pace.toInt().toString() else pace.toString())
+    strings.format(Res.string.glow_healthspan_pace_times, if (pace % 1f == 0f) pace.toInt().toString() else pace.toString())
 
 /** "takes off about 1 year", "adds about ½ year", "takes off a few months" or "no change". */
 internal fun effectText(years: Float, strings: Strings = Strings.app): String {
     val y = abs(years)
     val off = years < 0
     return when {
-        y < 0.05f -> strings.get(R.string.glow_healthspan_effect_none)
-        y < 0.375f -> strings.get(if (off) R.string.glow_healthspan_effect_off_months else R.string.glow_healthspan_effect_adds_months)
-        y < 0.75f -> strings.get(if (off) R.string.glow_healthspan_effect_off_half else R.string.glow_healthspan_effect_adds_half)
+        y < 0.05f -> strings.get(Res.string.glow_healthspan_effect_none)
+        y < 0.375f -> strings.get(if (off) Res.string.glow_healthspan_effect_off_months else Res.string.glow_healthspan_effect_adds_months)
+        y < 0.75f -> strings.get(if (off) Res.string.glow_healthspan_effect_off_half else Res.string.glow_healthspan_effect_adds_half)
         else -> y.roundToInt().let {
-            strings.plural(if (off) R.plurals.glow_healthspan_effect_off_years else R.plurals.glow_healthspan_effect_adds_years, it, it)
+            strings.plural(if (off) Res.plurals.glow_healthspan_effect_off_years else Res.plurals.glow_healthspan_effect_adds_years, it, it)
         }
     }
 }
@@ -77,32 +76,34 @@ internal fun termDetail(t: Healthspan.Term, age: Int, strings: Strings = Strings
     val v = t.value
     val ref = t.reference?.roundToInt().toString()
     if (v == null) {
-        return strings.get(if (t.habit == Healthspan.Habit.Vo2max) R.string.glow_healthspan_no_vo2max else R.string.glow_healthspan_no_data)
+        return strings.get(
+            if (t.habit == Healthspan.Habit.Vo2max) Res.string.glow_healthspan_no_vo2max else Res.string.glow_healthspan_no_data,
+        )
     }
     return when (t.habit) {
         Healthspan.Habit.Strength -> {
             val m = v.roundToInt()
             val aim = m < Healthspan.STRENGTH_TARGET_MINUTES
             when {
-                m == 0 && aim -> strings.format(R.string.glow_healthspan_strength_none_aim, Healthspan.STRENGTH_TARGET_MINUTES)
-                m == 0 -> strings.get(R.string.glow_healthspan_strength_none)
-                aim -> strings.format(R.string.glow_healthspan_strength_minutes_aim, m, Healthspan.STRENGTH_TARGET_MINUTES)
-                else -> strings.format(R.string.glow_healthspan_strength_minutes, m)
+                m == 0 && aim -> strings.format(Res.string.glow_healthspan_strength_none_aim, Healthspan.STRENGTH_TARGET_MINUTES)
+                m == 0 -> strings.get(Res.string.glow_healthspan_strength_none)
+                aim -> strings.format(Res.string.glow_healthspan_strength_minutes_aim, m, Healthspan.STRENGTH_TARGET_MINUTES)
+                else -> strings.format(Res.string.glow_healthspan_strength_minutes, m)
             }
         }
-        Healthspan.Habit.Vo2max -> strings.format(R.string.glow_healthspan_vo2max, v.roundToInt(), age, ref)
+        Healthspan.Habit.Vo2max -> strings.format(Res.string.glow_healthspan_vo2max, v.roundToInt(), age, ref)
         Healthspan.Habit.Steps -> {
             val steps = Units.count(v.roundToInt())
             val typical = Units.count(((t.reference ?: 0f) / 100).roundToInt() * 100)
             val aim = Ranges.numbers(STEPS_AIM_LOW, STEPS_AIM_HIGH)
-            if (v < STEPS_AIM_LOW) strings.format(R.string.glow_healthspan_steps_aim, steps, typical, aim)
-            else strings.format(R.string.glow_healthspan_steps, steps, typical)
+            if (v < STEPS_AIM_LOW) strings.format(Res.string.glow_healthspan_steps_aim, steps, typical, aim)
+            else strings.format(Res.string.glow_healthspan_steps, steps, typical)
         }
-        Healthspan.Habit.Regularity -> strings.format(R.string.glow_healthspan_regularity, v.roundToInt(), ref)
-        Healthspan.Habit.RestingHr -> strings.format(R.string.glow_healthspan_resting_hr, v.roundToInt(), ref)
+        Healthspan.Habit.Regularity -> strings.format(Res.string.glow_healthspan_regularity, v.roundToInt(), ref)
+        Healthspan.Habit.RestingHr -> strings.format(Res.string.glow_healthspan_resting_hr, v.roundToInt(), ref)
         Healthspan.Habit.TimeAsleep -> v.roundToInt().let { m ->
             strings.format(
-                R.string.glow_healthspan_time_asleep, Units.duration(m * MINUTE_S),
+                Res.string.glow_healthspan_time_asleep, Units.duration(m * MINUTE_S),
                 Units.duration(Healthspan.SLEEP_COUNTS_BELOW_MINUTES * MINUTE_S),
             )
         }
@@ -115,9 +116,9 @@ private const val MINUTE_S = 60L
 /** What to add to the profile: "Add your birth year and sex to your profile to see your Habit Age." */
 internal fun profileReminder(missing: List<Healthspan.ProfileGap>, strings: Strings = Strings.app): String = strings.get(
     when {
-        missing.size > 1 -> R.string.glow_healthspan_profile_both
-        missing.firstOrNull() == Healthspan.ProfileGap.Sex -> R.string.glow_healthspan_profile_sex
-        else -> R.string.glow_healthspan_profile_birth_year
+        missing.size > 1 -> Res.string.glow_healthspan_profile_both
+        missing.firstOrNull() == Healthspan.ProfileGap.Sex -> Res.string.glow_healthspan_profile_sex
+        else -> Res.string.glow_healthspan_profile_birth_year
     },
 )
 
@@ -152,8 +153,8 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
         verticalArrangement = Arrangement.Top,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            HaloTitle(stringResource(R.string.glow_healthspan_title), Modifier.weight(1f))
-            InfoButton(stringResource(R.string.glow_healthspan_about), { info = true })
+            HaloTitle(stringResource(Res.string.glow_healthspan_title), Modifier.weight(1f))
+            InfoButton(stringResource(Res.string.glow_healthspan_about), { info = true })
         }
         r?.let {
             Text(
@@ -173,7 +174,7 @@ fun HabitAgeEdgeCard(state: Healthspan.Outcome?, onClick: (() -> Unit)?, onOpenP
         val shown = r?.estimate?.roundToInt() ?: state.age
         val status = line?.text ?: if (shown != null) TabCopy.habitAgeForNow(waiting) else waiting
         if (shown != null) {
-            CardNumber(shown.toString(), stringResource(R.string.glow_healthspan_years), tag, Modifier.padding(top = Space.S12))
+            CardNumber(shown.toString(), stringResource(Res.string.glow_healthspan_years), tag, Modifier.padding(top = Space.S12))
         }
         if (status != null) CardStatus(status, Space.S8, 2)
         if (r != null) {

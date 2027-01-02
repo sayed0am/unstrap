@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeout
 import org.openstrap.app.R
 import org.openstrap.app.data.compute
 import org.openstrap.app.data.of
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.WorkoutHeartRateCheck
@@ -211,10 +211,10 @@ internal class SyncCoordinator(
             }.onFailure { log("sync: $it") }
             forward.cancelAndJoin()
             val result = inner.value.takeIf { it is SyncState.Done || it is SyncState.Failed }
-                ?: SyncState.Failed(Strings.app.get(R.string.system_sync_stopped))
+                ?: SyncState.Failed(PhoneStrings.app.get(R.string.system_sync_stopped))
             end = result
             if (sync.value !is SyncState.Running) {
-                sync.value = SyncState.Running(Strings.app.get(R.string.system_sync_preparing), quiet = quiet)
+                sync.value = SyncState.Running(PhoneStrings.app.get(R.string.system_sync_preparing), quiet = quiet)
             }
             recordOutcome(task, result)
             afterSync()
@@ -227,7 +227,7 @@ internal class SyncCoordinator(
             held?.release()
             forward.cancel()
             // A cancelled worker must not leave the state Running.
-            if (sync.value is SyncState.Running) sync.value = end ?: SyncState.Failed(Strings.app.get(R.string.system_sync_stopped))
+            if (sync.value is SyncState.Running) sync.value = end ?: SyncState.Failed(PhoneStrings.app.get(R.string.system_sync_stopped))
         }
     }
 
@@ -362,7 +362,7 @@ internal class SyncCoordinator(
             dir.mkdirs()
             history.dump(
                 nowSeconds() - days * SECONDS_PER_DAY, types,
-                onType = { sync.value = SyncState.Running(Strings.app.format(R.string.system_sync_dumping, it)) },
+                onType = { sync.value = SyncState.Running(PhoneStrings.app.format(R.string.system_sync_dumping, it)) },
                 onChunk = { code, header, payload -> java.io.File(dir, "${code}_$header.bin").writeBytes(payload) },
             )
             sync.value = SyncState.Done(System.currentTimeMillis() / MILLIS_PER_SECOND)

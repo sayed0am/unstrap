@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.CardTuning
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
@@ -32,15 +34,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.TabCopy
@@ -65,6 +64,7 @@ import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The page of a past workout (spec 6.3, "Workout detail"), one for the strap's and the phone's: the sentence first on
@@ -118,15 +118,15 @@ fun GlowWorkoutDetailScreen(
                 // The day and times under the name, as a phone workout's page has them.
                 val day = shown?.let {
                     stringResource(
-                        R.string.glow_workout_day_times, WorkoutDetailCopy.day(it.shownStart, LocalDate.now()),
+                        Res.string.glow_workout_day_times, WorkoutDetailCopy.day(it.shownStart, LocalDate.now()),
                         Ranges.times(it.shownStart, it.end),
                     )
                 }
                 HaloPageHeader(
-                    (shown ?: a)?.sportName ?: stringResource(R.string.glow_workout_untitled), onBack, subtitle = day,
+                    (shown ?: a)?.sportName ?: stringResource(Res.string.glow_workout_untitled), onBack, subtitle = day,
                     titleSuffix = (shown ?: a)?.let { workoutTags(it.workout.sportType) },
                     trailing = if (shown == null) null else {
-                        { WorkoutMenu(stringResource(R.string.glow_workout_delete_strap), onDelete) }
+                        { WorkoutMenu(stringResource(Res.string.glow_workout_delete_strap), onDelete) }
                     },
                 )
             }
@@ -138,7 +138,7 @@ fun GlowWorkoutDetailScreen(
             item {
                 // The summary's hero with the length in dots: a strap workout has no kind of its own to show.
                 val sentence = WorkoutDetailCopy.sentence(w.sportType, shown.activeSeconds, w.trainingLoad, usual, zones)
-                val title = stringResource(R.string.glow_summary_figure_time)
+                val title = stringResource(Res.string.glow_summary_figure_time)
                 val hero = SummaryHero(Units.length(shown.activeSeconds, Units.DOT_LOCALE), "", sentence = sentence, title = title)
                 SummaryHeroCard(
                     hero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(shown.shownStart, shown.end),
@@ -221,13 +221,13 @@ private fun PastSummary(
                 val day = WorkoutDetailCopy.day(a.shownStart, today)
                 HaloPageHeader(a.sportName, onBack, titleSuffix = workoutTags(a.workout.sportType),
                     subtitle = if (a.name != null) namedSubtitle(a, WorkoutDetailCopy.day(a.shownStart, today, midLine = true))
-                    else stringResource(R.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
+                    else stringResource(Res.string.glow_workout_day_times, day, Ranges.times(a.shownStart, a.end)),
                     onTitle = if (a.canName) ({ naming = true }) else null,
-                    titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(R.string.glow_name_title),
+                    titleIcon = AppIcons.PencilEdit, titleLabel = stringResource(Res.string.glow_name_title),
                     // Share in the header's corner, so it is there without scrolling, then the menu (board HaloPastWorkout).
                     trailing = {
                         WorkoutMenu(
-                            stringResource(R.string.glow_workout_delete_phone), onDelete,
+                            stringResource(Res.string.glow_workout_delete_phone), onDelete,
                             onTrim = trim.open, onShare = { sharing = true },
                         )
                     })
@@ -285,7 +285,7 @@ private fun PastSummary(
 private fun InYourDayCard(text: String, onOpen: (() -> Unit)?) {
     HaloCard(onClick = onOpen) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.glow_workout_in_your_day), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_workout_in_your_day), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
             if (onOpen != null) Icon(AppIcons.TapCaret, null, Modifier.size(IconSize.Caret), tint = Ink.Tertiary)
         }
         Text(text, color = SoftInk, style = GlowType.buttonSmall.copy(fontWeight = FontWeight.Normal))
@@ -309,7 +309,7 @@ private fun WorkoutFacts(facts: List<WorkoutFact>, summary: PhoneSummary?, worko
             // Distance carries its unit ("km"); pace and kcal have none.
             val shown = listOfNotNull(
                 distance?.let { d -> Triple(d.value, d.name, d.status?.takeIf { ' ' !in it && ',' !in it }) },
-                pace?.let { Triple(it, stringResource(R.string.glow_summary_figure_avg_pace), null) },
+                pace?.let { Triple(it, stringResource(Res.string.glow_summary_figure_avg_pace), null) },
                 kcal?.let { Triple(it.value, it.name, null) },
             )
             val figures = shown.map { it.first to it.second }
@@ -362,16 +362,16 @@ fun GlowWorkoutsScreen(workouts: List<WorkoutAnalysis>, contentPadding: PaddingV
     HaloPageList(contentPadding, variant = PageVariant.Tab) {
         item {
             HaloPageHeader(
-                stringResource(R.string.glow_workout_list_title), onBack,
-                subtitle = pluralStringResource(R.plurals.glow_workout_list_recorded, workouts.size, workouts.size),
+                stringResource(Res.string.glow_workout_list_title), onBack,
+                subtitle = pluralStringResource(Res.plurals.glow_workout_list_recorded, workouts.size, workouts.size),
             )
         }
         if (workouts.isEmpty()) {
             item {
                 ListPanel {
                     MetricRow(
-                        stringResource(R.string.glow_workout_list_empty), MetricColors.heart, null,
-                        stringResource(R.string.glow_workout_list_empty_text),
+                        stringResource(Res.string.glow_workout_list_empty), MetricColors.heart, null,
+                        stringResource(Res.string.glow_workout_list_empty_text),
                         dash = false, divider = false,
                     )
                 }

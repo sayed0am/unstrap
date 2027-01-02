@@ -5,6 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
+import org.openstrap.ui.words.*
 
 /**
  * The layer rules from the wave 4 sketch (section 4 and Decisions 6), checked on every Kotlin file in `src/main`.

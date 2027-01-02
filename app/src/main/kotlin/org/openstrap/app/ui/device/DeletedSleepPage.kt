@@ -7,9 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import java.time.ZoneId
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.dashboard.SleepCopy
@@ -23,6 +22,7 @@ import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.SleepEdits
+import org.openstrap.ui.words.*
 
 /**
  * Deleted sleep (edit spec 4.4), from the You page's Your data while there's something in it: each night or nap deleted
@@ -40,7 +40,7 @@ fun DeletedSleepPage(
     val now = System.currentTimeMillis() / 1000
     fun clock(t: Long) = TimeOfDay.format(t, zone)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_deleted_sleep_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_deleted_sleep_title), onBack) }
         item { Text(SleepCopy.DELETED_INTRO, color = Ink.Secondary, style = GlowType.body,
             modifier = Modifier.padding(horizontal = Space.S4)) }
         // Once the last one is restored the page stays open, saying so, with no empty panel under it.
@@ -53,7 +53,7 @@ fun DeletedSleepPage(
                     ItemRow(
                         SleepCopy.deletedName(r.strap.nap, DayWords.short(SleepCopy.deletedDay(r, zone))),
                         SleepCopy.deletedLine(clock(r.start), clock(r.end), r.edit?.let { SleepEdits.daysLeft(it, now) } ?: SleepEdits.KEEP_DAYS),
-                        divider = i > 0, action = stringResource(R.string.you_action_restore), onAction = { onRestore(r.strap) },
+                        divider = i > 0, action = stringResource(Res.string.you_action_restore), onAction = { onRestore(r.strap) },
                     )
                 }
             }

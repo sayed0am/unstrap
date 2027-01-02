@@ -1,9 +1,8 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.workout.StartCopy
@@ -12,6 +11,7 @@ import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutSetup.GoalKind
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * Ready's goal for each family (board HaloReadyEveryKind): the goal type on the page, the hero, and the settings the
@@ -72,11 +72,11 @@ internal fun CardioGoal(
             ReadySettings(
                 listOf(
                     StepSetting(
-                        stringResource(R.string.ready_each_rep), StartCopy.repText(reps),
+                        stringResource(Res.string.ready_each_rep), StartCopy.repText(reps),
                         { onDraft(draft.copy(reps = shorter)) }.takeIf { shorter != reps },
                         { onDraft(draft.copy(reps = longer)) }.takeIf { longer != reps },
                     ),
-                    timeSetting(stringResource(R.string.ready_rest), reps.rest, REST_STEP, REP_REST) {
+                    timeSetting(stringResource(Res.string.ready_rest), reps.rest, REST_STEP, REP_REST) {
                         onDraft(draft.copy(reps = reps.copy(rest = it)))
                     },
                 ),
@@ -102,21 +102,21 @@ internal fun StrengthGoal(
     last: ReadyLast?,
     look: HeroLook,
 ) {
-    GoalType(listOf(stringResource(R.string.ready_tab_open), StartCopy.PLAN), if (sets != null) 1 else 0) {
+    GoalType(listOf(stringResource(Res.string.ready_tab_open), StartCopy.PLAN), if (sets != null) 1 else 0) {
         onSets(if (it == 1) planSets else null)
     }
     if (sets == null) {
         LastTimeHero(cardio = false, last, look, noGoalWords(Workouts.Family.Strength, hasDistance = false))
         return
     }
-    val unit = pluralStringResource(R.plurals.ready_hero_sets, sets)
+    val unit = pluralStringResource(Res.plurals.ready_hero_sets, sets)
     LookHero(
         look, "$sets", unit, endsAbout(sets * SET_SECONDS + (sets - 1) * restSeconds, nowMillis),
         input = countInput(sets, Strength.SETS) { onSets(it) },
     ) {
         CountRuler(sets, Strength.SETS, { onSets(it) }, ReadyRulerSpec.SetStep, "$sets $unit", look.tint)
     }
-    val rest = stringResource(R.string.ready_rest_between_sets)
+    val rest = stringResource(Res.string.ready_rest_between_sets)
     ReadySettings(listOf(timeSetting(rest, restSeconds, REST_STEP, Strength.Rest.RANGE_S, onRest)))
 }
 
@@ -132,17 +132,17 @@ internal fun HiitGoal(rounds: Structure?, onRounds: (Structure?) -> Unit, saved:
         else -> 0
     }
     GoalType(
-        listOf(stringResource(R.string.ready_tab_free), stringResource(R.string.ready_tab_timed), StartCopy.EVERY_MINUTE), tab,
+        listOf(stringResource(Res.string.ready_tab_free), stringResource(Res.string.ready_tab_timed), StartCopy.EVERY_MINUTE), tab,
     ) { onRounds(hiitTab(it, rounds, saved)) }
     when (rounds) {
         is Structure.Timed -> {
             HiitHero(rounds, onRounds, look)
             ReadySettings(
                 listOf(
-                    timeSetting(stringResource(R.string.ready_work), rounds.work, HIIT_STEP, HIIT_WORK) {
+                    timeSetting(stringResource(Res.string.ready_work), rounds.work, HIIT_STEP, HIIT_WORK) {
                         onRounds(rounds.copy(work = it))
                     },
-                    timeSetting(stringResource(R.string.ready_rest), rounds.rest, HIIT_STEP, HIIT_REST) {
+                    timeSetting(stringResource(Res.string.ready_rest), rounds.rest, HIIT_STEP, HIIT_REST) {
                         onRounds(rounds.copy(rest = it))
                     },
                 ),
@@ -152,7 +152,7 @@ internal fun HiitGoal(rounds: Structure?, onRounds: (Structure?) -> Unit, saved:
             HiitHero(rounds, onRounds, look)
             ReadySettings(
                 listOf(
-                    timeSetting(stringResource(R.string.ready_round_every), rounds.period, REST_STEP, EVERY_PERIOD) {
+                    timeSetting(stringResource(Res.string.ready_round_every), rounds.period, REST_STEP, EVERY_PERIOD) {
                         onRounds(rounds.copy(period = it))
                     },
                 ),
@@ -166,7 +166,7 @@ internal fun HiitGoal(rounds: Structure?, onRounds: (Structure?) -> Unit, saved:
 @Composable
 internal fun MindGoal(draft: GoalDraft, onDraft: (GoalDraft) -> Unit, nowMillis: Long, last: ReadyLast?, look: HeroLook) {
     val timed = draft.kind == GoalKind.Time
-    GoalType(listOf(stringResource(R.string.ready_tab_open), StartCopy.TIME), if (timed) 1 else 0) {
+    GoalType(listOf(stringResource(Res.string.ready_tab_open), StartCopy.TIME), if (timed) 1 else 0) {
         onDraft(draft.copy(kind = if (it == 1) GoalKind.Time else GoalKind.None))
     }
     if (timed) TimeGoalHero(draft.seconds, { onDraft(draft.copy(seconds = it)) }, look, nowMillis)
@@ -181,17 +181,19 @@ internal fun MindGoal(draft: GoalDraft, onDraft: (GoalDraft) -> Unit, nowMillis:
 internal fun GamesGoal(
     periods: Structure.Periods?, onPeriods: (Structure.Periods?) -> Unit, saved: String?, last: ReadyLast?, look: HeroLook,
 ) {
-    GoalType(listOf(stringResource(R.string.ready_tab_free), stringResource(R.string.ready_tab_periods)), if (periods != null) 1 else 0) {
+    GoalType(
+        listOf(stringResource(Res.string.ready_tab_free), stringResource(Res.string.ready_tab_periods)), if (periods != null) 1 else 0,
+    ) {
         onPeriods(if (it == 1) Structure.parse(saved) as? Structure.Periods ?: Structure.HALVES else null)
     }
     if (periods == null) {
         LastTimeHero(cardio = false, last, look, noGoalWords(Workouts.Family.Games, hasDistance = false))
         return
     }
-    val unit = pluralStringResource(R.plurals.ready_hero_periods, periods.rounds)
+    val unit = pluralStringResource(Res.plurals.ready_hero_periods, periods.rounds)
     LookHero(
         look, "${periods.rounds}", unit,
-        stringResource(R.string.ready_hero_periods_about, (StartCopy.totalTime(periods) ?: 0) / READY_S_PER_MIN),
+        stringResource(Res.string.ready_hero_periods_about, (StartCopy.totalTime(periods) ?: 0) / READY_S_PER_MIN),
         input = countInput(periods.rounds, PERIODS) { onPeriods(periods.copy(rounds = it)) },
     ) {
         CountRuler(
@@ -201,10 +203,10 @@ internal fun GamesGoal(
     }
     ReadySettings(
         listOf(
-            timeSetting(stringResource(R.string.ready_each_period), periods.length, MINUTE_STEP, PERIOD_LENGTH) {
+            timeSetting(stringResource(Res.string.ready_each_period), periods.length, MINUTE_STEP, PERIOD_LENGTH) {
                 onPeriods(periods.copy(length = it))
             },
-            timeSetting(stringResource(R.string.ready_break), periods.rest, MINUTE_STEP, PERIOD_BREAK) {
+            timeSetting(stringResource(Res.string.ready_break), periods.rest, MINUTE_STEP, PERIOD_BREAK) {
                 onPeriods(periods.copy(rest = it))
             },
         ),

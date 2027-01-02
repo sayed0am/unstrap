@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.ui.glow.draw.drawIcon
 import org.openstrap.app.ui.glow.draw.renderToBitmap
@@ -28,6 +26,7 @@ import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.workoutSides
+import org.openstrap.ui.words.*
 
 /**
  * The launcher's long-press menu for the app icon (issue #102): the person's shortcuts, in their order, set as dynamic
@@ -98,7 +97,7 @@ object AppShortcutPublisher {
             icon = icon(SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType), density)
         } else {
             intent.putExtra(MainActivity.EXTRA_SYNC_NOW, true)
-            long = strings.get(R.string.you_strap_sync_now)
+            long = strings.get(Res.string.you_strap_sync_now)
             short = shortLabel(long)
             icon = icon(AppIcons.Refresh04, Color(SYNC_INK), density)
         }

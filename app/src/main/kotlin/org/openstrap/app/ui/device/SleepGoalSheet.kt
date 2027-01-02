@@ -12,10 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
@@ -28,6 +27,7 @@ import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.Goals
 import java.util.concurrent.TimeUnit.MINUTES
+import org.openstrap.ui.words.*
 
 /**
  * The sleep goal on its own, in a sheet over the You page (board HaloSleepGoalSheet): the hours and the minutes on two
@@ -50,10 +50,10 @@ fun SleepGoalSheet(
     var minutes by rememberSaveable { mutableIntStateOf(goal % MINUTES_PER_HOUR) }
     val minuteStep = remember { if (goal % MINUTE_STEP == 0) MINUTE_STEP else 1 }
     HaloSheet(
-        onDismiss, stringResource(R.string.you_sleep_goal_title),
+        onDismiss, stringResource(Res.string.you_sleep_goal_title),
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save),
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save),
                 { onSave((hours * MINUTES_PER_HOUR + minutes).coerceIn(Goals.SLEEP_MINUTES)) },
             )
         },
@@ -63,30 +63,30 @@ fun SleepGoalSheet(
                 (Goals.SLEEP_MINUTES.first / MINUTES_PER_HOUR..Goals.SLEEP_MINUTES.last / MINUTES_PER_HOUR).toList(), hours,
                 { hours = it }, { it.toString() }, Modifier.weight(1f),
             )
-            Unit(stringResource(R.string.you_unit_h))
+            Unit(stringResource(Res.string.you_unit_h))
             Wheel(
                 (0 until MINUTES_PER_HOUR step minuteStep).toList(), minutes,
                 { minutes = it }, { it.toString() }, Modifier.weight(1f),
             )
-            Unit(stringResource(R.string.you_unit_min))
+            Unit(stringResource(Res.string.you_unit_min))
         }
         HaloCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Text(
-                    stringResource(R.string.you_sleep_goal_need, Units.duration(MINUTES.toSeconds(needMinutes.toLong()))),
+                    stringResource(Res.string.you_sleep_goal_need, Units.duration(MINUTES.toSeconds(needMinutes.toLong()))),
                     color = NeedInk, style = GlowType.secondary, softWrap = false,
                 )
                 // The need stays on one line, and the source after it takes what's left, wrapping when it's long.
                 HaloNote(modifier = Modifier.weight(1f), textAlign = TextAlign.End, text = stringResource(
                         when {
-                            fromProfile -> R.string.you_sleep_goal_need_profile
-                            ageKnown -> R.string.you_sleep_goal_need_age
-                            else -> R.string.you_sleep_goal_need_default
+                            fromProfile -> Res.string.you_sleep_goal_need_profile
+                            ageKnown -> Res.string.you_sleep_goal_need_age
+                            else -> Res.string.you_sleep_goal_need_default
                         },
                     ))
             }
         }
-        Text(stringResource(R.string.you_sleep_goal_note), color = GlowType.noteColor, style = GlowType.footnote)
+        Text(stringResource(Res.string.you_sleep_goal_note), color = GlowType.noteColor, style = GlowType.footnote)
     }
 }
 

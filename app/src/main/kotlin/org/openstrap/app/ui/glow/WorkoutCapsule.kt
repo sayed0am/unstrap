@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -26,12 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
@@ -52,6 +51,7 @@ import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /* ------------------------------------- Rest of the app meanwhile ------------------------------------- */
 
@@ -116,7 +116,7 @@ fun WorkoutCapsule(glance: LiveGlance, onClick: () -> Unit, onAction: (GlanceAct
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        AppIcons.PauseFill, stringResource(R.string.glow_workout_capsule_pause), tint = Color.Black,
+                        AppIcons.PauseFill, stringResource(Res.string.glow_workout_capsule_pause), tint = Color.Black,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -193,7 +193,7 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
             }
             if (glance.line1.isNotEmpty() && glance.tint in setOf(GlanceTint.Paused, GlanceTint.Asking)) {
                 Spacer(Modifier.height(Space.S8))
-                val lines = glance.line2?.let { stringResource(R.string.glow_workout_capsule_lines, glance.line1, it) } ?: glance.line1
+                val lines = glance.line2?.let { stringResource(Res.string.glow_workout_capsule_lines, glance.line1, it) } ?: glance.line1
                 Text(lines, color = Color.White, style = GlowType.body)
             }
             glance.progress?.let { p ->
@@ -225,7 +225,7 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
                 Spacer(Modifier.height(Space.S16))
                 Column(Modifier.fillMaxWidth().clip(Corner.Inner).background(Ink.Scrim).padding(Space.S12)) {
                     Text(
-                        stringResource(R.string.glow_workout_capsule_next), color = Ink.Secondary,
+                        stringResource(Res.string.glow_workout_capsule_next), color = Ink.Secondary,
                         style = GlowType.secondary,
                     )
                     Text(next, color = Color.White, style = GlowType.body)
@@ -245,7 +245,7 @@ internal fun LiveHero(glance: LiveGlance, sportType: Int, clock: String, onOpen:
                     ) {
                         if (label != null) Text(label, color = Color.White, style = GlowType.body, maxLines = 1)
                         else Icon(
-                            actionIcon(a), stringResource(R.string.glow_workout_capsule_pause), tint = Color.White,
+                            actionIcon(a), stringResource(Res.string.glow_workout_capsule_pause), tint = Color.White,
                             modifier = Modifier.size(18.dp),
                         )
                     }

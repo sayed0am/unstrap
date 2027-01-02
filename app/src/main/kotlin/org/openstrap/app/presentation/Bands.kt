@@ -1,9 +1,8 @@
 package org.openstrap.app.presentation
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.core.scores.Recovery
+import org.openstrap.ui.words.*
 
 /*
  * Where a score or reading falls, defined once (decisions 8 and 10 in Units). The values and words are the ones the
@@ -19,8 +18,8 @@ object RecoveryBands {
     /** The words low to high, one per bar of the scale. */
     val WORDS: List<String>
         get() = listOf(
-            R.string.core_band_recovery_easy, R.string.core_band_recovery_moderate, R.string.core_band_recovery_ready,
-            R.string.core_band_recovery_more,
+            Res.string.core_band_recovery_easy, Res.string.core_band_recovery_moderate, Res.string.core_band_recovery_ready,
+            Res.string.core_band_recovery_more,
         ).map(Strings.app::get)
 
     /** Which band [score] is in, 0 (lowest) to 3. */
@@ -41,7 +40,8 @@ object SleepBands {
     /** The words low to high, one per bar of the scale. */
     val WORDS: List<String>
         get() = listOf(
-            R.string.core_band_sleep_poor, R.string.core_band_sleep_fair, R.string.core_band_sleep_good, R.string.core_band_sleep_great,
+            Res.string.core_band_sleep_poor, Res.string.core_band_sleep_fair, Res.string.core_band_sleep_good,
+            Res.string.core_band_sleep_great,
         ).map(Strings.app::get)
 
     /** Which band [score] is in, 0 (lowest) to 3. */
@@ -53,13 +53,13 @@ object SleepBands {
 }
 
 /** How a day's Load compares with your usual. */
-enum class LoadBand(@StringRes private val textId: Int) {
-    Above(R.string.core_band_load_above),
-    Usual(R.string.core_band_load_usual),
-    Below(R.string.core_band_load_below),
+enum class LoadBand(private val textId: StringResource) {
+    Above(Res.string.core_band_load_above),
+    Usual(Res.string.core_band_load_usual),
+    Below(Res.string.core_band_load_below),
 
     /** Before the evening, a Load not above your usual is only so far: against a whole usual day it would always look low. */
-    SoFar(R.string.core_band_load_so_far),
+    SoFar(Res.string.core_band_load_so_far),
     ;
 
     val text: String get() = Strings.app.get(textId)

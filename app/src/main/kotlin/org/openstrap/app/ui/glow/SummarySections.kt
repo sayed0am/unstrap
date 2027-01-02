@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -39,9 +39,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import org.openstrap.app.R
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Ranges
@@ -71,6 +69,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The summary's parts that differ by kind of workout (workouts spec 2.8, boards HaloSummaryRun to HaloSummaryGames): the
@@ -98,7 +97,8 @@ internal fun kcalFigure(a: WorkoutAnalysis): String? = a.activeKcal?.let { Units
 
 /** A workout's length in whole minutes, or seconds under one, with its unit: "42" to "min". */
 internal fun minutesFigure(active: Long, strings: Strings = Strings.app): Pair<String, String> =
-    if (active >= 60) "${active / 60}" to strings.get(R.string.glow_unit_min) else "$active" to strings.get(R.string.glow_summary_unit_s)
+    if (active >= 60) "${active / 60}" to strings.get(Res.string.glow_unit_min)
+    else "$active" to strings.get(Res.string.glow_summary_unit_s)
 
 /**
  * A workout's length as a hero's number and its unit, the same duration the Time figure writes: "1" to "min 19" under an
@@ -131,7 +131,7 @@ internal fun summaryHero(family: Workouts.Family, summary: PhoneSummary, usualLo
 
 /** Whether [hero]'s row has the active kcal: intervals without a round done use its places for other figures. */
 internal fun showsKcal(hero: SummaryHero, strings: Strings = Strings.app): Boolean =
-    strings.get(R.string.glow_summary_figure_active_kcal).let { name -> hero.figures.any { it.second == name } }
+    strings.get(Res.string.glow_summary_figure_active_kcal).let { name -> hero.figures.any { it.second == name } }
 
 /** What every kind's hero draws on, read once: the figures of [summary] and the labels they take. */
 private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
@@ -156,7 +156,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         return SummaryHero(
             figure?.number ?: m.toInt().toString(), figure?.unit ?: Units.minorUnit(strings),
             listOf(time to w.time, pace?.let { it to w.avgPace } ?: (peak to w.peak), kcal to w.activeKcal(kcal != null)),
-            pace = pace, title = strings.get(R.string.glow_summary_hero_distance),
+            pace = pace, title = strings.get(Res.string.glow_summary_hero_distance),
         )
     }
 
@@ -164,7 +164,7 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         val bpm = avg ?: return byTime(listOf(kcal to w.activeKcal(kcal != null), peak to w.peak))
         return SummaryHero(
             bpm, w.avgBpmUnit, listOf(time to w.time, kcal to w.activeKcal(kcal != null), peak to w.peak),
-            title = strings.get(R.string.glow_summary_hero_avg_bpm),
+            title = strings.get(Res.string.glow_summary_hero_avg_bpm),
         )
     }
 
@@ -174,14 +174,14 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         // Without a log the hero is the sets, and kg lifted isn't shown (spec 2.8); without sets, the minutes.
         return when {
             lifted != null -> SummaryHero(
-                Units.count(Math.round(lifted), Units.DOT_LOCALE), strings.get(R.string.glow_summary_unit_kg_lifted),
-                listOf(time to w.time, "$sets" to strings.get(R.string.glow_summary_figure_sets), kcal to w.activeKcal(kcal != null)),
-                title = strings.get(R.string.glow_summary_hero_lifted),
+                Units.count(Math.round(lifted), Units.DOT_LOCALE), strings.get(Res.string.glow_summary_unit_kg_lifted),
+                listOf(time to w.time, "$sets" to strings.get(Res.string.glow_summary_figure_sets), kcal to w.activeKcal(kcal != null)),
+                title = strings.get(Res.string.glow_summary_hero_lifted),
             )
             sets > 0 -> SummaryHero(
-                "$sets", strings.plural(R.plurals.glow_summary_unit_sets, sets),
+                "$sets", strings.plural(Res.plurals.glow_summary_unit_sets, sets),
                 listOf(time to w.time, kcal to w.activeKcal(kcal != null), peak to w.peak),
-                title = strings.get(R.string.glow_summary_figure_sets),
+                title = strings.get(Res.string.glow_summary_figure_sets),
             )
             else -> byTime(listOf(kcal to w.activeKcal(kcal != null), peak to w.peak))
         }
@@ -192,16 +192,16 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
         val reps = summary.structure is Structure.Reps
         if (done == 0) return byTime(listOf(avg to w.avgBpm, peak to w.peak))
         return SummaryHero(
-            "$done", strings.get(if (reps) R.string.glow_summary_unit_reps_done else R.string.glow_summary_unit_rounds_done),
+            "$done", strings.get(if (reps) Res.string.glow_summary_unit_reps_done else Res.string.glow_summary_unit_rounds_done),
             listOf(time to w.time, peak to w.peak, kcal to w.activeKcal(kcal != null)),
-            title = strings.get(if (reps) R.string.glow_summary_hero_reps else R.string.glow_summary_hero_rounds),
+            title = strings.get(if (reps) Res.string.glow_summary_hero_reps else Res.string.glow_summary_hero_rounds),
         )
     }
 
     fun mindBody(): SummaryHero {
         val settled = FamilySummary.settled(readings, a.shownStart, a.end)
-        val average = a.workout.averageHeartRate?.let { strings.format(R.string.glow_summary_line_average_bpm, it) }
-        val burned = a.activeKcal?.let { strings.format(R.string.glow_summary_line_active_kcal, Math.round(it)) }
+        val average = a.workout.averageHeartRate?.let { strings.format(Res.string.glow_summary_line_average_bpm, it) }
+        val burned = a.activeKcal?.let { strings.format(Res.string.glow_summary_line_active_kcal, Math.round(it)) }
         return SummaryHero(
             minutes.first, minutes.second, listOf(avg to w.avgBpm, kcal to w.activeKcal(kcal != null)),
             sentence = settled?.let { (f, t) -> FamilySummary.settledLine(f, t) },
@@ -211,32 +211,34 @@ private class HeroParts(val summary: PhoneSummary, val strings: Strings) {
 
     fun games(): SummaryHero {
         val load = a.workout.trainingLoad
-        val unit = if (active >= 60) R.string.glow_summary_unit_min_played else R.string.glow_summary_unit_s_played
+        val unit = if (active >= 60) Res.string.glow_summary_unit_min_played else Res.string.glow_summary_unit_s_played
         return SummaryHero(
             minutes.first, strings.get(unit),
-            listOf(load?.toString() to strings.get(R.string.glow_summary_figure_load), kcal to w.activeKcal(kcal != null), peak to w.peak),
-            title = strings.get(R.string.glow_summary_hero_played),
+            listOf(
+                load?.toString() to strings.get(Res.string.glow_summary_figure_load), kcal to w.activeKcal(kcal != null), peak to w.peak,
+            ),
+            title = strings.get(Res.string.glow_summary_hero_played),
         )
     }
 }
 
 /** The labels the hero's figures share across the kinds of workout, read once a hero. */
 private class HeroWords(strings: Strings) {
-    val time = strings.get(R.string.glow_summary_figure_time)
-    val avgBpm = strings.get(R.string.glow_summary_figure_avg_bpm)
-    val avgBpmUnit = strings.get(R.string.glow_summary_unit_avg_bpm)
-    private val activeKcalName = strings.get(R.string.glow_summary_figure_active_kcal)
-    private val kcalNeedsProfile = strings.get(R.string.workout_live_figure_kcal_needs_profile)
+    val time = strings.get(Res.string.glow_summary_figure_time)
+    val avgBpm = strings.get(Res.string.glow_summary_figure_avg_bpm)
+    val avgBpmUnit = strings.get(Res.string.glow_summary_unit_avg_bpm)
+    private val activeKcalName = strings.get(Res.string.glow_summary_figure_active_kcal)
+    private val kcalNeedsProfile = strings.get(Res.string.workout_live_figure_kcal_needs_profile)
 
     /** The label of the Active kcal figure: its name, or why it is a dash (kcal needs weight, height and age). */
     fun activeKcal(hasValue: Boolean) = if (hasValue) activeKcalName else kcalNeedsProfile
-    val avgPace = strings.get(R.string.glow_summary_figure_avg_pace)
-    val peak = strings.get(R.string.glow_summary_figure_peak_bpm)
+    val avgPace = strings.get(Res.string.glow_summary_figure_avg_pace)
+    val peak = strings.get(Res.string.glow_summary_figure_peak_bpm)
 }
 
 /** [parts] as one line, each pair joined as "Average 141 bpm, 320 active kcal", null when there are none. */
 internal fun joined(parts: List<String>, strings: Strings = Strings.app): String? =
-    parts.reduceOrNull { a, b -> strings.format(R.string.glow_summary_join, a, b) }
+    parts.reduceOrNull { a, b -> strings.format(Res.string.glow_summary_join, a, b) }
 
 /* ------------------------------------------------- The hero ------------------------------------------------- */
 
@@ -378,15 +380,15 @@ private fun StrengthCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>)
     val average = FamilySummary.averageRest(summary.sets)
     // Rest on the clock only (no heart rate level set) still says how long it was.
     val restLine = if (below != null && rest != null) FamilySummary.restLine(rest, below, summary.restBefore)
-        else average?.let { stringResource(R.string.glow_summary_rest_on_time) }
+        else average?.let { stringResource(Res.string.glow_summary_rest_on_time) }
     if (groups.isEmpty() && restLine == null) return
     HaloCard {
         if (groups.isNotEmpty()) SetsBlock(groups, summary, summary.analysis.maxHeartRate)
         if (restLine != null) {
             if (groups.isNotEmpty()) CardDivider()
             HaloTitle(
-                stringResource(R.string.glow_summary_rest_title),
-                note = average?.let { stringResource(R.string.glow_summary_rest_average, workoutClock(it)) },
+                stringResource(Res.string.glow_summary_rest_title),
+                note = average?.let { stringResource(Res.string.glow_summary_rest_average, workoutClock(it)) },
             )
             CardSentence(restLine)
         }
@@ -401,7 +403,7 @@ private fun IntervalsCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>
     // Without a heart rate the peaks are empty: a run's reps show their times instead, timed rounds nothing.
     val peaks = lines.any { it.peak != null }
     val times = summary.rounds.mapNotNull { r -> r.workEnd?.let { it - r.workStart } }
-    val roundsTitle = stringResource(if (reps) R.string.glow_summary_each_rep else R.string.glow_summary_each_round)
+    val roundsTitle = stringResource(if (reps) Res.string.glow_summary_each_rep else Res.string.glow_summary_each_round)
     val rest = (summary.structure as? Structure.Timed)?.rest ?: (summary.structure as? Structure.Reps)?.rest
     val line = FamilySummary.roundsLine(lines, rest)
     val showRounds = peaks || (reps && times.isNotEmpty())
@@ -411,7 +413,7 @@ private fun IntervalsCard(summary: PhoneSummary, readings: List<Pair<Long, Int>>
         else if (reps && times.isNotEmpty()) RepTimesBlock(times)
         if (line != null) {
             if (showRounds) CardDivider()
-            HaloTitle(stringResource(R.string.glow_summary_recovery_title), note = stringResource(R.string.glow_summary_in_each_rest))
+            HaloTitle(stringResource(Res.string.glow_summary_recovery_title), note = stringResource(Res.string.glow_summary_in_each_rest))
             CardSentence(line)
         }
     }
@@ -446,24 +448,24 @@ private fun runCard(summary: PhoneSummary, liveRoute: List<Route.Point>): Boolea
     HaloCard {
         if (mapped) {
             RouteMap(summary)
-            val climb = Route.climb(summary.route)?.let { stringResource(R.string.glow_summary_climb, Math.round(it)) }
-            HaloTitle(climb ?: stringResource(R.string.glow_summary_route), note = stringResource(R.string.glow_summary_route_zones))
+            val climb = Route.climb(summary.route)?.let { stringResource(Res.string.glow_summary_climb, Math.round(it)) }
+            HaloTitle(climb ?: stringResource(Res.string.glow_summary_route), note = stringResource(Res.string.glow_summary_route_zones))
         }
         if (rows.isNotEmpty()) {
             if (mapped) CardDivider()
             HaloTitle(
-                stringResource(R.string.glow_summary_splits),
-                note = stringResource(Units.res(R.string.glow_summary_splits_note, R.string.glow_summary_splits_note_mi)),
+                stringResource(Res.string.glow_summary_splits),
+                note = stringResource(Units.res(Res.string.glow_summary_splits_note, Res.string.glow_summary_splits_note_mi)),
             )
             SplitBars(rows, FamilySummary.fastestSplit(rows), maxHr)
         }
         if (laps.isNotEmpty()) {
             if (mapped || rows.isNotEmpty()) CardDivider()
-            HaloTitle(stringResource(R.string.glow_summary_laps), note = "${laps.size}")
+            HaloTitle(stringResource(Res.string.glow_summary_laps), note = "${laps.size}")
             Column {
                 laps.forEach { lap ->
                     SplitLine(
-                        stringResource(R.string.glow_summary_lap, lap.index + 1), 0f, workoutClock(lap.end - lap.start),
+                        stringResource(Res.string.glow_summary_lap, lap.index + 1), 0f, workoutClock(lap.end - lap.start),
                         lap.averageHeartRate?.let { zoneColor(it, maxHr, heartZones) } ?: EdgeNeutral,
                         bold = false, bar = Color.Transparent,
                     )
@@ -532,7 +534,7 @@ private val PeriodText = GlowType.buttonSmall.copy(fontWeight = FontWeight.Norma
 @Composable
 internal fun ZonesBlock(zones: ZoneSeconds, maxHr: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-        HaloTitle(stringResource(R.string.glow_summary_time_in_zones), note = stringResource(R.string.glow_summary_zones_max, maxHr))
+        HaloTitle(stringResource(Res.string.glow_summary_time_in_zones), note = stringResource(Res.string.glow_summary_zones_max, maxHr))
         ZoneBar(zones, ZONE_COLORS, height = 8.dp, gap = 2.dp, corner = 4.dp, ends = 4.dp)
         Column {
             for (z in zones.indices.reversed()) {
@@ -544,7 +546,7 @@ internal fun ZonesBlock(zones: ZoneSeconds, maxHr: Int) {
                     Box(Modifier.size(8.dp).background(ZONE_COLORS[z], CircleShape))
                     Text(
                         buildAnnotatedString {
-                            append(stringResource(R.string.glow_summary_zone, z + 1))
+                            append(stringResource(Res.string.glow_summary_zone, z + 1))
                             append(" ")
                             withStyle(SpanStyle(color = GlowType.noteColor)) { append(zoneRange(z, maxHr)) }
                         },
@@ -573,7 +575,7 @@ private fun TargetCard(target: Pair<String, Boolean>) = HaloCard {
 /** "vs last time:" and how this one compares, as a line of its own under the figures (board HaloSummaryIndoor). */
 @Composable
 private fun VersusLast(line: String) {
-    val full = stringResource(R.string.glow_summary_vs_last, line)
+    val full = stringResource(Res.string.glow_summary_vs_last, line)
     val split = full.lastIndexOf(line).coerceAtLeast(0)
     Text(
         buildAnnotatedString {
@@ -595,7 +597,7 @@ private const val HeartPoints = 60
 private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: Int) {
     val heartZones = LocalHeartZones.current
     val shares = remember(groups) { FamilySummary.peakShares(groups.flatMap { g -> g.sets.map { it.peak } }) }
-    HaloTitle(stringResource(R.string.glow_summary_sets_title), note = stringResource(R.string.glow_summary_peak_heart_rate))
+    HaloTitle(stringResource(Res.string.glow_summary_sets_title), note = stringResource(Res.string.glow_summary_peak_heart_rate))
     var i = 0
     groups.forEach { g ->
         Column(verticalArrangement = Arrangement.spacedBy(Space.S2)) {
@@ -610,7 +612,7 @@ private fun SetsBlock(groups: List<ExerciseSets>, summary: PhoneSummary, maxHr: 
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (kg != null) Text(
-                        stringResource(R.string.glow_summary_exercise_total, Units.count(Math.round(kg))),
+                        stringResource(Res.string.glow_summary_exercise_total, Units.count(Math.round(kg))),
                         Modifier.padding(start = Space.S12), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
                     )
                 }
@@ -658,7 +660,7 @@ private fun RoundsBlock(lines: List<RoundLine>, title: String, maxHr: Int, struc
         val labelled = lines.size <= LabelledRounds
         val gap = if (labelled) 6.dp else 3.dp
         val shape = Corner.Pip
-        HaloTitle(title, note = stringResource(R.string.glow_summary_figure_peak_bpm))
+        HaloTitle(title, note = stringResource(Res.string.glow_summary_figure_peak_bpm))
         Row(Modifier.fillMaxWidth().height(RoundColumnHeight + 24.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
             lines.forEachIndexed { i, r ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
@@ -678,8 +680,8 @@ private fun RoundsBlock(lines: List<RoundLine>, title: String, maxHr: Int, struc
             }
         }
         CaptionRow(
-            structure?.let { stringResource(R.string.glow_summary_work_rest, it.work, it.rest) }.orEmpty(),
-            stringResource(R.string.glow_summary_rounds_span, 1, lines.size),
+            structure?.let { stringResource(Res.string.glow_summary_work_rest, it.work, it.rest) }.orEmpty(),
+            stringResource(Res.string.glow_summary_rounds_span, 1, lines.size),
         )
     }
 }
@@ -697,7 +699,7 @@ private fun RepTimesBlock(times: List<Long>) {
     val shape = Corner.Pip
     val color = familyColor(Workouts.Family.Intervals)
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
-        HaloTitle(stringResource(R.string.glow_summary_each_rep), note = stringResource(R.string.glow_summary_rep_times_time))
+        HaloTitle(stringResource(Res.string.glow_summary_each_rep), note = stringResource(Res.string.glow_summary_rep_times_time))
         Row(Modifier.fillMaxWidth().height(RoundColumnHeight), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
             times.forEachIndexed { i, t ->
                 val share = if (t > 0) (fastest.toFloat() / t).coerceIn(0.3f, 1f) else 0.3f
@@ -729,11 +731,11 @@ private fun PeriodsBlock(periods: List<PeriodLine>, of: Int, read: String?, maxH
     val shares = remember(periods) { FamilySummary.peakShares(periods.map { it.averageBpm }) }
     HaloTitle(stringResource(
             when (of) {
-                2 -> R.string.glow_summary_each_half
-                4 -> R.string.glow_summary_each_quarter
-                else -> R.string.glow_summary_each_period
+                2 -> Res.string.glow_summary_each_half
+                4 -> Res.string.glow_summary_each_quarter
+                else -> Res.string.glow_summary_each_period
             },
-        ), note = stringResource(R.string.glow_summary_period_note))
+        ), note = stringResource(Res.string.glow_summary_period_note))
     periods.forEachIndexed { i, p ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.S8)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -772,8 +774,8 @@ private fun HeartLineCard(
     HaloCard {
         val drop = settled?.let { FamilySummary.settledDrop(it.first, it.second) }
         val range = Ranges.of("${readings.minOf { it.second }}", "${readings.maxOf { it.second }}")
-        val down = drop?.let { stringResource(R.string.glow_summary_heart_down, it) }
-        HaloTitle(stringResource(R.string.glow_summary_heart_rate), note = down ?: range)
+        val down = drop?.let { stringResource(Res.string.glow_summary_heart_down, it) }
+        HaloTitle(stringResource(Res.string.glow_summary_heart_rate), note = down ?: range)
         PlainLine(values, color, 100.dp, dots = LineDots.Ends)
         CaptionRow(clock(start), clock(end))
     }
@@ -803,10 +805,10 @@ internal fun WeekDaysPanel(weekStarts: List<Long>, note: String? = null, day: Lo
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                stringResource(if (thisWeek) R.string.glow_summary_this_week else R.string.glow_summary_that_week),
+                stringResource(if (thisWeek) Res.string.glow_summary_this_week else Res.string.glow_summary_that_week),
                 color = Color.White, style = GlowType.secondary.copy(fontWeight = FontWeight.SemiBold),
             )
-            val right = note ?: pluralStringResource(R.plurals.glow_summary_week_sessions, n, n)
+            val right = note ?: pluralStringResource(Res.plurals.glow_summary_week_sessions, n, n)
             Text(right, color = GlowType.noteColor, style = GlowType.secondary)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
@@ -871,7 +873,7 @@ internal fun EarnedChips(lines: List<EarnedLine>) {
                 EarnedLine.Kind.Badge -> AppIcons.CheckCircle to MetricColors.good
                 EarnedLine.Kind.Goal -> AppIcons.Target to if (l.met) MetricColors.good else Color.White
             }
-            val text = l.value?.let { stringResource(R.string.glow_summary_join, l.text, it) } ?: l.text
+            val text = l.value?.let { stringResource(Res.string.glow_summary_join, l.text, it) } ?: l.text
             HaloChip(text, null, icon = icon, tint = color)
         }
     }

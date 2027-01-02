@@ -11,14 +11,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.AppContainer
-import org.openstrap.app.R
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.dailyCalories
 import org.openstrap.app.data.day
@@ -53,6 +52,7 @@ import org.openstrap.core.scores.Weights
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.UserProfile
 import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.words.*
 import org.openstrap.ui.workout.OpenedWorkout
 import org.openstrap.ui.workout.WorkoutsViewModel
 
@@ -145,10 +145,10 @@ internal fun DetailHost(
 private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
-        item { HaloPageHeader(stringResource(R.string.glow_workout_untitled), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.glow_workout_untitled), onBack) }
         item {
             Text(
-                stringResource(R.string.glow_workout_deleted),
+                stringResource(Res.string.glow_workout_deleted),
                 color = Ink.Secondary, style = GlowType.secondary,
             )
         }

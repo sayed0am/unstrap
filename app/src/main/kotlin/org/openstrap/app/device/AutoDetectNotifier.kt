@@ -9,7 +9,7 @@ import androidx.core.app.NotificationCompat
 import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.sportName
 import org.openstrap.core.db.Workout
@@ -24,7 +24,9 @@ class AutoDetectNotifier(private val context: Context) {
 
     init {
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, Strings.app.get(R.string.system_channel_auto_detected), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(
+                CHANNEL, PhoneStrings.app.get(R.string.system_channel_auto_detected), NotificationManager.IMPORTANCE_DEFAULT,
+            ),
         )
     }
 
@@ -37,7 +39,7 @@ class AutoDetectNotifier(private val context: Context) {
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_unstrap)
             .setContentTitle(title(w))
-            .setContentText(Strings.app.get(R.string.system_auto_detected_text))
+            .setContentText(PhoneStrings.app.get(R.string.system_auto_detected_text))
             .setWhen(w.end * 1000)
             .setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
@@ -55,7 +57,7 @@ class AutoDetectNotifier(private val context: Context) {
          * "Running detected, 10:02 to 10:40", in the phone's clock as every time is (decision 4 in
          * [org.openstrap.app.presentation.Units]).
          */
-        fun title(w: Workout, zone: ZoneId = ZoneId.systemDefault(), strings: Strings = Strings.app): String =
+        fun title(w: Workout, zone: ZoneId = ZoneId.systemDefault(), strings: PhoneStrings = PhoneStrings.app): String =
             strings.format(R.string.system_auto_detected_title, Workouts.sportName(w.sportType), Ranges.times(w.start, w.end, zone))
     }
 }

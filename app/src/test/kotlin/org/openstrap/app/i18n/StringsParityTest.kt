@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.testing.FileStrings
+import org.openstrap.app.testing.PhoneFileStrings
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.Locale
 
 /**
- * The JVM tests' [FileStrings] gives exactly what Android's `Resources` give, for every string and plural in the
+ * The JVM tests' [PhoneFileStrings] gives exactly what Android's `Resources` give, for every string and plural in the
  * debug build's `res/values`, read, formatted and counted. Every later wave trusts its English asserts to this. The
  * debug only `strings_i18n_check.xml` holds the escapes, quotes, tags and placeholders the real text may not have yet.
  */
@@ -24,15 +24,15 @@ class StringsParityTest {
     private val resources: Resources get() = context.resources
 
     @Test @Config(qualifiers = "en-rUS")
-    fun `every string and plural reads, formats and counts as Resources in English`() = assertParity(FileStrings(Locale.US))
+    fun `every string and plural reads, formats and counts as Resources in English`() = assertParity(PhoneFileStrings(Locale.US))
 
     @Test @Config(qualifiers = "de-rDE")
-    fun `every string and plural formats its numbers as Resources do in German`() = assertParity(FileStrings(Locale.GERMANY))
+    fun `every string and plural formats its numbers as Resources do in German`() = assertParity(PhoneFileStrings(Locale.GERMANY))
 
     @Test @Config(qualifiers = "en-rUS")
     fun `the app's strings read the same as the double`() {
-        val app = ResourceStrings(context)
-        val double = FileStrings()
+        val app = AndroidStrings(context)
+        val double = PhoneFileStrings()
         for (name in double.strings.keys) {
             val id = double.stringId(name)
             assertEquals(name, double.get(id), app.get(id))
@@ -50,7 +50,7 @@ class StringsParityTest {
 
     @Test
     fun `the tricky strings come out as Android writes them`() {
-        val double = FileStrings()
+        val double = PhoneFileStrings()
         fun text(name: String) = double.get(double.stringId(name))
         assertEquals("Today's \"best\" and isn't", text("i18n_check_apostrophes"))
         assertEquals("Line one\nLine\ttwo @home ?attr back\\slash été #5 q", text("i18n_check_escapes"))
@@ -63,7 +63,7 @@ class StringsParityTest {
         assertEquals("19.3 MB, 45%, 12,345 steps", double.format(double.stringId("i18n_check_numbers"), 19.27, 45, 12_345))
         assertEquals(
             "19,3 MB, 45%, 12.345 steps",
-            FileStrings(Locale.GERMANY).format(double.stringId("i18n_check_numbers"), 19.27, 45, 12_345),
+            PhoneFileStrings(Locale.GERMANY).format(double.stringId("i18n_check_numbers"), 19.27, 45, 12_345),
         )
         assertEquals("100%% done", text("i18n_check_percent"))
         assertEquals("100% done", double.format(double.stringId("i18n_check_percent")))
@@ -72,7 +72,7 @@ class StringsParityTest {
         assertEquals("3 sets", double.plural(double.pluralId("i18n_check_only_other"), 1, 3))
     }
 
-    private fun assertParity(double: FileStrings) {
+    private fun assertParity(double: PhoneFileStrings) {
         assertTrue("found only ${double.strings.size} strings", double.strings.size > 40)
         assertTrue("found only ${double.plurals.size} plurals", double.plurals.size >= 3)
         for ((name, text) in double.strings) {

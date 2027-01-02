@@ -6,15 +6,15 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.data.Days
 import org.openstrap.app.data.Weeks
 import org.openstrap.app.data.changedDays
 import org.openstrap.app.data.on
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.scores.Weights
 import org.openstrap.app.data.settings.Units as BodyUnits
+import org.openstrap.ui.words.*
 
 /**
  * A weigh-in log's words and figures for the Weight page and Today's card, in kilos or pounds ([imperial]) and seen
@@ -30,7 +30,7 @@ internal class WeightCopy(
     private val use24Hour: Boolean = ClockSetting.use24Hour,
     private val strings: Strings = Strings.app,
 ) {
-    val unit: String get() = strings.get(if (imperial) R.string.you_profile_unit_lb else R.string.you_profile_unit_kg)
+    val unit: String get() = strings.get(if (imperial) Res.string.you_profile_unit_lb else Res.string.you_profile_unit_kg)
 
     /** [kg] in the unit shown, not rounded. */
     fun value(kg: Float): Float = if (imperial) BodyUnits.kgToLb(kg) else kg
@@ -45,7 +45,7 @@ internal class WeightCopy(
 
     fun withUnit(kg: Float): String = unitAfter(number(kg))
 
-    private fun unitAfter(number: String) = strings.format(if (imperial) R.string.core_unit_lb else R.string.core_unit_kg, number)
+    private fun unitAfter(number: String) = strings.format(if (imperial) Res.string.core_unit_lb else Res.string.core_unit_kg, number)
 
     private fun written(tenths: Int, mark: Char) = "${tenths / TEN}$mark${tenths % TEN}"
 
@@ -53,38 +53,38 @@ internal class WeightCopy(
 
     /** "Today", "Yesterday", "Wed 11 Nov", "11 Nov 2025". */
     fun day(date: LocalDate): String = when {
-        date == today -> strings.get(R.string.core_day_today)
-        date == today.minusDays(1) -> strings.get(R.string.core_day_yesterday)
+        date == today -> strings.get(Res.string.core_day_today)
+        date == today.minusDays(1) -> strings.get(Res.string.core_day_yesterday)
         date.year == today.year -> DayWords.short(date, locale)
         else -> DayWords.dayMonthYear(date, locale)
     }
 
     private fun dayInSentence(date: LocalDate): String = when (date) {
-        today -> strings.get(R.string.core_day_today_in_sentence)
-        today.minusDays(1) -> strings.get(R.string.core_day_yesterday_in_sentence)
+        today -> strings.get(Res.string.core_day_today_in_sentence)
+        today.minusDays(1) -> strings.get(Res.string.core_day_yesterday_in_sentence)
         else -> day(date)
     }
 
     fun clock(time: Long): String = TimeOfDay.format(time, zone, use24Hour, locale)
 
     /** "Today, 07:31". */
-    fun taken(entry: WeighIn): String = strings.format(R.string.you_stamp_dated, day(date(entry)), clock(entry.time))
+    fun taken(entry: WeighIn): String = strings.format(Res.string.you_stamp_dated, day(date(entry)), clock(entry.time))
 
     /** A list row's second line: "07:20", or "06:41, from openScale" with the app it came from. */
     fun time(entry: WeighIn, app: String?): String =
         if (entry.typed) clock(entry.time)
-        else strings.format(R.string.weight_from_app, clock(entry.time), app ?: strings.get(R.string.weight_health_connect))
+        else strings.format(Res.string.weight_from_app, clock(entry.time), app ?: strings.get(Res.string.weight_health_connect))
 
     /** "Today, 07:31", and with the app the weight came from: "Today, 07:31, from openScale". */
-    fun source(entry: WeighIn, app: String?): String = strings.format(R.string.you_stamp_dated, day(date(entry)), time(entry, app))
+    fun source(entry: WeighIn, app: String?): String = strings.format(Res.string.you_stamp_dated, day(date(entry)), time(entry, app))
 
     /** You's row: "78.4 kg, today", or that there is none yet. */
     fun youLine(newest: WeighIn?): String =
-        if (newest == null) strings.get(R.string.weight_none)
-        else strings.format(R.string.you_stamp_dated, withUnit(newest.kg), dayInSentence(date(newest)))
+        if (newest == null) strings.get(Res.string.weight_none)
+        else strings.format(Res.string.you_stamp_dated, withUnit(newest.kg), dayInSentence(date(newest)))
 
     /** Profile's row: "Logged today". */
-    fun logged(newest: WeighIn): String = strings.format(R.string.weight_logged, dayInSentence(date(newest)))
+    fun logged(newest: WeighIn): String = strings.format(Res.string.weight_logged, dayInSentence(date(newest)))
 
     /** A month's heading in the list: "November", with its year when that isn't this one. */
     fun month(date: LocalDate): String = date.format(Formatters.of(if (date.year == today.year) "LLLL" else "LLLL yyyy", locale))
@@ -105,16 +105,18 @@ internal class WeightCopy(
     fun sentence(from: WeighIn, to: WeighIn): String {
         val date = date(from)
         val since = date.format(
-            Formatters.of(strings.get(if (date.year == today.year) R.string.weight_date_long else R.string.weight_date_long_year), locale),
+            Formatters.of(
+                strings.get(if (date.year == today.year) Res.string.weight_date_long else Res.string.weight_date_long_year), locale,
+            ),
         )
-        return moved(from, to, since, R.string.weight_down_since, R.string.weight_up_since, R.string.weight_same_since)
+        return moved(from, to, since, Res.string.weight_down_since, Res.string.weight_up_since, Res.string.weight_same_since)
     }
 
     /** Today's card: "Down 1.2 kg since 16 Oct". */
     fun cardLine(from: WeighIn, to: WeighIn): String =
-        moved(from, to, dayMonth(date(from)), R.string.weight_card_down, R.string.weight_card_up, R.string.weight_card_same)
+        moved(from, to, dayMonth(date(from)), Res.string.weight_card_down, Res.string.weight_card_up, Res.string.weight_card_same)
 
-    private fun moved(from: WeighIn, to: WeighIn, since: String, down: Int, up: Int, same: Int): String {
+    private fun moved(from: WeighIn, to: WeighIn, since: String, down: StringResource, up: StringResource, same: StringResource): String {
         val by = tenths(to.kg) - tenths(from.kg)
         return if (by == 0) strings.format(same, since) else strings.format(if (by < 0) down else up, size(from, to), since)
     }
@@ -127,7 +129,7 @@ internal class WeightCopy(
 
     /** "78.8 kg, Mon 9 Nov at 07:20. If you copy to Health Connect, it goes from there too." */
     fun deleteText(entry: WeighIn): String =
-        strings.format(R.string.weight_delete_text, withUnit(entry.kg), dayInSentence(date(entry)), clock(entry.time))
+        strings.format(Res.string.weight_delete_text, withUnit(entry.kg), dayInSentence(date(entry)), clock(entry.time))
 
     /**
      * What deleting [entry] does to the calories: the days that take another weight, and which. Null when no day does,
@@ -136,16 +138,16 @@ internal class WeightCopy(
     @Suppress("ReturnCount") // nothing to say, or one of three sentences
     fun deleteEffect(entries: List<WeighIn>, entry: WeighIn): String? {
         val after = entries.filter { it.id != entry.id }
-        if (after.isEmpty()) return strings.get(R.string.weight_after_none_left)
+        if (after.isEmpty()) return strings.get(Res.string.weight_after_none_left)
         val days = Weights.changedDays(entries, after, zone) ?: return null
         val shown = days.first.coerceAtMost(today.toEpochDay())
         val kg = Weights.on(after, LocalDate.ofEpochDay(shown), zone)?.let { withUnit(it.kg) } ?: return null
         val from = LocalDate.ofEpochDay(shown)
         val to = LocalDate.ofEpochDay(days.last.coerceAtMost(today.toEpochDay()))
         return when {
-            days.first == Weights.FIRST_DAY -> strings.format(R.string.weight_after_until_next, dayMonth(to), kg)
-            to == today && from != today -> strings.format(R.string.weight_after_from_before, dayMonth(from), kg)
-            else -> strings.format(R.string.weight_after_days_before, days(from, to), kg)
+            days.first == Weights.FIRST_DAY -> strings.format(Res.string.weight_after_until_next, dayMonth(to), kg)
+            to == today && from != today -> strings.format(Res.string.weight_after_from_before, dayMonth(from), kg)
+            else -> strings.format(Res.string.weight_after_days_before, days(from, to), kg)
         }
     }
 
@@ -153,26 +155,26 @@ internal class WeightCopy(
     private fun days(from: LocalDate, to: LocalDate): String = when (ChronoUnit.DAYS.between(from, to)) {
         0L -> dayMonth(from)
         1L -> strings.format(
-            R.string.weight_two_days, if (from.month == to.month && dayFirst) "${from.dayOfMonth}" else dayMonth(from), dayMonth(to),
+            Res.string.weight_two_days, if (from.month == to.month && dayFirst) "${from.dayOfMonth}" else dayMonth(from), dayMonth(to),
         )
         else -> Ranges.of(dayMonth(from), dayMonth(to), strings)
     }
 
     /** Whether this language's short date starts with the day, so that two dates can share their month. */
-    private val dayFirst: Boolean get() = strings.get(R.string.weight_date_long).startsWith("d")
+    private val dayFirst: Boolean get() = strings.get(Res.string.weight_date_long).startsWith("d")
 
     /* ----------------------------------------------- Chart ---------------------------------------------- */
 
     /** Under the number while the finger is on [point]: when it was taken, or which week it is the average of. */
     fun pointLabel(point: WeightTrend.Point): String =
-        if (point.average) strings.format(R.string.weight_week_of, dayMonth(point.from)) else taken(point.last)
+        if (point.average) strings.format(Res.string.weight_week_of, dayMonth(point.from)) else taken(point.last)
 
     /** The four labels under a chart of [trend], its last the day it ends on. */
     fun axis(trend: WeightTrend): List<String> = (0 until AXIS_LABELS).map { i ->
         val slot = trend.points.lastIndex * i / (AXIS_LABELS - 1)
         val date = trend.dateOf(slot)
         when {
-            i == AXIS_LABELS - 1 -> strings.get(R.string.core_day_today)
+            i == AXIS_LABELS - 1 -> strings.get(Res.string.core_day_today)
             trend.range == Range.Week -> DayWords.weekdayShort(date, locale)
             trend.range == Range.Year -> DayWords.monthShort(date, locale)
             else -> DayWords.dayMonth(date, locale)
@@ -184,7 +186,7 @@ internal class WeightCopy(
         if (whole) "${Math.round(value)}" else written(BodyUnits.tenths(value), BodyUnits.decimalMark(locale))
 
     fun chartDescription(from: WeighIn, to: WeighIn): String = strings.format(
-        R.string.weight_chart, withUnit(from.kg), dayMonth(date(from)), withUnit(to.kg), dayMonth(date(to)),
+        Res.string.weight_chart, withUnit(from.kg), dayMonth(date(from)), withUnit(to.kg), dayMonth(date(to)),
     )
 
     companion object {

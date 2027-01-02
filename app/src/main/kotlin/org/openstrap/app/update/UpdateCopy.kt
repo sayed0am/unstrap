@@ -1,7 +1,7 @@
 package org.openstrap.app.update
 
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.DayWords
 import java.time.ZoneId
@@ -20,7 +20,7 @@ object UpdateCopy {
         now: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
-        strings: Strings = Strings.app,
+        strings: PhoneStrings = PhoneStrings.app,
     ): String {
         val newest = Releases.newer(state.releases, installed).firstOrNull()
         if (newest != null) return strings.format(R.string.update_summary_ready, newest.versionName)
@@ -35,7 +35,7 @@ object UpdateCopy {
         now: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
-        strings: Strings = Strings.app,
+        strings: PhoneStrings = PhoneStrings.app,
     ): String {
         if (state.check == Check.Checking) return strings.get(R.string.update_check_checking)
         val checked = state.checkedAt?.let { Stamp.of(it, now, zone, locale = locale) }
@@ -56,11 +56,11 @@ object UpdateCopy {
         now: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         locale: Locale = Locale.getDefault(),
-        strings: Strings = Strings.app,
+        strings: PhoneStrings = PhoneStrings.app,
     ): String = strings.format(R.string.you_updates_footnote, checkStatus(state, now, zone, locale, strings), installed)
 
     /** The install row's value for [release]: its size, the download, the hand-over to Android, or why it stopped. */
-    fun install(release: Release, install: Install, recording: Boolean, strings: Strings = Strings.app): String {
+    fun install(release: Release, install: Install, recording: Boolean, strings: PhoneStrings = PhoneStrings.app): String {
         val mine = when (install) {
             is Install.Downloading -> install.tag == release.tag
             is Install.Installing -> install.tag == release.tag
@@ -83,7 +83,7 @@ object UpdateCopy {
     }
 
     /** Why an install stopped, said once. */
-    fun failure(f: InstallFailure, strings: Strings = Strings.app): String = strings.get(
+    fun failure(f: InstallFailure, strings: PhoneStrings = PhoneStrings.app): String = strings.get(
         when (f) {
             InstallFailure.Network -> R.string.update_failure_network
             InstallFailure.Checksum -> R.string.update_failure_checksum
@@ -97,25 +97,27 @@ object UpdateCopy {
     )
 
     /** "19.3 MB", "19,3 MB" in German: the number follows the app's language. */
-    fun megabytes(bytes: Long, strings: Strings = Strings.app): String = strings.format(R.string.update_megabytes, bytes / 1_000_000.0)
+    fun megabytes(bytes: Long, strings: PhoneStrings = PhoneStrings.app): String =
+        strings.format(R.string.update_megabytes, bytes / 1_000_000.0)
 
     /** When a release came out, beside its version over its notes: "25 Oct 2026". */
     fun date(publishedAt: java.time.Instant, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         DayWords.dayMonthYear(publishedAt.atZone(zone).toLocalDate(), locale)
 
     /** A new release's notification title. */
-    fun availableTitle(release: Release, strings: Strings = Strings.app): String =
+    fun availableTitle(release: Release, strings: PhoneStrings = PhoneStrings.app): String =
         strings.format(R.string.update_available_title, release.versionName)
 
     /** Its text, when the notes have no paragraph or bullet to show. Named as the constant it was, which the tests read. */
-    val AVAILABLE_TEXT: String get() = Strings.app.get(R.string.update_available_text)
+    val AVAILABLE_TEXT: String get() = PhoneStrings.app.get(R.string.update_available_text)
 
     /** The notification after OpenStrap installed a new version of itself. */
-    fun installedTitle(version: String, strings: Strings = Strings.app): String = strings.format(R.string.update_installed_title, version)
+    fun installedTitle(version: String, strings: PhoneStrings = PhoneStrings.app): String =
+        strings.format(R.string.update_installed_title, version)
 
     /** Its text. */
-    val INSTALLED_TEXT: String get() = Strings.app.get(R.string.update_installed_text)
+    val INSTALLED_TEXT: String get() = PhoneStrings.app.get(R.string.update_installed_text)
 
     /** The update notifications' channel, as Android's notification settings name it. */
-    fun channelName(strings: Strings = Strings.app): String = strings.get(R.string.update_channel_name)
+    fun channelName(strings: PhoneStrings = PhoneStrings.app): String = strings.get(R.string.update_channel_name)
 }

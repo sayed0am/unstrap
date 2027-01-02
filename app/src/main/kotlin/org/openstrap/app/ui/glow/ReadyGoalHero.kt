@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,13 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.Units
@@ -26,6 +24,7 @@ import org.openstrap.app.ui.glow.live.heroTint
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * Ready's hero (board HaloReadyEveryKind): lit in the sport's colour, it holds the goal as the one big number, the
@@ -86,19 +85,19 @@ internal fun readyLast(a: WorkoutAnalysis, today: LocalDate, zone: ZoneId, strin
     val w = a.workout
     val family = Workouts.family(w.sportType)
     val clock = Units.length(a.activeSeconds)
-    val time = clock to strings.get(R.string.glow_ready_last_time)
-    val avg = w.averageHeartRate?.let { "$it" to strings.get(R.string.glow_ready_last_avg_bpm) }
-    val peak = w.maxHeartRate?.let { "$it" to strings.get(R.string.glow_ready_last_peak_bpm) }
-    val kcal = a.activeKcal?.toInt()?.let { "$it" to strings.get(R.string.glow_ready_last_kcal) }
-    val load = w.trainingLoad?.let { "$it" to strings.get(R.string.glow_ready_last_load) }
-    val sets = a.sets?.takeIf { it > 0 }?.let { "$it" to strings.get(R.string.glow_ready_last_sets) }
+    val time = clock to strings.get(Res.string.glow_ready_last_time)
+    val avg = w.averageHeartRate?.let { "$it" to strings.get(Res.string.glow_ready_last_avg_bpm) }
+    val peak = w.maxHeartRate?.let { "$it" to strings.get(Res.string.glow_ready_last_peak_bpm) }
+    val kcal = a.activeKcal?.toInt()?.let { "$it" to strings.get(Res.string.glow_ready_last_kcal) }
+    val load = w.trainingLoad?.let { "$it" to strings.get(Res.string.glow_ready_last_load) }
+    val sets = a.sets?.takeIf { it > 0 }?.let { "$it" to strings.get(Res.string.glow_ready_last_sets) }
     val distance = a.distanceMeters?.takeIf { it >= Pace.FROM_METERS }
     val pace = Pace.clock(Pace.of(distance, a.activeSeconds))
     val figures = when (family) {
         Workouts.Family.Distance -> listOfNotNull(
-            distance?.let { Units.distance(it, Units.Precision.Workout).orEmpty() to strings.get(R.string.glow_ready_last_distance) },
+            distance?.let { Units.distance(it, Units.Precision.Workout).orEmpty() to strings.get(Res.string.glow_ready_last_distance) },
             time,
-            pace?.let { it to strings.get(R.string.glow_ready_last_pace) },
+            pace?.let { it to strings.get(Res.string.glow_ready_last_pace) },
         )
         Workouts.Family.Strength -> listOfNotNull(sets, time)
         Workouts.Family.Intervals -> listOfNotNull(peak, time)
@@ -110,7 +109,7 @@ internal fun readyLast(a: WorkoutAnalysis, today: LocalDate, zone: ZoneId, strin
     val day = Instant.ofEpochSecond(w.start).atZone(zone).toLocalDate()
     val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault())
     return ReadyLast(
-        if (day == today) strings.get(R.string.glow_ready_last_today) else name, figures,
+        if (day == today) strings.get(Res.string.glow_ready_last_today) else name, figures,
         lastHero(a, family, distance, pace, clock, figures.filter { it !== time }, strings),
     )
 }
@@ -129,17 +128,18 @@ private fun lastHero(
         val figure = Units.figure(distance, Units.Precision.Day, Units.DOT_LOCALE, strings)
         LastHero(
             figure?.number.orEmpty(), figure?.unit,
-            pace?.let { strings.format(Units.res(R.string.ready_last_pace_line, R.string.ready_last_pace_line_mi), clock, it) } ?: clock,
+            pace?.let { strings.format(Units.res(Res.string.ready_last_pace_line, Res.string.ready_last_pace_line_mi), clock, it) }
+                ?: clock,
         )
     }
     family == Workouts.Family.Strength && (a.sets ?: 0) > 0 -> LastHero(
-        "${a.sets}", strings.plural(R.plurals.ready_hero_sets, a.sets ?: 0), strings.format(R.string.ready_hero_in_all, clock),
+        "${a.sets}", strings.plural(Res.plurals.ready_hero_sets, a.sets ?: 0), strings.format(Res.string.ready_hero_in_all, clock),
     )
     else -> {
         // Load keeps its capital, as it is written everywhere else.
-        val load = strings.get(R.string.glow_ready_last_load)
+        val load = strings.get(Res.string.glow_ready_last_load)
         LastHero(
-            "${(a.activeSeconds / READY_S_PER_MIN).coerceAtLeast(1)}", strings.get(R.string.workout_start_unit_min),
+            "${(a.activeSeconds / READY_S_PER_MIN).coerceAtLeast(1)}", strings.get(Res.string.workout_start_unit_min),
             rest.joinToString(", ") { "${it.first} ${if (it.second == load) it.second else it.second.lowercase()}" }.ifEmpty { null },
         )
     }
@@ -151,7 +151,7 @@ internal fun ReadyLastRow(last: ReadyLast?) {
     if (last == null) return
     Column(Modifier.fillMaxWidth().padding(top = Space.S8), verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         Text(
-            stringResource(R.string.glow_ready_last_caption, last.day), color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(Res.string.glow_ready_last_caption, last.day), color = GlowType.noteColor, style = GlowType.noteSmall,
             modifier = Modifier.padding(horizontal = Space.S4),
         )
         LiveFigures(last.figures.map { it.first to it.second })
@@ -160,12 +160,11 @@ internal fun ReadyLastRow(last: ReadyLast?) {
 
 /** "Ends about 18:12" for a goal [seconds] long started at [nowMillis], null where nothing says how long it takes. */
 @Composable
-@androidx.compose.runtime.ReadOnlyComposable
 internal fun endsAbout(seconds: Long?, nowMillis: Long): String? {
     if (seconds == null || seconds <= 0) return null
     // The phone's 12 or 24 hour setting, as every other time of day in the app.
     val at = (nowMillis + seconds * MS_PER_S) / MS_PER_S
-    return stringResource(R.string.workout_start_ends_near, TimeOfDay.format(at, ZoneId.systemDefault()))
+    return stringResource(Res.string.workout_start_ends_near, TimeOfDay.format(at, ZoneId.systemDefault()))
 }
 
 /** The clock "Ends about" counts from, read again every half minute. */

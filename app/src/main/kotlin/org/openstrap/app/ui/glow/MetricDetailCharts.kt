@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,13 +20,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import kotlinx.datetime.toJavaLocalDate
-import org.openstrap.app.R
 import org.openstrap.app.data.day
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayClock
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.DetailCopy
@@ -45,6 +43,7 @@ import org.openstrap.core.scores.DayStat
 import org.openstrap.core.scores.History
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint
+import org.openstrap.ui.words.*
 
 /**
  * The night's readings of [metric] while asleep as a line to scrub, from falling asleep to waking ([SleepCopy.nightSeries]);
@@ -59,7 +58,7 @@ internal fun NightChart(metric: Metric, state: DayUiState, color: Color, onScrub
             if (session == null) {
                 SleepCopy.noNight(state.javaDate == LocalDate.now())
             } else {
-                stringResource(R.string.glow_metrics_none_asleep)
+                stringResource(Res.string.glow_metrics_none_asleep)
             },
         )
         return
@@ -87,7 +86,7 @@ internal fun NightChart(metric: Metric, state: DayUiState, color: Color, onScrub
 @Composable
 private fun FirstReadingNote(first: Long, start: Long) {
     if (first - start > LATE_START_S) Text(
-        stringResource(R.string.glow_metrics_first_reading, clock(first)),
+        stringResource(Res.string.glow_metrics_first_reading, clock(first)),
         color = GlowType.noteInk, style = GlowType.secondary, modifier = Modifier.padding(top = Space.S8, start = Space.S4),
     )
 }
@@ -123,9 +122,9 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
     if (empty) {
         DetailEmpty(
             if (metric == Metric.Breathing) {
-                stringResource(R.string.glow_metrics_breathing_in_sleep)
+                stringResource(Res.string.glow_metrics_breathing_in_sleep)
             } else {
-                stringResource(R.string.glow_metrics_none_this_day)
+                stringResource(Res.string.glow_metrics_none_this_day)
             },
         )
         return
@@ -152,7 +151,7 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
                     state.restingTrend.map { it.value }, color, state.restingTrend.map { trendLabel(it.date.toJavaLocalDate()) },
                     highlight = state.restingTrend.indexOfLast { it.value != null },
                     baseline = normal?.mean, band = normal?.let { it.low..it.high },
-                    bandLabel = stringResource(R.string.glow_detail_your_normal), format = { metric.format(it) },
+                    bandLabel = stringResource(Res.string.glow_detail_your_normal), format = { metric.format(it) },
                 )
             }
             else -> {
@@ -171,7 +170,7 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
                 // Stress's day as one strip, calm to high, is part of its picture and shares its 200 dp.
                 DetailLineChart(
                     values, color, labels, shade = shade, spread = spread,
-                    shadeLabel = stringResource(R.string.glow_detail_asleep_note).takeIf { shade != null },
+                    shadeLabel = stringResource(Res.string.glow_detail_asleep_note).takeIf { shade != null },
                     hourBands = window == day && metric != Metric.SkinTemperature,
                     height = if (metric == Metric.Stress) STRESS_LINE_HEIGHT else DetailChartHeight,
                     yRange = (SPO2_AXIS.takeIf { metric == Metric.Spo2 }) ?: state.heartRateRange?.takeIf { metric == Metric.HeartRate }
@@ -201,14 +200,14 @@ internal fun DayChart(metric: Metric, state: DayUiState, color: Color, hasValue:
 private fun StressKey(color: Color) {
     Row(Modifier.fillMaxWidth().padding(top = Space.S8), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(R.string.glow_detail_stress_calm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+            stringResource(Res.string.glow_detail_stress_calm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
         )
         Box(
             Modifier.weight(1f).padding(horizontal = Space.S8).height(Space.S8).clip(Corner.Pill)
                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(color.copy(alpha = 0.25f), color))),
         )
         Text(
-            stringResource(R.string.glow_detail_stress_high), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
+            stringResource(Res.string.glow_detail_stress_high), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
         )
     }
 }
@@ -232,14 +231,14 @@ internal fun HistoryChart(
     fun held(i: Int?) = i?.let { values[it] }?.let { v ->
         val d = dates[i]
         val label = if (range == Range.Year) {
-            Strings.app.format(R.string.glow_metrics_week_of, DayWords.dayMonth(d))
+            Strings.app.format(Res.string.glow_metrics_week_of, DayWords.dayMonth(d))
         } else {
             DayWords.short(d)
         }
         val unitAndDay = if (metric.unit.isEmpty()) {
             label
         } else {
-            Strings.app.format(R.string.glow_metrics_unit_day, metric.unit, label)
+            Strings.app.format(Res.string.glow_metrics_unit_day, metric.unit, label)
         }
         val word = if (signal) null else DetailCopy.statusWord(History.status(v, normal))
         DetailHeadline(metric.format(v, Units.DOT_LOCALE), unitAndDay, word)
@@ -250,7 +249,7 @@ internal fun HistoryChart(
         val few = values.size <= FEW_DAYS
         val showBandNote = normal != null && !few && !count && !signal
         if (showBandNote) Text(
-            stringResource(R.string.glow_detail_band_note), color = GlowType.noteColor, style = GlowType.noteSmall,
+            stringResource(Res.string.glow_detail_band_note), color = GlowType.noteColor, style = GlowType.noteSmall,
             modifier = Modifier.padding(horizontal = Space.S4),
         )
         if (signal) DetailRanges(
@@ -258,7 +257,7 @@ internal fun HistoryChart(
         ) else DetailColumns(
             values, color, labels, alpha = if (count) 0.75f else 0.55f,
             baseline = normal?.mean?.takeIf { !count }, band = normal?.takeIf { !count }?.let { it.low..it.high },
-            bandLabel = stringResource(R.string.glow_detail_your_normal),
+            bandLabel = stringResource(Res.string.glow_detail_your_normal),
             goal = goal?.toFloat(),
             format = { metric.format(it) },
             onScrub = { i -> onScrub(held(i)) },

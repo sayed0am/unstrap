@@ -24,7 +24,7 @@ import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
 import org.openstrap.app.data.inARow
 import org.openstrap.app.data.weekStart
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Rewards
@@ -83,7 +83,7 @@ object WeeklyRecap {
     private fun show(context: Context, range: String, text: String) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, Strings.app.get(R.string.system_channel_recap), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL, PhoneStrings.app.get(R.string.system_channel_recap), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val intent = Intent(context, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_OPEN_RECAP, true)
@@ -93,7 +93,7 @@ object WeeklyRecap {
             ID,
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_unstrap)
-                .setContentTitle(Strings.app.format(R.string.system_recap_title, range))
+                .setContentTitle(PhoneStrings.app.format(R.string.system_recap_title, range))
                 .setContentText(text)
                 .setAutoCancel(true)
                 .setContentIntent(open)

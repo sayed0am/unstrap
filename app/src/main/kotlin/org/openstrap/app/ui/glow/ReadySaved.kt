@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,14 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.Structure
+import org.openstrap.ui.words.*
 
 /*
  * Run intervals saved by name (boards HaloReadyEveryKind and HaloSaveIntervals): Save intervals and Saved under the
@@ -41,18 +41,18 @@ internal fun SavedIntervals(reps: Structure.Reps, saved: List<SavedWorkout>, onR
     var sheet by rememberSaveable { mutableIntStateOf(SHEET_NONE) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S8, androidx.compose.ui.Alignment.CenterHorizontally)) {
         HaloButton(
-            stringResource(R.string.ready_save_intervals), { sheet = SHEET_SAVE }, size = HaloButtonSize.Card, icon = AppIcons.Plus,
+            stringResource(Res.string.ready_save_intervals), { sheet = SHEET_SAVE }, size = HaloButtonSize.Card, icon = AppIcons.Plus,
         )
         if (saved.isNotEmpty()) {
             HaloButton(
-                stringResource(R.string.ready_saved_intervals), { sheet = SHEET_SAVED }, size = HaloButtonSize.Card,
+                stringResource(Res.string.ready_saved_intervals), { sheet = SHEET_SAVED }, size = HaloButtonSize.Card,
                 icon = AppIcons.FolderOpen,
             )
         }
     }
     when (sheet) {
         SHEET_SAVE -> SaveIntervalsSheet(reps, { onSave(it); sheet = SHEET_NONE }) { sheet = SHEET_NONE }
-        SHEET_SAVED -> HaloSheet({ sheet = SHEET_NONE }, stringResource(R.string.ready_saved_intervals)) {
+        SHEET_SAVED -> HaloSheet({ sheet = SHEET_NONE }, stringResource(Res.string.ready_saved_intervals)) {
             Column {
                 saved.forEachIndexed { i, w ->
                     val s = Structure.parse(w.structure) as? Structure.Reps ?: return@forEachIndexed
@@ -68,15 +68,15 @@ internal fun SavedIntervals(reps: Structure.Reps, saved: List<SavedWorkout>, onR
 private fun SaveIntervalsSheet(reps: Structure.Reps, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     HaloSheet(
-        onDismiss, stringResource(R.string.ready_save_intervals), note = stringResource(R.string.ready_save_note),
+        onDismiss, stringResource(Res.string.ready_save_intervals), note = stringResource(Res.string.ready_save_note),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel), onDismiss, stringResource(R.string.glow_save), { onSave(name.trim()) },
+                stringResource(Res.string.glow_cancel), onDismiss, stringResource(Res.string.glow_save), { onSave(name.trim()) },
                 rightEnabled = name.isNotBlank(),
             )
         },
     ) {
         Text(StartCopy.structureName(reps), color = Ink.Secondary, style = GlowType.body)
-        PageField(name, { name = it.take(NAME_MAX) }, null, placeholder = stringResource(R.string.ready_name_hint))
+        PageField(name, { name = it.take(NAME_MAX) }, null, placeholder = stringResource(Res.string.ready_name_hint))
     }
 }

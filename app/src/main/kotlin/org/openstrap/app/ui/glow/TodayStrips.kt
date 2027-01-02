@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,11 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TodayCopy
@@ -41,6 +39,7 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.HealthAlertRow
 import org.openstrap.core.scores.CheckIn
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * The full-width strips on Today: last night, check-in, start a workout and the strap's alerts.
@@ -61,12 +60,12 @@ internal fun TodayStrip(modifier: Modifier = Modifier, onClick: (() -> Unit)? = 
 @Composable
 internal fun LastNightStrip(state: DayUiState, onClick: () -> Unit, modifier: Modifier = Modifier, stuck: Boolean = false, firstNights: Boolean = false) =
     TodayStrip(modifier, onClick = onClick) {
-        HaloTitle(stringResource(R.string.glow_today_last_night), note = TodayCopy.lastNight(
+        HaloTitle(stringResource(Res.string.glow_today_last_night), note = TodayCopy.lastNight(
             state.asleepSeconds, state.sleep?.score,
         ) ?: when {
                 firstNights -> AFTER_FIRST_NIGHT
                 stuck -> WAITING_LAST_NIGHT
-                else -> stringResource(R.string.glow_today_no_sleep)
+                else -> stringResource(Res.string.glow_today_no_sleep)
             })
     }
 
@@ -79,7 +78,7 @@ internal fun CheckInStrip(feeling: Int?, onCheckIn: (Int?) -> Unit, modifier: Mo
     TodayStrip(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.glow_today_check_in_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
+                stringResource(Res.string.glow_today_check_in_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             if (feeling != null) Text(CheckIn.label(feeling), color = Ink.Secondary, style = GlowType.secondary)
@@ -111,10 +110,10 @@ internal fun StartWorkoutStrip(sport: Int, onStart: (Int) -> Unit, modifier: Mod
     TodayStrip(modifier, onClick = { onStart(sport) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S2)) {
-                Text(stringResource(R.string.glow_today_start_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
+                Text(stringResource(Res.string.glow_today_start_title), color = Color.White, style = GlowType.cardTitle, maxLines = 1)
                 Text(
                     stringResource(
-                        R.string.glow_today_start_usual,
+                        Res.string.glow_today_start_usual,
                         name.split(" ").joinToString(" ") { w -> if (w.all { it.isUpperCase() || it.isDigit() }) w else w.lowercase() },
                     ),
                     color = Ink.Secondary,
@@ -134,12 +133,12 @@ internal fun StartWorkoutStrip(sport: Int, onStart: (Int) -> Unit, modifier: Mod
 
 /** What the strap warned about, in the words of its notification. Codes as in HealthAlert.Type. */
 internal fun alertText(a: HealthAlertRow, strings: Strings = Strings.app): String = when (a.type) {
-    1 -> strings.format(R.string.glow_today_alert_high_hr, a.value)
-    2 -> strings.format(R.string.glow_today_alert_low_hr, a.value)
-    3 -> strings.format(R.string.glow_today_alert_high_stress, a.value)
-    4 -> strings.format(R.string.glow_today_alert_low_spo2, a.value)
-    5 -> strings.get(R.string.glow_today_alert_irregular)
-    else -> strings.get(R.string.glow_today_alert_other)
+    1 -> strings.format(Res.string.glow_today_alert_high_hr, a.value)
+    2 -> strings.format(Res.string.glow_today_alert_low_hr, a.value)
+    3 -> strings.format(Res.string.glow_today_alert_high_stress, a.value)
+    4 -> strings.format(Res.string.glow_today_alert_low_spo2, a.value)
+    5 -> strings.get(Res.string.glow_today_alert_irregular)
+    else -> strings.get(Res.string.glow_today_alert_other)
 }
 
 private fun alertMetric(a: HealthAlertRow) = when (a.type) { 3 -> Metric.Stress; 4 -> Metric.Spo2; else -> Metric.HeartRate }
@@ -149,16 +148,16 @@ private fun alertMetric(a: HealthAlertRow) = when (a.type) { 3 -> Metric.Stress;
 internal fun AlertsStrip(alerts: List<HealthAlertRow>, onOpenMetric: (Metric) -> Unit, modifier: Modifier = Modifier) {
     val newest = alerts.maxByOrNull { it.timestamp } ?: return
     TodayStrip(modifier, onClick = { onOpenMetric(alertMetric(newest)) }) {
-        HaloTitle(stringResource(R.string.glow_today_alerts_title), note = if (alerts.size > 1) {
-                pluralStringResource(R.plurals.glow_today_alerts_more, alerts.size - 1, alerts.size - 1)
+        HaloTitle(stringResource(Res.string.glow_today_alerts_title), note = if (alerts.size > 1) {
+                pluralStringResource(Res.plurals.glow_today_alerts_more, alerts.size - 1, alerts.size - 1)
             } else {
                 clock(newest.timestamp)
             })
         Text(
             if (alerts.size > 1) {
-                stringResource(R.string.glow_today_alert_at, alertText(newest), clock(newest.timestamp))
+                stringResource(Res.string.glow_today_alert_at, alertText(newest), clock(newest.timestamp))
             } else {
-                stringResource(R.string.glow_today_alert_line, alertText(newest))
+                stringResource(Res.string.glow_today_alert_line, alertText(newest))
             },
             color = Ink.Strong, style = GlowType.secondary,
         )

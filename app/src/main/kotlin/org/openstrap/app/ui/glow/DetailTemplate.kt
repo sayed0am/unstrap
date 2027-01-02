@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
@@ -42,13 +43,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
-import org.openstrap.app.R
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.ui.components.LocalCardsGrow
@@ -65,6 +64,7 @@ import org.openstrap.ui.theme.IconSize
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /* ---------------------------------------------- Template --------------------------------------------- */
 
@@ -195,7 +195,7 @@ internal fun DetailTemplate(
                     // something to switch to, and the (i), both flat circles over the wash.
                     HaloPageHeader(title, onBack, variant = HeaderVariant.Detail, onTitle = if (siblings.size > 1) onSwitch else null) {
                         HaloIconButton(
-                            AppIcons.Info, stringResource(R.string.glow_metrics_about, title), onInfo, variant = HaloIconVariant.OverWash,
+                            AppIcons.Info, stringResource(Res.string.glow_metrics_about, title), onInfo, variant = HaloIconVariant.OverWash,
                         )
                     }
                     val (unit, context) = shown.parts()
@@ -224,7 +224,7 @@ internal fun DetailTemplate(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     HaloBigNumber("0", BigNumber.Detail, Modifier.alpha(0f).clearAndSetSemantics {})
                                     Text(
-                                        shown.word ?: stringResource(R.string.glow_no_reading_yet), color = Color.White,
+                                        shown.word ?: stringResource(Res.string.glow_no_reading_yet), color = Color.White,
                                         style = GlowType.verdict, maxLines = 2,
                                     )
                                 }
@@ -316,7 +316,7 @@ internal fun DetailHero(color: Color, gutter: Dp, content: @Composable () -> Uni
 private fun WeekStrip(days: List<DetailCopy.StripDay>, onDay: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S4)) {
         days.forEach { d ->
-            val show = stringResource(R.string.glow_metrics_show_day, d.label)
+            val show = stringResource(Res.string.glow_metrics_show_day, d.label)
             // The pill moves to the day tapped, and its bar comes and goes, rather than cutting.
             val quick = tween<Color>(Motion.QUICK)
             val pill by animateColorAsState(if (d.selected) Color.White else Color.Transparent, quick, label = "day pill")
@@ -369,7 +369,7 @@ private fun SwitcherSheet(siblings: List<DetailSibling>, color: Color, onDismiss
                         s.title, Modifier.weight(1f), color = Color.White,
                         style = if (s.current) GlowType.cardTitle else GlowType.body, maxLines = 1,
                     )
-                    if (s.current) Text(stringResource(R.string.glow_metrics_showing), color = color, style = GlowType.secondary)
+                    if (s.current) Text(stringResource(Res.string.glow_metrics_showing), color = color, style = GlowType.secondary)
                 }
             }
         }

@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /**
  * The small grey Indoor tag beside a sport's name (board HaloRunNaming): a run or a ride has one name on either side,
@@ -17,7 +17,7 @@ import org.openstrap.core.scores.Workouts
  */
 @Composable
 internal fun SideTag(type: Int, modifier: Modifier = Modifier) {
-    if (Workouts.isIndoorSide(type)) HaloTag(stringResource(R.string.workout_side_tag_indoor), modifier, TagVariant.Quiet)
+    if (Workouts.isIndoorSide(type)) HaloTag(stringResource(Res.string.workout_side_tag_indoor), modifier, TagVariant.Quiet)
 }
 
 /**

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import android.content.Intent
 import android.provider.Settings
@@ -23,12 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.WorkoutCopy
@@ -52,6 +51,7 @@ import org.openstrap.core.scores.WorkoutSetup.GoalKind
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /* -------------------------------------------- Ready screen ------------------------------------------- */
 
@@ -307,7 +307,7 @@ private fun ReadyTopBar(type: Int, family: Workouts.Family, connection: Connecti
     val battery = (connection as? ConnectionState.Connected)?.batteryPercent
     HaloPageHeader(
         variant = HeaderVariant.Workout,
-        start = { HaloIconButton(AppIcons.X, stringResource(R.string.glow_close), onClose) },
+        start = { HaloIconButton(AppIcons.X, stringResource(Res.string.glow_close), onClose) },
         centre = {
             HaloChip(
                 Workouts.shortName(type), onSport, icon = org.openstrap.ui.theme.SportIcons.of(type), tint = familyColor(family),
@@ -319,11 +319,11 @@ private fun ReadyTopBar(type: Int, family: Workouts.Family, connection: Connecti
             if (bpm != null && connection is ConnectionState.Connected) Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S4)) {
                 Icon(AppIcons.Heartbeat, null, tint = org.openstrap.ui.theme.MetricColors.heart, modifier = Modifier.size(12.dp))
-                Text(stringResource(R.string.workout_live_bpm, bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+                Text(stringResource(Res.string.workout_live_bpm, bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
             }
             if (connection is ConnectionState.Connected) Text(
-                if (battery != null) stringResource(R.string.workout_live_status_strap_battery,
-                    battery) else stringResource(R.string.workout_live_status_strap),
+                if (battery != null) stringResource(Res.string.workout_live_status_strap_battery,
+                    battery) else stringResource(Res.string.workout_live_status_strap),
                 color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1,
             )
         }
@@ -376,8 +376,8 @@ private fun StrapHeldNotice(connection: ConnectionState) {
         connection is ConnectionState.Failed
     if (!held || !away) return
     HaloBanner(
-        BannerKind.Info, stringResource(R.string.glow_ready_strap_disconnected), icon = AppIcons.Bluetooth,
-        action = stringResource(R.string.glow_ready_connect), onAction = container.strap::connect,
+        BannerKind.Info, stringResource(Res.string.glow_ready_strap_disconnected), icon = AppIcons.Bluetooth,
+        action = stringResource(Res.string.glow_ready_connect), onAction = container.strap::connect,
     )
 }
 

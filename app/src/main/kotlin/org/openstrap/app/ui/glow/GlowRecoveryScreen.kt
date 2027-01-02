@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
@@ -25,11 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.DetailCopy
 import org.openstrap.app.presentation.Metric
@@ -77,6 +76,7 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.words.*
 
 /*
  * The Recovery tab (spec 5.1): "can I push today, and why". The score glows with the last 7 days beside it, what
@@ -207,9 +207,9 @@ private fun RecoveryHero(
     ) {
         Column {
             HaloTitle(
-                stringResource(R.string.glow_recovery_title), note = score?.let { TabCopy.vsYesterday(it, yesterday) },
+                stringResource(Res.string.glow_recovery_title), note = score?.let { TabCopy.vsYesterday(it, yesterday) },
                 tag = if (firstScore && score != null) TitleTag(FIRST_SCORE) else null,
-                trailing = { InfoButton(stringResource(R.string.glow_recovery_about), onInfo) },
+                trailing = { InfoButton(stringResource(Res.string.glow_recovery_about), onInfo) },
             )
             HeroSentence(
                 when {
@@ -219,7 +219,7 @@ private fun RecoveryHero(
                     noSleep -> if (deleted) TabCopy.DELETED_SLEEP_SCORE else TabCopy.NO_SLEEP_SCORE
                     ready.phase == Recovery.Phase.Withheld -> TodayCopy.noScoreLine(TodayCopy.NoScore.Learning(ready.baselineNights, Recovery.SCORED_NIGHTS))
                     ready.withheld -> TodayCopy.noScoreLine(TodayCopy.NoScore.NoHeartData)
-                    else -> stringResource(R.string.glow_recovery_scored_each_morning)
+                    else -> stringResource(Res.string.glow_recovery_scored_each_morning)
                 },
             )
             // The strap's estimate stands in for a withheld score, under its own word.
@@ -263,12 +263,12 @@ internal fun RecoveryFailedHero(
 ) {
     HaloCard(modifier, tone = CardTone.lit(style), onClick = onOpen) {
         Column {
-            HaloTitle(stringResource(R.string.glow_recovery_title))
+            HaloTitle(stringResource(Res.string.glow_recovery_title))
             HeroSentence(RECOVERY_FAILED)
             failure.yesterday?.let { y ->
                 Spacer(Modifier.height(gap))
                 HeroFigure(
-                    y.toString(), stringResource(R.string.glow_recovery_yesterday), big = true, modifier = Modifier.alpha(FAILED_ALPHA),
+                    y.toString(), stringResource(Res.string.glow_recovery_yesterday), big = true, modifier = Modifier.alpha(FAILED_ALPHA),
                 )
             }
             Spacer(Modifier.height(gap))
@@ -287,13 +287,13 @@ private fun DriversList(ready: Recovery.Readiness?, resting: DetailCopy.DriverFi
     val top = TabCopy.topDrivers(all)
     // "All" and each row open the Recovery detail, which has every contributor.
     ListPanel(
-        title = stringResource(R.string.glow_recovery_what_drove),
-        note = if (all.size > top.size) stringResource(R.string.glow_recovery_drivers_all, all.size) else null,
+        title = stringResource(Res.string.glow_recovery_what_drove),
+        note = if (all.size > top.size) stringResource(Res.string.glow_recovery_drivers_all, all.size) else null,
         onNote = onAll.takeIf { all.isNotEmpty() },
     ) {
         if (top.isEmpty()) MetricRow(
-            stringResource(R.string.glow_recovery_waiting_night), MetricColors.readiness, null,
-            stringResource(R.string.glow_recovery_drivers_waiting), dash = false, divider = false,
+            stringResource(Res.string.glow_recovery_waiting_night), MetricColors.readiness, null,
+            stringResource(Res.string.glow_recovery_drivers_waiting), dash = false, divider = false,
         )
         top.forEachIndexed { i, c ->
             // The bar and the word stay grey: colour never says how it's going (spec 2.2); off usual the tag takes the word's place.
@@ -342,7 +342,7 @@ private fun ChargeTall(
         onClick = onOpen,
     ) {
         Column(Modifier.fillMaxHeight()) {
-            HaloTitle(stringResource(R.string.glow_recovery_energy), tag = tag)
+            HaloTitle(stringResource(Res.string.glow_recovery_energy), tag = tag)
             Spacer(Modifier.weight(1f))
             HeroFigure(
                 now?.toString(),
@@ -350,8 +350,8 @@ private fun ChargeTall(
                     failed -> FAILED_SHORT
                     c == null || !c.anchored -> AFTER_FIRST_NIGHT
                     now == null -> NO_READING
-                    atWake == null -> stringResource(R.string.glow_recovery_now)
-                    else -> stringResource(R.string.glow_recovery_charge_at_waking, atWake)
+                    atWake == null -> stringResource(Res.string.glow_recovery_now)
+                    else -> stringResource(Res.string.glow_recovery_charge_at_waking, atWake)
                 },
                 big = true, dot = DotSize.Second, labelLines = 2,
             )
@@ -385,11 +385,11 @@ private fun ChargeSmall(c: Recovery.ChargeDay?, recharged: Boolean, modifier: Mo
     val status = when {
         failed -> FAILED_SHORT
         !ready -> if (c?.anchored == true) NO_READING else AFTER_FIRST_NIGHT
-        night != null -> stringResource(R.string.glow_recovery_overnight, night.first.roundToInt(), night.second.roundToInt())
+        night != null -> stringResource(Res.string.glow_recovery_overnight, night.first.roundToInt(), night.second.roundToInt())
         recharged -> TabCopy.RECHARGED
         else -> TabCopy.drainedMostly(c.drainedExercise, c.drainedStress, c.drainedLiving)
     }
-    val title = stringResource(if (recharged) R.string.glow_recovery_recharged else R.string.glow_recovery_drained)
+    val title = stringResource(if (recharged) Res.string.glow_recovery_recharged else Res.string.glow_recovery_drained)
     HaloCard(modifier, verticalArrangement = Arrangement.Top) {
         HaloTitle(title)
         // Tighter than a Small's 12 and 8: stacked beside the Tall it is 160 high, and its picture needs the room. At a
@@ -443,7 +443,7 @@ private fun SkinTempCard(
     val tag = offTag(OffWords.Normal, status)
     HaloCard(modifier, onClick = onOpen, verticalArrangement = Arrangement.Top) {
         // The title row across the whole card, its chevron circle at the far right (board HaloRecovery).
-        HaloTitle(stringResource(R.string.glow_recovery_skin_temperature))
+        HaloTitle(stringResource(Res.string.glow_recovery_skin_temperature))
         Spacer(Modifier.height(Space.S12))
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -453,7 +453,8 @@ private fun SkinTempCard(
                 val line = when {
                     today == null -> waiting
                     normal == null || deviation == null -> learning ?: TodayCopy.normalWord(null)
-                    else -> stringResource(R.string.glow_recovery_temp_change, DetailCopy.changeWithUnit(Metric.SkinTemperature, deviation))
+                    else ->
+                        stringResource(Res.string.glow_recovery_temp_change, DetailCopy.changeWithUnit(Metric.SkinTemperature, deviation))
                 }
                 if (line != null) CardStatus(line, Space.S8, 2)
             }
@@ -489,10 +490,10 @@ private class Signals(val rows: List<BodySignal>, val skin: Float?, val skinNorm
  */
 @Composable
 private fun rememberSignals(state: DayUiState): Signals {
-    val breathName = stringResource(R.string.glow_recovery_breathing_rate)
-    val spo2Name = stringResource(R.string.glow_recovery_blood_oxygen)
-    val stressName = stringResource(R.string.glow_recovery_stress)
-    val nightAverage = stringResource(R.string.glow_today_spo2_night_average)
+    val breathName = stringResource(Res.string.glow_recovery_breathing_rate)
+    val spo2Name = stringResource(Res.string.glow_recovery_blood_oxygen)
+    val stressName = stringResource(Res.string.glow_recovery_stress)
+    val nightAverage = stringResource(Res.string.glow_today_spo2_night_average)
     return remember(state) {
         fun body(
             metric: Metric, name: String, accent: Color, today: Float?, normal: History.Normal?, line: String? = null,
@@ -536,7 +537,7 @@ private fun rememberSignals(state: DayUiState): Signals {
 /** Body signals, each opening its metric, its off tag after its line. [waiting] is what a row with no reading says. */
 @Composable
 private fun SignalsList(signals: List<BodySignal>, waiting: String, onOpen: (Metric) -> Unit) {
-    ListPanel(title = stringResource(R.string.glow_recovery_body_signals)) {
+    ListPanel(title = stringResource(Res.string.glow_recovery_body_signals)) {
         signals.forEachIndexed { i, s ->
             MetricRow(
                 s.label, s.accent, s.value,

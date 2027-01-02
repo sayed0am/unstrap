@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -33,7 +34,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.components.rememberHaptics
@@ -56,6 +55,7 @@ import org.openstrap.core.scores.WorkoutSetup
 import org.openstrap.core.scores.WorkoutSetup.GoalKind
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /*
  * Ready's goal type and where you are (board HaloReadyEveryKind): the goal type as plain text tabs on the page, or one
@@ -82,7 +82,7 @@ internal object GoalTypeSpec {
 /** The goal types as tabs: [names] in a row, the one at [picked] white, semibold and underlined, the rest grey. */
 @Composable
 internal fun GoalTabs(names: List<String>, picked: Int, onPick: (Int) -> Unit) {
-    val group = stringResource(R.string.ready_goal_type)
+    val group = stringResource(Res.string.ready_goal_type)
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = GoalTypeSpec.Side)
             .selectableGroup().semantics { contentDescription = group },
@@ -115,12 +115,12 @@ internal fun GoalTabs(names: List<String>, picked: Int, onPick: (Int) -> Unit) {
 @Composable
 internal fun GoalMenuRow(names: List<String>, picked: Int, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val change = stringResource(R.string.ready_goal_type_change, names[picked])
+    val change = stringResource(Res.string.ready_goal_type_change, names[picked])
     Row(
         Modifier.fillMaxWidth().height(GoalTypeSpec.TabHeight).padding(horizontal = GoalTypeSpec.Side),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.ready_goal), Modifier.weight(1f), color = GlowType.noteColor, style = GlowType.body)
+        Text(stringResource(Res.string.ready_goal), Modifier.weight(1f), color = GlowType.noteColor, style = GlowType.body)
         Box {
             HaloChip(names[picked], { open = true }, caret = true, description = change, role = Role.DropdownList)
             DropdownMenu(
@@ -195,13 +195,13 @@ internal fun OutdoorRow(
     val blocked = outdoor && !locationOn
     HaloCard(fill = CardFill.Rows) {
         HaloRow(
-            stringResource(R.string.ready_outdoor),
+            stringResource(Res.string.ready_outdoor),
             lead = RowLead.custom(RowSpec.Tile) { PinTile(struck = blocked) },
             line = {
                 if (blocked) Row(horizontalArrangement = Arrangement.spacedBy(Space.S4)) {
-                    RowLine(stringResource(R.string.ready_location_off))
+                    RowLine(stringResource(Res.string.ready_location_off))
                     Text(
-                        stringResource(R.string.ready_location_turn_on),
+                        stringResource(Res.string.ready_location_turn_on),
                         Modifier.clickable(role = Role.Button, onClick = onTurnOnLocation),
                         color = Color.White, style = LinkStyle,
                     )

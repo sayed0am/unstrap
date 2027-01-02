@@ -1,7 +1,7 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.protocol.auth.AuthException
 
@@ -23,7 +23,7 @@ object PairingErrors {
     /** True when the strap turned the key down: the same key fails the same way until the user pairs again. */
     fun keyRejected(status: Int): Boolean = status in KEY_REJECTED
 
-    fun authFailure(e: AuthException, strings: Strings = Strings.app): ConnectionState.Failed = ConnectionState.Failed(
+    fun authFailure(e: AuthException, strings: PhoneStrings = PhoneStrings.app): ConnectionState.Failed = ConnectionState.Failed(
         when (e.status) {
             WRONG_KEY, CIPHERTEXT_MISMATCH, AES_FAILED -> strings.get(R.string.system_pairing_wrong_key)
             NO_KEY -> strings.get(R.string.system_pairing_no_key)

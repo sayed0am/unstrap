@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -22,16 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /** The small menu beside what opened it (boards HaloTodayHold, HaloSummaryMenu), holding [HaloMenuItem]s. */
 @Composable
@@ -47,7 +48,7 @@ internal fun HaloMenu(open: Boolean, onDismiss: () -> Unit, content: @Composable
 /** One row of a [HaloMenu]: its icon and full words, red when [destructive]. */
 @Composable
 internal fun HaloMenuItem(
-    label: Int, icon: ImageVector, enabled: Boolean = true, destructive: Boolean = false, onClick: () -> Unit,
+    label: StringResource, icon: ImageVector, enabled: Boolean = true, destructive: Boolean = false, onClick: () -> Unit,
 ) {
     val ink: Color = when {
         !enabled -> Ink.Disabled
@@ -78,14 +79,14 @@ internal fun WorkoutMenu(
         Modifier.wrapContentWidth(Alignment.End, unbounded = true),
         horizontalArrangement = Arrangement.spacedBy(Space.S4), verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onShare != null) HaloIconButton(AppIcons.UploadSimple, stringResource(R.string.glow_share), onShare)
+        if (onShare != null) HaloIconButton(AppIcons.UploadSimple, stringResource(Res.string.glow_share), onShare)
         Box {
-            HaloIconButton(AppIcons.MoreVertical, stringResource(R.string.glow_more_options), { open = true })
+            HaloIconButton(AppIcons.MoreVertical, stringResource(Res.string.glow_more_options), { open = true })
             HaloMenu(open, { open = false }) {
                 if (onTrim != null) {
-                    HaloMenuItem(R.string.glow_workout_trim_title, AppIcons.Scissors) { open = false; onTrim() }
+                    HaloMenuItem(Res.string.glow_workout_trim_title, AppIcons.Scissors) { open = false; onTrim() }
                 }
-                HaloMenuItem(R.string.glow_workout_delete, AppIcons.Trash, destructive = true) {
+                HaloMenuItem(Res.string.glow_workout_delete, AppIcons.Trash, destructive = true) {
                     open = false
                     confirmDelete = true
                 }
@@ -94,7 +95,7 @@ internal fun WorkoutMenu(
     }
     if (confirmDelete) {
         HaloConfirmSheet(
-            stringResource(R.string.glow_workout_delete_confirm), deleteNote, stringResource(R.string.glow_delete),
+            stringResource(Res.string.glow_workout_delete_confirm), deleteNote, stringResource(Res.string.glow_delete),
             { confirmDelete = false; onDelete() }, { confirmDelete = false },
             destructive = true,
         )

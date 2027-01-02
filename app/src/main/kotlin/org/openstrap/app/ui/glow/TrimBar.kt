@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -27,10 +28,8 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Greys
@@ -42,6 +41,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.scores.Summaries
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.ui.words.*
 
 /** The trim frame's sides, the handles. The strip is inset by as much so either side can reach its end. */
 internal val TrimSide = 12.dp
@@ -285,7 +285,7 @@ internal fun HaloTrimSheet(trim: WorkoutTrim) {
     if (!trim.isOpen) return
     val summary = trim.summary
     val note = SummaryCopy.trimRecorded(clock(summary.recordedStart), clock(summary.recordedEnd))
-    HaloSheet(trim.close, stringResource(R.string.glow_workout_trim_title), note = note) {
+    HaloSheet(trim.close, stringResource(Res.string.glow_workout_trim_title), note = note) {
         HaloTrimContent(summary, onSave = { from, to -> trim.close(); trim.save(from, to) }, onCancel = trim.close)
     }
 }
@@ -319,9 +319,9 @@ internal fun HaloTrimContent(summary: PhoneSummary, onSave: (Long, Long) -> Unit
         )
         Text(SummaryCopy.TRIM_HINT, color = GlowType.noteColor, style = GlowType.secondary)
         ButtonPair(
-            stringResource(R.string.glow_cancel),
+            stringResource(Res.string.glow_cancel),
             onCancel,
-            stringResource(R.string.glow_save),
+            stringResource(Res.string.glow_save),
             { onSave(from, to) },
         )
     }

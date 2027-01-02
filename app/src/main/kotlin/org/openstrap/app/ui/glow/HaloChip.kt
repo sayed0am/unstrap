@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +45,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.ui.theme.AppIcons
@@ -55,6 +54,7 @@ import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.OnSurface
 import org.openstrap.ui.theme.Space
+import org.openstrap.ui.words.*
 
 /*
  * The small labels (docs/design/halo/components.md): a tappable label is a [HaloChip],
@@ -250,7 +250,7 @@ internal fun HaloTag(
         TagVariant.Marker -> MetricColors.warn
     }
     val boxed = variant == TagVariant.Filled || variant == TagVariant.Outline || variant == TagVariant.Quiet || variant == TagVariant.Status
-    val about = if (onClick != null) stringResource(R.string.glow_tag_about, text.lowercase()) else null
+    val about = if (onClick != null) stringResource(Res.string.glow_tag_about, text.lowercase()) else null
     val quietFill = OnSurface.control
     Box(
         modifier

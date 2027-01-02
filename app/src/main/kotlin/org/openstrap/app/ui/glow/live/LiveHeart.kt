@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
@@ -28,10 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.components.FixedList
@@ -48,6 +47,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.words.*
 
 /* -------------------------------------------- Live screen -------------------------------------------- */
 
@@ -203,12 +203,12 @@ internal fun WorkoutHeartCard(
     val tint = heroTint(color)
     LiveHero(color, liveAngle(r), modifier.fillMaxSize()) {
         HeroTitle(
-            stringResource(R.string.workout_live_heart_title),
-            bpm?.let { stringResource(R.string.workout_live_heart_of_max, it * 100 / r.maxHeartRate) }, tint,
+            stringResource(Res.string.workout_live_heart_title),
+            bpm?.let { stringResource(Res.string.workout_live_heart_of_max, it * 100 / r.maxHeartRate) }, tint,
         )
         if (bpm != null) Row(verticalAlignment = Alignment.Bottom) {
             HaloBigNumber(
-                "$bpm", BigNumber.Live, Modifier.weight(1f), unit = stringResource(R.string.workout_live_unit_bpm), unitColor = tint,
+                "$bpm", BigNumber.Live, Modifier.weight(1f), unit = stringResource(Res.string.workout_live_unit_bpm), unitColor = tint,
             )
             zone?.let { org.openstrap.app.ui.glow.ZoneChip(it, Modifier.padding(bottom = Space.S8), large = true) }
         }
@@ -250,7 +250,7 @@ fun GlowWorkoutGlance(
 @Composable
 internal fun TimeTargetNote(active: () -> Long, seconds: Long) {
     val minutes = seconds / 60
-    HaloNote(stringResource(R.string.workout_live_time_target, workoutClock(active()), minutes))
+    HaloNote(stringResource(Res.string.workout_live_time_target, workoutClock(active()), minutes))
 }
 
 /** How many seconds [bucketRecent] averages into a point. */

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,15 +35,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import kotlinx.coroutines.delay
-import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutColors
@@ -62,6 +59,7 @@ import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutSuggestions
 import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
 
 /* ---------------------------------------------- Shared ----------------------------------------------- */
 
@@ -92,12 +90,11 @@ internal fun dotClock(seconds: Long): String = Units.workoutClock(seconds, Units
 /** A live zone's heart rates in your zones: "under 115 bpm" for zone 1 (anything slower counts), else "134 to 152 bpm". */
 // From the root, so it reads again when the zones are moved on the Heart rate zones page.
 @Composable
-@ReadOnlyComposable
 internal fun zoneRange(zone: Int, maxHr: Int): String {
     val zones = LocalHeartZones.current
-    if (zone == 0) return stringResource(R.string.glow_workout_zone_under, zones.startBpm(1, maxHr))
+    if (zone == 0) return stringResource(Res.string.glow_workout_zone_under, zones.startBpm(1, maxHr))
     val range = Ranges.of("${zones.startBpm(zone, maxHr)}", "${zones.endBpm(zone, maxHr) ?: maxHr}")
-    return stringResource(R.string.glow_workout_zone_range, range)
+    return stringResource(Res.string.glow_workout_zone_range, range)
 }
 
 /** Active time of the workout, ticking once a second while it records. */
@@ -162,31 +159,31 @@ fun GlowAddWorkoutScreen(
     val overlaps = runsInto(taken, from, to)
     val ready = minuteHr != null && series.size >= 2 && !overlaps
     HaloSheet(
-        onBack, stringResource(R.string.glow_workout_add_title),
+        onBack, stringResource(Res.string.glow_workout_add_title),
         footer = {
             ButtonPair(
-                stringResource(R.string.glow_cancel),
+                stringResource(Res.string.glow_cancel),
                 onBack,
-                stringResource(R.string.glow_save),
+                stringResource(Res.string.glow_save),
                 { onSave(from, to, sport) },
                 rightEnabled = ready,
             )
         },
     ) {
         if (minuteHr == null) {
-            HaloNote(stringResource(R.string.glow_workout_loading))
+            HaloNote(stringResource(Res.string.glow_workout_loading))
         } else if (series.size < 2) {
-            HaloNote(stringResource(R.string.glow_workout_add_no_heart))
+            HaloNote(stringResource(Res.string.glow_workout_add_no_heart))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Text(stringResource(R.string.glow_workout_add_when), color = GlowType.noteColor, style = GlowType.secondary,
+                Text(stringResource(Res.string.glow_workout_add_when), color = GlowType.noteColor, style = GlowType.secondary,
                     modifier = Modifier.padding(horizontal = Space.S4))
                 Column(Modifier.padding(horizontal = Space.S4), verticalArrangement = Arrangement.spacedBy(Space.S4)) {
                     Text(Ranges.times(from, to), color = Color.White, style = GlowType.figure, maxLines = 1)
                     val inside = series.filter { it.first in from until to }.map { it.second }
                     Text(
-                        if (inside.isEmpty()) stringResource(R.string.glow_workout_add_range_length, ((to - from) / 60).toInt())
-                        else stringResource(R.string.glow_workout_add_range_note, ((to - from) / 60).toInt(), inside.average().toInt()),
+                        if (inside.isEmpty()) stringResource(Res.string.glow_workout_add_range_length, ((to - from) / 60).toInt())
+                        else stringResource(Res.string.glow_workout_add_range_note, ((to - from) / 60).toInt(), inside.average().toInt()),
                         color = GlowType.noteColor, style = GlowType.secondary,
                     )
                 }
@@ -198,13 +195,13 @@ fun GlowAddWorkoutScreen(
                 HaloNote(clock(last))
             }
             Text(
-                stringResource(if (overlaps) R.string.glow_workout_add_taken else R.string.glow_workout_add_hint),
+                stringResource(if (overlaps) Res.string.glow_workout_add_taken else Res.string.glow_workout_add_hint),
                 color = if (overlaps) Ink.Strong else GlowType.footnoteColor, style = GlowType.footnote,
             )
             HaloCard(fill = CardFill.Rows) {
-                NavRow(stringResource(R.string.glow_workout_add_sport), Workouts.sportName(sport),
+                NavRow(stringResource(Res.string.glow_workout_add_sport), Workouts.sportName(sport),
                     onClick = { picking = true }, divider = false)
-                NavRow(stringResource(R.string.glow_workout_add_day), dayName(date))
+                NavRow(stringResource(Res.string.glow_workout_add_day), dayName(date))
             }
         }
     }
@@ -332,7 +329,7 @@ internal fun TrimNote(summary: PhoneSummary, onUndo: () -> Unit, modifier: Modif
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12), verticalAlignment = Alignment.CenterVertically) {
         HaloNote(text, Modifier.weight(1f))
         HaloButton(
-            stringResource(R.string.glow_workout_undo), onUndo, size = HaloButtonSize.Small, icon = AppIcons.ArrowCounterClockwise,
+            stringResource(Res.string.glow_workout_undo), onUndo, size = HaloButtonSize.Small, icon = AppIcons.ArrowCounterClockwise,
             variant = if (onCard) HaloButtonVariant.Glass else HaloButtonVariant.Secondary,
         )
     }
@@ -342,17 +339,17 @@ internal fun TrimNote(summary: PhoneSummary, onUndo: () -> Unit, modifier: Modif
 internal fun trimNote(summary: PhoneSummary, strings: Strings = Strings.app): String? {
     val a = summary.analysis
     val untouched = a.shownStart == a.workout.start
-    val recorded = a.recordedEnd ?: return if (untouched) null else strings.format(R.string.glow_workout_trim_start, clock(a.shownStart))
+    val recorded = a.recordedEnd ?: return if (untouched) null else strings.format(Res.string.glow_workout_trim_start, clock(a.shownStart))
     val cut = recorded - a.end
     val left = if (cut < 60) {
-        strings.format(R.string.glow_workout_trim_seconds, cut)
+        strings.format(Res.string.glow_workout_trim_seconds, cut)
     } else {
-        strings.format(R.string.glow_workout_trim_minutes, cut / 60)
+        strings.format(Res.string.glow_workout_trim_minutes, cut / 60)
     }
     return when {
-        summary.endReason == AppWorkout.END_CAR && untouched -> strings.format(R.string.glow_workout_trim_car, clock(a.end), left)
-        summary.endReason == AppWorkout.END_AUTO && untouched -> strings.format(R.string.glow_workout_trim_auto, clock(a.end), left)
-        else -> strings.format(R.string.glow_workout_trim_range, Ranges.times(a.shownStart, a.end))
+        summary.endReason == AppWorkout.END_CAR && untouched -> strings.format(Res.string.glow_workout_trim_car, clock(a.end), left)
+        summary.endReason == AppWorkout.END_AUTO && untouched -> strings.format(Res.string.glow_workout_trim_auto, clock(a.end), left)
+        else -> strings.format(Res.string.glow_workout_trim_range, Ranges.times(a.shownStart, a.end))
     }
 }
 

@@ -42,12 +42,10 @@ import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
-import org.openstrap.app.R
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.age
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.appLabel
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.StartSport
 import org.openstrap.app.presentation.WeightCopy
 import org.openstrap.app.ui.alarms.AlarmsScreen
@@ -99,6 +97,7 @@ import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.words.*
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -531,7 +530,7 @@ private fun UpdatesPageHost(container: AppContainer, rootVm: AppRootViewModel, p
         when {
             release == null -> Unit
             updater.canInstall() -> updater.install(release)
-            else -> Toast.makeText(context, R.string.update_install_not_allowed, Toast.LENGTH_LONG).show()
+            else -> Toast.makeText(context, Strings.app.get(Res.string.update_install_not_allowed), Toast.LENGTH_LONG).show()
         }
     }
     // Back from Android's confirm screen with nothing installing, the page doesn't stay on Installing.
@@ -568,7 +567,7 @@ private val isTestApp = BuildConfig.APPLICATION_ID.endsWith(".dev") || BuildConf
 /** A shortcut's row on the App icon shortcuts page: a sport's name, icon and colour on [sides], or Sync now's. */
 private fun shortcutLook(id: String, sides: Map<Int, Boolean>): ShortcutLook {
     val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
-        ?: return ShortcutLook(Strings.app.get(R.string.you_strap_sync_now), AppIcons.Refresh04, null)
+        ?: return ShortcutLook(Strings.app.get(Res.string.you_strap_sync_now), AppIcons.Refresh04, null)
     return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
 }
 

@@ -10,19 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.components.FixedList
@@ -44,6 +42,7 @@ import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.ui.words.*
 
 /*
  * The heart rate on the live screens (boards HaloLiveRunA and its family): bpm with the zone's large chip, and the
@@ -53,9 +52,8 @@ import org.openstrap.core.scores.WorkoutTarget
 
 /** Why there's no heart rate: the link is gone, or the strap is linked and reads nothing (worn loose). */
 @Composable
-@ReadOnlyComposable
 private fun noBpmTitle(connected: Boolean): String =
-    stringResource(if (connected) R.string.glow_no_value else R.string.workout_live_strap_lost)
+    stringResource(if (connected) Res.string.glow_no_value else Res.string.workout_live_strap_lost)
 
 /**
  * The right of the heart block: the zone's large chip, with the time in that zone under it when [timed]; or, with no
@@ -67,7 +65,7 @@ private fun ZoneOrReason(zone: Int?, seconds: ZoneSeconds?, connected: Boolean, 
         if (zone != null) {
             ZoneChip(zone, large = true)
             if (timed) Text(
-                stringResource(R.string.workout_live_in_zone, workoutClock((seconds?.get(zone) ?: 0).toLong()), zone + 1),
+                stringResource(Res.string.workout_live_in_zone, workoutClock((seconds?.get(zone) ?: 0).toLong()), zone + 1),
                 color = LiveLabelInk, style = GlowType.secondary, maxLines = 1,
             )
         } else {
@@ -76,7 +74,7 @@ private fun ZoneOrReason(zone: Int?, seconds: ZoneSeconds?, connected: Boolean, 
                 noBpmTitle(connected), Modifier.padding(vertical = if (timed) LargeChipPad else 0.dp), color = Color.White,
                 style = GlowType.cardTitle, maxLines = 1,
             )
-            Text(stringResource(R.string.core_notif_still_recording), color = LiveLabelInk, style = GlowType.secondary, maxLines = 1)
+            Text(stringResource(Res.string.core_notif_still_recording), color = LiveLabelInk, style = GlowType.secondary, maxLines = 1)
         }
     }
 }
@@ -105,7 +103,7 @@ internal fun LiveBpmRow(
                 color = if (bpm != null) Color.White else GlowType.noteColor, style = GlowType.figureLarge, maxLines = 1,
             )
             Text(
-                unit ?: stringResource(R.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.secondary,
+                unit ?: stringResource(Res.string.workout_live_unit_bpm), color = GlowType.noteColor, style = GlowType.secondary,
                 maxLines = 1,
             )
         }
@@ -147,7 +145,7 @@ internal fun LiveHeartChart(
     height: Dp = LiveChartHeight, labels: Boolean = true,
 ) {
     val zones = LocalHeartZones.current
-    val described = stringResource(R.string.workout_live_chart_description)
+    val described = stringResource(Res.string.workout_live_chart_description)
     val noBpmDot = GlowType.noteColor
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.S8)) {
         Canvas(giveWay().fillMaxWidth().height(height).semantics { contentDescription = described }) {
@@ -173,7 +171,7 @@ internal fun LiveHeartChart(
             }
             last.second?.let { drawCircle(if (bpm != null) Color.White else noBpmDot, dot, at(last.first, it)) }
         }
-        if (labels) ChartLabels(stringResource(R.string.workout_live_chart_start))
+        if (labels) ChartLabels(stringResource(Res.string.workout_live_chart_start))
     }
 }
 
@@ -181,7 +179,7 @@ internal fun LiveHeartChart(
 @Composable
 internal fun ChartLabels(from: String) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
     Text(from, color = GlowType.noteColor, style = GlowType.noteSmall, modifier = Modifier.weight(1f))
-    Text(stringResource(R.string.workout_live_split_now), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
+    Text(stringResource(Res.string.workout_live_split_now), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
 }
 
 /**
@@ -197,18 +195,18 @@ internal fun LiveBpmHero(
     val color = liveColor(r)
     val tint = heroTint(color)
     LiveHero(color, liveAngle(r)) {
-        HeroTitle(stringResource(R.string.workout_live_heart_title), null, tint)
+        HeroTitle(stringResource(Res.string.workout_live_heart_title), null, tint)
         HaloBigNumber(
             bpm?.toString() ?: "--", BigNumber.Live,
             if (bpm == null) Modifier.clearAndSetSemantics {} else Modifier,
             color = if (bpm == null) Ink.Tertiary else Color.White,
-            unit = stringResource(R.string.workout_live_unit_bpm), unitColor = tint,
+            unit = stringResource(Res.string.workout_live_unit_bpm), unitColor = tint,
         )
         when {
             period != null -> period(tint)
             bpm != null -> line(bpm, tint)
-            connected -> HeroLine(stringResource(R.string.workout_live_wear_tighter), tint)
-            else -> HeroLine(stringResource(R.string.workout_live_strap_lost), tint)
+            connected -> HeroLine(stringResource(Res.string.workout_live_wear_tighter), tint)
+            else -> HeroLine(stringResource(Res.string.workout_live_strap_lost), tint)
         }
     }
 }
@@ -224,10 +222,10 @@ internal fun LiveTargetNote(r: WorkoutState.Recording, bpm: Int?, active: () -> 
             val one = t.low == t.high
             Text(
                 if (one) stringResource(
-                    if (bpm != null) R.string.workout_live_target_zone_buzz else R.string.workout_live_target_zone_no_buzz,
+                    if (bpm != null) Res.string.workout_live_target_zone_buzz else Res.string.workout_live_target_zone_no_buzz,
                     t.low + 1,
                 ) else stringResource(
-                    if (bpm != null) R.string.workout_live_target_zones_buzz else R.string.workout_live_target_zones_no_buzz,
+                    if (bpm != null) Res.string.workout_live_target_zones_buzz else Res.string.workout_live_target_zones_no_buzz,
                     t.low + 1, t.high + 1,
                 ),
                 color = LiveLabelInk, style = GlowType.secondary.copy(fontWeight = FontWeight.Normal),
@@ -243,6 +241,6 @@ internal fun LiveTargetNote(r: WorkoutState.Recording, bpm: Int?, active: () -> 
 /** "76% of max", under the hero's bpm. */
 @Composable
 internal fun HeartOfMax(bpm: Int, maxHr: Int, tint: Color) =
-    HeroLine(stringResource(R.string.workout_live_heart_of_max, bpm * PERCENT / maxHr), tint)
+    HeroLine(stringResource(Res.string.workout_live_heart_of_max, bpm * PERCENT / maxHr), tint)
 
 private const val PERCENT = 100

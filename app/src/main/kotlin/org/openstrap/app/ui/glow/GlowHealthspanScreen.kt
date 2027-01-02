@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.BiasAlignment
@@ -24,11 +25,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Range
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.label
@@ -41,21 +39,21 @@ import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Healthspan
+import org.openstrap.ui.words.*
 
 /** The scale on the Healthspan screen's bars: a habit this many years either side of the middle fills its half. */
 private const val BAR_FULL_YEARS = 1.5f
 
 /** "Updated Sunday, next in 5 days", from the Sunday the estimate was made; a week old or more says only that it's weekly. */
 @Composable
-@ReadOnlyComposable
 private fun updatedText(asOf: Long): String {
     val made = java.time.Instant.ofEpochSecond(asOf).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
     val next = 7 - java.time.temporal.ChronoUnit.DAYS.between(made, java.time.LocalDate.now()).toInt().coerceIn(0, 7)
     return when (next) {
-        7 -> stringResource(R.string.glow_healthspan_updated_today)
-        1 -> stringResource(R.string.glow_healthspan_updated_tomorrow)
-        0 -> stringResource(R.string.glow_healthspan_updated_weekly)
-        else -> pluralStringResource(R.plurals.glow_healthspan_updated_next, next, next)
+        7 -> stringResource(Res.string.glow_healthspan_updated_today)
+        1 -> stringResource(Res.string.glow_healthspan_updated_tomorrow)
+        0 -> stringResource(Res.string.glow_healthspan_updated_weekly)
+        else -> pluralStringResource(Res.plurals.glow_healthspan_updated_next, next, next)
     }
 }
 
@@ -82,19 +80,21 @@ fun GlowHealthspanScreen(state: Healthspan.Outcome?, contentPadding: PaddingValu
     }
     val shown = r?.estimate?.let { Math.round(it) } ?: state?.age
     val line = r?.let { TabCopy.habitAgeLine(it.estimate, state.lastWeek, it.low, it.high) }
-    val years = stringResource(R.string.glow_healthspan_years)
+    val years = stringResource(Res.string.glow_healthspan_years)
     val headline = when {
         shown != null -> DetailHeadline(
             shown.toString(),
-            stringResource(R.string.glow_healthspan_years_line, years, r?.let { updatedText(it.asOf) } ?: TabCopy.habitAgeForNow(waiting)),
+            stringResource(
+                Res.string.glow_healthspan_years_line, years, r?.let { updatedText(it.asOf) } ?: TabCopy.habitAgeForNow(waiting),
+            ),
             line?.text, unit = years,
         )
         else -> DetailHeadline.none(
-            stringResource(R.string.glow_healthspan_title), waiting ?: stringResource(R.string.glow_healthspan_updated_weekly),
+            stringResource(Res.string.glow_healthspan_title), waiting ?: stringResource(Res.string.glow_healthspan_updated_weekly),
         )
     }
     DetailTemplate(
-        stringResource(R.string.glow_healthspan_title), color, emptyList(), onInfo = { info = true }, onBack = onBack,
+        stringResource(Res.string.glow_healthspan_title), color, emptyList(), onInfo = { info = true }, onBack = onBack,
         contentPadding = contentPadding, headline = headline, strip = emptyList(), onDay = {},
         ranges = listOf(Range.Day), range = Range.Day, onRange = {},
         heroBelow = r?.let { { RangeLine(TabCopy.ageRange(it.low, it.high)) } },
@@ -123,17 +123,17 @@ private fun RangeLine(text: String) =
 private fun PacePanel(pace: Float?) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.S12)) {
         HaloTitle(
-            stringResource(R.string.glow_healthspan_pace_title), variant = TitleVariant.OutOfCard,
-            note = pace?.let { stringResource(R.string.glow_healthspan_pace_note, paceLabel(it), paceText(it)) } ?: paceLabel(null),
+            stringResource(Res.string.glow_healthspan_pace_title), variant = TitleVariant.OutOfCard,
+            note = pace?.let { stringResource(Res.string.glow_healthspan_pace_note, paceLabel(it), paceText(it)) } ?: paceLabel(null),
         )
         if (pace != null) PaceScale(marker = (pace + 1f) / 4f, color = MetricColors.habitAge, Modifier.padding(horizontal = Space.S4))
         Text(
             stringResource(
                 when {
-                    pace == null -> R.string.glow_healthspan_pace_needs
-                    pace < 1f -> R.string.glow_healthspan_pace_beat
-                    pace > 1f -> R.string.glow_healthspan_pace_behind
-                    else -> R.string.glow_healthspan_pace_match
+                    pace == null -> Res.string.glow_healthspan_pace_needs
+                    pace < 1f -> Res.string.glow_healthspan_pace_beat
+                    pace > 1f -> Res.string.glow_healthspan_pace_behind
+                    else -> Res.string.glow_healthspan_pace_match
                 },
             ),
             color = Color.White, style = GlowType.detailSentence, modifier = Modifier.padding(horizontal = Space.S4),
@@ -155,8 +155,8 @@ private fun PaceScale(marker: Float, color: Color, modifier: Modifier = Modifier
             drawCircle(Color.White, 8.dp.toPx(), Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
         }
         ScaleLabels(
-            stringResource(R.string.glow_healthspan_scale_slower), stringResource(R.string.glow_healthspan_scale_steady),
-            stringResource(R.string.glow_healthspan_scale_faster),
+            stringResource(Res.string.glow_healthspan_scale_slower), stringResource(Res.string.glow_healthspan_scale_steady),
+            stringResource(Res.string.glow_healthspan_scale_faster),
         )
     }
 }
@@ -168,7 +168,9 @@ private fun PaceScale(marker: Float, color: Color, modifier: Modifier = Modifier
  */
 @Composable
 private fun TermsPanel(r: Healthspan.Result) {
-    DetailPanel(title = stringResource(R.string.glow_healthspan_terms_title), note = stringResource(R.string.glow_healthspan_terms_note)) {
+    DetailPanel(
+        title = stringResource(Res.string.glow_healthspan_terms_title), note = stringResource(Res.string.glow_healthspan_terms_note),
+    ) {
         r.terms.forEachIndexed { i, t ->
             val (icon, ink) = habitIcon(t.habit)
             HaloRow(
@@ -183,12 +185,12 @@ private fun TermsPanel(r: Healthspan.Result) {
         }
         Row(Modifier.fillMaxWidth().rowSides().padding(start = IconSize.TileS + RowSpec.Gap, bottom = Space.S12),
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.glow_healthspan_scale_younger), color = DetailAxisInk, style = GlowType.caption)
-            Text(stringResource(R.string.glow_healthspan_scale_older), color = DetailAxisInk, style = GlowType.caption)
+            Text(stringResource(Res.string.glow_healthspan_scale_younger), color = DetailAxisInk, style = GlowType.caption)
+            Text(stringResource(Res.string.glow_healthspan_scale_older), color = DetailAxisInk, style = GlowType.caption)
         }
     }
     if (r.fitnessCapped) Text(
-        stringResource(R.string.glow_healthspan_fitness_capped),
+        stringResource(Res.string.glow_healthspan_fitness_capped),
         color = GlowType.footnoteColor, style = GlowType.footnote, modifier = Modifier.padding(horizontal = Space.S4),
     )
 }

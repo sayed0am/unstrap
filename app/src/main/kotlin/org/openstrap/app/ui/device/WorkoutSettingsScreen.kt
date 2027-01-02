@@ -15,12 +15,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.app.ui.glow.ButtonPair
@@ -40,37 +38,38 @@ import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
+import org.openstrap.ui.words.*
 
 /** The words of the Workouts settings page and its time picker, as plain Kotlin for the tests. */
 object AskToEndCopy {
     /** A group's time on its row and in the picker: "After 8 min", or "Off". */
     fun value(minutes: Int?, strings: Strings = Strings.app): String =
-        if (minutes == null) strings.get(R.string.ask_end_off) else strings.format(R.string.ask_end_after, minutes)
+        if (minutes == null) strings.get(Res.string.ask_end_off) else strings.format(Res.string.ask_end_after, minutes)
 
     /** Under the picker: what the time chosen does. */
     fun sheetNote(minutes: Int?, strings: Strings = Strings.app): String =
-        if (minutes == null) strings.get(R.string.ask_end_sheet_note_off) else strings.format(R.string.ask_end_sheet_note, minutes)
+        if (minutes == null) strings.get(Res.string.ask_end_sheet_note_off) else strings.format(Res.string.ask_end_sheet_note, minutes)
 
     /** The You page's Workouts row, under its name: Most workouts' time, or that it's off. */
     fun youLine(a: AskToEnd, strings: Strings = Strings.app): String = when {
-        !a.on || AskToEndGroup.entries.all { a.minutes(it) == null } -> strings.get(R.string.ask_end_you_line_off)
-        else -> a.most?.let { strings.format(R.string.ask_end_you_line, it) } ?: strings.get(R.string.ask_end_you_line_some)
+        !a.on || AskToEndGroup.entries.all { a.minutes(it) == null } -> strings.get(Res.string.ask_end_you_line_off)
+        else -> a.most?.let { strings.format(Res.string.ask_end_you_line, it) } ?: strings.get(Res.string.ask_end_you_line_some)
     }
 
     /** A group's row name and the line under it. */
     fun title(group: AskToEndGroup, strings: Strings = Strings.app): String = strings.get(
         when (group) {
-            AskToEndGroup.Most -> R.string.ask_end_most
-            AskToEndGroup.Games -> R.string.ask_end_games
-            AskToEndGroup.MindBody -> R.string.ask_end_mind_body
+            AskToEndGroup.Most -> Res.string.ask_end_most
+            AskToEndGroup.Games -> Res.string.ask_end_games
+            AskToEndGroup.MindBody -> Res.string.ask_end_mind_body
         },
     )
 
     fun note(group: AskToEndGroup, strings: Strings = Strings.app): String = strings.get(
         when (group) {
-            AskToEndGroup.Most -> R.string.ask_end_most_note
-            AskToEndGroup.Games -> R.string.ask_end_games_note
-            AskToEndGroup.MindBody -> R.string.ask_end_mind_body_note
+            AskToEndGroup.Most -> Res.string.ask_end_most_note
+            AskToEndGroup.Games -> Res.string.ask_end_games_note
+            AskToEndGroup.MindBody -> Res.string.ask_end_mind_body_note
         },
     )
 }
@@ -93,11 +92,11 @@ fun WorkoutSettingsScreen(
     // The group whose time is being picked, by name so it survives a rotation.
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.ask_end_page_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.ask_end_page_title), onBack) }
         item {
-            PageGroup(heading = stringResource(R.string.ask_end_section), footnote = stringResource(R.string.ask_end_footnote)) {
+            PageGroup(heading = stringResource(Res.string.ask_end_section), footnote = stringResource(Res.string.ask_end_footnote)) {
                 SwitchRow(
-                    stringResource(R.string.ask_end_switch), stringResource(R.string.ask_end_switch_note), askToEnd.on,
+                    stringResource(Res.string.ask_end_switch), stringResource(Res.string.ask_end_switch_note), askToEnd.on,
                     { on -> onAskToEnd(askToEnd.copy(on = on)) },
                     divider = false,
                 )
@@ -107,10 +106,10 @@ fun WorkoutSettingsScreen(
             }
         }
         item {
-            PageGroup(heading = stringResource(R.string.ask_end_during)) {
+            PageGroup(heading = stringResource(Res.string.ask_end_during)) {
                 NavRow(
                     HeartZonesCopy.TITLE,
-                    maxHeartRate?.let { stringResource(R.string.ask_end_zones_max, it) },
+                    maxHeartRate?.let { stringResource(Res.string.ask_end_zones_max, it) },
                     onClick = onHeartZones, divider = false,
                 )
             }
@@ -148,13 +147,13 @@ private fun GroupRow(group: AskToEndGroup, minutes: Int?, onClick: () -> Unit) {
 private fun AskToEndSheet(title: String, minutes: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
     val choices = AskToEnd.CHOICES + AskToEnd.OFF
     var picked by rememberSaveable { mutableIntStateOf(minutes ?: AskToEnd.OFF) }
-    val off = stringResource(R.string.ask_end_off)
-    val wheelName = stringResource(R.string.ask_end_wheel)
+    val off = stringResource(Res.string.ask_end_off)
+    val wheelName = stringResource(Res.string.ask_end_wheel)
     HaloSheet(
         onDismiss, title,
         footer = {
             ButtonPair(
-                stringResource(R.string.you_action_cancel), onDismiss, stringResource(R.string.you_action_save),
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save),
                 { onSave(picked.takeIf { it != AskToEnd.OFF }) },
             )
         },
@@ -165,7 +164,7 @@ private fun AskToEndSheet(title: String, minutes: Int?, onSave: (Int?) -> Unit, 
                 Modifier.width(WheelWidth).semantics { contentDescription = wheelName },
             )
             Text(
-                stringResource(R.string.you_unit_min),
+                stringResource(Res.string.you_unit_min),
                 Modifier.padding(start = Space.S16).alpha(if (picked == AskToEnd.OFF) 0f else 1f),
                 color = GlowType.noteColor, style = GlowType.body,
             )

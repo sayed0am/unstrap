@@ -1,14 +1,13 @@
 package org.openstrap.app.presentation
 
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.openstrap.ui.words.*
 
 /*
  * The first nights (spec 4.3): what a card says before there's a night to score, and what leads the waking hero.
  */
 
 /** What a card waiting for the first night says in place of its value (spec 4.3). */
-val AFTER_FIRST_NIGHT: String get() = Strings.app.get(R.string.core_first_night_after)
+val AFTER_FIRST_NIGHT: String get() = Strings.app.get(Res.string.core_first_night_after)
 
 /** What leads the waking hero: Recovery, or Charge when there was no sleep to score (spec 4.3). */
 enum class WakingLead { Recovery, Charge }

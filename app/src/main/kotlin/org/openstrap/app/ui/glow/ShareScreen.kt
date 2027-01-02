@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.ui.theme.GlowType
 import android.content.ClipData
@@ -52,7 +53,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -62,7 +62,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.openstrap.app.R
 import org.openstrap.app.presentation.EarnedLine
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
@@ -71,6 +70,7 @@ import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Route
+import org.openstrap.ui.words.*
 
 /*
  * The share screen (workouts spec 2.9, boards ShareRun to ShareGame): the workout's story card, a photo of yours
@@ -211,15 +211,15 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
             run {
                 val saveLabel = stringResource(
                     when (saved) {
-                        true -> R.string.glow_share_saved
-                        false -> R.string.glow_share_not_saved
-                        null -> R.string.glow_save
+                        true -> Res.string.glow_share_saved
+                        false -> Res.string.glow_share_not_saved
+                        null -> Res.string.glow_save
                     },
                 )
                 // Not while the photo is still being read (the card would save without it) or another export is running.
                 val ready = canExport && export == null
                 ButtonPair(
-                    saveLabel, { if (ready) save() }, stringResource(R.string.glow_share), { if (ready) export = Export.Share },
+                    saveLabel, { if (ready) save() }, stringResource(Res.string.glow_share), { if (ready) export = Export.Share },
                     size = HaloButtonSize.Main,
                     leftIcon = if (saved == true) AppIcons.Tick02 else AppIcons.DownloadSimple, rightIcon = AppIcons.UploadSimple,
                     leftEnabled = canExport, rightEnabled = canExport,
@@ -228,9 +228,9 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
         }) {
         // Close on the left, the title in the middle (board ShareRun).
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
-            val close = stringResource(R.string.glow_close)
+            val close = stringResource(Res.string.glow_close)
             Box(Modifier.align(Alignment.CenterStart)) { HaloIconButton(AppIcons.X, close, onClose) }
-            Text(stringResource(R.string.glow_share), color = Color.White, style = GlowType.pageTitle, maxLines = 1)
+            Text(stringResource(Res.string.glow_share), color = Color.White, style = GlowType.pageTitle, maxLines = 1)
             // The picture for Save and Share: the same card at 1080 by 1920, recorded but never drawn on screen.
             if (export != null) Box(
                 Modifier.layout { measurable, _ ->
@@ -258,19 +258,19 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                 Spacer(Modifier.height(Space.S12))
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                     HaloChip(
-                        stringResource(if (photo != null) R.string.glow_share_change_photo else R.string.glow_share_add_photo),
+                        stringResource(if (photo != null) Res.string.glow_share_change_photo else Res.string.glow_share_add_photo),
                         { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, icon = AppIcons.Image,
                         size = ChipSize.Main,
                     )
                     // Remove sits beside Change in red (board HaloSharePhoto).
                     if (photo != null) HaloButton(
-                        stringResource(R.string.glow_share_remove_photo), { photoUri = null },
+                        stringResource(Res.string.glow_share_remove_photo), { photoUri = null },
                         size = HaloButtonSize.Card, variant = HaloButtonVariant.Destructive, icon = AppIcons.X,
                     )
                 }
                 if (photoState is SharePhoto.Failed) {
                     Text(
-                        stringResource(R.string.glow_share_photo_failed),
+                        stringResource(Res.string.glow_share_photo_failed),
                         color = Ink.Secondary, style = GlowType.secondary,
                         modifier = Modifier.padding(top = Space.S8),
                     )
@@ -285,15 +285,15 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(R.string.glow_share_route), color = GlowType.noteColor, style = GlowType.body,
+                        stringResource(Res.string.glow_share_route), color = GlowType.noteColor, style = GlowType.body,
                         maxLines = 1, modifier = Modifier.width(70.dp),
                     )
                     val routes = StoryRoute.entries
                     val routeNames = routes.map {
                         stringResource(
                             when (it) {
-                                StoryRoute.Off -> R.string.glow_share_route_off
-                                StoryRoute.Line -> R.string.glow_share_route_line
+                                StoryRoute.Off -> Res.string.glow_share_route_off
+                                StoryRoute.Line -> Res.string.glow_share_route_line
                             },
                         )
                     }
@@ -301,8 +301,8 @@ private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: Str
                 }
                 // The card gives the switch row the same sides as the Route row above.
                 if (routeMode == StoryRoute.Line) SwitchRow(
-                    stringResource(R.string.glow_share_hide_ends),
-                    stringResource(R.string.glow_share_hide_ends_note, StoryRouteShape.HIDE_M.toInt()),
+                    stringResource(Res.string.glow_share_hide_ends),
+                    stringResource(Res.string.glow_share_hide_ends_note, StoryRouteShape.HIDE_M.toInt()),
                     hideEnds, { hideEnds = it }, divider = true,
                 )
             }

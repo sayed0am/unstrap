@@ -2,12 +2,11 @@ package org.openstrap.app.presentation
 
 import java.time.ZoneId
 import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepEdits
 import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.settings.Goals
+import org.openstrap.ui.words.*
 
 /*
  * Text the data package used to write itself (audit finding A10). Data now hands over values only, and the screens
@@ -18,22 +17,22 @@ import org.openstrap.core.settings.Goals
 object RecoveryCopy {
     fun detail(d: Recovery.Detail, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = when (d) {
         is Recovery.Detail.Hrv ->
-            strings.format(R.string.core_data_recovery_hrv, whole(d.ms, locale), Signed.of(d.percentVsUsual, locale))
+            strings.format(Res.string.core_data_recovery_hrv, whole(d.ms, locale), Signed.of(d.percentVsUsual, locale))
         is Recovery.Detail.RestingHr ->
-            strings.format(R.string.core_data_recovery_resting_hr, whole(d.bpm, locale), Signed.of(d.vsUsual, 0, locale))
-        is Recovery.Detail.Asleep -> strings.format(R.string.core_data_recovery_asleep, minutes(d.minutes, locale))
-        is Recovery.Detail.SleepShortfall -> if (d.minutes == 0) strings.get(R.string.core_data_recovery_no_shortfall)
-        else strings.format(R.string.core_data_recovery_shortfall, minutes(d.minutes, locale))
+            strings.format(Res.string.core_data_recovery_resting_hr, whole(d.bpm, locale), Signed.of(d.vsUsual, 0, locale))
+        is Recovery.Detail.Asleep -> strings.format(Res.string.core_data_recovery_asleep, minutes(d.minutes, locale))
+        is Recovery.Detail.SleepShortfall -> if (d.minutes == 0) strings.get(Res.string.core_data_recovery_no_shortfall)
+        else strings.format(Res.string.core_data_recovery_shortfall, minutes(d.minutes, locale))
         is Recovery.Detail.LowestHeartRate ->
-            strings.format(R.string.core_data_recovery_lowest_hr, minutes(d.minutesBeforeWaking, locale))
-        is Recovery.Detail.Temperature -> strings.format(R.string.core_data_recovery_temperature, Signed.of(d.vsUsual, 1, locale))
-        is Recovery.Detail.Breathing -> strings.format(R.string.core_data_recovery_breathing, Signed.of(d.vsUsual, 1, locale))
+            strings.format(Res.string.core_data_recovery_lowest_hr, minutes(d.minutesBeforeWaking, locale))
+        is Recovery.Detail.Temperature -> strings.format(Res.string.core_data_recovery_temperature, Signed.of(d.vsUsual, 1, locale))
+        is Recovery.Detail.Breathing -> strings.format(Res.string.core_data_recovery_breathing, Signed.of(d.vsUsual, 1, locale))
         is Recovery.Detail.BloodOxygen -> strings.format(
-            R.string.core_data_recovery_blood_oxygen,
+            Res.string.core_data_recovery_blood_oxygen,
             whole(Math.round(d.percent), locale),
             Signed.of(d.vsUsual, 1, locale),
         )
-        is Recovery.Detail.Load -> strings.format(R.string.core_data_recovery_load, whole(d.yesterday, locale), whole(d.usual, locale))
+        is Recovery.Detail.Load -> strings.format(Res.string.core_data_recovery_load, whole(d.yesterday, locale), whole(d.usual, locale))
     }
 
     private fun whole(n: Int, locale: Locale) = String.format(locale, "%d", n)
@@ -50,15 +49,15 @@ object SleepEditCopy {
         locale: Locale = Locale.getDefault(),
         strings: Strings = Strings.app,
     ): String = when (p) {
-        SleepEdits.Problem.WakeBeforeSleep -> strings.get(R.string.core_data_edit_wake_before_sleep)
+        SleepEdits.Problem.WakeBeforeSleep -> strings.get(Res.string.core_data_edit_wake_before_sleep)
         is SleepEdits.Problem.TooShort ->
-            strings.get(if (p.nap) R.string.core_data_edit_nap_too_short else R.string.core_data_edit_sleep_too_short)
+            strings.get(if (p.nap) Res.string.core_data_edit_nap_too_short else Res.string.core_data_edit_sleep_too_short)
         is SleepEdits.Problem.TooLong ->
-            strings.get(if (p.nap) R.string.core_data_edit_nap_too_long else R.string.core_data_edit_sleep_too_long)
-        SleepEdits.Problem.Future -> strings.get(R.string.core_data_edit_future)
-        SleepEdits.Problem.TooFarFromStrap -> strings.get(R.string.core_data_edit_too_far)
+            strings.get(if (p.nap) Res.string.core_data_edit_nap_too_long else Res.string.core_data_edit_sleep_too_long)
+        SleepEdits.Problem.Future -> strings.get(Res.string.core_data_edit_future)
+        SleepEdits.Problem.TooFarFromStrap -> strings.get(Res.string.core_data_edit_too_far)
         is SleepEdits.Problem.RunsInto -> strings.format(
-            if (p.nap) R.string.core_data_edit_runs_into_nap else R.string.core_data_edit_runs_into_sleep,
+            if (p.nap) Res.string.core_data_edit_runs_into_nap else Res.string.core_data_edit_runs_into_sleep,
             TimeOfDay.format(p.start, zone, use24Hour, locale),
         )
     }
@@ -68,21 +67,21 @@ object SleepEditCopy {
 object Vo2maxCopy {
     fun reason(w: Vo2max.Withheld, strings: Strings = Strings.app): String = strings.get(
         when (w) {
-            Vo2max.Withheld.Age -> R.string.core_data_vo2_needs_age
-            Vo2max.Withheld.Sex -> R.string.core_data_vo2_needs_sex
-            Vo2max.Withheld.Body -> R.string.core_data_vo2_needs_body
-            Vo2max.Withheld.Activity -> R.string.core_data_vo2_needs_activity
-            Vo2max.Withheld.Medication -> R.string.core_data_vo2_medication
-            Vo2max.Withheld.RestingHr -> R.string.core_data_vo2_needs_resting_hr
+            Vo2max.Withheld.Age -> Res.string.core_data_vo2_needs_age
+            Vo2max.Withheld.Sex -> Res.string.core_data_vo2_needs_sex
+            Vo2max.Withheld.Body -> Res.string.core_data_vo2_needs_body
+            Vo2max.Withheld.Activity -> Res.string.core_data_vo2_needs_activity
+            Vo2max.Withheld.Medication -> Res.string.core_data_vo2_medication
+            Vo2max.Withheld.RestingHr -> Res.string.core_data_vo2_needs_resting_hr
         },
     )
 
     fun band(b: Vo2max.Friend.Band, strings: Strings = Strings.app): String = when (b) {
-        Vo2max.Friend.Band.Below30 -> strings.get(R.string.core_data_vo2_band_below_30)
-        Vo2max.Friend.Band.P30to50 -> strings.get(R.string.core_data_vo2_band_30_50)
-        Vo2max.Friend.Band.P50to70 -> strings.get(R.string.core_data_vo2_band_50_70)
-        Vo2max.Friend.Band.P70to90 -> strings.get(R.string.core_data_vo2_band_70_90)
-        Vo2max.Friend.Band.Top10 -> strings.format(R.string.core_data_vo2_band_top_10, TOP_BAND_PERCENT)
+        Vo2max.Friend.Band.Below30 -> strings.get(Res.string.core_data_vo2_band_below_30)
+        Vo2max.Friend.Band.P30to50 -> strings.get(Res.string.core_data_vo2_band_30_50)
+        Vo2max.Friend.Band.P50to70 -> strings.get(Res.string.core_data_vo2_band_50_70)
+        Vo2max.Friend.Band.P70to90 -> strings.get(Res.string.core_data_vo2_band_70_90)
+        Vo2max.Friend.Band.Top10 -> strings.format(Res.string.core_data_vo2_band_top_10, TOP_BAND_PERCENT)
     }
 
     /** The top band's share of people, as its name says it. */
@@ -96,14 +95,14 @@ object Vo2maxCopy {
      * "to 45 ml/kg/min", since the dots draw digits only and a range never takes a dash.
      */
     fun estimateHero(low: Int, high: Int, strings: Strings = Strings.app): Pair<String, String> =
-        dotFormat("%d", low) to strings.format(R.string.core_data_vo2_estimate_rest, Units.count(high))
+        dotFormat("%d", low) to strings.format(Res.string.core_data_vo2_estimate_rest, Units.count(high))
 }
 
 /** The goals sheet's words. */
 object GoalCopy {
     /** "8,000 steps, 300 active kcal, 8 h sleep, 10 active hours", the numbers in the phone's language. */
     fun summary(g: Goals, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String = strings.format(
-        R.string.core_data_goal_summary,
+        Res.string.core_data_goal_summary,
         Units.count(g.steps.toLong(), locale),
         Units.count(g.calories.toLong(), locale),
         Units.duration(g.sleepSeconds, locale),
@@ -113,7 +112,7 @@ object GoalCopy {
     /** Under the calorie field when a typed value is outside [range]: "Pick a number from 200 to 3,000". */
     fun outOfRange(range: IntRange, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
         strings.format(
-            R.string.core_data_goal_out_of_range,
+            Res.string.core_data_goal_out_of_range,
             Units.count(range.first.toLong(), locale),
             Units.count(range.last.toLong(), locale),
         )

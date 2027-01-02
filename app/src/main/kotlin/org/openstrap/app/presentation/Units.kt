@@ -1,8 +1,6 @@
 package org.openstrap.app.presentation
 
-import androidx.annotation.StringRes
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.core.settings.UnitSetting
 import org.openstrap.core.settings.UnitSystem
 import java.time.Instant
@@ -15,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
+import org.openstrap.ui.words.*
 
 /**
  * How the app writes a unit, one style each, as decided at the wave 3 design gate
@@ -90,20 +89,19 @@ object Units {
      * the unit apart from its number ask here, none writes "km" itself.
      */
     fun majorUnit(strings: Strings = Strings.app): String =
-        strings.get(if (isImperial) R.string.core_unit_label_mi else R.string.core_unit_label_km)
+        strings.get(if (isImperial) Res.string.core_unit_label_mi else Res.string.core_unit_label_km)
 
     fun minorUnit(strings: Strings = Strings.app): String =
-        strings.get(if (isImperial) R.string.core_unit_label_ft else R.string.core_unit_label_m)
+        strings.get(if (isImperial) Res.string.core_unit_label_ft else Res.string.core_unit_label_m)
 
     fun paceUnit(strings: Strings = Strings.app): String =
-        strings.get(if (isImperial) R.string.core_unit_label_per_mi else R.string.core_unit_label_per_km)
+        strings.get(if (isImperial) Res.string.core_unit_label_per_mi else Res.string.core_unit_label_per_km)
 
     fun speedUnit(strings: Strings = Strings.app): String =
-        strings.get(if (isImperial) R.string.core_unit_label_mph else R.string.core_unit_label_kmh)
+        strings.get(if (isImperial) Res.string.core_unit_label_mph else Res.string.core_unit_label_kmh)
 
     /** The string for the system in force: [metric] in km, [miles] in miles, for a sentence with its unit inside. */
-    @StringRes
-    fun res(@StringRes metric: Int, @StringRes miles: Int): Int = if (isImperial) miles else metric
+    fun res(metric: StringResource, miles: StringResource): StringResource = if (isImperial) miles else metric
 
     /** A distance as a number and its unit apart, "5.21" and "km" or "820" and "m". */
     data class Figure(val number: String, val unit: String)
@@ -131,16 +129,16 @@ object Units {
     ): String? {
         if (meters < SHOWN_FROM_METERS) return null
         val text = if (isMajor(meters)) {
-            strings.format(if (isImperial) R.string.core_unit_mi else R.string.core_unit_km, major(meters, precision, locale))
+            strings.format(if (isImperial) Res.string.core_unit_mi else Res.string.core_unit_km, major(meters, precision, locale))
         } else {
-            strings.format(if (isImperial) R.string.core_unit_ft else R.string.core_unit_meters, minor(meters, locale))
+            strings.format(if (isImperial) Res.string.core_unit_ft else Res.string.core_unit_meters, minor(meters, locale))
         }
         return if (fromSteps) FROM_STEPS + text else text
     }
 
     /** [meters] in the small unit whatever its size, with none of [distance]'s floor: "0 m", "8 m", "528 ft". */
     fun minorText(meters: Float, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String =
-        strings.format(if (isImperial) R.string.core_unit_ft else R.string.core_unit_meters, minor(meters, locale))
+        strings.format(if (isImperial) Res.string.core_unit_ft else Res.string.core_unit_meters, minor(meters, locale))
 
     /** [meters] as a number and its unit drawn apart: "5.21" "km", "820" "m", "3.11" "mi", "528" "ft". Null under [SHOWN_FROM_METERS]. */
     fun figure(
@@ -208,9 +206,9 @@ object Units {
         val m = minutes % MINUTES_PER_HOUR
         // The numbers are written in [locale] here, so a caller's locale wins over the app's language for digits.
         return when {
-            h == 0L -> strings.format(R.string.core_unit_minutes, String.format(locale, "%d", m))
-            m == 0L -> strings.format(R.string.core_unit_hours, String.format(locale, "%d", h))
-            else -> strings.format(R.string.core_unit_hours_minutes, String.format(locale, "%d", h), String.format(locale, "%02d", m))
+            h == 0L -> strings.format(Res.string.core_unit_minutes, String.format(locale, "%d", m))
+            m == 0L -> strings.format(Res.string.core_unit_hours, String.format(locale, "%d", h))
+            else -> strings.format(Res.string.core_unit_hours_minutes, String.format(locale, "%d", h), String.format(locale, "%02d", m))
         }
     }
 
@@ -228,9 +226,9 @@ object Units {
     fun length(seconds: Long, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String {
         val s = seconds.coerceAtLeast(0)
         return when {
-            s < MINUTE -> strings.format(R.string.core_unit_seconds, String.format(locale, "%d", s))
+            s < MINUTE -> strings.format(Res.string.core_unit_seconds, String.format(locale, "%d", s))
             s < HOUR -> strings.format(
-                R.string.core_unit_minutes_seconds, String.format(locale, "%d", s / MINUTE), String.format(locale, "%02d", s % MINUTE),
+                Res.string.core_unit_minutes_seconds, String.format(locale, "%d", s / MINUTE), String.format(locale, "%02d", s % MINUTE),
             )
             else -> duration(s, locale, strings)
         }
@@ -299,7 +297,7 @@ object Pace {
 
     /** A pace with its unit, "5:24/km" or "8:40/mi", null as for [clock]. */
     fun text(secondsPerKm: Double?, locale: Locale = Locale.getDefault(), strings: Strings = Strings.app): String? =
-        clock(secondsPerKm, locale)?.let { strings.format(Units.res(R.string.core_unit_pace, R.string.core_unit_pace_mi), it) }
+        clock(secondsPerKm, locale)?.let { strings.format(Units.res(Res.string.core_unit_pace, Res.string.core_unit_pace_mi), it) }
 }
 
 /** A time of day, decision 4 in [Units]: every clock in the app follows the phone's 12 or 24 hour setting through here. */

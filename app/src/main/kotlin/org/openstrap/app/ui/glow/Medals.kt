@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.jetbrains.compose.resources.StringResource
 import org.openstrap.ui.theme.GlowType
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -29,13 +29,13 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.SportColors
 import org.openstrap.core.scores.Rewards
+import org.openstrap.ui.words.*
 
 /*
  * The badges and personal bests as tokens (rules A1, boards HaloGoalsBests and HaloAllBadges): a badge is a medal, a tile
@@ -158,14 +158,14 @@ internal class BadgeArt(
     val emblem: Emblem?,
     val labelled: Boolean = false,
     val ink: Color = RewardLime,
-    @StringRes val how: Int? = null,
+    val how: StringResource? = null,
     val steps: Boolean = false,
 )
 
 /** Every badge's art, by id: the one place its picture, label, colour, how-text and steps flag are set. */
 private val BADGE_ART: Map<String, BadgeArt> = mapOf(
-    "first_workout" to BadgeArt(Emblems.Sunrise, how = R.string.core_badge_how_first_workout),
-    "first_10k_steps" to BadgeArt(Emblems.Steps, labelled = true, how = R.string.core_badge_how_first_10k_steps, steps = true),
+    "first_workout" to BadgeArt(Emblems.Sunrise, how = Res.string.core_badge_how_first_workout),
+    "first_10k_steps" to BadgeArt(Emblems.Steps, labelled = true, how = Res.string.core_badge_how_first_10k_steps, steps = true),
     "workouts_10" to BadgeArt(Emblems.RankOne, labelled = true),
     "workouts_50" to BadgeArt(Emblems.RankTwo, labelled = true),
     "workouts_100" to BadgeArt(Emblems.RankThree, labelled = true),
@@ -173,21 +173,21 @@ private val BADGE_ART: Map<String, BadgeArt> = mapOf(
     "km_100" to BadgeArt(Emblems.Road, labelled = true),
     "km_500" to BadgeArt(Emblems.Road, labelled = true),
     "km_1000" to BadgeArt(Emblems.Road, labelled = true),
-    "steps_1m" to BadgeArt(Emblems.Steps, labelled = true, how = R.string.core_badge_how_steps_1m, steps = true),
-    GOAL_FIRST to BadgeArt(Emblems.Check, how = R.string.core_badge_how_goal_first),
+    "steps_1m" to BadgeArt(Emblems.Steps, labelled = true, how = Res.string.core_badge_how_steps_1m, steps = true),
+    GOAL_FIRST to BadgeArt(Emblems.Check, how = Res.string.core_badge_how_goal_first),
     "goal_4" to BadgeArt(null, labelled = true),
     "goal_12" to BadgeArt(null, labelled = true),
     "goal_26" to BadgeArt(null, labelled = true),
     "goal_52" to BadgeArt(null, labelled = true),
-    "first_run" to BadgeArt(Emblems.Runner, how = R.string.core_badge_how_first_run),
-    "first_5k" to BadgeArt(Emblems.Finish, labelled = true, how = R.string.core_badge_how_first_5k),
-    "first_10k" to BadgeArt(Emblems.Finish, labelled = true, how = R.string.core_badge_how_first_10k),
-    "first_indoor" to BadgeArt(Emblems.Indoor, ink = IndoorInk, how = R.string.core_badge_how_first_indoor),
-    "first_log" to BadgeArt(Emblems.Barbell, ink = StrengthInk, how = R.string.core_badge_how_first_log),
-    "first_tabata" to BadgeArt(Emblems.Interval, ink = IntervalInk, how = R.string.core_badge_how_first_tabata),
-    "first_reps" to BadgeArt(Emblems.Track, how = R.string.core_badge_how_first_reps),
-    "first_mind" to BadgeArt(Emblems.Lotus, ink = MindInk, how = R.string.core_badge_how_first_mind),
-    "first_game" to BadgeArt(Emblems.Ball, ink = GamesInk, how = R.string.core_badge_how_first_game),
+    "first_run" to BadgeArt(Emblems.Runner, how = Res.string.core_badge_how_first_run),
+    "first_5k" to BadgeArt(Emblems.Finish, labelled = true, how = Res.string.core_badge_how_first_5k),
+    "first_10k" to BadgeArt(Emblems.Finish, labelled = true, how = Res.string.core_badge_how_first_10k),
+    "first_indoor" to BadgeArt(Emblems.Indoor, ink = IndoorInk, how = Res.string.core_badge_how_first_indoor),
+    "first_log" to BadgeArt(Emblems.Barbell, ink = StrengthInk, how = Res.string.core_badge_how_first_log),
+    "first_tabata" to BadgeArt(Emblems.Interval, ink = IntervalInk, how = Res.string.core_badge_how_first_tabata),
+    "first_reps" to BadgeArt(Emblems.Track, how = Res.string.core_badge_how_first_reps),
+    "first_mind" to BadgeArt(Emblems.Lotus, ink = MindInk, how = Res.string.core_badge_how_first_mind),
+    "first_game" to BadgeArt(Emblems.Ball, ink = GamesInk, how = Res.string.core_badge_how_first_game),
 )
 
 /** [id]'s art row, or null for an id the table doesn't know. */

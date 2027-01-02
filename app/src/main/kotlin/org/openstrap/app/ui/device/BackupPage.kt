@@ -8,9 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import org.openstrap.app.R
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
@@ -34,6 +33,7 @@ import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
 import kotlinx.datetime.toJavaLocalDate
+import org.openstrap.ui.words.*
 
 /**
  * The Backup page, from the You page, in one panel: automatic backup (the switch, with the last backup or why it failed
@@ -64,48 +64,48 @@ fun BackupPage(
     var sheet by rememberSaveable { mutableStateOf<BackupSheet?>(null) }
     val toggle = { on: Boolean -> if (on) onTurnOn() else onTurnOff() }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
-        item { HaloPageHeader(stringResource(R.string.you_backup_title), onBack) }
+        item { HaloPageHeader(stringResource(Res.string.you_backup_title), onBack) }
         // A failed backup is news, so it heads the page as a banner (HaloBackup board, B1).
         state.failed?.let { failure ->
             item {
                 HaloBanner(
-                    BannerKind.Warn, stringResource(R.string.you_backup_banner_failed),
-                    note = BackupCopy.failureShort(failure), action = stringResource(R.string.you_alarms_try_again),
+                    BannerKind.Warn, stringResource(Res.string.you_backup_banner_failed),
+                    note = BackupCopy.failureShort(failure), action = stringResource(Res.string.you_alarms_try_again),
                     onAction = onBackUpNow,
                 )
             }
         }
         // Groups as on the HaloBackup board: the switch, the folder and Back up now; Restore; Save a copy.
         item {
-            PageGroup(footnote = if (state.on) null else stringResource(R.string.you_backup_off_note)) {
+            PageGroup(footnote = if (state.on) null else stringResource(Res.string.you_backup_off_note)) {
                 SwitchRow(
-                    stringResource(R.string.you_backup_automatic), BackupCopy.status(state.copy(failed = null),
+                    stringResource(Res.string.you_backup_automatic), BackupCopy.status(state.copy(failed = null),
                         now), state.on, toggle, divider = false,
                 )
                 if (state.on) {
-                    NavRow(stringResource(R.string.you_backup_folder), BackupCopy.folder(state), onClick = onFolder)
-                    NavRow(stringResource(R.string.you_backup_every), BackupCopy.every(state.every), { sheet = BackupSheet.Every })
+                    NavRow(stringResource(Res.string.you_backup_folder), BackupCopy.folder(state), onClick = onFolder)
+                    NavRow(stringResource(Res.string.you_backup_every), BackupCopy.every(state.every), { sheet = BackupSheet.Every })
                     NavRow(
-                        stringResource(R.string.you_backup_keep), BackupCopy.keep(state.keep),
+                        stringResource(Res.string.you_backup_keep), BackupCopy.keep(state.keep),
                         { onPickKeep(); sheet = BackupSheet.Keep },
                     )
                     ActionRow(
-                        stringResource(if (backingUp) R.string.you_backup_now_running else R.string.you_backup_now), onBackUpNow,
+                        stringResource(if (backingUp) Res.string.you_backup_now_running else Res.string.you_backup_now), onBackUpNow,
                         icon = AppIcons.CloudArrowDown, busy = backingUp,
                     )
                 }
             }
         }
         item {
-            PageGroup(footnote = stringResource(R.string.you_backup_restore_note)) {
+            PageGroup(footnote = stringResource(Res.string.you_backup_restore_note)) {
                 ActionRow(
-                    stringResource(R.string.you_action_restore), onRestore, icon = AppIcons.ArrowCounterClockwise, divider = false,
+                    stringResource(Res.string.you_action_restore), onRestore, icon = AppIcons.ArrowCounterClockwise, divider = false,
                 )
             }
         }
         item {
-            PageGroup(footnote = stringResource(R.string.you_backup_save_copy_note)) {
-                ActionRow(stringResource(R.string.you_backup_save_copy), onSaveCopy, icon = AppIcons.DownloadSimple, divider = false)
+            PageGroup(footnote = stringResource(Res.string.you_backup_save_copy_note)) {
+                ActionRow(stringResource(Res.string.you_backup_save_copy), onSaveCopy, icon = AppIcons.DownloadSimple, divider = false)
             }
         }
     }
@@ -122,13 +122,13 @@ private enum class BackupSheet { Every, Keep }
 @Composable
 private fun EverySheet(initial: BackupEvery, onSave: (BackupEvery) -> Unit, onDismiss: () -> Unit) {
     var picked by rememberSaveable { mutableStateOf(initial) }
-    HaloSheet(onDismiss, stringResource(R.string.you_backup_every), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
+    HaloSheet(onDismiss, stringResource(Res.string.you_backup_every), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
         HaloCard(fill = CardFill.Rows) {
             BackupEvery.entries.forEachIndexed { i, every ->
                 ChoiceRow(
                     BackupCopy.every(every), every == picked, { picked = every }, divider = i > 0,
                     line = stringResource(
-                        if (every == BackupEvery.SYNC) R.string.you_backup_every_sync_line else R.string.you_backup_every_timed_line,
+                        if (every == BackupEvery.SYNC) Res.string.you_backup_every_sync_line else Res.string.you_backup_every_timed_line,
                     ),
                 )
             }
@@ -142,7 +142,7 @@ private fun KeepSheet(state: BackupState, folder: BackupFolder, onSave: (BackupK
     val going = folder.today?.let {
         BackupFiles.goingNext(folder.names, picked.count, it.toJavaLocalDate(), state.every == BackupEvery.SYNC)
     } ?: 0
-    HaloSheet(onDismiss, stringResource(R.string.you_backup_keep), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
+    HaloSheet(onDismiss, stringResource(Res.string.you_backup_keep), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
         HaloCard(fill = CardFill.Rows) {
             BackupKeep.entries.forEachIndexed { i, keep ->
                 ChoiceRow(BackupCopy.keep(keep), keep == picked, { picked = keep }, divider = i > 0)
@@ -150,15 +150,15 @@ private fun KeepSheet(state: BackupState, folder: BackupFolder, onSave: (BackupK
         }
         // Said only for a smaller choice than the one in force.
         if (going > 0 && (picked.count ?: Int.MAX_VALUE) < (state.keep.count ?: Int.MAX_VALUE)) {
-            HaloNote(pluralStringResource(R.plurals.you_backup_keep_going, going, going), color = MetricColors.warn)
+            HaloNote(pluralStringResource(Res.plurals.you_backup_keep_going, going, going), color = MetricColors.warn)
         }
-        HaloNote(stringResource(R.string.you_backup_keep_note))
+        HaloNote(stringResource(Res.string.you_backup_keep_note))
     }
 }
 
 @Composable
 private fun SheetButtons(onCancel: () -> Unit, onSave: () -> Unit) {
-    ButtonPair(stringResource(R.string.you_action_cancel), onCancel, stringResource(R.string.you_action_save), onSave)
+    ButtonPair(stringResource(Res.string.you_action_cancel), onCancel, stringResource(Res.string.you_action_save), onSave)
 }
 
 /** The picker's Downloads view, which lists the newest files first, so a zip just saved is at the top. */
