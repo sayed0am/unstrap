@@ -1,5 +1,7 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.scores.phoneZone
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,9 +14,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.catching
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.WorkoutRecorder
@@ -86,7 +88,7 @@ class WorkoutNotifier(
             w.averageHeartRate?.let { context.getString(R.string.system_saved_average_bpm, it) },
         ).joinToString(", ")
         val cut = cutSeconds(w)
-        val time = TimeOfDay.format(end, java.time.ZoneId.systemDefault())
+        val time = TimeOfDay.format(end, phoneZone())
         val text = if (cut != null) context.getString(R.string.system_saved_cut, facts, time, (cut / 60).toInt()) else facts
         val b = NotificationCompat.Builder(context, SAVED_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_unstrap)

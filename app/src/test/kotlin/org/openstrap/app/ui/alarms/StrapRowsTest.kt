@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.alarms
 
+import org.openstrap.ui.alarms.phoneAlertsSummary
+import org.openstrap.ui.alarms.quietClock
+import org.openstrap.ui.alarms.alarmsSummary
+import org.openstrap.ui.alarms.dotClock
+import org.openstrap.ui.alarms.healthAlertsSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -53,21 +58,21 @@ class StrapRowsTest {
     }
 
     @Test fun `alarm and quiet hour times follow the phone's clock, the dots without letters`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         val locale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
             assertEquals("06:40" to null, dotClock(6, 40, use24Hour = true))
             assertEquals("6:40" to "AM", dotClock(6, 40, use24Hour = false))
             assertEquals("10:00" to "PM", dotClock(22, 0, use24Hour = false))
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             val alarms = listOf(StrapAlarm(0, 6, 40, StrapAlarm.WEEKDAYS, enabled = true))
             assertEquals("6:40 AM, Weekdays", alarmsSummary(AlarmsUiState(most = 10, alarms = alarms)))
             assertEquals("10:00 PM", quietClock(22 * 60))
-            org.openstrap.app.presentation.ClockSetting.use24Hour = true
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = true
             assertEquals("22:00", quietClock(22 * 60))
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
             java.util.Locale.setDefault(locale)
         }
     }

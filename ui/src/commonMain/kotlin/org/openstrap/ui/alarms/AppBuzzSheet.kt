@@ -1,0 +1,91 @@
+package org.openstrap.ui.alarms
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.device.SheetClear
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.ChoiceRow
+import org.openstrap.ui.parts.HaloButton
+import org.openstrap.ui.parts.HaloButtonSize
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.NoteVariant
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
+import org.openstrap.core.settings.AppBuzz
+import org.openstrap.core.settings.BuzzPattern
+import org.openstrap.ui.words.*
+
+/** What a choice is called: a pattern's name as on Buzz pattern. */
+@Composable
+fun choiceName(choice: AppBuzz): String = stringResource(
+    when (choice) {
+        AppBuzz.SAME -> Res.string.you_apps_same
+        AppBuzz.SINGLE -> Res.string.core_settings_buzz_single
+        AppBuzz.DOUBLE -> Res.string.core_settings_buzz_double
+        AppBuzz.TRIPLE -> Res.string.core_settings_buzz_triple
+        AppBuzz.LONG -> Res.string.core_settings_buzz_long
+        AppBuzz.NONE -> Res.string.you_apps_never
+    },
+)
+
+/** The pattern's own choice, for its name. */
+fun BuzzPattern.asChoice(): AppBuzz = when (this) {
+    BuzzPattern.ONE_SHORT -> AppBuzz.SINGLE
+    BuzzPattern.TWO_SHORT -> AppBuzz.DOUBLE
+    BuzzPattern.THREE_SHORT -> AppBuzz.TRIPLE
+    BuzzPattern.ONE_LONG -> AppBuzz.LONG
+}
+
+/** How one app buzzes, with Try it to feel the picked one before it's saved, and Remove to take the app off the list. */
+@Composable
+fun AppBuzzSheet(
+    name: String,
+    initial: AppBuzz,
+    pattern: BuzzPattern,
+    connected: Boolean,
+    tryError: String?,
+    onTry: (AppBuzz) -> Unit,
+    onSave: (AppBuzz) -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var picked by rememberSaveable { mutableStateOf(initial) }
+    HaloSheet(
+        onDismiss, name,
+        action = {
+            HaloButton(
+                stringResource(Res.string.you_apps_try), { onTry(picked) }, size = HaloButtonSize.Small, icon = AppIcons.Vibrate,
+                enabled = connected && picked != AppBuzz.NONE,
+            )
+        },
+        footer = {
+            ButtonPair(
+                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
+            )
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.S8)) {
+            HaloCard(fill = CardFill.Rows) {
+                AppBuzz.entries.forEachIndexed { i, choice ->
+                    ChoiceRow(
+                        choiceName(choice), choice == picked, { picked = choice }, divider = i > 0,
+                        line = if (choice == AppBuzz.SAME) choiceName(pattern.asChoice()) else null,
+                    )
+                }
+            }
+            if (!connected) HaloNote(stringResource(Res.string.you_apps_try_offline), variant = NoteVariant.Footnote)
+            if (tryError != null) HaloNote(tryError, color = MetricColors.warn)
+        }
+        SheetClear(stringResource(Res.string.you_apps_remove), onRemove)
+    }
+}

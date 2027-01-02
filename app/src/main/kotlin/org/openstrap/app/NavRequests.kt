@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Something outside the screens asks the app to show: a notification, a widget, the tile or a launcher shortcut. The
@@ -20,7 +20,7 @@ sealed interface NavRequest {
     /** The strap workout starting at [start] on the Activity tab: an auto-detected workout's notification. */
     data class OpenWorkout(val start: Long) : NavRequest
 
-    /** The screen [route] names ([org.openstrap.app.ui.dashboard.Detail.fromRoute]), for [day] when it is set. */
+    /** The screen [route] names ([org.openstrap.ui.dashboard.Detail.fromRoute]), for [day] when it is set. */
     data class OpenDetail(val route: String, val day: LocalDate?) : NavRequest
 
     /** Today at its root, on today: the Moment widget. */

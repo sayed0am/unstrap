@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.core.content.ContextCompat
-import org.openstrap.app.presentation.ClockSetting
+import org.openstrap.ui.presentation.ClockSetting
 
 /**
  * Keeps [ClockSetting] on the phone's 12 or 24 hour setting, so every time the app writes follows it. Android tells a

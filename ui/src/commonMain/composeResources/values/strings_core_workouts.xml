@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sports (presentation/SportNames.kt): every sport a workout can be, by its full name, on the sport picker, the workout list, the
+  Sports (ui/presentation/SportNames.kt): every sport a workout can be, by its full name, on the sport picker, the workout list, the
   summary, the notification and the widgets. Then the picker's short tile names and the outdoor and indoor switch.
   HYROX is a brand, keep it as is. HIIT is high intensity interval training.
 -->

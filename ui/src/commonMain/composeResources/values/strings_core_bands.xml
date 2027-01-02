@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Where a score falls, as one short status word beside it and under each bar of its scale (presentation/Bands.kt).
+  Where a score falls, as one short status word beside it and under each bar of its scale (ui/presentation/Bands.kt).
   Recovery's words run low to high, as do sleep's. Load is the training load, a name the app keeps capitalised.
 -->
 <resources>

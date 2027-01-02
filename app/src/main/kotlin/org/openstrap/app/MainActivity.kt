@@ -1,10 +1,17 @@
 package org.openstrap.app
 
+import org.openstrap.app.ui.debug.debugRecoveryScore
+import org.openstrap.ui.phone.LocalRecoveryToTry
+import org.openstrap.app.ui.root.AndroidPhone
+import org.openstrap.app.ui.map.MapLibreWorkoutMap
+import org.openstrap.ui.workout.LocalWorkoutMap
+import org.openstrap.ui.phone.LocalPhone
+import org.openstrap.core.scores.today
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -39,14 +46,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import dev.chrisbanes.haze.rememberHazeState
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.openstrap.app.data.daily
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.WorkoutLocation
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.shortcuts.AppShortcutPublisher
 import org.openstrap.ui.parts.FloatingNavBar
 import org.openstrap.ui.parts.FloatingNavRail
@@ -57,25 +63,23 @@ import org.openstrap.ui.parts.LocalGlassHost
 import org.openstrap.ui.parts.LocalGrowOrigin
 import org.openstrap.ui.parts.SideBySideWidth
 import org.openstrap.ui.parts.rememberGrowProgress
-import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.LocalGoals
-import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.dashboard.Reselect
-import org.openstrap.app.ui.dashboard.STALE_AFTER_S
-import org.openstrap.app.ui.dashboard.StrapPreview
-import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.dashboard.select
-import org.openstrap.app.ui.dashboard.syncStopped
-import org.openstrap.app.ui.glow.LiveHeroHooks
-import org.openstrap.app.ui.glow.LocalHideTabBar
-import org.openstrap.app.ui.glow.TodayStrap
+import org.openstrap.ui.dashboard.DataPreview
+import org.openstrap.ui.dashboard.LocalGoals
+import org.openstrap.ui.dashboard.LocalHeartZones
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.STALE_AFTER_S
+import org.openstrap.ui.dashboard.StrapPreview
+import org.openstrap.ui.dashboard.syncStopped
+import org.openstrap.ui.today.LiveHeroHooks
+import org.openstrap.ui.phone.LocalHideTabBar
+import org.openstrap.ui.today.TodayStrap
 import org.openstrap.ui.drawing.LocalPlainNumbers
 import org.openstrap.app.ui.root.AddWorkoutHost
 import org.openstrap.app.ui.root.AllMetricsHost
 import org.openstrap.app.ui.root.AppNavState
 import org.openstrap.app.ui.root.BackResult
 import org.openstrap.app.ui.root.BluetoothBlockedDialog
-import org.openstrap.app.ui.root.DebugPreviews
+import org.openstrap.ui.root.DebugPreviews
 import org.openstrap.app.ui.root.DetailHost
 import org.openstrap.app.ui.root.DeviceMessages
 import org.openstrap.app.ui.root.GoalsSheetHost
@@ -90,7 +94,7 @@ import org.openstrap.app.ui.root.PageHooks
 import org.openstrap.app.ui.root.PagesOverTab
 import org.openstrap.app.ui.root.SaveStretchHost
 import org.openstrap.app.ui.root.ScrollRequests
-import org.openstrap.app.ui.root.SyncSkippedToast
+import org.openstrap.ui.root.SyncSkippedToast
 import org.openstrap.app.ui.root.Tab
 import org.openstrap.app.ui.root.TabletopTop
 import org.openstrap.app.ui.root.TabsPager
@@ -110,7 +114,7 @@ import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.ui.theme.OpenStrapTheme
-import org.openstrap.app.ui.workout.LiveGlanceViewModel
+import org.openstrap.ui.workout.LiveGlanceViewModel
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.device.DeviceViewModel
@@ -143,9 +147,15 @@ class MainActivity : ComponentActivity() {
         // pile the old request on top of where the user had got to.
         if (savedInstanceState == null && !launchedFromHistory(intent)) showWorkoutFromIntent()
         setContent {
+            val phone = remember { AndroidPhone(this, container) }
             val plainNumbers by container.settings.plainNumbers.collectAsStateWithLifecycle(false)
             OpenStrapTheme {
-                CompositionLocalProvider(LocalPlainNumbers provides plainNumbers) {
+                CompositionLocalProvider(
+                    LocalPlainNumbers provides plainNumbers,
+                    LocalPhone provides phone,
+                    LocalWorkoutMap provides MapLibreWorkoutMap,
+                    LocalRecoveryToTry provides debugRecoveryScore(),
+                ) {
                     AppRoot(container, navRequests, previews, pendingStrap)
                 }
             }
@@ -228,7 +238,7 @@ class MainActivity : ComponentActivity() {
             navRequests.send(NavRequest.OpenUpdates)
         }
         intent.getStringExtra(EXTRA_OPEN_METRIC)?.let { route ->
-            val day = intent.getStringExtra(EXTRA_METRIC_DAY)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+            val day = intent.getStringExtra(EXTRA_METRIC_DAY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             intent.removeExtra(EXTRA_OPEN_METRIC)
             intent.removeExtra(EXTRA_METRIC_DAY)
             navRequests.send(NavRequest.OpenDetail(route, day))
@@ -280,7 +290,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_READY_PICK = "ready_pick"
         const val EXTRA_OPEN_WORKOUT = "open_workout"
 
-        /** A metric's detail by [org.openstrap.app.presentation.Metric] name ("Hrv"), or "Recovery" or "Sleep". */
+        /** A metric's detail by [org.openstrap.ui.presentation.Metric] name ("Hrv"), or "Recovery" or "Sleep". */
         const val EXTRA_OPEN_METRIC = "open_metric"
 
         /** The day for [EXTRA_OPEN_METRIC], as an ISO date ("2026-10-23"); without it the day showing stays. */
@@ -441,7 +451,7 @@ private fun AppRoot(
             firmwareInstalling = firmwareInstalling,
             firmwareClosed = firmwareVm::reset,
             selectDay = dayVm::select,
-            today = { dayVm.select(LocalDate.now()) },
+            today = { dayVm.select(today()) },
             strapOpened = { growFrom = growOrigin.take() },
             showWorkout = { container.workout.minimized.value = false },
         ),
@@ -465,8 +475,8 @@ private fun AppRoot(
     // to the tab before, then to Today. On Today looking at a past day, back first returns to today. Only Today's back
     // leaves the app.
     val subScreenOpen = nav.stack(nav.current).isNotEmpty() || nav.pages.isNotEmpty()
-    val now = LocalDate.now()
-    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.javaDate != now)) {
+    val now = today()
+    OnBack(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.date != now)) {
         if (nav.back(firmwareInstalling(), running != null) == BackResult.AtHome) dayVm.select(now)
     }
     // Back handlers on tabs that aren't showing (they stay composed, stacks and all) answer to a dispatcher nobody

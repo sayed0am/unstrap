@@ -125,7 +125,7 @@
     <string name="you_pair_address_invalid">The Bluetooth address should look like C8:0F:10:AB:CD:EF. Scan to fill it in.</string>
     <string name="you_pair_no_key">Zepp sent no auth key. Check the strap is still linked, then sign in again.</string>
     <!-- Debug builds only. -->
-    <string name="you_strap_sample_loaded">Loaded a week of sample data.</string>
+    <string name="you_strap_sample_loaded">Loaded two weeks of sample data.</string>
     <!-- Android's prompt to keep the strap connected was turned down. -->
     <string name="you_strap_not_linked">Background connection isn't allowed. You can turn off battery optimisation for unstrap instead.</string>
     <string name="you_strap_buzz_failed">Couldn't buzz the strap.</string>

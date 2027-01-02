@@ -1,5 +1,6 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.BodySignalsCopy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

@@ -1,9 +1,11 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.core.scores.minusDays
+import kotlin.time.Duration.Companion.minutes
 import androidx.lifecycle.viewModelScope
 import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.Collections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +31,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.Today
-import org.openstrap.app.data.of
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.endMain
@@ -96,7 +96,7 @@ class WorkoutsViewModelThreadsTest {
 
     private fun vm(profile: Flow<UserProfile> = flowOf(profile()), onTestTime: Boolean = false): WorkoutsViewModel {
         val work = if (onTestTime) UnconfinedTestDispatcher(scheduler) else Dispatchers.Default
-        return WorkoutsViewModel(RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, flowOf(profile())), flowOf(HeartZones.STANDARD)), clock = Today.phoneClock { clock.clock }, work = work).also { vms += it }
+        return WorkoutsViewModel(RoomWorkoutRepository(dao, profile, MaxHeartRates(dao, flowOf(profile())), flowOf(HeartZones.STANDARD)), clock = clock.phoneClock, work = work).also { vms += it }
     }
 
     private fun <T> Flow<T>.watched() {
@@ -129,12 +129,12 @@ class WorkoutsViewModelThreadsTest {
     @Test fun `the suggestions read from the new yesterday after midnight`() {
         val vm = vm(onTestTime = true)
         vm.suggestions.watched()
-        val jan15 = LocalDate.of(2026, 1, 15)
-        until("yesterday's window") { DayWindow.of(jan15.minusDays(1)).from in heartRateFrom }
-        clock.advance(Duration.ofMinutes(1))
+        val jan15 = LocalDate(2026, 1, 15)
+        until("yesterday's window") { DayWindow.of(jan15.minusDays(1), clock.zone).from in heartRateFrom }
+        clock.advance(1.minutes)
         scheduler.advanceTimeBy(Duration.ofMinutes(1).toMillis())
         scheduler.runCurrent()
-        until("the new yesterday's window") { DayWindow.of(jan15).from in heartRateFrom }
+        until("the new yesterday's window") { DayWindow.of(jan15, clock.zone).from in heartRateFrom }
     }
 
     @Test fun `the summary shows without waiting for the effect backfill`() {

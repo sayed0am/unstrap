@@ -7,9 +7,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.ui.dashboard.Score
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.dashboard.Score
 
 class CardMotionTest {
     private val hero = 11L

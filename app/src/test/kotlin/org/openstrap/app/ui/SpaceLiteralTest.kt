@@ -21,8 +21,8 @@ class SpaceLiteralTest {
     private val skippedFiles = mapOf(
         "theme/" to "the tokens themselves",
         "drawing/" to "the glow, light and chart drawing: geometry, not layout",
-        "glow/live/LiveMind.kt" to "the mind map: drawn node by node, already allowlisted for ink",
-        "glow/ShareCards.kt" to "the share pictures are bitmaps with their own sizes",
+        "workout/live/LiveMind.kt" to "the mind map: drawn node by node, already allowlisted for ink",
+        "workout/ShareCards.kt" to "the share pictures are bitmaps with their own sizes",
     )
 
     /**
@@ -30,17 +30,17 @@ class SpaceLiteralTest {
      * alignment (the line sits under a label column or clear of a map's chrome), not a gap between parts.
      */
     private val measured = mapOf<Pair<String, String>, String>(
-        ("glow/DetailPicture.kt" to "46") to "clears the chart's top readout, which is 46 dp tall",
-        ("glow/live/LiveMap.kt" to "112") to "fits the route below the top bar and the heart rate under it",
-        ("glow/live/LiveMap.kt" to "76") to "fits the route clear of the side actions",
-        ("glow/live/LiveMap.kt" to "54") to "the map button sits clear of the top bar",
-        ("glow/live/LiveMap.kt" to "44") to "the map button sits above the panel's overlap",
-        ("glow/RouteMapPage.kt" to "64") to "fits the route below the top bar, as on the live map",
-        ("glow/RouteMapPage.kt" to "76") to "fits the route clear of the side actions, as on the live map",
-        ("glow/RouteMapPage.kt" to "60") to "the Fit chip sits just under the 48 dp top bar",
-        ("glow/RouteMapPage.kt" to "44") to "the map button sits above the panel's overlap, as on the live map",
-        ("glow/RouteMapPage.kt" to "104") to "the title pill clears the close button and the GPX chip",
-        ("glow/RouteMapPage.kt" to "56") to "the note lines up after the 56 dp Line label",
+        ("detail/DetailPicture.kt" to "46") to "clears the chart's top readout, which is 46 dp tall",
+        ("workout/live/LiveMap.kt" to "112") to "fits the route below the top bar and the heart rate under it",
+        ("workout/live/LiveMap.kt" to "76") to "fits the route clear of the side actions",
+        ("workout/live/LiveMap.kt" to "54") to "the map button sits clear of the top bar",
+        ("workout/live/LiveMap.kt" to "44") to "the map button sits above the panel's overlap",
+        ("workout/RouteMapPage.kt" to "64") to "fits the route below the top bar, as on the live map",
+        ("workout/RouteMapPage.kt" to "76") to "fits the route clear of the side actions, as on the live map",
+        ("workout/RouteMapPage.kt" to "60") to "the Fit chip sits just under the 48 dp top bar",
+        ("workout/RouteMapPage.kt" to "44") to "the map button sits above the panel's overlap, as on the live map",
+        ("workout/RouteMapPage.kt" to "104") to "the title pill clears the close button and the GPX chip",
+        ("workout/RouteMapPage.kt" to "56") to "the note lines up after the 56 dp Line label",
     )
 
     @Test fun `no spacing is written as a dp literal outside the theme`() {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Habit Age: its card (on Recovery and Today) and its page, the pace of aging and the habits that move it
-  (ui/glow/GlowHealthspan.kt, ui/glow/GlowHealthspanScreen.kt). Habit Age is the name of the app's estimate.
+  (ui/recovery/HealthspanParts.kt, ui/recovery/HealthspanScreen.kt). Habit Age is the name of the app's estimate.
   VO2 max is a fitness measure, keep its name as it is commonly written in your language.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

@@ -1,6 +1,6 @@
 package org.openstrap.app.gallery
 
-import org.openstrap.app.ui.dashboard.PictureKind
+import org.openstrap.ui.dashboard.PictureKind
 import org.openstrap.ui.pictures.AgeScalePicture
 import org.openstrap.ui.pictures.Blocks
 import org.openstrap.ui.pictures.CountdownRing
@@ -23,7 +23,7 @@ private val breathingUsual = 3f..8f
 private const val LOAD_USUAL = 420f
 private val loadUsual = LOAD_USUAL * 0.75f..LOAD_USUAL * 1.25f
 
-/** The level and count pictures (ui/glow/pictures/LevelPictures.kt) with fake data, for [PictureGallery]. */
+/** The level and count pictures (ui/pictures/LevelPictures.kt) with fake data, for [PictureGallery]. */
 internal val LevelPictureSamples: List<PictureSample> = listOf(
     PictureSample(
         PictureKind.WeekDots, "Recovery", "71", null, MetricColors.readiness, "Below usual",

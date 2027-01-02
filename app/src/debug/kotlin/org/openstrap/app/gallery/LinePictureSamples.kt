@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.app.ui.dashboard.PictureKind
+import org.openstrap.ui.dashboard.PictureKind
 import org.openstrap.ui.pictures.BedWake
 import org.openstrap.ui.pictures.BedWakeBars
 import org.openstrap.ui.pictures.DayLine
@@ -69,7 +69,7 @@ private val Naps = listOf(
     Nap(DAY_START + 12 * H, DAY_START + 12 * H + 20 * 60),
 )
 
-/** The line-like pictures (ui/glow/pictures/LinePictures.kt) with fake data, for [PictureGallery]. */
+/** The line-like pictures (ui/pictures/LinePictures.kt) with fake data, for [PictureGallery]. */
 internal val LinePictureSamples: List<PictureSample> = listOf(
     PictureSample(
         PictureKind.Line, "Heart rate", "84", "bpm", MetricColors.heart, "Above usual",

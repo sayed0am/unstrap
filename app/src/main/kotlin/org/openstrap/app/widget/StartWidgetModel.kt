@@ -1,17 +1,21 @@
 package org.openstrap.app.widget
 
-import java.time.Instant
-import java.time.ZoneId
-import java.util.Locale
-import org.openstrap.app.R
-import org.openstrap.app.data.Weeks
 import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.shortName
-import org.openstrap.app.presentation.sportNoun
-import org.openstrap.app.presentation.topSports
+import org.openstrap.ui.presentation.firstDay
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import org.openstrap.app.R
+import org.openstrap.core.scores.Weeks
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.shortName
+import org.openstrap.ui.presentation.sportNoun
+import org.openstrap.ui.presentation.topSports
 import org.openstrap.ui.theme.TypeScale
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
@@ -111,7 +115,7 @@ data class StartWidgetModel(
          */
         fun from(
             workouts: List<WorkoutAnalysis>, sides: Map<Int, Boolean>, location: Boolean, recording: StartRecordingInput?,
-            now: Instant, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
+            now: Instant, zone: TimeZone, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app,
         ): StartWidgetModel {
             val sports = (topSports(workouts, BY_USE).map { it.sportType } + Workouts.EVERYDAY)
                 .map { StartSport.of(it, sides) }
@@ -122,13 +126,13 @@ data class StartWidgetModel(
             val said = mutableSetOf(usual.shortName)
             val next = sports.drop(1).map { sp -> if (said.add(sp.shortName)) sp else sp.copy(caption = sp.name).also { said += sp.name } }
             val gpsOffered = Workouts.gpsOffered(usual.sportType, Workouts.indoorSide(usual.sportType, sides))
-            val today = now.atZone(zone).toLocalDate()
-            val weekStart = Weeks.start(today, Weeks.firstDay(locale)).atStartOfDay(zone).toEpochSecond()
+            val today = now.toLocalDateTime(zone).date
+            val weekStart = Days.start(Weeks.start(today, locale.firstDay()), zone)
             // As Today and Your week count them: the strap's own "Activity" records aren't workouts.
             val week = workouts.filter {
-                it.workout.sportType != Workouts.GENERIC_ACTIVITY && it.workout.start in weekStart..now.epochSecond
+                it.workout.sportType != Workouts.GENERIC_ACTIVITY && it.workout.start in weekStart..now.epochSeconds
             }
-            val last = workouts.filter { Workouts.tileType(it.workout.sportType) == Workouts.tileType(usual.sportType) && it.workout.start <= now.epochSecond }
+            val last = workouts.filter { Workouts.tileType(it.workout.sportType) == Workouts.tileType(usual.sportType) && it.workout.start <= now.epochSeconds }
                 .maxByOrNull { it.workout.start }
             return StartWidgetModel(
                 usual = usual,
@@ -144,7 +148,7 @@ data class StartWidgetModel(
                 weekLine = weekLine(week.size, week.sumOf { it.activeSeconds }, strings),
                 lastLabel = lastLabel(usual.sportType, strings),
                 lastLine = last?.let { a ->
-                    val day = recentDay(Instant.ofEpochSecond(a.workout.start).atZone(zone).toLocalDate(), today, locale)
+                    val day = recentDay(Days.date(a.workout.start, zone), today, locale)
                     strings.format(R.string.system_widget_start_last_line, day, fact(a, locale, strings))
                 } ?: strings.get(R.string.system_widget_start_none_yet),
                 recording = recording?.let { r ->
@@ -153,7 +157,7 @@ data class StartWidgetModel(
                         StartSport.recorded(r.sportType),
                         strings.format(R.string.system_widget_since, TimeOfDay.format(r.start, zone, locale = locale)),
                         strings.get(statusWord(state)),
-                        r.activeSeconds * 1000L, now.toEpochMilli(), r.paused,
+                        r.activeSeconds * 1000L, now.toEpochMilliseconds(), r.paused,
                         heart = r.bpm?.let { Strings.app.format(Res.string.core_notif_bpm, it) },
                         zoneLabel = r.zone?.let { Strings.app.format(Res.string.core_workout_zone_number, it + 1) },
                         zone = r.zone,
@@ -195,7 +199,7 @@ data class StartWidgetModel(
         }
 
         /** A workout's one figure here: its distance ("5.2 km"), else its sets ("4 sets"), else how long it was. */
-        fun fact(a: WorkoutAnalysis, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app): String {
+        fun fact(a: WorkoutAnalysis, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app): String {
             a.distanceMeters?.let { Units.distance(it, Units.Precision.Day, a.distanceFromSteps, locale) }?.let { return it }
             a.sets?.takeIf { it > 0 }?.let { return strings.plural(R.plurals.system_widget_start_sets, it, it) }
             return Units.duration(a.activeSeconds)

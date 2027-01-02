@@ -1,5 +1,12 @@
 package org.openstrap.app
 
+import org.openstrap.app.i18n.AndroidStrings
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.WeightLog
+import org.openstrap.core.scores.MaxHeartRates
+import kotlin.time.Clock
+import org.openstrap.core.scores.phoneZone
 import android.app.Application
 import android.util.Log
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -18,8 +25,6 @@ import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.device.Straps
 import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.i18n.AndroidStrings
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
@@ -57,10 +62,10 @@ class AppContainer(val app: Application) {
     }
     val health = HealthRepository(database.healthDao())
     /** The max heart rate every zone goes by: `maxHeartRates.current` to follow it, `maxHeartRates.now()` to read it once. */
-    val maxHeartRates = org.openstrap.core.scores.MaxHeartRates(database.healthDao(), settings.profile)
-    val rewards = org.openstrap.core.scores.RewardsKeeper(database.healthDao(), settings, maxHeartRates)
+    val maxHeartRates = MaxHeartRates(database.healthDao(), settings.profile)
+    val rewards = RewardsKeeper(database.healthDao(), settings, maxHeartRates)
     /** Every weigh-in, and the only way to change one: your weight in the profile follows it. */
-    val weightLog = org.openstrap.core.scores.WeightLog(database.healthDao(), settings, appScope)
+    val weightLog = WeightLog(database.healthDao(), settings, appScope)
     val scanner = BleScanner(app, Straps.kinds)
     val healthConnect = HealthConnectExporter(app, database.healthDao())
     val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope)
@@ -91,10 +96,10 @@ class AppContainer(val app: Application) {
     )
     /** The buzz before bed (issue #87). */
     val bedtimeBuzz = org.openstrap.app.device.BedtimeBuzz(
-        app, appScope, settings, strap, health, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording },
+        app, appScope, settings, strap, health, recording = { workout.state.value is org.openstrap.core.workout.WorkoutState.Recording },
     )
     val updater = org.openstrap.app.update.AppUpdater(
-        app, settings, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording }, scope = appScope,
+        app, settings, recording = { workout.state.value is org.openstrap.core.workout.WorkoutState.Recording }, scope = appScope,
     )
     /** A GPS workout's route along the roads, for the route card; the road tiles it reads are kept in the cache dir. */
     val routeSnapper = org.openstrap.app.maps.RouteSnapper(
@@ -126,7 +131,7 @@ class AppContainer(val app: Application) {
 
     init {
         // The weight kept before there was a log becomes its first entry.
-        appScope.launch { org.openstrap.core.scores.WeightLog.begin(database.healthDao(), settings) }
+        appScope.launch { WeightLog.begin(database.healthDao(), settings) }
         // The Recovery cache follows the data from here on.
         health.start(appScope, HealthRepository.recoveryInputs(database))
     }
@@ -149,8 +154,8 @@ class AppContainer(val app: Application) {
 
     /** The moment as the Moment widget reads it, for the strap's notification: its name, lead and Today's sentence. */
     val strapMoment: suspend () -> org.openstrap.app.device.StrapMoment? = {
-        val now = java.time.Instant.now()
-        val zone = java.time.ZoneId.systemDefault()
+        val now = Clock.System.now()
+        val zone = phoneZone()
         widgetSnapshot.gather(setOf(org.openstrap.app.data.WidgetKind.Moment), now, zone).momentWidget?.getOrThrow()
             ?.let { org.openstrap.app.widget.MomentWidgetModel.from(it, now, zone) }
             ?.let { org.openstrap.app.device.StrapMoment(it.name, it.lead, it.sentences.firstOrNull()) }

@@ -3,6 +3,7 @@
 package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.ui.parts.HaloCard
 import org.openstrap.ui.parts.HaloBanner
 import org.openstrap.ui.parts.HaloPageHeader
@@ -12,7 +13,7 @@ import org.openstrap.ui.parts.PageVariant
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,9 +74,9 @@ fun UpdatesPage(
     onGitHub: () -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     // Read again whenever the state changes, so "today" follows the last check.
-    val now = remember(state) { System.currentTimeMillis() / 1000 }
+    val now = remember(state) { nowSeconds() }
     val newer = Releases.newer(state.releases, installed)
     val newest = newer.firstOrNull()
     // A build ahead of every release (a prerelease, or a developer's) says so, rather than listing an older "latest".

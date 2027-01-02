@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.RecoverFigure
+import org.openstrap.ui.workout.SplitRow
+import org.openstrap.ui.workout.SummaryCopy
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

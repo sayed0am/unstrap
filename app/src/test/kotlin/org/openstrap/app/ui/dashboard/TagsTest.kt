@@ -1,11 +1,20 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.GoalMetric
+import org.openstrap.ui.dashboard.GoalRung
+import org.openstrap.ui.dashboard.OffStatus
+import org.openstrap.ui.dashboard.OffWords
+import org.openstrap.ui.dashboard.bodyTag
+import org.openstrap.ui.dashboard.goalRung
+import org.openstrap.ui.dashboard.goalTag
+import org.openstrap.ui.dashboard.newsTag
+import org.openstrap.ui.dashboard.offTag
 import org.openstrap.ui.parts.NewsTag
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
+import org.openstrap.ui.presentation.Metric
 import org.openstrap.app.testing.FileStrings
 import org.openstrap.ui.dashboard.GoalFacts
 

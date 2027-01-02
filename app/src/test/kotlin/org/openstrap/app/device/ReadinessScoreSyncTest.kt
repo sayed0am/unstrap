@@ -1,7 +1,9 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toJavaLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -13,8 +15,7 @@ import org.openstrap.protocol.ByteWriter
 import org.openstrap.protocol.services.ReadinessCodec
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 
 /** Which readiness scores a sync keeps when Zepp has written its own over the strap's (#120). */
 @RunWith(RobolectricTestRunner::class)
@@ -26,7 +27,7 @@ class ReadinessScoreSyncTest {
     }
 
     private lateinit var db: OpenStrapDatabase
-    private val monday = LocalDate.of(2026, 11, 9)
+    private val monday = LocalDate(2026, 11, 9)
 
     @Before fun open() {
         db = inMemoryDb()
@@ -34,7 +35,7 @@ class ReadinessScoreSyncTest {
 
     @After fun close() = db.close()
 
-    private fun midnight(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+    private fun midnight(day: LocalDate) = Days.start(day, TimeZone.UTC)
 
     /** A 44-byte score record of version 4.[sub]. */
     private fun record(day: LocalDate, sub: Int, score: Int): ByteArray {
@@ -43,7 +44,7 @@ class ReadinessScoreSyncTest {
             ByteArray(28) { -1 }
     }
 
-    private fun keeper() = RoomHistoryKeeper(db.healthDao(), NoCursors, HistoryStore(db.healthDao(), ZoneOffset.UTC) {}, {}) {}
+    private fun keeper() = RoomHistoryKeeper(db.healthDao(), NoCursors, HistoryStore(db.healthDao(), TimeZone.UTC) {}, {}) {}
 
     /** One sync's scores, as the strap's reply holds them. */
     private suspend fun RoomHistoryKeeper.sync(vararg records: ByteArray) {
@@ -52,7 +53,7 @@ class ReadinessScoreSyncTest {
     }
 
     private suspend fun saved() =
-        db.healthDao().strapReadinessAll().sortedBy { it.day.toJavaLocalDate() }.map { Triple(it.day.toJavaLocalDate(), it.score, it.algorithmVersion) }
+        db.healthDao().strapReadinessAll().sortedBy { it.day }.map { Triple(it.day, it.score, it.algorithmVersion) }
 
     @Test fun `a score Zepp wrote back doesn't replace the strap's own`() = runTest {
         val keeper = keeper()

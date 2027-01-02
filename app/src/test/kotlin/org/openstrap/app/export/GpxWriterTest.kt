@@ -1,7 +1,8 @@
 package org.openstrap.app.export
 
+import org.openstrap.ui.workout.GpxWriter
 import java.io.ByteArrayInputStream
-import java.time.Instant
+import kotlin.time.Instant
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -33,13 +34,13 @@ class GpxWriterTest {
         assertTrue(doc.all("trkpt").length > 50)
         val first = Route.track(run()).first()
         val time = (doc.all("trkpt").item(0) as Element).getElementsByTagNameNS("*", "time").item(0).textContent
-        assertEquals(Instant.ofEpochSecond(first.t).toString(), time)
+        assertEquals(Instant.fromEpochSeconds(first.t).toString(), time)
     }
 
     @Test fun `a pause splits the track in two segments`() {
         val doc = parse(GpxWriter.write("Run", run(), emptyList(), listOf(start + 40..start + 60)))
         assertEquals(2, doc.all("trkseg").length)
-        val times = (0 until doc.all("time").length).map { Instant.parse(doc.all("time").item(it).textContent).epochSecond }
+        val times = (0 until doc.all("time").length).map { Instant.parse(doc.all("time").item(it).textContent).epochSeconds }
         assertTrue(times.isNotEmpty() && times.none { it > start + 40 && it < start + 60 })
         assertTrue(times.any { it <= start + 40 } && times.any { it >= start + 60 })
     }

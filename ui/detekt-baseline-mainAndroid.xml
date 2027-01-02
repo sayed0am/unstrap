@@ -2,11 +2,16 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:LiveSets.kt:!compact &amp;&amp; target != null &amp;&amp; moment.done &gt;= target &amp;&amp; !r.inSet</ID>
+    <ID>ComplexCondition:SyncStates.kt:!isToday || !stopped || newest == null || now - newest &lt; staleAfter</ID>
+    <ID>ComplexCondition:TodayScreen.kt:it == HeroKind.Waking &amp;&amp; ctx.state.loaded &amp;&amp; ctx.recoveryFailure == null &amp;&amp; wakingLead(ctx.firstNights, ctx.state.asleepSeconds, ctx.isToday) == WakingLead.Charge</ID>
+    <ID>ComposableNaming:WorkoutSummary.kt:@Composable fun SplitsList: Boolean</ID>
     <ID>ComposableParamOrder:Adaptive.kt:@Composable fun &lt;S&gt; ListDetail</ID>
     <ID>ComposableParamOrder:CardKit.kt:@Composable fun HeroFigure</ID>
     <ID>ComposableParamOrder:DotMatrixText.kt:@Composable fun DotMatrixText</ID>
     <ID>ComposableParamOrder:NavBar.kt:@Composable fun FloatingNavBar</ID>
     <ID>ComposableParamOrder:NavBar.kt:@Composable fun FloatingNavRail</ID>
+    <ID>ComposableParamOrder:SummarySections.kt:@Composable fun WeekDots</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:/** * False where a card's tap opens a detail without growing: the rows inside a detail (Related rows), which crossfade * to the next detail instead (spec 3.5). */ val LocalCardsGrow = compositionLocalOf { true }</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:/** The screen's share in the card to detail motion; null outside a tab's stack or with animations off. */ val LocalCardShare = compositionLocalOf&lt;CardShare?&gt; { null }</ID>
     <ID>CompositionLocalAllowlist:CardToDetail.kt:val LocalCardNumbers = compositionLocalOf&lt;CardNumbers?&gt; { null }</ID>
@@ -14,24 +19,105 @@
     <ID>CompositionLocalAllowlist:GrowFromButton.kt:val LocalGrowOrigin = staticCompositionLocalOf&lt;GrowOrigin?&gt; { null }</ID>
     <ID>CompositionLocalAllowlist:LitSurface.kt:/** * Whether glow cards should hold still right now; a scrolling screen provides its scroll state, so * the cores pause while the list moves and the scroll gets every frame to itself. */ val LocalGlowPaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
     <ID>CompositionLocalAllowlist:LitSurface.kt:/** * Whether the page holding these cards is off screen or the tab pager is moving; provided by the pager, apart from * [LocalGlowPaused] so a screen's own scroll state doesn't override it. Cores hold still then, so a swipe between * tabs gets every frame to itself and the pages kept ready either side don't animate unseen. */ val LocalGlowPagePaused = staticCompositionLocalOf&lt;() -&gt; Boolean&gt; { { false } }</ID>
+    <ID>CompositionLocalAllowlist:PullToSync.kt:/** Set by [PullToSync]; [PullSyncReveal] reads it to open a gap under the wordmark. */ val LocalPullSync = staticCompositionLocalOf&lt;PullSyncState?&gt; { null }</ID>
+    <ID>CompositionLocalAllowlist:Routes.kt:/** Your daily goals, provided once at the top of the app so every screen measures against the same ones. */ val LocalGoals = compositionLocalOf { Goals() }</ID>
     <ID>CompositionLocalAllowlist:ScreenList.kt:/** * The widest a page's column gets ([AppLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre * their content in it. A dashboard lays out its own width, so [ScreenList] clears it. */ val LocalPageColumn = compositionLocalOf { AppLayout.PageMaxWidth }</ID>
     <ID>CompositionLocalAllowlist:ScreenList.kt:/** * Whether the card around this content opens something when tapped. The card provides it from its * `onClick`, so every card title ([CardTitle]) shows the tap caret on its own (spec 2.5, Tappable says so). */ val LocalCardOpens = compositionLocalOf { false }</ID>
     <ID>ContentSlotReused:Adaptive.kt:detail: @Composable (S) -&gt; Unit</ID>
     <ID>ContentSlotReused:Adaptive.kt:list: @Composable () -&gt; Unit</ID>
+    <ID>ContentSlotReused:TabParts.kt:draw: @Composable (T, Modifier) -&gt; Unit</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun CaloriesDetail</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun HeartPointsDetail</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun LoadDetail</ID>
+    <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun RecoverDetail</ID>
+    <ID>CyclomaticComplexMethod:ActivityScreen.kt:@Composable fun ActivityScreen</ID>
+    <ID>CyclomaticComplexMethod:CardLooks.kt:fun neighbours: Set&lt;kotlin.Pair&lt;Int, Int&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
     <ID>CyclomaticComplexMethod:GlowStyle.kt:fun GlowStyle.light: GlowLight</ID>
+    <ID>CyclomaticComplexMethod:HealthspanParts.kt:@Composable fun HabitAgeEdgeCard</ID>
+    <ID>CyclomaticComplexMethod:Hypnogram.kt:@Composable fun Hypnogram</ID>
     <ID>CyclomaticComplexMethod:LightSpec.kt:fun glowPaint: GlowPaint</ID>
     <ID>CyclomaticComplexMethod:LineCharts.kt:@Composable fun NormalTrend</ID>
+    <ID>CyclomaticComplexMethod:LiveDistance.kt:@Composable fun LiveDistanceScreen</ID>
+    <ID>CyclomaticComplexMethod:LiveDistance.kt:@Composable private fun RepPage</ID>
+    <ID>CyclomaticComplexMethod:LiveGlance.kt:Glance$fun of: LiveGlance</ID>
+    <ID>CyclomaticComplexMethod:LiveSets.kt:@Composable fun LiveStrengthScreen</ID>
+    <ID>CyclomaticComplexMethod:MetricDetail.kt:@Composable fun MetricDetailScreen</ID>
+    <ID>CyclomaticComplexMethod:MetricDetailCharts.kt:@Composable fun DayChart</ID>
+    <ID>CyclomaticComplexMethod:ProfileScreen.kt:@Composable fun ProfileScreen</ID>
+    <ID>CyclomaticComplexMethod:ReadyScreen.kt:@Composable fun WorkoutReadyScreen</ID>
+    <ID>CyclomaticComplexMethod:RecoveryScreen.kt:@Composable private fun ChargeSmall</ID>
+    <ID>CyclomaticComplexMethod:ScoreDetail.kt:@Composable private fun ChargeDetail</ID>
+    <ID>CyclomaticComplexMethod:ScoreDetail.kt:@Composable private fun RecoveryDetail</ID>
+    <ID>CyclomaticComplexMethod:ShareCards.kt:fun storyCard: StoryCard</ID>
+    <ID>CyclomaticComplexMethod:ShareScreen.kt:@Composable private fun ShareScreen</ID>
+    <ID>CyclomaticComplexMethod:SleepDetail.kt:@Composable fun NapsDetail</ID>
+    <ID>CyclomaticComplexMethod:SleepDetail.kt:@Composable fun SleepScoreDetail</ID>
     <ID>CyclomaticComplexMethod:SportIcons.kt:SportIcons$fun of: ImageVector</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt:@Composable fun TodayScreen</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt:@Composable private fun Hero</ID>
+    <ID>CyclomaticComplexMethod:TodayScreen.kt:@Composable private fun TodayRow</ID>
+    <ID>CyclomaticComplexMethod:WorkoutCapsule.kt:@Composable fun LiveHero</ID>
+    <ID>CyclomaticComplexMethod:WorkoutDetailCopy.kt:WorkoutDetailCopy$fun effectSheet: EffectSheet</ID>
+    <ID>CyclomaticComplexMethod:WorkoutSummary.kt:@Composable fun WorkoutSummaryScreen</ID>
+    <ID>CyclomaticComplexMethod:WorkoutsScreen.kt:@Composable fun WorkoutDetailScreen</ID>
+    <ID>ForEachOnRange:HeartZonesScreen.kt:0 until Workouts.ZONES</ID>
+    <ID>ForbiddenComment:TabCopy.kt:TabCopy$* A workout row's second line: its fact, then when it started ("3.4 km, 17:35"), or the time alone. * TODO: a personal best ("Fastest 5 km since March") goes after the fact in the mock's warm colour (0xFFFFD08A) * once the app detects them; it doesn't yet.</ID>
+    <ID>InjectDispatcher:RewardsCopy.kt:Default</ID>
+    <ID>InjectDispatcher:RouteMapPage.kt:Default</ID>
+    <ID>LambdaParameterEventTrailing:ChooseScreen.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:LiveSets.kt:onMore: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:RecoveryScreen.kt:onOpen: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:SleepScreen.kt:onInfo: (() -&gt; Unit)?</ID>
+    <ID>LambdaParameterEventTrailing:SleepScreen.kt:onOpen: () -&gt; Unit</ID>
     <ID>LambdaParameterInRestartableEffect:ScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:SleepDetail.kt:onGone: () -&gt; Unit</ID>
     <ID>LongMethod:LightSpec.kt:fun glowPaint: GlowPaint</ID>
+    <ID>LongParameterList:ActivityDetail.kt:ActivityDetailContext</ID>
     <ID>LongParameterList:ChartSpec.kt:LineChartGeometry</ID>
     <ID>LongParameterList:GlowStyle.kt:GlowLight</ID>
+    <ID>LongParameterList:NotificationCopy.kt:NotificationCopy$fun card: WorkoutCard</ID>
+    <ID>LongParameterList:RewardsCopy.kt:RewardsCopy$fun summary: SummaryRewards</ID>
+    <ID>LongParameterList:WorkoutDetailCopy.kt:WorkoutDetailCopy$fun effectSheet: EffectSheet</ID>
+    <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$100</ID>
+    <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$23</ID>
+    <ID>MagicNumber:ActivityCopy.kt:ActivityCopy$50</ID>
+    <ID>MagicNumber:ActivityDetail.kt:3f</ID>
+    <ID>MagicNumber:ActivityDetail.kt:5</ID>
+    <ID>MagicNumber:ActivityDetail.kt:6</ID>
+    <ID>MagicNumber:ActivityScreen.kt:6L</ID>
+    <ID>MagicNumber:AlarmsScreen.kt:7</ID>
+    <ID>MagicNumber:CaloriesCopy.kt:CaloriesCopy$100</ID>
     <ID>MagicNumber:CardGrid.kt:3</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$3</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$4</ID>
     <ID>MagicNumber:CardMotion.kt:CardMotion$5</ID>
     <ID>MagicNumber:ChartSpec.kt:0.5f</ID>
     <ID>MagicNumber:ChartSpec.kt:9f</ID>
+    <ID>MagicNumber:ChooseScreen.kt:4</ID>
+    <ID>MagicNumber:DataStateParts.kt:0.001f</ID>
+    <ID>MagicNumber:DataStateParts.kt:0.999f</ID>
+    <ID>MagicNumber:DataStateParts.kt:650</ID>
+    <ID>MagicNumber:DataStateParts.kt:700</ID>
+    <ID>MagicNumber:DataStates.kt:100</ID>
+    <ID>MagicNumber:DataStates.kt:55</ID>
+    <ID>MagicNumber:DataStates.kt:60L</ID>
+    <ID>MagicNumber:DayCalendar.kt:4</ID>
+    <ID>MagicNumber:DayCalendar.kt:6</ID>
+    <ID>MagicNumber:DayCalendar.kt:7</ID>
+    <ID>MagicNumber:DetailCopy.kt:DetailCopy$6</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$100</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$11</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$17</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$23</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$3</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$4</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$60</ID>
+    <ID>MagicNumber:FamilySummary.kt:FamilySummary$7L</ID>
+    <ID>MagicNumber:FirmwareScreen.kt:100</ID>
+    <ID>MagicNumber:FirmwareScreen.kt:1024</ID>
+    <ID>MagicNumber:Frame.kt:24</ID>
+    <ID>MagicNumber:Frame.kt:60</ID>
     <ID>MagicNumber:Glass.kt:220</ID>
     <ID>MagicNumber:GlowStyle.kt:0.5f</ID>
     <ID>MagicNumber:GlowStyle.kt:1e-6f</ID>
@@ -41,7 +127,18 @@
     <ID>MagicNumber:GlowStyle.kt:GlowPalette$360f</ID>
     <ID>MagicNumber:GlowStyle.kt:GlowStyle$40f</ID>
     <ID>MagicNumber:GlowStyle.kt:GlowStyle$4f</ID>
+    <ID>MagicNumber:GoalsAndBests.kt:6</ID>
+    <ID>MagicNumber:GoalsAndBests.kt:7L</ID>
     <ID>MagicNumber:GrowFromButton.kt:GrowMotion$0.01f</ID>
+    <ID>MagicNumber:HealthspanParts.kt:0.05f</ID>
+    <ID>MagicNumber:HealthspanParts.kt:0.375f</ID>
+    <ID>MagicNumber:HealthspanParts.kt:0.75f</ID>
+    <ID>MagicNumber:HealthspanScreen.kt:7</ID>
+    <ID>MagicNumber:HeartZonesScreen.kt:3</ID>
+    <ID>MagicNumber:InfoCopy.kt:InfoCopy$25</ID>
+    <ID>MagicNumber:InfoCopy.kt:InfoCopy$3</ID>
+    <ID>MagicNumber:InfoCopy.kt:InfoCopy$60</ID>
+    <ID>MagicNumber:InfoCopy.kt:InfoCopy$60L</ID>
     <ID>MagicNumber:LevelPictures.kt:0.2f</ID>
     <ID>MagicNumber:LevelPictures.kt:0.32f</ID>
     <ID>MagicNumber:LevelPictures.kt:0.55f</ID>
@@ -74,6 +171,15 @@
     <ID>MagicNumber:LitSurface.kt:24</ID>
     <ID>MagicNumber:LitSurface.kt:60f</ID>
     <ID>MagicNumber:LitSurface.kt:8</ID>
+    <ID>MagicNumber:LiveFrame.kt:1000</ID>
+    <ID>MagicNumber:LiveFrame.kt:200</ID>
+    <ID>MagicNumber:LiveFrame.kt:360f</ID>
+    <ID>MagicNumber:LiveFrame.kt:90f</ID>
+    <ID>MagicNumber:LiveGlance.kt:Glance$60</ID>
+    <ID>MagicNumber:LiveHeart.kt:100</ID>
+    <ID>MagicNumber:LiveMind.kt:60</ID>
+    <ID>MagicNumber:MomentHeader.kt:0.4f</ID>
+    <ID>MagicNumber:MomentHeader.kt:3</ID>
     <ID>MagicNumber:Motion.kt:4</ID>
     <ID>MagicNumber:Motion.kt:8</ID>
     <ID>MagicNumber:MovingBorder.kt:127.1f</ID>
@@ -81,7 +187,25 @@
     <ID>MagicNumber:MovingBorder.kt:311.7f</ID>
     <ID>MagicNumber:MovingBorder.kt:3f</ID>
     <ID>MagicNumber:MovingBorder.kt:43758.547f</ID>
+    <ID>MagicNumber:Narrative.kt:Narrative$100f</ID>
+    <ID>MagicNumber:NotificationCopy.kt:NotificationCopy$3</ID>
+    <ID>MagicNumber:NotificationCopy.kt:NotificationCopy$4</ID>
     <ID>MagicNumber:PageParts.kt:0.45f</ID>
+    <ID>MagicNumber:PullToSync.kt:180f</ID>
+    <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$1000</ID>
+    <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$21097</ID>
+    <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$6</ID>
+    <ID>MagicNumber:RewardsCopy.kt:RewardsCopy$60</ID>
+    <ID>MagicNumber:ScoreDetail.kt:100f</ID>
+    <ID>MagicNumber:ShareCards.kt:0.35f</ID>
+    <ID>MagicNumber:ShareCards.kt:0.3f</ID>
+    <ID>MagicNumber:ShareCards.kt:0.62f</ID>
+    <ID>MagicNumber:ShareCards.kt:10</ID>
+    <ID>MagicNumber:ShareCards.kt:40</ID>
+    <ID>MagicNumber:SleepCopy.kt:SleepCopy$60L</ID>
+    <ID>MagicNumber:SleepDetail.kt:100f</ID>
+    <ID>MagicNumber:SleepDetail.kt:60</ID>
+    <ID>MagicNumber:SleepPanels.kt:60</ID>
     <ID>MagicNumber:SportIcons.kt:SportIcons$10</ID>
     <ID>MagicNumber:SportIcons.kt:SportIcons$108</ID>
     <ID>MagicNumber:SportIcons.kt:SportIcons$109</ID>
@@ -124,8 +248,60 @@
     <ID>MagicNumber:SportIcons.kt:SportIcons$9</ID>
     <ID>MagicNumber:SportIcons.kt:SportIcons$92</ID>
     <ID>MagicNumber:SportIcons.kt:SportIcons$97</ID>
+    <ID>MagicNumber:StartCopy.kt:StartCopy$1000</ID>
+    <ID>MagicNumber:StartCopy.kt:StartCopy$1000.0</ID>
+    <ID>MagicNumber:StartCopy.kt:StartCopy$120</ID>
+    <ID>MagicNumber:StartCopy.kt:StartCopy$4</ID>
+    <ID>MagicNumber:StartCopy.kt:StartCopy$60</ID>
+    <ID>MagicNumber:SummaryCopy.kt:SummaryCopy$90</ID>
+    <ID>MagicNumber:SummarySections.kt:10</ID>
+    <ID>MagicNumber:SummarySections.kt:4</ID>
+    <ID>MagicNumber:SummarySections.kt:60</ID>
     <ID>MagicNumber:Theme.kt:MetricColors$40</ID>
+    <ID>MagicNumber:TodayCopy.kt:TodayCopy$0.8</ID>
+    <ID>MagicNumber:TodayCopy.kt:TodayCopy$1440</ID>
+    <ID>MagicNumber:TodayCopy.kt:TodayCopy$60</ID>
+    <ID>MagicNumber:TodayCopy.kt:TodayCopy$60L</ID>
+    <ID>MagicNumber:TodayCopy.kt:TodayCopy$720</ID>
+    <ID>MagicNumber:TodayRecoveryCards.kt:100f</ID>
+    <ID>MagicNumber:TodayScreen.kt:300</ID>
+    <ID>MagicNumber:TodaySleepCards.kt:100f</ID>
+    <ID>MagicNumber:TodayStrips.kt:3</ID>
+    <ID>MagicNumber:TodayStrips.kt:4</ID>
+    <ID>MagicNumber:TodayStrips.kt:5</ID>
+    <ID>MagicNumber:WorkoutCapsule.kt:4</ID>
+    <ID>MagicNumber:WorkoutCopy.kt:WorkoutCopy$0.35f</ID>
+    <ID>MagicNumber:WorkoutCopy.kt:WorkoutCopy$0.65f</ID>
+    <ID>MagicNumber:WorkoutCopy.kt:WorkoutCopy$1000</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$0.5f</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$0.875f</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$3</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$3f</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$4</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$4f</ID>
+    <ID>MagicNumber:WorkoutDetailCopy.kt:WorkoutDetailCopy$5f</ID>
+    <ID>MagicNumber:WorkoutMode.kt:1000</ID>
+    <ID>MagicNumber:WorkoutMode.kt:300</ID>
+    <ID>MagicNumber:WorkoutMode.kt:4</ID>
+    <ID>MagicNumber:WorkoutMode.kt:60</ID>
+    <ID>MagicNumber:WorkoutSummary.kt:5</ID>
+    <ID>MatchingDeclarationName:ActivityDetail.kt:ActivityDetailContext</ID>
+    <ID>MatchingDeclarationName:ChooseScreen.kt:ChooseSport</ID>
+    <ID>MatchingDeclarationName:DayCalendar.kt:DayPicker</ID>
     <ID>MatchingDeclarationName:Pictures.kt:PictureSize</ID>
+    <ID>MatchingDeclarationName:PullToSync.kt:PullSyncState</ID>
+    <ID>MatchingDeclarationName:SummarySections.kt:SummaryHero</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:Score.ActiveMinutes.title</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:Score.HeartPoints.title</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:androidx.compose.foundation.layout</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:contentPadding = ctx.contentPadding</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:divider = i &gt; 0</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:else</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:fun avg</ID>
+    <ID>MaxLineLength:ActivityDetail.kt:onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }</ID>
+    <ID>MaxLineLength:ActivityScreen.kt:state: DayUiState</ID>
+    <ID>MaxLineLength:AllMetricsScreen.kt:)</ID>
+    <ID>MaxLineLength:AppBuzzScreen.kt:.</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val ArrowCircleUp: ImageVector by lazy { line("ArrowCircleUp", "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z", "M16 13.5C16 13.5 13.054 10.5 12 10.5C10.9459 10.5 8 13.5 8 13.5") }</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val ArrowCounterClockwise: ImageVector by lazy { line("ArrowCounterClockwise", "M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C8.66873 3 5.76018 4.80989 4.20404 7.5", "M3 3V4.27816C3 6.47004 3 7.56599 3.70725 8.16512C4.4145 8.76425 5.49553 8.58408 7.6576 8.22373L9 8") }</ID>
@@ -210,15 +386,25 @@
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val Watch: ImageVector by lazy { line("Watch", "M5 12A7 7 0 1 0 19 12A7 7 0 1 0 5 12Z", "M16 6L15.7276 4.91043C15.3931 3.5724 15.2258 2.90339 14.7499 2.49004C14.6973 2.44433 14.6423 2.40141 14.5852 2.36145C14.0688 2 13.3792 2 12 2C10.6208 2 9.93119 2 9.41476 2.36145C9.35765 2.40141 9.30268 2.44433 9.25006 2.49004C8.77415 2.90339 8.6069 3.5724 8.27239 4.91043L8 6", "M8 18L8.27239 19.0896C8.6069 20.4276 8.77415 21.0966 9.25006 21.51C9.30268 21.5557 9.35765 21.5986 9.41476 21.6386C9.93119 22 10.6208 22 12 22C13.3792 22 14.0688 22 14.5852 21.6386C14.6423 21.5986 14.6973 21.5557 14.7499 21.51C15.2258 21.0966 15.3931 20.4276 15.7276 19.0896L16 18", "M12 10V12.005L13 13") }</ID>
     <ID>MaxLineLength:AppIcons.kt:AppIcons$val Waves: ImageVector by lazy { line("Waves", "M2 12.1932C2.68524 13.2443 3.57104 13.2443 4.27299 12.1932C6.52985 8.7408 8.67954 14.6764 10.273 12.2321C12.703 8.56944 14.4508 14.9218 16.273 12.1932C18.6492 8.5582 20.1295 14.5776 22 12.5842", "M2 6.1932C2.68524 7.24434 3.57104 7.24434 4.27299 6.1932C6.52985 2.7408 8.67954 8.67642 10.273 6.23213C12.703 2.56944 14.4508 8.92184 16.273 6.1932C18.6492 2.5582 20.1295 8.57758 22 6.58418", "M2 18.1932C2.68524 19.2443 3.57104 19.2443 4.27299 18.1932C6.52985 14.7408 8.67954 20.6764 10.273 18.2321C12.703 14.5694 14.4508 20.9218 16.273 18.1932C18.6492 14.5582 20.1295 20.5776 22 18.5842") }</ID>
     <ID>MaxLineLength:AppType.kt:AppType$val</ID>
+    <ID>MaxLineLength:CaloriesCopy.kt:CaloriesCopy$fun aDay</ID>
+    <ID>MaxLineLength:CardLooks.kt:Hue$enum</ID>
     <ID>MaxLineLength:CardToDetail.kt:fadeIn(spring(Spring.DampingRatioNoBouncy, stiffness))</ID>
     <ID>MaxLineLength:CardToDetail.kt:if (motion == StackMotion.Jump || motion == StackMotion.Idle) return ContentTransform(EnterTransition.None, ExitTransition.None, sizeTransform = null)</ID>
     <ID>MaxLineLength:ChartSpec.kt:fun</ID>
     <ID>MaxLineLength:ChartSpec.kt:ops += PathOp.Cubic(pts[i].x + dx, pts[i].y + m[i] * dx, pts[i + 1].x - dx, pts[i + 1].y - m[i + 1] * dx, pts[i + 1].x, pts[i + 1].y)</ID>
     <ID>MaxLineLength:ChartSpec.kt:val hi = (yRange?.endInclusive ?: maxOf(known.max(), band?.endInclusive ?: -Float.MAX_VALUE)).let { if (it - lo &lt; 1e-3f) lo + 1f else it }</ID>
-    <ID>MaxLineLength:Glass.kt:Box</ID>
+    <ID>MaxLineLength:ChooseScreen.kt:*</ID>
+    <ID>MaxLineLength:DataStates.kt:fun</ID>
+    <ID>MaxLineLength:DataStates.kt:readiness = readiness.copy(score = null, contributors = emptyList(), baselineNights = 0, phase = Recovery.Phase.Withheld, strainAlert = false, withheld = false)</ID>
+    <ID>MaxLineLength:DataStates.kt:readinessTrend = readinessTrend.map { if (it.first == date) it.first to null else it }</ID>
+    <ID>MaxLineLength:DeletedSleepPage.kt:SleepCopy.deletedLine(clock(r.start), clock(r.end), r.edit?.let { SleepEdits.daysLeft(it, now) } ?: SleepEdits.KEEP_DAYS)</ID>
+    <ID>MaxLineLength:DetailTemplate.kt:*</ID>
+    <ID>MaxLineLength:FamilySummary.kt:FamilySummary$return peaks.map { p -&gt; p?.let { (if (top &lt;= floor) 1.0 else (it - floor) / (top - floor)).toFloat().coerceIn(PEAK_MIN_SHARE, 1f) } }</ID>
+    <ID>MaxLineLength:FamilySummary.kt:FamilySummary$val low = r.restEnd?.takeIf { it &gt; workEnd }?.let { end -&gt; readings.filter { it.first in workEnd..end }.minOfOrNull { it.second } }</ID>
     <ID>MaxLineLength:GlowStyle.kt:GlowPalette$val body = if (level) hsl(h, s0, LEVEL_BODY_LIGHTNESS) else capped(h + style.bodyHueShift, s * 0.85f, style.bodyLightness, MID_MAX_LUMINANCE)</ID>
     <ID>MaxLineLength:GrowFromButton.kt:Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin == null) 1f else GrowMotion.contentAlpha(anim.value) }) { content(!visible) }</ID>
     <ID>MaxLineLength:GrowFromButton.kt:GrowMotion$fun</ID>
+    <ID>MaxLineLength:HealthspanParts.kt:Layout</ID>
     <ID>MaxLineLength:LevelPictures.kt:drawRoundRect(ink.copy(alpha = BAND_ALPHA), Offset(x(g.bandStart), cy - bandH / 2), Size(x(g.bandEnd) - x(g.bandStart), bandH), CornerRadius(5.dp.toPx()))</ID>
     <ID>MaxLineLength:LevelPictures.kt:fun</ID>
     <ID>MaxLineLength:LevelPictures.kt:private</ID>
@@ -233,15 +419,124 @@
     <ID>MaxLineLength:LinePictures.kt:addRoundRect(RoundRect(Rect(p.x0 * this@Canvas.size.width, mid - h / 2, p.x1 * this@Canvas.size.width, mid + h / 2), CornerRadius(h / 2)))</ID>
     <ID>MaxLineLength:LinePictures.kt:drawRoundRect(ink.normalBand(), Offset(0f, top), Size(this.size.width, (y(band.start) - top).coerceAtLeast(1f)), CornerRadius(4.dp.toPx()))</ID>
     <ID>MaxLineLength:LitSurface.kt:GlowCache.peek(GlowCache.Key(still, IntSize(w.roundToInt(), h.roundToInt()), density.density)) ?: GlowCache.latest(still, density.density)</ID>
+    <ID>MaxLineLength:LiveGlance.kt:Glance$progress = s.restTotal?.takeIf { it &gt; 0 }?.let { GlanceProgress((s.restLeft.toFloat() / it).coerceIn(0f, 1f), drain = true) }</ID>
+    <ID>MaxLineLength:LiveGlance.kt:fun</ID>
+    <ID>MaxLineLength:LiveGlance.kt:val ran = route.filter { it.t &gt;= p.start }.takeIf { it.size &gt; 1 }?.let { Route.distance(it, r.workout.pauseRanges).toFloat() } ?: 0f</ID>
+    <ID>MaxLineLength:MetricDetail.kt:else</ID>
+    <ID>MaxLineLength:MetricDetailCharts.kt:fun</ID>
     <ID>MaxLineLength:NavBar.kt:/* Black glass: what passes under is blurred and darkened until only its colour shows; a light catching the top edge, shade along the bottom. */</ID>
+    <ID>MaxLineLength:ProfileScreen.kt:var sex by rememberSaveable { mutableIntStateOf(when (profile.sex) { UserProfile.Sex.Female -&gt; 0; UserProfile.Sex.Male -&gt; 1; null -&gt; 2 }) }</ID>
+    <ID>MaxLineLength:PullToSync.kt:*</ID>
+    <ID>MaxLineLength:PullToSync.kt:label</ID>
+    <ID>MaxLineLength:RecoveryScreen.kt:HeroFigure(figure.toString(), if (score != null) TodayCopy.recoveryWord(score, alert) else shown?.word.orEmpty(), big = true)</ID>
+    <ID>MaxLineLength:RecoveryScreen.kt:noSleep = isToday &amp;&amp; state.loaded &amp;&amp; state.asleepSeconds == null</ID>
+    <ID>MaxLineLength:RecoveryScreen.kt:r: RecoveryResult?</ID>
+    <ID>MaxLineLength:RecoveryScreen.kt:ready.phase == Recovery.Phase.Withheld -&gt; TodayCopy.noScoreLine(TodayCopy.NoScore.Learning(ready.baselineNights, Recovery.SCORED_NIGHTS))</ID>
+    <ID>MaxLineLength:RecoveryScreen.kt:signals.skin</ID>
+    <ID>MaxLineLength:RewardsCopy.kt:RewardsCopy$*</ID>
+    <ID>MaxLineLength:ScoreDetail.kt:onOpen: (Detail) -&gt; Unit</ID>
+    <ID>MaxLineLength:ScoreDetail.kt:ready.phase == Recovery.Phase.Withheld -&gt; TodayCopy.noScoreLine(TodayCopy.NoScore.Learning(ready.baselineNights, Recovery.SCORED_NIGHTS))</ID>
     <ID>MaxLineLength:ScreenList.kt:Layout</ID>
     <ID>MaxLineLength:ScreenList.kt:androidx.compose.runtime</ID>
+    <ID>MaxLineLength:ShareCards.kt:Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black.copy(alpha = 0.85f))</ID>
+    <ID>MaxLineLength:ShareCards.kt:StoryRouteShape$return points.indices.map { i -&gt; Offset((left + (xs[i] - xs.min()) * scale).toFloat(), (top + (ys[i] - ys.min()) * scale).toFloat()) }</ID>
+    <ID>MaxLineLength:ShareCards.kt:val (icon, tint) = if (chip.best) AppIcons.FlagCheckered to MetricColors.calories else AppIcons.Target to if (chip.met) MetricColors.good else Color.White</ID>
+    <ID>MaxLineLength:ShareScreen.kt:StoryCardView(card, photo, shown, Modifier.drawWithContent { layer.record { this@drawWithContent.drawContent() }; recorded.complete(Unit) })</ID>
+    <ID>MaxLineLength:SleepDetail.kt:)</ID>
+    <ID>MaxLineLength:SleepDetail.kt:ContributorRow(f.name, color, f.word, f.fraction, offNormal = f.off, divider = i &gt; 0, detail = f.detail, onClick = { info = true })</ID>
+    <ID>MaxLineLength:SleepDetail.kt:UndoHost</ID>
+    <ID>MaxLineLength:SleepDetail.kt:if</ID>
+    <ID>MaxLineLength:SleepDetail.kt:item { DeletedNight(SleepCopy.deletedNight(clock(deleted.start), clock(deleted.end), isToday)) { editing.restore(deleted.strap) } }</ID>
+    <ID>MaxLineLength:SleepDetail.kt:notes = listOfNotNull(SleepCopy.SCORE_FROM_YOUR_TIMES.takeIf { ownScore }) + InfoCopy.sleepNotes(r?.sleepNeed ?: Recovery.SLEEP_NEED_MINUTES)</ID>
+    <ID>MaxLineLength:SleepDetail.kt:onOpen: (Detail) -&gt; Unit</ID>
+    <ID>MaxLineLength:SleepDetail.kt:private</ID>
+    <ID>MaxLineLength:SleepScreen.kt:BedWakeBars(week.first, week.second, MetricColors.sleepDeep, PictureSize.Wide, Modifier.fillMaxWidth().height(RegularityBarsHeight))</ID>
+    <ID>MaxLineLength:SleepScreen.kt:if (firstNights) TabCopy.FIRST_NIGHT_SLEEP else TabCopy.noNight(state.naps.isNotEmpty(), isToday, deleted = deleted != null)</ID>
+    <ID>MaxLineLength:SleepScreen.kt:private</ID>
+    <ID>MaxLineLength:SleepScreen.kt:rec</ID>
+    <ID>MaxLineLength:SleepScreen.kt:return spans.map { StageStretch((it.start - start).toFloat() / (end - start), (it.end - start).toFloat() / (end - start), rows[it.stage] ?: 0) }</ID>
+    <ID>MaxLineLength:SleepScreen.kt:state</ID>
+    <ID>MaxLineLength:SleepScreen.kt:val slots = sleepCards(SleepFacts(breathing = breathing != null || firstNights, naps = state.naps.isNotEmpty(), hasNight = state.sleep != null))</ID>
+    <ID>MaxLineLength:SummarySections.kt:)</ID>
+    <ID>MaxLineLength:SummarySections.kt:.</ID>
+    <ID>MaxLineLength:SummarySections.kt:Modifier.weight(1f).height(RoundColumnHeight * share).clip(shape).background(if (i == best) color else color.copy(alpha = 0.45f))</ID>
+    <ID>MaxLineLength:SummarySections.kt:Row</ID>
+    <ID>MaxLineLength:SummarySections.kt:days: List&lt;Pair&lt;String, Boolean&gt;&gt;</ID>
+    <ID>MaxLineLength:SyncStates.kt:StrapPreview.Charging -&gt; copy(paired = true, connection = connected.copy(charging = true), sync = SyncState.Idle, record = SyncRecord())</ID>
+    <ID>MaxLineLength:SyncStates.kt:StrapPreview.Disconnected -&gt; copy(paired = true, connection = ConnectionState.Disconnected, sync = SyncState.Idle, record = SyncRecord(), lastSeen = now - 18 * 60)</ID>
+    <ID>MaxLineLength:SyncStates.kt:StrapPreview.NotPaired -&gt; copy(paired = false, connection = ConnectionState.NotPaired, sync = SyncState.Idle, record = SyncRecord(), lastSeen = null)</ID>
+    <ID>MaxLineLength:SyncStates.kt:record = SyncRecord(lastSuccess = now - STUCK_AFTER_S - 3600, lastAttempt = now - 10 * 60, failingSince = now - STUCK_AFTER_S - 60)</ID>
+    <ID>MaxLineLength:TabParts.kt:fun</ID>
+    <ID>MaxLineLength:TabPlans.kt:lookClashes(slots.map { it.look }, tabPanes(slots, smallsAcross &amp;&amp; wide), wide, fullTouchesColumns = true, sizes = slots.map { it.size })</ID>
     <ID>MaxLineLength:Theme.kt:style.copy(fontFamily = FunnelDisplay, fontWeight = weight, fontSize = size.sp, letterSpacing = tracking.sp, fontFeatureSettings = "tnum")</ID>
+    <ID>MaxLineLength:TodayActivityCards.kt:/** The workout just done, after it: how long it was, the average heart rate and the zone it mostly sat in. Lit from the left, about earlier. */</ID>
+    <ID>MaxLineLength:TodayCards.kt:title: String</ID>
+    <ID>MaxLineLength:TodayHeartCards.kt:picture = if (state.heartRate.size &lt; 2) null else { m -&gt; DayLine(values, restingRange?.let { it.low..it.high }, MetricColors.heart, size, m) }</ID>
+    <ID>MaxLineLength:TodayHeartCards.kt:val values = remember(state.heartRate, state.dayStart, state.dayEnd) { bucket(state.heartRate, state.dayStart..state.dayEnd, HEART_STEP) }</ID>
+    <ID>MaxLineLength:TodayLooks.kt:fun</ID>
+    <ID>MaxLineLength:TodayLooks.kt:s.card == TodayCard.LastNight &amp;&amp; s.size == CardSize.Strip -&gt; listOf(s.copy(size = CardSize.Wide)).map { it.copy(look = defaultLook(it, null)) }</ID>
+    <ID>MaxLineLength:TodayLooks.kt:s.card == TodayCard.LastNight &amp;&amp; s.size == CardSize.Wide -&gt; listOf(s.copy(size = CardSize.Strip)).map { it.copy(look = defaultLook(it, null)) }</ID>
+    <ID>MaxLineLength:TodayLooks.kt:val</ID>
+    <ID>MaxLineLength:TodayLooks.kt:val pick = options(out[at]).firstOrNull { o -&gt; settled(out.toMutableList().also { it[at] = o }, i, wide, across) } ?: return false</ID>
+    <ID>MaxLineLength:TodayPlan.kt:Moment.Waking</ID>
+    <ID>MaxLineLength:TodayPlan.kt:Moment.WorkoutWindow -&gt; listOf(energy) + pair(TodayCard.LoadToday, TodayCard.Recover) + wide(TodayCard.Activity) + strip(TodayCard.LastNight)</ID>
+    <ID>MaxLineLength:TodayRecoveryCards.kt:if</ID>
+    <ID>MaxLineLength:TodayScreen.kt:/** Each day's steps and the best before, for the Steps card's goal tag ([ActivityHistory.stepsFacts]). Null climbs only to what the goal tells. */</ID>
+    <ID>MaxLineLength:TodayScreen.kt:if</ID>
+    <ID>MaxLineLength:TodayScreen.kt:if (ctx.state.loaded) HeroSentence(TodayCopy.waking(ctx.state.asleepSeconds, score, ctx.alert, ctx.noScore, ctx.firstNights, ctx.isToday, deleted = ctx.state.deletedSleep != null))</ID>
+    <ID>MaxLineLength:TodayScreen.kt:if (slot.size == CardSize.Small) Modifier.fillMaxSize() else Modifier</ID>
+    <ID>MaxLineLength:TodayScreen.kt:latestRecoveryEstimate(ctx.workouts)</ID>
+    <ID>MaxLineLength:TodayScreen.kt:private</ID>
+    <ID>MaxLineLength:TodayScreen.kt:val dim = if (pairing != null &amp;&amp; slot.card != TodayCard.Hero &amp;&amp; slot.card != TodayCard.EditToday) Modifier.alpha(0.45f) else Modifier</ID>
+    <ID>MaxLineLength:TodayScreen.kt:when { ctx.recoveryFailure != null -&gt; FAILED_SHORT; ctx.rec == null -&gt; ctx.waiting; else -&gt; TodayCopy.loadWord(ctx.loadStatus) }</ID>
+    <ID>MaxLineLength:TodayStrips.kt:fun</ID>
+    <ID>MaxLineLength:WorkoutCapsule.kt:Text(Workouts.sportName(sportType), color = Color.White, style = AppType.cardTitle, maxLines = 1, modifier = Modifier.weight(1f))</ID>
+    <ID>MaxLineLength:WorkoutCapsule.kt:Text(glance.line1, color = Color.White, style = MediumBody.copy(fontFeatureSettings = "tnum"), maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:WorkoutCapsule.kt:if</ID>
+    <ID>MaxLineLength:WorkoutCapsule.kt:private</ID>
+    <ID>MaxLineLength:WorkoutSummary.kt:Route.splits(route, summary.pauses)</ID>
+    <ID>MaxLineLength:WorkoutSummary.kt:celebrations.goalMoment</ID>
+    <ID>MaxLineLength:WorkoutSummary.kt:else</ID>
+    <ID>MaxLineLength:WorkoutsScreen.kt:.</ID>
+    <ID>MaxLineLength:WorkoutsScreen.kt:if (family != Workouts.Family.Distance &amp;&amp; family != Workouts.Family.Strength) SplitsList(summary, liveRoute = emptyList())</ID>
     <ID>ModifierComposed:Motion.kt:fun Modifier.pressClickable: Modifier</ID>
+    <ID>ModifierMissing:ActivityDetail.kt:@Composable fun WeekDetail</ID>
+    <ID>ModifierMissing:ActivityScreen.kt:@Composable fun WorkoutRow</ID>
     <ID>ModifierMissing:Adaptive.kt:@Composable fun &lt;S&gt; ListDetail</ID>
+    <ID>ModifierMissing:AlarmSheet.kt:@Composable fun AlarmSheet</ID>
+    <ID>ModifierMissing:AppBuzzSheet.kt:@Composable fun AppBuzzSheet</ID>
+    <ID>ModifierMissing:BadgeParts.kt:@Composable fun BadgesPanel</ID>
+    <ID>ModifierMissing:BadgeParts.kt:@Composable fun BestsPanel</ID>
+    <ID>ModifierMissing:BadgeParts.kt:@Composable fun NextBadgeCard</ID>
+    <ID>ModifierMissing:BadgeSheets.kt:@Composable fun BadgeSheet</ID>
+    <ID>ModifierMissing:BadgeSheets.kt:@Composable fun BestSheet</ID>
+    <ID>ModifierMissing:BedtimeBuzzScreen.kt:@Composable fun BedtimeSheet</ID>
+    <ID>ModifierMissing:BuzzLengthSheet.kt:@Composable fun BuzzLengthSheet</ID>
     <ID>ModifierMissing:CardKit.kt:@Composable fun EdgeValue</ID>
+    <ID>ModifierMissing:Celebrations.kt:@Composable fun BestCardScreen</ID>
+    <ID>ModifierMissing:Celebrations.kt:@Composable fun CelebrationsSheet</ID>
+    <ID>ModifierMissing:Celebrations.kt:@Composable fun GoalMomentScreen</ID>
+    <ID>ModifierMissing:Celebrations.kt:@Composable fun HistoryBadgesScreen</ID>
+    <ID>ModifierMissing:ChooseScreen.kt:@Composable fun ChooseScreen</ID>
+    <ID>ModifierMissing:ChooseScreen.kt:@Composable fun SportPicker</ID>
+    <ID>ModifierMissing:DayCalendar.kt:@Composable fun DayCalendarSheet</ID>
+    <ID>ModifierMissing:DeletedSleepPage.kt:@Composable fun DeletedSleepPage</ID>
+    <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailEmpty</ID>
+    <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailHero</ID>
+    <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailSentence</ID>
+    <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailTemplate</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DiagnosticsScreen</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun PairStep</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun StrapHero</ID>
+    <ID>ModifierMissing:EditTodaySheet.kt:@Composable fun EditTodaySheet</ID>
+    <ID>ModifierMissing:FirmwareScreen.kt:@Composable fun FirmwareScreen</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassOverlay</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassSheet</ID>
+    <ID>ModifierMissing:GoalsAndBests.kt:@Composable fun AllBadgesPage</ID>
+    <ID>ModifierMissing:GoalsAndBests.kt:@Composable fun GoalsAndBestsPage</ID>
+    <ID>ModifierMissing:GoalsAndBests.kt:@Composable fun WeeklyGoalSheet</ID>
+    <ID>ModifierMissing:GoalsAndBests.kt:@Composable fun WeeklyRecapPage</ID>
     <ID>ModifierMissing:HaloMenu.kt:@Composable fun HaloMenuItem</ID>
     <ID>ModifierMissing:HaloMenu.kt:@Composable fun WorkoutMenu</ID>
     <ID>ModifierMissing:HaloPage.kt:@Composable fun HaloPageColumn</ID>
@@ -251,29 +546,219 @@
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun HaloSheet</ID>
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun SheetSection</ID>
     <ID>ModifierMissing:HaloSheet.kt:@Composable fun SheetTokenLine</ID>
+    <ID>ModifierMissing:HealthAlertsPanel.kt:@Composable fun HeartAlertsPanel</ID>
+    <ID>ModifierMissing:HealthspanScreen.kt:@Composable fun BoxScope.ScaleLabel</ID>
+    <ID>ModifierMissing:HeroInput.kt:@Composable fun TypedGoalNumber</ID>
+    <ID>ModifierMissing:InfoSheet.kt:@Composable fun InfoSheet</ID>
+    <ID>ModifierMissing:LiveDistance.kt:@Composable fun LiveDistanceScreen</ID>
+    <ID>ModifierMissing:LiveFrame.kt:@Composable @Suppress("UnusedParameter") fun LiveFrame</ID>
+    <ID>ModifierMissing:LiveFrame.kt:@Composable fun HoldToEnd</ID>
+    <ID>ModifierMissing:LiveFrame.kt:@Composable fun LiveTopBar</ID>
+    <ID>ModifierMissing:LiveFrame.kt:@Composable fun NotSavedNotice</ID>
+    <ID>ModifierMissing:LiveFrame.kt:@Composable fun PageDots</ID>
+    <ID>ModifierMissing:LiveGame.kt:@Composable @Suppress("UnusedParameter") fun LiveGameScreen</ID>
+    <ID>ModifierMissing:LiveHeart.kt:@Composable fun KmSplitLine</ID>
+    <ID>ModifierMissing:LiveHeartBlock.kt:@Composable fun ChartLabels</ID>
+    <ID>ModifierMissing:LiveHeartBlock.kt:@Composable fun LiveTargetNote</ID>
+    <ID>ModifierMissing:LiveHeartBlock.kt:@Composable fun LiveZoneRow</ID>
+    <ID>ModifierMissing:LiveHeartCard.kt:@Composable fun ColumnScope.LiveBody</ID>
+    <ID>ModifierMissing:LiveHero.kt:@Composable // Kept so every live screen passes its sport's tint the same way (ten call sites). @Suppress("UnusedParameter") fun HeroTitle</ID>
+    <ID>ModifierMissing:LiveHero.kt:@Composable @Suppress("UnusedParameter") fun HeroLine</ID>
+    <ID>ModifierMissing:LiveIndoor.kt:@Composable fun LiveIndoorScreen</ID>
+    <ID>ModifierMissing:LiveIndoor.kt:@Composable fun ZoneTimeBar</ID>
+    <ID>ModifierMissing:LiveIntervals.kt:@Composable @Suppress("UnusedParameter") fun LiveIntervalsScreen</ID>
+    <ID>ModifierMissing:LiveIntervals.kt:@Composable fun RoundBar</ID>
+    <ID>ModifierMissing:LiveMap.kt:@Composable fun LiveMapScreen</ID>
+    <ID>ModifierMissing:LiveMind.kt:@Composable fun LiveMindScreen</ID>
+    <ID>ModifierMissing:LivePaused.kt:@Composable fun ColumnScope.LivePaused</ID>
+    <ID>ModifierMissing:LiveSets.kt:@Composable fun LiveStrengthScreen</ID>
+    <ID>ModifierMissing:LoadUsual.kt:@Composable fun WorkoutLoadCard</ID>
+    <ID>ModifierMissing:MetricDetail.kt:@Composable fun MetricDetailScreen</ID>
+    <ID>ModifierMissing:MetricDetailCharts.kt:@Composable fun DayChart</ID>
+    <ID>ModifierMissing:MetricDetailCharts.kt:@Composable fun HistoryChart</ID>
+    <ID>ModifierMissing:MetricDetailCharts.kt:@Composable fun NightChart</ID>
+    <ID>ModifierMissing:MomentHeader.kt:@Composable fun MomentHeader</ID>
+    <ID>ModifierMissing:NameTraining.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun NameTrainingSheet</ID>
+    <ID>ModifierMissing:PullToSync.kt:@Composable fun PullSyncReveal</ID>
+    <ID>ModifierMissing:ReadyCardio.kt:@Composable fun GoalMenuRow</ID>
+    <ID>ModifierMissing:ReadyCardio.kt:@Composable fun GoalTabs</ID>
+    <ID>ModifierMissing:ReadyCardio.kt:@Composable fun OutdoorRow</ID>
+    <ID>ModifierMissing:ReadyCardio.kt:@Composable fun ZoneButtons</ID>
+    <ID>ModifierMissing:ReadyGoalHero.kt:@Composable fun GoalHero</ID>
+    <ID>ModifierMissing:ReadyGoalHero.kt:@Composable fun ReadyLastRow</ID>
+    <ID>ModifierMissing:ReadySaved.kt:@Composable fun SavedIntervals</ID>
+    <ID>ModifierMissing:ReadyScreen.kt:@Composable fun StrapLine</ID>
+    <ID>ModifierMissing:ReadyScreen.kt:@Composable fun WorkoutReadyScreen</ID>
+    <ID>ModifierMissing:RelatedRows.kt:@Composable fun RelatedPanel</ID>
+    <ID>ModifierMissing:RouteMapPage.kt:@Composable fun RouteMapPage</ID>
+    <ID>ModifierMissing:ScoreDetail.kt:@Composable fun DetailScoreNumber</ID>
     <ID>ModifierMissing:ScreenList.kt:@Composable fun ScreenList</ID>
+    <ID>ModifierMissing:SettingsSheets.kt:@Composable fun ColumnScope.SheetClear</ID>
+    <ID>ModifierMissing:SettingsSheets.kt:@Composable fun SegmentSheet</ID>
+    <ID>ModifierMissing:SleepDetail.kt:@Composable fun NapsDetail</ID>
+    <ID>ModifierMissing:SleepDetail.kt:@Composable fun RegularityDetail</ID>
+    <ID>ModifierMissing:SleepDetail.kt:@Composable fun SleepScoreDetail</ID>
+    <ID>ModifierMissing:SleepDetail.kt:@Composable fun SleepTrim</ID>
+    <ID>ModifierMissing:StrapDot.kt:@Composable fun StrapDot</ID>
+    <ID>ModifierMissing:SummarySections.kt:@Composable fun CardDivider</ID>
+    <ID>ModifierMissing:SummarySections.kt:@Composable fun WeekDaysPanel</ID>
+    <ID>ModifierMissing:SummarySections.kt:@Composable fun ZonesBlock</ID>
+    <ID>ModifierMissing:SummarySections.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun EarnedChips</ID>
+    <ID>ModifierMissing:SummarySections.kt:@Suppress("UnusedParameter", "UNUSED_PARAMETER") @Composable fun SummaryHeroCard</ID>
+    <ID>ModifierMissing:TabParts.kt:@Composable fun &lt;T&gt; GridRowBlock</ID>
+    <ID>ModifierMissing:TodayActivityCards.kt:@Composable fun AfterWorkoutBody</ID>
+    <ID>ModifierMissing:TodayRecoveryCards.kt:@Composable fun RecoveryFailed</ID>
+    <ID>ModifierMissing:TodayScreen.kt:@Composable fun TodayScreen</ID>
+    <ID>ModifierMissing:TrimBar.kt:@Composable fun HaloTrimContent</ID>
+    <ID>ModifierMissing:WeightPage.kt:@Composable fun WeightPage</ID>
+    <ID>ModifierMissing:WeightSheets.kt:@Composable fun ImportedWeighInSheet</ID>
+    <ID>ModifierMissing:WeightWheels.kt:@Composable fun WeightWheels</ID>
+    <ID>ModifierMissing:WorkoutCapsule.kt:@Composable fun PulseDot</ID>
+    <ID>ModifierMissing:WorkoutCapsule.kt:@Composable fun WorkoutMorph</ID>
+    <ID>ModifierMissing:WorkoutHeartCard.kt:@Composable fun WorkoutHeartCard</ID>
+    <ID>ModifierMissing:WorkoutMode.kt:@Composable fun AddWorkoutScreen</ID>
+    <ID>ModifierMissing:WorkoutSuggestion.kt:@Composable fun StretchScreen</ID>
+    <ID>ModifierMissing:WorkoutSuggestion.kt:@Composable fun SuggestionRow</ID>
+    <ID>ModifierMissing:WorkoutSummary.kt:@Composable fun WorkoutSummaryScreen</ID>
+    <ID>ModifierNotUsedAtRoot:TodayScreen.kt:modifier</ID>
+    <ID>ModifierWithoutDefault:ChooseScreen.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:DataStateParts.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:DeviceScreen.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:LiveDistance.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:LiveFrame.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:LiveHeart.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:LiveSets.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:MomentHeader.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:NavBar.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:RecoveryScreen.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:ShareCards.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:SleepScreen.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:StrapDrawing.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:TodayScreen.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:WorkoutCapsule.kt:modifier: Modifier</ID>
+    <ID>MultipleEmitters:FirmwareScreen.kt:@Composable private fun CheckResult</ID>
+    <ID>MultipleEmitters:TodayRecoveryCards.kt:@Composable fun RecoveryFailed</ID>
+    <ID>MutableStateAutoboxing:Hypnogram.kt:mutableStateOf(0f)</ID>
     <ID>MutableStateAutoboxing:LineCharts.kt:mutableStateOf(0f)</ID>
+    <ID>ParameterNaming:ChooseScreen.kt:onSaved: (RecentChip.Saved) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:LiveHeart.kt:onSetDone: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:LiveSets.kt:onSetDone: () -&gt; Unit</ID>
+    <ID>ParameterNaming:RecoveryScreen.kt:onChargeShown: () -&gt; Unit = {}</ID>
     <ID>ParameterNaming:ScreenList.kt:onFocused: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:SleepDetail.kt:onGone: () -&gt; Unit</ID>
+    <ID>ReturnCount:AlarmsScreen.kt:fun alarmsSummary: String?</ID>
+    <ID>ReturnCount:BackupCopy.kt:BackupCopy$fun status: String</ID>
+    <ID>ReturnCount:BackupCopy.kt:BackupCopy$fun summary: String</ID>
     <ID>ReturnCount:CardMotion.kt:CardMotion$fun detailTakesPart: Boolean</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.cardNumber: Modifier</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailNumber: Modifier</ID>
     <ID>ReturnCount:CardToDetail.kt:@Composable fun Modifier.detailSurface: Modifier</ID>
     <ID>ReturnCount:ChartSpec.kt:fun smoothOps: List&lt;PathOp&gt;</ID>
+    <ID>ReturnCount:DataStates.kt:fun wear: Wear?</ID>
+    <ID>ReturnCount:DetailCopy.kt:DetailCopy$fun span: String?</ID>
+    <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun gameRead: String?</ID>
+    <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun settled: Pair&lt;Int, Int&gt;?</ID>
+    <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun versusLast: String?</ID>
+    <ID>ReturnCount:Frame.kt:fun strapChip: StrapChip</ID>
     <ID>ReturnCount:Haptics.kt:ScrubTicks$fun next: HapticEvent?</ID>
+    <ID>ReturnCount:LiveGlance.kt:Glance$fun goalLine: Pair&lt;String?, String?&gt;</ID>
+    <ID>ReturnCount:LiveGlance.kt:Glance$fun of: LiveGlance</ID>
+    <ID>ReturnCount:LiveGlance.kt:fun intervalMoment: IntervalMoment?</ID>
+    <ID>ReturnCount:RewardsCopy.kt:RewardsCopy$fun bestShort: String</ID>
+    <ID>ReturnCount:RewardsCopy.kt:RewardsCopy$fun bestTitle: String</ID>
+    <ID>ReturnCount:ShareCards.kt:StoryRouteShape$fun fit: List&lt;Offset&gt;</ID>
+    <ID>ReturnCount:ShareCards.kt:StoryRouteShape$fun trimEnds: List&lt;Route.Point&gt;</ID>
+    <ID>ReturnCount:SleepCopy.kt:SleepCopy$fun nightNormal: History.Normal?</ID>
+    <ID>ReturnCount:SummaryCopy.kt:SummaryCopy$fun carriedOver: String?</ID>
+    <ID>ReturnCount:SummaryCopy.kt:SummaryCopy$fun dropLine: String</ID>
+    <ID>ReturnCount:SyncStates.kt:fun syncStuck: Boolean</ID>
+    <ID>ReturnCount:TabCopy.kt:TabCopy$fun loadBalance: String?</ID>
+    <ID>ReturnCount:Tags.kt:fun goalRung: GoalRung?</ID>
+    <ID>ReturnCount:Tags.kt:fun offTag: NewsTag?</ID>
+    <ID>ReturnCount:TodayCopy.kt:TodayCopy$fun waking: String</ID>
+    <ID>ReturnCount:TodayLooks.kt:fun varyLooks: List&lt;TodaySlot&gt;</ID>
+    <ID>ReturnCount:WorkoutCopy.kt:WorkoutCopy$fun splitLine: SplitLine?</ID>
+    <ID>ReturnCount:WorkoutSummary.kt:@Composable fun WorkoutSummaryScreen</ID>
     <ID>SpreadOperator:NavBar.kt:(*PinnedFade.stops(-ramp, 0f, size.height), startY = -ramp, endY = size.height)</ID>
     <ID>SpreadOperator:NavBar.kt:TabBarFade$(*stops, startY = top, endY = bottom)</ID>
+    <ID>TooManyFunctions:ActivityCopy.kt:ActivityCopy</ID>
+    <ID>TooManyFunctions:ActivityDetail.kt:org.openstrap.ui.activity.ActivityDetail.kt</ID>
+    <ID>TooManyFunctions:CaloriesCopy.kt:CaloriesCopy</ID>
     <ID>TooManyFunctions:CardKit.kt:org.openstrap.ui.parts.CardKit.kt</ID>
     <ID>TooManyFunctions:CardMotion.kt:CardMotion</ID>
+    <ID>TooManyFunctions:ChooseScreen.kt:org.openstrap.ui.workout.ChooseScreen.kt</ID>
+    <ID>TooManyFunctions:DetailCopy.kt:DetailCopy</ID>
+    <ID>TooManyFunctions:DeviceScreen.kt:org.openstrap.ui.device.DeviceScreen.kt</ID>
+    <ID>TooManyFunctions:FamilySummary.kt:FamilySummary</ID>
     <ID>TooManyFunctions:GlowStyle.kt:org.openstrap.ui.drawing.GlowStyle.kt</ID>
+    <ID>TooManyFunctions:InfoCopy.kt:InfoCopy</ID>
     <ID>TooManyFunctions:LevelPictures.kt:org.openstrap.ui.pictures.LevelPictures.kt</ID>
     <ID>TooManyFunctions:LightDraw.kt:org.openstrap.ui.drawing.LightDraw.kt</ID>
     <ID>TooManyFunctions:LinePictures.kt:org.openstrap.ui.pictures.LinePictures.kt</ID>
+    <ID>TooManyFunctions:LiveFrame.kt:org.openstrap.ui.workout.live.LiveFrame.kt</ID>
+    <ID>TooManyFunctions:LiveGlance.kt:Glance</ID>
+    <ID>TooManyFunctions:MetricDetailWords.kt:org.openstrap.ui.detail.MetricDetailWords.kt</ID>
+    <ID>TooManyFunctions:RecoveryScreen.kt:org.openstrap.ui.recovery.RecoveryScreen.kt</ID>
+    <ID>TooManyFunctions:RewardsCopy.kt:RewardsCopy</ID>
+    <ID>TooManyFunctions:ShareCards.kt:org.openstrap.ui.workout.ShareCards.kt</ID>
+    <ID>TooManyFunctions:SleepCopy.kt:SleepCopy</ID>
+    <ID>TooManyFunctions:SleepDetail.kt:org.openstrap.ui.sleep.SleepDetail.kt</ID>
+    <ID>TooManyFunctions:StartCopy.kt:StartCopy</ID>
+    <ID>TooManyFunctions:SummaryCopy.kt:SummaryCopy</ID>
+    <ID>TooManyFunctions:SummarySections.kt:org.openstrap.ui.workout.SummarySections.kt</ID>
+    <ID>TooManyFunctions:TabCopy.kt:TabCopy</ID>
+    <ID>TooManyFunctions:TodayCopy.kt:TodayCopy</ID>
+    <ID>TooManyFunctions:TodayLooks.kt:org.openstrap.ui.dashboard.TodayLooks.kt</ID>
+    <ID>TooManyFunctions:TodayRecoveryCards.kt:org.openstrap.ui.today.TodayRecoveryCards.kt</ID>
+    <ID>TooManyFunctions:TodayScreen.kt:org.openstrap.ui.today.TodayScreen.kt</ID>
+    <ID>TooManyFunctions:WorkoutCopy.kt:WorkoutCopy</ID>
+    <ID>TooManyFunctions:WorkoutDetailCopy.kt:WorkoutDetailCopy</ID>
+    <ID>TooManyFunctions:WorkoutMode.kt:org.openstrap.ui.workout.WorkoutMode.kt</ID>
     <ID>TopLevelPropertyNaming:LineCharts.kt:/** Your normal behind a chart: a band of the ink at 12% (spec 2.7). */ private const val NormalBandAlpha = ChartInk.NORMAL_BAND_ALPHA</ID>
+    <ID>TopLevelPropertyNaming:SummarySections.kt:/** How many points a heart line is drawn through. */ private const val HeartPoints = 60</ID>
+    <ID>TopLevelPropertyNaming:SummarySections.kt:/** Rounds shown with their figures; past this many there's no room, and the columns stand alone. */ private const val LabelledRounds = 10</ID>
+    <ID>TopLevelPropertyNaming:WorkoutSummary.kt:/** The drop line shows the last minute of the workout before the end. */ private const val BeforeS = 60L</ID>
+    <ID>UnnecessaryLaunchedEffect:ChooseScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:DeviceScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:GoalsSheet.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:LiveDistance.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:LiveHeart.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:TodayScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:WorkoutMode.kt:LaunchedEffect</ID>
+    <ID>UnsafeCallOnNullableType:ActivityDetail.kt:shown.first!!</ID>
     <ID>UnsafeCallOnNullableType:ChartSpec.kt:values[lastIndex]!!</ID>
+    <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$last.workout.averageHeartRate!!</ID>
+    <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$r.workEnd!!</ID>
+    <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$s.end!!</ID>
     <ID>UnsafeCallOnNullableType:LevelPictures.kt:v!!</ID>
     <ID>UnsafeCallOnNullableType:LineCharts.kt:values[i]!!</ID>
     <ID>UnsafeCallOnNullableType:LinePictures.kt:values[i + 1]!!</ID>
     <ID>UnsafeCallOnNullableType:LinePictures.kt:values[i]!!</ID>
+    <ID>UnsafeCallOnNullableType:LiveDistance.kt:round.workEnd!!</ID>
+    <ID>UnsafeCallOnNullableType:LiveIntervals.kt:it.workEnd!!</ID>
+    <ID>UnsafeCallOnNullableType:ShareCards.kt:it.exercise!!</ID>
+    <ID>UnsafeCallOnNullableType:ShareCards.kt:mine.first().exercise!!</ID>
+    <ID>UnsafeCallOnNullableType:TabCopy.kt:TabCopy$reg.band!!</ID>
+    <ID>UnsafeCallOnNullableType:TabParts.kt:CardGrid.height(CardSize.Tall)!!</ID>
+    <ID>UnsafeCallOnNullableType:TodayLooks.kt:it.look!!</ID>
+    <ID>UnsafeCallOnNullableType:WeekStory.kt:WeekStory$it.steps!!</ID>
+    <ID>UnsafeCallOnNullableType:WorkoutSummary.kt:set.end!!</ID>
+    <ID>UnusedParameter:Narrative.kt:Narrative$session: SleepSession</ID>
+    <ID>UnusedVariable:LiveDistance.kt:val density = LocalDensity.current</ID>
+    <ID>UseOrEmpty:ActivityDetail.kt:e?.let { mapOf(date to CaloriesCopy.DayKcal(date, it.activeKcal, it.totalKcal, it.workoutKcal, it.partial)) } ?: emptyMap()</ID>
+    <ID>UseOrEmpty:ActivityDetail.kt:it.second ?: emptyList()</ID>
+    <ID>UseOrEmpty:SleepScreen.kt:SLEEP_NAMES[it.key] ?: ""</ID>
+    <ID>UseOrEmpty:SleepScreen.kt:byRow[it] ?: ""</ID>
+    <ID>UseOrEmpty:WorkoutCapsule.kt:glance.secondLabel ?: ""</ID>
+    <ID>VarsWithoutStateBacking:ActivityDetail.kt:var first = true</ID>
+    <ID>VarsWithoutStateBacking:ActivityScreen.kt:var day: LocalDate? = null</ID>
+    <ID>VarsWithoutStateBacking:ActivityScreen.kt:var first = true</ID>
+    <ID>VarsWithoutStateBacking:SummarySections.kt:var i = 0</ID>
+    <ID>ViewModelForwarding:AlarmsScreen.kt:HeartAlertsPanel(state, vm)</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:KeepConnectedRow(vm, setup, device.address)</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:ManualPairSheet(vm, scan, setup, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:PairPanel(vm, scan, setup, onRequestBluetooth)</ID>
+    <ID>ViewModelForwarding:FirmwareScreen.kt:CheckResult(step.update, vm)</ID>
+    <ID>ViewModelForwarding:FirmwareScreen.kt:StepPanel(step, vm, problemText, onInstall = { confirm = it })</ID>
   </CurrentIssues>
 </SmellBaseline>

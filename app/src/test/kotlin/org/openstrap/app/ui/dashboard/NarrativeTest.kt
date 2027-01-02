@@ -1,9 +1,11 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.Narrative
+import org.openstrap.ui.dashboard.label
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.ui.dashboard.Narrative.Rating
+import org.openstrap.ui.dashboard.Narrative.Rating
 import org.openstrap.core.db.SleepSession
 
 class NarrativeTest {

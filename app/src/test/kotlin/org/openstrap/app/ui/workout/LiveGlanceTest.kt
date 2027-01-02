@@ -1,10 +1,16 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.Glance
+import org.openstrap.ui.workout.GlanceAction
+import org.openstrap.ui.workout.GlanceInput
+import org.openstrap.ui.workout.GlanceTint
+import org.openstrap.ui.workout.IntervalMoment
+import org.openstrap.ui.workout.StrengthMoment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.WorkoutCopy
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
@@ -29,7 +35,7 @@ class LiveGlanceTest {
         assertEquals("4.32 km, 5:42/km", g.line1)
         assertEquals("24:51, 680 m to go", g.line2)
         assertEquals(0.864f, g.progress!!.fraction, 1e-3f)
-        assertFalse(g.progress.drain)
+        assertFalse(checkNotNull(g.progress).drain)
         assertEquals(GlanceAction.Pause, g.action)
         assertEquals(142, g.bpm)
         assertEquals(GlanceTint.Zone, g.tint)
@@ -124,7 +130,7 @@ class LiveGlanceTest {
         assertEquals("118 bpm, down 28, set 4 next", g.line2)
         assertEquals(GlanceTint.Rest, g.tint)
         assertEquals(58f / 90f, g.progress!!.fraction, 1e-4f)
-        assertEquals(true, g.progress.drain)
+        assertEquals(true, checkNotNull(g.progress).drain)
         assertEquals(GlanceAction.StartSet, g.action)
         assertEquals("Start set 4", g.actionLabel)
         assertEquals("Set 4", g.shortLabel)

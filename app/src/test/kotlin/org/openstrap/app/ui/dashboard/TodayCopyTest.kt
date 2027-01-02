@@ -1,25 +1,28 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import org.openstrap.ui.dashboard.Score
+import kotlinx.datetime.DayOfWeek
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.openstrap.app.testing.assertCleanCopy
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.TodayCopy
 
 /** Today's hero sentences and small facts (spec 4.2, 4.3, 7). */
 class TodayCopyTest {
-    private val zone = ZoneId.of("Europe/London")
+    private val zone = TimeZone.of("Europe/London")
 
     /** Strength: a sport with no short noun. */
     private val OTHER_SPORT = 52
-    private fun at(h: Int, m: Int = 0, day: Int = 23) = ZonedDateTime.of(2026, 10, day, h, m, 0, 0, zone).toEpochSecond()
+    private fun at(h: Int, m: Int = 0, day: Int = 23) = LocalDateTime(2026, 10, day, h, m).epochSeconds(zone)
 
     @Test fun `durations read like the mockups`() {
         assertEquals("40 min", Units.duration(40 * 60L))
@@ -125,10 +128,10 @@ class TodayCopyTest {
     }
 
     @Test fun `bedtime counts down and stops once passed`() {
-        assertEquals("Bedtime in 1 h 10", TodayCopy.bedtimeIn(LocalTime.of(21, 50), LocalTime.of(23, 0)))
-        assertEquals("Bedtime in 30 min", TodayCopy.bedtimeIn(LocalTime.of(23, 50), LocalTime.of(0, 20)))
-        assertNull(TodayCopy.bedtimeIn(LocalTime.of(23, 10), LocalTime.of(23, 0)))
-        assertNull(TodayCopy.bedtimeIn(LocalTime.of(21, 0), null))
+        assertEquals("Bedtime in 1 h 10", TodayCopy.bedtimeIn(LocalTime(21, 50), LocalTime(23, 0)))
+        assertEquals("Bedtime in 30 min", TodayCopy.bedtimeIn(LocalTime(23, 50), LocalTime(0, 20)))
+        assertNull(TodayCopy.bedtimeIn(LocalTime(23, 10), LocalTime(23, 0)))
+        assertNull(TodayCopy.bedtimeIn(LocalTime(21, 0), null))
     }
 
     @Test fun `time to recover counts down to a clock time or tomorrow`() {
@@ -143,10 +146,10 @@ class TodayCopyTest {
 
     @Test fun `your week is the day's own week, monday to sunday where the week starts on monday`() {
         // 23 Oct 2026 is a Friday.
-        val monday = java.time.DayOfWeek.MONDAY
-        assertEquals(LocalDate.of(2026, 10, 19)..LocalDate.of(2026, 10, 25), TodayCopy.thisWeek(LocalDate.of(2026, 10, 23), monday))
-        assertEquals(LocalDate.of(2026, 10, 19)..LocalDate.of(2026, 10, 25), TodayCopy.thisWeek(LocalDate.of(2026, 10, 19), monday))
-        assertEquals(LocalDate.of(2026, 10, 19)..LocalDate.of(2026, 10, 25), TodayCopy.thisWeek(LocalDate.of(2026, 10, 25), monday))
+        val monday = DayOfWeek.MONDAY
+        assertEquals(LocalDate(2026, 10, 19)..LocalDate(2026, 10, 25), TodayCopy.thisWeek(LocalDate(2026, 10, 23), monday))
+        assertEquals(LocalDate(2026, 10, 19)..LocalDate(2026, 10, 25), TodayCopy.thisWeek(LocalDate(2026, 10, 19), monday))
+        assertEquals(LocalDate(2026, 10, 19)..LocalDate(2026, 10, 25), TodayCopy.thisWeek(LocalDate(2026, 10, 25), monday))
     }
 
     @Test fun `your week follows the locale's first day`() {
@@ -154,10 +157,10 @@ class TodayCopyTest {
         try {
             Locale.setDefault(Locale.US)
             // In the US the week starts on Sunday: Friday 23 Oct's week is Sunday 18 to Saturday 24.
-            assertEquals(LocalDate.of(2026, 10, 18)..LocalDate.of(2026, 10, 24), TodayCopy.thisWeek(LocalDate.of(2026, 10, 23)))
+            assertEquals(LocalDate(2026, 10, 18)..LocalDate(2026, 10, 24), TodayCopy.thisWeek(LocalDate(2026, 10, 23)))
             assertEquals("Week-on-week comparisons start next Sunday.", TodayCopy.WEEK_FIRST)
             Locale.setDefault(Locale.UK)
-            assertEquals(LocalDate.of(2026, 10, 19)..LocalDate.of(2026, 10, 25), TodayCopy.thisWeek(LocalDate.of(2026, 10, 23)))
+            assertEquals(LocalDate(2026, 10, 19)..LocalDate(2026, 10, 25), TodayCopy.thisWeek(LocalDate(2026, 10, 23)))
             assertEquals("Week-on-week comparisons start next Monday.", TodayCopy.WEEK_FIRST)
         } finally {
             Locale.setDefault(was)
@@ -165,13 +168,13 @@ class TodayCopyTest {
     }
 
     @Test fun `ready by follows the phone's clock`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         try {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             assertEquals("2" to "Hours left, ready by 8:30 PM", TodayCopy.recoverText(90 * 60L, at(19), zone, Locale.US))
             assertCleanCopy(TodayCopy.recoverText(90 * 60L, at(19), zone, Locale.US).second)
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
         }
     }
 
@@ -204,8 +207,8 @@ class TodayCopyTest {
         assertEquals("Above your usual", TodayCopy.loadWord(LoadBand.Above))
         assertEquals("So far today", TodayCopy.loadWord(LoadBand.SoFar))
         assertEquals("Learning usual", TodayCopy.loadWord(null))
-        val zone = ZoneId.of("Europe/London")
-        val now = ZonedDateTime.of(2026, 10, 23, 18, 0, 0, 0, zone).toEpochSecond()
+        val zone = TimeZone.of("Europe/London")
+        val now = LocalDateTime(2026, 10, 23, 18, 0).epochSeconds(zone)
         assertEquals("14" to "Ready tomorrow", TodayCopy.recoverShort(14 * 3600L, now, zone))
         assertEquals("2" to "Ready by 20:00", TodayCopy.recoverShort(2 * 3600L, now, zone))
         assertEquals(null to "Recovered", TodayCopy.recoverShort(0, now, zone))
@@ -220,7 +223,7 @@ class TodayCopyTest {
     }
 
     @Test fun `new lines keep to the copy rules`() {
-        val zone = ZoneId.of("Europe/London")
+        val zone = TimeZone.of("Europe/London")
         val lines = listOf(
             TodayCopy.heartLineNote(true), TodayCopy.heartLineNote(false), TodayCopy.loadWord(null),
             TodayCopy.recoverShort(3600L * 30, 0, zone).second, TodayCopy.heartAt(false, "07:00"),

@@ -3,6 +3,9 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,37 +34,34 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
 import org.openstrap.app.AppContainer
 import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.device.inProgress
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.workout.inProgress
 import org.openstrap.app.device.locationAvailable
-import org.openstrap.app.presentation.Pace
-import org.openstrap.app.presentation.SummaryRewards
-import org.openstrap.app.presentation.summary
+import org.openstrap.ui.presentation.Pace
+import org.openstrap.ui.presentation.SummaryRewards
+import org.openstrap.ui.presentation.summary
 import org.openstrap.core.catching
 import org.openstrap.core.scores.RewardsKeeper
-import org.openstrap.app.ui.glow.Celebrations
-import org.openstrap.app.ui.glow.ChooseSport
-import org.openstrap.app.ui.glow.GlowAddWorkoutScreen
-import org.openstrap.app.ui.glow.GlowChooseScreen
-import org.openstrap.app.ui.glow.GlowTabletopHeart
-import org.openstrap.app.ui.glow.GlowWorkoutReadyScreen
-import org.openstrap.app.ui.glow.GlowWorkoutSummaryScreen
-import org.openstrap.app.ui.glow.PushOverlay
-import org.openstrap.app.ui.glow.WorkoutCapsule
-import org.openstrap.app.ui.glow.WorkoutMorph
-import org.openstrap.app.ui.glow.live.GlowWorkoutGlance
-import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
-import org.openstrap.app.ui.glow.readyLast
-import org.openstrap.app.ui.workout.GlanceAction
-import org.openstrap.app.ui.workout.LiveGlance
-import org.openstrap.app.ui.workout.StartCopy
-import org.openstrap.app.ui.workout.ZoneSeconds
-import org.openstrap.app.ui.workout.dayMinuteHeartRate
+import org.openstrap.ui.rewards.Celebrations
+import org.openstrap.ui.workout.ChooseSport
+import org.openstrap.ui.workout.AddWorkoutScreen
+import org.openstrap.ui.workout.ChooseScreen
+import org.openstrap.ui.workout.TabletopHeart
+import org.openstrap.ui.workout.WorkoutReadyScreen
+import org.openstrap.ui.workout.WorkoutSummaryScreen
+import org.openstrap.ui.workout.PushOverlay
+import org.openstrap.ui.workout.WorkoutCapsule
+import org.openstrap.ui.workout.WorkoutMorph
+import org.openstrap.ui.workout.live.WorkoutGlance
+import org.openstrap.ui.workout.live.WorkoutLiveScreen
+import org.openstrap.ui.workout.readyLast
+import org.openstrap.ui.workout.GlanceAction
+import org.openstrap.ui.workout.LiveGlance
+import org.openstrap.ui.workout.StartCopy
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WorkoutPlan
@@ -132,9 +132,9 @@ internal fun TabletopTop(
         val zoneList by container.workout.zoneSeconds.collectAsStateWithLifecycle()
         val zoneSeconds = remember(zoneList) { ZoneSeconds(zoneList) }
         val kcal by container.workout.kcal.collectAsStateWithLifecycle()
-        GlowWorkoutGlance(workoutOnTop, live, recent, zoneSeconds, connection, top, kcal)
+        WorkoutGlance(workoutOnTop, live, recent, zoneSeconds, connection, top, kcal)
     } else {
-        GlowTabletopHeart(day, live.takeIf { connection is ConnectionState.Connected }, top)
+        TabletopHeart(day, live.takeIf { connection is ConnectionState.Connected }, top)
     }
     Spacer(Modifier.height(with(density) { hinge.bounds.height().toDp() }))
 }
@@ -162,7 +162,7 @@ internal fun AddWorkoutHost(nav: AppNavState, container: AppContainer, workoutsV
         val series by produceState<List<Pair<Long, Int>>?>(null, date) { value = workoutsVm.dayMinuteHeartRate(date) }
         val maxHr by workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
         val (recent, sides) = pickerSports(workoutsVm, rootVm)
-        GlowAddWorkoutScreen(
+        AddWorkoutScreen(
             date, series, maxHr ?: FALLBACK_MAX_HR, WindowInsets.navigationBars.asPaddingValues(),
             onSave = { from, to, sport ->
                 container.workout.saveFromHistory(from, to, sport)
@@ -273,7 +273,7 @@ private fun LiveWorkout(
             // up like a book, the left half here.
             val liveScreen: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier) {
-                    GlowWorkoutLiveScreen(
+                    WorkoutLiveScreen(
                         state, hooks.live, recent, stats, zoneSeconds, hooks.connection, padding,
                         onPause = session::pause, onResume = session::resume, onEnd = session::end,
                         onMinimize = minimize,
@@ -293,7 +293,7 @@ private fun LiveWorkout(
             if (book != null) {
                 val density = LocalDensity.current
                 Row(Modifier.fillMaxSize()) {
-                    GlowWorkoutGlance(
+                    WorkoutGlance(
                         state, hooks.live, recent, zoneSeconds, hooks.connection,
                         Modifier.width(with(density) { book.bounds.left.toDp() }).fillMaxHeight(), kcal,
                     )
@@ -332,7 +332,7 @@ private fun WorkoutSummary(
         value = catching { keeper.summary(state.start, workoutsVm.workouts.value, rootVm.goals.value.workoutsPerWeek) }.getOrNull()
     }
     val celebrations by rootVm.celebrations.collectAsStateWithLifecycle()
-    GlowWorkoutSummaryScreen(
+    WorkoutSummaryScreen(
         summary, calmDown.takeIf { !state.preview }, if (state.preview) emptyList() else route, workouts, usualDrop, padding,
         onDone = session::dismissSummary, onDelete = { session.discard(state.start) },
         onTrim = { from, to -> session.trim(state.start, from, to) }, onUndoTrim = { session.undoTrim(state.start) },
@@ -362,19 +362,19 @@ private fun ChooseOverlay(
     val context = LocalContext.current
     val workouts by workoutsVm.workouts.collectAsStateWithLifecycle()
     val (_, sides) = pickerSports(workoutsVm, rootVm)
-    val zone = ZoneId.systemDefault()
+    val zone = phoneZone()
     val mine = remember(workouts) { workouts.filter { it.startedByYou }.sortedByDescending { it.workout.start } }
     val sports = remember(mine) {
-        WorkoutSetup.choose(mine.map { it.workout.sportType to it.workout.start }, System.currentTimeMillis() / MS_PER_S)
+        WorkoutSetup.choose(mine.map { it.workout.sportType to it.workout.start }, nowMillis() / MS_PER_S)
     }
-    val today = LocalDate.now(zone)
+    val today = today(zone)
     val usual = sports.usual?.let { type ->
         val last = mine.firstOrNull { Workouts.tileType(it.workout.sportType) == type }
         ChooseSport(type, last?.let { StartCopy.lastTime(it, today, zone) }.orEmpty())
     }
     val saved = savedWorkouts()
     val recent = remember(sports, saved) { WorkoutSetup.recentChips(sports.recent, saved) }
-    GlowChooseScreen(
+    ChooseScreen(
         usual, recent, hooks.connection, hooks.live, padding,
         onStartUsual = { type ->
             val settings = sportSettings()[type] ?: SportSettings()
@@ -409,10 +409,10 @@ private fun ReadyOverlay(
     val lastOne = remember(workouts, key) {
         workouts.filter { it.startedByYou && Workouts.tileType(it.workout.sportType) == key }.maxByOrNull { it.workout.start }
     }
-    val zone = ZoneId.systemDefault()
-    val last = remember(lastOne) { lastOne?.let { readyLast(it, LocalDate.now(zone), zone) } }
+    val zone = phoneZone()
+    val last = remember(lastOne) { lastOne?.let { readyLast(it, today(zone), zone) } }
     val lastPace = remember(lastOne) { lastOne?.let { Pace.of(it.distanceMeters, it.activeSeconds) } }
-    GlowWorkoutReadyScreen(
+    WorkoutReadyScreen(
         sport, ready?.picking == true, hooks.connection, hooks.live, padding,
         settings = sportSettings()[key] ?: SportSettings(),
         saved = saved, onSaveIntervals = { name, code -> session.saveWorkout(name, sport, code) }, structure = ready?.structure,

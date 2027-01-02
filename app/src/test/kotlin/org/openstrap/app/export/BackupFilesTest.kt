@@ -1,5 +1,8 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.backup.BackupFiles
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,10 +12,10 @@ import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupKeep
 import java.io.FileNotFoundException
 import java.io.IOException
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 class BackupFilesTest {
-    private val day = LocalDate.of(2026, 10, 29)
+    private val day = LocalDate(2026, 10, 29)
 
     @Test fun `a backup is named by its day, and its temp name is never one`() {
         assertEquals("unstrap-backup-2026-10-29.zip", BackupFiles.name(day))
@@ -98,11 +101,11 @@ class BackupFilesTest {
     }
 
     @Test fun `failures say what went wrong`() {
-        assertEquals(BackupFailure.PermissionLost, BackupFiles.classify(SecurityException("Permission Denial")))
-        assertEquals(BackupFailure.NoSpace, BackupFiles.classify(IOException("write failed: ENOSPC (No space left on device)")))
-        assertEquals(BackupFailure.NoSpace, BackupFiles.classify(RuntimeException(IOException("No space left on device"))))
-        assertEquals(BackupFailure.FolderGone, BackupFiles.classify(FileNotFoundException("Missing file for primary:Backups")))
-        assertEquals(BackupFailure.CantWrite, BackupFiles.classify(IOException("Broken pipe")))
-        assertEquals(BackupFailure.Other, BackupFiles.classify(IllegalStateException("odd")))
+        assertEquals(BackupFailure.PermissionLost, BackupFailures.classify(SecurityException("Permission Denial")))
+        assertEquals(BackupFailure.NoSpace, BackupFailures.classify(IOException("write failed: ENOSPC (No space left on device)")))
+        assertEquals(BackupFailure.NoSpace, BackupFailures.classify(RuntimeException(IOException("No space left on device"))))
+        assertEquals(BackupFailure.FolderGone, BackupFailures.classify(FileNotFoundException("Missing file for primary:Backups")))
+        assertEquals(BackupFailure.CantWrite, BackupFailures.classify(IOException("Broken pipe")))
+        assertEquals(BackupFailure.Other, BackupFailures.classify(IllegalStateException("odd")))
     }
 }

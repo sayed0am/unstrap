@@ -60,7 +60,7 @@ class HaloSheetTest {
         assertEquals("the title is drawn once, for every variant", 1, Regex("""style = SheetSpec\.Title""").findAll(sheet).count())
         assertTrue("centred on a token, from the variant", "variant.centred" in sheet && "TextAlign.Center" in sheet)
         assertTrue("sides, gap and lines from the variant", "variant.side" in sheet && "variant.gap" in sheet && "variant.titleLines" in sheet)
-        val badges = ui.code("glow/BadgeSheets.kt")
+        val badges = ui.code("rewards/BadgeSheets.kt")
         assertTrue("the badge sheets pass their title, not a 17 of their own", "pageTitle" !in badges && "variant = HaloSheetVariant.Token" in badges)
     }
 

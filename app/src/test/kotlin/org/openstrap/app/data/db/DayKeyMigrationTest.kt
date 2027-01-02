@@ -1,16 +1,18 @@
 package org.openstrap.app.data.db
 
+import org.openstrap.core.scores.strapDate
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.epochSeconds
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Days
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
 import org.openstrap.app.testing.MigrationHarness
 import org.openstrap.core.db.DailyMaxHr
 import org.openstrap.core.db.DayKeyMerge
@@ -18,8 +20,8 @@ import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.db.RestingHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * Version 27 to 28 (item 17): a 2.2.2 database (version 24, built from its exported schema) whose days are local
@@ -32,19 +34,19 @@ import java.time.ZoneId
 class DayKeyMigrationTest {
     @get:Rule val harness = MigrationHarness()
 
-    private val dubai = ZoneId.of("Asia/Dubai")
-    private val london = ZoneId.of("Europe/London")
-    private val newYork = ZoneId.of("America/New_York")
-    private val auckland = ZoneId.of("Pacific/Auckland")
-    private val kathmandu = ZoneId.of("Asia/Kathmandu")
+    private val dubai = TimeZone.of("Asia/Dubai")
+    private val london = TimeZone.of("Europe/London")
+    private val newYork = TimeZone.of("America/New_York")
+    private val auckland = TimeZone.of("Pacific/Auckland")
+    private val kathmandu = TimeZone.of("Asia/Kathmandu")
 
-    private val ordinary = listOf(LocalDate.of(2026, 1, 15), LocalDate.of(2026, 6, 10), LocalDate.of(2026, 10, 30))
+    private val ordinary = listOf(LocalDate(2026, 1, 15), LocalDate(2026, 6, 10), LocalDate(2026, 10, 30))
 
     /** Each zone's clock changes in 2026: the days of 23 and 25 hours. */
     private val clockChanges = mapOf(
-        london to listOf(LocalDate.of(2026, 3, 29), LocalDate.of(2026, 10, 25)),
-        newYork to listOf(LocalDate.of(2026, 3, 8), LocalDate.of(2026, 11, 1)),
-        auckland to listOf(LocalDate.of(2026, 4, 5), LocalDate.of(2026, 9, 27)),
+        london to listOf(LocalDate(2026, 3, 29), LocalDate(2026, 10, 25)),
+        newYork to listOf(LocalDate(2026, 3, 8), LocalDate(2026, 11, 1)),
+        auckland to listOf(LocalDate(2026, 4, 5), LocalDate(2026, 9, 27)),
     )
 
     /** Tables that hold one row per day, and their day column. */
@@ -79,9 +81,9 @@ class DayKeyMigrationTest {
     }
 
     /** What the migration must leave as it was: moments, in tables of moments. */
-    private fun SQLiteDatabase.seedMoments(zone: ZoneId, dates: List<LocalDate>) {
+    private fun SQLiteDatabase.seedMoments(zone: TimeZone, dates: List<LocalDate>) {
         dates.forEach { d ->
-            val wake = d.atTime(7, 12).atZone(zone).toEpochSecond()
+            val wake = d.atTime(7, 12).epochSeconds(zone)
             put("INSERT INTO heart_rate (timestamp, bpm, source) VALUES (?, 61, 0)", wake)
             put("INSERT INTO heart_rate (timestamp, bpm, source) VALUES (?, 64, 1)", wake + 60)
             put("INSERT INTO osa_result (belongTime, validTime, odiRaw, odiScore, dispCode, eventCount, version) VALUES (?, 300, 2, 90, 0, 3, 1)", wake - 9 * 3600)
@@ -137,15 +139,15 @@ class DayKeyMigrationTest {
             assertEquals(dates.indices.map { 50L + it }, rows(db, "SELECT bpm FROM resting_hr ORDER BY day").map { it.single() })
             assertEquals(dates.indices.map { 2100.0 + it }, rows(db, "SELECT totalKcal FROM daily_energy ORDER BY day").map { it.single() })
             // Moments are left exactly as they were.
-            val wakes = dates.map { it.atTime(7, 12).atZone(zone).toEpochSecond() }
+            val wakes = dates.map { it.atTime(7, 12).epochSeconds(zone) }
             assertEquals(wakes.flatMap { listOf(listOf(it, 61L, 0L), listOf(it + 60, 64L, 1L)) }, rows(db, "SELECT * FROM heart_rate ORDER BY timestamp"))
             assertEquals(wakes.map { it - 9 * 3600 }, keys(db, "osa_result", "belongTime"))
             assertEquals(listOf(listOf(1_780_000_000L, 1_780_000_600L, 1_780_028_800L)), rows(db, "SELECT strapStart, start, `end` FROM sleep_edit"))
             assertEquals(34, db.openHelper.readableDatabase.version)
             // Room reads them as the dates.
             val dao = db.healthDao()
-            assertEquals(dates, dao.restingHrAll().map { it.day.toJavaLocalDate() })
-            assertEquals(dates, dao.checkInsAll().map { it.day.toJavaLocalDate() })
+            assertEquals(dates, dao.restingHrAll().map { it.day })
+            assertEquals(dates, dao.checkInsAll().map { it.day })
             assertEquals(dates[1], dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2).single { it.score == 81 }.strapDate)
             db.close()
         }
@@ -154,21 +156,21 @@ class DayKeyMigrationTest {
     @Test fun `days written in Dubai and opened in New York keep their dates`() = runTest {
         val dates = ordinary + clockChanges.getValue(newYork)
         val db = harness.open(harness.create(24) { seedDays(dates) { Days.start(it, dubai) } }, newYork)
-        assertEquals(dates.sorted(), db.healthDao().restingHrAll().map { it.day.toJavaLocalDate() })
-        assertEquals(dates.sorted(), db.healthDao().dailyCaloriesAll().map { it.day.toJavaLocalDate() })
+        assertEquals(dates.sorted(), db.healthDao().restingHrAll().map { it.day })
+        assertEquals(dates.sorted(), db.healthDao().dailyCaloriesAll().map { it.day })
     }
 
     @Test fun `days written in Auckland and opened in London come back a day early, the 12 hour limit`() = runTest {
         // Auckland in summer is 13 hours ahead of London in winter: its midnight is 11:00 the day before in London.
-        val summer = LocalDate.of(2026, 1, 15)
+        val summer = LocalDate(2026, 1, 15)
         // In the southern winter (12 hours) and the British summer (1 hour) it's 13:00 the day before, which rounds up.
-        val winter = LocalDate.of(2026, 6, 10)
+        val winter = LocalDate(2026, 6, 10)
         val db = harness.open(harness.create(24) { seedDays(listOf(summer, winter)) { Days.start(it, auckland) } }, london)
-        assertEquals(listOf(summer.minusDays(1), winter), db.healthDao().restingHrAll().map { it.day.toJavaLocalDate() })
+        assertEquals(listOf(summer.minusDays(1), winter), db.healthDao().restingHrAll().map { it.day })
     }
 
     @Test fun `two keys for one date keep one row by the merge rules`() = runTest {
-        val d = LocalDate.of(2026, 10, 30)
+        val d = LocalDate(2026, 10, 30)
         val inDubai = Days.start(d, dubai)
         val inNewYork = Days.start(d, newYork)
         val file = harness.create(24) {
@@ -191,9 +193,9 @@ class DayKeyMigrationTest {
         val db = harness.open(file, dubai)
         val dao = db.healthDao()
         // Resting HR: the key that is this date's midnight here, Dubai's, as a sync here would write.
-        assertEquals(listOf(RestingHeartRate(d.toKotlinLocalDate(), 50)), dao.restingHrAll())
+        assertEquals(listOf(RestingHeartRate(d, 50)), dao.restingHrAll())
         // The day's highest, as the strap's writes keep.
-        assertEquals(listOf(DailyMaxHr(d.toKotlinLocalDate(), 170)), dao.dailyMaxHrAll())
+        assertEquals(listOf(DailyMaxHr(d, 170)), dao.dailyMaxHrAll())
         // The newest answer or estimate.
         assertEquals(listOf(5 to 2000L), dao.checkInsAll().map { it.feeling to it.updatedAt })
         assertEquals(listOf(77), dao.strapReadinessAll().map { it.score })
@@ -202,34 +204,34 @@ class DayKeyMigrationTest {
         assertEquals(listOf(2500f), dao.dailyCaloriesAll().map { it.totalKcal })
         // Every tag either key had, once.
         assertEquals(listOf("alcohol", "late_meal", "travel"), dao.dayTagsAll().map { it.tag })
-        assertEquals(setOf(d), dao.dayTagsAll().map { it.day.toJavaLocalDate() }.toSet())
+        assertEquals(setOf(d), dao.dayTagsAll().map { it.day }.toSet())
     }
 
     @Test fun `two strap days a 12 hour flight apart share a key and keep both sleeps`() = runTest {
         // The strap's day 15 January written in Auckland, and 14 January written in London: both are 14 January here.
-        val inAuckland = Days.start(LocalDate.of(2026, 1, 15), auckland)
-        val inLondon = Days.start(LocalDate.of(2026, 1, 14), london)
+        val inAuckland = Days.start(LocalDate(2026, 1, 15), auckland)
+        val inLondon = Days.start(LocalDate(2026, 1, 14), london)
         val file = harness.create(24) {
             put("INSERT INTO sleep_session (start, `end`, day, nap) VALUES (?, ?, ?, 0)", inAuckland - 3 * 3600, inAuckland + 5 * 3600, inAuckland)
             put("INSERT INTO sleep_session (start, `end`, day, nap) VALUES (?, ?, ?, 0)", inLondon - 3 * 3600, inLondon + 5 * 3600, inLondon)
         }
         val db = harness.open(file, london)
-        assertEquals(List(2) { DayKey.of(LocalDate.of(2026, 1, 14)) }, keys(db, "sleep_session", "day"))
+        assertEquals(List(2) { DayKey.of(LocalDate(2026, 1, 14)) }, keys(db, "sleep_session", "day"))
     }
 
     @Test fun `a version 26 database reaches the latest version with its badges, weeks and bests untouched`() = runTest {
-        val d = LocalDate.of(2026, 10, 30)
+        val d = LocalDate(2026, 10, 30)
         val file = harness.create(26) {
             seedDays(listOf(d)) { Days.start(it, newYork) }
-            put("INSERT INTO badge (id, earnedAt, workoutStart, day) VALUES ('steps_10k', 1790000000, NULL, ?)", d.toEpochDay())
-            put("INSERT INTO week_result (weekStart, goal, count, met) VALUES (?, 3, 4, 1)", d.toEpochDay())
+            put("INSERT INTO badge (id, earnedAt, workoutStart, day) VALUES ('steps_10k', 1790000000, NULL, ?)", d.toEpochDays())
+            put("INSERT INTO week_result (weekStart, goal, count, met) VALUES (?, 3, 4, 1)", d.toEpochDays())
             put("INSERT INTO personal_best (kind, value, date, workoutStart) VALUES ('MOST_STEPS', 15000, 1790000000, NULL)")
         }
         val db = harness.open(file, newYork)
         assertEquals(34, db.openHelper.readableDatabase.version)
-        assertEquals(listOf(d), db.healthDao().restingHrAll().map { it.day.toJavaLocalDate() })
-        assertEquals(listOf(listOf("steps_10k", 1_790_000_000L, null, d.toEpochDay())), rows(db, "SELECT * FROM badge"))
-        assertEquals(listOf(listOf(d.toEpochDay(), 3L, 4L, 1L)), rows(db, "SELECT * FROM week_result"))
+        assertEquals(listOf(d), db.healthDao().restingHrAll().map { it.day })
+        assertEquals(listOf(listOf("steps_10k", 1_790_000_000L, null, d.toEpochDays())), rows(db, "SELECT * FROM badge"))
+        assertEquals(listOf(listOf(d.toEpochDays(), 3L, 4L, 1L)), rows(db, "SELECT * FROM week_result"))
         assertEquals(listOf(listOf("MOST_STEPS", 15000.0, 1_790_000_000L, null)), rows(db, "SELECT * FROM personal_best"))
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Weight page, its sheets and Today's Weight card (ui/weight, presentation/WeightCopy.kt). A weigh-in is one time
+  The Weight page, its sheets and Today's Weight card (ui/weight, ui/presentation/WeightCopy.kt). A weigh-in is one time
   you stood on a scale. Weights come in already written with their unit ("78.4 kg"), days and times as the phone
   writes them.
 -->

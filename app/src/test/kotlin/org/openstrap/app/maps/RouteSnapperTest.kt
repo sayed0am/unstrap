@@ -1,5 +1,6 @@
 package org.openstrap.app.maps
 
+import org.openstrap.core.phone.RouteRoads
 import java.io.IOException
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -57,8 +58,8 @@ class RouteSnapperTest {
         val snapper = snapper({ streets }, asked)
         val route = TestTiles.walk(frame, walked, seed = 11)
         val out = snapper.snap(route)
-        assertTrue("$out", out is RouteSnapper.Outcome.Snapped)
-        val line = TestTiles.along(frame, (out as RouteSnapper.Outcome.Snapped).line)
+        assertTrue("$out", out is RouteRoads.Outcome.Snapped)
+        val line = TestTiles.along(frame, (out as RouteRoads.Outcome.Snapped).line)
         val off = line.count { (x, y) -> TestTiles.distance(x, y, walked) > 8.0 }.toDouble() / line.size
         assertTrue("$off of the line off the streets", off < 0.08)
         val fetched = asked.size
@@ -70,14 +71,14 @@ class RouteSnapperTest {
         var online = false
         val snapper = snapper({ streets.takeIf { online } })
         val route = TestTiles.walk(frame, walked, seed = 12)
-        assertEquals(RouteSnapper.Outcome.Failed, snapper.snap(route))
+        assertEquals(RouteRoads.Outcome.Failed, snapper.snap(route))
         online = true
-        assertTrue(snapper.snap(route) is RouteSnapper.Outcome.Snapped)
+        assertTrue(snapper.snap(route) is RouteRoads.Outcome.Snapped)
     }
 
     @Test fun `with no roads on the map it stays as recorded`() = runTest {
         val snapper = snapper({ TestTiles.tile("transportation" to emptyList()) })
-        assertEquals(RouteSnapper.Outcome.NotOnRoads, snapper.snap(TestTiles.walk(frame, walked, seed = 13)))
-        assertEquals(RouteSnapper.Outcome.NotOnRoads, snapper.snap(emptyList<Route.Point>()))
+        assertEquals(RouteRoads.Outcome.NotOnRoads, snapper.snap(TestTiles.walk(frame, walked, seed = 13)))
+        assertEquals(RouteRoads.Outcome.NotOnRoads, snapper.snap(emptyList<Route.Point>()))
     }
 }

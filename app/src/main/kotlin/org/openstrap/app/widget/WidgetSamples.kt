@@ -1,16 +1,26 @@
 package org.openstrap.app.widget
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.util.Locale
-import org.openstrap.app.data.Weeks
-import org.openstrap.app.data.momentInputs
+import org.openstrap.core.scores.SportTypes
+import kotlinx.datetime.toInstant
+import org.openstrap.ui.presentation.firstDay
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.today.MomentInputs
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Weeks
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.db.Workout
@@ -27,7 +37,7 @@ import org.openstrap.ui.words.*
  */
 object WidgetSamples {
     /** Recovery this morning: 78, Recovered, its week. */
-    fun recovery(today: LocalDate, locale: Locale = Locale.getDefault()): RecoveryWidgetModel {
+    fun recovery(today: LocalDate, locale: PhoneLocale = phoneLocale()): RecoveryWidgetModel {
         val week = (6 downTo 0).map { today.minusDays(it.toLong()) }.zip(listOf(65, 82, 55, 72, 88, 60, 78))
         val day = RecoveryDay(
             date = today,
@@ -42,8 +52,8 @@ object WidgetSamples {
     }
 
     /** 8,432 steps by 14:00 against 10,000, the week before today with two days met. */
-    fun steps(today: LocalDate, locale: Locale = Locale.getDefault()): StepsWidgetModel {
-        val weekStart = Weeks.start(today, Weeks.firstDay(locale))
+    fun steps(today: LocalDate, locale: PhoneLocale = phoneLocale()): StepsWidgetModel {
+        val weekStart = Weeks.start(today, locale.firstDay())
         val past = listOf(7_800, 11_200, 5_900, 10_400, 6_300, 9_100).mapIndexedNotNull { i, s ->
             weekStart.plusDays(i.toLong()).takeIf { it < today }?.let { it to s }
         }.toMap()
@@ -52,8 +62,8 @@ object WidgetSamples {
     }
 
     /** The night ending on [today]: 22:58 to 06:56, score 82, woke 3 times, its stages, three shorter nights before. */
-    fun sleepNight(today: LocalDate, zone: ZoneId): SleepWidgetNight {
-        fun at(date: LocalDate, h: Int, m: Int) = date.atTime(h, m).atZone(zone).toEpochSecond()
+    fun sleepNight(today: LocalDate, zone: TimeZone): SleepWidgetNight {
+        fun at(date: LocalDate, h: Int, m: Int) = date.atTime(h, m).epochSeconds(zone)
         val start = at(today.minusDays(1), 22, 58)
         val session = SleepSession(start, at(today, 6, 56), score = 82, wakeCount = 3, deepMinutes = 92, remMinutes = 101, lightMinutes = 267, awakeMinutes = 18)
         val plan = listOf(
@@ -70,15 +80,15 @@ object WidgetSamples {
         return SleepWidgetNight.of(today, session, stages, week + (today to session))
     }
 
-    fun sleep(today: LocalDate, zone: ZoneId): SleepWidgetModel = SleepWidgetModel.from(sleepNight(today, zone), null, firstNight = false, napsToday = false, zone = zone)
+    fun sleep(today: LocalDate, zone: TimeZone): SleepWidgetModel = SleepWidgetModel.from(sleepNight(today, zone), null, firstNight = false, napsToday = false, zone = zone)
 
     /**
      * Outdoor runs the most (one of 5.2 km this week), then walks, rides, yoga and strength, at [now].
      */
-    fun start(now: Instant, zone: ZoneId, locale: Locale = Locale.getDefault()): StartWidgetModel {
-        val today = now.atZone(zone).toLocalDate()
+    fun start(now: Instant, zone: TimeZone, locale: PhoneLocale = phoneLocale()): StartWidgetModel {
+        val today = now.toLocalDateTime(zone).date
         fun workout(daysAgo: Int, hour: Int, type: Int, minutes: Int, meters: Float? = null, sets: Int? = null) = run {
-            val start = today.minusDays(daysAgo.toLong()).atTime(hour, 0).atZone(zone).toEpochSecond()
+            val start = today.minusDays(daysAgo.toLong()).atTime(hour, 0).epochSeconds(zone)
             val w = Workout(start, start + minutes * 60L, type, minutes * 60, null, null, null, null, null, null, null, null, null)
             Workouts.analyse(w, emptyList(), emptyList(), 190, HeartZones.STANDARD).copy(distanceMeters = meters, sets = sets)
         }
@@ -91,19 +101,19 @@ object WidgetSamples {
     }
 
     /** Midday on [today]: 62 energy left from 84 at waking, drained 60 and recharged 38, the day's heart so far. */
-    fun moment(today: LocalDate, zone: ZoneId): MomentWidgetModel {
+    fun moment(today: LocalDate, zone: TimeZone): MomentWidgetModel {
         val night = sleepNight(today, zone)
         val wake = night.session.end
-        val now = today.atTime(13, 0).atZone(zone).toInstant()
-        val n = ((now.epochSecond - wake) / 900).toInt().coerceAtLeast(1)
+        val now = today.atTime(13, 0).toInstant(zone)
+        val n = ((now.epochSeconds - wake) / 900).toInt().coerceAtLeast(1)
         val points = (0..n).map { i -> Recovery.ChargePoint(wake + i * 900L, 84f + (62 - 84f) * i / n, Recovery.State.Activity) }
-        val midnight = today.atStartOfDay(zone).toEpochSecond()
-        val heart = (0..((now.epochSecond - midnight) / 300).toInt()).map { i ->
+        val midnight = Days.start(today, zone)
+        val heart = (0..((now.epochSeconds - midnight) / 300).toInt()).map { i ->
             ChartPoint(midnight + i * 300L, 85f + 25f * kotlin.math.sin(i / 12.0).toFloat())
         }
         val recovery = TodayCopy.recoveryShown(78, false, null, null, TabCopy.RECOVERY_WAITING)
         val input = MomentWidgetInput(
-            inputs = momentInputs(today, false, null, wake, LocalTime.of(22, 40), emptyList()),
+            inputs = MomentInputs(today, false, null, wake, LocalTime(22, 40), emptyList()),
             placed = emptySet(),
             recovery = recovery,
             score = recovery.value,
@@ -127,16 +137,16 @@ object WidgetSamples {
     }
 
     /** A walk recording since [now] less 24 minutes, at 112 bpm in zone 2, for the gallery's Start. */
-    fun recording(now: Instant, zone: ZoneId): StartRecording {
-        val start = now.epochSecond - 24 * 60
+    fun recording(now: Instant, zone: TimeZone): StartRecording {
+        val start = now.epochSeconds - 24 * 60
         val input = StartRecordingInput(
-            org.openstrap.core.scores.SportTypes.WALK, start, 24 * 60L, false, bpm = 112, zone = 1,
+            SportTypes.WALK, start, 24 * 60L, false, bpm = 112, zone = 1,
             figures = org.openstrap.ui.words.Strings.app.let { t ->
                 listOf(
-                    org.openstrap.app.presentation.Units.distance(
-                        2310f, org.openstrap.app.presentation.Units.Precision.Workout,
+                    org.openstrap.ui.presentation.Units.distance(
+                        2310f, org.openstrap.ui.presentation.Units.Precision.Workout,
                     ).orEmpty() to t.get(Res.string.workout_live_figure_distance),
-                    org.openstrap.app.presentation.Pace.clock(org.openstrap.app.presentation.Pace.of(2310f, 24 * 60L)).orEmpty() to
+                    org.openstrap.ui.presentation.Pace.clock(org.openstrap.ui.presentation.Pace.of(2310f, 24 * 60L)).orEmpty() to
                         t.get(Res.string.workout_live_figure_avg_pace),
                     "96" to t.get(Res.string.workout_live_figure_active_kcal),
                 )

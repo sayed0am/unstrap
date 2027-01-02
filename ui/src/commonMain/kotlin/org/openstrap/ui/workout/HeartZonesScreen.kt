@@ -1,0 +1,226 @@
+package org.openstrap.ui.workout
+
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.ActionRow
+import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.parts.CardFill
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.HaloSheet
+import org.openstrap.ui.parts.HaloStepper
+import org.openstrap.ui.parts.InfoRow
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.StepperNumber
+import org.openstrap.ui.parts.StepperSize
+import org.openstrap.ui.parts.ZoneRow
+import org.openstrap.ui.parts.text
+import org.openstrap.ui.theme.AppType
+import org.openstrap.ui.parts.OnBack
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.core.scores.HeartZones
+import org.openstrap.core.scores.MaxHeartRate
+import org.openstrap.core.scores.Workouts
+import org.openstrap.ui.words.*
+
+/**
+ * Heart rate zones (board SettingsHeartZones), from Ready's Your zones and the You page: your max heart rate as the
+ * hero, lit in heart red from the left, with where it comes from and Set it myself; then the five zones as a plain
+ * list with their heart rates. One set for every sport. A zone opens a sheet to move its edges; [onZones] stores the
+ * zones and [onMax] your own max (null learns it again). [max] is null until it's worked out.
+ */
+@Composable
+fun HeartZonesScreen(
+    max: MaxHeartRate?,
+    zones: HeartZones,
+    contentPadding: PaddingValues,
+    onMax: (Int?) -> Unit,
+    onZones: (HeartZones) -> Unit,
+    onBack: () -> Unit,
+) {
+    OnBack(back = onBack)
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var settingMax by rememberSaveable { mutableStateOf(false) }
+    HaloPageList(contentPadding, variant = PageVariant.Settings) {
+        item { HaloPageHeader(HeartZonesCopy.TITLE, onBack) }
+        // Your max and where it comes from, then the zones, then the two ways to change it (board HaloHeartZones).
+        item {
+            HaloCard(fill = CardFill.Rows) {
+                NavRow(
+                    HeartZonesCopy.MAX_TITLE, max?.let { stringResource(Res.string.glow_zones_bpm_value, it.bpm) },
+                    onClick = { if (max != null) settingMax = true }, divider = false,
+                )
+                if (max != null) InfoRow(stringResource(Res.string.glow_zones_worked_out_from), HeartZonesCopy.source(max))
+            }
+        }
+        item {
+            PageGroup(heading = stringResource(Res.string.glow_zones_heading), footnote = HeartZonesCopy.NOTE) {
+                (0 until Workouts.ZONES).forEach { z ->
+                    ZoneRow(
+                        stringResource(Res.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(z), ZONE_NAMES[z]), ZONE_COLORS[z],
+                        if (max != null) HeartZonesCopy.zoneBpm(zones, z, max.bpm) else "",
+                        onClick = { if (max != null) editing = z }, divider = z > 0,
+                    )
+                }
+            }
+        }
+        item {
+            HaloCard(fill = CardFill.Rows) {
+                ActionRow(
+                    HeartZonesCopy.SET_IT, { settingMax = true }, icon = AppIcons.PencilEdit, enabled = max != null, divider = false,
+                )
+                if (max?.source == MaxHeartRate.Source.Set) {
+                    ActionRow(HeartZonesCopy.LEARN_IT, { onMax(null) }, icon = AppIcons.ArrowCounterClockwise)
+                }
+                if (!zones.standard) {
+                    ActionRow(HeartZonesCopy.RESET, { onZones(HeartZones.STANDARD) }, icon = AppIcons.ArrowCounterClockwise)
+                }
+            }
+        }
+    }
+    val zone = editing
+    if (zone != null && max != null) ZoneSheet(zone, zones, max.bpm, onZones) { editing = null }
+    if (settingMax && max != null) MaxSheet(max, { onMax(it); settingMax = false }) { settingMax = false }
+}
+
+/** A zone's range under its sheet's title (board HaloZoneSheet). */
+private val ZoneRangeInk = Ink.Strong
+
+/**
+ * Moving a zone's edges (board HaloZoneSheet): where it starts and where it ends, a bpm at a time, on a draft that only
+ * Save keeps; Cancel and a swipe down throw it away. The zone beside each edge moves too.
+ */
+@Composable
+private fun ZoneSheet(zone: Int, zones: HeartZones, maxHr: Int, onZones: (HeartZones) -> Unit, onDismiss: () -> Unit) {
+    val title = stringResource(Res.string.glow_metrics_zone_title, HeartZonesCopy.zoneName(zone), ZONE_NAMES[zone])
+    var draft by remember { mutableStateOf(zones) }
+    HaloSheet(
+        onDismiss, title,
+        footer = {
+            ButtonPair(
+                stringResource(Res.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onZones(draft); onDismiss() },
+            )
+        },
+    ) {
+        val start = draft.startBpm(zone, maxHr)
+        // The zone's colour bar and its range under the title.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
+            Box(Modifier.size(10.dp, 26.dp).clip(Corner.Pip).background(ZONE_COLORS[zone]))
+            Text(HeartZonesCopy.zoneBpm(draft, zone, maxHr), color = ZoneRangeInk, style = AppType.body)
+        }
+        BpmField(
+            HeartZonesCopy.STARTS_AT, start.toString(), { draft = draft.withStart(zone, start - 1, maxHr) },
+            { draft = draft.withStart(zone, start + 1, maxHr) },
+        )
+        draft.endBpm(zone, maxHr)?.let { end ->
+            BpmField(
+                HeartZonesCopy.ENDS_AT, end.toString(), { draft = draft.withEnd(zone, end - 1, maxHr) },
+                { draft = draft.withEnd(zone, end + 1, maxHr) },
+            )
+        }
+        Text(HeartZonesCopy.edgesNote(zone), color = AppType.noteColor, style = AppType.secondary)
+    }
+}
+
+/**
+ * A heart rate as a [HaloStepper] (board HaloZoneSheet: 44 buttons, the number Light 44). With [onType] the number is
+ * tapped to type it on the number keyboard (board HaloMaxHrSheet).
+ */
+@Composable
+private fun BpmField(
+    label: String?,
+    bpm: String,
+    onLess: () -> Unit,
+    onMore: () -> Unit,
+    onType: ((String) -> Unit)? = null,
+    enabled: Boolean = true,
+) {
+    var typing by rememberSaveable { mutableStateOf(false) }
+    val name = label ?: HeartZonesCopy.SET_TITLE
+    Column(verticalArrangement = Arrangement.spacedBy(Space.S2)) {
+        if (label != null) Text(label, color = AppType.noteColor, style = AppType.secondary)
+        HaloStepper(
+            stringResource(Res.string.glow_metrics_zone_lower, name), stringResource(Res.string.glow_metrics_zone_higher, name),
+            onLess, onMore, Modifier.fillMaxWidth().padding(vertical = Space.S8), lessEnabled = enabled, moreEnabled = enabled,
+        ) {
+            if (typing && onType != null) {
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        bpm, onType, Modifier.width(IntrinsicSize.Min).widthIn(min = 72.dp).focusRequester(focus),
+                        textStyle = StepperSize.Sheet.number.copy(color = Color.White, textAlign = TextAlign.Center),
+                        singleLine = true, cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                    StepperNumber("", stringResource(Res.string.glow_unit_bpm))
+                }
+                androidx.compose.runtime.SideEffect { focus.requestFocus() }
+            } else {
+                StepperNumber(
+                    bpm, stringResource(Res.string.glow_unit_bpm),
+                    modifier = if (onType != null) Modifier.clickable { typing = true } else Modifier,
+                )
+            }
+        }
+    }
+}
+
+/** Setting your max yourself (board HaloMaxHrSheet): the stepper, or tap the number and type it; Save keeps it. */
+@Composable
+private fun MaxSheet(max: MaxHeartRate, onMax: (Int?) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(max.bpm.toString()) }
+    val value = HeartZonesCopy.parseMax(text)
+    fun step(by: Int) { value?.let { text = (it + by).coerceIn(MAX_BPM_RANGE).toString() } }
+    HaloSheet(
+        onDismiss, HeartZonesCopy.SET_TITLE,
+        footer = {
+            ButtonPair(
+                stringResource(Res.string.glow_cancel), onDismiss, HeartZonesCopy.SAVE, { onMax(value) },
+                rightEnabled = value != null,
+            )
+        },
+    ) {
+        BpmField(
+            null, text, { step(-1) }, { step(1) }, onType = { v -> text = v.filter { it.isDigit() }.take(3) },
+            enabled = value != null,
+        )
+        Text(HeartZonesCopy.SET_NOTE, color = AppType.noteColor, style = AppType.secondary)
+    }
+}
+
+/** The heart rates a typed or stepped max may take (the profile's tested range). */
+private val MAX_BPM_RANGE = org.openstrap.core.scores.Recovery.TESTED_MAX_RANGE

@@ -1,9 +1,14 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.restingHrIn
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.minusDays
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 import java.io.File
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +85,7 @@ class RecoveryCacheTest {
         }
     }
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
 
     /** Five days after [date], so [date] is long past unless a test moves it. */
     private val clock = FixedClock(Instant.parse("2026-01-20T12:00:00Z"))
@@ -89,7 +94,7 @@ class RecoveryCacheTest {
         db = inMemoryDb()
         // Heart rate and minutes enough for the day's energy, so a compute writes its row.
         runBlocking {
-            val from = DayWindow.of(date).from
+            val from = DayWindow.of(date, phoneZone()).from
             db.healthDao().insertActivity((0 until 120).map { ActivityMinute(from + it * 60L, 20, 40, 1, 80) })
             db.healthDao().insertHeartRate((0 until 120).map { HeartRateSample(from + it * 60L, 80) })
         }
@@ -125,15 +130,15 @@ class RecoveryCacheTest {
     }
 
     @Test fun `new data works it out again`() = recomputesAfter {
-        db.healthDao().insertHeartRate(listOf(HeartRateSample(DayWindow.of(date).from + 7200, 90)))
+        db.healthDao().insertHeartRate(listOf(HeartRateSample(DayWindow.of(date, phoneZone()).from + 7200, 90)))
     }
 
     @Test fun `new activity minutes alone work it out again`() = recomputesAfter {
-        db.healthDao().insertActivity(listOf(ActivityMinute(DayWindow.of(date).from + 3 * 3600, 30, 40, 1, null)))
+        db.healthDao().insertActivity(listOf(ActivityMinute(DayWindow.of(date, phoneZone()).from + 3 * 3600, 30, 40, 1, null)))
     }
 
     @Test fun `new HRV alone works it out again`() = recomputesAfter {
-        db.healthDao().insertHrv(listOf(HrvSample(DayWindow.of(date).from + 3 * 3600, 55)))
+        db.healthDao().insertHrv(listOf(HrvSample(DayWindow.of(date, phoneZone()).from + 3 * 3600, 55)))
     }
 
     private fun recomputesAfter(write: suspend () -> Unit) = runBlocking {
@@ -150,9 +155,9 @@ class RecoveryCacheTest {
         clock.instant = Instant.parse("2026-01-15T12:00:10Z")
         val repo = started()
         val first = repo.recovery(date, profile())
-        clock.advance(Duration.ofSeconds(30))
+        clock.advance(30.seconds)
         assertSame(first, repo.recovery(date, profile()))
-        clock.advance(Duration.ofSeconds(30))
+        clock.advance(30.seconds)
         assertNotSame(first, repo.recovery(date, profile()))
     }
 
@@ -161,12 +166,12 @@ class RecoveryCacheTest {
         clock.instant = Instant.parse("2026-01-15T12:00:00Z")
         val repo = started()
         val noon = repo.recovery(yesterday, profile())
-        clock.advance(Duration.ofMinutes(1))
+        clock.advance(1.minutes)
         assertNotSame(noon, repo.recovery(yesterday, profile()))
         // Past 14:00 the run stops at its lookahead, so a later minute changes nothing.
         clock.instant = Instant.parse("2026-01-15T15:00:00Z")
         val later = repo.recovery(yesterday, profile())
-        clock.advance(Duration.ofMinutes(5))
+        clock.advance(5.minutes)
         assertSame(later, repo.recovery(yesterday, profile()))
     }
 
@@ -183,13 +188,13 @@ class RecoveryCacheTest {
     @Test fun `a past day stays kept as the clock moves`() = runBlocking {
         val repo = started()
         val first = repo.recovery(date, profile())
-        clock.advance(Duration.ofHours(3))
+        clock.advance(3.hours)
         assertSame(first, repo.recovery(date, profile()))
     }
 
     @Test fun `the cache watches every table Recovery reads`() {
         val daos = File(SourceTree.core, "db/Daos.kt").readText()
-        // A read of the day tables by moments ([org.openstrap.core.scores.restingHrIn] and the like) is the query it calls.
+        // A read of the day tables by moments ([restingHrIn] and the like) is the query it calls.
         val dayReads = Regex("""fun HealthDao\.(\w+)\([^=]*=\s*DayKey\.datesIn\([^)]*\)\.let \{ (\w+)\(""")
             .findAll(File(SourceTree.core, "scores/DayReads.kt").readText()).associate { it.groupValues[1] to it.groupValues[2] }
         assertTrue("found no day reads", dayReads.isNotEmpty())

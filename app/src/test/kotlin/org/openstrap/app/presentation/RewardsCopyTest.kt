@@ -1,8 +1,15 @@
 package org.openstrap.app.presentation
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.ui.presentation.short
+import org.openstrap.ui.presentation.title
+import org.openstrap.ui.presentation.EarnedLine
+import org.openstrap.ui.presentation.RewardsCopy
+import org.openstrap.ui.presentation.summary
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,9 +24,9 @@ class RewardsCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.
     @get:org.junit.Rule val localeRule = org.openstrap.app.testing.LocaleRule()
 
-    private val utc = ZoneOffset.UTC
+    private val utc = TimeZone.UTC
 
-    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).toEpochSecond(utc)
+    private fun at(date: String, hour: Int) = LocalDate.parse(date).atTime(hour, 0).epochSeconds(utc)
 
     private fun run(date: String, fiveK: Long? = null) = at(date, 7).let { s ->
         Rewards.Done(s, s, s + 1800, 1, 1800, true, 5200f, 5200f, listOfNotNull(fiveK?.let { Rewards.Stretch(5000, it, s + 10) }))
@@ -82,7 +89,7 @@ class RewardsCopyTest {
         assertEquals("3 of 3", r.earned.last().value)
         // The 5 km best beat October 20th's.
         assertEquals("Fastest 5 km", r.best?.let { RewardsCopy.bestTitle(it.best.kind) })
-        assertEquals(LocalDate.parse("2026-10-26").toEpochDay(), r.weekStart)
+        assertEquals(LocalDate.parse("2026-10-26").toEpochDays(), r.weekStart)
         // A fourth the same week meets nothing new.
         val fourth = run("2026-10-30")
         val r4 = RewardsCopy.summary(fourth, earlier + third + fourth, emptyList(), emptyList(), emptyList(), 3, DayOfWeek.MONDAY, utc, at("2026-10-30", 9))

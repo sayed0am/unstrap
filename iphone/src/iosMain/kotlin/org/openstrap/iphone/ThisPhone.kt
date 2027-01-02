@@ -1,6 +1,7 @@
 package org.openstrap.iphone
 
 import kotlinx.coroutines.CoroutineScope
+import platform.UIKit.UIViewController
 import platform.darwin.dispatch_queue_t
 
 /** Moves the strap in the simulator, which has no Bluetooth. */
@@ -13,6 +14,9 @@ interface PretendControls {
 
     /** Out of reach, or back. */
     fun move(near: Boolean)
+
+    /** The app's real screens, with made up readings. */
+    fun screens(): UIViewController
 }
 
 /** The Bluetooth of the phone the app runs on, with [pretend] only in the simulator. */

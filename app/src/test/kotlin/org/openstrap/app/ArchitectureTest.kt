@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.openstrap.app.testing.SourceTree
-import org.openstrap.ui.words.*
 
 /**
  * The layer rules from the wave 4 sketch (section 4 and Decisions 6), checked on every Kotlin file in `src/main`.
@@ -19,7 +18,7 @@ import org.openstrap.ui.words.*
  * on `AppContainer` named below the root, and on any cycle between top-level packages. `ui.root` counts as the root
  * for the names in the root package (`AppContainer`, `NavRequest`, `PendingAction` and the rest): it is the root's
  * composition split out of MainActivity, and `ViewModelFactories` takes the container by design (Decisions 2). For
- * every other edge it is plain `ui`. Cycles are counted between top-level packages, so `ui.glow` and `ui.workout`
+ * every other edge it is plain `ui`. Cycles are counted between top-level packages, so `ui.today` and `ui.workout`
  * are one node and the `ui` sub-package cycles are out of scope, as Decisions 6 says.
  *
  * `src/debug` and `src/release` are not scanned. They hold the debug intents, the demo data and the galleries, which
@@ -84,8 +83,8 @@ class ArchitectureTest {
                 source("device/D.kt", "package org.openstrap.app.device", "", "import androidx.compose.ui.graphics.Color"),
                 source("data/A.kt", "package org.openstrap.app.data", "", "fun a() = org.openstrap.app.export.B.b()"),
                 source("export/B.kt", "package org.openstrap.app.export", "", "import org.openstrap.app.data.a"),
-                source("ui/glow/G.kt", "package org.openstrap.app.ui.glow", "", "import org.openstrap.app.ui.workout.K"),
-                source("ui/workout/K.kt", "package org.openstrap.app.ui.workout", "", "import org.openstrap.app.ui.glow.G"),
+                source("ui/today/G.kt", "package org.openstrap.app.ui.today", "", "import org.openstrap.app.ui.workout.K"),
+                source("ui/workout/K.kt", "package org.openstrap.app.ui.workout", "", "import org.openstrap.app.ui.today.G"),
                 source("OpenStrapApp.kt", "package org.openstrap.app", "", "class AppContainer"),
             ),
             listOf(known),
@@ -170,26 +169,25 @@ internal object Architecture {
         "firmware" to setOf("i18n", "net"),
         "zepp" to setOf("i18n", "net", "firmware", "data"),
         "data" to setOf("i18n", "ble", "firmware", "zepp", "data"),
-        "presentation" to setOf("i18n", "data"),
         // Map tiles and a route along the roads: plain Kotlin over the data layer's routes.
         "maps" to setOf("i18n", "net", "data"),
-        "device" to setOf("i18n", "ble", "firmware", "zepp", "data", "presentation", ROOT),
-        "health" to setOf("i18n", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
-        "export" to setOf("i18n", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
-        "update" to setOf("i18n", "net", "ble", "firmware", "zepp", "data", "presentation", "device", ROOT),
+        "device" to setOf("i18n", "ble", "firmware", "zepp", "data", ROOT),
+        "health" to setOf("i18n", "ble", "firmware", "zepp", "data", "device", ROOT),
+        "export" to setOf("i18n", "ble", "firmware", "zepp", "data", "device", ROOT),
+        "update" to setOf("i18n", "net", "ble", "firmware", "zepp", "data", "device", ROOT),
         "widget" to setOf(
-            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", ROOT,
-            "ui.glow.draw", "ui.theme",
+            "i18n", "ble", "firmware", "zepp", "data", "device", "health", "export", "update", ROOT,
+            "ui.draw", "ui.theme",
         ),
         // The app icon's long-press shortcuts: the person's list, the sport names, and the icons drawn for them.
-        "shortcuts" to setOf("i18n", "data", "presentation", ROOT, "ui.glow.draw", "ui.theme", "ui.workout"),
+        "shortcuts" to setOf("i18n", "data", ROOT, "ui.draw", "ui.theme", "ui.workout"),
         "ui" to setOf(
-            "i18n", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps", ROOT, "ui",
+            "i18n", "ble", "firmware", "zepp", "data", "device", "health", "export", "update", "maps", ROOT, "ui",
         ),
     )
 
     /** Packages with no Compose at all, in imports or in code. */
-    val NO_COMPOSE = setOf("i18n", "net", "ble", "firmware", "zepp", "data", "presentation", "device", "health", "export", "update", "maps")
+    val NO_COMPOSE = setOf("i18n", "net", "ble", "firmware", "zepp", "data", "device", "health", "export", "update", "maps")
 
     /**
      * The entry points a lower layer may name: to reach the container's owner, build an intent, read the build. `R`

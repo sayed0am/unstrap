@@ -1,12 +1,20 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.strap.SyncSkip
+import org.openstrap.core.workout.StartResult
+import org.openstrap.core.workout.inProgress
+import org.openstrap.core.workout.SavePart
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.SportSettings
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import java.io.IOException
-import java.time.Duration
 import java.util.Collections
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -150,16 +158,16 @@ class WorkoutSessionTest {
         assertEquals(t0, s.recording().workout.start)
         assertNull(stored(t0)?.end)
 
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         s.pause()
         assertEquals(t0 + 120, s.recording { it.paused }.workout.pausedAt)
-        clock.advance(Duration.ofSeconds(60))
+        clock.advance(60.seconds)
         s.resume()
         val resumed = s.recording { !it.paused }.workout
         assertEquals(listOf(t0 + 120..t0 + 180), resumed.pauseRanges)
         assertEquals(120, WorkoutRecorder.activeSeconds(resumed, clock.now))
 
-        clock.advance(Duration.ofSeconds(60))
+        clock.advance(60.seconds)
         s.end()
         assertEquals(WorkoutState.Ended(t0), s.state.await { it is WorkoutState.Ended })
         val saved = stored(t0)!!
@@ -175,7 +183,7 @@ class WorkoutSessionTest {
         strap.connection.value = connected
         s.start(sportType = 24)
         s.recording()
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         // Out of range: the STOP fails.
         strap.connection.value = ConnectionState.Disconnected
         strap.sportFails = true
@@ -218,11 +226,11 @@ class WorkoutSessionTest {
         s.start(sportType = 1)
         s.recording()
         assertEquals(SportSession.State.START to true, reconnect())
-        clock.advance(Duration.ofSeconds(60))
+        clock.advance(60.seconds)
         s.pause()
         s.recording { it.paused }
         assertEquals(SportSession.State.PAUSE to true, reconnect())
-        clock.advance(Duration.ofSeconds(60))
+        clock.advance(60.seconds)
         s.resume()
         s.recording { !it.paused }
         assertEquals(SportSession.State.RESUME to true, reconnect())
@@ -279,10 +287,10 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(90))
+        clock.advance(90.seconds)
         s.pause()
         s.recording { it.paused }
-        clock.advance(Duration.ofSeconds(600))
+        clock.advance(600.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
         assertEquals(t0 + 90, stored(t0)!!.end)
@@ -294,7 +302,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(30))
+        clock.advance(30.seconds)
         s.end()
         s.state.await { it is WorkoutState.Idle }
         assertNull(stored(t0))
@@ -308,7 +316,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(300))
+        clock.advance(300.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
         s.discard(t0)
@@ -324,7 +332,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(300))
+        clock.advance(300.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
         runBlocking {
@@ -423,14 +431,14 @@ class WorkoutSessionTest {
         val settings = openSettings(context)
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 52))
-            settings.setSportSettings(52, org.openstrap.core.scores.SportSettings(trackSets = false))
+            settings.setSportSettings(52, SportSettings(trackSets = false))
         }
         try {
             val s = session(settings = settings)
             s.restore()
             assertFalse(s.recording().strength)
         } finally {
-            runBlocking { settings.setSportSettings(52, org.openstrap.core.scores.SportSettings()) }
+            runBlocking { settings.setSportSettings(52, SportSettings()) }
         }
     }
 
@@ -511,7 +519,7 @@ class WorkoutSessionTest {
         s.start(sportType = 1)
         s.recording { it.workout.start != t0 }
         assertEquals(emptyList<Pair<Long, Int?>>(), s.heartLine.value)
-        clock.advance(Duration.ofSeconds(1))
+        clock.advance(1.seconds)
         reading(s, 150)
         assertEquals(listOf(clock.now to 150), s.heartLine.value)
     }
@@ -522,19 +530,19 @@ class WorkoutSessionTest {
         s.start(sportType = 1)
         s.recording()
         reading(s, 150)
-        clock.advance(Duration.ofSeconds(1))
+        clock.advance(1.seconds)
         reading(s, 150)
         assertEquals(1, s.zoneSeconds.value.sum())
 
         s.pause()
         s.recording { it.paused }
-        clock.advance(Duration.ofSeconds(100))
+        clock.advance(100.seconds)
         s.resume()
         s.recording { !it.paused }
-        clock.advance(Duration.ofSeconds(1))
+        clock.advance(1.seconds)
         reading(s, 150)
         assertEquals(1, s.zoneSeconds.value.sum())
-        clock.advance(Duration.ofSeconds(1))
+        clock.advance(1.seconds)
         reading(s, 150)
         assertEquals(2, s.zoneSeconds.value.sum())
     }
@@ -545,7 +553,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(600))
+        clock.advance(600.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
 
@@ -638,7 +646,7 @@ class WorkoutSessionTest {
         assertNull(stored(t0)!!.end)
 
         // Ended later, it ends then, as any workout does.
-        clock.advance(Duration.ofSeconds(600))
+        clock.advance(600.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
         assertEquals(clock.now, stored(t0)!!.end)
@@ -710,7 +718,7 @@ class WorkoutSessionTest {
         runBlocking {
             db.healthDao().upsertAppWorkout(AppWorkout(start = t0, end = null, sportType = 1, useGps = true, keepRoute = true))
             db.healthDao().insertRoutePoints(
-                (0..1200 step 5).map { org.openstrap.core.scores.Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f).toRow(t0) },
+                (0..1200 step 5).map { Route.Point(t0 + it, 51.5 + it * 1e-5, -0.1, 5f).toRow(t0) },
             )
         }
         val s = session(leftWaitMs = SHORT_WAIT_MS)
@@ -769,7 +777,7 @@ class WorkoutSessionTest {
             s.recording()
             Thread.sleep(SETTLE_MS)
             // Five more minutes, 500 steps.
-            clock.advance(Duration.ofSeconds(300))
+            clock.advance(300.seconds)
             strap.steps.value = StepTotals(5_500, null, null)
             Thread.sleep(SETTLE_MS)
             s.end()
@@ -807,7 +815,7 @@ class WorkoutSessionTest {
         val t0 = clock.now - 7200
         // A straight line at 3 m/s for twenty minutes, a fix every 10 s: 3.6 km.
         val route = (0L..1200L step 10).map { Route.Point(t0 + it, 51.5 + it * 3 / 111_195.0, -0.1, 5f) }
-        val first = org.openstrap.core.scores.Rewards.Stretch(1000, 333, t0)
+        val first = Rewards.Stretch(1000, 333, t0)
         runBlocking {
             db.healthDao().upsertAppWorkout(
                 AppWorkout(
@@ -820,12 +828,12 @@ class WorkoutSessionTest {
         val s = session()
         s.trim(t0, from = t0 + 300, to = t0 + 1200)
         val trimmed = storedOnce(t0) { it?.shownStart == t0 + 300 }!!
-        val kept = org.openstrap.core.scores.Rewards.Stretch.parse(trimmed.stretches).single { it.meters == 1000 }
+        val kept = Rewards.Stretch.parse(trimmed.stretches).single { it.meters == 1000 }
         assertTrue(kept.start >= t0 + 300)
         assertEquals(333f, kept.seconds.toFloat(), 5f)
         s.undoTrim(t0)
         val back = storedOnce(t0) { it?.shownStart == null }!!
-        assertTrue(org.openstrap.core.scores.Rewards.Stretch.parse(back.stretches).any { it.meters == 1000 })
+        assertTrue(Rewards.Stretch.parse(back.stretches).any { it.meters == 1000 })
     }
 
     @Test
@@ -852,7 +860,7 @@ class WorkoutSessionTest {
         // Auto-start's seed: a minute of effort, then nine calm minutes, so the wearer looks stopped.
         val t0 = clock.now
         val seed = (1L..60L).map { t0 + it to 170 } + (61L..600L).map { t0 + it to 70 }
-        clock.advance(Duration.ofSeconds(600))
+        clock.advance(600.seconds)
         s.start(sportType = 1, from = t0, seed = seed)
         s.recording()
 
@@ -879,7 +887,7 @@ class WorkoutSessionTest {
         s.askToEndSetting.await("ask to end") { it == ask }
         val t0 = clock.now
         val seed = (1L..60L).map { t0 + it to 170 } + (61L..600L).map { t0 + it to 70 }
-        clock.advance(Duration.ofSeconds(600))
+        clock.advance(600.seconds)
         s.start(sportType = sport, from = t0, seed = seed)
         s.recording()
         // The seed is recorded just after the state turns Recording.
@@ -894,7 +902,7 @@ class WorkoutSessionTest {
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
         // Eleven still minutes: past ten, so it asks, ending where the effort stopped.
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         s.checkStopped()
         assertEquals(t0 + 60, (s.state.value as WorkoutState.Recording).endPrompt)
     }
@@ -903,7 +911,7 @@ class WorkoutSessionTest {
     @Test
     fun anOffGroupNeverAsks() {
         val (s, _) = stoppedNineMinutesIn(org.openstrap.core.settings.AskToEnd(most = null))
-        clock.advance(Duration.ofSeconds(3_600))
+        clock.advance(1.hours)
         s.checkStopped()
         assertEquals(null, (s.state.value as WorkoutState.Recording).endPrompt)
     }
@@ -943,19 +951,19 @@ class WorkoutSessionTest {
         s.start(sportType = 1)
         s.recording()
         dao.failing = true
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         s.pause()
         // Paused in memory, and the notification can say it isn't saved.
         s.recording { it.paused && it.saveFailed }
-        clock.advance(Duration.ofSeconds(10))
+        clock.advance(10.seconds)
         s.resume()
         s.recording { !it.paused }
-        clock.advance(Duration.ofSeconds(1))
+        clock.advance(1.seconds)
         reading(s, 120)
 
         // The next save that works writes the whole workout, pause and all.
         dao.failing = false
-        clock.advance(Duration.ofSeconds(60))
+        clock.advance(60.seconds)
         s.pause()
         s.recording { it.paused && !it.saveFailed }
         val saved = stored(s.recording().workout.start)!!
@@ -969,7 +977,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(300))
+        clock.advance(300.seconds)
         dao.failing = true
         // Held, so the pause below queues behind the end and shows once the end has given up.
         val gate = dao.hold()
@@ -993,7 +1001,7 @@ class WorkoutSessionTest {
         val t0 = clock.now
         s.start(sportType = 1)
         s.recording()
-        clock.advance(Duration.ofSeconds(300))
+        clock.advance(300.seconds)
         dao.failing = true
         s.end()
         val failed = s.recording { it.endFailed }
@@ -1015,13 +1023,13 @@ class WorkoutSessionTest {
         s.recording()
         s.startSet()
         s.recording { it.inSet }
-        clock.advance(Duration.ofSeconds(40))
+        clock.advance(40.seconds)
         s.setDone()
         s.recording { it.restUntil != null }
         s.pause()
         s.recording { it.paused }
         // Well past the 90 s rest, paused: the once a second check leaves it alone.
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         runBlocking { delay(2_500) }
         val paused = s.recording()
         assertNotNull(paused.restUntil)
@@ -1040,14 +1048,14 @@ class WorkoutSessionTest {
         s.startSet()
         s.recording { SavePart.Sets in it.failing }
         // A lap saves the workout fine, and the sets are still unsaved.
-        clock.advance(Duration.ofSeconds(30))
+        clock.advance(30.seconds)
         s.lap()
         val r = s.recording { it.workout.lapMarks.isNotEmpty() }
         assertTrue(SavePart.Sets in r.failing)
         assertTrue(r.saveFailed)
 
         dao.failingSets = false
-        clock.advance(Duration.ofSeconds(5))
+        clock.advance(5.seconds)
         s.setDone()
         s.recording { it.failing.isEmpty() && !it.saveFailed }
     }
@@ -1072,7 +1080,7 @@ class WorkoutSessionTest {
     @Test
     fun theSeedIsRecordedBeforeTheLiveReadings() {
         val t0 = clock.now
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         // Auto-start's readings up to now, and the strap already holding a live one for this same second.
         val seed = (1L..120L).map { t0 + it to 100 }
         strap.readings.tryEmit(190)
@@ -1154,7 +1162,7 @@ class WorkoutSessionTest {
         s.start(sportType = 1)
         s.recording()
         keepRecording(present = true)
-        clock.advance(Duration.ofSeconds(120))
+        clock.advance(120.seconds)
         s.end()
         s.state.await { it is WorkoutState.Ended }
         keepRecording(present = false)

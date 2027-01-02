@@ -26,7 +26,7 @@ import org.openstrap.ui.parts.TagVariant
 import org.openstrap.ui.parts.TileSize
 import org.openstrap.ui.parts.TileSpec
 import org.openstrap.ui.parts.TokenSize
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.Space
@@ -62,7 +62,7 @@ class HaloSmallPartsTest {
     @Test fun `segments are 44 or 36 on a track padded 4, the detail range Compact`() {
         assertEquals(listOf(44.dp, 36.dp), SegmentSize.entries.map { it.height })
         assertEquals(Space.S4, SegmentSpec.Pad)
-        val detail = ui.code("glow/DetailTemplate.kt")
+        val detail = ui.code("detail/DetailTemplate.kt")
         assertTrue("the detail's range is Compact 36", "size = SegmentSize.Compact" in detail)
         assertEquals("one segmented control", 1, ui.find(Regex("""fun SegmentPicker\(""")).size)
     }
@@ -122,7 +122,7 @@ class HaloSmallPartsTest {
 
     @Test fun `one ring width marks every picked state`() {
         assertEquals(1.5.dp, ChipSpec.Ring)
-        val rings = ui.find(Regex("""border\((1\.5|2|2\.5)\.dp"""), setOf("glow/ShareCards.kt"))
+        val rings = ui.find(Regex("""border\((1\.5|2|2\.5)\.dp"""), setOf("workout/ShareCards.kt"))
         assertTrue("A picked ring is ChipSpec.Ring:\n" + rings.joinToString("\n"), rings.none { "Color.White" in it })
     }
 
@@ -156,7 +156,7 @@ class HaloSmallPartsTest {
         assertTrue("These were folded into the small parts:\n" + found.joinToString("\n"), found.isEmpty())
         val used = old.flatMap { name -> ui.find(Regex("""(?<![\w.])$name\(""")) }
         assertTrue("Still called:\n" + used.joinToString("\n"), used.isEmpty())
-        val dots = ui.find(Regex("""(?<![\w.])BigNumberText\("""), setOf("glow/ShareCards.kt", "parts/HaloBigNumber.kt"))
+        val dots = ui.find(Regex("""(?<![\w.])BigNumberText\("""), setOf("workout/ShareCards.kt", "parts/HaloBigNumber.kt"))
             .filterNot { it.startsWith("parts/BigNumber.kt:") && "fun BigNumberText" in it }
         assertTrue("Only HaloBigNumber and the share pictures draw BigNumberText:\n" + dots.joinToString("\n"), dots.isEmpty())
     }

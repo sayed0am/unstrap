@@ -1,13 +1,13 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import kotlinx.datetime.toKotlinTimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class DaysWithDataTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -37,18 +37,18 @@ class DaysWithDataTest {
 
     @After fun close() = db.close()
 
-    private val today = LocalDate.of(2026, 3, 1)
-    private val now = today.atTime(12, 0).toEpochSecond(zone)
+    private val today = LocalDate(2026, 3, 1)
+    private val now = today.atTime(12, 0).epochSeconds(zone)
 
-    private fun noon(d: LocalDate) = d.atTime(12, 0).toEpochSecond(zone)
+    private fun noon(d: LocalDate) = d.atTime(12, 0).epochSeconds(zone)
 
     @Test fun `old and recent days show, and both follow new data`() = runBlocking {
         val old = today.minusDays(60)
         val recent = today.minusDays(2)
         dao.insertHeartRate(listOf(HeartRateSample(noon(old), 60), HeartRateSample(noon(recent), 60)))
-        val days = HealthRepository(dao).daysWithData(zone.toKotlinTimeZone(), now)
-        suspend fun until(expected: Set<LocalDate>) = withTimeout(5_000) { days.first { d -> d == expected.map { it.toKotlinLocalDate() }.toSet() } }
-        assertEquals(setOf(old, recent), days.first().map { it.toJavaLocalDate() }.toSet())
+        val days = HealthRepository(dao).daysWithData(zone, now)
+        suspend fun until(expected: Set<LocalDate>) = withTimeout(5_000) { days.first { d -> d == expected } }
+        assertEquals(setOf(old, recent), days.first())
 
         // A sync: today's heart rate and last night's sleep.
         dao.insertHeartRate(listOf(HeartRateSample(noon(today), 62)))

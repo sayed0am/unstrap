@@ -1,24 +1,25 @@
 package org.openstrap.app.testing
 
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.today.PhoneClock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.junit.rules.ExternalResource
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlin.time.Duration
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.Locale
-import java.util.TimeZone
+import java.util.TimeZone as JavaTimeZone
 
 /**
  * A clock that stays where it is put. Production code reads time as epoch seconds passed in (`now: Long`) or from
- * `Instant.now()`, so this hands out both: [now] for the first and [clock] for `Instant.now(clock)` and the like.
+ * `Clock.System.now()`, so this hands out both: [now] for the first and [phoneClock] for what asks the phone's clock.
  */
-class FixedClock(var instant: Instant = Instant.parse("2026-01-15T12:00:00Z"), val zone: ZoneId = ZoneOffset.UTC) {
+class FixedClock(var instant: Instant = Instant.parse("2026-01-15T12:00:00Z"), val zone: TimeZone = TimeZone.UTC) {
     /** Epoch seconds. */
-    val now: Long get() = instant.epochSecond
-    val today: LocalDate get() = instant.atZone(zone).toLocalDate()
-    val clock: Clock get() = Clock.fixed(instant, zone)
+    val now: Long get() = instant.epochSeconds
+    val today: LocalDate get() = instant.toLocalDateTime(zone).date
+    val phoneClock: PhoneClock get() = PhoneClock({ instant }, { zone })
 
     fun advance(by: Duration) {
         instant += by
@@ -42,13 +43,13 @@ class LocaleRule(private val locale: Locale = Locale.US) : ExternalResource() {
 }
 
 /** Runs each test in [zone], then puts the JVM's default time zone back. */
-class ZoneRule(private val zone: ZoneId = ZoneOffset.UTC) : ExternalResource() {
-    private lateinit var saved: TimeZone
+class ZoneRule(private val zone: TimeZone = TimeZone.UTC) : ExternalResource() {
+    private lateinit var saved: JavaTimeZone
 
     override fun before() {
-        saved = TimeZone.getDefault()
-        TimeZone.setDefault(TimeZone.getTimeZone(zone))
+        saved = JavaTimeZone.getDefault()
+        JavaTimeZone.setDefault(JavaTimeZone.getTimeZone(zone.id))
     }
 
-    override fun after() = TimeZone.setDefault(saved)
+    override fun after() = JavaTimeZone.setDefault(saved)
 }

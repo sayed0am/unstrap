@@ -1,10 +1,9 @@
 package org.openstrap.app.device
 
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.DayKey
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.DayKey
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.BreathRate
@@ -69,7 +68,7 @@ import org.openstrap.protocol.history.StressSample as StrapStress
  */
 internal class HistoryStore(
     private val dao: HealthDao,
-    private val zone: ZoneId,
+    private val zone: TimeZone,
     private val log: (String) -> Unit,
 ) {
     /** The rows one [store] call collects from its records, written together once the loop is done. */
@@ -139,7 +138,7 @@ internal class HistoryStore(
             is HeartRateRecord -> collectHeartRate(r, b)
             is BloodOxygenRecord -> b.spo2 += Spo2Sample(r.time, r.percent)
             is HrvRecord -> collectHrv(r, b)
-            is RestingHeartRateRecord -> b.resting += RestingHeartRate(dayOf(r.time).toKotlinLocalDate(), r.bpm)
+            is RestingHeartRateRecord -> b.resting += RestingHeartRate(dayOf(r.time), r.bpm)
             is SleepDayRecord -> storeSleep(r)
             is SkinTemperatureRecord -> b.skin += SkinTemperature(r.time, r.celsius)
             is BreathingRateRecord -> b.breath += BreathRate(r.time, r.perMinute)
@@ -197,13 +196,13 @@ internal class HistoryStore(
 
     // A realtime value (86) must not replace the strap's daily resting HR (58) for the same day.
     private fun collectRestHrRealtime(r: RestHrRealtime, b: Batch) {
-        if (r.realtimeRestHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp).toKotlinLocalDate(), r.realtimeRestHr)
+        if (r.realtimeRestHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp), r.realtimeRestHr)
     }
 
     private fun collectPai(r: PaiRecord, b: Batch) {
         b.pai += PaiSample(r.timestamp, r.dailyPai, r.totalPai, r.restHr, r.maxHr, r.nextActivityScores?.getOrNull(1))
         // The strap's resting-HR profile; used only for days without a real resting value.
-        if (r.restHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp).toKotlinLocalDate(), r.restHr)
+        if (r.restHr in 30..120) b.restingIfMissing += RestingHeartRate(dayOf(r.timestamp), r.restHr)
     }
 
     // Every record as sent, extras and all, so they can be decoded later ([SleepSpo2Sample]).
@@ -245,7 +244,7 @@ internal class HistoryStore(
     // The strap's day is its local midnight, taken as its date in the phone's zone, as the strap keeps the phone's.
     private fun collectReadiness(r: StrapReadiness, b: Batch) {
         if (r.score != null) b.readiness += StrapReadinessRow(
-            DayKey.fromLegacy(r.day, zone).toKotlinLocalDate(), r.updatedAt, r.score, r.hrvScore, r.restingHrScore,
+            DayKey.fromLegacy(r.day, zone), r.updatedAt, r.score, r.hrvScore, r.restingHrScore,
             r.skinTemperatureScore, r.breathingScore, r.sleepHrv, r.sleepRestingHr, r.algorithmVersion,
         )
     }
@@ -288,7 +287,7 @@ internal class HistoryStore(
         if (b.sleepSpo2.isNotEmpty()) dao.insertSleepSpo2(b.sleepSpo2)
         if (b.osaEvents.isNotEmpty()) dao.insertOsaEvents(b.osaEvents)
         if (b.osaResults.isNotEmpty()) dao.insertOsaResults(b.osaResults)
-        if (b.maxHr.isNotEmpty()) dao.insertDailyMaxHr(b.maxHr.map { (day, bpm) -> DailyMaxHr(day.toKotlinLocalDate(), bpm) })
+        if (b.maxHr.isNotEmpty()) dao.insertDailyMaxHr(b.maxHr.map { (day, bpm) -> DailyMaxHr(day, bpm) })
         if (b.recoveryHr.isNotEmpty()) dao.insertRecoveryHeartRate(b.recoveryHr)
         if (b.extended.isNotEmpty()) dao.insertActivityExtended(b.extended)
         if (b.raw.isNotEmpty()) dao.insertRawRecords(b.raw)
@@ -300,10 +299,9 @@ internal class HistoryStore(
      * version is replaced. The newest copy of a day replaces its naps, including when it has none.
      */
     private suspend fun storeSleep(r: SleepDayRecord) {
-        val day = r.day.toJavaLocalDate()
-        val rowDay = day.toKotlinLocalDate()
-        r.night?.let { dao.replaceSleepDay(rowDay, nap = false, listOf(session(it, day, nap = false)), stages(it)) }
-        r.naps?.let { naps -> dao.replaceSleepDay(rowDay, nap = true, naps.map { session(it, day, nap = true) }, naps.flatMap(::stages)) }
+        val day = r.day
+        r.night?.let { dao.replaceSleepDay(day, nap = false, listOf(session(it, day, nap = false)), stages(it)) }
+        r.naps?.let { naps -> dao.replaceSleepDay(day, nap = true, naps.map { session(it, day, nap = true) }, naps.flatMap(::stages)) }
     }
 
     private fun session(s: Sleep, day: LocalDate, nap: Boolean) = SleepSession(
@@ -326,7 +324,7 @@ internal class HistoryStore(
     }
 
     /** The day a record's moment falls on in the phone's zone, the day its row is stored under. */
-    private fun dayOf(epoch: Long) = DayKey.dayOf(epoch, zone)
+    private fun dayOf(epoch: Long) = Days.date(epoch, zone)
 }
 
 /**

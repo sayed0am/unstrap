@@ -44,21 +44,21 @@ class DetailRulesTest {
     @Test fun `Recovery draws the arc gauge and Sleep score the horizon arc, both centred`() {
         // Board HaloDetailRecovery: the thin gauge (DetailGauge) holds the score on the score details, and the arcs of the chart
         // kit stay for their cards: nothing that glows, and neither sweeps in from zero.
-        assertTrue("Recovery holds its score in DetailGauge", Regex("""\bDetailGauge\((score|shown) / 100f""").containsMatchIn(sources.getValue("glow/ScoreDetail.kt")))
-        assertTrue("Sleep score holds its score in DetailGauge", Regex("""\bDetailGauge\(score / 100f""").containsMatchIn(sources.getValue("glow/SleepDetail.kt")))
-        val template = sources.getValue("glow/DetailTemplate.kt").substringAfter("fun DetailTemplate(").substringBefore("\n}\n")
+        assertTrue("Recovery holds its score in DetailGauge", Regex("""\bDetailGauge\((score|shown) / 100f""").containsMatchIn(sources.getValue("detail/ScoreDetail.kt")))
+        assertTrue("Sleep score holds its score in DetailGauge", Regex("""\bDetailGauge\(score / 100f""").containsMatchIn(sources.getValue("sleep/SleepDetail.kt")))
+        val template = sources.getValue("detail/DetailTemplate.kt").substringAfter("fun DetailTemplate(").substringBefore("\n}\n")
         assertTrue("the gauge sits left of the status, centred on it", Regex("""if \(gauge != null\) Row\(\s*[^\n]*\s*verticalAlignment = Alignment.CenterVertically""").containsMatchIn(template))
     }
 
     /** Detail rules section 1.2: the header is back, title, (i), in a 96 / 1fr / 96 grid. */
     @Test fun `every detail's header ends in the (i)`() {
         // Spec 2.5 and 6.1: the (i) at the right of every detail's header, nothing else there.
-        val nav = sources.getValue("glow/DetailTemplate.kt").substringAfter("fun DetailTemplate(").substringBefore("\n}\n")
+        val nav = sources.getValue("detail/DetailTemplate.kt").substringAfter("fun DetailTemplate(").substringBefore("\n}\n")
         // HaloDetailRecovery board: the (i) is a 44 dp button over the wash, not the card's small InfoButton.
         assertTrue("the detail header's trailing is the (i)", Regex("""HaloPageHeader\([^{]*HeaderVariant\.Detail[^{]*\)\s*\{\s*HaloIconButton\(\s*AppIcons\.Info\b""").containsMatchIn(nav))
         DETAILS.forEach { path ->
             val code = sources.getValue(path)
-            assertTrue("$path builds its own header", !Regex("""\bHaloPageHeader\(""").containsMatchIn(code) || path == "glow/DetailTemplate.kt")
+            assertTrue("$path builds its own header", !Regex("""\bHaloPageHeader\(""").containsMatchIn(code) || path == "detail/DetailTemplate.kt")
         }
     }
 
@@ -76,7 +76,7 @@ class DetailRulesTest {
     /** Detail rules section 3 and workout rules section 5: no coloured switch in a detail, no type of its own. */
     @Test fun `details use the design system's controls and type`() {
         // Audit step 7: no coloured switch in a detail header, and no type of a detail's own (spec 2.3, 6.2).
-        val found = (DETAILS + "glow/InfoSheet.kt").flatMap { path ->
+        val found = (DETAILS + "detail/InfoSheet.kt").flatMap { path ->
             val code = sources.getValue(path)
             Regex("""\bAppSwitch\(|\bSwitch\(|\bfontSize\s*=|MaterialTheme\.typography\.(?!labelLarge)""").findAll(code)
                 .map { "$path:${lineOf(code, it.range.first)}  ${it.value}" }.toList()
@@ -87,12 +87,12 @@ class DetailRulesTest {
     private companion object {
         /** The detail screens in the metric detail template (spec 6.1). */
         val DETAILS = listOf(
-            "glow/GlowMetricDetail.kt", "glow/DetailTemplate.kt", "glow/DayNumber.kt", "glow/MetricDetailCharts.kt", "glow/MetricDetailWords.kt",
-            "glow/RelatedRows.kt", "glow/ScoreDetail.kt", "glow/SleepDetail.kt", "glow/ActivityDetail.kt")
+            "detail/MetricDetail.kt", "detail/DetailTemplate.kt", "parts/DayNumber.kt", "detail/MetricDetailCharts.kt", "detail/MetricDetailWords.kt",
+            "detail/RelatedRows.kt", "detail/ScoreDetail.kt", "sleep/SleepDetail.kt", "activity/ActivityDetail.kt")
 
         /** Workout pages that still draw their own back arrow, until step 9 moves them to PageHeader. */
         // The search page puts its back arrow beside the search field in place of a title, so it sets its own HaloIconButton.
-        val HEADER_NOT_MIGRATED = setOf("glow/ChooseScreen.kt")
+        val HEADER_NOT_MIGRATED = setOf("workout/ChooseScreen.kt")
     }
 }
 

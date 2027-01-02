@@ -1,5 +1,6 @@
 package org.openstrap.core.scores
 
+import kotlin.jvm.JvmName
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -10,10 +11,17 @@ import kotlin.math.roundToLong
 internal fun Float.rounded(): Int = if (isNaN()) 0 else roundToInt()
 internal fun Double.rounded(): Int = if (isNaN()) 0 else roundToLong().toInt()
 
+/** [v] to the nearest whole number, a half up and not a number as 0, for the screens: what java.lang.Math's round gives. */
+@JvmName("roundedOf")
+fun rounded(v: Float): Int = v.rounded()
+
+@JvmName("roundedOf")
+fun rounded(v: Double): Long = if (v.isNaN()) 0 else v.roundToLong()
+
 private const val TENTHS = 10
 private const val RADIANS_A_DEGREE = 0.017453292519943295
 
-internal fun radians(degrees: Double): Double = degrees * RADIANS_A_DEGREE
+fun radians(degrees: Double): Double = degrees * RADIANS_A_DEGREE
 
 /** [value] to one decimal, as `String.format(Locale.ROOT, "%.1f", value)`: from the digits it prints with, a half up. */
 internal fun oneDecimal(value: Double): String {

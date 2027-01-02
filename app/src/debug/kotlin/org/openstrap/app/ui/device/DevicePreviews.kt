@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.PairStep
+import org.openstrap.ui.device.StrapHero
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -7,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.openstrap.ui.theme.AppType
-import org.openstrap.app.ui.glow.LeafPreviews
-import org.openstrap.app.ui.glow.PreviewPage
-import org.openstrap.app.ui.glow.say
+import org.openstrap.app.ui.previews.LeafPreviews
+import org.openstrap.app.ui.previews.PreviewPage
+import org.openstrap.app.ui.previews.say
 import org.openstrap.ui.theme.Ink
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncState

@@ -1,5 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.StrapChip
+import org.openstrap.ui.dashboard.StrapDotLook
+import org.openstrap.ui.dashboard.strapChip
+import org.openstrap.ui.dashboard.strapDotLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

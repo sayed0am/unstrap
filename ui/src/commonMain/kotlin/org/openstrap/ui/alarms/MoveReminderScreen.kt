@@ -1,0 +1,142 @@
+package org.openstrap.ui.alarms
+
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
+import org.openstrap.ui.parts.BannerKind
+import org.openstrap.ui.parts.HaloBanner
+import org.openstrap.ui.parts.HaloCard
+import org.openstrap.ui.parts.HaloNote
+import org.openstrap.ui.parts.HaloPageHeader
+import org.openstrap.ui.parts.HaloPageList
+import org.openstrap.ui.parts.NavRow
+import org.openstrap.ui.parts.PageGroup
+import org.openstrap.ui.parts.PageVariant
+import org.openstrap.ui.parts.SwitchRow
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.MoveReminder
+import org.openstrap.ui.words.*
+
+/** The Strap page's value for the move reminder: "Off", or "On, 08:00 to 21:00". */
+fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
+    if (r.on) strings.format(Res.string.you_move_summary, quietClock(r.from), quietClock(r.to)) else strings.get(Res.string.you_value_off)
+
+/** The four times of the reminder, each with its sheet's title and note, and how a new one goes in. */
+private enum class MoveTime(val title: StringResource, val note: StringResource) {
+    From(Res.string.you_move_from_title, Res.string.you_move_hours_note),
+    To(Res.string.you_move_to_title, Res.string.you_move_hours_note),
+    BreakFrom(Res.string.you_move_break_from_title, Res.string.you_move_break_note),
+    BreakTo(Res.string.you_move_break_to_title, Res.string.you_move_break_note);
+
+    fun of(r: MoveReminder): Int = when (this) {
+        From -> r.from
+        To -> r.to
+        BreakFrom -> r.midday?.from ?: 0
+        BreakTo -> r.midday?.to ?: 0
+    }
+
+    fun set(r: MoveReminder, minutes: Int): MoveReminder = when (this) {
+        From -> r.copy(from = minutes)
+        To -> r.copy(to = minutes)
+        BreakFrom -> r.copy(midday = r.midday?.copy(from = minutes))
+        BreakTo -> r.copy(midday = r.midday?.copy(to = minutes))
+    }
+}
+
+/** The move reminder page, read from the strap afresh as it opens. */
+@Composable
+fun MoveReminderPage(
+    alarms: AlarmsViewModel, connection: StateFlow<ConnectionState>, contentPadding: PaddingValues, onBack: () -> Unit,
+) {
+    val state by alarms.state.collectAsStateWithLifecycle()
+    val link by connection.collectAsStateWithLifecycle()
+    val connected = link is ConnectionState.Connected
+    // As it opens, and as the strap comes back: a page Android brought back opens before the strap has connected.
+    DisposableEffect(alarms, connected) {
+        if (connected || alarms.state.value.health == null) alarms.refresh()
+        onDispose {}
+    }
+    MoveReminderScreen(
+        state, connected, contentPadding,
+        onChange = { alarms.updateMoveReminder(it) }, onRetry = alarms::refresh, onBack = onBack,
+    )
+}
+
+/**
+ * The strap's move reminder (board HaloMoveReminder): the switch with its hours, then the midday break with its own.
+ * With the switch off the rows under it are hidden, and the strap keeps their values. What shows is what the strap
+ * reports, and without a connection it can't be changed.
+ */
+@Composable
+fun MoveReminderScreen(
+    state: AlarmsUiState, connected: Boolean, contentPadding: PaddingValues,
+    onChange: ((MoveReminder) -> MoveReminder) -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
+) {
+    OnBack(back = onBack)
+    var picking by rememberSaveable { mutableStateOf<MoveTime?>(null) }
+    val reminder = state.health?.moveReminder
+    val enabled = connected && !state.busy
+    HaloPageList(contentPadding, variant = PageVariant.Settings) {
+        item { HaloPageHeader(stringResource(Res.string.you_strap_row_move), onBack) }
+        if (reminder == null) {
+            if (state.busy) item { HaloCard { HaloNote(stringResource(Res.string.you_alarms_reading)) } }
+            else state.healthError?.let { item {
+                HaloBanner(BannerKind.Warn, it.text(), action = stringResource(Res.string.you_alarms_try_again), onAction = onRetry)
+            } }
+            return@HaloPageList
+        }
+        item {
+            PageGroup(footnote = stringResource(Res.string.you_move_footnote)) {
+                SwitchRow(
+                    stringResource(Res.string.you_strap_row_move), stringResource(Res.string.you_move_note), reminder.on,
+                    { on -> onChange { it.copy(on = on) } }, divider = false, enabled = enabled,
+                )
+                if (reminder.on) {
+                    NavRow(
+                        stringResource(Res.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From },
+                        enabled = enabled,
+                    )
+                    NavRow(
+                        stringResource(Res.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To },
+                        enabled = enabled,
+                    )
+                }
+            }
+        }
+        val midday = reminder.midday
+        if (reminder.on && midday != null) item {
+            PageGroup(heading = stringResource(Res.string.you_move_break)) {
+                SwitchRow(
+                    stringResource(Res.string.you_move_midday), stringResource(Res.string.you_move_break_note), midday.on,
+                    { on -> onChange { it.copy(midday = it.midday?.copy(on = on)) } }, divider = false, enabled = enabled,
+                )
+                if (midday.on) {
+                    NavRow(
+                        stringResource(Res.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom },
+                        enabled = enabled,
+                    )
+                    NavRow(
+                        stringResource(Res.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo },
+                        enabled = enabled,
+                    )
+                }
+            }
+        }
+        state.error?.let { item { HaloNote(it.text(), color = MetricColors.warn) } }
+    }
+    val time = picking
+    if (time != null && reminder != null) QuietTimeSheet(
+        stringResource(time.title), time.of(reminder), note = stringResource(time.note),
+        onSave = { m -> picking = null; onChange { time.set(it, m) } }, onDismiss = { picking = null },
+    )
+}

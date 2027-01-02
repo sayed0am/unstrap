@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The ongoing workout notification's card (presentation/NotificationCopy.kt): the bpm slot, the line under it and the
+  The ongoing workout notification's card (ui/presentation/NotificationCopy.kt): the bpm slot, the line under it and the
   third figure. Room is tight: the collapsed card shares one line with the sport and the time.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

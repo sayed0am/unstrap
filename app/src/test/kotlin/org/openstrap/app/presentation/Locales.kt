@@ -1,7 +1,7 @@
 package org.openstrap.app.presentation
 
 import java.text.DecimalFormatSymbols
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 
 /** The languages the presentation tests run under: a comma decimal mark, another script's digits, and the US. */
@@ -11,7 +11,7 @@ val TEST_LOCALES: List<Locale> = listOf(Locale.forLanguageTag("de-DE"), Locale.f
 fun localeParameters(): List<Array<Any>> = TEST_LOCALES.map { arrayOf(it) }
 
 /** A zone with both clock changes: 2026-03-29 has 23 hours and 2026-10-25 has 25. */
-val BERLIN: ZoneId = ZoneId.of("Europe/Berlin")
+val BERLIN: TimeZone = TimeZone.of("Europe/Berlin")
 
 /**
  * [ascii], written with a dot decimal mark, a comma thousands mark and ASCII digits, as [locale] writes numbers: its

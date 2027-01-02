@@ -1,16 +1,35 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
+import org.openstrap.ui.dashboard.ACTIVITY_GROUP
+import org.openstrap.ui.dashboard.DETAIL_GROUPS
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.NIGHT_VITALS
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.STARTUP_GRACE_S
+import org.openstrap.ui.dashboard.Score
+import org.openstrap.ui.dashboard.StrapChip
+import org.openstrap.ui.dashboard.TabNav
+import org.openstrap.ui.dashboard.agoText
+import org.openstrap.ui.dashboard.dateLine
+import org.openstrap.ui.dashboard.heroLightAngle
+import org.openstrap.ui.dashboard.label
+import org.openstrap.ui.dashboard.nightVitals
+import org.openstrap.ui.dashboard.peekDay
+import org.openstrap.ui.dashboard.siblingsOf
+import org.openstrap.ui.dashboard.strapChip
+import org.openstrap.ui.dashboard.trendLabel
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.presentation.dayTitle
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.presentation.todayTitle
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.presentation.dayTitle
+import org.openstrap.ui.presentation.sportName
+import org.openstrap.ui.presentation.todayTitle
 import org.openstrap.ui.drawing.momentMood
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.strap.ConnectionState
@@ -19,7 +38,7 @@ import org.openstrap.ui.dashboard.DayUiState
 
 /** The header's day labels, the strap chip's words and the tab rules (spec 3.1 to 3.3). */
 class FrameTest {
-    private val today = LocalDate.of(2026, 10, 23) // a Friday
+    private val today = LocalDate(2026, 10, 23) // a Friday
     private val uk = Locale.UK
 
     @Test fun `title says today, yesterday, the weekday within the week, then the date`() {
@@ -29,7 +48,7 @@ class FrameTest {
         assertEquals("Saturday", dayTitle(today.minusDays(6), today, uk))
         // A week back would read as today's weekday, so it takes its date, with the year from an earlier one.
         assertEquals("Fri 16 Oct", dayTitle(today.minusDays(7), today, uk))
-        assertEquals("Wed 31 Dec 2025", dayTitle(LocalDate.of(2025, 12, 31), today, uk))
+        assertEquals("Wed 31 Dec 2025", dayTitle(LocalDate(2025, 12, 31), today, uk))
         assertEquals("Fri 16 Oct", dateLine(today.minusDays(7), uk))
     }
 

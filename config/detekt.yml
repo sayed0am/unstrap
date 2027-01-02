@@ -100,6 +100,8 @@ Compose:
     active: true
   CompositionLocalAllowlist:
     active: true
+    # The phone the screens run on, given once at the root.
+    allowedCompositionLocals: LocalPhone,LocalWorkoutMap,LocalHideTabBar,LocalRecoveryToTry
   ModifierMissing:
     active: true
   MutableParams:

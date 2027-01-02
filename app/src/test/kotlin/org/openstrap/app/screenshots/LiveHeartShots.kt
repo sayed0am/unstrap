@@ -6,12 +6,12 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Before
 import org.junit.Test
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.app.ui.glow.live.GlowWorkoutLiveScreen
-import org.openstrap.app.ui.glow.live.LocalLiveClock
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.live.WorkoutLiveScreen
+import org.openstrap.ui.workout.live.LocalLiveClock
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.HeartTrace
@@ -155,7 +155,7 @@ class LiveHeartShots : ScreenshotTest() {
         val trace = HeartTrace().apply { readings.forEach { add(it.first, it.second) } }.points()
         shoot("live_heart", name, grainy = true, settle = ::awaitGlow, fontScales = fontScales) {
             CompositionLocalProvider(LocalInspectionMode provides true, LocalLiveClock provides { NOW }) {
-                GlowWorkoutLiveScreen(
+                WorkoutLiveScreen(
                     r, bpm, readings.takeLast(600), stats, zones, connection, PaddingValues(), {}, {}, {}, {}, {}, {},
                     route = route, history = readings, heartLine = FixedList(trace),
                     kcal = WorkoutRecorder.Kcal(active = 312f, total = 380f),

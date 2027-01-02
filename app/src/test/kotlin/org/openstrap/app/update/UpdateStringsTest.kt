@@ -12,7 +12,7 @@ import org.openstrap.app.testing.PhoneFileStrings
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Instant
+import kotlin.time.Instant
 import java.util.Locale
 
 /** The update words come from strings_update.xml in the app's language, the pilot every later wave copies. */

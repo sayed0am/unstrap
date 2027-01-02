@@ -5,11 +5,11 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import org.junit.Test
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.appWorkout
-import org.openstrap.app.ui.glow.live.LapButton
-import org.openstrap.app.ui.glow.live.LiveBottomBar
-import org.openstrap.app.ui.glow.live.LiveControls
+import org.openstrap.ui.workout.live.LapButton
+import org.openstrap.ui.workout.live.LiveBottomBar
+import org.openstrap.ui.workout.live.LiveControls
 
 /**
  * Pins the Live frame's bottom bar ([LiveBottomBar]): the page dots over the controls row with Lap on the left, Pause

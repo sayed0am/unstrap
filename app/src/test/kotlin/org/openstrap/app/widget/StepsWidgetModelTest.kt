@@ -1,6 +1,7 @@
 package org.openstrap.app.widget
 
-import java.time.LocalDate
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,8 +19,8 @@ class StepsWidgetModelTest {
     // TalkBack's words follow the phone's language, and these tests read them in English.
     @get:Rule val phone = LocaleRule(Locale.UK)
 
-    private val today = LocalDate.of(2026, 10, 24) // a Saturday
-    private val monday = LocalDate.of(2026, 10, 19)
+    private val today = LocalDate(2026, 10, 24) // a Saturday
+    private val monday = LocalDate(2026, 10, 19)
 
     /** Mon 7,800, Tue 11,200, Wed 5,900, Thu 10,400, Fri 6,300: the mockup's week, two met of five. */
     private val past = listOf(7_800, 11_200, 5_900, 10_400, 6_300).mapIndexed { i, s -> monday.plusDays(i.toLong()) to s }.toMap()
@@ -101,7 +102,7 @@ class StepsWidgetModelTest {
         // Saturday the 24th: Monday the 19th first in the UK, Sunday the 18th in the US.
         assertEquals(monday, model().week.first().date)
         val us = StepsWidgetModel.from(today, 8_432, hourly, 14, 10_000, past, Locale.US)
-        assertEquals(LocalDate.of(2026, 10, 18), us.week.first().date)
+        assertEquals(LocalDate(2026, 10, 18), us.week.first().date)
         assertEquals(today, us.week.last().date)
     }
 

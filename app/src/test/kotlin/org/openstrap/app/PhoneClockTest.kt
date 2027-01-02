@@ -11,14 +11,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.TimeOfDay
 import org.openstrap.app.testing.SourceTree
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import java.util.Locale
 
 /**
@@ -40,7 +40,7 @@ class PhoneClockTest {
         ClockSetting.use24Hour = true
         PhoneClock.follow(app)
         assertFalse(ClockSetting.use24Hour)
-        assertEquals("10:30 PM", TimeOfDay.format(LocalTime.of(22, 30), locale = Locale.US))
+        assertEquals("10:30 PM", TimeOfDay.format(LocalTime(22, 30), locale = Locale.US))
     }
 
     @Test fun `the app's start takes the clock before anything writes a time`() {
@@ -55,7 +55,7 @@ class PhoneClockTest {
         PhoneClock.follow(app)
         set("24")
         assertTrue(ClockSetting.use24Hour)
-        assertEquals("22:30", TimeOfDay.format(LocalTime.of(22, 30), locale = Locale.US))
+        assertEquals("22:30", TimeOfDay.format(LocalTime(22, 30), locale = Locale.US))
         set("12")
         assertFalse(ClockSetting.use24Hour)
     }

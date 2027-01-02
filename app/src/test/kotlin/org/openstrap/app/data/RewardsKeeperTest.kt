@@ -1,5 +1,9 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.phoneZone
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.cancel
@@ -137,7 +141,7 @@ class RewardsKeeperTest {
     @Test fun `steps earn their badge and best with no workout at all`() = runBlocking {
         val dao = db.healthDao()
         // 10,000 steps in one day: 100 minutes of 100, from 10:00 local so they never cross midnight.
-        val morning = java.time.LocalDate.of(2026, 10, 15).atTime(10, 0).atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
+        val morning = LocalDate(2026, 10, 15).atTime(10, 0).epochSeconds(phoneZone())
         dao.insertActivity((0 until 100).map { ActivityMinute(morning + it * 60L, 100, 0, 0, null) })
         RewardsKeeper(dao, settings).refresh(emptyList(), 3)
         assertTrue(dao.badgesOnce().any { it.id == "first_10k_steps" })

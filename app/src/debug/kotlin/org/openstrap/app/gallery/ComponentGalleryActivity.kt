@@ -26,8 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.presentation.WorkoutWords
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.ui.presentation.WorkoutWords
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.DotMatrixText
@@ -49,15 +49,15 @@ import org.openstrap.ui.drawing.GlowMood
 import org.openstrap.ui.drawing.GlowMotion
 import org.openstrap.ui.drawing.GlowStyle
 import org.openstrap.ui.drawing.LightAngle
-import org.openstrap.app.ui.glow.live.LiveBpmRow
-import org.openstrap.app.ui.glow.live.RoundBar
-import org.openstrap.app.ui.glow.live.WorkoutHeartCard
-import org.openstrap.app.ui.glow.live.ZoneTimeBar
+import org.openstrap.ui.workout.live.LiveBpmRow
+import org.openstrap.ui.workout.live.RoundBar
+import org.openstrap.ui.workout.live.WorkoutHeartCard
+import org.openstrap.ui.workout.live.ZoneTimeBar
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.OpenStrapTheme
-import org.openstrap.app.ui.workout.IntervalMoment
-import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.ui.workout.IntervalMoment
+import org.openstrap.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.scores.Phase
 
@@ -237,18 +237,18 @@ private fun LiveParts(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CardGrid.Gap)) {
         Heading("Live parts")
         // A walk 24 min in at 112 bpm, zone 1: one sport colour everywhere, the zone as a chip (workout-rules.md, Colour).
-        val walk = org.openstrap.app.ui.workout.Glance.of(
-            org.openstrap.app.ui.workout.GlanceInput(
+        val walk = org.openstrap.ui.workout.Glance.of(
+            org.openstrap.ui.workout.GlanceInput(
                 org.openstrap.core.scores.SportTypes.WALK, LIVE_START + 1452, 1452, null, 112, true, 190,
                 org.openstrap.core.scores.HeartZones.STANDARD, true, 2310f, pace = 624.0, averagePace = 624.0, activeKcal = 96f,
             ),
         )
         Label("Today, during a walk")
-        org.openstrap.app.ui.glow.LiveHero(walk, org.openstrap.core.scores.SportTypes.WALK, walk.clock, {}, {}, Modifier.fillMaxWidth())
+        org.openstrap.ui.workout.LiveHero(walk, org.openstrap.core.scores.SportTypes.WALK, walk.clock, {}, {}, Modifier.fillMaxWidth())
         Label("Heart line")
-        org.openstrap.app.ui.glow.live.LiveCard { LiveBpmRow(112, 190, connected = true, seconds = LiveZones) }
+        org.openstrap.ui.workout.live.LiveCard { LiveBpmRow(112, 190, connected = true, seconds = LiveZones) }
         Label("Floating bar")
-        org.openstrap.app.ui.glow.WorkoutCapsule(walk.copy(line1 = "Walk, 24:12", line2 = "2.31 km", bpm = 112), {}, {})
+        org.openstrap.ui.workout.WorkoutCapsule(walk.copy(line1 = "Walk, 24:12", line2 = "2.31 km", bpm = 112), {}, {})
         Label("Live heart card")
         WorkoutHeartCard(LiveRun, 148, LiveZones, connected = true, Modifier.fillMaxWidth())
         Label("Live heart card, paused")

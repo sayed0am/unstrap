@@ -17,10 +17,10 @@ import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.NotificationCopy
-import org.openstrap.app.presentation.WorkoutCard
-import org.openstrap.app.presentation.WorkoutColors
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.NotificationCopy
+import org.openstrap.ui.presentation.WorkoutCard
+import org.openstrap.ui.presentation.WorkoutColors
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Workouts
 

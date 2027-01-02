@@ -1,14 +1,16 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.R
+import kotlinx.datetime.daysUntil
 import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.TimeOfDay
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
-import java.util.Locale
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.NameLength
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.ui.presentation.written
+import org.openstrap.app.R
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.TimeOfDay
+import kotlinx.datetime.TimeZone
 
 /**
  * The strap status line as a widget shows it (widgets spec 5): the [status] and its wordings, longest first, so a
@@ -24,7 +26,7 @@ data class StatusLine(val status: StrapStatus, val options: List<String>) {
          * sense beside the button's icon ("Synced Tue", "Tuesday", "Tue"). Never a dot, semicolon or dash.
          */
         fun of(
-            status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
+            status: StrapStatus, now: Long, zone: TimeZone, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app,
         ): StatusLine {
             val full = strapStatusLine(status, now, zone, locale, strings)
             val shorter = when (status) {
@@ -36,14 +38,14 @@ data class StatusLine(val status: StrapStatus, val options: List<String>) {
                 StrapStatus.Syncing, StrapStatus.SyncFailed, is StrapStatus.Synced -> emptyList()
                 StrapStatus.BluetoothOff -> listOf(strings.get(R.string.system_widget_status_bluetooth_off_short))
                 is StrapStatus.StaleSync -> {
-                    val then = Instant.ofEpochSecond(status.at).atZone(zone).toLocalDate()
-                    val days = ChronoUnit.DAYS.between(then, Instant.ofEpochSecond(now).atZone(zone).toLocalDate())
+                    val then = Days.date(status.at, zone)
+                    val days = then.daysUntil(Days.date(now, zone))
                     when {
                         days <= 0 -> listOf(TimeOfDay.format(status.at, zone, locale = locale))
-                        days == 1L -> listOf(DayWords.YESTERDAY)
+                        days == 1 -> listOf(DayWords.YESTERDAY)
                         days < 7 -> {
-                            val day = then.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-                            val short = then.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+                            val day = then.dayOfWeek.written(NameLength.Full, locale)
+                            val short = then.dayOfWeek.written(NameLength.Short, locale)
                             listOf(strings.format(R.string.system_widget_status_synced, short), day, short)
                         }
                         // "Tue 13 Oct", then "13 Oct" where even that doesn't fit.

@@ -4,4 +4,4 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 
 @Composable
-internal actual fun OnBack(back: () -> Unit) = BackHandler(onBack = back)
+actual fun OnBack(enabled: Boolean, back: () -> Unit) = BackHandler(enabled, back)

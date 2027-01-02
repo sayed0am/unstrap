@@ -1,5 +1,15 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.ClockSetting
+import org.openstrap.ui.presentation.Pace
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.dotDecimal
+import org.openstrap.ui.presentation.groupedNumber
+import org.openstrap.ui.presentation.wholeNumber
+import java.time.format.DateTimeFormatter
+import kotlinx.datetime.toJavaLocalTime
+import org.openstrap.core.scores.epochSeconds
 import org.openstrap.ui.presentation.dotGrouped
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,15 +19,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import org.openstrap.app.presentation.Units.Precision
+import org.openstrap.ui.presentation.Units.Precision
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.ui.drawing.DotFont
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import kotlin.time.Instant
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 
 /** Every unit in each test language, the phone's default set to it, in a zone that isn't the one the times use. */
@@ -29,7 +38,7 @@ class UnitsTest(private val locale: Locale) {
     }
 
     @get:Rule val localeRule = LocaleRule(locale)
-    @get:Rule val zoneRule = ZoneRule(ZoneId.of("Asia/Kathmandu"))
+    @get:Rule val zoneRule = ZoneRule(TimeZone.of("Asia/Kathmandu"))
 
     private fun n(ascii: String) = localNumber(ascii, locale)
     private fun assertDots(text: String) = assertTrue("not all in the dot font: $text", text.all(DotFont::has))
@@ -85,9 +94,9 @@ class UnitsTest(private val locale: Locale) {
             Units.count(23_410, Units.DOT_LOCALE),
             Units.workoutClock(3723, Units.DOT_LOCALE),
             Pace.clock(324.0, Units.DOT_LOCALE)!!,
-            dotFormat("%.1f", 14.25),
-            dotFormat("%02d", 7),
-            dotFormat("%,d", 1_234_567),
+            dotDecimal(14.25f, 1),
+            wholeNumber(7, Units.DOT_LOCALE, 2),
+            dotGrouped(groupedNumber(1_234_567, Units.DOT_LOCALE)),
         )
         assertEquals(listOf("5.21", "23\u2009410", "1:02:03", "5:24", "14.3", "07", "1\u2009234\u2009567"), dotted)
         dotted.forEach(::assertDots)
@@ -174,8 +183,8 @@ class UnitsTest(private val locale: Locale) {
         assertNull(Pace.clock(7200.0))
     }
 
-    private fun epoch(utc: String) = Instant.parse(utc).epochSecond
-    private fun amPm(time: LocalTime) = DateTimeFormatter.ofPattern("a", locale).format(time)
+    private fun epoch(utc: String) = Instant.parse(utc).epochSeconds
+    private fun amPm(time: LocalTime) = DateTimeFormatter.ofPattern("a", locale).format(time.toJavaLocalTime())
 
     @Test
     fun clocksUseTheLanguagesDigits() {
@@ -189,9 +198,9 @@ class UnitsTest(private val locale: Locale) {
     fun timeOfDayFollowsThe24HourSetting() {
         val t = epoch("2026-06-10T19:40:00Z") // 21:40 in Berlin
         assertEquals(n("21:40"), TimeOfDay.format(t, BERLIN, use24Hour = true).kept())
-        assertEquals(n("9:40 ") + amPm(LocalTime.of(21, 40)), TimeOfDay.format(t, BERLIN, use24Hour = false).kept())
-        assertEquals(n("08:05"), TimeOfDay.format(LocalTime.of(8, 5), use24Hour = true))
-        assertEquals(n("8:05 ") + amPm(LocalTime.of(8, 5)), TimeOfDay.format(LocalTime.of(8, 5), use24Hour = false))
+        assertEquals(n("9:40 ") + amPm(LocalTime(21, 40)), TimeOfDay.format(t, BERLIN, use24Hour = false).kept())
+        assertEquals(n("08:05"), TimeOfDay.format(LocalTime(8, 5), use24Hour = true))
+        assertEquals(n("8:05 ") + amPm(LocalTime(8, 5)), TimeOfDay.format(LocalTime(8, 5), use24Hour = false))
         if (locale.language == "en") assertEquals("9:40 PM", TimeOfDay.format(t, BERLIN, use24Hour = false))
     }
 
@@ -214,7 +223,7 @@ class UnitsTest(private val locale: Locale) {
         // 2026-03-29: 02:00 CET becomes 03:00 CEST.
         assertEquals(n("01:30"), TimeOfDay.format(epoch("2026-03-29T00:30:00Z"), BERLIN, use24Hour = true))
         assertEquals(n("03:30"), TimeOfDay.format(epoch("2026-03-29T01:30:00Z"), BERLIN, use24Hour = true))
-        assertEquals(n("3:30 ") + amPm(LocalTime.of(3, 30)), TimeOfDay.format(epoch("2026-03-29T01:30:00Z"), BERLIN, use24Hour = false).kept())
+        assertEquals(n("3:30 ") + amPm(LocalTime(3, 30)), TimeOfDay.format(epoch("2026-03-29T01:30:00Z"), BERLIN, use24Hour = false).kept())
     }
 
     @Test
@@ -223,7 +232,7 @@ class UnitsTest(private val locale: Locale) {
         assertEquals(n("02:30"), TimeOfDay.format(epoch("2026-10-25T00:30:00Z"), BERLIN, use24Hour = true))
         assertEquals(n("02:30"), TimeOfDay.format(epoch("2026-10-25T01:30:00Z"), BERLIN, use24Hour = true))
         assertEquals(n("03:30"), TimeOfDay.format(epoch("2026-10-25T02:30:00Z"), BERLIN, use24Hour = true))
-        assertEquals(n("2:30 ") + amPm(LocalTime.of(2, 30)), TimeOfDay.format(epoch("2026-10-25T01:30:00Z"), BERLIN, use24Hour = false).kept())
+        assertEquals(n("2:30 ") + amPm(LocalTime(2, 30)), TimeOfDay.format(epoch("2026-10-25T01:30:00Z"), BERLIN, use24Hour = false).kept())
     }
 
     @Test
@@ -232,7 +241,7 @@ class UnitsTest(private val locale: Locale) {
         assertEquals(n("00:30"), TimeOfDay.minutes(1470, use24Hour = true))
         assertEquals(n("23:30"), TimeOfDay.minutes(-30, use24Hour = true))
         assertEquals(n("00:00"), TimeOfDay.minutes(0, use24Hour = true))
-        assertEquals(n("10:30 ") + amPm(LocalTime.of(22, 30)), TimeOfDay.minutes(22 * 60 + 30, use24Hour = false).kept())
+        assertEquals(n("10:30 ") + amPm(LocalTime(22, 30)), TimeOfDay.minutes(22 * 60 + 30, use24Hour = false).kept())
         assertFalse(TimeOfDay.minutes(22 * 60 + 30, use24Hour = false).startsWith("22"))
     }
 }

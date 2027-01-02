@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The metrics with their own detail page and the ranges it looks back over (presentation/MetricCopy.kt). The titles
+  The metrics with their own detail page and the ranges it looks back over (ui/presentation/MetricCopy.kt). The titles
   head the page and its rows. HRV stays an abbreviation unless your language has a usual one.
 -->
 <resources>

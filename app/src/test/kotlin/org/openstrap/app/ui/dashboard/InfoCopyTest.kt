@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.Info
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.NIGHT_VITALS
+import org.openstrap.ui.dashboard.Score
+import org.openstrap.ui.dashboard.wear
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.openstrap.app.presentation.Metric
+import org.openstrap.ui.presentation.Metric
 import org.openstrap.app.testing.LocaleRule
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery

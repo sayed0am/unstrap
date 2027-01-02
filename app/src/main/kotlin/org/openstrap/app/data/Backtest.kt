@@ -1,9 +1,10 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.phoneZone
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.NightMetrics
@@ -20,7 +21,7 @@ import org.openstrap.core.settings.UserProfile
  * Each day sees
  * only the data a phone would have had that evening, because the engine only looks backwards from the day it scores.
  */
-class Backtest(private val dao: HealthDao, private val zone: ZoneId = ZoneId.systemDefault()) {
+class Backtest(private val dao: HealthDao, private val zone: TimeZone = phoneZone()) {
 
     data class Row(
         val date: LocalDate,
@@ -41,17 +42,17 @@ class Backtest(private val dao: HealthDao, private val zone: ZoneId = ZoneId.sys
     /** Every day from [from] to [to] inclusive. */
     suspend fun run(from: LocalDate, to: LocalDate, profile: UserProfile): List<Row> {
         val engine = RecoveryEngine(dao)
-        val strap = dao.strapReadinessOnce(from.minusDays(2).toKotlinLocalDate(), to.plusDays(2).toKotlinLocalDate())
-            .associateBy { it.day.toJavaLocalDate() }
-        val checkIns = dao.checkInsOnce(from.toKotlinLocalDate(), to.toKotlinLocalDate()).associateBy { it.day.toJavaLocalDate() }
-        val tags = dao.dayTagsOnce(from.toKotlinLocalDate(), to.toKotlinLocalDate()).groupBy({ it.day.toJavaLocalDate() }, { it.tag })
+        val strap = dao.strapReadinessOnce(from.minusDays(2), to.plusDays(2))
+            .associateBy { it.day }
+        val checkIns = dao.checkInsOnce(from, to).associateBy { it.day }
+        val tags = dao.dayTagsOnce(from, to).groupBy({ it.day }, { it.tag })
         val days = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.toList()
         return days.map { date ->
             val day = DayWindow.of(date, zone)
             // As of the end of that day, so the charge simulation covers all of it.
             val r = engine.compute(date, profile, zone, now = day.to + 1)
             // The strap's row for the night scored, by the strap's own day, which a moved night keeps.
-            val s = strap[r.tonight?.strapDay?.toJavaLocalDate() ?: date]
+            val s = strap[r.tonight?.strapDay ?: date]
             Row(
                 date, r, s?.score, s?.algorithmVersion, s?.hrvScore, s?.restingHrScore, s?.skinTemperatureScore, s?.breathingScore,
                 s?.sleepHrv, s?.sleepRestingHr, checkIns[date]?.feeling, tags[date].orEmpty(),

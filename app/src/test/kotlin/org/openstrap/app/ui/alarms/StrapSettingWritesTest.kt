@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.alarms
 
+import org.openstrap.ui.alarms.text
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

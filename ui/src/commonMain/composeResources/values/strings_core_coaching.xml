@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Workout targets (presentation/ScoreWords.kt): the choices on the ready screen's Target row and the target named during a
+  Workout targets (ui/presentation/ScoreWords.kt): the choices on the ready screen's Target row and the target named during a
   workout. Each is a chip or a short line, so keep them short.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

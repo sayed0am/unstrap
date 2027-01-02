@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Badges (presentation/BadgeWords.kt): each badge's title under its art on the Goals and bests page, in celebrations and in a
+  Badges (ui/presentation/BadgeWords.kt): each badge's title under its art on the Goals and bests page, in celebrations and in a
   workout's summary, and the few letters drawn on the art itself. Tabata is a workout format, keep it as is.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

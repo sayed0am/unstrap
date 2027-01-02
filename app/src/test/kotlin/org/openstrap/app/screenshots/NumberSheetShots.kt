@@ -1,5 +1,7 @@
 package org.openstrap.app.screenshots
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,12 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
-import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.alarms.BuzzLengthSheet
+import org.openstrap.ui.presentation.WeightCopy
+import org.openstrap.ui.alarms.BuzzLengthSheet
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
-import org.openstrap.app.ui.device.SegmentSheet
-import org.openstrap.app.ui.weight.WeighInSheet
+import org.openstrap.ui.device.SegmentSheet
+import org.openstrap.ui.weight.WeighInSheet
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.ui.words.*
@@ -39,8 +41,8 @@ class NumberSheetShots : ScreenshotTest() {
     @Composable
     private fun LogSheet(imperial: Boolean) {
         val now = 1_794_555_060L
-        val zone = java.time.ZoneOffset.UTC
-        val copy = WeightCopy(imperial, java.time.LocalDate.of(2026, 11, 13), zone, use24Hour = true)
+        val zone = TimeZone.UTC
+        val copy = WeightCopy(imperial, LocalDate(2026, 11, 13), zone, use24Hour = true)
         WeighInSheet(null, 78.4f, imperial, copy, { _, _ -> }, {}, zone = zone, clock = { now })
     }
 

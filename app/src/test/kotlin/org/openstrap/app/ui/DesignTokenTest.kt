@@ -71,7 +71,7 @@ class DesignTokenTest {
     @Test fun `only the numbers are made of dots, lines and panels are solid`() {
         // No dotted or dashed line anywhere, and no dotted panels. The one dash is a detail chart's goal
         // and the dashed guide at its latest reading, which the Halo detail boards draw (HaloDetailSteps, HaloDetailHeart).
-        val found = find(Regex("""\bdashPathEffect\b|\bPathEffect\b|\bDot(Panel|Header|Divider)\b|\bGlowDotBars\b"""), setOf("glow/DetailPicture.kt"))
+        val found = find(Regex("""\bdashPathEffect\b|\bPathEffect\b|\bDot(Panel|Header|Divider)\b|\bGlowDotBars\b"""), setOf("detail/DetailPicture.kt"))
         if (found.isNotEmpty()) fail("Lines, grids and panels are solid; only numbers are dots (spec 2.7):\n" + found.joinToString("\n"))
     }
 
@@ -115,12 +115,12 @@ class DesignTokenTest {
         val dotted = Regex("""\b(HeroReading|HeroFigure|DotMatrixText|EdgeValue|FigureRow)\((?!\s*null\b)""")
         fun cards(vararg names: String) = Regex("""fun (${names.joinToString("|")})\(""")
         listOf(
-            "glow/GlowTodayScreen.kt" to Regex("""private fun (\w+Hero)\("""),
-            "glow/TodayCards.kt" to cards("WeekCard"),
-            "glow/GlowRecoveryScreen.kt" to cards("RecoveryHero", "RecoveryFailedHero", "ChargeTall", "ChargeSmall"),
-            "glow/GlowSleepScreen.kt" to cards("NightHero", "RegularityCard", "BreathingCard"),
-            "glow/GlowActivityScreen.kt" to cards("StartCard", "StepsGlow", "DayLoadCard"),
-            "glow/GlowHealthspan.kt" to cards("HabitAgeEdgeCard"),
+            "today/TodayScreen.kt" to Regex("""private fun (\w+Hero)\("""),
+            "today/TodayCards.kt" to cards("WeekCard"),
+            "recovery/RecoveryScreen.kt" to cards("RecoveryHero", "RecoveryFailedHero", "ChargeTall", "ChargeSmall"),
+            "sleep/SleepScreen.kt" to cards("NightHero", "RegularityCard", "BreathingCard"),
+            "activity/ActivityScreen.kt" to cards("StartCard", "StepsGlow", "DayLoadCard"),
+            "recovery/HealthspanParts.kt" to cards("HabitAgeEdgeCard"),
         ).forEach { (path, fn) ->
             val code = sources.getValue(path).joinToString("\n")
             val heads = fn.findAll(code).toList()
@@ -138,26 +138,26 @@ class DesignTokenTest {
     @Test fun `the sleep hero has no arc and Habit Age no How it works`() {
         // Spec 5.2: the score reads as a number and a word, no arc. The horizon arc is the Sleep score detail's only. Spec 2.5 and 5.4: an explanation is behind
         // (i) in the card, never a How it works panel on the screen.
-        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "glow/GlowSleepScreen.kt") +
-            find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("glow/GlowHealthspanScreen.kt", "glow/GlowHealthspan.kt"))
+        val found = find(Regex("""\bGlowHorizon\("""), except = sources.keys - "sleep/SleepScreen.kt") +
+            find(Regex("""\bHowItWorks\w*\("""), except = sources.keys - setOf("recovery/HealthspanScreen.kt", "recovery/HealthspanParts.kt"))
         if (found.isNotEmpty()) fail("No arc on the sleep hero, no How it works on Habit Age:\n" + found.joinToString("\n"))
-        assertTrue(sources.getValue("glow/GlowHealthspan.kt").any { "InfoButton(" in it })
+        assertTrue(sources.getValue("recovery/HealthspanParts.kt").any { "InfoButton(" in it })
     }
 
     /** Detail rules, Record and Estimate pictures and board HaloSleep: every hypnogram uses the stage colours. */
     @Test fun `every hypnogram is drawn in the stage colours`() {
         // Spec 2.7: Last night on Today, the sleep hero and the Sleep detail all draw bands in the stage colours.
-        val stages = sources.getValue("glow/GlowSleepScreen.kt").joinToString("\n").substringAfter("fun GlowSleepStages(").substringBefore("\n}\n")
-        assertTrue("GlowSleepStages always passes the stage colours", "rowColors = colors" in stages && "colored" !in stages)
-        val calls = find(Regex("""\bGlowHypnogram\(""")).filter { "fun GlowHypnogram" !in it }
-        assertEquals("GlowHypnogram is drawn only through GlowSleepStages: $calls", 1, calls.size)
+        val stages = sources.getValue("sleep/SleepScreen.kt").joinToString("\n").substringAfter("fun SleepStages(").substringBefore("\n}\n")
+        assertTrue("SleepStages always passes the stage colours", "rowColors = colors" in stages && "colored" !in stages)
+        val calls = find(Regex("""\bHypnogram\(""")).filter { "fun Hypnogram" !in it }
+        assertEquals("Hypnogram is drawn only through SleepStages: $calls", 1, calls.size)
     }
 
     /** Detail rules section 2 (Estimate kind), board HaloDetailHabitAge. */
     @Test fun `the Habit Age page lists its pace and what moves it`() {
         // Board HaloDetailHabitAge: the pace is a heading over a scale, what moves it one plain detail panel of habit rows
         // with an icon tile each, and nothing to open so no carets and no taps.
-        val page = sources.getValue("glow/GlowHealthspanScreen.kt").joinToString("\n")
+        val page = sources.getValue("recovery/HealthspanScreen.kt").joinToString("\n")
         assertEquals(1, Regex("""\bDetailPanel\(""").findAll(page).count())
         assertTrue("no free card on the Habit Age page", "HaloCard(" !in page && "MaterialTheme" !in page)
         assertTrue("every habit has its icon and opens nothing", "habitIcon(" in page && !Regex("""onClick\s*=(?!\s*null)""").containsMatchIn(page))
@@ -190,7 +190,7 @@ class DesignTokenTest {
         // The summary, the past workout and the heart rate drop light by effortGlow, Ready's heart and the max heart
         // rate's hero draw drawCardLight in CardLight.kt (component consolidation, 2026-11-04). The share cards light a whole image, not a panel.
         val found = find(Regex("""lightAngle\s*=\s*LightAngle\.Below,\s*lightLevel"""), except = setOf("parts/CardLight.kt")) +
-            find(Regex("""\bdrawCardLight\("""), except = setOf("parts/CardLight.kt", "glow/ShareCards.kt"))
+            find(Regex("""\bdrawCardLight\("""), except = setOf("parts/CardLight.kt", "workout/ShareCards.kt"))
         if (found.isNotEmpty()) fail("Use effortGlow and drawCardLight:\n" + found.joinToString("\n"))
     }
 
@@ -236,7 +236,7 @@ class DesignTokenTest {
     @Test fun `the Halo screens and the app's frame take no type or colour from Material`() {
         // Material's roles are another product's type (spec 2.3). The theme glue in parts/Glass.kt and the
         // colorScheme.background blacks behind whole screens stay.
-        val frame = setOf("dashboard/DayCalendar.kt", "components/PullToSync.kt", "parts/NavBar.kt")
+        val frame = setOf("dashboard/DayCalendar.kt", "parts/PullToSync.kt", "parts/NavBar.kt")
         val found = find(
             Regex("""MaterialTheme\.(typography|colorScheme)|\b(IconButton|TextButton|Surface)\(|material3\.Surface\b"""),
             except = sources.keys.filterNot { (SHARED.any(it::startsWith) || it in frame) && it != "parts/Glass.kt" && it !in materialNotMigrated }.toSet(),
@@ -246,9 +246,9 @@ class DesignTokenTest {
 
     private companion object {
         /** Where the screens and the parts they share are. */
-        val SHARED = listOf("glow/", "parts/", "pictures/", "drawing/")
+        val SHARED = listOf("today/", "sleep/", "recovery/", "activity/", "detail/", "rewards/", "workout/", "parts/", "pictures/", "drawing/")
 
-        /** Glow files still on Material type. Empty since the charts moved ScaleLabel onto ScaleLabels. */
+        /** Files still on Material type. Empty since the charts moved ScaleLabel onto ScaleLabels. */
         val materialNotMigrated = emptySet<String>()
 
         /** From this radius up a corner is a card's. Tiles, chips, bars and pills stay under it. */

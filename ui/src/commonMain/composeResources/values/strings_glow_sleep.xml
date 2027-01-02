@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sleep: the Sleep tab's cards and the sleep, regularity and naps details (ui/glow/GlowSleepScreen.kt,
-  ui/glow/SleepDetail.kt). Recovery is the name of the app's score.
+  Sleep: the Sleep tab's cards and the sleep, regularity and naps details (ui/sleep/SleepScreen.kt,
+  ui/sleep/SleepDetail.kt). Recovery is the name of the app's score.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Title of the breathing disturbances card: the strap's count of dips in blood oxygen while asleep. -->

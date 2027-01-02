@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Words the data package hands over as values (presentation/DataCopy.kt): the lines under Recovery's contributors, why a
+  Words the data package hands over as values (ui/presentation/DataCopy.kt): the lines under Recovery's contributors, why a
   sleep edit can't be saved, the VO2 max estimate's reasons and bands, and the goals sheet. Load is the app's name for
   a measure, keep it capitalised. FRIEND is the name of the study the VO2 max bands come from.
 -->

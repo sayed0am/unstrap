@@ -1,16 +1,18 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.BackupCopy
+import org.openstrap.ui.device.summary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.phone.Restored
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupState
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
 import java.util.Locale
 
 class BackupCopyTest {
-    private val utc = ZoneId.of("UTC")
+    private val utc = TimeZone.of("UTC")
     private val now = 1792195200L + 20 * 3600 // 2026-10-17T20:00Z
     private val on = BackupState("content://tree", "Drive backups", null, null, null)
 
@@ -54,14 +56,14 @@ class BackupCopyTest {
     }
 
     @Test fun `a backup's time follows the phone's clock`() {
-        val was = org.openstrap.app.presentation.ClockSetting.use24Hour
+        val was = org.openstrap.ui.presentation.ClockSetting.use24Hour
         try {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = false
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = false
             val line = status(on.copy(lastDone = 1792195200L + 3 * 3600 + 12 * 60))
             assertEquals("last backup 3:12 am", line.lowercase(Locale.ROOT))
             org.openstrap.app.testing.assertCleanCopy(line)
         } finally {
-            org.openstrap.app.presentation.ClockSetting.use24Hour = was
+            org.openstrap.ui.presentation.ClockSetting.use24Hour = was
         }
     }
 }

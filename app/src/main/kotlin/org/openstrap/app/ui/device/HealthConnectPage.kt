@@ -1,8 +1,14 @@
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
 import android.content.Context
 import android.content.Intent
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,9 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.presentation.DayWords
+import org.openstrap.ui.presentation.DayWords
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloButtonVariant
@@ -63,13 +68,13 @@ fun HealthConnectPage(
     weight: WeightRead = WeightRead(),
     onWeight: (Boolean) -> Unit = {},
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_hc_title), onBack) }
         if (availability == HcAvailability.INSTALLABLE) item { InstallPanel(onInstall) }
         item {
-            val now = System.currentTimeMillis() / 1000
-            val line = healthConnectLine(auto, now, java.time.ZoneId.systemDefault(), availability = availability)
+            val now = nowSeconds()
+            val line = healthConnectLine(auto, now, phoneZone(), availability = availability)
             val note = if (offersSkinTemperature) Res.string.you_hc_optional_skin_note else Res.string.you_hc_calories_note
             PageGroup(footnote = if (caloriesMissing) stringResource(note) else null) {
                 SwitchRow(stringResource(Res.string.you_hc_auto), line, auto.on, onAuto, divider = false)
@@ -82,12 +87,12 @@ fun HealthConnectPage(
             }
         }
         item {
-            val now = System.currentTimeMillis() / 1000
+            val now = nowSeconds()
             PageGroup(
                 footnote = stringResource(if (weight.stopped) Res.string.you_hc_weight_stopped_note else Res.string.you_hc_weight_note),
             ) {
                 SwitchRow(
-                    stringResource(Res.string.you_hc_weight), healthConnectWeightLine(weight, now, java.time.ZoneId.systemDefault()),
+                    stringResource(Res.string.you_hc_weight), healthConnectWeightLine(weight, now, phoneZone()),
                     weight.on, onWeight, divider = false,
                 )
             }
@@ -112,7 +117,7 @@ fun HealthConnectPage(
 
 /** The weight switch's second line: when it was last read, that it is off, or why it stopped. */
 fun healthConnectWeightLine(
-    weight: WeightRead, now: Long, zone: java.time.ZoneId, locale: java.util.Locale = java.util.Locale.getDefault(),
+    weight: WeightRead, now: Long, zone: TimeZone, locale: PhoneLocale = phoneLocale(),
     strings: Strings = Strings.app,
 ): String = when {
     weight.stopped -> strings.get(Res.string.you_hc_weight_stopped)

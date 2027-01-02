@@ -4,6 +4,8 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,18 +13,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import java.time.LocalDate
 import kotlinx.coroutines.delay
-import org.openstrap.app.ui.dashboard.DataPreview
-import org.openstrap.app.ui.dashboard.PAIRED_HOLD_MS
-import org.openstrap.app.ui.dashboard.PairStep
-import org.openstrap.app.ui.dashboard.StrapChip
-import org.openstrap.app.ui.dashboard.StrapPreview
-import org.openstrap.app.ui.dashboard.StrapView
-import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.dashboard.pairStep
-import org.openstrap.app.ui.dashboard.previewed
-import org.openstrap.app.ui.dashboard.strapChip
+import org.openstrap.ui.dashboard.DataPreview
+import org.openstrap.ui.dashboard.PAIRED_HOLD_MS
+import org.openstrap.ui.dashboard.PairStep
+import org.openstrap.ui.dashboard.StrapChip
+import org.openstrap.ui.dashboard.StrapPreview
+import org.openstrap.ui.dashboard.StrapView
+import org.openstrap.ui.dashboard.pairStep
+import org.openstrap.ui.dashboard.previewed
+import org.openstrap.ui.dashboard.strapChip
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.root.LinkStatus
@@ -35,7 +35,7 @@ private const val MS_PER_S = 1000
 
 // The chip's ticker and the last heart rate's day read the clock as they tick, as the header did before the split.
 @Suppress("ForbiddenMethodCall/uiClock")
-private fun epochNow() = System.currentTimeMillis() / MS_PER_S
+private fun epochNow() = nowMillis() / MS_PER_S
 
 /**
  * The strap as the header and Today show it: the real state, or a debug [preview]'s (nothing else changes). When the
@@ -57,7 +57,7 @@ internal fun rememberStrapHeader(facts: LinkStatus, day: DayUiState, preview: St
         seenConnected,
         // The kept time of the last full sync, the status every screen and widget reads, not this run's last Done.
         facts.syncRecord.lastSuccess,
-        day.heartRate.lastOrNull()?.x?.takeIf { day.javaDate == LocalDate.now() },
+        day.heartRate.lastOrNull()?.x?.takeIf { day.date == today() },
     ).maxOrNull()
     // The chip's "18 min ago" moves on by itself.
     val now by produceState(epochNow()) {

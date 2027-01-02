@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.BackupCopy
 import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -39,7 +40,7 @@ import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.export.PhoneBackups
 import org.openstrap.app.health.HealthConnectAutoSync

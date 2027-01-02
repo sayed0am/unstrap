@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Recovery: the Recovery tab's cards and the Recovery and Energy details (ui/glow/GlowRecoveryScreen.kt,
-  ui/glow/ScoreDetail.kt). Recovery and Energy are the names of the app's scores.
+  Recovery: the Recovery tab's cards and the Recovery and Energy details (ui/recovery/RecoveryScreen.kt,
+  ui/detail/ScoreDetail.kt). Recovery and Energy are the names of the app's scores.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Title of the Recovery tab's hero: the Recovery score's name. -->

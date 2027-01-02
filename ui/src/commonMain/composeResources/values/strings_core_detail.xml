@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Metric details: the words of a metric's detail screen, heart rate, HRV, steps and the rest (presentation/DetailCopy.kt).
+  Metric details: the words of a metric's detail screen, heart rate, HRV, steps and the rest (ui/presentation/DetailCopy.kt).
   The status word beside the value, the label under it, and the sentence about the day, week, month or year. "Your
   normal" is the band of values usual for you, learned over the first 7 days or nights.
 -->

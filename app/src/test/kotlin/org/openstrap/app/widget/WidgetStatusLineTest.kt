@@ -1,9 +1,10 @@
 package org.openstrap.app.widget
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,9 +19,9 @@ import org.junit.Test
  * cells, at the fonts phones use and the largest, no gap over 32 dp on One UI.
  */
 class WidgetStatusLineTest {
-    private val zone: ZoneId = ZoneOffset.UTC
-    private val today = LocalDate.of(2026, 10, 24) // a Saturday
-    private val now: Long = today.atTime(12, 0).atZone(zone).toEpochSecond()
+    private val zone: TimeZone = TimeZone.UTC
+    private val today = LocalDate(2026, 10, 24) // a Saturday
+    private val now: Long = today.atTime(12, 0).epochSeconds(zone)
 
     private fun line(s: StrapStatus) = StatusLine.of(s, now, zone, Locale.UK)
 
@@ -120,11 +121,11 @@ class WidgetStatusLineTest {
     }
 
     @Test fun `a stale line has an alarm of its own, only while widgets are placed`() {
-        assertEquals(now + 1, WidgetUpdater.staleAt(true, now - org.openstrap.app.presentation.StrapBands.STALE_AFTER_S, now - 10))
+        assertEquals(now + 1, WidgetUpdater.staleAt(true, now - org.openstrap.ui.presentation.StrapBands.STALE_AFTER_S, now - 10))
         assertNull(WidgetUpdater.staleAt(false, now, now))
         assertNull(WidgetUpdater.staleAt(true, null, now))
         // Already stale: the line shows now, no alarm needed.
-        assertNull(WidgetUpdater.staleAt(true, now - org.openstrap.app.presentation.StrapBands.STALE_AFTER_S - 5, now))
+        assertNull(WidgetUpdater.staleAt(true, now - org.openstrap.ui.presentation.StrapBands.STALE_AFTER_S - 5, now))
     }
 
     @Test fun `the gaps share the spare height, half above and below`() {
@@ -206,7 +207,7 @@ class WidgetStatusLineTest {
     private val stepsModel = WidgetSamples.steps(today, Locale.UK)
 
     @Test fun `Start fits with the status line`() {
-        val m = WidgetSamples.start(Instant.ofEpochSecond(now), zone, Locale.UK)
+        val m = WidgetSamples.start(Instant.fromEpochSeconds(now), zone, Locale.UK)
         val sizes = listOf(WidgetSizes.Small, WidgetSizes.Wide, WidgetSizes.Large)
         // Rows are decided per size bucket: the height is the bucket's own content, the width the cell's (the bucket's
         // minimum, or One UI's).
@@ -256,7 +257,7 @@ class WidgetStatusLineTest {
         assertEquals("78", WidgetSamples.recovery(today).score)
         assertEquals("8432", WidgetSamples.steps(today).stepsText)
         assertEquals("82", WidgetSamples.sleep(today, zone).score)
-        assertEquals("Run", WidgetSamples.start(Instant.ofEpochSecond(now), zone, Locale.UK).usual.name)
+        assertEquals("Run", WidgetSamples.start(Instant.fromEpochSeconds(now), zone, Locale.UK).usual.name)
         val moment = WidgetSamples.moment(today, zone)
         assertEquals("62", moment.number)
         val texts = listOfNotNull(moment.name, moment.number) + moment.sentences + moment.figures + moment.words +

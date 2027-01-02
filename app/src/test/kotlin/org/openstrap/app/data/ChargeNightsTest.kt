@@ -1,11 +1,15 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.math.ln
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,7 +40,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChargeNightsTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -45,9 +49,9 @@ class ChargeNightsTest {
 
     @After fun close() = db.close()
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
 
-    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime.of(h, m)).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime(h, m)).epochSeconds(zone)
 
     /** A night from 23:00 the evening before [morning] to 07:00 on it, light sleep throughout, at [bpm]. */
     private class Night(val session: SleepSession, val bpm: Int)
@@ -72,7 +76,7 @@ class ChargeNightsTest {
         }
         dao.insertHeartRate(hr)
         dao.insertStress(stress)
-        dao.insertRestingHr((-1..8).map { RestingHeartRate(date.minusDays(it.toLong()).toKotlinLocalDate(), 66) })
+        dao.insertRestingHr((-1..8).map { RestingHeartRate(date.minusDays(it.toLong()), 66) })
     }
 
     private suspend fun compute(d: LocalDate, now: Long) = RecoveryEngine(dao).compute(d, profile(), zone, now)

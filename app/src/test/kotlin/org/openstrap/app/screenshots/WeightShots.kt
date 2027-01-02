@@ -1,5 +1,8 @@
 package org.openstrap.app.screenshots
 
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,32 +15,30 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.junit.Test
-import org.openstrap.app.presentation.WeightCopy
+import org.openstrap.ui.presentation.WeightCopy
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
-import org.openstrap.app.ui.weight.DeleteWeighInSheet
-import org.openstrap.app.ui.weight.ImportedWeighInSheet
-import org.openstrap.app.ui.weight.WeighInSheet
-import org.openstrap.app.ui.weight.WeightActions
-import org.openstrap.app.ui.weight.WeightCard
-import org.openstrap.app.ui.weight.WeightPage
+import org.openstrap.ui.weight.DeleteWeighInSheet
+import org.openstrap.ui.weight.ImportedWeighInSheet
+import org.openstrap.ui.weight.WeighInSheet
+import org.openstrap.ui.weight.WeightActions
+import org.openstrap.ui.weight.WeightCard
+import org.openstrap.ui.weight.WeightPage
 import org.openstrap.core.db.WeighIn
 import org.openstrap.ui.weight.WeighIns
 import org.openstrap.ui.words.*
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.LocalDate
 
 /** The Weight page, its sheets and Today's card, on the canvas's own week: Friday 13 November 2026 (boards HaloWeight and on). */
 class WeightShots : ScreenshotTest() {
-    private val today = LocalDate.of(2026, 11, 13)
-    private val zone = ZoneOffset.UTC
-    private val now = today.atTime(9, 41).toEpochSecond(zone)
+    private val today = LocalDate(2026, 11, 13)
+    private val zone = TimeZone.UTC
+    private val now = today.atTime(9, 41).epochSeconds(zone)
     private val copy by lazy { WeightCopy(false, today, zone, use24Hour = true) }
 
     private fun entry(month: Int, day: Int, hour: Int, minute: Int, kg: Float, scale: Boolean = false) = WeighIn(
-        "$month-$day", LocalDate.of(2026, month, day).atTime(hour, minute).toEpochSecond(zone), kg,
+        "$month-$day", LocalDate(2026, month, day).atTime(hour, minute).epochSeconds(zone), kg,
         if (scale) WeighIn.HEALTH_CONNECT else WeighIn.TYPED, if (scale) "com.health.openscale" else null,
     )
 
@@ -59,7 +60,7 @@ class WeightShots : ScreenshotTest() {
 
     private fun page(name: String, entries: List<WeighIn>) = shoot("weight", name, grainy = true, prepare = { awaitLight() }) {
         Box(Modifier.fillMaxWidth().height(860.dp)) {
-            WeightPage(WeighIns(entries, false, today.toKotlinLocalDate()), PaddingValues(), WeightActions({ _, _ -> }, { _, _, _ -> }, {}), { "openScale" }, {}, {}, zone)
+            WeightPage(WeighIns(entries, false, today), PaddingValues(), WeightActions({ _, _ -> }, { _, _, _ -> }, {}), { "openScale" }, {}, {}, zone)
         }
     }
 
@@ -89,14 +90,14 @@ class WeightShots : ScreenshotTest() {
         WeighInSheet(log[2], null, false, copy, { _, _ -> }, {}, onDelete = {}, zone = zone, clock = { now })
     }
 
-    @Test fun delete() = sheet("delete") { DeleteWeighInSheet(log[2], WeighIns(log, false, today.toKotlinLocalDate()), copy, {}, {}) }
+    @Test fun delete() = sheet("delete") { DeleteWeighInSheet(log[2], WeighIns(log, false, today), copy, {}, {}) }
 
     @Test fun imported() = sheet("imported") { ImportedWeighInSheet(log[1], "openScale", copy, {}, {}) }
 
     /** Today's card with a line, with its first weigh-in, and before any. */
     @Test fun card() = shoot("weight", "today_card") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (entries in listOf(log, log.take(1), emptyList())) WeightCard(WeighIns(entries, false, today.toKotlinLocalDate()), today, {}, zone = zone)
+            for (entries in listOf(log, log.take(1), emptyList())) WeightCard(WeighIns(entries, false, today), today, {}, zone = zone)
         }
     }
 }

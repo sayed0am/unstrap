@@ -1,6 +1,10 @@
 package org.openstrap.app
 
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
@@ -25,8 +29,6 @@ import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.db.StressSample
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -38,11 +40,11 @@ import kotlin.random.Random
  */
 object DemoData {
     suspend fun fill(dao: HealthDao) {
-        val zone = ZoneId.systemDefault()
+        val zone = phoneZone()
         val rnd = Random(7)
         for (back in 20 downTo 0) {
-            val date = LocalDate.now().minusDays(back.toLong())
-            val midnight = date.atStartOfDay(zone).toEpochSecond()
+            val date = today().minusDays(back.toLong())
+            val midnight = Days.start(date, zone)
             // Night: 23:20 the evening before until about 07:05.
             val sleepStart = midnight - 40 * 60
             val sleepEnd = midnight + 7 * 3600 + 5 * 60 + rnd.nextInt(-20, 20) * 60
@@ -57,14 +59,14 @@ object DemoData {
                 }
             }
             fun mins(s: Int) = (stages.filter { it.stage == s }.sumOf { it.end - it.start } / 60).toInt()
-            val day = org.openstrap.app.data.DayKey.of(date)
+            val day = DayKey.of(date)
             // The day's night replaces what is there, as a sync does (replaceSleepDay), so a second fill never adds a second one.
-            dao.replaceSleepDay(day = date.toKotlinLocalDate(), nap = false, sessions = listOf(SleepSession(
+            dao.replaceSleepDay(day = date, nap = false, sessions = listOf(SleepSession(
                 sleepStart, sleepEnd, day, nap = false, score = 72 + rnd.nextInt(0, 18), averageHeartRate = 56 + rnd.nextInt(0, 5),
                 deepMinutes = mins(SleepStage.DEEP), lightMinutes = mins(SleepStage.LIGHT), remMinutes = mins(SleepStage.REM),
                 awakeMinutes = mins(SleepStage.AWAKE), wakeCount = stages.count { it.stage == SleepStage.AWAKE },
             )), stages = stages)
-            dao.insertRestingHr(listOf(RestingHeartRate(date.toKotlinLocalDate(), 56 + rnd.nextInt(0, 6))))
+            dao.insertRestingHr(listOf(RestingHeartRate(date, 56 + rnd.nextInt(0, 6))))
             dao.insertBreathRate((0 until 14).map { BreathRate(sleepStart + it * 1800L, 13 + rnd.nextInt(0, 3)) })
             dao.insertHrv((0 until 8).map { HrvSample(sleepStart + it * 3600L, (if (back % 2 == 0) 40 else 48) + rnd.nextInt(0, 12)) })
 
@@ -124,7 +126,7 @@ object DemoData {
                     weeklyLoad = 380f + (20 - back) * 6, monthlyLoad = 1400f, optimalLoadMin = 300, optimalLoadMax = 600, maximalHeartRate = 192,
                 )))
                 dao.insertRecoveryHeartRate(listOf(RecoveryHeartRateRow(runStart, ByteArray(180) { (150 - it / 3).toByte() })))
-                dao.insertDailyMaxHr(listOf(DailyMaxHr(date.toKotlinLocalDate(), hr.maxOf { it.bpm })))
+                dao.insertDailyMaxHr(listOf(DailyMaxHr(date, hr.maxOf { it.bpm })))
             }
             // Through the night: blood oxygen every five minutes and HRV (SDNN) every couple of hours, day and night.
             dao.insertSleepSpo2((sleepStart until sleepEnd step 300L).map { SleepSpo2Sample(it, 94 + rnd.nextInt(0, 5)) })
@@ -141,7 +143,7 @@ object DemoData {
             dao.insertSpo2(listOf(Spo2Sample(midnight + 3 * 3600, 96 + rnd.nextInt(0, 4))))
             dao.insertPai(listOf(PaiSample(endOfData - 60, rnd.nextFloat() * 20, 40f + back, 58, 192)))
         }
-        phoneRun(dao, LocalDate.now().minusDays(1).atStartOfDay(zone).toEpochSecond() + 7 * 3600, rnd)
+        phoneRun(dao, Days.start(today().minusDays(1), zone) + 7 * 3600, rnd)
     }
 
     /**

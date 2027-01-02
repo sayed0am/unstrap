@@ -1,9 +1,12 @@
 package org.openstrap.app.widget
 
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toInstant
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,7 +14,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.StartSport
+import org.openstrap.ui.presentation.StartSport
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.WorkoutAnalysis
@@ -19,14 +22,14 @@ import org.openstrap.core.scores.Workouts
 
 /** Widgets spec 3.5: what the Start widget offers from your workouts, this week's line, recording, and how it fits. */
 class StartWidgetModelTest {
-    private val zone: ZoneId = ZoneOffset.UTC
+    private val zone: TimeZone = TimeZone.UTC
     /** Saturday 24 October 2026, midday. */
     private val now: Instant = at(24, 12, 0)
 
-    private fun at(day: Int, hour: Int, minute: Int): Instant = LocalDateTime.of(2026, 10, day, hour, minute).toInstant(ZoneOffset.UTC)
+    private fun at(day: Int, hour: Int, minute: Int): Instant = LocalDateTime(2026, 10, day, hour, minute).toInstant(TimeZone.UTC)
 
     private fun workout(day: Int, hour: Int, type: Int, minutes: Int, meters: Float? = null, sets: Int? = null): WorkoutAnalysis {
-        val start = at(day, hour, 0).epochSecond
+        val start = at(day, hour, 0).epochSeconds
         val w = Workout(start, start + minutes * 60L, type, minutes * 60, null, null, null, null, null, null, null, null, null)
         return Workouts.analyse(w, emptyList(), emptyList(), 190, HeartZones.STANDARD).copy(distanceMeters = meters, sets = sets)
     }
@@ -133,24 +136,24 @@ class StartWidgetModelTest {
         assertEquals("Last HIIT", StartWidgetModel.lastLabel(49))
         assertEquals("Last workout", StartWidgetModel.lastLabel(5))
         assertEquals("Last walk", StartWidgetModel.lastLabel(40))
-        assertEquals("Today, 35 min", "${recentDay(now.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate())}, 35 min")
-        assertEquals("Sat 10 Oct", recentDay(java.time.LocalDate.of(2026, 10, 10), java.time.LocalDate.of(2026, 10, 24), Locale.UK))
+        assertEquals("Today, 35 min", "${recentDay(now.toLocalDateTime(zone).date, now.toLocalDateTime(zone).date)}, 35 min")
+        assertEquals("Sat 10 Oct", recentDay(LocalDate(2026, 10, 10), LocalDate(2026, 10, 24), Locale.UK))
     }
 
     @Test fun `while recording, the sport, since when and the active time`() {
-        val m = model(recording = StartRecordingInput(4, at(24, 11, 58).epochSecond, 1_500L, paused = false))
+        val m = model(recording = StartRecordingInput(4, at(24, 11, 58).epochSeconds, 1_500L, paused = false))
         val rec = assertNotNullAnd(m.recording)
         assertEquals("Cycling", rec.sport.name)
         assertEquals("Since 11:58", rec.since)
         assertEquals("Recording", rec.status)
         assertEquals(4, rec.sport.shownType)
         assertEquals(1_500_000L, rec.activeMillis)
-        assertEquals(now.toEpochMilli(), rec.atMillis)
+        assertEquals(now.toEpochMilliseconds(), rec.atMillis)
         assertEquals("Paused", model(recording = StartRecordingInput(4, 0L, 60L, paused = true)).recording!!.status)
     }
 
     @Test fun `the timer's base puts the active time at now, and stands still paused`() {
-        val r = model(recording = StartRecordingInput(4, at(24, 11, 58).epochSecond, 1_500L, paused = false)).recording!!
+        val r = model(recording = StartRecordingInput(4, at(24, 11, 58).epochSeconds, 1_500L, paused = false)).recording!!
         val elapsed = 9_000_000L
         // Loaded now: 25 minutes back from the elapsed clock.
         assertEquals(elapsed - 1_500_000L, StartRecording.chronometerBase(elapsed, r.atMillis, r))
@@ -162,7 +165,7 @@ class StartWidgetModelTest {
     }
 
     @Test fun `the recording layouts fit the grid at every font, one line each, the timer whole`() {
-        val r = model(recording = StartRecordingInput(60, at(24, 11, 58).epochSecond, 1_500L, paused = false, bpm = 112, zone = 0)).recording!!
+        val r = model(recording = StartRecordingInput(60, at(24, 11, 58).epochSeconds, 1_500L, paused = false, bpm = 112, zone = 0)).recording!!
         val walk = r.copy(sport = StartSport.recorded(40))
         val m = model().copy(weekLine = "5 workouts, 10 min", lastLine = "Yesterday, 1 min")
         for (s in scales) for (rec in listOf(r, walk)) {
@@ -186,14 +189,14 @@ class StartWidgetModelTest {
         }
         // The timer is the hero: one size a bucket at the fonts phones use. With a heart rate beside it, the timer steps down
         // to leave it room across the bucket's narrowest 240 dp, by the font; without, it keeps the bucket's size.
-        val still = model(recording = StartRecordingInput(60, at(24, 11, 58).epochSecond, 1_500L, paused = false)).recording!!
+        val still = model(recording = StartRecordingInput(60, at(24, 11, 58).epochSeconds, 1_500L, paused = false)).recording!!
         assertEquals(StartLayout.TIMER_WIDE_SP, StartLayout.wideRecording(still, 240f, WidgetGrid.contentHeight(WidgetSizes.Wide), 1f).timerSp, 0f)
         assertTrue(StartLayout.largeRecording(still, m, 240f, WidgetGrid.contentHeight(WidgetSizes.Large), 1.08f).timerSp >= 44f)
         assertTrue(StartLayout.wideRecording(r, 240f, WidgetGrid.contentHeight(WidgetSizes.Wide), 1.08f).timerSp >= 36f)
     }
 
     @Test fun `the Small recording never cuts its heart rate row`() {
-        val r = model(recording = StartRecordingInput(40, at(24, 11, 58).epochSecond, 1_500L, paused = false, bpm = 112, zone = 0)).recording!!
+        val r = model(recording = StartRecordingInput(40, at(24, 11, 58).epochSeconds, 1_500L, paused = false, bpm = 112, zone = 0)).recording!!
         val h = WidgetGrid.contentHeight(WidgetSizes.Small)
         val w = WidgetSizes.Small.width.value - 2 * WidgetGrid.PADDING_DP
         val fit = StartLayout.smallRecording(r, w, h, 1f)

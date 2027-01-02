@@ -1,10 +1,14 @@
 package org.openstrap.app.widget
 
+import kotlinx.datetime.LocalTime
+import org.openstrap.core.scores.SleepHistory
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -12,16 +16,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.bedtime
 import org.openstrap.app.data.settings.openSettings
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
-import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.StepTotals
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -45,7 +47,7 @@ class WidgetSnapshotTest {
     )
     private val now = clock.instant
     private val zone = clock.zone
-    private val midnight = now.atZone(zone).toLocalDate().atStartOfDay(zone).toEpochSecond()
+    private val midnight = Days.start(now.toLocalDateTime(zone).date, zone)
 
     @After fun tearDown() = db.close()
 
@@ -85,7 +87,7 @@ class WidgetSnapshotTest {
             syncing = { false }, todaySteps = { live }, workoutState = { WorkoutState.Idle }, location = { false }, placed = { emptySet() },
         )
         val evening = StepTotals(9000, 6300, 350)
-        liveSteps.read(evening, clock.today.minusDays(1).toKotlinLocalDate())
+        liveSteps.read(evening, clock.today.minusDays(1))
         live = evening
         assertEquals(0, snapshot.gather(setOf(WidgetKind.Moment), now, zone).momentWidget?.getOrThrow()?.steps)
         // A reading from today still counts there.
@@ -114,13 +116,13 @@ class WidgetSnapshotTest {
     }
 
     @Test fun `the Sleep widget reads as many nights as the Sleep tab`() {
-        assertEquals(org.openstrap.app.ui.dashboard.SLEEP_NIGHTS, WidgetSnapshot.SLEEP_NIGHTS)
+        assertEquals(SleepHistory.NIGHTS, WidgetSnapshot.SLEEP_NIGHTS)
     }
 
     @Test fun `each widget adds its own bedtime to the moment`() = runBlocking {
         val data = snapshot.gather(setOf(WidgetKind.Steps), Instant.parse("2026-01-15T21:00:00Z"), zone)
-        val bed = java.time.LocalTime.of(22, 30)
-        assertEquals(bed, data.momentInputs(bed)?.bedtime)
-        assertNull(data.moment?.getOrThrow()?.bedtime)
+        val bed = LocalTime(22, 30)
+        assertEquals(bed, data.momentInputs(bed)?.usualBedtime)
+        assertNull(data.moment?.getOrThrow()?.usualBedtime)
     }
 }

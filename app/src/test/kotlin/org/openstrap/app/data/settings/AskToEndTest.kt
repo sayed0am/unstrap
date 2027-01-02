@@ -1,5 +1,7 @@
 package org.openstrap.app.data.settings
 
+import org.openstrap.core.settings.of
+import org.openstrap.core.settings.stillSecondsFor
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

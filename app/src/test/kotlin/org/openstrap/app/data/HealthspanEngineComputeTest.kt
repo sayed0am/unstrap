@@ -1,10 +1,14 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.core.scores.strapDate
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -12,7 +16,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.db.strapDate
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
@@ -35,7 +38,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class HealthspanEngineComputeTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -45,13 +48,13 @@ class HealthspanEngineComputeTest {
     @After fun close() = db.close()
 
     /** A Sunday, the day the estimate is made. */
-    private val sunday = LocalDate.of(2025, 11, 30)
+    private val sunday = LocalDate(2025, 11, 30)
     private val days = 43
 
     private suspend fun seed() {
         val first = sunday.minusDays(days.toLong())
         val sleeps = (0 until days).map { k ->
-            val wake = first.plusDays(k + 1L).atStartOfDay(zone).toEpochSecond()
+            val wake = Days.start(first.plusDays(k + 1L), zone)
             SleepSession(wake - 3600, wake + 7 * 3600, DayKey.of(first.plusDays(k + 1L)), nap = false, deepMinutes = 90, lightMinutes = 300, remMinutes = 90, awakeMinutes = 0)
         }
         dao.insertSleepSessions(sleeps)
@@ -61,11 +64,11 @@ class HealthspanEngineComputeTest {
             },
         )
         dao.insertNightMetrics(
-            sleeps.filterIndexed { i, _ -> i % 2 == 0 }.map { s -> NightMetricsRow(s.strapDate!!.toKotlinLocalDate(), 0, null, 0, 52f, null, null, 400, null, null) },
+            sleeps.filterIndexed { i, _ -> i % 2 == 0 }.map { s -> NightMetricsRow(s.strapDate!!, 0, null, 0, 52f, null, null, 400, null, null) },
         )
         fun asleep(t: Long) = sleeps.any { t in it.start until it.end }
-        val from = first.atStartOfDay(zone).toEpochSecond()
-        val to = sunday.atStartOfDay(zone).toEpochSecond()
+        val from = Days.start(first, zone)
+        val to = Days.start(sunday, zone)
         val minutes = ArrayList<ActivityMinute>()
         var t = from
         while (t < to) {
@@ -92,7 +95,7 @@ class HealthspanEngineComputeTest {
         val before = requireNotNull(engine.compute(sunday, profile(birthYear = 1986), zone).result).restingHr()
         // The same nights logged again, with a higher resting HR: as many rows as before, under the same keys.
         val first = sunday.minusDays(days.toLong())
-        val again = (0 until days step 2).map { k -> NightMetricsRow(first.plusDays(k + 1L).toKotlinLocalDate(), 1, null, 0, 64f, null, null, 400, null, null) }
+        val again = (0 until days step 2).map { k -> NightMetricsRow(first.plusDays(k + 1L), 1, null, 0, 64f, null, null, 400, null, null) }
         dao.insertNightMetrics(again)
         val after = requireNotNull(engine.compute(sunday, profile(birthYear = 1986), zone).result).restingHr()
         assertNotEquals(before, after)

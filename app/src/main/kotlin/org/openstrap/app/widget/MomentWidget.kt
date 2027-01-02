@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -28,10 +30,10 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import org.openstrap.app.MainActivity
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.ui.glow.draw.drawGhostLine
-import org.openstrap.app.ui.glow.draw.drawStageStrip
+import org.openstrap.app.ui.draw.drawGhostLine
+import org.openstrap.app.ui.draw.drawStageStrip
 import org.openstrap.ui.drawing.ghostLineGeometry
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.SportIcons
 
@@ -47,14 +49,14 @@ class MomentWidget : LoadingWidget<MomentWidget.Shown>(WidgetKind.Moment) {
         val model = load(data, context.widgets)
         // While a workout records, Moment shows Start's recording card, so the two never disagree (workout-rules.md,
         // section 7, rule 1).
-        val recording = if (model.recording != null && data.start?.state is org.openstrap.app.device.WorkoutState.Recording) {
+        val recording = if (model.recording != null && data.start?.state is org.openstrap.core.workout.WorkoutState.Recording) {
             StartWidget.load(data)
         } else null
         return Shown(model, recording)
     }
 
     override fun sample(): Shown {
-        val model = java.time.ZoneId.systemDefault().let { WidgetSamples.moment(java.time.LocalDate.now(it), it) }
+        val model = phoneZone().let { WidgetSamples.moment(today(it), it) }
         return Shown(model, StartWidget().sampleShown().takeIf { WidgetRefresh.recordingOverride })
     }
 

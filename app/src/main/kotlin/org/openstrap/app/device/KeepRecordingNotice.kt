@@ -9,7 +9,7 @@ import androidx.core.app.NotificationCompat
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.scores.Workouts
 
 /**

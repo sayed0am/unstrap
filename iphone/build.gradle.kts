@@ -1,5 +1,8 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    // Packs the words, fonts and pictures of :ui into the app.
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.detekt)
 }
 
@@ -25,10 +28,14 @@ kotlin {
             api(project(":core"))
             implementation(project(":protocol"))
             implementation(libs.coroutines.core)
+            // The Compose compiler asks for it in every target.
+            implementation(libs.cmp.runtime)
         }
         // The simulator has no Bluetooth, so its build talks to a pretend strap. The build for an iPhone has none of it.
         iosSimulatorArm64Main.dependencies {
             implementation(project(":straps:pretend-helio"))
+            // The screens with made up readings.
+            implementation(project(":ui"))
         }
         iosSimulatorArm64Test.dependencies {
             implementation(kotlin("test"))

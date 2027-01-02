@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  A workout's summary: the page right after a workout ends and a phone workout's own page later (ui/glow/GlowWorkoutSummary.kt,
-  ui/glow/SummarySections.kt). The hero's one number and three figures, each kind of workout's own cards, the heart rate drop,
+  A workout's summary: the page right after a workout ends and a phone workout's own page later (ui/workout/WorkoutSummary.kt,
+  ui/workout/SummarySections.kt). The hero's one number and three figures, each kind of workout's own cards, the heart rate drop,
   Load, time in zones, the splits and what the workout earned.
   Load is the name of a figure in the app. Keep it as one word.
 -->

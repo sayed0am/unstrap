@@ -1,10 +1,20 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.TodayFacts
+import org.openstrap.ui.dashboard.TodaySlot
+import org.openstrap.ui.dashboard.applyEdits
+import org.openstrap.ui.dashboard.fitRows
+import org.openstrap.ui.dashboard.habitAgeNew
+import org.openstrap.ui.dashboard.layoutMoment
+import org.openstrap.ui.dashboard.todayCards
+import kotlinx.datetime.LocalDate
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.usualSport
+import org.openstrap.ui.presentation.usualSport
 import org.openstrap.ui.theme.CardSize
 import org.openstrap.ui.theme.GridRow
 import org.openstrap.ui.theme.packGrid
@@ -256,7 +266,7 @@ class TodayPlanTest {
     }
 
     @Test fun `habit age is on Today only while its estimate is new, or pinned once there is one`() {
-        val sunday = java.time.LocalDate.of(2026, 10, 18)
+        val sunday = LocalDate(2026, 10, 18)
         assertTrue(habitAgeNew(sunday, seen = false, date = sunday, today = sunday))
         assertTrue(habitAgeNew(sunday, seen = false, date = sunday.plusDays(1), today = sunday.plusDays(1)))
         assertFalse(habitAgeNew(sunday, seen = false, date = sunday.plusDays(2), today = sunday.plusDays(2)))

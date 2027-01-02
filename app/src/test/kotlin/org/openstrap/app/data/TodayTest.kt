@@ -1,5 +1,8 @@
 package org.openstrap.app.data
 
+import org.openstrap.core.scores.plusDays
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
@@ -19,8 +22,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 /** [Today] moves on at midnight on the minute tick, and at once when the phone's clock or zone changes (audit C10). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,21 +31,21 @@ import java.time.LocalDate
 @Config(sdk = [35])
 class TodayTest {
     private val clock = FixedClock(Instant.parse("2026-01-15T23:59:30Z"))
-    private val jan15 = LocalDate.of(2026, 1, 15)
+    private val jan15 = LocalDate(2026, 1, 15)
 
     @Test fun `today moves on at the first minute past midnight, once`() = runTest {
         val dates = mutableListOf<LocalDate>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { Today.dates({ clock.clock }).collect { dates += it } }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { clock.phoneClock.dates().collect { dates += it } }
         runCurrent()
         assertEquals(listOf(jan15), dates)
-        clock.advance(Duration.ofMinutes(1))
+        clock.advance(1.minutes)
         // Not before the minute ends: the clock is only read on the tick.
         advanceTimeBy(29_000)
         assertEquals(listOf(jan15), dates)
         advanceTimeBy(1_001)
         assertEquals(listOf(jan15, jan15.plusDays(1)), dates)
         // Later minutes of the same day add nothing.
-        clock.advance(Duration.ofMinutes(5))
+        clock.advance(5.minutes)
         advanceTimeBy(Duration.ofMinutes(5).toMillis())
         assertEquals(listOf(jan15, jan15.plusDays(1)), dates)
     }
@@ -50,9 +53,9 @@ class TodayTest {
     @Test fun `a change of the phone's clock is read at once`() = runTest {
         val changes = MutableSharedFlow<Unit>()
         val dates = mutableListOf<LocalDate>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { Today.dates({ clock.clock }, changes).collect { dates += it } }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { clock.phoneClock.dates(changes).collect { dates += it } }
         runCurrent()
-        clock.advance(Duration.ofDays(3))
+        clock.advance(3.days)
         changes.emit(Unit)
         assertEquals(listOf(jan15, jan15.plusDays(3)), dates)
     }

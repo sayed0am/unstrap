@@ -1,9 +1,9 @@
 package org.openstrap.app.device
 
-import java.time.ZoneId
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.phoneZone
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.openstrap.app.R
-import org.openstrap.app.i18n.PhoneStrings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.db.Workout
@@ -29,7 +29,7 @@ class HistorySync internal constructor(
     /** Called for a newly synced workout the strap auto-detected, to notify about it (codemap 05 §8). */
     onAutoDetected: (Workout) -> Unit = {},
 ) {
-    private val store = HistoryStore(dao, ZoneId.systemDefault(), log)
+    private val store = HistoryStore(dao, phoneZone(), log)
     private val keeper = RoomHistoryKeeper(dao, cursors, store, log, onAutoDetected)
 
     /** Syncs everything, or only the strap's own codes in [only] (an on-demand sync after a data-available push). */

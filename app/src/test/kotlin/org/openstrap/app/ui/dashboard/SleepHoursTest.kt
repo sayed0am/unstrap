@@ -1,8 +1,13 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.ui.dashboard.SleepCopy
+import org.openstrap.ui.dashboard.WeekStory
+import org.openstrap.ui.dashboard.sleepHours
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -12,17 +17,17 @@ import org.openstrap.ui.dashboard.DayUiState
 
 /** The Sleep detail's Week: hours asleep against your goal, and what it says of them. */
 class SleepHoursTest {
-    private val date = LocalDate.of(2026, 11, 13)
+    private val date = LocalDate(2026, 11, 13)
     private val goal = 450 * 60L
 
     /** Nights ending on [date], oldest first, by their minutes asleep; null for a night with no sleep. */
     private fun state(vararg minutes: Int?, score: Int? = 80): DayUiState {
         val nights = minutes.mapIndexed { i, m ->
             val d = date.minusDays((minutes.size - 1 - i).toLong())
-            val start = d.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+            val start = Days.start(d, TimeZone.UTC)
             sleepNight(d, m?.let { SleepSession(start, start + it * 60L, score = score) })
         }
-        return DayUiState(date = date.toKotlinLocalDate(), nights = nights, sleep = nights.last().session, loaded = true)
+        return DayUiState(date = date, nights = nights, sleep = nights.last().session, loaded = true)
     }
 
     private fun words(vararg minutes: Int?, today: Boolean = true) = SleepCopy.weekHours(sleepHours(state(*minutes), goal)!!, today)
@@ -80,7 +85,7 @@ class SleepHoursTest {
 
     @Test fun `no sleep in the week is null, whatever the week before had`() {
         assertNull(sleepHours(state(480, null, null, null, null, null, null, null), goal))
-        assertNull(sleepHours(DayUiState(date = date.toKotlinLocalDate()), goal))
+        assertNull(sleepHours(DayUiState(date = date), goal))
     }
 
     @Test fun `a week without scores has no average score`() {

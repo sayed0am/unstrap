@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Workouts on the glow screens (ui/glow/GlowWorkoutMode.kt, GlowWorkoutScreen.kt, WorkoutCapsule.kt): a past workout's page,
+  Workouts on the screens (ui/workout/WorkoutMode.kt, WorkoutsScreen.kt, WorkoutCapsule.kt): a past workout's page,
   the list of every workout, the offers to save or record a workout nobody started, adding one after the fact, trimming
   and deleting, and the capsule of a workout under way.
   unstrap is the app's name, written in lowercase even at the start of a sentence. Keep it as it is.

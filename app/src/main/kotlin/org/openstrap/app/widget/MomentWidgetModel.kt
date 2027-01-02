@@ -1,33 +1,36 @@
 package org.openstrap.app.widget
 
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.scores.Workouts
+import kotlinx.datetime.atTime
+import org.openstrap.ui.presentation.SECONDS_PER_MINUTE
+import kotlin.time.Duration.Companion.minutes
+import org.openstrap.core.scores.rounded
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.epochSeconds
 import androidx.compose.ui.graphics.Color
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import kotlinx.datetime.toJavaLocalTime
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 import org.openstrap.app.R
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.bedtime
-import org.openstrap.app.data.minutesAfterNoon
 import org.openstrap.app.data.momentLead
-import org.openstrap.app.data.resolve
-import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.Ranges
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.Ranges
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.presentation.WakingLead
-import org.openstrap.app.presentation.chargeShown
-import org.openstrap.app.presentation.sportName
-import org.openstrap.app.presentation.sportNoun
-import org.openstrap.app.presentation.todayTitle
-import org.openstrap.app.presentation.wakingLead
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.TodayCopy
+import org.openstrap.ui.presentation.WakingLead
+import org.openstrap.ui.presentation.chargeShown
+import org.openstrap.ui.presentation.sportName
+import org.openstrap.ui.presentation.sportNoun
+import org.openstrap.ui.presentation.todayTitle
+import org.openstrap.ui.presentation.wakingLead
 import org.openstrap.ui.drawing.AFTER_RIM
 import org.openstrap.ui.drawing.EVENING_BODY
 import org.openstrap.ui.drawing.GlowMood
@@ -212,19 +215,19 @@ data class MomentWidgetModel(
          * lead has nothing to show), and everything in it.
          */
         fun from(
-            input: MomentWidgetInput, now: Instant, zone: ZoneId, forced: Moment? = null, strings: PhoneStrings = PhoneStrings.app,
+            input: MomentWidgetInput, now: Instant, zone: TimeZone, forced: Moment? = null, strings: PhoneStrings = PhoneStrings.app,
         ): MomentWidgetModel {
             val moment = forced ?: input.inputs.resolve(now, zone)
             val lead = lead(moment, input)
             val noSleep = moment == Moment.Waking &&
                 wakingLead(input.firstNights, input.night?.asleepSeconds, isToday = true) == WakingLead.Charge
-            val local = now.atZone(zone)
+            val local = now.toLocalDateTime(zone)
             val sport = when (moment) {
                 Moment.During -> input.recording?.sportType
                 Moment.After -> input.lastWorkout?.sportType
                 else -> null
             }
-            val name = todayTitle(moment, local.toLocalDate(), sport, today = local.toLocalDate())
+            val name = todayTitle(moment, local.date, sport, today = local.date)
             val mood = momentMood(moment)
             val c = Content(input, moment, now, zone, strings)
             return when (lead) {
@@ -260,11 +263,12 @@ data class MomentWidgetModel(
             return lead
         }
 
+        private fun minuteOf(t: Instant): Instant = Instant.fromEpochSeconds(t.epochSeconds - t.epochSeconds.mod(SECONDS_PER_MINUTE))
+
         /** The next [TICK_MINUTES] mark on the clock after [now]. */
         fun nextTick(now: Instant): Instant {
-            val minute = now.truncatedTo(ChronoUnit.MINUTES)
-            val m = minute.epochSecond / 60
-            return minute.plusSeconds((TICK_MINUTES - Math.floorMod(m, TICK_MINUTES)) * 60)
+            val m = now.epochSeconds / 60
+            return minuteOf(now) + (TICK_MINUTES - m.mod(TICK_MINUTES)).minutes
         }
 
         /** "Slept 7 h 40." split into its sentences: the whole, then each alone, longest first. */
@@ -275,8 +279,10 @@ data class MomentWidgetModel(
     }
 
     /** Builds each lead's model from the [input] at [now]. */
-    private class Content(val input: MomentWidgetInput, val moment: Moment, val now: Instant, val zone: ZoneId, val strings: PhoneStrings) {
-        val t = now.epochSecond
+    private class Content(
+        val input: MomentWidgetInput, val moment: Moment, val now: Instant, val zone: TimeZone, val strings: PhoneStrings,
+    ) {
+        val t = now.epochSeconds
         val energy = input.energy
 
         fun clock(epoch: Long) = TimeOfDay.format(epoch, zone)
@@ -339,7 +345,9 @@ data class MomentWidgetModel(
             val left = e?.now
             val drained = e?.let { TabCopy.drainedAmount(it.drained) }
             val sentence = if (noSleep) (if (input.nightDeleted) TodayCopy.deletedNight(true) else TodayCopy.NO_SLEEP)
-            else TodayCopy.charge(left, e?.let { TabCopy.drainedAmount(it.drained).toInt() }, e?.anchored == true, now.atZone(zone).hour)
+            else TodayCopy.charge(
+                left, e?.let { TabCopy.drainedAmount(it.drained).toInt() }, e?.anchored == true, now.toLocalDateTime(zone).hour,
+            )
             return energyModel(
                 lead, name, mood,
                 figures = if (e != null && left != null && drained != null) {
@@ -376,7 +384,7 @@ data class MomentWidgetModel(
                 start = sport,
                 startLabel = strings.format(
                     R.string.system_widget_moment_start,
-                    noun ?: org.openstrap.core.scores.Workouts.sportName(sport).lowercase(),
+                    noun ?: Workouts.sportName(sport).lowercase(),
                 ),
                 recording = null,
                 chart = energyChart(),
@@ -414,7 +422,7 @@ data class MomentWidgetModel(
             val minutes = ((t - w.end).coerceAtLeast(0) / 60).toInt()
             val noun = sportNoun(w.sportType) ?: strings.get(R.string.system_widget_moment_workout)
             val since = input.heartRate.filter { it.x >= w.end && it.x <= t }
-            val load = input.load?.let { Math.round(it) }
+            val load = input.load?.let { rounded(it) }
             return MomentWidgetModel(
                 moment, lead, name,
                 number = minutes.toString(),
@@ -437,8 +445,8 @@ data class MomentWidgetModel(
 
         /** The evening: Energy left, the day in a sentence, how long to bedtime, the day's heart rate. */
         fun evening(lead: MomentLead, name: String, mood: GlowMood): MomentWidgetModel {
-            val bed = input.inputs.bedtime
-            val bedIn = TodayCopy.bedtimeIn(now.atZone(zone).toLocalTime(), bed)
+            val bed = input.inputs.usualBedtime
+            val bedIn = TodayCopy.bedtimeIn(now.toLocalDateTime(zone).time, bed)
             return energyModel(
                 lead, name, mood,
                 figures = listOfNotNull(bedIn),
@@ -455,15 +463,15 @@ data class MomentWidgetModel(
          * bedtime, the day's heart rate. Sleep blue from below.
          */
         fun night(lead: MomentLead, name: String, mood: GlowMood): MomentWidgetModel {
-            val bed = input.inputs.bedtime
+            val bed = input.inputs.usualBedtime
             val light = MomentLight(MetricColors.sleepDeep, LightAngle.Below)
             val bedtime = bed?.let { strings.format(R.string.system_widget_moment_bedtime, TimeOfDay.format(it)) }
-            val clock = now.atZone(zone).toLocalTime()
+            val clock = now.toLocalDateTime(zone).time
             val left = bed?.let { SleepHistory.minutesAfterNoon(it) - SleepHistory.minutesAfterNoon(clock) }?.takeIf { it > 0 }
             if (left == null) {
                 return energyModel(lead, name, mood, listOfNotNull(bedtime), shorter(daySentence()), light, dayHeartChart(), tick = null)
             }
-            val tick = nextTick(now).let { tk -> minOf(tk, now.truncatedTo(ChronoUnit.MINUTES).plusSeconds(left * 60L)) }
+            val tick = nextTick(now).let { tk -> minOf(tk, minuteOf(now) + left.minutes) }
             return MomentWidgetModel(
                 moment, lead, name,
                 number = left.toString(),
@@ -542,12 +550,12 @@ data class MomentWidgetModel(
          */
         fun energyChart(): MomentChart? {
             val e = energy?.takeIf { it.anchored } ?: return null
-            val today = now.atZone(zone).toLocalDate()
-            val wake = input.inputs.sleepEnd ?: today.atTime(MomentResolver.WAKE_FALLBACK.toJavaLocalTime()).atZone(zone).toEpochSecond()
+            val today = now.toLocalDateTime(zone).date
+            val wake = input.inputs.sleepEnd ?: today.atTime(MomentResolver.WAKE_FALLBACK).epochSeconds(zone)
             if (t <= wake) return null
             // A bedtime after midnight is tomorrow's.
-            val bed = (input.inputs.bedtime ?: MomentResolver.BEDTIME_FALLBACK.toJavaLocalTime()).let { b ->
-                today.atTime(b).atZone(zone).toEpochSecond() + if (b.hour < 12) 86_400 else 0
+            val bed = (input.inputs.usualBedtime ?: MomentResolver.BEDTIME_FALLBACK).let { b ->
+                today.atTime(b).epochSeconds(zone) + if (b.hour < 12) 86_400 else 0
             }
             val end = maxOf(bed, t)
             val step = 15 * 60L
@@ -585,7 +593,7 @@ data class MomentWidgetModel(
 
         /** The day's heart rate since midnight. */
         fun dayHeartChart(): MomentChart? {
-            val start = now.atZone(zone).toLocalDate().atStartOfDay(zone).toEpochSecond()
+            val start = Days.start(now.toLocalDateTime(zone).date, zone)
             val points = input.heartRate.filter { it.x in start..t }
             return heartChart(points, points.firstOrNull()?.x ?: start, strings.get(R.string.system_widget_moment_heart_today))
         }

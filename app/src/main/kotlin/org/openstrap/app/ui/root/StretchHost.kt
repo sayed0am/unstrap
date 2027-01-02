@@ -3,6 +3,8 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -14,14 +16,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
 import org.openstrap.app.AppContainer
 import org.openstrap.ui.parts.FixedList
-import org.openstrap.app.ui.glow.GlowStretchScreen
-import org.openstrap.app.ui.glow.PickerSports
-import org.openstrap.app.ui.glow.STRETCH_ROOM_S
-import org.openstrap.app.ui.workout.dayMinuteHeartRate
+import org.openstrap.ui.activity.StretchScreen
+import org.openstrap.ui.activity.PickerSports
+import org.openstrap.ui.activity.STRETCH_ROOM_S
 import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 
@@ -41,14 +40,14 @@ internal fun SaveStretchHost(nav: AppNavState, container: AppContainer, workouts
             val from = s.first - STRETCH_ROOM_S
             val to = s.last + STRETCH_ROOM_S
             // Around midnight that is two days' heart rate.
-            val days = listOf(from, to).map { Instant.ofEpochSecond(it).atZone(ZoneId.systemDefault()).toLocalDate() }.distinct()
+            val days = listOf(from, to).map { Days.date(it, phoneZone()) }.distinct()
             value = FixedList(days.flatMap { workoutsVm.dayMinuteHeartRate(it) }.filter { it.first in from until to })
         }
         val maxHr by workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
         val (recent, sides) = pickerSports(workoutsVm, rootVm)
         // The stretch as it was offered, whatever the handles say, so what they leave out isn't offered after.
         val answered = { container.workout.dismissSuggestion(s.first, s.last) }
-        GlowStretchScreen(
+        StretchScreen(
             s, series, maxHr ?: FALLBACK_MAX_HR, takenTimes(workoutsVm), WindowInsets.navigationBars.asPaddingValues(),
             onSave = { from, to, sport ->
                 container.workout.saveFromHistory(from, to, sport)

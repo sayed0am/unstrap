@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Paint
@@ -27,13 +29,11 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.unit.ColorProvider
-import java.time.LocalDate
-import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.DetailRoutes
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.ui.glow.draw.drawStageBar
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.drawStageBar
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.drawing.stageColor
 import org.openstrap.ui.theme.Ink
 
@@ -46,7 +46,7 @@ import org.openstrap.ui.theme.Ink
 class SleepWidget : LoadingWidget<SleepWidgetModel>(WidgetKind.Sleep) {
     override fun shown(data: WidgetData, context: Context): SleepWidgetModel = load(data)
 
-    override fun sample(): SleepWidgetModel = ZoneId.systemDefault().let { WidgetSamples.sleep(LocalDate.now(it), it) }
+    override fun sample(): SleepWidgetModel = phoneZone().let { WidgetSamples.sleep(today(it), it) }
 
     @Composable
     override fun Content(data: SleepWidgetModel) = SleepContent(data)

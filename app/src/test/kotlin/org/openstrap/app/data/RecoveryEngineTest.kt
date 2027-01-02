@@ -1,12 +1,16 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import java.lang.reflect.Proxy
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.db.DailyMaxHr
@@ -19,8 +23,8 @@ import org.openstrap.core.scores.maxHeartRate
 import org.openstrap.core.settings.UserProfile
 
 class RecoveryEngineTest {
-    private val date = LocalDate.of(2026, 10, 1)
-    private val zone = ZoneOffset.UTC
+    private val date = LocalDate(2026, 10, 1)
+    private val zone = TimeZone.UTC
     private val forty = UserProfile(birthYear = date.year - 40)
 
     /** A DAO answering only the reads max HR needs; every other `…Once` read is empty. */
@@ -35,7 +39,7 @@ class RecoveryEngineTest {
 
     /** Ten minutes at [bpm] at noon, [daysBack] days before [date]. */
     private fun effort(daysBack: Long, bpm: Int) = (0 until 10).map { i ->
-        HeartRateSample(date.minusDays(daysBack).atTime(12, 0).toEpochSecond(zone) + i * 60, bpm)
+        HeartRateSample(date.minusDays(daysBack).atTime(12, 0).epochSeconds(zone) + i * 60, bpm)
     }
 
     private fun maxHr(dao: HealthDao, profile: UserProfile = forty) = runBlocking { RecoveryEngine(dao).maxHeartRate(profile, date, zone) }
@@ -54,7 +58,7 @@ class RecoveryEngineTest {
     fun sharedMaxHrIsTheWorkoutRule() = runBlocking {
         // Efforts near today, so the shared one (always as of now) has peaks to learn from.
         fun near(daysBack: Long, bpm: Int) = (0 until 10).map { i ->
-            HeartRateSample(LocalDate.now().minusDays(daysBack).atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toEpochSecond() + i * 60, bpm)
+            HeartRateSample(today().minusDays(daysBack).atTime(12, 0).epochSeconds(phoneZone()) + i * 60, bpm)
         }
         val d = dao(near(3, 188) + near(10, 186))
         for (p in listOf(forty, forty.copy(maxHeartRate = 183), forty.copy(maxHeartRate = 250), UserProfile())) {
@@ -73,8 +77,8 @@ class RecoveryEngineTest {
         val days = listOf(3L, 10L).map { date.minusDays(it) }
         val minutes = effort(3, 175) + effort(10, 176)
         // The strap's 205 on two days isn't backed by the minutes (175-176), so Tanaka stands.
-        assertEquals(180f, maxHr(dao(minutes, days.map { DailyMaxHr(it.toKotlinLocalDate(), 205) })), 0.01f)
+        assertEquals(180f, maxHr(dao(minutes, days.map { DailyMaxHr(it, 205) })), 0.01f)
         // Within 10 bpm of the minutes it counts: 184 and 185 agree, raising max HR to 184.
-        assertEquals(184f, maxHr(dao(minutes, listOf(DailyMaxHr(days[0].toKotlinLocalDate(), 184), DailyMaxHr(days[1].toKotlinLocalDate(), 185)))), 0.01f)
+        assertEquals(184f, maxHr(dao(minutes, listOf(DailyMaxHr(days[0], 184), DailyMaxHr(days[1], 185)))), 0.01f)
     }
 }

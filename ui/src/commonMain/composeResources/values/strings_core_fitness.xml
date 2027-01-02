@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Strength and fitness: the built in lifts offered when logging a strength set (presentation/ScoreWords.kt), and the usual
-  activity levels the VO2 max estimate asks about in the profile (presentation/ScoreWords.kt). A lift picked from the list is
+  Strength and fitness: the built in lifts offered when logging a strength set (ui/presentation/ScoreWords.kt), and the usual
+  activity levels the VO2 max estimate asks about in the profile (ui/presentation/ScoreWords.kt). A lift picked from the list is
   saved with the set in the language it was picked in.
 -->
 <resources>

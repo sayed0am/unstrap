@@ -1,10 +1,15 @@
 package org.openstrap.app.ui.alarms
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.alarms.QuietTimeSheet
+import org.openstrap.ui.alarms.quietClock
+import org.openstrap.ui.alarms.BuzzLengthSheet
+import org.openstrap.ui.alarms.text
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,19 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.stringResource
-import org.openstrap.app.data.settings.label
+import org.openstrap.ui.presentation.label
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.StrapNotificationListener
-import org.openstrap.app.presentation.Ranges
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.ui.device.SegmentSheet
-import org.openstrap.ui.parts.ButtonPair
+import org.openstrap.ui.presentation.Ranges
+import org.openstrap.ui.device.SegmentSheet
 import org.openstrap.ui.parts.HaloButton
 import org.openstrap.ui.parts.HaloNote
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
-import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.NavRow
 import org.openstrap.ui.parts.PageGroup
 import org.openstrap.ui.parts.PageVariant
@@ -49,25 +49,12 @@ import org.openstrap.core.settings.QuietHours
 import org.openstrap.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.ui.words.*
 
-/** What the Strap page's Phone alerts row says: "Calls and notifications", "Calls", "Notifications" or "Off". */
-fun phoneAlertsSummary(calls: Boolean, notifications: Boolean, strings: Strings = Strings.app): String = strings.get(
-    when {
-        calls && notifications -> Res.string.you_phone_summary_both
-        calls -> Res.string.you_phone_summary_calls
-        notifications -> Res.string.you_phone_summary_notifications
-        else -> Res.string.you_value_off
-    },
-)
-
 /** The Apps that buzz row's value: "All", or "Only 7" while only the listed ones do. */
 internal fun appBuzzSummary(apps: AppBuzzes, strings: Strings = Strings.app): String = when {
     !apps.only || apps.apps.isEmpty() -> strings.get(Res.string.you_apps_summary_all)
     apps.buzzing == 0 -> strings.get(Res.string.you_apps_summary_none)
     else -> strings.format(Res.string.you_apps_summary_only, apps.buzzing)
 }
-
-/** Minutes after midnight on the phone's clock: "22:00", or "10:00 PM". */
-internal fun quietClock(minutes: Int): String = TimeOfDay.minutes(minutes)
 
 /** Under the Quiet hours switch: what it holds back, and when. */
 internal fun quietHoursSummary(q: QuietHours, callsOn: Boolean, strings: Strings = Strings.app): String = when {
@@ -83,7 +70,7 @@ internal fun quietHoursSummary(q: QuietHours, callsOn: Boolean, strings: Strings
  */
 @Composable
 fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, onApps: () -> Unit, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val context = LocalContext.current
     val calls by vm.calls.collectAsStateWithLifecycle()
     val notifications by vm.notifications.collectAsStateWithLifecycle()
@@ -239,22 +226,5 @@ fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, o
             },
             onDismiss = { pickingFrom = null },
         )
-    }
-}
-
-/** One end of the quiet hours on two wheels (HaloQuietHoursSheet board), then Cancel and Save. */
-@Composable
-internal fun QuietTimeSheet(title: String, minutes: Int, note: String, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
-    var picked by remember { mutableIntStateOf(minutes) }
-    HaloSheet(
-        onDismiss, title,
-        footer = {
-            ButtonPair(
-                stringResource(Res.string.you_action_cancel), onDismiss, stringResource(Res.string.you_action_save), { onSave(picked) },
-            )
-        },
-    ) {
-        TimeWheels(minutes, { picked = it })
-        HaloNote(note)
     }
 }

@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.presentation.Units
+import org.openstrap.ui.device.BackupCopy
+import org.openstrap.ui.presentation.Units
 import org.openstrap.ui.device.DeviceMessage
 import org.openstrap.ui.words.*
 

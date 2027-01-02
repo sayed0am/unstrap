@@ -30,6 +30,8 @@ kotlin {
 
     compilerOptions {
         allWarningsAsErrors.set(true)
+        // PhoneLocale is each phone's own class.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     sourceSets {
@@ -44,6 +46,9 @@ kotlin {
             api(libs.lifecycle.viewmodel)
             // Keeps the day picked while the phone closes the app in the background.
             api(libs.lifecycle.viewmodel.savedstate)
+            // Screens stop listening while the app is in the background.
+            api(libs.lifecycle.runtime.compose)
+            api(libs.lifecycle.viewmodel.compose)
             // The blur under the sheets and the floating bar.
             api(libs.haze.blur)
         }
@@ -51,11 +56,26 @@ kotlin {
             // Android's back gesture.
             implementation(libs.activity.compose)
         }
+        iosMain.dependencies {
+            // The iPhone's swipe back.
+            implementation(libs.navigationevent.compose)
+        }
+        // The sample screens' database (samples/), only in the simulator.
+        iosSimulatorArm64Main.dependencies {
+            implementation(libs.sqlite.bundled)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)
         }
     }
+}
+
+// As :app: what :core's classes promise Compose, and the reports of what it makes of them (build/compose_compiler).
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose_compiler")
+    metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("config/compose-stability.conf"))
 }
 
 compose.resources {

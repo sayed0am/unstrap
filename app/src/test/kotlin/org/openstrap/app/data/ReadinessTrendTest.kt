@@ -1,10 +1,14 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -32,7 +36,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ReadinessTrendTest {
-    private val zone = ZoneId.of("Asia/Kathmandu")
+    private val zone = TimeZone.of("Asia/Kathmandu")
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -41,10 +45,10 @@ class ReadinessTrendTest {
 
     @After fun close() = db.close()
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
     private val nights = 70
 
-    private fun at(d: LocalDate, t: LocalTime) = d.atTime(t).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, t: LocalTime) = d.atTime(t).epochSeconds(zone)
 
     /** The nights, each keyed by the strap to its morning less [strapLag] days. */
     private suspend fun seed(strapLag: Long = 0) {
@@ -52,7 +56,7 @@ class ReadinessTrendTest {
         val sleeps = (0 until nights).map { k ->
             val wake = first.plusDays(k.toLong())
             SleepSession(
-                at(wake.minusDays(1), LocalTime.of(23, 0)), at(wake, LocalTime.of(7, 0)), DayKey.of(wake.minusDays(strapLag)),
+                at(wake.minusDays(1), LocalTime(23, 0)), at(wake, LocalTime(7, 0)), DayKey.of(wake.minusDays(strapLag)),
                 nap = false, score = 80, deepMinutes = 90, lightMinutes = 300, remMinutes = 90, awakeMinutes = 0, wakeCount = 0,
             )
         }
@@ -73,11 +77,11 @@ class ReadinessTrendTest {
         )
     }
 
-    private suspend fun compute(d: LocalDate) = RecoveryEngine(dao).compute(d, profile(), zone, at(date, LocalTime.of(20, 0)))
+    private suspend fun compute(d: LocalDate) = RecoveryEngine(dao).compute(d, profile(), zone, at(date, LocalTime(20, 0)))
 
     @Test fun `each past day in the trend is scored against the baseline it had then`() = runTest {
         seed()
-        val trend = compute(date).trend
+        val trend = compute(date).readinessTrend
         assertEquals((6 downTo 0).map { date.minusDays(it.toLong()) }, trend.map { it.first })
         for ((d, score) in trend) {
             val then = compute(d).readiness
@@ -91,10 +95,10 @@ class ReadinessTrendTest {
     @Test fun `the strap's score is the one for the strap's own night`() = runTest {
         // The strap keys every night to the day before its morning (its clock a day behind, say).
         seed(strapLag = 1)
-        fun row(day: LocalDate, score: Int) = StrapReadinessRow(day.toKotlinLocalDate(), 0, score, null, null, null, null, null, null, "test")
+        fun row(day: LocalDate, score: Int) = StrapReadinessRow(day, 0, score, null, null, null, null, null, null, "test")
         dao.insertStrapReadiness(listOf(row(date.minusDays(1), 77), row(date, 12)))
         val r = compute(date)
-        assertEquals(date.minusDays(1).toKotlinLocalDate(), r.tonight?.strapDay)
+        assertEquals(date.minusDays(1), r.tonight?.strapDay)
         assertEquals(77, r.strapScore)
     }
 }

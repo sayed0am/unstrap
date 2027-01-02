@@ -45,6 +45,7 @@ struct PairScreen: View {
             if let pretend = model.pretend, !looking {
                 Section {
                     Button("Use the pretend strap") { model.pair(pretend.key) }
+                    NavigationLink("Screens with made up readings") { SampleScreens(pretend: pretend) }
                 } footer: {
                     Text("The simulator has no Bluetooth, so this strap is made up, and so are its readings.")
                 }

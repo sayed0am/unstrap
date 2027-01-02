@@ -1,11 +1,12 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.WorkoutColors
 import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.ui.glow.PausedColor
+import org.openstrap.ui.workout.PausedColor
 import org.openstrap.ui.theme.MetricColors
-import org.openstrap.app.ui.workout.ZONE_COLORS
+import org.openstrap.ui.workout.ZONE_COLORS
 
 /** The workout colours are the live screen's. */
 class WorkoutColorsTest {

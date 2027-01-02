@@ -1,18 +1,37 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
+import org.openstrap.ui.dashboard.BEFORE_FIRST_SCORE
+import org.openstrap.ui.dashboard.DataPreview
+import org.openstrap.ui.dashboard.FIRST_SCORE
+import org.openstrap.ui.dashboard.FirstScore
+import org.openstrap.ui.dashboard.PARTIAL_DAY
+import org.openstrap.ui.dashboard.PARTIAL_DAY_INFO
+import org.openstrap.ui.dashboard.PARTIAL_DAY_ROWS
+import org.openstrap.ui.dashboard.PARTIAL_WEAR_SHARE
+import org.openstrap.ui.dashboard.PairStep
+import org.openstrap.ui.dashboard.Wear
+import org.openstrap.ui.dashboard.earliestScore
+import org.openstrap.ui.dashboard.firstScore
+import org.openstrap.ui.dashboard.pairSentence
+import org.openstrap.ui.dashboard.pairStep
+import org.openstrap.ui.dashboard.partialLine
+import org.openstrap.ui.dashboard.previewed
+import org.openstrap.ui.dashboard.wear
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.Days
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
-import org.openstrap.app.presentation.WakingLead
-import org.openstrap.app.presentation.wakingLead
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
+import org.openstrap.ui.presentation.WakingLead
+import org.openstrap.ui.presentation.wakingLead
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayUiState
@@ -20,8 +39,8 @@ import org.openstrap.ui.presentation.ChartPoint
 
 /** Data states (spec 4.3): the pairing steps, who leads with no sleep, the first score once, and the partial day rule. */
 class DataStatesTest {
-    private val day = LocalDate.of(2026, 10, 24)
-    private val start = day.atStartOfDay(ZoneOffset.UTC).toEpochSecond()
+    private val day = LocalDate(2026, 10, 24)
+    private val start = Days.start(day, TimeZone.UTC)
     private val end = start + 86_399
 
     @Test fun `before a strap is paired the step follows the scan`() {
@@ -107,7 +126,7 @@ class DataStatesTest {
     }
 
     @Test fun `a day's wear reads its heart rate`() {
-        val state = DayUiState(date = day.toKotlinLocalDate(), dayStart = start, dayEnd = end, heartRate = (0 until 60).map { ChartPoint(start + it * 300L, 60f) })
+        val state = DayUiState(date = day, dayStart = start, dayEnd = end, heartRate = (0 until 60).map { ChartPoint(start + it * 300L, 60f) })
         assertEquals(Wear(300, 300), state.wear(null, isToday = true))
         assertTrue(state.wear(null, isToday = false)!!.partial)
     }
@@ -118,7 +137,7 @@ class DataStatesTest {
     }
 
     @Test fun `data previews change only what is shown`() {
-        val state = DayUiState(date = day.toKotlinLocalDate(), dayStart = start, dayEnd = end)
+        val state = DayUiState(date = day, dayStart = start, dayEnd = end)
         assertEquals(state, state.previewed(null))
         assertEquals(state, state.previewed(DataPreview.Partial))
         assertNull(null.previewed(null, 600))

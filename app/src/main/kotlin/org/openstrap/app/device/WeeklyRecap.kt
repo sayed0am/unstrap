@@ -1,5 +1,12 @@
 package org.openstrap.app.device
 
+import org.openstrap.app.i18n.PhoneStrings
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.scores.RewardsKeeper
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.minusWeeks
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,23 +22,19 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import java.time.LocalTime
+import kotlinx.datetime.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.data.inARow
-import org.openstrap.app.data.weekStart
-import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.RewardsCopy
+import org.openstrap.ui.presentation.RewardsCopy
 import org.openstrap.core.catching
 import org.openstrap.core.scores.Rewards
 
 /**
  * The weekly recap (workouts spec 3.4): one notification on the first morning of the week about the week before, from
- * the weeks stored ([org.openstrap.core.scores.RewardsKeeper]), opening the recap page. Off with its switch, and nothing
+ * the weeks stored ([RewardsKeeper]), opening the recap page. Off with its switch, and nothing
  * for a week without a workout: no nudges.
  */
 object WeeklyRecap {
@@ -40,7 +43,7 @@ object WeeklyRecap {
     private const val ID = 7401
 
     /** The morning hours it may come in. */
-    private val MORNING = LocalTime.of(8, 0)..LocalTime.of(12, 0)
+    private val MORNING = LocalTime(8, 0)..LocalTime(12, 0)
 
     /** Looks every few hours, so one look falls in the morning; a no-op when already scheduled. */
     fun schedule(context: Context) {
@@ -52,21 +55,21 @@ object WeeklyRecap {
     suspend fun check(context: Context) {
         val container = (context.applicationContext as OpenStrapApp).container
         val settings = container.settings
-        val now = java.time.LocalDateTime.now()
-        val firstDay = container.rewards.firstDay.toJavaDayOfWeek()
-        val thisWeek = Rewards.weekStart(now.toLocalDate(), firstDay)
-        if (now.toLocalDate() != thisWeek || now.toLocalTime() !in MORNING) return
+        val now = Clock.System.now().toLocalDateTime(phoneZone())
+        val firstDay = container.rewards.firstDay
+        val thisWeek = Rewards.weekStart(now.date, firstDay)
+        if (now.date != thisWeek || now.time !in MORNING) return
         val lastWeek = thisWeek.minusWeeks(1)
-        if (!settings.weeklyRecap.first() || settings.recapWeek.first() == lastWeek.toEpochDay()) return
+        if (!settings.weeklyRecap.first() || settings.recapWeek.first() == lastWeek.toEpochDays()) return
         // The weeks are only worked out again while the app is open: workouts synced since would be missed, and the
         // week is never sent again. Brought up to date first; a refresh that fails still sends what's stored.
         val recordingStart = (container.workout.state.value as? WorkoutState.Recording)?.workout?.start
         catching { container.rewards.refreshNow(recordingStart) }.onFailure { Log.w("unstrap", "weekly recap: weeks not refreshed: $it") }
         val weeks = container.database.healthDao().weekResultsOnce()
-        val week = weeks.firstOrNull { it.weekStart == lastWeek.toEpochDay() }
+        val week = weeks.firstOrNull { it.weekStart == lastWeek.toEpochDays() }
         // Nothing to say about a week without a workout, and nothing will change that: done with it.
         if (week == null || week.count == 0) {
-            settings.setRecapWeek(lastWeek.toEpochDay())
+            settings.setRecapWeek(lastWeek.toEpochDays())
             return
         }
         // Android 13 brought the notification permission. Before it, the check would always read as denied.
@@ -77,7 +80,7 @@ object WeeklyRecap {
         val text = RewardsCopy.recapText(week, Rewards.inARow(weeks, lastWeek))
         val shown = catching { show(context, RewardsCopy.weekRange(lastWeek), text) }
             .onFailure { Log.w("unstrap", "weekly recap: not shown: $it") }
-        if (shown.isSuccess) settings.setRecapWeek(lastWeek.toEpochDay())
+        if (shown.isSuccess) settings.setRecapWeek(lastWeek.toEpochDays())
     }
 
     private fun show(context: Context, range: String, text: String) {

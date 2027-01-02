@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.openstrap.app.AppContainer
-import org.openstrap.app.ui.alarms.AppBuzzScreen
+import org.openstrap.ui.alarms.AppBuzzScreen
 import org.openstrap.app.ui.alarms.InstalledAppIcons
 import org.openstrap.ui.alarms.AppBuzzViewModel
 

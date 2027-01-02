@@ -1,5 +1,11 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
+import org.openstrap.core.scores.Days
+import kotlin.time.Clock
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.app.AlarmManager
 import android.app.Application
 import android.app.PendingIntent
@@ -15,9 +21,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.updateAll
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -30,11 +35,10 @@ import org.openstrap.app.BuildConfig
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.nextChange
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.launchForBroadcast
-import org.openstrap.app.presentation.StrapBands
+import org.openstrap.ui.presentation.StrapBands
 import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.workoutSides
@@ -106,7 +110,7 @@ class WidgetUpdater(
             bluetoothOff = strap.connection.map { it == ConnectionState.BluetoothOff },
             liveHeartRate = strap.liveHeartRate,
             plainNumbers = settings.plainNumbers,
-            now = { System.currentTimeMillis() / 1000 },
+            now = { nowSeconds() },
         )
         scope.watchWidgetTriggers(triggers, ::changed, ::stepsChanged)
         // Widgets turn the day over at midnight. Alarms don't survive a reboot or an update, so set it on each start.
@@ -124,11 +128,11 @@ class WidgetUpdater(
 
     /** Today's steps moved: the Steps widget follows, at most every [STEPS_EVERY_MS]. */
     fun stepsChanged() {
-        val wait = steps.request(System.currentTimeMillis()) ?: return
+        val wait = steps.request(nowMillis()) ?: return
         if (wait == 0L) { changed(setOf(WidgetKind.Steps)); return }
         scope.launch {
             delay(wait)
-            steps.ran(System.currentTimeMillis())
+            steps.ran(nowMillis())
             update(setOf(WidgetKind.Steps))
         }
     }
@@ -140,9 +144,9 @@ class WidgetUpdater(
      * What a [kind] widget shows now: the last refresh's read when it was for [kind] and is recent (the sessions it
      * starts or reloads draw from it), else a read of [kind] alone.
      */
-    internal suspend fun data(kind: WidgetKind, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): WidgetData {
+    internal suspend fun data(kind: WidgetKind, now: Instant = Clock.System.now(), zone: TimeZone = phoneZone()): WidgetData {
         val last = fresh
-        val recent = last != null && now.toEpochMilli() - last.now.toEpochMilli() in 0..FRESH_MS
+        val recent = last != null && now.toEpochMilliseconds() - last.now.toEpochMilliseconds() in 0..FRESH_MS
         if (recent && kind in last.kinds && last.zone == zone) return last
         return snapshot.gather(setOf(kind), now, zone)
     }
@@ -154,11 +158,11 @@ class WidgetUpdater(
      * render schedules the next. Clears the alarm when there's neither or no Moment widget ([momentAlarm]). A tick
      * never wakes the phone ([momentWakes]): it's only worth drawing while the screen is on, so it waits for that.
      */
-    fun scheduleMoment(inputs: MomentInputs, tick: Instant? = null, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()) {
+    fun scheduleMoment(inputs: MomentInputs, tick: Instant? = null, now: Instant = Clock.System.now(), zone: TimeZone = phoneZone()) {
         runCatching {
             val next = inputs.nextChange(now, zone)
             val at = momentAlarm(WidgetKind.Moment in placed(), next, tick)
-            if (at == null) cancel(ACTION_MOMENT) else setAlarm(ACTION_MOMENT, at.toEpochMilli(), wake = momentWakes(next, tick))
+            if (at == null) cancel(ACTION_MOMENT) else setAlarm(ACTION_MOMENT, at.toEpochMilliseconds(), wake = momentWakes(next, tick))
         }.onFailure { Log.w(WIDGET_TAG, "widgets: moment alarm not set: $it") }
     }
 
@@ -198,10 +202,10 @@ class WidgetUpdater(
     }
 
     /** Sets the alarm for the next local midnight while any widget is placed, and clears it when none is. */
-    fun scheduleMidnight(zone: ZoneId = ZoneId.systemDefault()) {
+    fun scheduleMidnight(zone: TimeZone = phoneZone()) {
         runCatching {
             if (placed().isEmpty()) { cancel(ACTION_MIDNIGHT); return }
-            val midnight = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val midnight = Days.end(today(zone), zone) * 1000
             setAlarm(ACTION_MIDNIGHT, midnight)
         }.onFailure { Log.w(WIDGET_TAG, "widgets: midnight alarm not set: $it") }
     }
@@ -221,7 +225,7 @@ class WidgetUpdater(
         val shown = placed().intersect(kinds)
         if (shown.isEmpty()) return
         // One read for every widget this refresh updates. A session that can't use it reads for itself.
-        catching { fresh = snapshot.gather(shown, Instant.now(), ZoneId.systemDefault()) }
+        catching { fresh = snapshot.gather(shown, Clock.System.now(), phoneZone()) }
             .onFailure { Log.w(WIDGET_TAG, "widgets: $shown not read: $it") }
         for (kind in shown) {
             catching {
@@ -241,7 +245,7 @@ class WidgetUpdater(
     private suspend fun scheduleStale() {
         catching {
             val done = settings.strapSnapshot.first().lastSyncDone
-            val at = staleAt(placed().isNotEmpty(), done, System.currentTimeMillis() / 1000)
+            val at = staleAt(placed().isNotEmpty(), done, nowSeconds())
             if (at == null) cancel(ACTION_STALE) else setAlarm(ACTION_STALE, at * 1000)
         }.onFailure { Log.w(WIDGET_TAG, "widgets: stale alarm not set: $it") }
     }

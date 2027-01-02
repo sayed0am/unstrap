@@ -1,9 +1,21 @@
 package org.openstrap.app.ui.dashboard
 
-import java.time.LocalDate
-import java.time.ZoneOffset
-import kotlinx.datetime.toKotlinLocalDate
-import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.ui.dashboard.OffStatus
+import org.openstrap.ui.dashboard.OffWords
+import org.openstrap.ui.dashboard.bedtimeOffStatus
+import org.openstrap.ui.dashboard.bodyOffStatus
+import org.openstrap.ui.dashboard.breathingOffStatus
+import org.openstrap.ui.dashboard.habitAgeOffStatus
+import org.openstrap.ui.dashboard.loadOffStatus
+import org.openstrap.ui.dashboard.offStatus
+import org.openstrap.ui.dashboard.offTag
+import org.openstrap.ui.dashboard.recoveryOffStatus
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.repositories.SleepNight
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,8 +32,8 @@ import org.openstrap.ui.dashboard.sleepLengthNormal
 
 /** One off status per kind of value (picture cards plan, Data audit). */
 class OffStatusesTest {
-    private val zone = ZoneOffset.UTC
-    private val date = LocalDate.of(2026, 1, 15)
+    private val zone = TimeZone.UTC
+    private val date = LocalDate(2026, 1, 15)
     private val normal = History.Normal(50f, 40f, 60f, 20)
 
     @Test fun `a value against its normal`() {
@@ -48,7 +60,7 @@ class OffStatusesTest {
     private fun result(
         score: Int?, usual: History.Normal? = null, odi: Float? = null, odiUsual: History.Normal? = null,
     ) = RecoveryResult(
-        date.toKotlinLocalDate(), Recovery.Readiness(score, emptyList(), 30, false, emptyList(), false),
+        date, Recovery.Readiness(score, emptyList(), 30, false, emptyList(), false),
         Recovery.ChargeDay(emptyList(), null, null, 0f, 0f, 0f, 0f, null, null, anchored = true), emptyList(),
         0f, null, 52f, 190f, true, Recovery.StressThreshold(60, null, 0),
         breathingDisturbances = odi?.let { Recovery.BreathingDisturbances(it, odiUsual?.mean, 10) },
@@ -77,32 +89,32 @@ class OffStatusesTest {
 
     private fun night(d: LocalDate, bedHour: Int, bedMinute: Int, hours: Long): SleepNight {
         val bedDay = if (bedHour >= 12) d.minusDays(1) else d
-        val start = bedDay.atTime(bedHour, bedMinute).toEpochSecond(zone)
+        val start = bedDay.atTime(bedHour, bedMinute).epochSeconds(zone)
         val end = start + hours * 3600
         return sleepNight(d, SleepSession(start, end, nap = false, deepMinutes = (hours * 60).toInt(), lightMinutes = 0, remMinutes = 0))
     }
 
     @Test fun `last night's length against the nights before`() {
         val nights = (13 downTo 0).map { night(date.minusDays(it.toLong()), 23, 0, if (it % 2 == 0) 7 else 8) }
-        val n = requireNotNull(sleepLengthNormal(nights, date.toKotlinLocalDate()))
+        val n = requireNotNull(sleepLengthNormal(nights, date))
         assertEquals(7.5f * 3600, n.mean, 1f)
         assertEquals(14, n.days)
         // Six nights aren't a normal yet.
-        assertNull(sleepLengthNormal(nights.takeLast(6), date.toKotlinLocalDate()))
+        assertNull(sleepLengthNormal(nights.takeLast(6), date))
     }
 
     @Test fun `bedtime against the usual, at least half an hour either side`() {
         // Every night at 23:00 or 23:10: a narrow spread, widened to 30 minutes.
         val nights = (9 downTo 0).map { night(date.minusDays(it.toLong()), 23, if (it % 2 == 0) 0 else 10, 8) }
-        val n = requireNotNull(bedtimeNormal(nights, date.toKotlinLocalDate(), zone.toKotlinTimeZone()))
+        val n = requireNotNull(bedtimeNormal(nights, date, zone))
         assertEquals(11 * 60 + 5f, n.mean, 0.01f)
         assertEquals(n.mean + 30f, n.high, 0.01f)
         assertEquals(n.mean - 30f, n.low, 0.01f)
-        fun state(bed: SleepNight) = DayUiState(date = date.toKotlinLocalDate(), sleep = bed.session, bedtimeNormal = n)
+        fun state(bed: SleepNight) = DayUiState(date = date, sleep = bed.session, bedtimeNormal = n)
         assertEquals(OffStatus.Above, bedtimeOffStatus(state(night(date, 0, 30, 7)), zone))
         assertEquals(OffStatus.Below, bedtimeOffStatus(state(night(date, 22, 0, 9)), zone))
         assertEquals(OffStatus.Usual, bedtimeOffStatus(state(night(date, 23, 20, 8)), zone))
-        assertEquals(OffStatus.Usual, bedtimeOffStatus(DayUiState(date = date.toKotlinLocalDate(), bedtimeNormal = n), zone))
+        assertEquals(OffStatus.Usual, bedtimeOffStatus(DayUiState(date = date, bedtimeNormal = n), zone))
     }
 
     private fun habit(age: Int, low: Int, high: Int) = Healthspan.Outcome(

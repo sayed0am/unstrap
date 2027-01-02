@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.ProfileScreen
+import org.openstrap.core.scores.today
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -70,7 +72,7 @@ class ProfileUnitsTest {
         val host = GlassHost()
         compose.setContent {
             CompositionLocalProvider(LocalGlassHost provides host) {
-                ProfileScreen(stored.copy(imperial = false), PaddingValues(), { saved = it }, {}, weighIn = WeighIn("a", now(), 78.4f), today = java.time.LocalDate.now(), onWeight = { opened++ })
+                ProfileScreen(stored.copy(imperial = false), PaddingValues(), { saved = it }, {}, weighIn = WeighIn("a", now(), 78.4f), today = today(), onWeight = { opened++ })
             }
         }
         compose.onNodeWithText("Logged today").assertExists()

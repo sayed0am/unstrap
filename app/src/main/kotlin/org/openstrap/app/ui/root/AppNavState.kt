@@ -7,14 +7,14 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.setValue
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.openstrap.app.NavRequest
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.ui.dashboard.Reselect
-import org.openstrap.app.ui.dashboard.TabNav
-import org.openstrap.app.ui.dashboard.openBeside
-import org.openstrap.app.ui.device.PageRowKeys
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.TabNav
+import org.openstrap.ui.dashboard.openBeside
+import org.openstrap.ui.device.PageRowKeys
 import org.openstrap.ui.words.*
 
 /** The four tabs, in the bar's order. Their icons and colours are in [tabItems]. */
@@ -407,7 +407,7 @@ class AppNavState(initial: Snapshot = Snapshot()) {
             s.stacks.forEach { (tab, stack) -> put(STACK + tab.name, with(Detail.StackSaver) { save(stack) }) }
             put(ALL_METRICS, s.allMetricsOpen)
             put(EDIT_GOALS, s.editGoals)
-            s.addingOn?.let { put(ADDING_ON, it.toEpochDay()) }
+            s.addingOn?.let { put(ADDING_ON, it.toEpochDays()) }
             s.savingStretch?.let { put(SAVING, longArrayOf(it.first, it.last)) }
             val w = s.workout
             put(CHOOSE, w == WorkoutOverlay.Choose || (w as? WorkoutOverlay.Ready)?.overChoose == true)
@@ -432,7 +432,7 @@ class AppNavState(initial: Snapshot = Snapshot()) {
                 stacks = Tab.entries.associateWith { t -> (map[STACK + t.name] as? String)?.let(Detail.StackSaver::restore).orEmpty() },
                 allMetricsOpen = map[ALL_METRICS] as? Boolean == true,
                 editGoals = map[EDIT_GOALS] as? Boolean == true,
-                addingOn = (map[ADDING_ON] as? Long)?.let(LocalDate::ofEpochDay),
+                addingOn = (map[ADDING_ON] as? Long)?.let(LocalDate::fromEpochDays),
                 savingStretch = (map[SAVING] as? LongArray)?.takeIf { it.size == 2 }?.let { it[0]..it[1] },
                 workout = workout,
             )

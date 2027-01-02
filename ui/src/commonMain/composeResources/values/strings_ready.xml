@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Ready, the screen before a workout starts (board HaloReadyEveryKind): the goal type tabs or menu, the hero's ruler
-  and its line, the settings card under the hero and the Outdoor switch. In ui/glow/ReadyScreen.kt, ReadyCardio.kt,
+  and its line, the settings card under the hero and the Outdoor switch. In ui/workout/ReadyScreen.kt, ReadyCardio.kt,
   ReadyGoalHero.kt and ReadyPlans.kt.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

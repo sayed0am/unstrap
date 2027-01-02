@@ -1,11 +1,14 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.math.pow
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,7 +40,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChargeEditedNightTest {
-    private val zone = ZoneOffset.UTC
+    private val zone = TimeZone.UTC
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -46,9 +49,9 @@ class ChargeEditedNightTest {
 
     @After fun close() = db.close()
 
-    private val date = LocalDate.of(2026, 1, 15)
+    private val date = LocalDate(2026, 1, 15)
 
-    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime.of(h, m)).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime(h, m)).epochSeconds(zone)
 
     private val bedtime = at(date.minusDays(1), 23, 5)
     private val cut = at(date, 3)
@@ -86,7 +89,7 @@ class ChargeEditedNightTest {
         dao.insertHeartRate(hr)
         dao.insertStress(stress)
         // The strap's daytime resting heart rate, so trimming the night can't move it.
-        dao.insertRestingHr((0..8).map { RestingHeartRate(date.minusDays(it.toLong()).toKotlinLocalDate(), 66) })
+        dao.insertRestingHr((0..8).map { RestingHeartRate(date.minusDays(it.toLong()), 66) })
     }
 
     private suspend fun compute() = RecoveryEngine(dao).compute(date, profile(), zone, at(date, 20))

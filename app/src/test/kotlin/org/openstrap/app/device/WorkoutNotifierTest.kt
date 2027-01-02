@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

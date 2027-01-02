@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.goalsLine
+import org.openstrap.ui.device.sleepGoalLine
+import org.openstrap.ui.device.strapStateLine
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.settings.Goals

@@ -1,13 +1,14 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.readyHero
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.presentation.LiveView
-import org.openstrap.app.presentation.SplitLine
-import org.openstrap.app.presentation.WorkoutCopy
+import org.openstrap.ui.presentation.LiveView
+import org.openstrap.ui.presentation.SplitLine
+import org.openstrap.ui.presentation.WorkoutCopy
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.strap.ConnectionState
@@ -27,7 +28,7 @@ class WorkoutCopyTest {
         // Ready warns at 20%, earlier than the 15% everywhere else, before a workout that may run long.
         assertEquals(live.copy(line = "Live from your strap, battery 20%"), WorkoutCopy.readyHero(connected.copy(batteryPercent = 20), 72))
         assertEquals(live, WorkoutCopy.readyHero(connected.copy(batteryPercent = 21), 72))
-        assertTrue(WorkoutCopy.READY_LOW_BATTERY > org.openstrap.app.presentation.StrapBands.LOW_BATTERY)
+        assertTrue(WorkoutCopy.READY_LOW_BATTERY > org.openstrap.ui.presentation.StrapBands.LOW_BATTERY)
         // Charging, a low battery is on its way up: not worth a word.
         assertEquals(live, WorkoutCopy.readyHero(connected.copy(batteryPercent = 15, charging = true), 72))
         val away = WorkoutCopy.ReadyHero("Strap not connected", "You can start anyway", live = false)

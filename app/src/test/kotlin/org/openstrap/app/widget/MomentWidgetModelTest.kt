@@ -1,10 +1,17 @@
 package org.openstrap.app.widget
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.toInstant
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.epochSeconds
+import org.openstrap.core.scores.minusWeeks
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -13,14 +20,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.MomentLead
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.data.momentInputs
-import org.openstrap.app.data.nextChange
-import org.openstrap.app.data.resolve
-import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
+import org.openstrap.core.today.MomentInputs
+import org.openstrap.ui.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.presentation.ChartPoint
-import org.openstrap.app.presentation.LoadBand
-import org.openstrap.app.presentation.TabCopy
-import org.openstrap.app.presentation.TodayCopy
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.TabCopy
+import org.openstrap.ui.presentation.TodayCopy
 import org.openstrap.ui.drawing.AFTER_RIM
 import org.openstrap.ui.drawing.EVENING_BODY
 import org.openstrap.ui.drawing.GlowMood
@@ -38,13 +43,13 @@ import org.openstrap.core.today.Moment
  * text, no gap over 32 dp on One UI's cells.
  */
 class MomentWidgetModelTest {
-    private val zone: ZoneId = ZoneOffset.UTC
+    private val zone: TimeZone = TimeZone.UTC
 
     /** A Saturday. */
-    private val today = LocalDate.of(2026, 10, 24)
+    private val today = LocalDate(2026, 10, 24)
 
-    private fun at(h: Int, m: Int, date: LocalDate = today): Instant = date.atTime(h, m).atZone(zone).toInstant()
-    private fun epoch(h: Int, m: Int, date: LocalDate = today) = at(h, m, date).epochSecond
+    private fun at(h: Int, m: Int, date: LocalDate = today): Instant = date.atTime(h, m).toInstant(zone)
+    private fun epoch(h: Int, m: Int, date: LocalDate = today) = at(h, m, date).epochSeconds
 
     /* ---------------------------------------------- Sample day ---------------------------------------------- */
 
@@ -65,7 +70,7 @@ class MomentWidgetModelTest {
     /** Earlier nights this week, shorter: 6 h 10, 7 h, 7 h 20. */
     private val week: Map<LocalDate, SleepSession> = listOf(1 to 370, 2 to 420, 3 to 440).associate { (ago, min) ->
         val d = today.minusDays(ago.toLong())
-        val e = d.atTime(7, 0).atZone(zone).toEpochSecond()
+        val e = d.atTime(7, 0).epochSeconds(zone)
         d to SleepSession(e - min * 60L, e)
     }
 
@@ -73,7 +78,7 @@ class MomentWidgetModelTest {
 
     /** Energy from 84 at waking down to 62 at [now], a reading every 15 minutes. */
     private fun energy(now: Instant, value: Int = 62): MomentEnergy {
-        val n = ((now.epochSecond - sleepEnd) / 900).toInt().coerceAtLeast(1)
+        val n = ((now.epochSeconds - sleepEnd) / 900).toInt().coerceAtLeast(1)
         val points = (0..n).map { i -> Recovery.ChargePoint(sleepEnd + i * 900L, 84f + (value - 84f) * i / n, Recovery.State.Activity) }
         return MomentEnergy(value, 84, 38, 60f, true, points)
     }
@@ -81,10 +86,10 @@ class MomentWidgetModelTest {
     /** Heart rate every five minutes since midnight, 60 to 110 and back. */
     private fun heart(now: Instant): List<ChartPoint> {
         val start = epoch(0, 0)
-        return (0..((now.epochSecond - start) / 300).toInt()).map { i -> ChartPoint(start + i * 300L, 85f + 25f * kotlin.math.sin(i / 12.0).toFloat()) }
+        return (0..((now.epochSeconds - start) / 300).toInt()).map { i -> ChartPoint(start + i * 300L, 85f + 25f * kotlin.math.sin(i / 12.0).toFloat()) }
     }
 
-    private val bedtime = LocalTime.of(22, 40)
+    private val bedtime = LocalTime(22, 40)
 
     /** Three runs at 17:30 on Saturdays: the workout window runs 16:45 to 18:15. */
     private val runs = (1..3).map { epoch(17, 30, today.minusWeeks(it.toLong())) }
@@ -104,7 +109,7 @@ class MomentWidgetModelTest {
         firstNights: Boolean = false,
         day: LocalDate = today,
     ) = MomentWidgetInput(
-        inputs = momentInputs(day, recording != null, last?.end, night?.session?.end, bed, starts),
+        inputs = MomentInputs(day, recording != null, last?.end, night?.session?.end, bed, starts),
         placed = placed,
         recovery = recovery,
         score = recovery?.value,
@@ -236,7 +241,7 @@ class MomentWidgetModelTest {
         assertEquals("38", m.number)
         assertEquals("min since your run", m.words.first())
         assertEquals("Load today 42", m.figures.first())
-        val lastHr = heart(after).last { it.x <= after.epochSecond }.y.toInt()
+        val lastHr = heart(after).last { it.x <= after.epochSeconds }.y.toInt()
         assertEquals(TodayCopy.after(lastHr, 52), m.sentences.single())
         assertEquals(MomentLight(MetricColors.readiness, LightAngle.Below, rim = AFTER_RIM), m.light)
         val chart = m.chart!!
@@ -270,7 +275,7 @@ class MomentWidgetModelTest {
         assertEquals(MomentLight(MetricColors.sleepDeep, LightAngle.Below), m.light)
         assertEquals(at(22, 15), m.tick)
         // The last count before bedtime stops at it, not at the five minute mark past it.
-        val late = model(at(22, 36), input(at(22, 36), bed = LocalTime.of(22, 38)))
+        val late = model(at(22, 36), input(at(22, 36), bed = LocalTime(22, 38)))
         assertEquals("2", late.number)
         assertEquals(at(22, 38), late.tick)
 
@@ -411,7 +416,7 @@ class MomentWidgetModelTest {
 
     @Test fun `five minute marks on the clock`() {
         assertEquals(at(18, 25), MomentWidgetModel.nextTick(at(18, 20)))
-        assertEquals(at(18, 25), MomentWidgetModel.nextTick(at(18, 21).plusSeconds(30)))
+        assertEquals(at(18, 25), MomentWidgetModel.nextTick(at(18, 21) + 30.seconds))
         assertEquals(at(0, 0, today.plusDays(1)), MomentWidgetModel.nextTick(at(23, 58)))
     }
 
@@ -423,12 +428,12 @@ class MomentWidgetModelTest {
         val last = run
         val started = epoch(17, 0)
         // A run recorded from 17:00 to 17:42: its start and end refresh the widget on their own (spec 7).
-        val events = listOf(started, last.end).map(Instant::ofEpochSecond)
+        val events = listOf(started, last.end).map { Instant.fromEpochSeconds(it) }
         fun inputAt(now: Instant): MomentWidgetInput {
-            val t = now.epochSecond
+            val t = now.epochSeconds
             val rec = if (t in started until last.end) MomentRecordingInput(1, started) else null
             // Past midnight the widget reads the new day, before its night has synced.
-            val date = now.atZone(zone).toLocalDate()
+            val date = now.toLocalDateTime(zone).date
             val later = date > today
             return input(now, recording = rec, last = last.takeIf { t >= it.end }, starts = runs, night = if (later) null else night, day = date)
         }
@@ -447,9 +452,9 @@ class MomentWidgetModelTest {
             val event = events.firstOrNull { it > now }
             val next = listOfNotNull(alarm, event).minOrNull() ?: break
             assertTrue("$now: the alarm $next is after now", next > now)
-            if (m.tick != null) assertTrue("$now: a count waits at most five minutes", next.epochSecond - now.epochSecond <= 300)
+            if (m.tick != null) assertTrue("$now: a count waits at most five minutes", next.epochSeconds - now.epochSeconds <= 300)
             // Just before the alarm the moment is still the one shown.
-            val before = next.minusSeconds(1)
+            val before = next - 1.seconds
             assertEquals("$now: moment before $next", m.moment, MomentWidgetModel.from(inputAt(before), before, zone).moment)
             now = next
             steps++
@@ -629,7 +634,7 @@ class MomentWidgetModelTest {
     }
 
     @Test fun `with the strap status the name stays and the row counts the button`() {
-        val m = WidgetSamples.moment(LocalDate.of(2026, 10, 24), zone)
+        val m = WidgetSamples.moment(LocalDate(2026, 10, 24), zone)
         val l = StatusLine(StrapStatus.StaleSync(0), listOf("Synced Wednesday", "Synced Wed", "Wednesday", "Wed"))
         val wide = MomentLayout.wide(m, 313f, 180f, 1f, l)
         assertEquals(m.name, wide.name.text)

@@ -1,28 +1,34 @@
 package org.openstrap.app.data
 
+import kotlinx.datetime.LocalTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.minusDays
+import org.openstrap.core.scores.plusDays
+import org.openstrap.core.scores.clockTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.core.db.DayKeyMerge
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** Stored days as dates (item 17): the key, old keys read back as dates, and which row a date keeps. */
 class DayKeyTest {
     private val zones = listOf("Asia/Dubai", "Europe/London", "America/New_York", "Pacific/Auckland", "Asia/Kathmandu", "America/Santiago")
-        .map(ZoneId::of)
+        .map(TimeZone::of)
 
     @Test fun `a key is the date's UTC midnight, the same in every zone`() {
-        val d = LocalDate.of(2026, 11, 3)
-        assertEquals(Instant.parse("2026-11-03T00:00:00Z").epochSecond, DayKey.of(d))
+        val d = LocalDate(2026, 11, 3)
+        assertEquals(Instant.parse("2026-11-03T00:00:00Z").epochSeconds, DayKey.of(d))
         assertEquals(d, DayKey.date(DayKey.of(d)))
-        assertEquals(LocalDate.of(1969, 12, 31), DayKey.date(-1))
+        assertEquals(LocalDate(1969, 12, 31), DayKey.date(-1))
     }
 
     @Test fun `an old key comes back as its own date in the zone it was written in, every day of 2026`() {
         for (zone in zones) {
-            var d = LocalDate.of(2026, 1, 1)
+            var d = LocalDate(2026, 1, 1)
             while (d.year == 2026) {
                 assertEquals("$d in $zone", d, DayKey.fromLegacy(Days.start(d, zone), zone))
                 d = d.plusDays(1)
@@ -32,27 +38,27 @@ class DayKeyTest {
 
     @Test fun `a skipped midnight's first moment is that day`() {
         // Santiago springs forward at midnight on 6 September 2026: the day starts at 01:00.
-        val santiago = ZoneId.of("America/Santiago")
-        val d = LocalDate.of(2026, 9, 6)
-        assertEquals(java.time.LocalTime.of(1, 0), Instant.ofEpochSecond(Days.start(d, santiago)).atZone(santiago).toLocalTime())
+        val santiago = TimeZone.of("America/Santiago")
+        val d = LocalDate(2026, 9, 6)
+        assertEquals(LocalTime(1, 0), clockTime(Days.start(d, santiago), santiago))
         assertEquals(d, DayKey.fromLegacy(Days.start(d, santiago), santiago))
     }
 
     @Test fun `an old key from another zone rounds to the nearest midnight, a day off at 12 hours or more`() {
-        val d = LocalDate.of(2026, 1, 15)
+        val d = LocalDate(2026, 1, 15)
         // 9 hours: Dubai's midnight is 15:00 the day before in New York, which rounds up.
-        assertEquals(d, DayKey.fromLegacy(Days.start(d, ZoneId.of("Asia/Dubai")), ZoneId.of("America/New_York")))
+        assertEquals(d, DayKey.fromLegacy(Days.start(d, TimeZone.of("Asia/Dubai")), TimeZone.of("America/New_York")))
         // And New York's midnight is 09:00 in Dubai, which rounds down.
-        assertEquals(d, DayKey.fromLegacy(Days.start(d, ZoneId.of("America/New_York")), ZoneId.of("Asia/Dubai")))
+        assertEquals(d, DayKey.fromLegacy(Days.start(d, TimeZone.of("America/New_York")), TimeZone.of("Asia/Dubai")))
         // 13 hours: Auckland's midnight is 11:00 the day before in London.
-        assertEquals(d.minusDays(1), DayKey.fromLegacy(Days.start(d, ZoneId.of("Pacific/Auckland")), ZoneId.of("Europe/London")))
+        assertEquals(d.minusDays(1), DayKey.fromLegacy(Days.start(d, TimeZone.of("Pacific/Auckland")), TimeZone.of("Europe/London")))
         // Exactly 12 hours: noon rounds up, to the right date.
-        assertEquals(d, DayKey.fromLegacy(Days.start(d, ZoneId.of("+12:00")), ZoneId.of("UTC")))
+        assertEquals(d, DayKey.fromLegacy(Days.start(d, TimeZone.of("+12:00")), TimeZone.of("UTC")))
     }
 
     @Test fun `the dates in a span of moments are those whose midnight is in it`() {
-        val zone = ZoneId.of("Asia/Kathmandu")
-        val d = LocalDate.of(2026, 10, 30)
+        val zone = TimeZone.of("Asia/Kathmandu")
+        val d = LocalDate(2026, 10, 30)
         val midnight = Days.start(d, zone)
         assertEquals(d..d.plusDays(2), DayKey.datesIn(midnight, Days.start(d.plusDays(2), zone), zone))
         // From just after a midnight, that day's midnight isn't in it.

@@ -1,5 +1,9 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.core.scores.RecoveryEngine
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.today
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -29,14 +33,13 @@ import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
 import org.openstrap.app.data.MomentLead
-import org.openstrap.app.data.compute
-import org.openstrap.app.presentation.NotificationCopy
-import org.openstrap.app.presentation.StrapBands
-import org.openstrap.app.presentation.TimeOfDay
-import org.openstrap.app.presentation.WorkoutColors
-import org.openstrap.app.presentation.WorkoutWords
-import org.openstrap.app.presentation.chargeShown
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.NotificationCopy
+import org.openstrap.ui.presentation.StrapBands
+import org.openstrap.ui.presentation.TimeOfDay
+import org.openstrap.ui.presentation.WorkoutColors
+import org.openstrap.ui.presentation.WorkoutWords
+import org.openstrap.ui.presentation.chargeShown
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.scores.HeartZones
@@ -427,7 +430,7 @@ class StrapService : LifecycleService() {
     private suspend fun loadFigures(
         dao: HealthDao, settings: SettingsStore, strap: StrapController, readMoment: suspend () -> StrapMoment?,
     ): Figures {
-        val r = org.openstrap.core.scores.RecoveryEngine(dao).compute(java.time.LocalDate.now(), settings.profile.first())
+        val r = RecoveryEngine(dao).compute(today(), settings.profile.first())
         val sport = dao.appWorkoutsAll().maxByOrNull { it.start }?.sportType ?: Workouts.DEFAULT_SPORTS.first()
         val syncedAt = (strap.sync.value as? SyncState.Done)?.atEpochSeconds ?: figures.value?.syncedAt
         // A moment that can't be read leaves the notification on its numbers alone.
@@ -582,7 +585,7 @@ class StrapService : LifecycleService() {
 
     /** "Looks like you've stopped": the same notification, asking whether to end where the wearer stopped. */
     private fun stoppedNotification(r: WorkoutState.Recording, at: Long): Notification {
-        val time = TimeOfDay.format(at, java.time.ZoneId.systemDefault())
+        val time = TimeOfDay.format(at, phoneZone())
         val sport = Workouts.sportName(r.workout.sportType).lowercase()
         val text = getString(if (r.inCar) R.string.system_stopped_car_text else R.string.system_stopped_text, time, sport)
         return NotificationCompat.Builder(this, WorkoutNotification.CHANNEL)

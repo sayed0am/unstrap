@@ -1,15 +1,19 @@
 package org.openstrap.app.ui.dashboard
 
+import org.openstrap.ui.dashboard.InfoCopy
+import org.openstrap.ui.dashboard.WeekStory
+import org.openstrap.ui.dashboard.label
+import org.openstrap.core.scores.plusDays
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 
 /** The week story's pure parts (spec 4.2): days, totals, each day's line and the comparisons that exist. */
 class WeekStoryTest {
-    private val monday = LocalDate.of(2026, 10, 12)
+    private val monday = LocalDate(2026, 10, 12)
     private val week = monday..monday.plusDays(6)
 
     private fun days() = WeekStory.days(
@@ -57,7 +61,7 @@ class WeekStoryTest {
         assertEquals("Steps down 3% on the week before.", WeekStory.stepsChange(-3))
         assertEquals("Steps held steady on the week before.", WeekStory.stepsChange(0))
         assertEquals("steps a day, 12 to 18 Oct", WeekStory.label(week, Locale.UK))
-        assertEquals("steps a day, 28 Sep to 4 Oct", WeekStory.label(LocalDate.of(2026, 9, 28)..LocalDate.of(2026, 10, 4), Locale.US))
+        assertEquals("steps a day, 28 Sep to 4 Oct", WeekStory.label(LocalDate(2026, 9, 28)..LocalDate(2026, 10, 4), Locale.US))
     }
 
     @Test fun `no week story line uses an interpunct, semicolon or em dash`() {

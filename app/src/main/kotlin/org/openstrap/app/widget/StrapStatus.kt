@@ -1,14 +1,15 @@
 package org.openstrap.app.widget
 
-import org.openstrap.app.R
 import org.openstrap.app.i18n.PhoneStrings
-import org.openstrap.app.presentation.DayWords
-import org.openstrap.app.presentation.StrapBands
-import org.openstrap.app.presentation.TimeOfDay
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
+import org.openstrap.core.scores.Days
+import org.openstrap.ui.presentation.PhoneLocale
+import org.openstrap.ui.presentation.phoneLocale
+import org.openstrap.app.R
+import org.openstrap.ui.presentation.DayWords
+import org.openstrap.ui.presentation.StrapBands
+import org.openstrap.ui.presentation.TimeOfDay
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * The strap status line a widget shows in its top row (widgets spec 5). While all is well it is [Synced]: the button
@@ -78,7 +79,7 @@ fun strapStateChanged(
  * "Synced yesterday", the weekday within the week ("Synced Tuesday") and the date before that ("Synced Tue 21 Oct").
  */
 fun strapStatusLine(
-    status: StrapStatus, now: Long, zone: ZoneId, locale: Locale = Locale.getDefault(), strings: PhoneStrings = PhoneStrings.app,
+    status: StrapStatus, now: Long, zone: TimeZone, locale: PhoneLocale = phoneLocale(), strings: PhoneStrings = PhoneStrings.app,
 ): String = when (status) {
     StrapStatus.NotPaired -> strings.get(R.string.system_widget_status_not_paired)
     is StrapStatus.LowBattery -> strings.format(R.string.system_widget_status_low_battery, status.percent)
@@ -90,9 +91,9 @@ fun strapStatusLine(
 }
 
 /** When the last sync was, as the stale line says it after "Synced": "09:10" today, else by [DayWords.inSentence]. */
-internal fun syncedWhen(at: Long, now: Long, zone: ZoneId, locale: Locale): String {
-    val then = Instant.ofEpochSecond(at).atZone(zone).toLocalDate()
-    val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+internal fun syncedWhen(at: Long, now: Long, zone: TimeZone, locale: PhoneLocale): String {
+    val then = Days.date(at, zone)
+    val today = Days.date(now, zone)
     return if (then >= today) TimeOfDay.format(at, zone, locale = locale) else DayWords.inSentence(then, today, locale)
 }
 
@@ -100,5 +101,5 @@ internal fun syncedWhen(at: Long, now: Long, zone: ZoneId, locale: Locale): Stri
  * [date] as a widget says when something was, seen from [today], by [DayWords]: "Today", "Yesterday", the weekday
  * within the week ("Tuesday") and the date before that ("Tue 21 Oct"). A day after [today] reads "Today".
  */
-fun recentDay(date: LocalDate, today: LocalDate, locale: Locale = Locale.getDefault()): String =
+fun recentDay(date: LocalDate, today: LocalDate, locale: PhoneLocale = phoneLocale()): String =
     DayWords.relative(minOf(date, today), today, locale)

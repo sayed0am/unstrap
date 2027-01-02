@@ -1,5 +1,10 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.Strength
+import org.openstrap.core.scores.Phase
+import kotlin.time.Clock
+import org.openstrap.core.scores.phoneZone
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -37,19 +42,17 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.unit.ColorProvider
-import java.time.Instant
-import java.time.ZoneId
 import org.openstrap.app.MainActivity
 import org.openstrap.app.R
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.Units
-import org.openstrap.app.presentation.WorkoutColors
+import org.openstrap.core.workout.WorkoutState
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.Units
+import org.openstrap.ui.presentation.WorkoutColors
 import org.openstrap.ui.drawing.GlowMood
-import org.openstrap.app.ui.glow.draw.drawIcon
+import org.openstrap.app.ui.draw.drawIcon
 import org.openstrap.ui.drawing.heroStyle
-import org.openstrap.app.ui.glow.draw.renderToBitmap
+import org.openstrap.app.ui.draw.renderToBitmap
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.ControlSurface
 import org.openstrap.ui.theme.Ink
@@ -73,10 +76,10 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
 
     /** The debug gallery's sample, Moment's recording card too. */
     internal fun sampleShown(): Shown {
-        val idle = WidgetSamples.start(Instant.now(), ZoneId.systemDefault())
+        val idle = WidgetSamples.start(Clock.System.now(), phoneZone())
         // The debug gallery's recording sample: a walk 24 minutes in at 112 bpm, zone 2.
         val model = if (WidgetRefresh.recordingOverride) {
-            idle.copy(recording = WidgetSamples.recording(Instant.now(), ZoneId.systemDefault()))
+            idle.copy(recording = WidgetSamples.recording(Clock.System.now(), phoneZone()))
         } else idle
         return Shown(model, GlowMood.Day)
     }
@@ -98,11 +101,11 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
             val recording = (read.state as? WorkoutState.Recording)?.let { r ->
                 val w = r.workout
                 val bpm = read.bpm.takeIf { !r.paused }
-                val now = data.now.epochSecond
+                val now = data.now.epochSeconds
                 StartRecordingInput(
                     w.sportType, w.start, WorkoutRecorder.activeSeconds(w, now), r.paused,
                     bpm = bpm, zone = WorkoutRecorder.liveZone(bpm, r.maxHeartRate, read.zones),
-                    resting = r.resting || r.phase(now) is org.openstrap.core.scores.Phase.Rest,
+                    resting = r.resting || r.phase(now) is Phase.Rest,
                     asking = r.endPrompt != null,
                     figures = recordingFigures(r, WorkoutRecorder.activeSeconds(w, now), read.live),
                 )
@@ -121,17 +124,17 @@ class StartWidget : LoadingWidget<StartWidget.Shown>(WidgetKind.Start) {
 internal fun recordingFigures(r: WorkoutState.Recording, active: Long, live: LiveWorkoutFigures?): List<Pair<String, String>> {
     val s = org.openstrap.ui.words.Strings.app
     val kcal = live?.activeKcal?.toInt()?.toString() to s.get(Res.string.workout_live_figure_active_kcal)
-    val meters = r.workout.distanceMeters?.takeIf { it >= org.openstrap.app.presentation.Units.SHOWN_FROM_METERS }
+    val meters = r.workout.distanceMeters?.takeIf { it >= org.openstrap.ui.presentation.Units.SHOWN_FROM_METERS }
     val all = when {
         r.strength -> listOf(
             r.setsCounted.toString() to s.get(Res.string.workout_live_figure_sets),
-            org.openstrap.core.scores.Strength.kgLifted(r.sets)?.let { org.openstrap.core.scores.Strength.kgText(it) } to
+            Strength.kgLifted(r.sets)?.let { Strength.kgText(it) } to
                 s.get(Res.string.workout_live_figure_kg_lifted),
             kcal,
         )
         meters != null -> listOf(
             Units.major(meters, Units.Precision.Workout) + " " + Units.majorUnit(s) to s.get(Res.string.workout_live_figure_distance),
-            org.openstrap.app.presentation.Pace.clock(
+            org.openstrap.ui.presentation.Pace.clock(
                 active / (meters / METERS_PER_KM_D),
             ) to s.get(Res.string.workout_live_figure_avg_pace),
             kcal,
@@ -501,7 +504,7 @@ private fun ZoneChip(zone: Int, label: String, f: WidgetFrame) {
 private fun Timer(r: StartRecording, sp: Float, line: Float? = null) {
     val context = LocalContext.current
     val views = RemoteViews(context.packageName, R.layout.widget_chronometer).apply {
-        val base = StartRecording.chronometerBase(SystemClock.elapsedRealtime(), System.currentTimeMillis(), r)
+        val base = StartRecording.chronometerBase(SystemClock.elapsedRealtime(), nowMillis(), r)
         setChronometer(R.id.widget_chronometer, base, null, !r.paused)
         setTextViewTextSize(R.id.widget_chronometer, TypedValue.COMPLEX_UNIT_SP, sp)
     }

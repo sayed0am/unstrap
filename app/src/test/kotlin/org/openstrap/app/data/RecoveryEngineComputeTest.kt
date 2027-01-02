@@ -1,10 +1,17 @@
 package org.openstrap.app.data
 
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import org.openstrap.core.scores.plusDays
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.minusDays
+import kotlin.time.Instant
+import kotlinx.datetime.toLocalDateTime
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.toKotlinLocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -36,7 +43,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class RecoveryEngineComputeTest {
-    private val zone = ZoneId.of("Europe/Berlin")
+    private val zone = TimeZone.of("Europe/Berlin")
 
     @get:Rule val zoneRule = ZoneRule(zone)
 
@@ -46,18 +53,18 @@ class RecoveryEngineComputeTest {
     @After fun close() = db.close()
 
     /** The day scored: a year before any day the suite runs on, so its age differs from today's. */
-    private val date = LocalDate.of(2025, 12, 30)
+    private val date = LocalDate(2025, 12, 30)
     private val nights = 21
 
-    private fun at(d: LocalDate, t: LocalTime) = d.atTime(t).atZone(zone).toEpochSecond()
+    private fun at(d: LocalDate, t: LocalTime) = d.atTime(t).epochSeconds(zone)
 
     private suspend fun seed() {
         val first = date.minusDays(nights.toLong())
         val sleeps = (0 until nights).map { k ->
             val wake = first.plusDays(k + 1L)
-            val start = at(wake.minusDays(1), LocalTime.of(23, 0))
+            val start = at(wake.minusDays(1), LocalTime(23, 0))
             SleepSession(
-                start, at(wake, LocalTime.of(7, 0)), DayKey.of(wake), nap = false, score = 80,
+                start, at(wake, LocalTime(7, 0)), DayKey.of(wake), nap = false, score = 80,
                 deepMinutes = 90, lightMinutes = 300, remMinutes = 90, awakeMinutes = 0, wakeCount = 0,
             )
         }
@@ -73,15 +80,15 @@ class RecoveryEngineComputeTest {
             },
         )
         fun asleep(t: Long) = sleeps.any { t in it.start until it.end }
-        val from = at(first, LocalTime.MIDNIGHT)
-        val to = at(date, LocalTime.of(20, 0))
+        val from = at(first, LocalTime(0, 0))
+        val to = at(date, LocalTime(20, 0))
         val hr = ArrayList<HeartRateSample>()
         val activity = ArrayList<ActivityMinute>()
         val stress = ArrayList<StressSample>()
         var t = from
         while (t < to) {
             val i = ((t - from) / 60).toInt()
-            val hour = java.time.Instant.ofEpochSecond(t).atZone(zone).hour
+            val hour = Instant.fromEpochSeconds(t).toLocalDateTime(zone).hour
             val walking = !asleep(t) && hour == 17
             hr += HeartRateSample(t, if (asleep(t)) 50 + i % 7 else if (walking) 115 + i % 10 else 68 + i % 9)
             val steps = when {
@@ -105,14 +112,14 @@ class RecoveryEngineComputeTest {
 
     @Test fun `a day is scored from a real database`() = runTest {
         seed()
-        val now = at(date, LocalTime.of(20, 0))
+        val now = at(date, LocalTime(20, 0))
         val r = RecoveryEngine(dao).compute(date, profile(birthYear = 1986), zone, now)
 
         // Tonight's sleep started the evening before and ended on the scored morning.
         val tonight = requireNotNull(r.tonight)
-        assertEquals(at(date.minusDays(1), LocalTime.of(23, 0)), tonight.start)
-        assertEquals(at(date, LocalTime.of(7, 0)), tonight.end)
-        assertEquals(date.atStartOfDay(zone).toEpochSecond(), tonight.day)
+        assertEquals(at(date.minusDays(1), LocalTime(23, 0)), tonight.start)
+        assertEquals(at(date, LocalTime(7, 0)), tonight.end)
+        assertEquals(Days.start(date, zone), tonight.day)
         assertEquals(480, tonight.asleepMinutes)
         // No HRV that night: the night has none, and its resting HR still comes from its heart rate.
         assertNull(tonight.hrv)
@@ -126,7 +133,7 @@ class RecoveryEngineComputeTest {
         // Recovery's usual: the 13 scored mornings of the last 30 days, each at 83 (today's is withheld).
         assertEquals(History.Normal(83f, 83f, 83f, 13), r.readinessUsual)
         // No sleep-apnea summaries are stored, so a week without disturbances and no band.
-        assertEquals((6 downTo 0).map { date.minusDays(it.toLong()).toKotlinLocalDate() to null }, r.disturbancesWeek)
+        assertEquals((6 downTo 0).map { date.minusDays(it.toLong()) to null }, r.disturbancesWeek)
         assertNull(r.disturbancesUsual)
         // Charge as last night began, at 23:00.
         assertEquals(46.11f, requireNotNull(r.charge.atBedtime), 0.01f)

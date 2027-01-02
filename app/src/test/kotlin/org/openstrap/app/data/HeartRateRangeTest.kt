@@ -1,6 +1,6 @@
 package org.openstrap.app.data
 
-import java.time.ZoneOffset
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class HeartRateRangeTest {
-    @get:Rule val zoneRule = ZoneRule(ZoneOffset.UTC)
+    @get:Rule val zoneRule = ZoneRule(TimeZone.UTC)
 
     private val db = inMemoryDb()
     private val dao = db.healthDao()

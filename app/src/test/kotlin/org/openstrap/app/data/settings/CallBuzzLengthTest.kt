@@ -1,5 +1,6 @@
 package org.openstrap.app.data.settings
 
+import org.openstrap.ui.presentation.label
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

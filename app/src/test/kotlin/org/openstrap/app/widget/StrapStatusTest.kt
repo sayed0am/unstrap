@@ -1,8 +1,9 @@
 package org.openstrap.app.widget
 
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
+import kotlinx.datetime.atTime
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,8 +13,8 @@ import org.junit.Test
 
 /** Widgets spec 5: each state, the order they win in, the 15% and 7 hour edges, and the words. */
 class StrapStatusTest {
-    private val zone: ZoneId = ZoneOffset.UTC
-    private val now = LocalDate.of(2026, 10, 23).atTime(12, 0).atZone(zone).toEpochSecond()
+    private val zone: TimeZone = TimeZone.UTC
+    private val now = LocalDate(2026, 10, 23).atTime(12, 0).epochSeconds(zone)
     private val fresh = now - 600
     private val old = now - 8 * 3600
 

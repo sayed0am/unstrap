@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.ui.workout.liveGlance
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import java.lang.reflect.Proxy
@@ -25,7 +26,7 @@ import org.junit.runner.RunWith
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile

@@ -1,5 +1,7 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.inProgress
+import org.openstrap.core.workout.WorkoutState
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -13,7 +15,7 @@ import kotlinx.coroutines.launch
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.presentation.sportName
+import org.openstrap.ui.presentation.sportName
 import org.openstrap.core.scores.Workouts
 
 /**

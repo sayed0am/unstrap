@@ -1,14 +1,21 @@
 package org.openstrap.app.ui.workout
 
-import java.time.LocalDate
-import java.time.ZoneOffset
+import org.openstrap.ui.workout.EffectFigures
+import org.openstrap.ui.workout.SummaryCopy
+import org.openstrap.ui.workout.WorkoutDetailCopy
+import org.openstrap.ui.workout.WorkoutFact
+import kotlinx.datetime.atTime
+import org.openstrap.core.scores.minusDays
+import kotlinx.datetime.TimeZone
+import org.openstrap.core.scores.epochSeconds
+import kotlinx.datetime.LocalDate
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.workout.WorkoutDetailCopy.Effort
+import org.openstrap.ui.workout.WorkoutDetailCopy.Effort
 
 /** The page of a past workout: its sentence, facts, heart rate drop and the (i) on Load (spec 6.3). */
 class WorkoutDetailCopyTest {
@@ -88,14 +95,14 @@ class WorkoutDetailCopyTest {
     }
 
     @Test fun `the day is relative when close, with the year when it's another`() {
-        val today = LocalDate.of(2026, 10, 24)
-        fun at(d: LocalDate) = d.atTime(18, 0).toEpochSecond(ZoneOffset.UTC)
-        assertEquals("Today", WorkoutDetailCopy.day(at(today), today, ZoneOffset.UTC, Locale.UK))
-        assertEquals("Yesterday", WorkoutDetailCopy.day(at(today.minusDays(1)), today, ZoneOffset.UTC, Locale.UK))
+        val today = LocalDate(2026, 10, 24)
+        fun at(d: LocalDate) = d.atTime(18, 0).epochSeconds(TimeZone.UTC)
+        assertEquals("Today", WorkoutDetailCopy.day(at(today), today, TimeZone.UTC, Locale.UK))
+        assertEquals("Yesterday", WorkoutDetailCopy.day(at(today.minusDays(1)), today, TimeZone.UTC, Locale.UK))
         // Within the week the weekday, as every day word reads, then the date.
-        assertEquals("Wednesday", WorkoutDetailCopy.day(at(LocalDate.of(2026, 10, 21)), today, ZoneOffset.UTC, Locale.UK))
-        assertEquals("Fri 16 Oct", WorkoutDetailCopy.day(at(LocalDate.of(2026, 10, 16)), today, ZoneOffset.UTC, Locale.UK))
-        assertEquals("Fri 24 Oct 2025", WorkoutDetailCopy.day(at(LocalDate.of(2025, 10, 24)), today, ZoneOffset.UTC, Locale.UK))
+        assertEquals("Wednesday", WorkoutDetailCopy.day(at(LocalDate(2026, 10, 21)), today, TimeZone.UTC, Locale.UK))
+        assertEquals("Fri 16 Oct", WorkoutDetailCopy.day(at(LocalDate(2026, 10, 16)), today, TimeZone.UTC, Locale.UK))
+        assertEquals("Fri 24 Oct 2025", WorkoutDetailCopy.day(at(LocalDate(2025, 10, 24)), today, TimeZone.UTC, Locale.UK))
     }
 
     @Test fun `facts leave out what there's nothing to say about`() {

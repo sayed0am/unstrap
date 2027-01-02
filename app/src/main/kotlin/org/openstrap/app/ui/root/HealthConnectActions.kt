@@ -3,6 +3,7 @@
 
 package org.openstrap.app.ui.root
 
+import android.provider.DocumentsContract
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,9 +27,6 @@ import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.health.HcState
 import org.openstrap.app.health.HealthConnectChecks
 import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.ui.device.BackupCopy
-import org.openstrap.app.ui.device.PickBackup
-import org.openstrap.app.ui.device.SaveBackup
 import org.openstrap.app.ui.device.text
 import org.openstrap.core.catching
 import org.openstrap.ui.device.DeviceViewModel
@@ -211,7 +209,14 @@ internal fun rememberBackupActions(deviceVm: DeviceViewModel): BackupActions {
     return BackupActions(
         saveCopy = { csvLauncher.launch("openstrap-export.zip") },
         chooseFolder = folderLauncher::launch,
-        turnOn = { folderLauncher.launch(BackupCopy.DOCUMENTS) },
+        turnOn = { folderLauncher.launch(BACKUP_START) },
         restore = restoreLauncher::launch,
     )
 }
+
+/**
+ * Where the folder picker opens when backup is first turned on. The top of the phone's storage can't be chosen
+ * ("Can't use this folder"), Documents can, and a folder made inside it too.
+ */
+private val BACKUP_START: Uri
+    get() = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents")

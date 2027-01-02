@@ -5,6 +5,11 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.app.ui.firmware.text
+import org.openstrap.core.scores.nowSeconds
+import org.openstrap.app.update.UpdateCopy
+import org.openstrap.app.ui.device.healthConnectSummary
+import org.openstrap.core.scores.phoneZone
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,24 +41,21 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import java.time.ZoneId
-import kotlinx.datetime.toJavaDayOfWeek
-import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.data.SampleData
-import org.openstrap.app.data.settings.age
-import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.settings.age
+import org.openstrap.core.workout.WorkoutState
 import org.openstrap.app.device.appLabel
-import org.openstrap.app.presentation.StartSport
-import org.openstrap.app.presentation.WeightCopy
-import org.openstrap.app.ui.alarms.AlarmsScreen
-import org.openstrap.app.ui.alarms.BedtimeBuzzScreen
-import org.openstrap.app.ui.alarms.HealthAlertsScreen
-import org.openstrap.app.ui.alarms.MoveReminderPage
+import org.openstrap.ui.presentation.StartSport
+import org.openstrap.ui.presentation.WeightCopy
+import org.openstrap.ui.alarms.AlarmsScreen
+import org.openstrap.ui.alarms.BedtimeBuzzScreen
+import org.openstrap.ui.alarms.HealthAlertsScreen
+import org.openstrap.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.alarms.PhoneAlertsScreen
-import org.openstrap.app.ui.alarms.bedtimeSummary
+import org.openstrap.ui.alarms.bedtimeSummary
 import org.openstrap.ui.parts.GrowFromButton
 import org.openstrap.ui.parts.GrowProgress
 import org.openstrap.ui.parts.ListDetail
@@ -61,33 +63,34 @@ import org.openstrap.ui.parts.NavRailWidth
 import org.openstrap.ui.parts.OledSurfaces
 import org.openstrap.ui.parts.PushContent
 import org.openstrap.ui.parts.SidePaneWidth
-import org.openstrap.app.ui.dashboard.StrapView
-import org.openstrap.app.ui.device.AppShortcutsPage
-import org.openstrap.app.ui.device.AppearancePage
-import org.openstrap.app.ui.device.BackupPage
-import org.openstrap.app.ui.device.DeletedSleepPage
-import org.openstrap.app.ui.device.DeviceScreen
-import org.openstrap.app.ui.device.DiagnosticsScreen
+import org.openstrap.ui.dashboard.StrapView
+import org.openstrap.ui.device.AppShortcutsPage
+import org.openstrap.ui.device.AppearancePage
+import org.openstrap.ui.device.BackupPage
+import org.openstrap.ui.device.DeletedSleepPage
+import org.openstrap.ui.device.DeviceScreen
+import org.openstrap.ui.device.DiagnosticsScreen
 import org.openstrap.app.ui.device.HC_STORE_FAILED
 import org.openstrap.app.ui.device.HealthConnectPage
-import org.openstrap.app.ui.device.ProfileScreen
-import org.openstrap.app.ui.device.ShortcutList
-import org.openstrap.app.ui.device.ShortcutLook
-import org.openstrap.app.ui.device.SleepGoalSheet
+import org.openstrap.ui.device.ProfileScreen
+import org.openstrap.ui.device.ShortcutList
+import org.openstrap.ui.device.ShortcutLook
+import org.openstrap.ui.device.SleepGoalSheet
 import org.openstrap.app.ui.device.UpdatesPage
-import org.openstrap.app.ui.device.WorkoutSettingsScreen
-import org.openstrap.app.ui.device.YouPage
+import org.openstrap.ui.device.WorkoutSettingsScreen
+import org.openstrap.ui.device.YouPage
 import org.openstrap.app.ui.device.installHealthConnect
 import org.openstrap.app.ui.device.openHealthConnect
 import org.openstrap.app.ui.device.rememberHealthConnectAvailability
-import org.openstrap.app.ui.firmware.FirmwareScreen
-import org.openstrap.app.ui.firmware.ZeppAccountScreen
+import org.openstrap.ui.firmware.FirmwareScreen
+import org.openstrap.ui.firmware.ZeppAccountScreen
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.SportIcons
-import org.openstrap.app.ui.weight.WeightActions
-import org.openstrap.app.ui.weight.WeightPage
-import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.ui.weight.WeightActions
+import org.openstrap.ui.weight.WeightPage
+import org.openstrap.ui.words.*
+import org.openstrap.ui.workout.sportFamilyColor
 import org.openstrap.app.update.Releases
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.sleepNeed
@@ -97,7 +100,6 @@ import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
 import org.openstrap.ui.root.AppRootViewModel
-import org.openstrap.ui.words.*
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -239,8 +241,10 @@ private fun StrapPage(
             onApps = { open(Page.AppBuzz) }, onBack = close,
         )
         Page.AppBuzz -> AppBuzzPage(container, padding, close)
-        Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
-        Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
+        Page.Firmware -> FirmwareScreen(
+            hooks.firmwareVm, { it.text() }, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) },
+        )
+        Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, ZeppWebSignIn, padding, onBack = close)
         else -> Unit
     }
 }
@@ -266,11 +270,11 @@ private fun DataPage(
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
         }
         Page.GoalsAndBests, Page.AllBadges, Page.WeeklyRecap ->
-            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay.toJavaDayOfWeek(), padding, open, close)
+            RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
-            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today?.toJavaLocalDate(),
+            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today,
         )
         Page.Weight -> {
             val context = LocalContext.current
@@ -361,6 +365,8 @@ private fun YouPageHost(
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
     val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
     val weighIns by hooks.rootVm.weighIns.collectAsStateWithLifecycle()
+    // Read again whenever one changes, so "today" and "yesterday" follow the last one.
+    val now = remember(hcAuto, updates) { nowSeconds() }
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -372,7 +378,7 @@ private fun YouPageHost(
         profile, goals, Recovery.sleepNeed(profile.age(), profile.sleepNeedMinutes), log.size, padding,
         onProfile = { open(Page.Profile) },
         weightLine = weighIns?.let {
-            WeightCopy(it.imperial, it.today.toJavaLocalDate(), ZoneId.systemDefault()).youLine(it.entries.firstOrNull())
+            WeightCopy(it.imperial, it.today, phoneZone()).youLine(it.entries.firstOrNull())
         },
         onWeight = { open(Page.Weight) },
         maxHeartRate = youMaxHr,
@@ -386,15 +392,14 @@ private fun YouPageHost(
         onAppearance = { open(Page.Appearance) },
         appShortcutCount = appShortcuts.size,
         onAppShortcuts = { open(Page.AppShortcuts) },
-        healthConnectAuto = hcAuto,
-        healthConnectAvailability = hcAvailability,
+        healthConnect = healthConnectSummary(hcAuto, now, phoneZone(), availability = hcAvailability),
         onHealthConnect = { open(Page.HealthConnect) },
         backup = backup,
         onBackup = { open(Page.Backup) },
         deletedSleep = deletedSleep.size,
         onDeletedSleep = { open(Page.DeletedSleep) },
-        updates = updates,
-        installedVersion = container.updater.installed,
+        updates = UpdateCopy.summary(updates, container.updater.installed, now),
+        version = BuildConfig.VERSION_NAME,
         updateWaiting = updateWaiting,
         onUpdates = { open(Page.Updates) },
         onDiagnostics = { open(Page.Diagnostics) },
@@ -437,7 +442,7 @@ private fun StrapPageHost(
         if (connection is ConnectionState.Connected && alarmsState.most == null && !alarmsState.busy) alarms.refresh()
     }
     DeviceScreen(
-        hooks.deviceVm, container.companion, padding, requestBluetooth, alarmsState, account != null, lastSeen,
+        hooks.deviceVm, rememberStrapSetup(container.companion), padding, requestBluetooth, alarmsState, account != null, lastSeen,
         onAlarms = { open(Page.Alarms) },
         onPhoneAlerts = { open(Page.PhoneAlerts) },
         onHealthAlerts = { open(Page.HealthAlerts) },

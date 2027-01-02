@@ -1,5 +1,7 @@
 package org.openstrap.app.presentation
 
+import org.openstrap.ui.presentation.LoadBand
+import org.openstrap.ui.presentation.LoadBands
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.core.scores.WorkoutLoadBand

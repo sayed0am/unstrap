@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import org.openstrap.core.workout.WorkoutState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.testing.appWorkout

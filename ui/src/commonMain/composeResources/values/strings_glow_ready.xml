@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Starting a workout: Choose (the sports, search and your usual) and Ready (the goal and plan cards), in
-  ui/glow/ChooseScreen.kt, ReadyScreen.kt, ReadyCardio.kt and ReadyPlans.kt. The sport names and the rest of Ready's
+  ui/workout/ChooseScreen.kt, ReadyScreen.kt, ReadyCardio.kt and ReadyPlans.kt. The sport names and the rest of Ready's
   words come from the workout copy.
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">

@@ -1,5 +1,7 @@
 package org.openstrap.app.health
 
+import kotlinx.datetime.toKotlinTimeZone
+import org.openstrap.core.scores.DayKey
 import android.content.Context
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
@@ -17,7 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.DayKey
 import org.openstrap.app.testing.ZoneRule
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.DailyCaloriesRow
@@ -78,7 +79,7 @@ class HealthConnectDayKeyTest {
         for (zone in zones) for (date in dates) {
             val row = DailyCaloriesRow(date.toKotlinLocalDate(), 0, 2200f, 500f, 1650f, 1440, false, 100f, 150f, List(24) { "1" }.joinToString(","))
             val m = midnight(date, zone)
-            assertEquals("$date in $zone", "total:$m", CalorieRecords.dayTotals(listOf(row), zone, m + 3 * 86_400).single().id)
+            assertEquals("$date in $zone", "total:$m", CalorieRecords.dayTotals(listOf(row), zone.toKotlinTimeZone(), m + 3 * 86_400).single().id)
         }
     }
 
@@ -116,7 +117,7 @@ class HealthConnectDayKeyTest {
                 metadata = Metadata.autoRecorded(Device(type = Device.TYPE_FITNESS_BAND)),
             ),
         )
-        assertEquals(DayKey.of(d), dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2).single().day)
+        assertEquals(DayKey.of(d.toKotlinLocalDate()), dao.sleepSessionsOnce(0, Long.MAX_VALUE / 2).single().day)
     }
 
     /** Health Connect holding [held], each written by OpenStrap, where [readable] false refuses the read of its own. */

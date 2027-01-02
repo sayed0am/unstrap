@@ -143,7 +143,7 @@ The strap's protocol was worked out from the Zepp app by static analysis, then t
 ./gradlew :core:jvmTest :ui:testAndroidHostTest :protocol:jvmTest :straps:heartrate:jvmTest :app:testDebugUnitTest :app:assembleDebug
 ```
 
-You need JDK 21 and the Android SDK. `core/` is what the app asks of any strap. `ui/` is what both phones show, only view models so far. `protocol/` is the Helio Strap (auth, encryption, sync and parsers) with a simulated strap for tests, and `straps/` holds the others. All three run on Android and iPhone. To add a strap, read [adding-a-strap.md](docs/adding-a-strap.md). `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
+You need JDK 21 and the Android SDK. `core/` is what the app asks of any strap. `ui/` is what both phones show. `protocol/` is the Helio Strap (auth, encryption, sync and parsers) with a simulated strap for tests, and `straps/` holds the others. All three run on Android and iPhone. To add a strap, read [adding-a-strap.md](docs/adding-a-strap.md). `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 
 To try it without a strap, build a demo copy that installs beside the real app and fill it with three weeks of sample data:
 

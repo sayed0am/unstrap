@@ -1,5 +1,6 @@
 package org.openstrap.app.testing
 
+import kotlin.time.Duration.Companion.hours
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -9,12 +10,11 @@ import org.junit.Test
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import java.io.File
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import java.util.Locale
-import java.util.TimeZone
+import java.util.TimeZone as JavaTimeZone
 
 /** The shared test helpers do what their KDoc says. */
 class TestKitTest {
@@ -25,26 +25,26 @@ class TestKitTest {
 
     @Test
     fun rulesPutTheDefaultsBack() {
-        val zoneBefore = TimeZone.getDefault()
+        val zoneBefore = JavaTimeZone.getDefault()
         val localeBefore = Locale.getDefault()
         var inside: Pair<String, Locale>? = null
         val body = object : Statement() {
             override fun evaluate() {
-                inside = TimeZone.getDefault().id to Locale.getDefault()
+                inside = JavaTimeZone.getDefault().id to Locale.getDefault()
             }
         }
-        ZoneRule(ZoneId.of("Asia/Tokyo")).apply(LocaleRule(Locale.FRANCE).apply(body, Description.EMPTY), Description.EMPTY).evaluate()
+        ZoneRule(TimeZone.of("Asia/Tokyo")).apply(LocaleRule(Locale.FRANCE).apply(body, Description.EMPTY), Description.EMPTY).evaluate()
         assertEquals("Asia/Tokyo" to Locale.FRANCE, inside)
-        assertEquals(zoneBefore, TimeZone.getDefault())
+        assertEquals(zoneBefore, JavaTimeZone.getDefault())
         assertEquals(localeBefore, Locale.getDefault())
     }
 
     @Test
     fun fixedClockMovesOnlyWhenAsked() {
-        val c = FixedClock(Instant.parse("2026-03-29T23:30:00Z"), ZoneId.of("Europe/London"))
-        assertEquals(LocalDate.of(2026, 3, 30), c.today)
-        assertEquals(c.instant, Instant.now(c.clock))
-        c.advance(Duration.ofHours(1))
+        val c = FixedClock(Instant.parse("2026-03-29T23:30:00Z"), TimeZone.of("Europe/London"))
+        assertEquals(LocalDate(2026, 3, 30), c.today)
+        assertEquals(c.instant, c.phoneClock.now())
+        c.advance(1.hours)
         assertEquals(1_774_830_600L, c.now)
     }
 

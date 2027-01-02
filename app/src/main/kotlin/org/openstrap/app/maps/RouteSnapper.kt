@@ -1,5 +1,7 @@
 package org.openstrap.app.maps
 
+import org.openstrap.core.phone.RouteRoads
+import org.openstrap.core.scores.rounded
 import android.util.Log
 import kotlin.math.cos
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,43 +22,32 @@ class RouteSnapper(
     private val tiles: RoadTiles,
     private val work: CoroutineDispatcher = Dispatchers.Default,
     private val log: (String) -> Unit = { Log.i(TAG, it) },
-) {
-    /** What came of matching a route. */
-    sealed interface Outcome {
-        /** The route along the roads, timed as the track is, so it colours by heart rate zone as the track does. */
-        data class Snapped(val line: List<Route.Point>) : Outcome
-
-        /** Too little of it lies along mapped roads (a field, a track), or it covers too large an area. */
-        data object NotOnRoads : Outcome
-
-        /** The roads couldn't be read: offline, say. Tried again the next time. */
-        data object Failed : Outcome
-    }
-
+) : RouteRoads {
     private val lock = Mutex()
-    private val done = object : LinkedHashMap<Key, Outcome>(CACHED, LOAD, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Outcome>?) = size > CACHED
+    private val done = object : LinkedHashMap<Key, RouteRoads.Outcome>(CACHED, LOAD, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, RouteRoads.Outcome>?) = size > CACHED
     }
 
     private data class Key(val first: Long, val last: Long, val size: Int, val lat: Double, val lon: Double)
 
     /** [route], the stored fixes, along the roads. One route at a time, each worked out once. */
-    suspend fun snap(route: List<Route.Point>): Outcome = lock.withLock {
-        val first = route.firstOrNull() ?: return@withLock Outcome.NotOnRoads
+    override suspend fun snap(route: List<Route.Point>): RouteRoads.Outcome = lock.withLock {
+        val first = route.firstOrNull() ?: return@withLock RouteRoads.Outcome.NotOnRoads
         val key = Key(first.t, route.last().t, route.size, first.lat, first.lon)
         done[key]?.let { return@withLock it }
         val outcome = catching { withContext(work) { match(route) } }
             .onFailure { log("route along roads: not worked out: $it") }
-            .getOrDefault(Outcome.Failed)
-        if (outcome != Outcome.Failed) done[key] = outcome
+            .getOrDefault(RouteRoads.Outcome.Failed)
+        if (outcome != RouteRoads.Outcome.Failed) done[key] = outcome
         outcome
     }
 
-    private suspend fun match(route: List<Route.Point>): Outcome {
+    private suspend fun match(route: List<Route.Point>): RouteRoads.Outcome {
         val track = Route.track(route)
         val area = track.takeIf { Route.mappable(it) }?.let(::tilesAround)
         val m = area?.let { (xs, ys) -> matched(track, xs, ys) }
-        return if (m != null && m.onRoads >= MIN_ON_ROADS && Route.mappable(m.line)) Outcome.Snapped(m.line) else Outcome.NotOnRoads
+        val along = m != null && m.onRoads >= MIN_ON_ROADS && Route.mappable(m.line)
+        return if (along) RouteRoads.Outcome.Snapped(m.line) else RouteRoads.Outcome.NotOnRoads
     }
 
     /** The tiles [track] and [PAD_M] around it lie in, columns by rows, or null when that is more than [MAX_TILES]. */
@@ -74,7 +65,7 @@ class RouteSnapper(
         val roads = tiles.roads(xs, ys).flatMap { (at, layer) -> roadsOf(layer, at.first, at.second, frame) }
         val graph = RoadGraph.build(roads, Corridor(track.map { frame.east(it.lon) to frame.north(it.lat) }, CORRIDOR_M))
         return RoadMatcher.match(graph, frame, track)?.also { m ->
-            log("route along roads: ${graph.edges} road pieces near it, ${Math.round(m.onRoads * PERCENT)} % of it on them")
+            log("route along roads: ${graph.edges} road pieces near it, ${rounded(m.onRoads * PERCENT)} % of it on them")
         }
     }
 

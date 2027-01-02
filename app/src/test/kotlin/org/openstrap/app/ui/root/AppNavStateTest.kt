@@ -6,16 +6,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.NavRequest
-import org.openstrap.app.ui.dashboard.Detail
-import org.openstrap.app.presentation.Metric
-import org.openstrap.app.ui.dashboard.Reselect
-import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.dashboard.TabNav
-import java.time.LocalDate
+import org.openstrap.ui.dashboard.Detail
+import org.openstrap.ui.presentation.Metric
+import org.openstrap.ui.dashboard.Reselect
+import org.openstrap.ui.dashboard.Score
+import org.openstrap.ui.dashboard.TabNav
+import kotlinx.datetime.LocalDate
 
 /** Where the app is, and what back, the tabs and the requests do to it (audit A1 and A7). */
 class AppNavStateTest {
-    private val day = LocalDate.of(2026, 10, 23)
+    private val day = LocalDate(2026, 10, 23)
 
     /**
      * Back as the screens' own handlers answer it before the split: each enabled handler in composition order, the
