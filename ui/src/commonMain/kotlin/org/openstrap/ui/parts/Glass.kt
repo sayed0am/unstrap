@@ -1,5 +1,6 @@
 package org.openstrap.ui.parts
 
+import androidx.compose.ui.input.pointer.pointerInput
 import org.openstrap.ui.theme.Corner
 import org.openstrap.ui.theme.Space
 import org.openstrap.ui.theme.Greys
@@ -135,8 +136,9 @@ fun GlassOverlay(host: GlassHost, haze: dev.chrisbanes.haze.HazeState) {
                     },
                 contentAlignment = if (layer.sheet) Alignment.BottomCenter else Alignment.Center,
             ) {
-                // The panel takes its own taps, so tapping it doesn't dismiss.
-                Box(Modifier.clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}) {
+                // The panel takes its own touches, so a tap on it doesn't dismiss. Not a click: to a screen reader the whole
+                // sheet would then be one button.
+                Box(Modifier.pointerInput(Unit) {}) {
                     layer.content.value()
                 }
             }

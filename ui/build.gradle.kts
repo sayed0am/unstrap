@@ -60,6 +60,10 @@ kotlin {
             // The iPhone's swipe back.
             implementation(libs.navigationevent.compose)
         }
+        // The sample screens' database (samples/), only in the simulator.
+        iosSimulatorArm64Main.dependencies {
+            implementation(libs.sqlite.bundled)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)

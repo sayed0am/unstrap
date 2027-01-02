@@ -10,6 +10,7 @@ import org.openstrap.core.strap.BluetoothLink
 import org.openstrap.core.strap.StrapKinds
 import org.openstrap.straps.pretendhelio.PretendHelio
 import org.openstrap.straps.pretendhelio.WornHistory
+import org.openstrap.ui.samples.sampleScreens
 import kotlin.time.Clock
 
 /** Bluetooth with one pretend Helio Strap near it, worn for two days when the app starts. */
@@ -70,6 +71,8 @@ internal class PretendBluetooth(
             if (!near) drop()
         }
     }
+
+    override fun screens() = sampleScreens()
 
     private companion object {
         const val ID = "PRETEND"

@@ -78,7 +78,7 @@
     <string name="you_pair_key_invalid">配对密钥为 32 位字符，且仅包含 0 到 9 以及 a 到 f。你输入了 %1$d 位。</string>
     <string name="you_pair_address_invalid">蓝牙地址格式应类似于 C8:0F:10:AB:CD:EF。可通过扫描自动填入。</string>
     <string name="you_pair_no_key">Zepp 没有返回配对密钥。请确认手环仍已绑定，然后重新登录。</string>
-    <string name="you_strap_sample_loaded">已载入一周的示例数据。</string>
+    <string name="you_strap_sample_loaded">已载入两周的示例数据。</string>
     <string name="you_strap_not_linked">不允许后台连接。你可以改为关闭 unstrap 的电池优化。</string>
     <string name="you_strap_buzz_failed">无法让手环震动。</string>
     <string name="you_strap_stop_buzz_failed">无法让手环停止震动。</string>
