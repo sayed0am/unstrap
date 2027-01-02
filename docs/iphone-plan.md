@@ -93,7 +93,8 @@ This is people's real history, and it can't be downloaded again.
 - What a phone has to do itself, such as notifications, location or the health store, goes behind a small interface in `core`, in `org.openstrap.core.phone`. Each phone has its own version.
 - Move one area at a time, such as sleep, then activity.
 - The repositories the screens read from are in `org.openstrap.core.repositories`, and what picks the layout of Today is in `org.openstrap.core.today`.
-- `WorkoutsViewModel` and `DayViewModel`, which feeds Today, Sleep, Recovery and Activity, are in `ui/`, and so are the ones for phone alerts, app buzzes, the bedtime buzz, and the strap's own alarms and health settings. The root, device and firmware view models are still in `app/`.
+- Every view model the screens share is in `ui/`. What is left in `app/` holds Android things or words: the live workout's line, app icons and route maps.
+- What the pages ask of a strap is `StrapLink`, and its firmware is `StrapFirmware`, both in `org.openstrap.core.strap`. Backups, the phone's health store and staying connected in the background are `Backups`, `HealthStore` and `BackgroundLink` in `org.openstrap.core.phone`. What the phone has to allow first is asked by each app itself.
 - A strap's alarms and health settings are `StrapAlarms` and `StrapHealthSettings` in `org.openstrap.core.strap`, in plain types that fit any strap. The Helio Strap's own numbers, and which settings it changes together, stay in `protocol/`.
 - A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
 - A view model never holds words for the screen. When something fails it gives the strap's own reason or none, and the screen says it.

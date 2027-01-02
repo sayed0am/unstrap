@@ -2,12 +2,12 @@ package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayUiState
 
 /*

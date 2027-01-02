@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.phone.BackgroundLink
 import org.openstrap.core.settings.SettingsStore
 
 /**
@@ -32,31 +33,34 @@ import org.openstrap.core.settings.SettingsStore
  * Associated, the app may run and start its service from the background, is left out of battery optimization,
  * and on Android 12+ is woken through [StrapPresenceService] when the strap comes into range.
  */
-class CompanionLink(private val context: Context, private val settings: SettingsStore) {
+class CompanionLink(private val context: Context, private val settings: SettingsStore) : BackgroundLink {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    val supported: Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)
+    override val supported: Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)
     private val cdm: CompanionDeviceManager? get() = if (supported) context.getSystemService(CompanionDeviceManager::class.java) else null
 
-    /** True when the paired strap is associated; refreshed by [refresh], on association and on [disassociate]. */
-    val associated = MutableStateFlow(false)
+    /** True when the paired strap is associated; refreshed by [refresh], on association and on [unlink]. */
+    override val linked = MutableStateFlow(false)
 
     /**
      * True after the user backed out of Android's prompt: the offer is hidden until the app starts again, and the row
      * shows the battery setting meanwhile. Not kept: backing out is not a refusal for good.
      */
-    val offerHidden = MutableStateFlow(false)
+    override val offerHidden = MutableStateFlow(false)
 
     /** True when the app is already left out of battery optimization, whichever way that happened. */
-    val ignoringBatteryOptimizations = MutableStateFlow(false)
+    override val unrestricted = MutableStateFlow(false)
 
     /** Re-reads both from the system: the user can remove the association or change battery settings at any time. */
+    override suspend fun check() = refresh().join()
+
+    /** [check], without waiting for it. */
     fun refresh() = scope.launch {
         val address = settings.pairedDevice.first()?.address
-        associated.value = address != null && isAssociated(address)
-        ignoringBatteryOptimizations.value =
+        linked.value = address != null && isAssociated(address)
+        unrestricted.value =
             context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
-        if (associated.value && address != null) {
+        if (linked.value && address != null) {
             // The system's list wins: the association may have been removed and made again in system settings.
             (myAssociationId(address) ?: LEGACY_ID).let { if (settings.companionAssociation.first() != it) settings.setCompanionAssociation(it) }
             if (settings.companionDeclined.first()) settings.setCompanionDeclined(false)
@@ -161,7 +165,7 @@ class CompanionLink(private val context: Context, private val settings: Settings
         } else null
 
     /** Removes the association for the strap at [address], when there is one. Called when the strap is forgotten. */
-    suspend fun disassociate(address: String) {
+    override suspend fun unlink(address: String) {
         val cdm = cdm ?: return
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -170,7 +174,7 @@ class CompanionLink(private val context: Context, private val settings: Settings
                 @Suppress("DEPRECATION") cdm.disassociate(address)
             }
         }.onFailure { Log.w(TAG, "disassociate failed: $it") }
-        associated.value = false
+        linked.value = false
     }
 
     companion object {

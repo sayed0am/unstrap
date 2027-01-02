@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
 import java.time.LocalDate
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.R
 import org.openstrap.app.data.weekStart
@@ -34,6 +35,7 @@ import org.openstrap.app.ui.glow.WeeklyGoalSheet
 import org.openstrap.app.ui.glow.WeeklyRecapPage
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
+import org.openstrap.ui.root.AppRootViewModel
 
 /**
  * The Goals and bests page, All badges and the weekly recap (workouts spec 3.5), from what's stored and every workout,
@@ -70,7 +72,7 @@ internal fun RewardsPage(
         else -> {
             // Only before the rewards first load: last week by the clock, as the page opens.
             @Suppress("ForbiddenMethodCall/uiClock")
-            val first = view?.thisWeek?.minusWeeks(1) ?: Rewards.weekStart(LocalDate.now(), firstDay).minusWeeks(1)
+            val first = view?.thisWeek?.toJavaLocalDate()?.minusWeeks(1) ?: Rewards.weekStart(LocalDate.now(), firstDay).minusWeeks(1)
             WeeklyRecapPage(view, first, padding, onGoal = { editGoal = true }, onBack = close)
         }
     }

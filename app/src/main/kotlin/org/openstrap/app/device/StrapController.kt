@@ -6,33 +6,12 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.strap.StepTotals
+import org.openstrap.core.strap.StrapInfo
+import org.openstrap.core.strap.StrapLink
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsGroup
-
-sealed interface ConnectionState {
-    data object NotPaired : ConnectionState
-    data object Disconnected : ConnectionState
-    data object Connecting : ConnectionState
-    /** Bluetooth is off on the phone, so nothing connects until it is on again. */
-    data object BluetoothOff : ConnectionState
-    data object Authenticating : ConnectionState
-    data class Connected(val batteryPercent: Int?, val firmware: String?, val charging: Boolean = false) : ConnectionState
-    /**
-     * [keyRejected]: the strap refused the auth key, so retrying with the same key can't work. [retrying]: a reconnect
-     * is scheduled, so it tries again by itself.
-     */
-    data class Failed(val reason: String, val keyRejected: Boolean = false, val retrying: Boolean = false) : ConnectionState
-}
-
-sealed interface SyncState {
-    data object Idle : SyncState
-    /** [progress] is the share of data types done (0 to 1), when known. [quiet]: it doesn't open the header's gap. */
-    data class Running(val step: String, val progress: Float? = null, val quiet: Boolean = false) : SyncState
-    data class Done(val atEpochSeconds: Long) : SyncState
-    data class Failed(val reason: String) : SyncState
-}
 
 /** Why a sync the user asked for sent nothing. */
 enum class SyncSkip {
@@ -43,72 +22,19 @@ enum class SyncSkip {
 }
 
 /**
- * When syncs last ran and how they ended, the one status the header chip, the Strap page, Today's stuck sync (spec 4.3)
- * and the widgets read. Epoch seconds. [lastSuccess] is the last full sync, and [failingSince] the first failure after
- * it, both kept across restarts ([SyncCoordinator] writes them); [lastAttempt] is null until a sync runs in this
- * process. [failingSince] is null while syncing works.
+ * Settings group 0x00 as read at connect time, whose resource versions the firmware check sends (codemap 07 §1.4). Null
+ * when the strap has no settings module or didn't answer.
  */
-data class SyncRecord(val lastSuccess: Long? = null, val lastAttempt: Long? = null, val failingSince: Long? = null) {
-    /** A sync began at [now]. */
-    fun attempted(now: Long): SyncRecord = copy(lastAttempt = now)
-
-    /** A full sync finished well at [at]: the failure ends. A push's partial sync doesn't come here. */
-    fun succeeded(at: Long): SyncRecord = SyncRecord(lastSuccess = at, lastAttempt = lastAttempt ?: at)
-
-    /** A sync failed at [now]: the first failure after a good sync is when failing began. */
-    fun failed(now: Long): SyncRecord = copy(lastAttempt = lastAttempt ?: now, failingSince = failingSince ?: now)
-
-    /**
-     * The record after the sync state moved from [previous] to [state] at [now]. Each step of a running sync is a new
-     * [SyncState.Running], so only the first counts as an attempt. A failure seen without its running state (a state
-     * flow can skip one) counts as an attempt of its own.
-     */
-    fun next(previous: SyncState, state: SyncState, now: Long): SyncRecord = when (state) {
-        is SyncState.Running -> if (previous is SyncState.Running) this else copy(lastAttempt = now)
-        is SyncState.Done -> SyncRecord(lastSuccess = state.atEpochSeconds, lastAttempt = lastAttempt ?: state.atEpochSeconds)
-        is SyncState.Failed -> copy(lastAttempt = if (previous is SyncState.Running) lastAttempt ?: now else now, failingSince = failingSince ?: now)
-        SyncState.Idle -> this
-    }
-}
-
-/**
- * Details read from the strap at connect time. [deviceInformation] is Settings group 0x00, whose resource versions
- * the firmware check sends (codemap 07 §1.4); null when the strap has no settings module or didn't answer.
- */
-data class StrapInfo(
-    val firmware: String?,
-    val hardware: String?,
-    val serial: String?,
-    val dfuAvailable: Boolean,
-    /** The strap lists find device (0x001A), so Find strap can buzz it. */
-    val findDevice: Boolean = false,
-    val deviceInformation: SettingsGroup? = null,
-    /** The strap reports GENERAL key 45, so it can be restarted from the app; Zepp shows Restart only then (codemap 03 §5.2). */
-    val canRestart: Boolean = false,
-)
+val StrapInfo.deviceInformation: SettingsGroup? get() = own as? SettingsGroup
 
 /** What the UI can see and ask of the strap. Implemented on top of the BLE stack. */
-interface StrapController {
-    val connection: StateFlow<ConnectionState>
-    val sync: StateFlow<SyncState>
+interface StrapController : StrapLink {
     /** A [syncNow] that sent nothing, and why. */
     val syncSkipped: SharedFlow<SyncSkip>
-
-    /** When syncs last ran and how they ended, kept while the app runs, in the background too. */
-    val syncRecord: StateFlow<SyncRecord>
-
-    /**
-     * Once each time a sync ends, after everything it queued and the workout gap fill, as the widgets refresh: for
-     * work that follows a sync ([org.openstrap.app.health.HealthConnectAutoSync]).
-     */
-    val syncEnded: kotlinx.coroutines.flow.SharedFlow<Unit>
 
     /** The start of each saved phone workout whose heart rate a sync put right from the strap's own record. */
     val workoutsCorrected: kotlinx.coroutines.flow.SharedFlow<Long>
         get() = kotlinx.coroutines.flow.MutableSharedFlow()
-
-    /** Latest live heart-rate reading in bpm, or null when live HR is off. */
-    val liveHeartRate: StateFlow<Int?>
 
     /**
      * Every live heart-rate reading as it arrives (bpm), repeats included, for recording a workout. [liveHeartRate]
@@ -122,16 +48,11 @@ interface StrapController {
      */
     val todaySteps: StateFlow<StepTotals?>
 
-    /** Versions and capabilities of the connected strap, or null before the first connect. */
-    val info: StateFlow<StrapInfo?>
-
     /** True while a firmware image is being sent; other traffic to the strap is paused. */
     val firmwareUpdating: StateFlow<Boolean>
 
     /** Recent protocol log lines, shown on the Device screen for troubleshooting. */
     val log: StateFlow<List<String>>
-
-    fun connect()
 
     /**
      * The user opened the app or tapped Retry: clears their Disconnect and connects to the paired strap if not already
@@ -147,13 +68,12 @@ interface StrapController {
      * ([ConnectErrors.isFinal], such as a key the strap turned down).
      */
     fun backgroundConnect()
-    fun disconnect()
 
     /**
      * A sync the user asked for (pull-to-refresh, the widget, the notification, Sync now). As Zepp's user action, it
      * runs only if more than 120 s have passed since the last good sync, or one failed since, else [syncSkipped] says so.
      */
-    fun syncNow()
+    override fun syncNow()
 
     /** Called as the app's screen comes to the front or leaves it: steps notify, the user-action sync, live HR. */
     fun setAppVisible(visible: Boolean)
@@ -173,7 +93,7 @@ interface StrapController {
      * Reads whether the strap reports GENERAL key 45 (restart), into [StrapInfo.canRestart]. Asked by the Device screen
      * when it opens, not on every connect.
      */
-    suspend fun checkCanRestart()
+    override suspend fun checkCanRestart()
 
     /**
      * Sends [file] to the strap and applies it (docs/protocol.md, "Firmware update"). The strap reboots afterwards and the
@@ -208,7 +128,7 @@ interface StrapController {
      * Restarts the strap (GENERAL key 45). The link drops and the usual reconnect brings it back. Throws
      * [StrapCommandException] when not connected or refused.
      */
-    suspend fun restartStrap()
+    override suspend fun restartStrap()
 
     /**
      * Plays [pattern] on the strap's motor: alternating vibrate and pause milliseconds (a phone notification).
@@ -255,15 +175,11 @@ interface StrapController {
      */
     val asleep: StateFlow<Boolean?> get() = NOT_KNOWN
 
-    /** True while Find strap is buzzing the strap. */
-    val findingStrap: StateFlow<Boolean>
-
     /**
      * Find strap: buzzes until [stopFindingStrap], the strap reports it stopped, or Zepp's 60 s timeout
      * ([org.openstrap.protocol.services.FindDevice.FIND_TIMEOUT_MS]). Throws [StrapCommandException] when not connected or refused.
      */
-    suspend fun findStrap()
-    suspend fun stopFindingStrap()
+    override suspend fun findStrap()
 }
 
 /** What a strap that never says is worth. */

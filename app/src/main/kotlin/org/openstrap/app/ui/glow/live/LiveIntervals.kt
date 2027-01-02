@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.dotFormat
@@ -57,6 +56,7 @@ import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.scores.Phase
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * HIIT (workout-rules.md, HIIT; boards HaloLiveHiitWork and HaloLiveHiitRest): the phase's hero lit red for work and

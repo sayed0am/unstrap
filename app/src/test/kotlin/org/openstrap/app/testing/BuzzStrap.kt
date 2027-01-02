@@ -2,9 +2,9 @@ package org.openstrap.app.testing
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
+import org.openstrap.core.strap.ConnectionState
 import java.lang.reflect.Proxy
 import java.util.concurrent.CopyOnWriteArrayList
 

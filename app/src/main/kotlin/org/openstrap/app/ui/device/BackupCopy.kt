@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.device
 
 import org.openstrap.app.R
-import org.openstrap.app.export.AutoBackup
+import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
@@ -112,10 +112,10 @@ object BackupCopy {
         state.folderName ?: strings.get(R.string.you_backup_folder_unknown)
 
     /** What Back up now says when it's done. */
-    fun outcome(o: AutoBackup.Outcome, strings: Strings = Strings.app): String = when (o) {
-        is AutoBackup.Outcome.Done -> strings.format(R.string.you_backup_outcome_done, o.name)
-        AutoBackup.Outcome.Recording -> strings.get(R.string.you_backup_outcome_recording)
-        AutoBackup.Outcome.Off -> strings.get(R.string.you_backup_outcome_off)
-        is AutoBackup.Outcome.Failed -> strings.format(R.string.you_backup_outcome_failed, failure(o.failure, strings))
+    fun outcome(o: BackupOutcome, strings: Strings = Strings.app): String = when (o) {
+        is BackupOutcome.Done -> strings.format(R.string.you_backup_outcome_done, o.name)
+        BackupOutcome.Recording -> strings.get(R.string.you_backup_outcome_recording)
+        BackupOutcome.Off -> strings.get(R.string.you_backup_outcome_off)
+        is BackupOutcome.Failed -> strings.format(R.string.you_backup_outcome_failed, failure(o.failure, strings))
     }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.ble.GattClient
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.HeartRateReading
 import org.openstrap.core.strap.LiveHeartRate
 import org.openstrap.core.strap.Strap

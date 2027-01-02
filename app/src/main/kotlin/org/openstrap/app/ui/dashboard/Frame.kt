@@ -4,12 +4,12 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.app.ui.glow.draw.LightAngle
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 import org.openstrap.core.today.Moment
 
 /*

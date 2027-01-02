@@ -9,10 +9,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattUnusableException
 import org.openstrap.app.device.ConnectErrors
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.PairingErrors
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.testing.ComposeRules
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.auth.AuthException
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config

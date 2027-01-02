@@ -3,6 +3,8 @@ package org.openstrap.app.device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 
 /** The sync record behind the chip and Today's stuck sync: attempts, the last good sync and when failing began. */
 class SyncRecordTest {

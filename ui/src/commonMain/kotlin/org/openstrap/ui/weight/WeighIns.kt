@@ -1,9 +1,7 @@
-package org.openstrap.app.ui.weight
+package org.openstrap.ui.weight
 
-import androidx.compose.runtime.Immutable
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.db.WeighIn
-import java.time.LocalDate
 
 /** The weight log as a screen shows it: the [entries], newest first, in kilos or pounds, seen from [today]. */
-@Immutable
 data class WeighIns(val entries: List<WeighIn>, val imperial: Boolean, val today: LocalDate)

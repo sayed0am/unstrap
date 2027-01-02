@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.HaloBanner
@@ -25,6 +24,7 @@ import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.MoveReminder
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.AlarmsViewModel

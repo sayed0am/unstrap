@@ -23,8 +23,8 @@ import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattClient
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.testing.inMemoryDb
-import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.Strap
+import org.openstrap.core.strap.SyncRecord
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.StrapLink
 import org.robolectric.RobolectricTestRunner

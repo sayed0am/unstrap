@@ -31,14 +31,14 @@ import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.Today
 import org.openstrap.app.data.WidgetKind
 import org.openstrap.app.data.nextChange
-import org.openstrap.app.data.settings.workoutSides
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.launchForBroadcast
 import org.openstrap.app.presentation.StrapBands
 import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.workoutSides
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.today.MomentInputs
 
 /** A widget's receiver, which the launcher knows it by, and its Glance widget. */

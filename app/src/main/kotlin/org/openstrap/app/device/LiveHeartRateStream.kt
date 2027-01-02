@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.core.catching
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.LiveHeartRate
 import org.openstrap.protocol.services.SportSession
 import org.openstrap.protocol.toHex

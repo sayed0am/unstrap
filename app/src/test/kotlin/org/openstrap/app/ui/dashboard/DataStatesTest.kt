@@ -8,13 +8,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.WakingLead
 import org.openstrap.app.presentation.wakingLead
 import org.openstrap.core.scores.EnergyExpenditure
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.presentation.ChartPoint
 

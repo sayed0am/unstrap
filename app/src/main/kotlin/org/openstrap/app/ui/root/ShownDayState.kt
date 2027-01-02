@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.data.day
 import org.openstrap.app.data.trend
 import org.openstrap.app.ui.components.rememberDayHold
@@ -27,6 +29,8 @@ import org.openstrap.ui.dashboard.DayScreenState
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.root.FirstScoreDay
 
 private const val S_PER_MIN = 60
 
@@ -78,10 +82,10 @@ internal fun rememberShownDay(
     val shown = hold.value ?: live
     val day = shown.day
     val recovery = shown.recovery
-    LaunchedEffect(day.javaDate) { rootVm.dayShown(day.javaDate) }
+    LaunchedEffect(day.javaDate) { rootVm.dayShown(day.date) }
     val dayExtras by rootVm.dayExtras.collectAsStateWithLifecycle()
     // The check-in follows the day by its own flow, so it only counts once it's this day's.
-    val checkIn = dayExtras.takeIf { it.date == day.javaDate }?.checkIn
+    val checkIn = dayExtras.takeIf { it.date == day.date }?.checkIn
     val dayIsToday = day.javaDate == clockDate
     val wear = day.wear(recovery, dayIsToday)
         .previewed(data, (((if (dayIsToday) now else day.dayEnd + 1) - day.dayStart) / S_PER_MIN).toInt())
@@ -92,11 +96,11 @@ internal fun rememberShownDay(
     } else {
         firstScore(
             dayRecovery?.readiness?.score, day.javaDate, dayIsToday, dayRecovery?.readiness?.phase == Recovery.Phase.Learning,
-            dayRecovery?.let { earliestScore(it.trend, day.javaDate) }, (firstScoreDay as? FirstScoreDay.Day)?.date,
+            dayRecovery?.let { earliestScore(it.trend, day.javaDate) }, (firstScoreDay as? FirstScoreDay.Day)?.date?.toJavaLocalDate(),
         )
     }
     LaunchedEffect(first.remember, preview, data) {
-        if (preview == null && data == null) first.remember?.let(rootVm::markFirstScore)
+        if (preview == null && data == null) first.remember?.let { rootVm.markFirstScore(it.toKotlinLocalDate()) }
     }
     return ShownDay(
         day, recovery, shown.recoveryFailure, shown.screen.healthspan, checkIn, wear,

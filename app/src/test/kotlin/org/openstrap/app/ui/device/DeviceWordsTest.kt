@@ -9,6 +9,8 @@ import java.io.OutputStream
 import java.lang.reflect.Proxy
 import java.util.Collections
 import java.util.zip.ZipException
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,29 +33,36 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.ble.GattTimeoutException
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.CompanionLink
-import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.HelioLink
+import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.export.AutoBackup
+import org.openstrap.app.export.PhoneBackups
 import org.openstrap.app.health.HealthConnectAutoSync
 import org.openstrap.app.health.HealthConnectExporter
+import org.openstrap.app.health.HealthConnectStore
 import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
+import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.device.DeviceViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The Strap page drives the strap and the settings through its view model only, and backup through the repository (audit A2, A3). */
+/** What the Strap and You pages say through the app's own strap, backups and Health Connect (audit A2, A3). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-class DeviceViewModelTest {
+class DeviceWordsTest {
     @get:Rule val folder = TemporaryFolder()
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -63,6 +72,8 @@ class DeviceViewModelTest {
     private lateinit var db: OpenStrapDatabase
     private val commands = Collections.synchronizedList(mutableListOf<String>())
     private val backups = FakeBackups()
+    private val logged = Collections.synchronizedList(mutableListOf<String>())
+    private var failure: Exception? = null
     private lateinit var vm: DeviceViewModel
 
     @Before fun setUp() {
@@ -72,10 +83,13 @@ class DeviceViewModelTest {
         val exporter = HealthConnectExporter(context, db.healthDao())
         val log = WeightLog(db.healthDao(), settings, scope)
         vm = DeviceViewModel(
-            settings, strap, CompanionLink(context, settings), { emptyFlow() }, backups,
-            AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), backups),
-            exporter, HealthConnectAutoSync(context, settings, exporter, strap, log, scope),
-            HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName), sampleData = {},
+            settings, HelioLink(strap), CompanionLink(context, settings), { emptyFlow() },
+            PhoneBackups(backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), backups)),
+            HealthConnectStore(
+                exporter, HealthConnectAutoSync(context, settings, exporter, strap, log, scope),
+                HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName),
+            ),
+            sampleData = {}, log = logged::add,
         )
     }
 
@@ -97,33 +111,50 @@ class DeviceViewModelTest {
     }
 
     @Test fun `save a copy and restore say what the repository did`() = runBlocking {
-        val uri = Uri.parse("content://test/backup.zip")
+        val uri = "content://test/backup%20a.zip"
         backups.next = BackupResult.Saved
-        vm.exportCsv(uri).join()
-        assertEquals("unstrap saved a copy.", vm.message.value)
+        vm.saveCopy(uri).join()
+        assertEquals("unstrap saved a copy.", vm.message.value?.text())
+        assertEquals(uri, backups.place)
 
         backups.next = BackupResult.Failed(SecurityException("denied"))
-        vm.exportCsv(uri).join()
-        assertEquals(ErrorCopy.saveCopy(SecurityException()), vm.message.value)
+        vm.saveCopy(uri).join()
+        assertEquals(ErrorCopy.saveCopy(SecurityException()), vm.message.value?.text())
 
         backups.next = BackupResult.Restored(1200, settings = true, skipped = 0)
-        vm.importCsv(uri).join()
-        assertEquals(BackupCopy.restored(1200, true, 0), vm.message.value)
+        vm.restoreCopy(uri).join()
+        assertEquals(BackupCopy.restored(1200, true, 0), vm.message.value?.text())
 
         backups.next = BackupResult.Failed(ZipException("bad"))
-        vm.importCsv(uri).join()
-        assertEquals("Couldn't restore the copy. That file isn't an unstrap copy.", vm.message.value)
+        vm.restoreCopy(uri).join()
+        assertEquals("Couldn't restore the copy. That file isn't an unstrap copy.", vm.message.value?.text())
     }
 
     @Test fun `back up now with automatic backup off says so`() = runBlocking {
         vm.backUpNow().join()
-        assertEquals(BackupCopy.outcome(AutoBackup.Outcome.Off), vm.message.value)
+        assertEquals(BackupCopy.outcome(BackupOutcome.Off), vm.message.value?.text())
         assertEquals(false, vm.backingUp.value)
     }
 
+    @Test fun `a strap that refuses gives its reason, one that is silent is said so, and the log has the failure itself`() = runBlocking {
+        fun said() = vm.message.value?.text()
+        failure = StrapCommandException("The strap isn't connected")
+        vm.restartStrap().join()
+        assertEquals("The strap isn't connected", said())
+        failure = GattTimeoutException("op 0x1a timed out")
+        vm.restartStrap().join()
+        assertEquals("The strap didn't answer. Try again.", said())
+        failure = IllegalStateException("broken")
+        vm.restartStrap().join()
+        assertEquals("Couldn't restart the strap.", said())
+        assertEquals("restart strap failed: $failure", logged.last())
+        assertEquals("restart strap failed: ${StrapCommandException("The strap isn't connected")}", logged.first())
+    }
+
     private class FakeBackups : BackupRepository {
+        var place: String? = null
         var next: BackupResult = BackupResult.Saved
-        override suspend fun exportCsv(to: Uri) = next
+        override suspend fun exportCsv(to: Uri) = next.also { place = to.toString() }
         override suspend fun importCsv(from: Uri) = next
         override suspend fun exportSettings(to: Uri) = next
         override suspend fun importSettings(from: Uri) = next
@@ -142,7 +173,15 @@ class DeviceViewModelTest {
                 StateFlow::class.java.isAssignableFrom(method.returnType) -> flows.getOrPut(method.name) { MutableStateFlow<Any?>(null) }
                 SharedFlow::class.java.isAssignableFrom(method.returnType) -> flows.getOrPut(method.name) { MutableSharedFlow<Any?>() }
                 method.returnType == java.lang.Boolean.TYPE -> false
-                else -> { commands += method.name; Unit }
+                else -> {
+                    commands += method.name
+                    val failed = failure
+                    @Suppress("UNCHECKED_CAST")
+                    if (failed != null && args?.lastOrNull() is Continuation<*>) {
+                        (args.last() as Continuation<Any?>).resumeWith(Result.failure(failed))
+                        COROUTINE_SUSPENDED
+                    } else Unit
+                }
             }
         } as StrapController
     }

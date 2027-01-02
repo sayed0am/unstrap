@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.openstrap.app.ble.BleScanner
 import org.openstrap.app.data.db.openDatabase
-import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
@@ -28,6 +27,7 @@ import org.openstrap.core.repositories.LiveSteps
 import org.openstrap.core.repositories.RoomDayRepository
 import org.openstrap.core.repositories.RoomWorkoutRepository
 import org.openstrap.core.repositories.WorkoutRepository
+import org.openstrap.core.settings.heartZones
 
 /** Hand-wired dependencies; small enough not to need a DI framework. */
 class AppContainer(val app: Application) {
@@ -124,14 +124,14 @@ class AppContainer(val app: Application) {
     /** What the home screen widgets show, read fresh each time. The strap's notification reads the Moment from it too. */
     val widgetSnapshot = org.openstrap.app.widget.WidgetSnapshot(
         health, database.healthDao(), settings, liveSteps,
-        syncing = { strap.sync.value is org.openstrap.app.device.SyncState.Running },
+        syncing = { strap.sync.value is org.openstrap.core.strap.SyncState.Running },
         todaySteps = { strap.todaySteps.value },
         workoutState = { workout.state.value },
         location = { org.openstrap.app.device.locationAvailable(app) },
         placed = { org.openstrap.app.widget.placedWidgets(app) },
-        bluetoothOff = { strap.connection.value == org.openstrap.app.device.ConnectionState.BluetoothOff },
+        bluetoothOff = { strap.connection.value == org.openstrap.core.strap.ConnectionState.BluetoothOff },
         liveHeartRate = {
-            strap.liveHeartRate.value.takeIf { strap.connection.value is org.openstrap.app.device.ConnectionState.Connected }
+            strap.liveHeartRate.value.takeIf { strap.connection.value is org.openstrap.core.strap.ConnectionState.Connected }
         },
         liveWorkout = {
             org.openstrap.app.widget.LiveWorkoutFigures(workout.kcal.value?.active, workout.stats.value?.average, workout.stats.value?.max)

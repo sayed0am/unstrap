@@ -35,8 +35,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.firmware.UpdateCheck
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
@@ -65,6 +63,11 @@ import org.openstrap.app.ui.zepp.ZeppSignInDialog
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing
 import org.openstrap.core.settings.ZeppAccount
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.FirmwareImage
+import org.openstrap.core.strap.FirmwareUpdate
+import org.openstrap.ui.firmware.FirmwareStep
+import org.openstrap.ui.firmware.FirmwareViewModel
 
 /**
  * The strap's firmware: what it runs, checking for and installing an update, or installing from a file. Opened from
@@ -82,9 +85,11 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
     BackHandler { if (!installing) { vm.reset(); onBack() } }
     KeepScreenOn(installing)
 
-    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::loadFile) }
-    var confirm by remember { mutableStateOf<ReadyImage?>(null) }
-    confirm?.let { image -> ConfirmInstall(image, vm.blockers(), onDismiss = { confirm = null },
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { vm.loadFile(it.toString()) }
+    }
+    var confirm by remember { mutableStateOf<FirmwareImage?>(null) }
+    confirm?.let { image -> ConfirmInstall(image, vm.blockers().map { it.text() }, onDismiss = { confirm = null },
         onInstall = { confirm = null; vm.install(image) }) }
 
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
@@ -166,30 +171,30 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
 }
 
 @Composable
-private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (ReadyImage) -> Unit) {
+private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (FirmwareImage) -> Unit) {
     HaloCard {
         when (step) {
             FirmwareStep.Idle -> Unit
             FirmwareStep.Checking -> Busy(stringResource(R.string.you_firmware_checking), null)
-            is FirmwareStep.Checked -> CheckResult(step.result, vm)
+            is FirmwareStep.Checked -> CheckResult(step.update, vm)
             is FirmwareStep.Downloading -> Busy(
-                stringResource(R.string.you_firmware_downloading, step.part.label, step.part.version), step.fraction,
+                stringResource(R.string.you_firmware_downloading, step.part.label(), step.part.version), step.fraction,
             )
             is FirmwareStep.Ready -> {
                 val image = step.image
                 HaloTitle(stringResource(R.string.you_firmware_ready))
-                InfoRow(stringResource(R.string.you_firmware_image), image.title)
+                InfoRow(stringResource(R.string.you_firmware_image), image.title())
                 InfoRow(
                     stringResource(R.string.you_firmware_size),
                     stringResource(R.string.you_firmware_megabytes, image.bytes.size / BYTES_PER_MB),
                 )
-                image.trailer?.let {
+                image.product?.let {
                     InfoRow(
                         stringResource(R.string.you_firmware_signed_for),
-                        stringResource(R.string.you_firmware_signed_for_value, it.pnpId, it.pnpVersion),
+                        stringResource(R.string.you_firmware_signed_for_value, it.id, it.version),
                     )
                 }
-                image.warnings.forEach { HaloBanner(BannerKind.Warn, it, framed = false) }
+                image.warnings.forEach { HaloBanner(BannerKind.Warn, it.text(), framed = false) }
                 ButtonPair(
                     stringResource(R.string.you_action_cancel),
                     vm::reset,
@@ -198,7 +203,7 @@ private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (Rea
                 )
             }
             is FirmwareStep.Installing -> {
-                Busy(step.label, step.fraction)
+                Busy(step.stage.text(), step.fraction)
                 HaloNote(stringResource(R.string.you_firmware_installing_note))
             }
             FirmwareStep.Installed -> {
@@ -214,7 +219,7 @@ private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (Rea
                     Icon(AppIcons.WarningCircle, null, tint = MetricColors.warn)
                     HaloTitle(stringResource(R.string.you_firmware_failed))
                 }
-                Body(step.message)
+                Body(step.problem.text())
                 HaloButton(stringResource(R.string.you_firmware_done), vm::reset, Modifier.fillMaxWidth())
             }
         }
@@ -222,8 +227,8 @@ private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (Rea
 }
 
 @Composable
-private fun CheckResult(result: UpdateCheck, vm: FirmwareViewModel) {
-    if (result.upToDate) {
+private fun CheckResult(update: FirmwareUpdate?, vm: FirmwareViewModel) {
+    if (update == null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
             Icon(AppIcons.CheckCircle, null, tint = MetricColors.good)
             HaloTitle(stringResource(R.string.you_firmware_up_to_date))
@@ -232,11 +237,11 @@ private fun CheckResult(result: UpdateCheck, vm: FirmwareViewModel) {
         HaloButton(stringResource(R.string.you_firmware_done), vm::reset, Modifier.fillMaxWidth())
         return
     }
-    val next = result.installOrder.firstOrNull()
-    HaloTitle(stringResource(if (result.forced) R.string.you_firmware_required else R.string.you_firmware_available))
-    result.parts.forEach { InfoRow(it.label, stringResource(R.string.you_firmware_part_size, it.version, Units.count(it.length / 1024))) }
-    result.changeLog?.let { HaloNote(it.substringBefore("###summary###").trim()) }
-    if (result.installOrder.size > 1) {
+    val next = update.toInstall.firstOrNull()
+    HaloTitle(stringResource(if (update.required) R.string.you_firmware_required else R.string.you_firmware_available))
+    update.parts.forEach { InfoRow(it.label(), stringResource(R.string.you_firmware_part_size, it.version, Units.count(it.length / 1024))) }
+    update.changes?.let { HaloNote(it.substringBefore("###summary###").trim()) }
+    if (update.toInstall.size > 1) {
         HaloNote(stringResource(R.string.you_firmware_parts_note))
     }
     ButtonPair(
@@ -260,7 +265,7 @@ fun ZeppAccountScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBa
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(R.string.you_zepp_title), onBack) }
         item { AccountPanel(account, enabled = !installing, onSave = vm::saveAccount, onClear = vm::clearAccount,
-            onSignIn = vm::saveSignIn) }
+            onSignIn = { listing, strap -> vm.saveSignIn(listing.account(strap), strap?.china) }) }
     }
 }
 
@@ -348,18 +353,18 @@ private fun AccountPanel(
 }
 
 @Composable
-private fun ConfirmInstall(image: ReadyImage, blockers: List<String>, onDismiss: () -> Unit, onInstall: () -> Unit) {
+private fun ConfirmInstall(image: FirmwareImage, blockers: List<String>, onDismiss: () -> Unit, onInstall: () -> Unit) {
     var accepted by remember { mutableStateOf(image.warnings.isEmpty()) }
     HaloConfirmSheet(
         stringResource(R.string.you_firmware_confirm_title),
-        if (blockers.isNotEmpty()) null else stringResource(R.string.you_firmware_confirm_text, image.title),
+        if (blockers.isNotEmpty()) null else stringResource(R.string.you_firmware_confirm_text, image.title()),
         confirm = stringResource(R.string.you_firmware_install), onConfirm = onInstall, onDismiss = onDismiss,
         confirmEnabled = blockers.isEmpty() && accepted,
     ) {
         if (blockers.isNotEmpty()) {
             blockers.forEach { HaloBanner(BannerKind.Warn, it, framed = false) }
         } else {
-            image.warnings.forEach { HaloBanner(BannerKind.Warn, it, framed = false) }
+            image.warnings.forEach { HaloBanner(BannerKind.Warn, it.text(), framed = false) }
             if (image.warnings.isNotEmpty()) {
                 SwitchRow(stringResource(R.string.you_firmware_confirm_anyway), null, accepted, { accepted = it }, divider = false)
             }

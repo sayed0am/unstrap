@@ -29,8 +29,12 @@ import org.openstrap.core.db.WearEventRow
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.StepTotals
 import org.openstrap.core.strap.Strap
+import org.openstrap.core.strap.StrapInfo
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.crypto.crc32
 import org.openstrap.protocol.firmware.DfuCommands
@@ -55,9 +59,9 @@ import org.openstrap.protocol.services.SettingsCodec
 import org.openstrap.protocol.services.SettingsGroup
 import org.openstrap.protocol.services.SleepState
 import org.openstrap.protocol.services.SportSession
+import org.openstrap.protocol.services.UserProfile as StrapUserProfile
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
-import org.openstrap.protocol.services.UserProfile as StrapUserProfile
 
 /**
  * Owns the connection to the strap: GATT, the channel session and everything built on it. The connection's life is
@@ -225,7 +229,7 @@ class StrapManager(
             client.read(StrapUuids.DEVICE_INFO_SERVICE, StrapUuids.SERIAL_NUMBER).toString(Charsets.UTF_8).trimEnd('\u0000')
         }
         val dfu = GattDfuLink(client).available
-        info.value = StrapInfo(firmware, hardware, serial, dfu, strap.session.services.has(Endpoints.FIND_DEVICE), deviceInformation)
+        info.value = StrapInfo(firmware, hardware, serial, dfu, strap.session.services.has(Endpoints.FIND_DEVICE), own = deviceInformation)
         log("hardware=$hardware dfu=$dfu")
     }
 

@@ -16,7 +16,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.testing.ComposeRules
@@ -24,6 +23,7 @@ import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkoutRound
 import org.openstrap.core.db.AppWorkoutSet
+import org.openstrap.core.strap.ConnectionState
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

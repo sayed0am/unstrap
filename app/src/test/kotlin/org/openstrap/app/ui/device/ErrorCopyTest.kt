@@ -11,6 +11,7 @@ import org.openstrap.app.firmware.FirmwareCloudException
 import org.openstrap.app.testing.assertCleanCopy
 import org.openstrap.app.zepp.ZeppCloudException
 import org.openstrap.protocol.firmware.DfuException
+import org.openstrap.ui.device.DeviceViewModel
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.zip.ZipException

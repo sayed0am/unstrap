@@ -45,6 +45,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.WeighIn
+import org.openstrap.ui.weight.WeighIns
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

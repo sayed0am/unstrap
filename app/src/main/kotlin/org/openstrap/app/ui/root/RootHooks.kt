@@ -2,8 +2,9 @@ package org.openstrap.app.ui.root
 
 import org.openstrap.app.AppContainer
 import org.openstrap.ui.dashboard.DayViewModel
-import org.openstrap.app.ui.device.DeviceViewModel
-import org.openstrap.app.ui.firmware.FirmwareViewModel
+import org.openstrap.ui.device.DeviceViewModel
+import org.openstrap.ui.firmware.FirmwareViewModel
+import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 import java.time.LocalDate
 

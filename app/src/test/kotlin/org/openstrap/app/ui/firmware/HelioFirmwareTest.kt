@@ -3,6 +3,12 @@ package org.openstrap.app.ui.firmware
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.lang.reflect.Proxy
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,26 +30,28 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.HelioFirmware
+import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.StrapController
+import org.openstrap.app.firmware.FirmwareCloud
 import org.openstrap.app.testing.endMain
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.FirmwareImage
+import org.openstrap.core.strap.ImageProduct
+import org.openstrap.core.strap.ImageWarning
 import org.openstrap.protocol.firmware.DfuProgress
 import org.openstrap.protocol.firmware.FirmwareType
+import org.openstrap.ui.firmware.FirmwareStep
+import org.openstrap.ui.firmware.FirmwareViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayInputStream
-import java.io.InputStream
-import java.lang.reflect.Proxy
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
-import kotlin.coroutines.resume
 
-/** The firmware view model stands on the strap, the settings, a cache folder and a file reader, not the whole app (audit A3). */
+/** The Helio Strap's firmware through the page's view model, with the app's own file reader and words (audit A3). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-class FirmwareViewModelTest {
+class HelioFirmwareTest {
     @get:Rule val folder = TemporaryFolder()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val settings by lazy {
@@ -59,27 +67,46 @@ class FirmwareViewModelTest {
     }
 
     private fun vm(openFile: (Uri) -> InputStream?) =
-        FirmwareViewModel(strap(), settings, folder.newFolder(), openFile).also { vms += it }
+        strap().let { strap ->
+            FirmwareViewModel(HelioLink(strap), HelioFirmware(strap, FirmwareCloud(folder.newFolder()), settings, {}, openFile = openFile), settings)
+        }.also { vms += it }
 
-    private val picked = Uri.parse("content://test/firmware.bin")
+    private fun FirmwareViewModel.failure() = (step.value as FirmwareStep.Failed).problem.text()
+
+    private val picked = "content://test/firmware.bin"
 
     @Test fun `a picked file is read through the reader it was given`() = runBlocking {
         val vm = vm { ByteArrayInputStream(ByteArray(10)) }
         vm.loadFile(picked).join()
-        assertEquals(FirmwareStep.Failed("That file is 10 bytes, which isn't a plausible firmware image."), vm.step.value)
+        assertEquals("That file is 10 bytes, which isn't a plausible firmware image.", vm.failure())
     }
 
     @Test fun `a file that can't be opened asks for it again`() = runBlocking {
         val vm = vm { null }
         vm.loadFile(picked).join()
-        assertEquals(FirmwareStep.Failed("Couldn't read the file. Choose it again."), vm.step.value)
+        assertEquals("Couldn't read the file. Choose it again.", vm.failure())
+    }
+
+    @Test fun `a file for another product or cut short says so before the install`() = runBlocking {
+        val vm = vm { ByteArrayInputStream(signed(product = 158, says = 5000)) }
+        vm.loadFile(picked).join()
+        val image = (vm.step.value as FirmwareStep.Ready).image
+        assertEquals(ImageProduct(158, 3), image.product)
+        assertEquals(listOf(ImageWarning.FromFile, ImageWarning.WrongProduct(158, 157), ImageWarning.WrongSize(5000)), image.warnings)
+    }
+
+    /** 2048 bytes with the trailer a Helio image has. */
+    private fun signed(product: Int, says: Long): ByteArray = ByteArray(2048).also { bytes ->
+        var at = bytes.size - 96
+        fun put(value: Long, size: Int) = repeat(size) { bytes[at++] = (value shr (8 * it)).toByte() }
+        put(0x57464D48L, 4); put(0x4E474953L, 4); put(32, 2); put(says, 4); put(1, 4); put(9, 4); put(product.toLong(), 2); put(3, 2)
     }
 
     @Test fun `install waits for a connected strap with enough battery`() {
         val vm = vm { null }
-        assertEquals(listOf("Connect the strap."), vm.blockers())
+        assertEquals(listOf("Connect the strap."), vm.blockers().map { it.text() })
         connection.value = ConnectionState.Connected(20, "3.25")
-        assertEquals(listOf("Charge the strap above 30% first, it's at 20%."), vm.blockers())
+        assertEquals(listOf("Charge the strap above 30% first, it's at 20%."), vm.blockers().map { it.text() })
         assertEquals(connection.value, vm.connection.value)
     }
 
@@ -87,7 +114,7 @@ class FirmwareViewModelTest {
     @Test fun `events that don't fit the step are ignored, and late progress can't revive an install`() = runBlocking {
         connection.value = ConnectionState.Connected(50, "3.25")
         val vm = vm { ByteArrayInputStream(ByteArray(10)) }
-        val image = ReadyImage(ByteArray(2048), FirmwareType.FIRMWARE, "Firmware", null, fromCloud = false, trailer = null, warnings = emptyList())
+        val image = FirmwareImage(ByteArray(2048), null, null, emptyList(), FirmwareType.FIRMWARE)
         vm.install(image)
         val installing = vm.step.value
         assertTrue(installing is FirmwareStep.Installing)

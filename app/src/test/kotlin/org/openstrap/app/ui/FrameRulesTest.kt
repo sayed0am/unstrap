@@ -16,7 +16,6 @@ import org.openstrap.app.ui.dashboard.ActivityFacts
 import org.openstrap.app.ui.dashboard.RecoveryFacts
 import org.openstrap.app.ui.dashboard.SleepFacts
 import org.openstrap.app.ui.dashboard.TabSlot
-import org.openstrap.app.ui.dashboard.TodayCard
 import org.openstrap.app.ui.dashboard.TodayFacts
 import org.openstrap.app.ui.dashboard.activityCards
 import org.openstrap.app.ui.dashboard.lookClashes
@@ -34,6 +33,7 @@ import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.Pane
 import org.openstrap.app.ui.glow.valueBeside
 import org.openstrap.core.today.Moment
+import org.openstrap.core.today.TodayCard
 
 /**
  * The frame's rules that Halo keeps (plan section 1, workout rules section 1 for the 120 dp fade under pinned buttons):

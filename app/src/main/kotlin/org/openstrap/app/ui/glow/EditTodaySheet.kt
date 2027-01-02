@@ -39,11 +39,12 @@ import androidx.compose.ui.zIndex
 import org.openstrap.app.R
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.dashboard.TodayCard
-import org.openstrap.app.ui.dashboard.TodayEdits
+import org.openstrap.app.ui.dashboard.label
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.core.today.TodayCard
+import org.openstrap.core.today.TodayEdits
 import kotlin.math.roundToInt
 
 /**

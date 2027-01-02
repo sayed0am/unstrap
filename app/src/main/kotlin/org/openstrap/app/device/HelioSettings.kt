@@ -51,7 +51,7 @@ class HelioHealthSettings(private val strap: StrapController) : StrapHealthSetti
 }
 
 /** Runs [ask], and gives a refusal or no answer as the reason the person is shown. */
-private suspend fun <T> asked(ask: suspend () -> T): T = try {
+internal suspend fun <T> asked(ask: suspend () -> T): T = try {
     ask()
 } catch (e: StrapCommandException) {
     throw StrapRefusal(e.message ?: Strings.app.get(R.string.you_alarms_read_failed), e)

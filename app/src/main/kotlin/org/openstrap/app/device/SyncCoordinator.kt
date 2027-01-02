@@ -20,6 +20,8 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.core.catching
 import org.openstrap.core.db.HealthDao
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.helio.HelioStrap
 

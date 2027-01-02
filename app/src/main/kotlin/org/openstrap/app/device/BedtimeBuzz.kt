@@ -32,6 +32,7 @@ import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.settings.BedtimeBuzzSettings
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.today.BedtimePlan
 import org.openstrap.core.today.BedtimeRule
 import org.openstrap.core.today.NextBuzz

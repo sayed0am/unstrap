@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.commonLifts
@@ -83,6 +82,7 @@ import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.db.ExerciseRow
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.strap.ConnectionState
 
 
 /**

@@ -17,13 +17,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
+import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.data.goalAt
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.ui.theme.Corner
 import org.openstrap.app.ui.theme.OnSurface
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsView
 
 /*
  * The small parts the rewards pages share (rules A3, boards HaloGoalsBests, HaloGoalMoment, HaloWeeklyRecap): a section's
@@ -33,7 +34,8 @@ import org.openstrap.core.scores.Rewards
 
 /** What a badge's art reads on these pages: the first weekly goal shows the goal it was met at, or this week's while locked. */
 internal fun RewardsView.face(b: Rewards.Badge): String =
-    earned.firstOrNull { it.id == b.id }?.let { RewardsCopy.face(b, Rewards.goalAt(it, weeks, firstDay, ZoneId.systemDefault())) }
+    earned.firstOrNull { it.id == b.id }
+        ?.let { RewardsCopy.face(b, Rewards.goalAt(it, weeks, firstDay.toJavaDayOfWeek(), ZoneId.systemDefault())) }
         ?: RewardsCopy.face(b, goal)
 
 /** [items] as a grid of three, 16 apart (rules A3), each cell given its column's width. */

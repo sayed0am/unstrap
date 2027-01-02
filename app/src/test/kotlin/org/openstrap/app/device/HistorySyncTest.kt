@@ -26,6 +26,7 @@ import org.openstrap.core.db.SportEffectRow
 import org.openstrap.core.strap.BluetoothCharacteristic
 import org.openstrap.core.strap.BluetoothLink
 import org.openstrap.core.strap.BluetoothValue
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.ByteWriter
 import org.openstrap.protocol.helio.HelioBluetooth
 import org.openstrap.protocol.helio.HelioStrap

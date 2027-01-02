@@ -6,6 +6,7 @@ import org.json.JSONObject
 import org.openstrap.app.firmware.StrapIdentity
 import org.openstrap.app.firmware.ZeppApp
 import org.openstrap.app.net.Http
+import org.openstrap.core.settings.PairedDevice
 import org.openstrap.core.settings.ZeppAccount
 import java.io.IOException
 import java.net.URLDecoder
@@ -31,6 +32,9 @@ data class AppTokenRefresh(val appToken: String, val userId: String?, val appTtl
     override fun toString() = "AppTokenRefresh(userId=$userId, appTtlSeconds=$appTtlSeconds, appToken=…)"
 }
 
+/** What a paired strap is called until it is given another name. */
+const val HELIO_STRAP_NAME = "Amazfit Helio Strap"
+
 /** One device bound to the account, as the device list reports it. */
 data class BoundDevice(
     val deviceId: String,
@@ -49,6 +53,9 @@ data class BoundDevice(
             productId == StrapIdentity.PRODUCT_ID
     val china: Boolean get() = deviceSource == StrapIdentity.DEVICE_SOURCE_CHINA
 
+    /** The strap to pair with, or null when Zepp sent no key for it. */
+    val toPair: PairedDevice? get() = authKey?.let { PairedDevice(macAddress, it, HELIO_STRAP_NAME) }
+
     override fun toString() = "BoundDevice(deviceId=$deviceId, mac=$macAddress, source=$deviceSource, authKey=${if (authKey == null) "none" else "…"})"
 }
 
@@ -56,6 +63,9 @@ data class BoundDevice(
 data class DeviceListing(val session: ZeppSession, val apiBase: String, val devices: List<BoundDevice>) {
     /** The Helio Strap to use: a currently bound one with a key first, then the most recent. */
     val helioStrap: BoundDevice? get() = ZeppCloud.pickHelioStrap(devices)
+
+    /** The account to store for this sign-in, made now, with [strap] or none. */
+    fun account(strap: BoundDevice?): ZeppAccount = session.toAccount(apiBase, strap?.china == true, System.currentTimeMillis())
 }
 
 class ZeppCloudException(message: String, val rejected: Boolean = false) : IOException(message)

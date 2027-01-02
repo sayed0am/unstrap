@@ -28,7 +28,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.WorkoutCopy
@@ -51,6 +50,7 @@ import org.openstrap.core.scores.WorkoutSetup
 import org.openstrap.core.scores.WorkoutSetup.GoalKind
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /* -------------------------------------------- Ready screen ------------------------------------------- */
 

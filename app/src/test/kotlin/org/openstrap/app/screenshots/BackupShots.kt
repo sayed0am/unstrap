@@ -17,8 +17,8 @@ import org.junit.Test
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
-import org.openstrap.app.ui.device.BackupFolder
 import org.openstrap.app.ui.device.BackupPage
+import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
@@ -26,6 +26,7 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.datetime.toKotlinLocalDate
 
 /** Pins the Backup page with How often and Keep, and their sheets (#95). */
 class BackupShots : ScreenshotTest() {
@@ -51,7 +52,7 @@ class BackupShots : ScreenshotTest() {
         ) {
             CompositionLocalProvider(LocalGlassHost provides host) {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
-                    BackupPage(state, false, BackupFolder(names, LocalDate.now()), PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+                    BackupPage(state, false, BackupFolder(names, LocalDate.now().toKotlinLocalDate()), PaddingValues(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                     host.layers.forEach { layer -> key(layer) { layer.content.value() } }
                 }
             }

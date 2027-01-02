@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.device.SyncSkip
-import org.openstrap.app.device.SyncState
+import org.openstrap.core.strap.SyncState
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.theme.AppIcons
 import kotlin.math.roundToInt

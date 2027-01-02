@@ -2,9 +2,9 @@ package org.openstrap.app.ui.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
 import org.openstrap.core.settings.Goals
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 import java.util.Locale
 
 /** The Strap page's state line and the You page's values. */

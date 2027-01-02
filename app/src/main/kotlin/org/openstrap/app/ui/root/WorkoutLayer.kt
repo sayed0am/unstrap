@@ -35,14 +35,15 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.emptyFlow
 import org.openstrap.app.AppContainer
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.inProgress
 import org.openstrap.app.device.locationAvailable
 import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.SummaryRewards
-import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.app.presentation.summary
+import org.openstrap.core.catching
+import org.openstrap.core.scores.RewardsKeeper
 import org.openstrap.app.ui.glow.Celebrations
 import org.openstrap.app.ui.glow.ChooseSport
 import org.openstrap.app.ui.glow.GlowAddWorkoutScreen
@@ -59,14 +60,17 @@ import org.openstrap.app.ui.glow.readyLast
 import org.openstrap.app.ui.workout.GlanceAction
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.StartCopy
-import org.openstrap.app.ui.workout.dayMinuteHeartRate
-import org.openstrap.ui.workout.WorkoutsViewModel
 import org.openstrap.app.ui.workout.ZoneSeconds
+import org.openstrap.app.ui.workout.dayMinuteHeartRate
 import org.openstrap.core.db.SavedWorkout
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WorkoutPlan
 import org.openstrap.core.scores.WorkoutSetup
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.workout.WorkoutsViewModel
 
 /** The highest heart rate the add workout chart allows for when yours isn't known. */
 internal const val FALLBACK_MAX_HR = 190
@@ -209,7 +213,7 @@ internal fun BoxScope.WorkoutLayer(
             },
             capsuleHidden = capsuleHidden,
         )
-        is WorkoutState.Ended -> Box(full) { WorkoutSummary(container.workout, state, workoutsVm, rootVm, padding) }
+        is WorkoutState.Ended -> Box(full) { WorkoutSummary(container.workout, state, workoutsVm, rootVm, container.rewards, padding) }
         else -> Unit
     }
     // The ready screen comes and goes like any other screen, and a workout starting replaces it at once.
@@ -311,6 +315,7 @@ private fun WorkoutSummary(
     state: WorkoutState.Ended,
     workoutsVm: WorkoutsViewModel,
     rootVm: AppRootViewModel,
+    keeper: RewardsKeeper,
     padding: PaddingValues,
 ) {
     // A debug preview of a stored workout writes nothing just by opening, so no effect is worked out for it.
@@ -324,7 +329,7 @@ private fun WorkoutSummary(
     val ended = workouts.firstOrNull { it.workout.start == state.start }
     val rewards by produceState<SummaryRewards?>(null, ended?.end, ended?.shownStart, goals.workoutsPerWeek) {
         if (ended == null) return@produceState
-        value = rootVm.summaryRewards(state.start)
+        value = catching { keeper.summary(state.start, workoutsVm.workouts.value, rootVm.goals.value.workoutsPerWeek) }.getOrNull()
     }
     val celebrations by rootVm.celebrations.collectAsStateWithLifecycle()
     GlowWorkoutSummaryScreen(
