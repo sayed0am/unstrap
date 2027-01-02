@@ -27,8 +27,6 @@ import org.openstrap.app.health.HcAvailability
 import org.openstrap.app.health.HcState
 import org.openstrap.app.health.HealthConnectChecks
 import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.ui.device.PickBackup
-import org.openstrap.app.ui.device.SaveBackup
 import org.openstrap.app.ui.device.text
 import org.openstrap.core.catching
 import org.openstrap.ui.device.DeviceViewModel

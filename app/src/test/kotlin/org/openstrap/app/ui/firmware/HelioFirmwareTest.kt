@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.firmware
 
+import org.openstrap.ui.firmware.text
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope

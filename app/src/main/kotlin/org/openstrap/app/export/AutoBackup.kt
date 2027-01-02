@@ -1,5 +1,6 @@
 package org.openstrap.app.export
 
+import org.openstrap.core.backup.BackupFiles
 import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.today
@@ -68,7 +69,7 @@ class AutoBackup(
             settings.setBackupDone(now)
             BackupOutcome.Done(name)
         }.getOrElse { e ->
-            val failure = (e as? Failed)?.failure ?: BackupFiles.classify(e)
+            val failure = (e as? Failed)?.failure ?: BackupFailures.classify(e)
             if (e !is Failed) Log.w("unstrap", "backup: failed ($failure): $e")
             settings.setBackupFailed(failure, now)
             BackupOutcome.Failed(failure)

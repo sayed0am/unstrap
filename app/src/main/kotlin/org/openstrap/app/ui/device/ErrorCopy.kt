@@ -2,7 +2,7 @@ package org.openstrap.app.ui.device
 
 import org.openstrap.app.ble.GattTimeoutException
 import org.openstrap.app.device.StrapCommandException
-import org.openstrap.app.export.BackupFiles
+import org.openstrap.app.export.BackupFailures
 import org.openstrap.app.firmware.FirmwareCloudException
 import org.openstrap.app.zepp.ZeppCloudException
 import org.openstrap.core.settings.BackupFailure
@@ -27,7 +27,7 @@ object ErrorCopy {
 
     /** Save a copy failed while writing the zip to the place the user picked. */
     fun saveCopy(e: Throwable, strings: Strings = Strings.app): String {
-        val reason = when (BackupFiles.classify(e)) {
+        val reason = when (BackupFailures.classify(e)) {
             BackupFailure.NoSpace -> Res.string.you_backup_failure_no_space
             BackupFailure.PermissionLost -> Res.string.you_error_save_copy_permission
             BackupFailure.FolderGone -> Res.string.you_error_save_copy_gone

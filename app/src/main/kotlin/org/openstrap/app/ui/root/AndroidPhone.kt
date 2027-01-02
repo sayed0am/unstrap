@@ -78,6 +78,14 @@ private class AndroidSharing(private val context: Context, private val io: Corou
         withContext(io) { StoryFiles.saveToGallery(context, picture.software(), name) }
 
     @Composable
+    override fun filePicker(onPick: (String) -> Unit): () -> Unit {
+        val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onPick(uri.toString())
+        }
+        return { pick.launch(arrayOf("*/*")) }
+    }
+
+    @Composable
     override fun photoPicker(onPick: (String) -> Unit): () -> Unit {
         val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) onPick(uri.toString())

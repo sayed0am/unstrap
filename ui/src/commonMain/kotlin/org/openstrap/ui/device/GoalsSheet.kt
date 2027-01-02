@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.device
+package org.openstrap.ui.device
 
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

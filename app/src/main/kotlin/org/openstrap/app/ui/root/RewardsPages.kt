@@ -23,7 +23,7 @@ import org.openstrap.app.AppContainer
 import org.openstrap.core.workout.WorkoutState
 import org.openstrap.ui.presentation.RewardsCopy
 import org.openstrap.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.device.GoalsSheet
+import org.openstrap.ui.device.GoalsSheet
 import org.openstrap.ui.rewards.AllBadgesPage
 import org.openstrap.ui.rewards.CelebrationsSheet
 import org.openstrap.ui.rewards.GoalsAndBestsPage

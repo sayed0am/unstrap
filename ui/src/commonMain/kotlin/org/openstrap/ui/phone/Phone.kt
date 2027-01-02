@@ -55,6 +55,10 @@ interface PhoneSharing {
     @Composable
     fun photoPicker(onPick: (String) -> Unit): () -> Unit
 
+    /** Opens the phone's file picker when called; [onPick] gets the file's name for whoever reads it. */
+    @Composable
+    fun filePicker(onPick: (String) -> Unit): () -> Unit
+
     /** The picked photo, no bigger than a shared picture needs, or null when it can't be read. */
     suspend fun readPhoto(photo: String): ImageBitmap?
 }

@@ -32,6 +32,7 @@
     <ID>CyclomaticComplexMethod:ActivityDetail.kt:@Composable private fun RecoverDetail</ID>
     <ID>CyclomaticComplexMethod:ActivityScreen.kt:@Composable fun ActivityScreen</ID>
     <ID>CyclomaticComplexMethod:CardLooks.kt:fun neighbours: Set&lt;kotlin.Pair&lt;Int, Int&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
     <ID>CyclomaticComplexMethod:GlowStyle.kt:fun GlowStyle.light: GlowLight</ID>
     <ID>CyclomaticComplexMethod:HealthspanParts.kt:@Composable fun HabitAgeEdgeCard</ID>
     <ID>CyclomaticComplexMethod:Hypnogram.kt:@Composable fun Hypnogram</ID>
@@ -113,6 +114,8 @@
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$4</ID>
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$60</ID>
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$7L</ID>
+    <ID>MagicNumber:FirmwareScreen.kt:100</ID>
+    <ID>MagicNumber:FirmwareScreen.kt:1024</ID>
     <ID>MagicNumber:Frame.kt:24</ID>
     <ID>MagicNumber:Frame.kt:60</ID>
     <ID>MagicNumber:Glass.kt:220</ID>
@@ -398,7 +401,6 @@
     <ID>MaxLineLength:DetailTemplate.kt:*</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$return peaks.map { p -&gt; p?.let { (if (top &lt;= floor) 1.0 else (it - floor) / (top - floor)).toFloat().coerceIn(PEAK_MIN_SHARE, 1f) } }</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$val low = r.restEnd?.takeIf { it &gt; workEnd }?.let { end -&gt; readings.filter { it.first in workEnd..end }.minOfOrNull { it.second } }</ID>
-    <ID>MaxLineLength:Glass.kt:Box</ID>
     <ID>MaxLineLength:GlowStyle.kt:GlowPalette$val body = if (level) hsl(h, s0, LEVEL_BODY_LIGHTNESS) else capped(h + style.bodyHueShift, s * 0.85f, style.bodyLightness, MID_MAX_LUMINANCE)</ID>
     <ID>MaxLineLength:GrowFromButton.kt:Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (origin == null) 1f else GrowMotion.contentAlpha(anim.value) }) { content(!visible) }</ID>
     <ID>MaxLineLength:GrowFromButton.kt:GrowMotion$fun</ID>
@@ -523,7 +525,12 @@
     <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailHero</ID>
     <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailSentence</ID>
     <ID>ModifierMissing:DetailTemplate.kt:@Composable fun DetailTemplate</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DiagnosticsScreen</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun PairStep</ID>
+    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun StrapHero</ID>
     <ID>ModifierMissing:EditTodaySheet.kt:@Composable fun EditTodaySheet</ID>
+    <ID>ModifierMissing:FirmwareScreen.kt:@Composable fun FirmwareScreen</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassOverlay</ID>
     <ID>ModifierMissing:Glass.kt:@Composable fun GlassSheet</ID>
     <ID>ModifierMissing:GoalsAndBests.kt:@Composable fun AllBadgesPage</ID>
@@ -616,6 +623,7 @@
     <ID>ModifierNotUsedAtRoot:TodayScreen.kt:modifier</ID>
     <ID>ModifierWithoutDefault:ChooseScreen.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:DataStateParts.kt:modifier: Modifier</ID>
+    <ID>ModifierWithoutDefault:DeviceScreen.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:LiveDistance.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:LiveFrame.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:LiveHeart.kt:modifier: Modifier</ID>
@@ -628,6 +636,7 @@
     <ID>ModifierWithoutDefault:StrapDrawing.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:TodayScreen.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:WorkoutCapsule.kt:modifier: Modifier</ID>
+    <ID>MultipleEmitters:FirmwareScreen.kt:@Composable private fun CheckResult</ID>
     <ID>MultipleEmitters:TodayRecoveryCards.kt:@Composable fun RecoveryFailed</ID>
     <ID>MutableStateAutoboxing:Hypnogram.kt:mutableStateOf(0f)</ID>
     <ID>MutableStateAutoboxing:LineCharts.kt:mutableStateOf(0f)</ID>
@@ -679,6 +688,7 @@
     <ID>TooManyFunctions:CardMotion.kt:CardMotion</ID>
     <ID>TooManyFunctions:ChooseScreen.kt:org.openstrap.ui.workout.ChooseScreen.kt</ID>
     <ID>TooManyFunctions:DetailCopy.kt:DetailCopy</ID>
+    <ID>TooManyFunctions:DeviceScreen.kt:org.openstrap.ui.device.DeviceScreen.kt</ID>
     <ID>TooManyFunctions:FamilySummary.kt:FamilySummary</ID>
     <ID>TooManyFunctions:GlowStyle.kt:org.openstrap.ui.drawing.GlowStyle.kt</ID>
     <ID>TooManyFunctions:InfoCopy.kt:InfoCopy</ID>
@@ -709,6 +719,8 @@
     <ID>TopLevelPropertyNaming:SummarySections.kt:/** Rounds shown with their figures; past this many there's no room, and the columns stand alone. */ private const val LabelledRounds = 10</ID>
     <ID>TopLevelPropertyNaming:WorkoutSummary.kt:/** The drop line shows the last minute of the workout before the end. */ private const val BeforeS = 60L</ID>
     <ID>UnnecessaryLaunchedEffect:ChooseScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:DeviceScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:GoalsSheet.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:LiveDistance.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:LiveHeart.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:TodayScreen.kt:LaunchedEffect</ID>
@@ -743,5 +755,10 @@
     <ID>VarsWithoutStateBacking:ActivityScreen.kt:var first = true</ID>
     <ID>VarsWithoutStateBacking:SummarySections.kt:var i = 0</ID>
     <ID>ViewModelForwarding:AlarmsScreen.kt:HeartAlertsPanel(state, vm)</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:KeepConnectedRow(vm, setup, device.address)</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:ManualPairSheet(vm, scan, setup, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })</ID>
+    <ID>ViewModelForwarding:DeviceScreen.kt:PairPanel(vm, scan, setup, onRequestBluetooth)</ID>
+    <ID>ViewModelForwarding:FirmwareScreen.kt:CheckResult(step.update, vm)</ID>
+    <ID>ViewModelForwarding:FirmwareScreen.kt:StepPanel(step, vm, problemText, onInstall = { confirm = it })</ID>
   </CurrentIssues>
 </SmellBaseline>

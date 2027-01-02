@@ -1,8 +1,7 @@
-package org.openstrap.app.ui.alarms
+package org.openstrap.ui.alarms
 
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.alarms.text
 import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -26,12 +25,10 @@ import org.openstrap.ui.parts.SwitchRow
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.MoveReminder
-import org.openstrap.ui.alarms.AlarmsUiState
-import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.words.*
 
 /** The Strap page's value for the move reminder: "Off", or "On, 08:00 to 21:00". */
-internal fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
+fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
     if (r.on) strings.format(Res.string.you_move_summary, quietClock(r.from), quietClock(r.to)) else strings.get(Res.string.you_value_off)
 
 /** The four times of the reminder, each with its sheet's title and note, and how a new one goes in. */
@@ -58,7 +55,7 @@ private enum class MoveTime(val title: StringResource, val note: StringResource)
 
 /** The move reminder page, read from the strap afresh as it opens. */
 @Composable
-internal fun MoveReminderPage(
+fun MoveReminderPage(
     alarms: AlarmsViewModel, connection: StateFlow<ConnectionState>, contentPadding: PaddingValues, onBack: () -> Unit,
 ) {
     val state by alarms.state.collectAsStateWithLifecycle()
@@ -81,7 +78,7 @@ internal fun MoveReminderPage(
  * reports, and without a connection it can't be changed.
  */
 @Composable
-internal fun MoveReminderScreen(
+fun MoveReminderScreen(
     state: AlarmsUiState, connected: Boolean, contentPadding: PaddingValues,
     onChange: ((MoveReminder) -> MoveReminder) -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
 ) {

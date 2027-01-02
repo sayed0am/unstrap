@@ -7,7 +7,6 @@
     <ID>ComposableParamOrder:ZeppSignIn.kt:@Composable fun ZeppSignInDialog</ID>
     <ID>CompositionLocalAllowlist:WidgetParts.kt:/** * How many times the launcher has resized this kind of widget ([WidgetRefresh.resized]). The card reads it so a new size * lays the widget out again, since the session's own options can stay at the empty ones it started with. */ internal val LocalResized = staticCompositionLocalOf { 0 }</ID>
     <ID>CompositionLocalAllowlist:WidgetParts.kt:/** The strap status line every widget's frame reads ([WidgetFrame.status]), null while all is well. */ internal val LocalStatusLine = staticCompositionLocalOf&lt;StatusLine?&gt; { null }</ID>
-    <ID>CyclomaticComplexMethod:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
     <ID>CyclomaticComplexMethod:HistoryStore.kt:HistoryStore$internal suspend fun store</ID>
     <ID>CyclomaticComplexMethod:HistoryStore.kt:HistoryStore$private suspend fun write</ID>
     <ID>CyclomaticComplexMethod:MomentWidgetModel.kt:MomentLayout$private fun ladders: List&lt;List&lt;Fit&gt;&gt;</ID>
@@ -46,8 +45,6 @@
     <ID>MagicNumber:FirmwareCloud.kt:FirmwareCloud$299</ID>
     <ID>MagicNumber:FirmwareCloud.kt:FirmwareCloud$401</ID>
     <ID>MagicNumber:FirmwareCloud.kt:FirmwareCloud$403</ID>
-    <ID>MagicNumber:FirmwareScreen.kt:100</ID>
-    <ID>MagicNumber:FirmwareScreen.kt:1024</ID>
     <ID>MagicNumber:GattClient.kt:GattClient$500</ID>
     <ID>MagicNumber:HealthConnectExporter.kt:HealthConnectExporter$1000</ID>
     <ID>MagicNumber:HealthConnectExporter.kt:HealthConnectExporter$11</ID>
@@ -149,7 +146,6 @@
     <ID>MaxLineLength:AutoDetectNotifier.kt:AutoDetectNotifier$val open = PendingIntent.getActivity(context, w.start.toInt(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)</ID>
     <ID>MaxLineLength:Backtest.kt:Backtest.Companion$"strap_sleep_hrv"</ID>
     <ID>MaxLineLength:Backtest.kt:Backtest.Companion$row.result.load.f1()</ID>
-    <ID>MaxLineLength:BackupPage.kt:PickBackup$.</ID>
     <ID>MaxLineLength:CanvasDraw.kt:canvas.drawCircle(i * (column + gap) + column / 2, y(v), if (i == last) big else WEEK_DOTS_R * height, fill(ink.copy(alpha = alpha)))</ID>
     <ID>MaxLineLength:CanvasDraw.kt:canvas.drawLine(s.x0, height / 2, s.x1, height / 2, roundStroke(stageColor(s.stage), height).apply { strokeJoin = Paint.Join.ROUND })</ID>
     <ID>MaxLineLength:CanvasDraw.kt:fun</ID>
@@ -232,20 +228,16 @@
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val bases = (listOfNotNull(preferredBase?.trim()?.takeIf { it.startsWith("https://") }?.let { if (it.endsWith("/")) it else "$it/" }) + API_HOSTS).distinct()</ID>
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val login = account.loginToken?.takeIf { it.isNotBlank() } ?: throw ZeppCloudException("No login token to renew the sign-in with. Sign in again.", rejected = true)</ID>
     <ID>MaxLineLength:ZeppCloud.kt:ZeppCloud$val root = runCatching { JSONObject(body) }.getOrElse { throw ZeppCloudException("Unexpected reply when renewing the Zepp sign-in") }</ID>
-    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DeviceScreen</ID>
-    <ID>ModifierMissing:DeviceScreen.kt:@Composable fun DiagnosticsScreen</ID>
-    <ID>ModifierMissing:FirmwareScreen.kt:@Composable fun FirmwareScreen</ID>
     <ID>ModifierMissing:PhoneAlertsScreen.kt:@Composable fun PhoneAlertsScreen</ID>
     <ID>ModifierMissing:UpdatesPage.kt:@Composable fun UpdatesPage</ID>
-    <ID>ModifierWithoutDefault:DeviceScreen.kt:modifier: Modifier</ID>
     <ID>ModifierWithoutDefault:ZeppSignIn.kt:modifier: Modifier</ID>
-    <ID>MultipleEmitters:FirmwareScreen.kt:@Composable private fun CheckResult</ID>
     <ID>MultipleEmitters:WidgetParts.kt:@Composable internal fun WaitingContent</ID>
     <ID>NestedBlockDepth:StartWidgetModel.kt:StartLayout$fun tiles: Tiles?</ID>
     <ID>RedundantSuspendModifier:DemoData.kt:DemoData$suspend</ID>
     <ID>RedundantSuspendModifier:SampleData.kt:SampleData$suspend</ID>
     <ID>ReturnCount:AppUpdater.kt:AppUpdater$suspend fun dailyCheck</ID>
     <ID>ReturnCount:AutoHealthConnect.kt:HealthConnectAutoSync$suspend fun check: Boolean</ID>
+    <ID>ReturnCount:HealthConnectWords.kt:fun healthConnectLine: String</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun ladder: List&lt;Fit&gt;</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun numberRow: NumberRow?</ID>
     <ID>ReturnCount:MomentWidgetModel.kt:MomentLayout$fun small: Fit</ID>
@@ -280,7 +272,6 @@
     <ID>ReturnCount:WorkoutSession.kt:WorkoutSession$private suspend fun countKcal</ID>
     <ID>ReturnCount:WorkoutSession.kt:WorkoutSession$private suspend fun saveDistance</ID>
     <ID>ReturnCount:WorkoutSession.kt:WorkoutSession.&lt;no name provided&gt;$override fun onReceive</ID>
-    <ID>ReturnCount:YouPage.kt:fun healthConnectLine: String</ID>
     <ID>ReturnCount:ZeppCloud.kt:ZeppCloud$fun needsAppTokenRefresh: Boolean</ID>
     <ID>ReturnCount:ZeppCloud.kt:ZeppCloud$fun sessionFromCookies: ZeppSession?</ID>
     <ID>ReturnCount:ZeppCloud.kt:ZeppCloud$private fun decodeJson: JSONObject?</ID>
@@ -289,7 +280,6 @@
     <ID>ThrowsCount:ZeppCloud.kt:ZeppCloud$fun parseAppTokens: AppTokenRefresh</ID>
     <ID>TooManyFunctions:AppUpdater.kt:AppUpdater</ID>
     <ID>TooManyFunctions:CanvasDraw.kt:org.openstrap.app.ui.draw.CanvasDraw.kt</ID>
-    <ID>TooManyFunctions:DeviceScreen.kt:org.openstrap.app.ui.device.DeviceScreen.kt</ID>
     <ID>TooManyFunctions:GattClient.kt:GattClient</ID>
     <ID>TooManyFunctions:HealthConnectExporter.kt:HealthConnectExporter</ID>
     <ID>TooManyFunctions:HistoryStore.kt:HistoryStore</ID>
@@ -308,8 +298,6 @@
     <ID>TooManyFunctions:WidgetUpdater.kt:WidgetUpdater</ID>
     <ID>TooManyFunctions:WorkoutSession.kt:WorkoutSession : LiveWorkout</ID>
     <ID>TooManyFunctions:ZeppCloud.kt:ZeppCloud</ID>
-    <ID>UnnecessaryLaunchedEffect:DeviceScreen.kt:LaunchedEffect</ID>
-    <ID>UnnecessaryLaunchedEffect:GoalsSheet.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:MapLibreWorkoutMap.kt:LaunchedEffect</ID>
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$input.lastWorkout!!</ID>
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$input.night!!</ID>
@@ -323,10 +311,5 @@
     <ID>UseIsNullOrEmpty:WeeklyRecap.kt:WeeklyRecap$week == null || week.count == 0</ID>
     <ID>UseOrEmpty:Backtest.kt:Backtest.Companion$it?.toString() ?: ""</ID>
     <ID>VarsWithoutStateBacking:StartWidget.kt:var x = -StartLayout.CAPTION_BLEED_DP</ID>
-    <ID>ViewModelForwarding:DeviceScreen.kt:KeepConnectedRow(vm, keepConnected, device.address)</ID>
-    <ID>ViewModelForwarding:DeviceScreen.kt:ManualPairSheet(vm, scan, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })</ID>
-    <ID>ViewModelForwarding:DeviceScreen.kt:PairPanel(vm, scan, onRequestBluetooth)</ID>
-    <ID>ViewModelForwarding:FirmwareScreen.kt:CheckResult(step.update, vm)</ID>
-    <ID>ViewModelForwarding:FirmwareScreen.kt:StepPanel(step, vm, onInstall = { confirm = it })</ID>
   </CurrentIssues>
 </SmellBaseline>

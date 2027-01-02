@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.StrapHero
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText

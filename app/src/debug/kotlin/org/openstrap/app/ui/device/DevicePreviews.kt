@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.PairStep
+import org.openstrap.ui.device.StrapHero
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text

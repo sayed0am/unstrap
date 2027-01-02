@@ -1,11 +1,12 @@
-package org.openstrap.app.ui.firmware
+package org.openstrap.ui.firmware
 
-import android.app.Activity
-import android.view.WindowManager
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.phone.LocalPhone
+import org.openstrap.ui.phone.KeepScreenOn
+import org.openstrap.ui.device.ZeppSignIn
+import org.openstrap.ui.device.SignedIn
+import org.openstrap.ui.device.SignInFor
 import org.openstrap.ui.parts.OnBack
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -58,15 +57,10 @@ import org.openstrap.ui.theme.AppIcons
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.ui.zepp.ZeppSignInDialog
-import org.openstrap.app.zepp.BoundDevice
-import org.openstrap.app.zepp.DeviceListing
 import org.openstrap.core.settings.ZeppAccount
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.FirmwareImage
 import org.openstrap.core.strap.FirmwareUpdate
-import org.openstrap.ui.firmware.FirmwareStep
-import org.openstrap.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.words.*
 
 /**
@@ -74,7 +68,14 @@ import org.openstrap.ui.words.*
  * the Strap page. The Zepp account the update check signs in with has its own page ([ZeppAccountScreen]).
  */
 @Composable
-fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack: () -> Unit, onZeppAccount: () -> Unit) {
+fun FirmwareScreen(
+    vm: FirmwareViewModel,
+    /** What a failed check, download or install says. */
+    problemText: (FirmwareProblem) -> String,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onZeppAccount: () -> Unit,
+) {
     val step by vm.step.collectAsStateWithLifecycle()
     val account by vm.account.collectAsStateWithLifecycle()
     val connection by vm.connection.collectAsStateWithLifecycle()
@@ -85,9 +86,7 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
     OnBack { if (!installing) { vm.reset(); onBack() } }
     KeepScreenOn(installing)
 
-    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { vm.loadFile(it.toString()) }
-    }
+    val pickFile = LocalPhone.current?.sharing?.filePicker { vm.loadFile(it) }
     var confirm by remember { mutableStateOf<FirmwareImage?>(null) }
     confirm?.let { image -> ConfirmInstall(image, vm.blockers().map { it.text() }, onDismiss = { confirm = null },
         onInstall = { confirm = null; vm.install(image) }) }
@@ -123,7 +122,7 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
         }
 
         // While a check, download or install is under way (or has an answer to read) its panel stands in for the Check row.
-        if (step != FirmwareStep.Idle) item { StepPanel(step, vm, onInstall = { confirm = it }) }
+        if (step != FirmwareStep.Idle) item { StepPanel(step, vm, problemText, onInstall = { confirm = it }) }
 
         item {
             PageGroup(heading = stringResource(Res.string.you_firmware_group_new),
@@ -132,7 +131,7 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
                     stringResource(Res.string.you_firmware_check), vm::check, icon = AppIcons.Refresh04, divider = false,
                 )
                 ActionRow(
-                    stringResource(Res.string.you_firmware_from_file), { pickFile.launch(arrayOf("*/*")) },
+                    stringResource(Res.string.you_firmware_from_file), { pickFile?.invoke() },
                     icon = AppIcons.DownloadSimple, enabled = !installing, divider = step == FirmwareStep.Idle,
                 )
             }
@@ -171,7 +170,9 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
 }
 
 @Composable
-private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (FirmwareImage) -> Unit) {
+private fun StepPanel(
+    step: FirmwareStep, vm: FirmwareViewModel, problemText: (FirmwareProblem) -> String, onInstall: (FirmwareImage) -> Unit,
+) {
     HaloCard {
         when (step) {
             FirmwareStep.Idle -> Unit
@@ -219,7 +220,7 @@ private fun StepPanel(step: FirmwareStep, vm: FirmwareViewModel, onInstall: (Fir
                     Icon(AppIcons.WarningCircle, null, tint = MetricColors.warn)
                     HaloTitle(stringResource(Res.string.you_firmware_failed))
                 }
-                Body(step.problem.text())
+                Body(problemText(step.problem))
                 HaloButton(stringResource(Res.string.you_firmware_done), vm::reset, Modifier.fillMaxWidth())
             }
         }
@@ -260,14 +261,14 @@ private fun CheckResult(update: FirmwareUpdate?, vm: FirmwareViewModel) {
  * (and from Firmware). Kept on this phone only.
  */
 @Composable
-fun ZeppAccountScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
+fun ZeppAccountScreen(vm: FirmwareViewModel, signIn: ZeppSignIn, contentPadding: PaddingValues, onBack: () -> Unit) {
     OnBack(back = onBack)
     val account by vm.account.collectAsStateWithLifecycle()
     val installing = vm.step.collectAsStateWithLifecycle().value is FirmwareStep.Installing
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_zepp_title), onBack) }
-        item { AccountPanel(account, enabled = !installing, onSave = vm::saveAccount, onClear = vm::clearAccount,
-            onSignIn = { listing, strap -> vm.saveSignIn(listing.account(strap), strap?.china) }) }
+        item { AccountPanel(account, signIn, enabled = !installing, onSave = vm::saveAccount, onClear = vm::clearAccount,
+            onSignIn = { vm.saveSignIn(it.account, it.china) }) }
     }
 }
 
@@ -277,19 +278,18 @@ private enum class AccountMode { Idle, EditingToken, SigningIn }
 @Composable
 private fun AccountPanel(
     account: ZeppAccount?,
+    signIn: ZeppSignIn,
     enabled: Boolean,
     onSave: (String, String, String, Boolean) -> Unit,
     onClear: () -> Unit,
-    onSignIn: (DeviceListing, BoundDevice?) -> Unit,
+    onSignIn: (SignedIn) -> Unit,
 ) {
     var mode by rememberSaveable { mutableStateOf(AccountMode.Idle) }
     if (mode == AccountMode.SigningIn) {
-        ZeppSignInDialog(
-            preferredApiBase = account?.apiBase,
-            confirmLabel = stringResource(Res.string.you_zepp_save_sign_in),
-            onDismiss = { mode = AccountMode.Idle },
-            onConfirm = { listing, strap -> mode = AccountMode.Idle; onSignIn(listing, strap) },
-        )
+        signIn.Show(SignInFor.Account, account?.apiBase, onDismiss = { mode = AccountMode.Idle }) { signed ->
+            mode = AccountMode.Idle
+            onSignIn(signed)
+        }
     }
     if (mode != AccountMode.EditingToken) {
         // The saved sign-in as read only rows, then what can be done with it (HaloZeppAccount board).
@@ -404,14 +404,5 @@ private fun Point(icon: ImageVector, title: String, body: String) {
     }
 }
 
-@Composable
-private fun KeepScreenOn(on: Boolean) {
-    val activity = LocalContext.current as? Activity ?: return
-    DisposableEffect(on) {
-        if (on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
-    }
-}
-
-/** Bytes in a megabyte, as the update panel counts them ([org.openstrap.app.update.UpdateCopy.megabytes]). */
+/** Bytes in a megabyte, as the app's own updates count them. */
 private const val BYTES_PER_MB = 1_000_000.0

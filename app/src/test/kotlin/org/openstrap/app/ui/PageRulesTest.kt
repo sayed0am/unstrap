@@ -7,7 +7,7 @@ import org.junit.Test
 import org.openstrap.app.testing.SourceTree
 import org.openstrap.ui.alarms.ROW_VALUE_MAX
 import org.openstrap.ui.alarms.healthAlertsSummary
-import org.openstrap.app.ui.device.StrapGlow
+import org.openstrap.ui.device.StrapGlow
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapChoice
 import org.openstrap.ui.alarms.AlarmsUiState

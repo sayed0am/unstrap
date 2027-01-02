@@ -28,6 +28,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.repositories.LiveSteps
@@ -95,6 +96,8 @@ private fun Tabs(days: DayViewModel, history: DailyHistory) {
     var open by rememberSaveable(stateSaver = Detail.StackSaver) { mutableStateOf(emptyList<Detail>()) }
     val glass = rememberHazeState()
     val sheets = remember { GlassHost() }
+    // The other details need workouts, which the made up weeks have none of.
+    val onOpen = { detail: Detail -> if (detail is Detail.OfMetric || detail is Detail.OfScore) open = open + detail }
     val moment = remember(shown.recovery) { momentOf(shown) }
     val header = @Composable {
         MomentHeader(
@@ -108,11 +111,11 @@ private fun Tabs(days: DayViewModel, history: DailyHistory) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             Box(Modifier.fillMaxSize().hazeSource(glass)) {
                 val under = PaddingValues(top = safe.calculateTopPadding(), bottom = safe.calculateBottomPadding() + 96.dp)
-                val onOpen = { detail: Detail -> open = open + detail }
                 when (tab) {
                     0 -> TodayScreen(
-                        shown.day, null, header, under, layoutMoment(moment, isToday = true), { onOpen(Detail.OfMetric(it)) }, shown.recovery,
-                        healthspan = shown.healthspan, history = history, onOpen = onOpen, usualSteps = shown.usualSteps, activity = shown.activity,
+                        shown.day, null, header, under, layoutMoment(moment, isToday = true), { onOpen(Detail.OfMetric(it)) },
+                        shown.recovery, healthspan = shown.healthspan, history = history, onOpen = onOpen, usualSteps = shown.usualSteps,
+                        activity = shown.activity,
                     )
                     1 -> RecoveryScreen(
                         shown.day, shown.recovery, header, under, { onOpen(Detail.OfMetric(it)) }, { onOpen(Detail.OfScore(it)) },
@@ -130,11 +133,10 @@ private fun Tabs(days: DayViewModel, history: DailyHistory) {
             if (detail == null) {
                 FloatingNavBar(Items, tab, { tab = it }, Modifier.align(Alignment.BottomCenter), glass)
             } else {
-                OnBack { open = open.dropLast(1) }
+                val onBack = { open = open.dropLast(1) }
+                OnBack(back = onBack)
                 Box(Modifier.fillMaxSize().background(Color.Black)) {
-                    DetailPage(detail, shown, history, days, safe, onOpen = { open = open + it }, onSwitch = { open = open.dropLast(1) + it }) {
-                        open = open.dropLast(1)
-                    }
+                    DetailPage(detail, shown, history, safe, onOpen, { open = open.dropLast(1) + it }, days::select, onBack)
                 }
             }
             GlassOverlay(sheets, glass)
@@ -144,18 +146,17 @@ private fun Tabs(days: DayViewModel, history: DailyHistory) {
 
 @Composable
 private fun DetailPage(
-    detail: Detail, shown: DayScreenState, history: DailyHistory, days: DayViewModel, safe: PaddingValues,
-    onOpen: (Detail) -> Unit, onSwitch: (Detail) -> Unit, onBack: () -> Unit,
+    detail: Detail, shown: DayScreenState, history: DailyHistory, safe: PaddingValues,
+    onOpen: (Detail) -> Unit, onSwitch: (Detail) -> Unit, onSelectDay: (LocalDate) -> Unit, onBack: () -> Unit,
 ) {
     when (detail) {
         is Detail.OfMetric -> MetricDetailScreen(
-            detail.metric, detail.night, shown.day, history, null, false, onOpen, onSwitch, days::select, safe, onBack, shown.recovery,
+            detail.metric, detail.night, shown.day, history, null, false, onOpen, onSwitch, onSelectDay, safe, onBack, shown.recovery,
         )
         is Detail.OfScore -> ScoreDetailScreen(
-            detail.score, shown.day, shown.recovery, null, history, onOpen, onSwitch, days::select, safe, onBack, activity = shown.activity,
+            detail.score, shown.day, shown.recovery, null, history, onOpen, onSwitch, onSelectDay, safe, onBack, activity = shown.activity,
         )
-        // The rest need workouts, which the made up weeks have none of.
-        else -> LaunchedEffect(detail) { onBack() }
+        else -> Unit
     }
 }
 

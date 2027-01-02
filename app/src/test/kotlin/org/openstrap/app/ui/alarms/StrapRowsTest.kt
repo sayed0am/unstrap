@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.alarms
 
+import org.openstrap.ui.alarms.phoneAlertsSummary
+import org.openstrap.ui.alarms.quietClock
 import org.openstrap.ui.alarms.alarmsSummary
 import org.openstrap.ui.alarms.dotClock
 import org.openstrap.ui.alarms.healthAlertsSummary

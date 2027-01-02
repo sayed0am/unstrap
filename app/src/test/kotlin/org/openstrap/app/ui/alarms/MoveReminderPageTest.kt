@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.alarms
 
+import org.openstrap.ui.alarms.MoveReminderPage
 import org.openstrap.ui.alarms.text
 import android.os.Looper
 import androidx.compose.foundation.layout.PaddingValues

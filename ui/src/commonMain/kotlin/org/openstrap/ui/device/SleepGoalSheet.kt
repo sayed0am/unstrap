@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.device
+package org.openstrap.ui.device
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

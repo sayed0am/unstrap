@@ -1,21 +1,13 @@
 @file:Suppress("MagicNumber") // the strap drawing and its card follow the boards' sizes
 
-package org.openstrap.app.ui.device
+package org.openstrap.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openstrap.ui.device.PageRowKeys
+import org.openstrap.ui.phone.rememberCopy
+import org.openstrap.ui.alarms.phoneAlertsSummary
 import org.openstrap.core.scores.nowSeconds
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Intent
-import android.location.LocationManager
-import android.provider.Settings
-import android.widget.Toast
 import org.openstrap.ui.parts.OnBack
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,7 +49,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -70,12 +61,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.device.CompanionLink
 import org.openstrap.ui.alarms.alarmsSummary
 import org.openstrap.ui.alarms.healthAlertsSummary
-import org.openstrap.app.ui.alarms.moveReminderSummary
-import org.openstrap.app.ui.alarms.phoneAlertsSummary
+import org.openstrap.ui.alarms.moveReminderSummary
 import org.openstrap.ui.alarms.text
 import org.openstrap.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.ui.dashboard.StrapView
@@ -114,17 +102,10 @@ import org.openstrap.ui.theme.Greys
 import org.openstrap.ui.theme.Ink
 import org.openstrap.ui.theme.MetricColors
 import org.openstrap.ui.theme.Space
-import org.openstrap.app.ui.zepp.ZeppSignInDialog
-import org.openstrap.app.update.Releases
-import org.openstrap.app.update.UpdateCopy
-import org.openstrap.app.update.UpdateState
-import org.openstrap.app.zepp.HELIO_STRAP_NAME
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.SyncState
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.StrapProblem
-import org.openstrap.ui.device.DeviceViewModel
-import org.openstrap.ui.device.ScanUiState
 import org.openstrap.ui.firmware.FirmwareViewModel
 import org.openstrap.ui.words.*
 
@@ -133,7 +114,7 @@ import org.openstrap.ui.words.*
  * Synced 2 min ago", "Not connected, last seen 18 min ago", "Can't connect, last seen 18 min ago"). [lastSeen] and [now]
  * are epoch seconds.
  */
-internal fun strapStateLine(
+fun strapStateLine(
     connection: ConnectionState,
     sync: SyncState,
     lastSeen: Long?,
@@ -173,8 +154,8 @@ internal fun strapStateLine(
 @Composable
 fun DeviceScreen(
     vm: DeviceViewModel,
-    /** Shows Android's prompt for staying connected in the background. */
-    companion: CompanionLink,
+    /** What the page asks of the phone. */
+    setup: StrapSetup,
     contentPadding: PaddingValues,
     onRequestBluetooth: (then: () -> Unit) -> Unit,
     /** The strap's alarms and health settings as last read, for the rows' values. */
@@ -195,9 +176,7 @@ fun DeviceScreen(
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
     /** The app's own updates, for the banner and the App updates row (HaloStrap board); null leaves both out. */
-    updates: UpdateState? = null,
-    installedVersion: String = "",
-    onUpdates: (() -> Unit)? = null,
+    updates: AppUpdateLine? = null,
 ) {
     OnBack(back = onBack)
     val paired by vm.paired.collectAsStateWithLifecycle()
@@ -215,11 +194,10 @@ fun DeviceScreen(
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
     var confirmRestart by rememberSaveable { mutableStateOf(false) }
-    val keepConnected = rememberKeepConnected(companion)
     val offerBackground by vm.offerBackground.collectAsStateWithLifecycle()
     LaunchedEffect(offerBackground, paired) {
         val address = paired?.address
-        if (offerBackground && address != null) { vm.backgroundOffered(); keepConnected.associate(address) }
+        if (offerBackground && address != null) { vm.backgroundOffered(); setup.keepConnected(address) }
     }
 
     if (confirmDisconnect) {
@@ -264,19 +242,17 @@ fun DeviceScreen(
                     linked = true,
                 )
             }
-            item { PairPanel(vm, scan, onRequestBluetooth) }
+            item { PairPanel(vm, scan, setup, onRequestBluetooth) }
             return@HaloPageList
         }
         val failed = connection as? ConnectionState.Failed
         val rejected = failed?.takeIf { it.keyRejected }
         val keyRejected = rejected != null
-        val installedUpdate = updates?.let { Releases.newer(it.releases, installedVersion).firstOrNull() }
         // The app's own update is news here too (HaloStrap board, B1).
-        if (installedUpdate != null && onUpdates != null) item {
+        if (updates?.ready != null) item {
             HaloBanner(
-                BannerKind.Good, stringResource(Res.string.you_updates_ready, installedUpdate.versionName),
-                note = UpdateCopy.install(installedUpdate, updates.install, recording = false),
-                action = stringResource(Res.string.you_updates_view), onAction = onUpdates,
+                BannerKind.Good, stringResource(Res.string.you_updates_ready, updates.ready),
+                note = updates.note, action = stringResource(Res.string.you_updates_view), onAction = updates.onOpen,
             )
         }
         item {
@@ -288,7 +264,7 @@ fun DeviceScreen(
                     connection, sync, canFind = info?.findDevice == true, finding = finding,
                     onFind = { if (finding) vm.stopFindingStrap() else vm.findStrap() }, onSync = vm::syncNow,
                     onDisconnect = vm::disconnect, onForget = vm::forget, onConnect = { onRequestBluetooth { vm.connect() } },
-                    onBluetooth = { context -> onRequestBluetooth { turnOnBluetooth(context) } },
+                    onBluetooth = { onRequestBluetooth { setup.turnOnBluetooth() } },
                 )
             }
         }
@@ -335,7 +311,7 @@ fun DeviceScreen(
                     stringResource(Res.string.you_strap_row_move), moveReminderSummary(move), onClick = onMoveReminder,
                     below = true, icon = AppIcons.Walking, selected = selected == PageRowKeys.MOVE_REMINDER,
                 )
-                KeepConnectedRow(vm, keepConnected, device.address)
+                KeepConnectedRow(vm, setup, device.address)
                 // The rows that open a page come first, the switches last.
                 SwitchRow(
                     stringResource(Res.string.you_strap_row_off_body), stringResource(Res.string.you_strap_row_off_body_note),
@@ -362,18 +338,15 @@ fun DeviceScreen(
                 } else if (firmware != null) {
                     NavRow(stringResource(Res.string.you_strap_row_firmware), firmware, below = true, divider = false, icon = AppIcons.Cpu)
                 }
-                if (updates != null && onUpdates != null) {
-                    val now = remember(updates) { nowSeconds() }
-                    NavRow(
-                        stringResource(Res.string.you_strap_row_app_updates), UpdateCopy.summary(updates, installedVersion, now),
-                        onClick = onUpdates, below = true, divider = hasFirmware, icon = AppIcons.ArrowCircleUp,
-                        selected = selected == PageRowKeys.UPDATES,
-                    )
-                }
+                if (updates != null) NavRow(
+                    stringResource(Res.string.you_strap_row_app_updates), updates.summary,
+                    onClick = updates.onOpen, below = true, divider = hasFirmware, icon = AppIcons.ArrowCircleUp,
+                    selected = selected == PageRowKeys.UPDATES,
+                )
                 NavRow(
                     stringResource(Res.string.you_strap_row_zepp),
                     stringResource(if (zeppSignedIn) Res.string.you_strap_signed_in else Res.string.you_strap_not_signed_in),
-                    onClick = onZeppAccount, below = true, divider = hasFirmware || (updates != null && onUpdates != null),
+                    onClick = onZeppAccount, below = true, divider = hasFirmware || updates != null,
                     icon = AppIcons.Key, selected = selected == PageRowKeys.ZEPP_ACCOUNT,
                 )
             }
@@ -401,50 +374,12 @@ fun DeviceScreen(
 }
 
 /**
- * Asks Android to turn Bluetooth on, which shows its own dialog. Where that can't be asked (no permission yet, or a phone
- * that refuses), opens the Bluetooth settings.
- */
-private fun turnOnBluetooth(context: android.content.Context) {
-    runCatching { context.startActivity(android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
-        .onFailure {
-            runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) }
-        }
-}
-
-/** Starts Android's companion association prompt from the strap page; the result goes back to [CompanionLink]. */
-private class KeepConnected(val associate: (address: String) -> Unit)
-
-@Composable
-private fun rememberKeepConnected(companion: CompanionLink): KeepConnected {
-    val context = LocalContext.current
-    val say: (String) -> Unit = { Toast.makeText(context.applicationContext, it, Toast.LENGTH_LONG).show() }
-    val notLinked = stringResource(Res.string.you_strap_not_linked)
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        // Backed out of, the offer hides for now and the page says what else keeps the strap connected.
-        if (!companion.onResult(result.resultCode)) say(notLinked)
-    }
-    return remember(companion, launcher) {
-        KeepConnected { address ->
-            val activity = context.findActivity() ?: return@KeepConnected
-            companion.associate(activity, address, launch = { launcher.launch(IntentSenderRequest.Builder(it).build()) }, onError = say)
-        }
-    }
-}
-
-private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
-    is android.app.Activity -> this
-    is android.content.ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
-
-/**
  * "Stay connected in background": On once a companion association is in place, or battery optimization is off.
  * Off, a tap asks for the association where Android supports it, otherwise (or once the user turned that down) the
  * battery-optimization prompt.
  */
 @Composable
-private fun KeepConnectedRow(vm: DeviceViewModel, keepConnected: KeepConnected, address: String) {
-    val context = LocalContext.current
+private fun KeepConnectedRow(vm: DeviceViewModel, setup: StrapSetup, address: String) {
     val associated by vm.backgroundLinked.collectAsStateWithLifecycle()
     val ignoringBattery by vm.backgroundUnrestricted.collectAsStateWithLifecycle()
     val declined by vm.companionDeclined.collectAsStateWithLifecycle()
@@ -452,19 +387,11 @@ private fun KeepConnectedRow(vm: DeviceViewModel, keepConnected: KeepConnected, 
     val title = stringResource(Res.string.you_strap_row_background)
     val on = stringResource(Res.string.you_value_on)
     val off = stringResource(Res.string.you_value_off)
-    val failed = stringResource(Res.string.you_strap_battery_settings_failed)
     val icon = AppIcons.Bluetooth
     when {
         associated -> NavRow(title, on, icon = icon)
-        vm.backgroundSupported && !declined && !hidden -> NavRow(title, off, onClick = { keepConnected.associate(address) }, icon = icon)
-        !ignoringBattery -> NavRow(title, off, icon = icon, onClick = {
-            runCatching {
-                context.startActivity(
-                    android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                        .setData(android.net.Uri.parse("package:${context.packageName}")),
-                )
-            }.onFailure { Toast.makeText(context.applicationContext, failed, Toast.LENGTH_LONG).show() }
-        })
+        vm.backgroundSupported && !declined && !hidden -> NavRow(title, off, onClick = { setup.keepConnected(address) }, icon = icon)
+        !ignoringBattery -> NavRow(title, off, icon = icon, onClick = setup::leaveOutOfBatterySaving)
         else -> NavRow(title, on, icon = icon)
     }
 }
@@ -479,7 +406,7 @@ private val NotPairedDot = Ink.Tertiary
  * ([linked]): a dashed line when it is away, a plain one when it was never paired.
  */
 @Composable
-internal fun StrapCard(
+fun StrapCard(
     name: String,
     stateLine: String,
     dot: Color,
@@ -576,7 +503,7 @@ private fun LinkLine(dashed: Boolean, modifier: Modifier) {
  * end of a dashed link; the key turned down, a red one (HaloStrap, HaloStrapAway and HaloStrapKeyRejected boards).
  */
 @Composable
-internal fun StrapHero(
+fun StrapHero(
     name: String,
     connection: ConnectionState,
     sync: SyncState,
@@ -644,7 +571,7 @@ private fun RowScope.HeroActions(
     onDisconnect: () -> Unit,
     onForget: () -> Unit,
     onConnect: () -> Unit,
-    onBluetooth: (android.content.Context) -> Unit,
+    onBluetooth: () -> Unit,
 ) {
     when {
         connection is ConnectionState.Connected -> {
@@ -670,13 +597,10 @@ private fun RowScope.HeroActions(
                 stringResource(Res.string.you_action_cancel), onDisconnect, Modifier.weight(1f), variant = HaloButtonVariant.Glass,
                 size = HaloButtonSize.Card,
             )
-        connection == ConnectionState.BluetoothOff -> {
-            val context = LocalContext.current
-            HaloButton(
-                stringResource(Res.string.you_strap_turn_on_bluetooth), { onBluetooth(context) }, Modifier.weight(1f),
-                variant = HaloButtonVariant.Primary, icon = AppIcons.Bluetooth, size = HaloButtonSize.Card,
-            )
-        }
+        connection == ConnectionState.BluetoothOff -> HaloButton(
+            stringResource(Res.string.you_strap_turn_on_bluetooth), onBluetooth, Modifier.weight(1f),
+            variant = HaloButtonVariant.Primary, icon = AppIcons.Bluetooth, size = HaloButtonSize.Card,
+        )
         (connection as? ConnectionState.Failed)?.keyRejected == true ->
             HaloButton(
                 stringResource(Res.string.you_pair_again), onForget, Modifier.weight(1f), variant = HaloButtonVariant.Primary,
@@ -693,17 +617,15 @@ private fun RowScope.HeroActions(
  * The strap's card: the silver hero lit from below, so it doesn't read as any metric (Halo Strap and Pair boards,
  * `rgba(201,206,214)` from the bottom).
  */
-internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.ui.parts.StrapSilver, LightAngle.Below)
+val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.ui.parts.StrapSilver, LightAngle.Below)
 
 /** The protocol log, for bug reports, opened from the You page; the whole log can be copied (HaloDiagnostics board). */
 @Composable
 fun DiagnosticsScreen(lines: List<String>, contentPadding: PaddingValues, onBack: () -> Unit) {
     OnBack(back = onBack)
-    val context = LocalContext.current
+    val copyText = rememberCopy()
     val label = stringResource(Res.string.you_diagnostics_clip_label)
-    val copy = {
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, lines.joinToString("\n")))
-    }
+    val copy = { copyText(label, lines.joinToString("\n")) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         // Copy is an icon in the header so the title keeps its room at every font size; the labelled button is under the log.
         item {
@@ -744,21 +666,17 @@ fun DiagnosticsScreen(lines: List<String>, contentPadding: PaddingValues, onBack
 }
 
 @Composable
-private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth: (then: () -> Unit) -> Unit) {
+private fun PairPanel(
+    vm: DeviceViewModel, scan: ScanUiState, setup: StrapSetup, onRequestBluetooth: (then: () -> Unit) -> Unit,
+) {
     var signIn by rememberSaveable { mutableStateOf(false) }
     var manual by rememberSaveable { mutableStateOf(false) }
 
     if (signIn) {
-        ZeppSignInDialog(
-            preferredApiBase = null,
-            confirmLabel = stringResource(Res.string.you_pair_confirm),
-            requireKey = true,
-            onDismiss = { signIn = false },
-            onConfirm = { listing, strap ->
-                signIn = false
-                onRequestBluetooth { vm.signInAndPair(listing.account(strap), strap?.toPair) }
-            },
-        )
+        setup.signIn.Show(SignInFor.Pairing, server = null, onDismiss = { signIn = false }) { signed ->
+            signIn = false
+            onRequestBluetooth { vm.signInAndPair(signed.account, signed.strap) }
+        }
     }
 
     // The pairing steps in one plain panel with the one white tap, then the way in with a key you already have (HaloPair board).
@@ -790,12 +708,12 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
         }
     }
 
-    if (manual) ManualPairSheet(vm, scan, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })
+    if (manual) ManualPairSheet(vm, scan, setup, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })
 }
 
 /** One numbered pairing step (HaloPair board): its number in a 28 ring, its [title] at 15 semibold, and what to do under it. */
 @Composable
-internal fun PairStep(number: Int, title: String, content: @Composable () -> Unit) {
+fun PairStep(number: Int, title: String, content: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(Space.S12)) {
         Box(
             Modifier.size(28.dp).border(1.5.dp, Greys.Line, CircleShape),
@@ -823,18 +741,17 @@ private fun StepText(text: String, muted: Boolean = false) {
 private fun ManualPairSheet(
     vm: DeviceViewModel,
     scan: ScanUiState,
+    setup: StrapSetup,
     onRequestBluetooth: (then: () -> Unit) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var address by rememberSaveable { mutableStateOf("") }
-    var name by rememberSaveable { mutableStateOf(HELIO_STRAP_NAME) }
+    var name by rememberSaveable { mutableStateOf(setup.strapName) }
     var key by rememberSaveable { mutableStateOf("") }
-    // Android 11 only reports BLE scan results while Location is on. Read again on resume, after the settings page.
-    val context = LocalContext.current
+    // Read again on resume, after the settings page.
     var locationOff by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
-        locationOff = BlePermissions.scanNeedsLocationOn &&
-            context.getSystemService(LocationManager::class.java)?.isLocationEnabled == false
+        locationOff = setup.needsLocation()
         onPauseOrDispose { }
     }
     var showKey by rememberSaveable { mutableStateOf(false) }
@@ -870,7 +787,7 @@ private fun ManualPairSheet(
             HaloNote(stringResource(Res.string.you_pair_scan_location_off), color = MetricColors.warn)
             HaloButton(
                 stringResource(Res.string.you_pair_scan_location_on),
-                { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+                setup::turnOnLocation,
                 Modifier.fillMaxWidth(), icon = AppIcons.Location01,
             )
         }

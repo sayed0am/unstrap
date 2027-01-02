@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.device
 
+import org.openstrap.ui.device.GoalsSheet
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.SemanticsActions

@@ -19,10 +19,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import org.junit.Test
-import org.openstrap.app.export.BackupFiles
+import org.openstrap.core.backup.BackupFiles
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
-import org.openstrap.app.ui.device.BackupPage
+import org.openstrap.ui.device.BackupPage
 import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep

@@ -1,5 +1,10 @@
 package org.openstrap.app.screenshots
 
+import org.openstrap.ui.device.SignedIn
+import org.openstrap.ui.device.SignInFor
+import org.openstrap.ui.device.ZeppSignIn
+import org.openstrap.ui.device.StrapSetup
+import androidx.compose.runtime.Composable
 import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,10 +41,10 @@ import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.SettingsStrap
 import org.openstrap.app.testing.alarmsViewModel
 import org.openstrap.app.testing.inMemoryDb
-import org.openstrap.app.ui.alarms.MoveReminderScreen
+import org.openstrap.ui.alarms.MoveReminderScreen
 import org.openstrap.ui.parts.GlassHost
 import org.openstrap.ui.parts.LocalGlassHost
-import org.openstrap.app.ui.device.DeviceScreen
+import org.openstrap.ui.device.DeviceScreen
 import org.openstrap.core.phone.Restored
 import org.openstrap.core.repositories.BackupRepository
 import org.openstrap.core.scores.WeightLog
@@ -90,7 +95,7 @@ class StrapSettingShots : ScreenshotTest() {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
                     val state by alarms.state.collectAsState()
                     DeviceScreen(
-                        vm, companion, PaddingValues(), onRequestBluetooth = {}, alarms = state, zeppSignedIn = true,
+                        vm, Setup, PaddingValues(), onRequestBluetooth = {}, alarms = state, zeppSignedIn = true,
                         lastSeen = null, onAlarms = {}, onPhoneAlerts = {}, onHealthAlerts = {}, onMoveReminder = {},
                         onShareHeartRate = {}, onFirmware = {}, onZeppAccount = {}, onBack = {},
                     )
@@ -119,6 +124,21 @@ class StrapSettingShots : ScreenshotTest() {
     @Test @Config(qualifiers = "+es") fun spanishMoveReminder() = move("move_reminder_es")
 
     @Test @Config(qualifiers = "+zh-rCN") fun chineseMoveReminder() = move("move_reminder_zh")
+
+    /** What the page asks of the phone, none of it asked here. */
+    private object Setup : StrapSetup {
+        override val strapName = "Amazfit Helio Strap"
+        override val signIn = object : ZeppSignIn {
+            @Composable
+            override fun Show(purpose: SignInFor, server: String?, onDismiss: () -> Unit, onSignedIn: (SignedIn) -> Unit) = Unit
+        }
+
+        override fun turnOnBluetooth() = Unit
+        override fun needsLocation() = false
+        override fun turnOnLocation() = Unit
+        override fun keepConnected(address: String) = Unit
+        override fun leaveOutOfBatterySaving() = Unit
+    }
 
     private object Backups : BackupRepository {
         override suspend fun write(to: BufferedSink) = to.close()
