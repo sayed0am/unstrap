@@ -24,8 +24,8 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | `core/` | Scores, models, the database, settings, repositories, and what the app asks of any strap | Nothing else of ours |
 | `protocol/` | The Helio Strap. It moves to `straps/helio/` later. | `core` |
 | `straps/<name>/` | Every other strap | `core` |
-| `ui/` | View models, the theme, fonts and words, the shared parts, and later the screens | `core` |
-| `app/` | What only Android has: services, notifications, Bluetooth, Health Connect, widgets | Everything |
+| `ui/` | The screens, their view models and words, the theme, fonts and shared parts | `core` |
+| `app/` | What only Android has: services, notifications, Bluetooth, Health Connect, widgets, the map, and what puts the screens together | Everything |
 | `iphone/` | What only the iPhone has. For now it is a test app. | Everything |
 
 `core` and `ui` never name a strap or a phone. Code in `app/` that uses the Helio's own types needs plain `core` types before it can move.
@@ -40,7 +40,7 @@ Nothing here changes the app for Android users. Every pull request leaves the An
 | 2 | Database to `core` | Done ([#153](https://github.com/sayed0am/unstrap/pull/153)) |
 | 3 | Settings to `core` | Done ([#156](https://github.com/sayed0am/unstrap/pull/156)) |
 | 4 | Repositories to `core`, view models to `ui` | Done ([#170](https://github.com/sayed0am/unstrap/pull/170)) |
-| 5 | Theme, words, shared parts and screens to `ui` | The base first, then the screens |
+| 5 | Theme, words, shared parts and screens to `ui` | The base ([#171](https://github.com/sayed0am/unstrap/pull/171)) and the screens are done, the map is left |
 | 6 | The iPhone app itself | Test app in `iphone/`, please ask before working on it |
 
 Say in the issue which step you're taking before you start, so two people don't do the same one.
@@ -60,9 +60,9 @@ So steps 2 to 5 go ahead as planned. The steps for the test are in [`iphone/READ
 Scores come out exactly as before. This was checked on months of real data, in time zones with and without clock changes.
 
 - Every score is in `org.openstrap.core.scores`, and so are the engines that read the database and run them, such as `RecoveryEngine`. The tests of the rules are in `commonTest` and run on the JVM and on the iPhone simulator.
-- A score returns what it found. The words for it are in `app/`, in `ScoreWords.kt` and next to the screens, and so are day names and number formats that follow the phone's language.
-- `core` uses `kotlinx-datetime`. The screens still use `java.time`, and ask through short overloads in `Days.kt`, `Weeks.kt`, `DayKey.kt`, `ScoreDates.kt`, `EngineDates.kt`, `RepositoryDates.kt`, `MomentDates.kt` and `DayDates.kt`, which only turn one kind of date into the other. They go as the screens move.
-- The compiler lets you compare the two kinds of date, which are never equal. The `MixedDateComparison` check finds that, so run `:app:detektDebug` after each move.
+- A score returns what it found. The words for it are in `ui/`, in `presentation/` and next to the screens, and so are day names and number formats that follow the phone's language.
+- `core` and `ui` use `kotlinx-datetime`. Only Android's own code still uses `java.time`, and only where Android asks for it.
+- The compiler lets you compare the two kinds of date, which are never equal. The `MixedDateComparison` check in `:app:detektDebug` finds that.
 
 When you change a score:
 
@@ -85,7 +85,7 @@ This is people's real history, and it can't be downloaded again.
 
 - DataStore stays, with the same file and the same keys, so nobody has to set up the app or pair again.
 - On the iPhone the strap's key goes into the Keychain, never into the settings file. `SettingsStore` takes a `SecretSafe` for that.
-- What still needs `java.time`, words shown on screen or workout types is in `app/`, in `AppSettings.kt`, until those move.
+- What still needs `java.time`, words shown on screen or workout types is in `app/`, in `AppSettings.kt`.
 - The real phone check from step 2 applies here too.
 
 ## Step 4: repositories and view models
@@ -99,7 +99,7 @@ This is people's real history, and it can't be downloaded again.
 - A view model takes its time and zone from `PhoneClock` in `org.openstrap.core.today`, so its tests can move them by hand.
 - A view model never holds words for the screen. When something fails it gives the strap's own reason or none, and the screen says it.
 - The backup zip, what goes in it and how it comes back are in `org.openstrap.core.backup`. Each phone opens the file, makes the copy of the database it is read from (`DatabaseCopies`) and sets the timer of automatic backup. Android uses Java's zip and the iPhone one of its own, and `ZipTest` checks that each opens the other's.
-- A class that moves to `core` or `ui` and is passed to a screen has to be covered by `app/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
+- A class that moves to `core` or `ui` and is passed to a screen has to be covered by `config/compose-stability.conf`. Without that the screen redraws more often, and no test shows it.
 
 ## Step 5: screens
 
@@ -111,6 +111,10 @@ It comes in three pull requests: the base, the screens, and the workout map, whi
 - Words that Android reads outside the screens, such as in notifications and widgets, stay in `app/`, behind `PhoneStrings`.
 - The cards, buttons, rows, sheets and charts are in `org.openstrap.ui.parts`, what they draw with is in `drawing`, and the small pictures on cards are in `pictures`. A screen that moves uses them as they are.
 - What a part needs from the phone itself is a small `expect` function with an Android and an iPhone side, such as in `PhoneCanvas.kt`. `PartsOnIphoneTest` checks those by their pixels.
+- The screens are sorted by what they are: `today`, `sleep`, `recovery`, `activity`, `detail`, `workout`, `rewards`, `weight`, `alarms`, `device`. The words and plans they share are in `presentation` and `dashboard`.
+- What a screen needs from the phone, such as its location, sharing a picture or the strap's live heart rate, it asks of `LocalPhone`. The Strap page asks `StrapSetup`, and the map is `LocalWorkoutMap`. Each app gives its own.
+- Health Connect, the app's own updates and phone alerts are only on Android, so their pages stay in `app/`. So does what puts the screens together, in `ui/root`.
+- The iPhone simulator shows the screens with made up readings ([`iphone/README.md`](../iphone/README.md)). Look there when you change one.
 - A name loses its `Glow` when its file moves and a plain name fits, in a commit of its own. `Halo` names stay, and so does `Glow` where it means the light.
 
 ## Step 6: the iPhone app
