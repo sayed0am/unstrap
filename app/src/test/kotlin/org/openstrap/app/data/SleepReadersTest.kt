@@ -12,7 +12,7 @@ import org.openstrap.core.scores.SleepSource
  * strap's sessions and the backup that copies them as they are may read the DAO's sleep sessions or stages.
  */
 class SleepReadersTest {
-    private val allowed = setOf("data/SleepSource.kt", "device/HistorySync.kt", "device/HistoryStore.kt", "export/CsvTables.kt")
+    private val allowed = setOf("data/SleepSource.kt", "device/HistorySync.kt", "device/HistoryStore.kt")
 
     /** A call of a sleep session or stage read, with what it's called on. */
     private val call = Regex("""(\w+)(\(\))?\.sleep(Sessions|Stages)\w*\(""")

@@ -12,6 +12,11 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.BuildConfig
+import org.openstrap.app.testing.backupOf
+import org.openstrap.app.testing.restoreInto
+import org.openstrap.core.backup.CSV_TABLES
+import org.openstrap.core.backup.CsvExporter
+import org.openstrap.core.backup.SettingsBackup
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.OpenStrapDatabase
 import org.robolectric.RobolectricTestRunner
@@ -43,8 +48,8 @@ class BackupZipTest {
 
     private suspend fun fill() = old.healthDao().insertHeartRate((0 until 48).map { HeartRateSample(day - 2 * 86_400L + it * 3600L, 60 + it % 10) })
     private suspend fun backup(settings: String?) =
-        ByteArrayOutputStream().also { CsvExporter(old.healthDao()).exportZip(it, settings = settings) }.toByteArray()
-    private suspend fun restore(zip: ByteArray) = CsvImporter(phone).importZip(ByteArrayInputStream(zip))
+        backupOf(old.healthDao(), settings = settings)
+    private suspend fun restore(zip: ByteArray) = restoreInto(phone, zip.inputStream())
 
     @Test fun `a backup carries its settings to the restore, beside the same records`() = runTest {
         fill()

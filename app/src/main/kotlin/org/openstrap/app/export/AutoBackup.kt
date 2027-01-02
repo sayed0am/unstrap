@@ -27,11 +27,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.buffer
+import okio.sink
 import org.openstrap.app.OpenStrapApp
-import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.device.WorkoutState
+import org.openstrap.core.backup.DataJobs
 import org.openstrap.core.catching
 import org.openstrap.core.phone.BackupOutcome
+import org.openstrap.core.repositories.BackupRepository
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.SettingsStore
@@ -130,7 +133,7 @@ class AutoBackup(
         val temp = dir.createFile(TEMP_MIME, BackupFiles.tempName(today)) ?: throw Failed(BackupFailure.CantWrite)
         var written = false
         try {
-            (resolver.openOutputStream(temp.uri, "w") ?: throw Failed(BackupFailure.CantWrite)).use { backups.writeZip(it) }
+            (resolver.openOutputStream(temp.uri, "w") ?: throw Failed(BackupFailure.CantWrite)).use { backups.write(it.sink().buffer()) }
             // A second run on the same day replaces the first, but only once the new one is in place: the old one is
             // moved aside, and put back if the new one can't be written. A provider that can't rename deletes it first,
             // as before: the new one is complete by then.

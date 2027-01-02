@@ -74,7 +74,9 @@ internal object ViewModelFactories {
         initializer {
             DeviceViewModel(
                 c.settings, HelioLink(c.strap), c.companion, c.scanner::scan,
-                PhoneBackups(c.backups, AutoBackup(c.app, c.settings, c.workout.restored, c.workout.state, c.backups)),
+                PhoneBackups(
+                    c.app.contentResolver, c.backups, AutoBackup(c.app, c.settings, c.workout.restored, c.workout.state, c.backups),
+                ),
                 HealthConnectStore(c.healthConnect, c.autoHealthConnect, c.healthConnectWeight),
                 { SampleData.load(c.database.healthDao()) }, log = { warn(c.strap, it) },
             )

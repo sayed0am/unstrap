@@ -3,9 +3,6 @@ package org.openstrap.app.export
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
-import java.io.ByteArrayOutputStream
-import java.io.FilterOutputStream
-import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,6 +10,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import okio.buffer
+import okio.sink
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,12 +21,17 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.backup.CsvBackups
+import org.openstrap.core.backup.DataJobs
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.ByteArrayOutputStream
+import java.io.FilterOutputStream
+import java.util.zip.ZipInputStream
 
 /**
  * A backup is one snapshot (data integrity item 23.5): rows a sync writes while the zip is being written are in none of
@@ -82,7 +86,8 @@ class BackupSnapshotTest {
                 w.execSQL("INSERT INTO activity_minute (timestamp, steps, intensity, kind) VALUES (${t + 3600}, 99, 0, 0)")
             }
         }
-        CsvBackups(context, db, settings, CsvExporter(db.healthDao()), WeightLog(db.healthDao(), settings, scope), logged::add).writeZip(during)
+        CsvBackups(db, settings, WeightLog(db.healthDao(), settings, scope), CsvBackups.Phone("1.0", BackupSnapshot(context, db), {}, logged::add))
+            .write(during.sink().buffer())
         val zip = out.toByteArray()
 
         assertTrue(synced)
@@ -98,9 +103,9 @@ class BackupSnapshotTest {
     /** The snapshot files left in the cache. */
     private fun snapshotFiles() = context.cacheDir.listFiles { f -> f.name.startsWith("backup-snapshot") }.orEmpty().map { it.name }
 
-    @Test fun `two copies at once use different files and each cleans up its own`() {
-        val a = BackupSnapshot.take(context, db)
-        val b = BackupSnapshot.take(context, db)
+    @Test fun `two copies at once use different files and each cleans up its own`() = runBlocking {
+        val a = BackupSnapshot(context, db).take()
+        val b = BackupSnapshot(context, db).take()
         assertEquals(2, snapshotFiles().filter { it.endsWith(".db") }.size)
         a.close()
         assertEquals(1, snapshotFiles().filter { it.endsWith(".db") }.size)

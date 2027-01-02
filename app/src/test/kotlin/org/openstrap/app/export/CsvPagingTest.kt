@@ -5,13 +5,16 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
+import org.openstrap.core.backup.CSV_PAGE
+import org.openstrap.core.backup.CSV_TABLES
+import org.openstrap.core.backup.Paged
 import org.openstrap.core.db.AppWorkoutHeartRate
 import org.openstrap.core.db.HeartRateSample
 import org.openstrap.core.db.WorkoutHeartRate
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
 
 /**
@@ -56,7 +59,7 @@ class CsvPagingTest {
     @Test fun `the export writes every row of a table bigger than a page`() = runTest {
         val n = CSV_PAGE * 2 + 1
         dao.insertHeartRate((0 until n).map { HeartRateSample(it * 60L, 70) })
-        val zip = ByteArrayOutputStream().also { CsvExporter(dao).exportZip(it) }.toByteArray()
+        val zip = backupOf(dao)
         val lines = ZipInputStream(zip.inputStream()).use { z ->
             generateSequence { z.nextEntry }.first { it.name == "heart_rate.csv" }
             z.bufferedReader().readLines()

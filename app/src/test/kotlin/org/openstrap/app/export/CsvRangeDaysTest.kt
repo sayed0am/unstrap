@@ -7,12 +7,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ZoneRule
+import org.openstrap.app.testing.backupOf
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.db.WeekResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.zip.ZipInputStream
@@ -40,7 +40,7 @@ class CsvRangeDaysTest {
         z.readBytes().toString(Charsets.UTF_8).lines().filter { it.isNotBlank() }.drop(1)
     }
 
-    private suspend fun export(from: Long, to: Long) = ByteArrayOutputStream().also { CsvExporter(dao).exportZip(it, from, to) }.toByteArray()
+    private suspend fun export(from: Long, to: Long) = backupOf(dao, from, to)
 
     @Test fun `a week is in a range by its first day's local midnight`() = runBlocking {
         dao.upsertWeekResults(listOf(WeekResult(monday.minusDays(7).toEpochDay(), 3, 4, true), WeekResult(monday.toEpochDay(), 3, 1, false)))

@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import okio.BufferedSink
+import okio.BufferedSource
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -28,18 +30,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.BackupRepository
-import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.core.phone.BackupOutcome
+import org.openstrap.core.phone.Restored
+import org.openstrap.core.repositories.BackupRepository
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
-import java.io.OutputStream
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -57,11 +58,8 @@ class AutoBackupFolderTest {
     private var zips = 0
     private var onWrite: () -> Unit = {}
     private val backups = object : BackupRepository {
-        override suspend fun writeZip(out: OutputStream) { onWrite(); out.write("zip ${++zips}".toByteArray()) }
-        override suspend fun exportCsv(to: Uri) = BackupResult.Saved
-        override suspend fun importCsv(from: Uri) = BackupResult.Saved
-        override suspend fun exportSettings(to: Uri) = BackupResult.Saved
-        override suspend fun importSettings(from: Uri) = BackupResult.Saved
+        override suspend fun write(to: BufferedSink) = to.use { onWrite(); it.writeUtf8("zip ${++zips}"); Unit }
+        override suspend fun restore(from: BufferedSource) = Restored(0, settings = false, skipped = 0)
     }
     private lateinit var dir: File
     private lateinit var backup: AutoBackup

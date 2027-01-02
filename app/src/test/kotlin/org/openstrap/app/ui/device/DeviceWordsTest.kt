@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
-import java.io.OutputStream
 import java.lang.reflect.Proxy
 import java.util.Collections
 import java.util.zip.ZipException
@@ -26,6 +25,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
+import okio.BufferedSink
+import okio.BufferedSource
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -34,8 +35,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.ble.GattTimeoutException
-import org.openstrap.app.data.BackupRepository
-import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.StrapCommandException
@@ -51,6 +50,8 @@ import org.openstrap.app.testing.endMain
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.phone.BackupOutcome
+import org.openstrap.core.phone.Restored
+import org.openstrap.core.repositories.BackupRepository
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.strap.ConnectionState
@@ -84,7 +85,7 @@ class DeviceWordsTest {
         val log = WeightLog(db.healthDao(), settings, scope)
         vm = DeviceViewModel(
             settings, HelioLink(strap), CompanionLink(context, settings), { emptyFlow() },
-            PhoneBackups(backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), backups)),
+            PhoneBackups(context.contentResolver, backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), backups)),
             HealthConnectStore(
                 exporter, HealthConnectAutoSync(context, settings, exporter, strap, log, scope),
                 HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName),
@@ -111,21 +112,21 @@ class DeviceWordsTest {
     }
 
     @Test fun `save a copy and restore say what the repository did`() = runBlocking {
-        val uri = "content://test/backup%20a.zip"
-        backups.next = BackupResult.Saved
+        val file = folder.newFile("backup a.zip")
+        val uri = Uri.fromFile(file).toString()
         vm.saveCopy(uri).join()
         assertEquals("unstrap saved a copy.", vm.message.value?.text())
-        assertEquals(uri, backups.place)
+        assertEquals("a copy", file.readText())
 
-        backups.next = BackupResult.Failed(SecurityException("denied"))
+        backups.next = Result.failure(SecurityException("denied"))
         vm.saveCopy(uri).join()
         assertEquals(ErrorCopy.saveCopy(SecurityException()), vm.message.value?.text())
 
-        backups.next = BackupResult.Restored(1200, settings = true, skipped = 0)
+        backups.next = Result.success(Restored(1200, settings = true, skipped = 0))
         vm.restoreCopy(uri).join()
         assertEquals(BackupCopy.restored(1200, true, 0), vm.message.value?.text())
 
-        backups.next = BackupResult.Failed(ZipException("bad"))
+        backups.next = Result.failure(ZipException("bad"))
         vm.restoreCopy(uri).join()
         assertEquals("Couldn't restore the copy. That file isn't an unstrap copy.", vm.message.value?.text())
     }
@@ -157,14 +158,11 @@ class DeviceWordsTest {
         assertEquals("restart strap failed: ${StrapCommandException("The strap isn't connected")}", logged.first())
     }
 
+    /** Saves and restores nothing, and ends as [next] says. */
     private class FakeBackups : BackupRepository {
-        var place: String? = null
-        var next: BackupResult = BackupResult.Saved
-        override suspend fun exportCsv(to: Uri) = next.also { place = to.toString() }
-        override suspend fun importCsv(from: Uri) = next
-        override suspend fun exportSettings(to: Uri) = next
-        override suspend fun importSettings(from: Uri) = next
-        override suspend fun writeZip(out: OutputStream) = Unit
+        var next: Result<Restored> = Result.success(Restored(0, settings = false, skipped = 0))
+        override suspend fun write(to: BufferedSink) = to.use { it.writeUtf8("a copy"); next.getOrThrow(); Unit }
+        override suspend fun restore(from: BufferedSource) = next.getOrThrow()
     }
 
     /** A strap that is never connected and only records the commands it is given. */

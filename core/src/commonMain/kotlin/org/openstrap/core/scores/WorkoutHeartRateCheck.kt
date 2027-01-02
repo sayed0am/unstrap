@@ -3,6 +3,7 @@ package org.openstrap.core.scores
 import kotlin.math.abs
 import org.openstrap.core.db.AppWorkout
 import org.openstrap.core.db.AppWorkoutHeartRate
+import org.openstrap.core.settings.SettingsStore
 
 /**
  * Whether the heart rate the phone recorded live in a workout is the one the strap measured, once the strap's own history
@@ -21,6 +22,20 @@ object WorkoutHeartRateCheck {
     const val MIN_READINGS = 30
     /** One minute alone may be a glitch of either; this many are not. */
     const val MIN_WRONG_MINUTES = 2
+    /** Bump to have every stored workout checked again; kept under [CHECKED_KEY]. */
+    const val RULE = 1
+    /** Settings key ([SettingsStore.lastSync]): the [RULE] every workout was last checked with. */
+    const val CHECKED_KEY = "workout_hr_check"
+
+    /**
+     * Has the next sync check every workout again, after a restore brought some. A mark of its own each time, so a sync
+     * already running can't save [RULE] over it ([saveChecked]).
+     */
+    suspend fun checkAll(settings: SettingsStore, nowMs: Long = nowMillis()) = settings.setLastSync(CHECKED_KEY, -nowMs)
+
+    /** After every workout was checked with [RULE], from [seen] (what [CHECKED_KEY] held as it began). */
+    suspend fun saveChecked(settings: SettingsStore, seen: Long?): Boolean =
+        settings.setLastSyncIf(CHECKED_KEY, seen, RULE.toLong())
 
     /**
      * What the strap has of the workout's time: its heart rate each second, from a session it ran alongside ([seconds]),

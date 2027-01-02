@@ -115,7 +115,6 @@
     <ID>ForbiddenMethodCall/uiClock:TodayHeartCards.kt:now()</ID>
     <ID>ForbiddenMethodCall/uiClock:UpdatesPage.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:YouPage.kt:currentTimeMillis()</ID>
-    <ID>ImplicitDefaultLocale:CsvTables.kt:"%02x".format(it)</ID>
     <ID>ImplicitDefaultLocale:GattStrapLink.kt:StrapUuids$"0000%04x-0000-1000-8000-00805f9b34fb".format(id)</ID>
     <ID>ImplicitDefaultLocale:GattStrapLink.kt:StrapUuids$"0000%04x-0000-3512-2118-0009af100700".format(id)</ID>
     <ID>ImplicitDefaultLocale:InfoCopy.kt:InfoCopy$"%.1f".format(this)</ID>
@@ -180,9 +179,6 @@
     <ID>MagicNumber:ChartSpec.kt:0.5f</ID>
     <ID>MagicNumber:ChartSpec.kt:9f</ID>
     <ID>MagicNumber:ChooseScreen.kt:4</ID>
-    <ID>MagicNumber:CsvExporter.kt:CsvExporter.Companion$3</ID>
-    <ID>MagicNumber:CsvImporter.kt:CsvImporter$2_000</ID>
-    <ID>MagicNumber:CsvTables.kt:CsvRow$16</ID>
     <ID>MagicNumber:DataStateParts.kt:0.001f</ID>
     <ID>MagicNumber:DataStateParts.kt:0.999f</ID>
     <ID>MagicNumber:DataStateParts.kt:650</ID>
@@ -616,23 +612,6 @@
     <ID>MaxLineLength:ChooseScreen.kt:*</ID>
     <ID>MaxLineLength:CompanionLink.kt:CompanionLink$(myAssociationId(address) ?: LEGACY_ID).let { if (settings.companionAssociation.first() != it) settings.setCompanionAssociation(it) }</ID>
     <ID>MaxLineLength:CompanionLink.kt:CompanionLink$.</ID>
-    <ID>MaxLineLength:CsvTables.kt:"start,start_epoch,end_epoch,sport_type,source,pauses,end_reason,avg_hr,max_hr,ask_to_end,recorded_end_epoch,shown_start_epoch,target,"</ID>
-    <ID>MaxLineLength:CsvTables.kt:AppWorkoutRound</ID>
-    <ID>MaxLineLength:CsvTables.kt:AppWorkoutRoutePoint</ID>
-    <ID>MaxLineLength:CsvTables.kt:AppWorkoutSet</ID>
-    <ID>MaxLineLength:CsvTables.kt:CsvTable</ID>
-    <ID>MaxLineLength:CsvTables.kt:aerobicTrainingEffect = it.floatOrNull("aerobic_te")</ID>
-    <ID>MaxLineLength:CsvTables.kt:distanceMeters = it.floatOrNull("distance_m")</ID>
-    <ID>MaxLineLength:CsvTables.kt:if (it.has("pauses")) it.string("pauses") else ""</ID>
-    <ID>MaxLineLength:CsvTables.kt:it.floatOrNull("speed_ms")</ID>
-    <ID>MaxLineLength:CsvTables.kt:it.rest</ID>
-    <ID>MaxLineLength:CsvTables.kt:targetReachedAt = it.longOrNull("target_reached_epoch")</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ AppWorkoutHeartRate(it.long("workout_start_epoch"), it.long("epoch"), it.int("bpm"), it.has("from_history") &amp;&amp; it.bool("from_history")) }</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ DeletedWorkout(it.long("start_epoch"), it.longOrNull("effect_end_epoch"), it.longOrNull("deleted_epoch") ?: it.long("start_epoch")) }</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ PaiSample(it.long("epoch"), it.float("daily"), it.float("total"), it.int("resting_hr"), it.int("max_hr"), it.floatOrNull("tomorrow_total")) }</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ d, f, t -&gt; d.paiOnce(f, t) }</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ listOf(iso(it.timestamp), it.timestamp, it.floors, it.run, it.fatBurn, it.stand, it.walk, it.sit, it.steps, it.calories, it.distanceCm) }</ID>
-    <ID>MaxLineLength:CsvTables.kt:{ listOf(it.workoutStart, it.timestamp, it.lat, it.lon, it.accuracy, it.speed, it.bearing, it.altitude, it.speedAccuracy, it.bearingAccuracy) }</ID>
     <ID>MaxLineLength:DataStates.kt:fun</ID>
     <ID>MaxLineLength:DataStates.kt:readiness = readiness.copy(score = null, contributors = emptyList(), baselineNights = 0, phase = Recovery.Phase.Withheld, strainAlert = false, withheld = false)</ID>
     <ID>MaxLineLength:DataStates.kt:readinessTrend = readinessTrend.map { if (it.first == date) it.first to null else it }</ID>
@@ -1013,7 +992,6 @@
     <ID>TooManyFunctions:CardKit.kt:org.openstrap.app.ui.glow.CardKit.kt</ID>
     <ID>TooManyFunctions:CardMotion.kt:CardMotion</ID>
     <ID>TooManyFunctions:ChooseScreen.kt:org.openstrap.app.ui.glow.ChooseScreen.kt</ID>
-    <ID>TooManyFunctions:CsvTables.kt:CsvRow</ID>
     <ID>TooManyFunctions:DetailCopy.kt:DetailCopy</ID>
     <ID>TooManyFunctions:DeviceScreen.kt:org.openstrap.app.ui.device.DeviceScreen.kt</ID>
     <ID>TooManyFunctions:FamilySummary.kt:FamilySummary</ID>
@@ -1075,7 +1053,6 @@
     <ID>UnnecessaryLaunchedEffect:WorkoutMap.kt:LaunchedEffect</ID>
     <ID>UnsafeCallOnNullableType:ActivityDetail.kt:shown.first!!</ID>
     <ID>UnsafeCallOnNullableType:ChartSpec.kt:values[lastIndex]!!</ID>
-    <ID>UnsafeCallOnNullableType:CsvTables.kt:CsvRow$cell(name)!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$last.workout.averageHeartRate!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$r.workEnd!!</ID>
     <ID>UnsafeCallOnNullableType:FamilySummary.kt:FamilySummary$s.end!!</ID>
@@ -1109,7 +1086,6 @@
     <ID>UseOrEmpty:ActivityDetail.kt:e?.let { mapOf(date to CaloriesCopy.DayKcal(date, it.activeKcal, it.totalKcal, it.workoutKcal, it.partial)) } ?: emptyMap()</ID>
     <ID>UseOrEmpty:ActivityDetail.kt:it.second ?: emptyList()</ID>
     <ID>UseOrEmpty:Backtest.kt:Backtest.Companion$it?.toString() ?: ""</ID>
-    <ID>UseOrEmpty:CsvExporter.kt:CsvExporter.Companion$v?.toString()?.let(::escape) ?: ""</ID>
     <ID>UseOrEmpty:GlowSleepScreen.kt:SLEEP_NAMES[it.key] ?: ""</ID>
     <ID>UseOrEmpty:GlowSleepScreen.kt:byRow[it] ?: ""</ID>
     <ID>UseOrEmpty:WorkoutCapsule.kt:glance.secondLabel ?: ""</ID>

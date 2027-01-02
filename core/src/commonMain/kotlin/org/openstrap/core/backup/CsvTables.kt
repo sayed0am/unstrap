@@ -1,10 +1,8 @@
-package org.openstrap.app.export
+package org.openstrap.core.backup
 
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
-import org.openstrap.app.data.DayKey
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.db.strapDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.db.ActivityExtendedMinute
 import org.openstrap.core.db.ActivityMinute
 import org.openstrap.core.db.AppWorkout
@@ -49,16 +47,16 @@ import org.openstrap.core.db.WeekResult
 import org.openstrap.core.db.WeighIn
 import org.openstrap.core.db.Workout
 import org.openstrap.core.db.WorkoutHeartRate
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlinx.datetime.LocalDate as RowDate
+import org.openstrap.core.scores.DayKey
+import org.openstrap.core.scores.Days
+import org.openstrap.core.scores.phoneZone
+import org.openstrap.core.scores.strapDate
 
 /**
  * One CSV row, read by column name so files from older exports (fewer columns, other order) still import. [zone] is
  * where a day from an older backup, a local midnight, is read as a date ([date]).
  */
-class CsvRow(private val index: Map<String, Int>, private val cells: List<String>, private val zone: ZoneId = ZoneId.systemDefault()) {
+class CsvRow(private val index: Map<String, Int>, private val cells: List<String>, private val zone: TimeZone = phoneZone()) {
     private fun cell(name: String): String? = index[name]?.let(cells::getOrNull)?.takeIf { it.isNotEmpty() }
 
     fun has(name: String) = cell(name) != null
@@ -71,15 +69,15 @@ class CsvRow(private val index: Map<String, Int>, private val cells: List<String
     fun bool(name: String): Boolean = cell(name)!!.toBooleanStrict()
     fun string(name: String): String = cell(name)!!
     /** An ISO-8601 time column, as epoch seconds. */
-    fun instant(name: String): Long = Instant.parse(cell(name)!!).epochSecond
+    fun instant(name: String): Long = Instant.parse(cell(name)!!).epochSeconds
     fun bytes(name: String): ByteArray? = cell(name)?.chunked(2)?.map { it.toInt(16).toByte() }?.toByteArray()
 
     /**
      * A day column: its `yyyy-MM-dd` [DayColumn.date] when the file has one, else its older local midnight
      * ([DayColumn.legacy]) as its date in the phone's zone now (user, 2026-11-03), as the migration reads the database's.
      */
-    fun date(day: DayColumn): RowDate =
-        (cell(day.date)?.let(LocalDate::parse) ?: DayKey.fromLegacy(long(day.legacy), zone)).toKotlinLocalDate()
+    fun date(day: DayColumn): LocalDate =
+        cell(day.date)?.let { LocalDate.parse(it) } ?: DayKey.fromLegacy(long(day.legacy), zone)
 
     /** The older local midnight of a day column, for a row from a file without its date: what a merge compares. */
     fun legacy(day: DayColumn): Long? = if (has(day.date)) null else longOrNull(day.legacy)
@@ -172,16 +170,14 @@ private fun <T> byWorkout(page: suspend HealthDao.(Long, Long, Long, Long, Int) 
     Paged<T> { d, f, t, last, n -> d.page(f, t, last?.let(start) ?: (f - 1), last?.let(time) ?: Long.MIN_VALUE, n) }
 
 private fun iso(epochSeconds: Long) = CsvExporter.iso(epochSeconds)
-private fun hex(bytes: ByteArray?) = bytes?.joinToString("") { "%02x".format(it) }
+private fun hex(bytes: ByteArray?) = bytes?.toHexString()
 
 /** The strap's day for a sleep, for rows from exports that didn't carry it: the day you woke up. */
 private fun sleepDay(start: Long, end: Long, nap: Boolean): Long =
-    DayKey.of(Days.date(if (nap) start else end, ZoneId.systemDefault()))
+    DayKey.of(Days.date(if (nap) start else end, phoneZone()))
 
 /** [date]'s local midnight in the phone's zone, what the older day columns hold ([DayColumn.legacy]). */
-private fun legacy(date: LocalDate) = DayKey.legacyMidnight(date, ZoneId.systemDefault())
-
-private fun legacy(date: RowDate) = legacy(date.toJavaLocalDate())
+private fun legacy(date: LocalDate) = Days.start(date, phoneZone())
 
 /**
  * The epoch days whose local midnight in the phone's zone is in [from, to], as [legacyIn] picks a day table's rows, for
@@ -189,18 +185,18 @@ private fun legacy(date: RowDate) = legacy(date.toJavaLocalDate())
  * far past them.
  */
 private fun epochDaysIn(from: Long, to: Long): LongRange {
-    val moments = DayKey.of(LocalDate.of(1, 1, 2))..DayKey.of(LocalDate.of(9999, 12, 30))
-    val dates = DayKey.datesIn(from.coerceIn(moments), to.coerceIn(moments), ZoneId.systemDefault())
-    return dates.start.toEpochDay()..dates.endInclusive.toEpochDay()
+    val moments = DayKey.of(LocalDate(1, 1, 2))..DayKey.of(LocalDate(9999, 12, 30))
+    val dates = DayKey.datesIn(from.coerceIn(moments), to.coerceIn(moments), phoneZone())
+    return dates.start.toEpochDays()..dates.endInclusive.toEpochDays()
 }
 
 /** The rows of a day table whose older key ([legacy]) is in [from, to], as the read of the local midnights gave. */
-private fun <T> List<T>.legacyIn(from: Long, to: Long, day: (T) -> RowDate) = filter { legacy(day(it)) in from..to }
+private fun <T> List<T>.legacyIn(from: Long, to: Long, day: (T) -> LocalDate) = filter { legacy(day(it)) in from..to }
 
 /** The strap's day of a sleep row from its file: the date, else the older local midnight, else [sleepDay]. */
 private fun sleepDayOf(row: CsvRow, start: Long, end: Long, nap: Boolean): Long = when {
-    row.has(SLEEP_DAY.date) -> DayKey.of(row.date(SLEEP_DAY).toJavaLocalDate())
-    (row.longOrNull(SLEEP_DAY.legacy) ?: 0) > 0 -> DayKey.of(row.date(SLEEP_DAY).toJavaLocalDate())
+    row.has(SLEEP_DAY.date) -> DayKey.of(row.date(SLEEP_DAY))
+    (row.longOrNull(SLEEP_DAY.legacy) ?: 0) > 0 -> DayKey.of(row.date(SLEEP_DAY))
     else -> sleepDay(start, end, nap)
 }
 
@@ -522,7 +518,7 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         { legacy(it.day).let { m -> listOf(iso(m), m, it.feeling, it.updatedAt, it.day) } },
         {
             CheckInRow(it.date(CHECK_IN_DAY), it.int("feeling"),
-                it.longOrNull("updated_epoch") ?: it.longOrNull("day_epoch") ?: DayKey.of(it.date(CHECK_IN_DAY).toJavaLocalDate()))
+                it.longOrNull("updated_epoch") ?: it.longOrNull("day_epoch") ?: DayKey.of(it.date(CHECK_IN_DAY)))
         },
         { d, r -> d.insertCheckIns(r) }),
     CsvTable("day_tag.csv", "day,day_epoch,tag,date",
