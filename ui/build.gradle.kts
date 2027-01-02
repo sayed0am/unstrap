@@ -67,6 +67,13 @@ kotlin {
     }
 }
 
+// As :app: what :core's classes promise Compose, and the reports of what it makes of them (build/compose_compiler).
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose_compiler")
+    metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("config/compose-stability.conf"))
+}
+
 compose.resources {
     packageOfResClass = "org.openstrap.ui.words"
     // The screens still in :app read them too.
