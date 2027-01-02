@@ -2,7 +2,8 @@ package org.openstrap.app.ui.firmware
 
 import android.app.Activity
 import android.view.WindowManager
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.BannerKind
@@ -82,7 +82,7 @@ fun FirmwareScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack:
     val installing = step is FirmwareStep.Installing
 
     // Leaving mid-install would be harmless for the strap, but keep the user here and the screen on.
-    BackHandler { if (!installing) { vm.reset(); onBack() } }
+    OnBack { if (!installing) { vm.reset(); onBack() } }
     KeepScreenOn(installing)
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -261,7 +261,7 @@ private fun CheckResult(update: FirmwareUpdate?, vm: FirmwareViewModel) {
  */
 @Composable
 fun ZeppAccountScreen(vm: FirmwareViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val account by vm.account.collectAsStateWithLifecycle()
     val installing = vm.step.collectAsStateWithLifecycle().value is FirmwareStep.Installing
     HaloPageList(contentPadding, variant = PageVariant.Settings) {

@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -464,7 +464,7 @@ private fun AppRoot(
     // leaves the app.
     val subScreenOpen = nav.stack(nav.current).isNotEmpty() || nav.pages.isNotEmpty()
     val now = today()
-    BackHandler(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.date != now)) {
+    OnBack(enabled = !subScreenOpen && (tab != Tab.Today.ordinal || day.date != now)) {
         if (nav.back(firmwareInstalling(), running != null) == BackResult.AtHome) dayVm.select(now)
     }
     // Back handlers on tabs that aren't showing (they stay composed, stacks and all) answer to a dispatcher nobody

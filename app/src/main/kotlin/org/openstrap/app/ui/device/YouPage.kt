@@ -1,12 +1,13 @@
 package org.openstrap.app.ui.device
 
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -148,7 +149,7 @@ fun YouPage(
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_title), onBack) }
         item {
@@ -186,7 +187,7 @@ fun YouPage(
         item {
             PageGroup(heading = stringResource(Res.string.you_section_your_data), footnote = stringResource(Res.string.you_data_footnote)) {
                 // Read again whenever either changes, so "today" and "yesterday" follow the last one.
-                val now = remember(healthConnectAuto, backup) { System.currentTimeMillis() / 1000 }
+                val now = remember(healthConnectAuto, backup) { nowSeconds() }
                 val zone = phoneZone()
                 NavRow(
                     stringResource(Res.string.you_row_health_connect),
@@ -207,7 +208,7 @@ fun YouPage(
         }
         item {
             PageGroup(heading = stringResource(Res.string.you_section_app)) {
-                val now = remember(updates) { System.currentTimeMillis() / 1000 }
+                val now = remember(updates) { nowSeconds() }
                 NavRow(
                     stringResource(Res.string.you_row_appearance),
                     stringResource(if (plainNumbers) Res.string.you_row_plain_numbers else Res.string.you_appearance_dot_numbers),

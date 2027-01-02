@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.alarms
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,7 +27,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.theme.AppType
 import org.openstrap.ui.parts.HaloNote
@@ -103,7 +103,7 @@ fun AppBuzzScreen(
     val pattern by vm.pattern.collectAsStateWithLifecycle()
     var adding by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler { if (adding) adding = false else onBack() }
+    OnBack { if (adding) adding = false else onBack() }
     LifecycleResumeEffect(Unit) {
         vm.readNames()
         onPauseOrDispose { }

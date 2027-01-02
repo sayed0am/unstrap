@@ -1,8 +1,9 @@
 package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.phoneZone
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -35,9 +36,9 @@ fun DeletedSleepPage(
     onRestore: (SleepSession) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val zone = phoneZone()
-    val now = System.currentTimeMillis() / 1000
+    val now = nowSeconds()
     fun clock(t: Long) = TimeOfDay.format(t, zone)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_deleted_sleep_title), onBack) }

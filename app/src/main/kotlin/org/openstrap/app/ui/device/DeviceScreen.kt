@@ -2,13 +2,16 @@
 
 package org.openstrap.app.ui.device
 
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.location.LocationManager
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,8 +69,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.ui.alarms.alarmsSummary
@@ -197,7 +198,7 @@ fun DeviceScreen(
     installedVersion: String = "",
     onUpdates: (() -> Unit)? = null,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val paired by vm.paired.collectAsStateWithLifecycle()
     val connection by vm.connection.collectAsStateWithLifecycle()
     val strapConnected = connection is ConnectionState.Connected
@@ -361,7 +362,7 @@ fun DeviceScreen(
                     NavRow(stringResource(Res.string.you_strap_row_firmware), firmware, below = true, divider = false, icon = AppIcons.Cpu)
                 }
                 if (updates != null && onUpdates != null) {
-                    val now = remember(updates) { System.currentTimeMillis() / 1000 }
+                    val now = remember(updates) { nowSeconds() }
                     NavRow(
                         stringResource(Res.string.you_strap_row_app_updates), UpdateCopy.summary(updates, installedVersion, now),
                         onClick = onUpdates, below = true, divider = hasFirmware, icon = AppIcons.ArrowCircleUp,
@@ -592,8 +593,8 @@ internal fun StrapHero(
         else -> MetricColors.warn
     }
     // A clock that moves on, so "Synced 2 min ago" stays true while the page is open.
-    val now by androidx.compose.runtime.produceState(System.currentTimeMillis() / 1000) {
-        while (true) { kotlinx.coroutines.delay(30_000); value = System.currentTimeMillis() / 1000 }
+    val now by androidx.compose.runtime.produceState(nowSeconds()) {
+        while (true) { kotlinx.coroutines.delay(30_000); value = nowSeconds() }
     }
     StrapCard(
         name, strapStateLine(connection, sync, lastSeen, now, lastSync = lastSync), dot,
@@ -696,7 +697,7 @@ internal val StrapGlow = org.openstrap.ui.drawing.heroStyle(org.openstrap.app.ui
 /** The protocol log, for bug reports, opened from the You page; the whole log can be copied (HaloDiagnostics board). */
 @Composable
 fun DiagnosticsScreen(lines: List<String>, contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val context = LocalContext.current
     val label = stringResource(Res.string.you_diagnostics_clip_label)
     val copy = {

@@ -1,6 +1,9 @@
 package org.openstrap.app.ui.device
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -8,8 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.export.BackupFiles
 import org.openstrap.ui.parts.ActionRow
 import org.openstrap.ui.parts.BannerKind
@@ -57,9 +58,9 @@ fun BackupPage(
     onSaveCopy: () -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     // Read again whenever the state changes, so "today" follows the last backup.
-    val now = remember(state, backingUp) { System.currentTimeMillis() / 1000 }
+    val now = remember(state, backingUp) { nowSeconds() }
     var sheet by rememberSaveable { mutableStateOf<BackupSheet?>(null) }
     val toggle = { on: Boolean -> if (on) onTurnOn() else onTurnOff() }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {

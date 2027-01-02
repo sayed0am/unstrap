@@ -3,7 +3,7 @@ package org.openstrap.app.ui.weight
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.core.scores.phoneZone
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,7 +91,7 @@ internal fun WeightPage(
     onBack: () -> Unit,
     zone: TimeZone = phoneZone(),
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val entries = data?.entries
     val copy = remember(data?.imperial, data?.today, zone) { data?.let { WeightCopy(it.imperial, it.today, zone) } }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }

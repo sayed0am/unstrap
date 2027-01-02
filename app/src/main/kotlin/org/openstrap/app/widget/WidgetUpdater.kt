@@ -1,5 +1,7 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Days
 import kotlin.time.Clock
 import org.openstrap.core.scores.phoneZone
@@ -108,7 +110,7 @@ class WidgetUpdater(
             bluetoothOff = strap.connection.map { it == ConnectionState.BluetoothOff },
             liveHeartRate = strap.liveHeartRate,
             plainNumbers = settings.plainNumbers,
-            now = { System.currentTimeMillis() / 1000 },
+            now = { nowSeconds() },
         )
         scope.watchWidgetTriggers(triggers, ::changed, ::stepsChanged)
         // Widgets turn the day over at midnight. Alarms don't survive a reboot or an update, so set it on each start.
@@ -126,11 +128,11 @@ class WidgetUpdater(
 
     /** Today's steps moved: the Steps widget follows, at most every [STEPS_EVERY_MS]. */
     fun stepsChanged() {
-        val wait = steps.request(System.currentTimeMillis()) ?: return
+        val wait = steps.request(nowMillis()) ?: return
         if (wait == 0L) { changed(setOf(WidgetKind.Steps)); return }
         scope.launch {
             delay(wait)
-            steps.ran(System.currentTimeMillis())
+            steps.ran(nowMillis())
             update(setOf(WidgetKind.Steps))
         }
     }
@@ -243,7 +245,7 @@ class WidgetUpdater(
     private suspend fun scheduleStale() {
         catching {
             val done = settings.strapSnapshot.first().lastSyncDone
-            val at = staleAt(placed().isNotEmpty(), done, System.currentTimeMillis() / 1000)
+            val at = staleAt(placed().isNotEmpty(), done, nowSeconds())
             if (at == null) cancel(ACTION_STALE) else setAlarm(ACTION_STALE, at * 1000)
         }.onFailure { Log.w(WIDGET_TAG, "widgets: stale alarm not set: $it") }
     }

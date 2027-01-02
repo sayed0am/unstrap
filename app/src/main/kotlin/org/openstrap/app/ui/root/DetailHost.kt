@@ -5,7 +5,7 @@ package org.openstrap.app.ui.root
 
 import org.jetbrains.compose.resources.stringResource
 import org.openstrap.core.scores.phoneZone
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -136,7 +136,7 @@ internal fun DetailHost(
  */
 @Composable
 private fun WorkoutMissing(contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item { HaloPageHeader(stringResource(Res.string.glow_workout_untitled), onBack) }
         item {

@@ -4,6 +4,7 @@ package org.openstrap.app.ui.device
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Vo2max
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.rounded
@@ -11,7 +12,7 @@ import org.openstrap.ui.presentation.decimalNumber
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.today
 import org.openstrap.ui.presentation.PLAIN_LOCALE
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -96,7 +97,7 @@ fun ProfileScreen(
     val dirty = fields != initial
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val back: () -> Unit = { if (dirty) confirmDiscard = true else onBack() }
-    BackHandler(onBack = back)
+    OnBack(back = back)
     if (confirmDiscard) {
         HaloConfirmSheet(
             stringResource(Res.string.you_profile_discard_title), stringResource(Res.string.you_profile_discard_text),
@@ -116,7 +117,7 @@ fun ProfileScreen(
                 sleepNeedMinutes = sleepNeedValue,
                 activityLevel = activity.takeIf { it in 0..4 },
                 // Saving confirms the answers, so the VO2 max estimate's freshness checks restart.
-                activityAnsweredAt = if (activity in 0..4) System.currentTimeMillis() / 1000 else null,
+                activityAnsweredAt = if (activity in 0..4) nowSeconds() else null,
                 betaBlocker = betaBlocker,
                 pregnant = pregnant,
             ),

@@ -15,7 +15,7 @@ import org.openstrap.ui.parts.HaloSheet
 import org.openstrap.ui.parts.HaloSheetVariant
 import org.openstrap.ui.parts.MetricRow
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -301,7 +301,7 @@ fun AllMetricsSheet(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     // Back clears what's typed before it closes the sheet (this handler is the innermost, so it is asked first).
-    BackHandler(enabled = query.isNotEmpty()) { query = "" }
+    OnBack(enabled = query.isNotEmpty()) { query = "" }
     val shown = remember(groups, query) { filterIndex(groups, query) }
     HaloSheet(onDismiss, stringResource(Res.string.glow_metrics_all_metrics), dayName(date), variant = HaloSheetVariant.Grouped) {
         HaloSearchField(query, stringResource(Res.string.glow_metrics_search), { query = it })

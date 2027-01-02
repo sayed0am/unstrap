@@ -23,7 +23,7 @@ import org.openstrap.ui.parts.TrendGood
 import org.openstrap.ui.theme.AppType
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -202,7 +202,7 @@ fun GlowWorkoutReadyScreen(
                 onBack = { if (pickSport) onBack() else picking = false })
             return@PushContent
         }
-        BackHandler(onBack = onBack)
+        OnBack(back = onBack)
         val start = {
             haptics.perform(HapticEvent.WorkoutStart)
             val rest = Strength.Rest(restSeconds, restBelow)

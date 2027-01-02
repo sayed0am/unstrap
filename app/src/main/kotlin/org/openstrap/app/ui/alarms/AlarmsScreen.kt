@@ -14,7 +14,7 @@ import org.openstrap.ui.parts.HaloTitle
 import org.openstrap.ui.parts.PageVariant
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.Space
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -126,7 +126,7 @@ fun AlarmsScreen(
     onBedtime: () -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var editing by remember { mutableStateOf<Pair<StrapAlarm, Boolean>?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     if (confirmDeleteAll) {
@@ -204,7 +204,7 @@ fun AlarmsScreen(
 /** How often the strap measures heart rate, and its heart rate and blood oxygen alerts. Opened from the Strap page. */
 @Composable
 fun HealthAlertsScreen(vm: AlarmsViewModel, state: AlarmsUiState, contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_health_title), onBack) }
         (state.error ?: state.healthError)?.let { problem -> item {

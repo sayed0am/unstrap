@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowMillis
 import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import org.openstrap.ui.parts.ButtonPair
@@ -125,7 +126,7 @@ internal fun activeSecondsState(r: WorkoutState.Recording): androidx.compose.run
         while (true) {
             value = WorkoutRecorder.activeSeconds(r.workout, clock())
             if (r.paused) break
-            delay(1000 - System.currentTimeMillis() % 1000)
+            delay(1000 - nowMillis() % 1000)
         }
     }
 }

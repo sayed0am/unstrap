@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.scores.minusDays
@@ -572,7 +573,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
     val color = MetricColors.load
     var info by rememberSaveable { mutableStateOf(false) }
     val zone = phoneZone()
-    val now = System.currentTimeMillis() / 1000
+    val now = nowSeconds()
     val rated = ctx.workouts.filter { it.recoveryMinutes != null }.sortedByDescending { it.end }
     val last = latestRecoveryEstimate(ctx.workouts)
     val left = last?.let { TodayCopy.recoverLeft(it.end, it.recoveryMinutes ?: 0, now) }

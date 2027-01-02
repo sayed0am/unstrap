@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.alarms
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -14,8 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.device.SegmentSheet
 import org.openstrap.ui.parts.ButtonPair
@@ -68,7 +68,7 @@ internal fun bedtimeSummary(chosen: BedtimeBuzzSettings, plan: BedtimePlan, stri
  */
 @Composable
 fun BedtimeBuzzScreen(vm: BedtimeBuzzViewModel, contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val stored by vm.chosen.collectAsStateWithLifecycle()
     val planned by vm.plan.collectAsStateWithLifecycle()
     val next by vm.next.collectAsStateWithLifecycle()

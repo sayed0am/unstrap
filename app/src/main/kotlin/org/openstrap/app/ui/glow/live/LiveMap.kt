@@ -6,7 +6,7 @@ import org.openstrap.ui.parts.HaloCardSize
 import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.parts.HaloIconVariant
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,7 +78,7 @@ internal fun LiveMapScreen(
     heartPill: Boolean = true,
 ) {
     val heartZones = LocalHeartZones.current
-    BackHandler(onBack = controls.onMinimize)
+    OnBack(back = controls.onMinimize)
     val density = LocalDensity.current
     var panel by remember { mutableStateOf(344.dp) }
     var routeOnly by rememberSaveable { mutableStateOf(false) }

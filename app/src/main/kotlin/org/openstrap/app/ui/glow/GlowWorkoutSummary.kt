@@ -2,6 +2,8 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.ui.parts.CardTone
 import org.openstrap.ui.parts.EdgeNeutral
@@ -22,7 +24,7 @@ import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.WorkoutMenu
 import org.openstrap.ui.parts.rowSides
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -194,7 +196,7 @@ fun GlowWorkoutSummaryScreen(
         )
         return
     }
-    BackHandler(onBack = done)
+    OnBack(back = done)
     var info by rememberSaveable { mutableStateOf(false) }
     var loadInfo by rememberSaveable { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
@@ -220,7 +222,7 @@ fun GlowWorkoutSummaryScreen(
             a?.sportName ?: stringResource(Res.string.glow_workout_untitled), done,
             titleSuffix = a?.let { workoutTags(it.workout.sportType) },
             subtitle = a?.let {
-                val time = FamilySummary.whenLine(it.shownStart, System.currentTimeMillis() / 1000, midLine = it.name != null)
+                val time = FamilySummary.whenLine(it.shownStart, nowSeconds(), midLine = it.name != null)
                 if (it.name != null) namedSubtitle(it, time) else time
             },
             onTitle = if (a?.canName == true) ({ naming = true }) else null,
@@ -308,11 +310,11 @@ private fun heroTimes(a: WorkoutAnalysis): String {
 @Composable
 private fun CalmDownHero(summary: WorkoutSummaryData, live: CalmDown?, usualDrop: Int?, onInfo: () -> Unit) {
     val a = summary.analysis
-    val now by produceState(System.currentTimeMillis() / 1000, live?.until) {
+    val now by produceState(nowSeconds(), live?.until) {
         // Ticks only while the calm down is still live, for the line and the minute.
         while (live != null && value <= live.until) {
-            delay(1000 - System.currentTimeMillis() % 1000)
-            value = System.currentTimeMillis() / 1000
+            delay(1000 - nowMillis() % 1000)
+            value = nowSeconds()
         }
     }
     val readings = remember(summary, live?.readings) {

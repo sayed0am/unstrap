@@ -24,7 +24,7 @@ import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.CardTuning
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -113,7 +113,7 @@ fun GlowWorkoutDetailScreen(
     /** Names a free training; blank takes the name away. */
     onName: (String) -> Unit = {},
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     // A workout recorded on the phone opens as its summary did, per kind (workouts spec 2.8), with a back arrow.
     if (a?.fromPhone == true && summary != null) {
         PastSummary(
@@ -370,7 +370,7 @@ internal fun EffectInfo(a: WorkoutAnalysis, usual: Float?, strap: List<WorkoutAn
 @Suppress("ModifierMissing", "ComposeModifierMissing")
 @Composable
 fun GlowWorkoutsScreen(workouts: List<WorkoutAnalysis>, contentPadding: PaddingValues, onOpen: (Long) -> Unit, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val zone = phoneZone()
     val usual = remember(workouts) { Workouts.usualLoad(workouts.map { it.workout.trainingLoad }) }
     val days = remember(workouts) { workouts.groupBy { Days.date(it.workout.start, zone) }.toList() }

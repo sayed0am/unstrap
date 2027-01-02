@@ -18,7 +18,7 @@ import org.openstrap.ui.parts.StepperSize
 import org.openstrap.ui.parts.ZoneRow
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +75,7 @@ fun HeartZonesScreen(
     onZones: (HeartZones) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var settingMax by rememberSaveable { mutableStateOf(false) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {

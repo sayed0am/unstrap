@@ -2,6 +2,9 @@ package org.openstrap.ui.parts
 
 import androidx.compose.runtime.Composable
 
-/** Android's back gesture or button calls [back] while this is on screen. An iPhone has neither, so there it does nothing. */
+/**
+ * Android's back gesture or button, or a swipe from the iPhone's left edge, calls [back] while this is on screen and
+ * [enabled]. The last one on screen wins.
+ */
 @Composable
-internal expect fun OnBack(back: () -> Unit)
+expect fun OnBack(enabled: Boolean = true, back: () -> Unit)

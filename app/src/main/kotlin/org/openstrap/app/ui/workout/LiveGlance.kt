@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.workout
 
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Games
 import org.openstrap.core.scores.Structure
@@ -174,8 +176,8 @@ fun liveGlance(
 ): Flow<LiveGlance?> {
     val ticks = flow {
         while (true) {
-            emit(System.currentTimeMillis() / 1000)
-            delay(1000 - System.currentTimeMillis() % 1000)
+            emit(nowSeconds())
+            delay(1000 - nowMillis() % 1000)
         }
     }
     val strap = combine(liveHeartRate, connection, zones) { bpm, c, z -> Triple(bpm, c is ConnectionState.Connected, z) }

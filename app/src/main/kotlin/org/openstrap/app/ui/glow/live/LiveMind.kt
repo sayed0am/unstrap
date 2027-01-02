@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow.live
 
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -36,7 +39,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.ui.parts.BigNumber
@@ -84,7 +86,7 @@ internal fun LiveMindScreen(
     val bpm = liveHeartRate.takeIf { connected && !r.paused }
     val active = activeSecondsState(r)
     val length = (WorkoutTarget.parse(r.workout.target) as? WorkoutTarget.Time)?.seconds
-    var touched by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var touched by remember { mutableLongStateOf(nowMillis()) }
     var dim by remember { mutableStateOf(false) }
     LaunchedEffect(touched, r.paused) {
         dim = false
@@ -102,7 +104,7 @@ internal fun LiveMindScreen(
             // Seen before anything under it, and never taken from it: a touch lights the screen and still presses.
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                touched = System.currentTimeMillis()
+                touched = nowMillis()
             }
         },
     ) {
@@ -122,7 +124,7 @@ internal fun LiveMindScreen(
                 )
             }
             if (split) return@LiveFrame
-            val now = recent.lastOrNull()?.first ?: (System.currentTimeMillis() / 1000)
+            val now = recent.lastOrNull()?.first ?: (nowSeconds())
             val values = remember(recent) { bucketRecent(recent, now) }
             val first = values.firstOrNull { it != null }?.toInt()
             LiveCard {
@@ -146,7 +148,7 @@ internal fun LiveMindScreen(
         Box(
             Modifier.fillMaxSize().onGloballyPositioned { veilAt.value = it.positionInRoot() }
                 .drawBehind { if (veil.value > 0f) drawVeil(veil.value, clock.value.translate(-veilAt.value)) }
-                .then(if (dim) Modifier.pointerInput(Unit) { detectTapGestures { touched = System.currentTimeMillis() } } else Modifier),
+                .then(if (dim) Modifier.pointerInput(Unit) { detectTapGestures { touched = nowMillis() } } else Modifier),
         )
     }
 }

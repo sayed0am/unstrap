@@ -28,7 +28,7 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -162,7 +162,7 @@ internal fun WeekShareScreen(card: StoryCard.Week, fileName: String, onClose: ()
  */
 @Composable
 private fun ShareScreen(card: StoryCard, route: List<Route.Point>, fileName: String, contentPadding: PaddingValues, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
+    OnBack(back = onClose)
     val hideTabBar = LocalHideTabBar.current
     androidx.compose.runtime.DisposableEffect(Unit) {
         hideTabBar(true)

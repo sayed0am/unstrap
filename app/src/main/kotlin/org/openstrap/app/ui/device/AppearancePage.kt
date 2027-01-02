@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.device
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.HaloPageHeader
 import org.openstrap.ui.parts.HaloPageList
 import org.openstrap.ui.parts.PageGroup
@@ -19,7 +19,7 @@ fun AppearancePage(
     onPlainNumbers: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_row_appearance), onBack) }
         item {

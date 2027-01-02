@@ -46,12 +46,18 @@ kotlin {
             api(libs.lifecycle.viewmodel)
             // Keeps the day picked while the phone closes the app in the background.
             api(libs.lifecycle.viewmodel.savedstate)
+            // Screens stop listening while the app is in the background.
+            api(libs.lifecycle.runtime.compose)
             // The blur under the sheets and the floating bar.
             api(libs.haze.blur)
         }
         androidMain.dependencies {
             // Android's back gesture.
             implementation(libs.activity.compose)
+        }
+        iosMain.dependencies {
+            // The iPhone's swipe back.
+            implementation(libs.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

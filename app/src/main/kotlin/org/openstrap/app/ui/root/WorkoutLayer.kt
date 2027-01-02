@@ -3,6 +3,7 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.nowMillis
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.core.scores.today
 import androidx.activity.compose.LocalActivity
@@ -364,7 +365,7 @@ private fun ChooseOverlay(
     val zone = phoneZone()
     val mine = remember(workouts) { workouts.filter { it.startedByYou }.sortedByDescending { it.workout.start } }
     val sports = remember(mine) {
-        WorkoutSetup.choose(mine.map { it.workout.sportType to it.workout.start }, System.currentTimeMillis() / MS_PER_S)
+        WorkoutSetup.choose(mine.map { it.workout.sportType to it.workout.start }, nowMillis() / MS_PER_S)
     }
     val today = today(zone)
     val usual = sports.usual?.let { type ->

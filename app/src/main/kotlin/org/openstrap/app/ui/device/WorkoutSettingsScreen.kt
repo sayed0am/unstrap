@@ -2,7 +2,8 @@
 
 package org.openstrap.app.ui.device
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -18,7 +19,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.ui.parts.ButtonPair
@@ -88,7 +88,7 @@ fun WorkoutSettingsScreen(
     onHeartZones: () -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     // The group whose time is being picked, by name so it survives a rotation.
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Settings) {

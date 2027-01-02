@@ -1,5 +1,6 @@
 package org.openstrap.app.widget
 
+import org.openstrap.core.scores.nowMillis
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Phase
 import kotlin.time.Clock
@@ -503,7 +504,7 @@ private fun ZoneChip(zone: Int, label: String, f: WidgetFrame) {
 private fun Timer(r: StartRecording, sp: Float, line: Float? = null) {
     val context = LocalContext.current
     val views = RemoteViews(context.packageName, R.layout.widget_chronometer).apply {
-        val base = StartRecording.chronometerBase(SystemClock.elapsedRealtime(), System.currentTimeMillis(), r)
+        val base = StartRecording.chronometerBase(SystemClock.elapsedRealtime(), nowMillis(), r)
         setChronometer(R.id.widget_chronometer, base, null, !r.paused)
         setTextViewTextSize(R.id.widget_chronometer, TypedValue.COMPLEX_UNIT_SP, sp)
     }

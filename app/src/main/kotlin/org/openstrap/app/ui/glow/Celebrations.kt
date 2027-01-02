@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.today
 import org.openstrap.ui.presentation.NameLength
 import org.openstrap.ui.presentation.written
@@ -23,7 +24,7 @@ import org.openstrap.ui.parts.WeeklyGoalRing
 import org.openstrap.ui.parts.rememberLightRise
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -155,8 +156,8 @@ fun BestCardScreen(
     onContinue: () -> Unit,
     onShare: (() -> Unit)? = null,
 ) {
-    BackHandler(onBack = onContinue)
-    val now = System.currentTimeMillis() / 1000
+    OnBack(back = onContinue)
+    val now = nowSeconds()
     val ink = bestInk(best.best.kind)
     MomentPage(contentPadding, onClose = onContinue, bottom = { MomentButtons(onShare, onContinue) }) {
         Box(Modifier.momentGlow(ink)) { Medal(bestLook(best.best.kind), TokenSize.Moment.size, lit = rememberLightRise(true)) }
@@ -185,7 +186,7 @@ fun GoalMomentScreen(
     onSettings: () -> Unit,
     onContinue: () -> Unit,
 ) {
-    BackHandler(onBack = onContinue)
+    OnBack(back = onContinue)
     val firstDay = remember { Weeks.firstDay() }
     // Only as the moment opens, like the summary's days: it is shown once, for the week just played.
     @Suppress("ForbiddenMethodCall/uiClock")
@@ -275,7 +276,7 @@ fun HistoryBadgesScreen(
     onContinue: () -> Unit,
     face: (Rewards.Badge) -> String = { it.short },
 ) {
-    BackHandler(onBack = onContinue)
+    OnBack(back = onContinue)
     MomentPage(contentPadding, onClose = onContinue, bottom = { MomentButtons(null, onContinue) }, topGap = HISTORY_TOP_GAP) {
         Box(Modifier.momentGlow(RewardLime, HISTORY_GLOW)) { HaloBigNumber("${badges.size}", BigNumber.Feature) }
         MomentName(stringResource(Res.string.glow_celebrate_history_title))

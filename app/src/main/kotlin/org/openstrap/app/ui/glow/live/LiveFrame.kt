@@ -3,6 +3,8 @@
 package org.openstrap.app.ui.glow.live
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowMillis
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.ui.parts.ButtonPair
 import org.openstrap.ui.parts.ButtonSpec
 import org.openstrap.ui.parts.HaloButton
@@ -15,7 +17,7 @@ import org.openstrap.ui.parts.layout
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -159,7 +161,7 @@ internal fun LiveFrame(
     strapNote: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BackHandler(onBack = controls.onMinimize)
+    OnBack(back = controls.onMinimize)
     val landscape = LocalLiveLandscape.current
     // On its side the screen keeps a wider column than a page's, so the content and the controls fit side by side.
     CompositionLocalProvider(LocalPageColumn provides if (landscape) AppLayout.MaxContentWidth else LocalPageColumn.current) {
@@ -599,14 +601,14 @@ internal fun nowTickingState(): androidx.compose.runtime.State<Long> {
     return produceState(clock()) {
         while (true) {
             value = clock()
-            delay(1000 - System.currentTimeMillis() % 1000)
+            delay(1000 - nowMillis() % 1000)
         }
     }
 }
 
 /** Now in epoch seconds for the live screens, a CompositionLocal so their pictures can hold it still. */
 @Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
-internal val LocalLiveClock = staticCompositionLocalOf<() -> Long> { { System.currentTimeMillis() / 1000 } }
+internal val LocalLiveClock = staticCompositionLocalOf<() -> Long> { { nowSeconds() } }
 
 /**
  * The live heart rate over the map (board HaloLiveMap): a dark see-through pill with a white heart, the bpm in Display

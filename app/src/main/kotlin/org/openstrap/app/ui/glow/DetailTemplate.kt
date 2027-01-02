@@ -22,7 +22,7 @@ import org.openstrap.ui.parts.text
 import org.openstrap.ui.parts.topHairline
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -188,7 +188,7 @@ internal fun DetailTemplate(
     headlineDay: LocalDate? = strip.firstOrNull { it.selected }?.date,
     body: LazyListScope.() -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val list = rememberLazyListState()
     var switching by rememberSaveable { mutableStateOf(false) }
     val gutter = AppLayout.Gutter

@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowMillis
 import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.presentation.NameLength
@@ -175,9 +176,9 @@ internal fun endsAbout(seconds: Long?, nowMillis: Long): String? {
 /** The clock "Ends about" counts from, read again every half minute. */
 @Suppress("ForbiddenMethodCall/uiClock")
 @Composable
-internal fun rememberNowMillis(): androidx.compose.runtime.State<Long> = androidx.compose.runtime.produceState(System.currentTimeMillis()) {
+internal fun rememberNowMillis(): androidx.compose.runtime.State<Long> = androidx.compose.runtime.produceState(nowMillis()) {
     while (true) {
-        value = System.currentTimeMillis()
+        value = nowMillis()
         kotlinx.coroutines.delay(NOW_REFRESH_MS)
     }
 }

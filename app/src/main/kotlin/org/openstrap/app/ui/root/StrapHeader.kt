@@ -4,6 +4,7 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.nowMillis
 import org.openstrap.core.scores.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +35,7 @@ private const val MS_PER_S = 1000
 
 // The chip's ticker and the last heart rate's day read the clock as they tick, as the header did before the split.
 @Suppress("ForbiddenMethodCall/uiClock")
-private fun epochNow() = System.currentTimeMillis() / MS_PER_S
+private fun epochNow() = nowMillis() / MS_PER_S
 
 /**
  * The strap as the header and Today show it: the real state, or a debug [preview]'s (nothing else changes). When the

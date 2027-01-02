@@ -9,7 +9,7 @@ import org.openstrap.ui.parts.HaloIconButton
 import org.openstrap.ui.parts.HaloIconVariant
 import org.openstrap.ui.theme.AppType
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +89,7 @@ private val SplitChipHeight = 52.dp
 /** The route map page for [summary]'s workout; [model] says what is open and picked, close goes back to the summary. */
 @Composable
 internal fun RouteMapPage(summary: WorkoutSummaryData, model: RouteMapModel, contentPadding: PaddingValues) {
-    BackHandler(onBack = model::close)
+    OnBack(back = model::close)
     val hideTabBar = LocalHideTabBar.current
     DisposableEffect(Unit) {
         hideTabBar(true)

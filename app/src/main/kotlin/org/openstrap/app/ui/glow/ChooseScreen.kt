@@ -27,7 +27,7 @@ import org.openstrap.ui.parts.TileTone
 import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.theme.AppLayout
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SharedTransitionLayout
@@ -131,7 +131,7 @@ fun GlowChooseScreen(
     onSaved: (RecentChip.Saved) -> Unit = {},
 ) {
     var page by rememberSaveable { mutableStateOf(ChoosePage.Choose) }
-    BackHandler { if (page != ChoosePage.Choose) page = ChoosePage.Choose else onBack() }
+    OnBack { if (page != ChoosePage.Choose) page = ChoosePage.Choose else onBack() }
     SharedTransitionLayout {
         AnimatedContent(page, transitionSpec = { choosePageMotion() }, label = "choose") { shown ->
             // The search box glides from its place on Choose to the top of its page, and back, as the rest crossfades.

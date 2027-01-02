@@ -1,13 +1,14 @@
 package org.openstrap.app.ui.device
 
-import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
+import kotlinx.datetime.TimeZone
 import org.openstrap.core.scores.phoneZone
 import org.openstrap.ui.presentation.PhoneLocale
 import org.openstrap.ui.presentation.phoneLocale
 import android.content.Context
 import android.content.Intent
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,12 +68,12 @@ fun HealthConnectPage(
     weight: WeightRead = WeightRead(),
     onWeight: (Boolean) -> Unit = {},
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
         item { HaloPageHeader(stringResource(Res.string.you_hc_title), onBack) }
         if (availability == HcAvailability.INSTALLABLE) item { InstallPanel(onInstall) }
         item {
-            val now = System.currentTimeMillis() / 1000
+            val now = nowSeconds()
             val line = healthConnectLine(auto, now, phoneZone(), availability = availability)
             val note = if (offersSkinTemperature) Res.string.you_hc_optional_skin_note else Res.string.you_hc_calories_note
             PageGroup(footnote = if (caloriesMissing) stringResource(note) else null) {
@@ -86,7 +87,7 @@ fun HealthConnectPage(
             }
         }
         item {
-            val now = System.currentTimeMillis() / 1000
+            val now = nowSeconds()
             PageGroup(
                 footnote = stringResource(if (weight.stopped) Res.string.you_hc_weight_stopped_note else Res.string.you_hc_weight_note),
             ) {

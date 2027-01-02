@@ -1,6 +1,8 @@
 package org.openstrap.app.ui.alarms
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -10,8 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.BannerKind
 import org.openstrap.ui.parts.HaloBanner
 import org.openstrap.ui.parts.HaloCard
@@ -84,7 +84,7 @@ internal fun MoveReminderScreen(
     state: AlarmsUiState, connected: Boolean, contentPadding: PaddingValues,
     onChange: ((MoveReminder) -> MoveReminder) -> Unit, onRetry: () -> Unit, onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var picking by rememberSaveable { mutableStateOf<MoveTime?>(null) }
     val reminder = state.health?.moveReminder
     val enabled = connected && !state.busy

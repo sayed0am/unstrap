@@ -4,6 +4,7 @@
 
 package org.openstrap.app.ui.root
 
+import org.openstrap.core.scores.nowMillis
 import kotlin.time.Clock
 import kotlinx.datetime.toLocalDateTime
 import org.openstrap.core.scores.phoneZone
@@ -72,7 +73,7 @@ internal fun rememberTodayMoment(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 value = Clock.System.now()
-                delay(MINUTE_MS - System.currentTimeMillis() % MINUTE_MS)
+                delay(MINUTE_MS - nowMillis() % MINUTE_MS)
             }
         }
     }

@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.device
 
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.ui.parts.HapticEvent
 import org.openstrap.ui.parts.rememberHaptics
 import org.openstrap.ui.parts.ActionRow
@@ -91,7 +91,7 @@ private fun AppShortcutsContent(
 ) {
     val shortcuts = list.ids
     var picking by rememberSaveable { mutableStateOf(false) }
-    BackHandler { if (picking) picking = false else onBack() }
+    OnBack { if (picking) picking = false else onBack() }
     if (picking) {
         SportPicker(
             selected = -1, recent = emptyList(), contentPadding = contentPadding,

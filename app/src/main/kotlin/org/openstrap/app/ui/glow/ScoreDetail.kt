@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.minusDays
 import org.openstrap.core.scores.plusDays
@@ -320,7 +321,7 @@ private fun ChargeDetail(
     val withData = daysWithData(DailyMetric.HeartRate, strip.first().date.minusDays(1), strip.last().date, history)
     // The latest Charge is where the curve ends, which can be well before now while the strap catches up.
     val lastAt = c?.points?.lastOrNull { it.state != Recovery.State.NoData }?.t
-    val stale = isToday && lastAt != null && System.currentTimeMillis() / 1000 - lastAt > 30 * 60
+    val stale = isToday && lastAt != null && nowSeconds() - lastAt > 30 * 60
     val headline = when {
         c == null || !c.anchored ->
             DetailHeadline.none(

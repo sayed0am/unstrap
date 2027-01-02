@@ -11,7 +11,7 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-internal fun nowSeconds(): Long = Clock.System.now().epochSeconds
+fun nowSeconds(): Long = Clock.System.now().epochSeconds
 
 /**
  * This time on [zone]'s clock in epoch seconds, as java.time has it: a time the clocks skip moves on by what they
@@ -19,7 +19,7 @@ internal fun nowSeconds(): Long = Clock.System.now().epochSeconds
  */
 fun LocalDateTime.epochSeconds(zone: TimeZone): Long = toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE).epochSeconds
 
-internal fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
+fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
 /** The zone the phone is in now. */
 fun phoneZone(): TimeZone = TimeZoneContext.System.currentTimeZone()

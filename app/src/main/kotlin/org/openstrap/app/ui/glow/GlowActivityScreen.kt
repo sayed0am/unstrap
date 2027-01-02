@@ -2,6 +2,7 @@ package org.openstrap.app.ui.glow
 
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.UsualSteps
 import org.openstrap.core.scores.WorkoutSuggestions
@@ -550,7 +551,7 @@ private fun DayFactsList(
             divider = false, onClick = { open(Score.Vo2Max) }, icon = Score.Vo2Max.rowIcon(),
         )
         val recover = latestRecoveryEstimate(workouts)?.let { w ->
-            val now = System.currentTimeMillis() / 1000
+            val now = nowSeconds()
             TodayCopy.recoverText(TodayCopy.recoverLeft(w.end, w.recoveryMinutes ?: 0, now), now, phoneZone())
         }
         // Recovered is the whole answer: no number, no dash.

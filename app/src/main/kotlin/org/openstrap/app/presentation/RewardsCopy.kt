@@ -1,6 +1,7 @@
 package org.openstrap.app.presentation
 
 import org.jetbrains.compose.resources.StringResource
+import org.openstrap.core.scores.nowSeconds
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.plusDays
 import org.openstrap.core.scores.rounded
@@ -286,6 +287,6 @@ suspend fun RewardsKeeper.summary(start: Long, workouts: List<WorkoutAnalysis>, 
     val (kept, badges) = stored()
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         val (firstDay, zone) = f.firstDay to f.zone
-        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, System.currentTimeMillis() / 1000)
+        RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, nowSeconds())
     }
 }

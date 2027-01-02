@@ -4,7 +4,8 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.BackHandler
+import org.jetbrains.compose.resources.stringResource
+import org.openstrap.ui.parts.OnBack
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.jetbrains.compose.resources.stringResource
 import org.openstrap.app.data.settings.label
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.StrapNotificationListener
@@ -83,7 +83,7 @@ internal fun quietHoursSummary(q: QuietHours, callsOn: Boolean, strings: Strings
  */
 @Composable
 fun PhoneAlertsScreen(vm: PhoneAlertsViewModel, contentPadding: PaddingValues, onApps: () -> Unit, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     val context = LocalContext.current
     val calls by vm.calls.collectAsStateWithLifecycle()
     val notifications by vm.notifications.collectAsStateWithLifecycle()

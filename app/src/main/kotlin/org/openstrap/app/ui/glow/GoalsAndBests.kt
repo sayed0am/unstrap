@@ -33,7 +33,7 @@ import org.openstrap.ui.parts.TitleVariant
 import org.openstrap.ui.parts.WeeklyGoalRing
 import org.openstrap.ui.parts.text
 import org.openstrap.ui.theme.AppType
-import androidx.activity.compose.BackHandler
+import org.openstrap.ui.parts.OnBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -215,7 +215,7 @@ fun GoalsAndBestsPage(
     onBack: () -> Unit,
     celebrations: String? = null,
 ) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var openBadge by rememberSaveable { mutableStateOf<String?>(null) }
     var openBest by rememberSaveable { mutableStateOf<String?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
@@ -281,7 +281,7 @@ private fun WaysOn(
  */
 @Composable
 fun AllBadgesPage(view: RewardsView?, contentPadding: PaddingValues, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item { HaloPageHeader(stringResource(Res.string.glow_goals_all_badges), onBack) }
@@ -317,7 +317,7 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
         WeekShareScreen(card, "unstrap_week_$first.png") { sharing = false }
         return
     }
-    BackHandler(onBack = onBack)
+    OnBack(back = onBack)
     var openBest by rememberSaveable { mutableStateOf<String?>(null) }
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item { HaloPageHeader(stringResource(Res.string.glow_goals_recap_title), onBack, subtitle = RewardsCopy.weekRange(first)) }
