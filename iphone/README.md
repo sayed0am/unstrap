@@ -8,7 +8,7 @@ It needs a Mac with Xcode 26 or newer, Java 21 (`brew install openjdk@21`) and i
 
 Open `iphone/unstrap.xcodeproj`, pick a simulator and press Run. The simulator has no Bluetooth, so the app talks to a made up strap: choose **Use the pretend strap**. The switch and the button at the bottom move it out of reach and make it ask for a sync.
 
-**Screens with made up readings** opens the app's real screens, the same code as on Android, with two weeks of made up data. They aren't joined to a strap yet.
+**Screens with made up readings** opens the app's real screens, the same code as on Android, with two weeks of made up data and a made up strap. You can start a workout there, and open You and the strap's page. They aren't joined to a real strap yet, and a run has no map.
 
 ## On your iPhone
 
