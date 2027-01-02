@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -213,10 +214,13 @@ internal fun HaloConfirmSheet(
 
 /** A section of an info sheet: a [title] in Secondary over its [body] in Body at the reading line height, 8 apart. */
 @Composable
-internal fun SheetSection(title: String, body: String) {
+internal fun SheetSection(title: String, body: CharSequence) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SheetSpec.SectionGap)) {
         Text(title, color = GlowType.noteColor, style = GlowType.secondary)
-        Text(body, color = Ink.Primary, style = GlowType.body.copy(lineHeight = SheetSpec.ReadingLine))
+        Text(
+            body as? AnnotatedString ?: AnnotatedString(body.toString()), color = Ink.Primary,
+            style = GlowType.body.copy(lineHeight = SheetSpec.ReadingLine),
+        )
     }
 }
 

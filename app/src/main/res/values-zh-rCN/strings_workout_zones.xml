@@ -4,7 +4,7 @@
     <string name="workout_zones_max_title">你的最大心率</string>
     <string name="workout_zones_set_it">设定我的最大心率</string>
     <string name="workout_zones_learn_it">重新学习</string>
-    <string name="workout_zones_note">各运动共用相同区间。目标、区间时长和负荷都以此为依据。轻点区间可调整其上下限。</string>
+    <string name="workout_zones_note">所有运动共用相同的区间。目标和区间时长都以此为依据。轻点区间可调整其上下限。</string>
     <string name="workout_zones_you_line_max">最大心率 %1$d bpm，各运动相同</string>
     <string name="workout_zones_you_line">各运动共用相同区间</string>
     <string name="workout_zones_max_row">最大心率</string>
@@ -28,4 +28,14 @@
     <string name="workout_zones_set_title">你的最大心率</string>
     <string name="workout_zones_set_note">来自全力以赴的测试或比赛。各区间将以此为准。</string>
     <string name="workout_zones_save">保存</string>
+    <string name="workout_zones_info_about">关于心率区间</string>
+    <string name="workout_zones_info_zones_title">区间如何划分</string>
+    <string name="workout_zones_info_zones">心率区间按最大心率的百分比计算。默认区间分别从 %1$d、%2$d、%3$d、%4$d 和 %5$d%% 开始。其他应用可能显示不同的区间，因为它们采用了其他方法，例如同时考虑静息心率的 Karvonen 法。</string>
+    <string name="workout_zones_info_max">你的最大心率以你设定的为准。如果没有设定，则根据你的年龄按 Tanaka 公式计算，即 %1$s。如果应用不知道你的年龄，则采用手环中保存的最大心率。在你自行设定之前，当你在两个不同日期超过该数值时，应用会自动上调。</string>
+    <string name="workout_zones_info_max_formula">208\u00A0−\u00A00.7\u00A0×\u00A0年龄</string>
+    <string name="workout_zones_info_off">按年龄计算的最大心率只是估算值，可能与实际情况相差较大。如果你通过运动测试或全力以赴的比赛得知了自己的最大心率，请在此页面设定。</string>
+    <string name="workout_zones_info_edges_title">调整区间</string>
+    <string name="workout_zones_info_edges">你可以更改每个区间的起点和终点。在列表中轻点某个区间即可调整其上下限。</string>
+    <string name="workout_zones_info_strap_title">手环记录的运动</string>
+    <string name="workout_zones_info_strap">如果你没有在应用中开始运动，而是由手环自行记录，则该次运动的区间按手环的最大心率计算。因此，这些区间的起始心率可能与你的区间不同。</string>
 </resources>

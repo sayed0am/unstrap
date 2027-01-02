@@ -20,12 +20,13 @@ import org.openstrap.app.ui.theme.Space
  * [info] as a sheet over the screen, lit in [color]. [here] is the bar of [Info.scale] you're in (null leaves every bar
  * dim), [hereLine] the line under the scale ("You are here. Your normal is 44 to 58 ms, from 30 days."), and [notes]
  * what's particular about today, under Why it might be off. [rows], for a sheet that isn't about a number (the workout
- * Ready screen), replaces the three folded rows with its own titles and texts.
+ * Ready screen), replaces the three folded rows with its own titles and texts, and
+ * styled text keeps its styles.
  */
 @Composable
 fun InfoSheet(
     info: Info, color: Color, here: Int?, hereLine: String?, onDismiss: () -> Unit, notes: List<String> = emptyList(),
-    rows: List<Pair<String, String>>? = null,
+    rows: List<Pair<String, CharSequence>>? = null,
 ) {
     // The metric's colour is only the 4 px bar beside the title (board HaloInfoSheet).
     HaloSheet(

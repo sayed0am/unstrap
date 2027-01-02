@@ -4,7 +4,7 @@
     <string name="workout_zones_max_title">Tu frecuencia cardíaca máxima</string>
     <string name="workout_zones_set_it">Fijar mi frecuencia máx.</string>
     <string name="workout_zones_learn_it">Aprender de nuevo</string>
-    <string name="workout_zones_note">Iguales para todos los deportes. Las metas, el tiempo en zonas y la Carga las usan. Toca una zona para mover sus límites.</string>
+    <string name="workout_zones_note">Las zonas son las mismas para todos los deportes. Se usan en las metas y en el tiempo en zonas. Toca una zona para mover sus límites.</string>
     <string name="workout_zones_you_line_max">Máx. %1$d lpm, igual para todos los deportes</string>
     <string name="workout_zones_you_line">Las mismas zonas para todos los deportes</string>
     <string name="workout_zones_max_row">Frecuencia cardíaca máxima</string>
@@ -28,4 +28,14 @@
     <string name="workout_zones_set_title">Tu frecuencia cardíaca máxima</string>
     <string name="workout_zones_set_note">A partir de una prueba o una carrera que hiciste al máximo. Tus zonas se basan en ella.</string>
     <string name="workout_zones_save">Guardar</string>
+    <string name="workout_zones_info_about">Acerca de las zonas de frecuencia cardíaca</string>
+    <string name="workout_zones_info_zones_title">Cómo funcionan las zonas</string>
+    <string name="workout_zones_info_zones">Las zonas de frecuencia cardíaca se calculan como un porcentaje de tu frecuencia cardíaca máxima. Las habituales empiezan en el %1$d, %2$d, %3$d, %4$d y %5$d%%. Otras apps pueden mostrar zonas distintas porque usan otro método, como el de Karvonen, que también tiene en cuenta la frecuencia cardíaca en reposo.</string>
+    <string name="workout_zones_info_max">Tu frecuencia cardíaca máxima es la que hayas fijado tú. Si no has fijado ninguna, se calcula a partir de tu edad con la fórmula de Tanaka, %1$s. Si la app no sabe tu edad, usa la frecuencia cardíaca máxima que tiene guardada la banda. Mientras no la fijes tú, la app la sube sola cuando la superas en dos días distintos.</string>
+    <string name="workout_zones_info_max_formula">208\u00A0−\u00A00,7\u00A0×\u00A0edad</string>
+    <string name="workout_zones_info_off">La frecuencia cardíaca máxima calculada por edad es una estimación y puede alejarse bastante de la real. Si conoces la tuya por una prueba de esfuerzo o una carrera al máximo, fíjala en esta pantalla.</string>
+    <string name="workout_zones_info_edges_title">Mover las zonas</string>
+    <string name="workout_zones_info_edges">Puedes cambiar dónde empieza y termina cada zona. Toca una zona de la lista para mover sus límites.</string>
+    <string name="workout_zones_info_strap_title">Entrenamientos que registra la banda</string>
+    <string name="workout_zones_info_strap">Si no inicias el entrenamiento en la app y la banda lo registra por su cuenta, sus zonas se calculan con la frecuencia cardíaca máxima de la banda. Por eso pueden empezar en un pulso distinto al de tus zonas.</string>
 </resources>

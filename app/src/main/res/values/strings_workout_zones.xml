@@ -12,8 +12,8 @@
     <string name="workout_zones_set_it">Set my max heart rate</string>
     <!-- A button: forget the max you set and learn it from workouts again. -->
     <string name="workout_zones_learn_it">Learn it again</string>
-    <!-- Under the list of zones. Load is the app's name for how much a workout or a day asked of your body. -->
-    <string name="workout_zones_note">The same for every sport. Goals, time in zones and Load use them. Tap a zone to move its edges.</string>
+    <!-- Under the list of zones. -->
+    <string name="workout_zones_note">The zones are the same for every sport. Goals and time in zones use them. Tap a zone to move its edges.</string>
     <!-- The You page's Heart rate zones row, with your max. One line. -->
     <string name="workout_zones_you_line_max">Max <xliff:g id="v1" example="5">%1$d</xliff:g> bpm, same for every sport</string>
     <!-- The You page's Heart rate zones row before a max is known. One line. -->
@@ -60,4 +60,27 @@
     <string name="workout_zones_set_note">From a test or a race you ran flat out. Your zones follow it.</string>
     <!-- The sheet's save button. -->
     <string name="workout_zones_save">Save</string>
+    <!-- The (i) on the page, read out by a screen reader: it opens the sheet that says how the zones are worked out. -->
+    <string name="workout_zones_info_about">About heart rate zones</string>
+    <!-- The info sheet: a section's title, over what a zone is. -->
+    <string name="workout_zones_info_zones_title">How zones work</string>
+    <!-- The info sheet: what a zone is, and that other methods exist. The five numbers are where zones 1 to 5 start, in
+         percent of max heart rate. Karvonen is the person the heart rate reserve method is named after. -->
+    <string name="workout_zones_info_zones">Heart rate zones are worked out as a percent of your max heart rate. The usual ones start at <xliff:g id="zone1" example="50">%1$d</xliff:g>, <xliff:g id="zone2" example="60">%2$d</xliff:g>, <xliff:g id="zone3" example="70">%3$d</xliff:g>, <xliff:g id="zone4" example="80">%4$d</xliff:g> and <xliff:g id="zone5" example="90">%5$d</xliff:g>%%. Other apps may show other zones because they use another method, such as Karvonen\'s, which also counts in resting heart rate.</string>
+    <!-- The info sheet, under "Your max heart rate": where the max comes from. Tanaka is the first author of the
+         published formula, which is workout_zones_info_max_formula and stands out from the words around it. -->
+    <string name="workout_zones_info_max">Your max heart rate is the one you set. If you haven\'t set one, it\'s worked out from your age with Tanaka\'s formula, <xliff:g id="formula" example="208 − 0.7 × age">%1$s</xliff:g>. If the app doesn\'t know your age, it uses the max heart rate the strap has saved. Until you set it yourself, the app raises it when you go higher on two separate days.</string>
+    <!-- Tanaka's formula inside workout_zones_info_max. Its no-break spaces keep it on one line. -->
+    <string name="workout_zones_info_max_formula">208\u00A0−\u00A00.7\u00A0×\u00A0age</string>
+    <!-- The info sheet: how far off a max worked out from age may be. -->
+    <string name="workout_zones_info_off">A max heart rate worked out from age is an estimate and can be well off your real one. If you know yours from an exercise test or an all-out race, set it on this page.</string>
+    <!-- The info sheet: a section's title, over how to change the zones. -->
+    <string name="workout_zones_info_edges_title">Moving the zones</string>
+    <!-- The info sheet: how to change the zones. -->
+    <string name="workout_zones_info_edges">You can change where each zone starts and ends. Tap a zone in the list to move its edges.</string>
+    <!-- The info sheet: a section's title, over workouts recorded by the strap and not by the phone. -->
+    <string name="workout_zones_info_strap_title">Workouts the strap records</string>
+    <!-- The info sheet: a workout that wasn't started in the app and that the strap recorded by itself uses the max heart
+         rate the strap holds for you, which isn't the highest of that workout. -->
+    <string name="workout_zones_info_strap">If you don\'t start a workout in the app and the strap records it by itself, its zones are worked out with the strap\'s max heart rate. So they may start at a different heart rate from your zones.</string>
 </resources>
