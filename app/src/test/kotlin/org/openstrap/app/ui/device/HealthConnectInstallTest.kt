@@ -24,10 +24,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.health.HcAvailability
+import org.openstrap.app.health.HcState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.root.HC_INSTALL_FIRST
 import org.openstrap.app.ui.root.HC_UNAVAILABLE
-import org.openstrap.app.ui.root.HcState
 import org.openstrap.app.ui.root.hcMissingMessage
 import org.openstrap.core.settings.HealthConnectAuto
 import org.robolectric.Robolectric

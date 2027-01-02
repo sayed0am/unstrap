@@ -31,7 +31,6 @@ import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.todayTitle
@@ -75,11 +74,13 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.today.Moment
 import org.openstrap.ui.dashboard.ActivityHistory
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 
 /** Each tab's place in the bar: its label, icons and the capsule's colour while it shows (spec 3.2). */
@@ -284,13 +285,13 @@ private fun TabRoot(
                 recovery = shown.recovery,
                 strapScore = shown.strapScore,
                 checkIn = shown.checkIn,
-                onCheckIn = { v -> rootVm.saveCheckIn(day.javaDate, v) },
+                onCheckIn = { v -> rootVm.saveCheckIn(day.date, v) },
                 onOpenRecovery = { openStack(Tab.Today, Detail.Recovery) },
                 workouts = workouts,
                 onOpenWorkout = { openStack(Tab.Today, Detail.Workout(it)) },
                 onOpenHealthspan = { seeHabitAge(); openStack(Tab.Today, Detail.Healthspan) },
                 healthspan = shown.healthspan,
-                habitAgeSeenAsOf = habitAgeSeen,
+                habitAgeSeenAsOf = habitAgeSeen?.toJavaLocalDate(),
                 onOpenProfile = { onOpenPage(Page.Profile) },
                 history = histories.daily,
                 edits = edits,

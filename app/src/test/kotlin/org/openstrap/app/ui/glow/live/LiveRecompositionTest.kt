@@ -22,7 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.device.ConnectionState
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.ui.workout.ZoneSeconds

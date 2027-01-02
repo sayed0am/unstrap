@@ -2,23 +2,12 @@
 
 package org.openstrap.app.ui.device
 
-import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.glow.HaloProgress
-import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloBanner
-import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.glow.HaloPageHeader
-import org.openstrap.app.ui.glow.HaloPageList
-import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.location.LocationManager
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -81,8 +70,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
+import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.alarmsSummary
 import org.openstrap.app.ui.alarms.healthAlertsSummary
@@ -92,35 +80,52 @@ import org.openstrap.app.ui.alarms.text
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
-import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ButtonPair
+import org.openstrap.app.ui.glow.CardTone
 import org.openstrap.app.ui.glow.DestructiveInk
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloButtonVariant
+import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.app.ui.glow.HaloIconVariant
+import org.openstrap.app.ui.glow.HaloNote
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HaloPageList
+import org.openstrap.app.ui.glow.HaloProgress
 import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.glow.PageField
 import org.openstrap.app.ui.glow.PageGroup
+import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.StrapDrawing
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.ui.theme.Corner
+import org.openstrap.app.ui.theme.Greys
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.zepp.ZeppSignInDialog
 import org.openstrap.app.update.Releases
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.update.UpdateState
+import org.openstrap.app.zepp.HELIO_STRAP_NAME
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 import org.openstrap.ui.alarms.AlarmsUiState
 import org.openstrap.ui.alarms.StrapProblem
+import org.openstrap.ui.device.DeviceViewModel
+import org.openstrap.ui.device.ScanUiState
+import org.openstrap.ui.firmware.FirmwareViewModel
 
 /**
  * The line under the strap's name on the Strap page: what it's doing and when it was last heard from ("Connected.
@@ -133,7 +138,7 @@ internal fun strapStateLine(
     lastSeen: Long?,
     now: Long,
     strings: Strings = Strings.app,
-    /** The last full sync ([org.openstrap.app.device.SyncRecord.lastSuccess]), kept across restarts. */
+    /** The last full sync ([org.openstrap.core.strap.SyncRecord.lastSuccess]), kept across restarts. */
     lastSync: Long? = null,
 ): String = when (connection) {
     is ConnectionState.Connected -> {
@@ -167,6 +172,8 @@ internal fun strapStateLine(
 @Composable
 fun DeviceScreen(
     vm: DeviceViewModel,
+    /** Shows Android's prompt for staying connected in the background. */
+    companion: CompanionLink,
     contentPadding: PaddingValues,
     onRequestBluetooth: (then: () -> Unit) -> Unit,
     /** The strap's alarms and health settings as last read, for the rows' values. */
@@ -207,7 +214,7 @@ fun DeviceScreen(
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
     var confirmRestart by rememberSaveable { mutableStateOf(false) }
-    val keepConnected = rememberKeepConnected(vm)
+    val keepConnected = rememberKeepConnected(companion)
     val offerBackground by vm.offerBackground.collectAsStateWithLifecycle()
     LaunchedEffect(offerBackground, paired) {
         val address = paired?.address
@@ -405,15 +412,18 @@ private fun turnOnBluetooth(context: android.content.Context) {
 private class KeepConnected(val associate: (address: String) -> Unit)
 
 @Composable
-private fun rememberKeepConnected(vm: DeviceViewModel): KeepConnected {
+private fun rememberKeepConnected(companion: CompanionLink): KeepConnected {
     val context = LocalContext.current
+    val say: (String) -> Unit = { Toast.makeText(context.applicationContext, it, Toast.LENGTH_LONG).show() }
+    val notLinked = stringResource(R.string.you_strap_not_linked)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        vm.associationResult(result.resultCode)
+        // Backed out of, the offer hides for now and the page says what else keeps the strap connected.
+        if (!companion.onResult(result.resultCode)) say(notLinked)
     }
-    return remember(vm, launcher) {
+    return remember(companion, launcher) {
         KeepConnected { address ->
             val activity = context.findActivity() ?: return@KeepConnected
-            vm.associate(activity, address, launch = { launcher.launch(IntentSenderRequest.Builder(it).build()) })
+            companion.associate(activity, address, launch = { launcher.launch(IntentSenderRequest.Builder(it).build()) }, onError = say)
         }
     }
 }
@@ -432,10 +442,10 @@ private tailrec fun android.content.Context.findActivity(): android.app.Activity
 @Composable
 private fun KeepConnectedRow(vm: DeviceViewModel, keepConnected: KeepConnected, address: String) {
     val context = LocalContext.current
-    val associated by vm.companionAssociated.collectAsStateWithLifecycle()
-    val ignoringBattery by vm.ignoringBatteryOptimizations.collectAsStateWithLifecycle()
+    val associated by vm.backgroundLinked.collectAsStateWithLifecycle()
+    val ignoringBattery by vm.backgroundUnrestricted.collectAsStateWithLifecycle()
     val declined by vm.companionDeclined.collectAsStateWithLifecycle()
-    val hidden by vm.companionOfferHidden.collectAsStateWithLifecycle()
+    val hidden by vm.backgroundOfferHidden.collectAsStateWithLifecycle()
     val title = stringResource(R.string.you_strap_row_background)
     val on = stringResource(R.string.you_value_on)
     val off = stringResource(R.string.you_value_off)
@@ -443,14 +453,14 @@ private fun KeepConnectedRow(vm: DeviceViewModel, keepConnected: KeepConnected, 
     val icon = AppIcons.Bluetooth
     when {
         associated -> NavRow(title, on, icon = icon)
-        vm.companionSupported && !declined && !hidden -> NavRow(title, off, onClick = { keepConnected.associate(address) }, icon = icon)
+        vm.backgroundSupported && !declined && !hidden -> NavRow(title, off, onClick = { keepConnected.associate(address) }, icon = icon)
         !ignoringBattery -> NavRow(title, off, icon = icon, onClick = {
             runCatching {
                 context.startActivity(
                     android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                         .setData(android.net.Uri.parse("package:${context.packageName}")),
                 )
-            }.onFailure { vm.showMessage(failed) }
+            }.onFailure { Toast.makeText(context.applicationContext, failed, Toast.LENGTH_LONG).show() }
         })
         else -> NavRow(title, on, icon = icon)
     }
@@ -743,7 +753,7 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
             onDismiss = { signIn = false },
             onConfirm = { listing, strap ->
                 signIn = false
-                onRequestBluetooth { vm.signInAndPair(listing, strap) }
+                onRequestBluetooth { vm.signInAndPair(listing.account(strap), strap?.toPair) }
             },
         )
     }
@@ -813,7 +823,7 @@ private fun ManualPairSheet(
     onDismiss: () -> Unit,
 ) {
     var address by rememberSaveable { mutableStateOf("") }
-    var name by rememberSaveable { mutableStateOf(DeviceViewModel.DEFAULT_NAME) }
+    var name by rememberSaveable { mutableStateOf(HELIO_STRAP_NAME) }
     var key by rememberSaveable { mutableStateOf("") }
     // Android 11 only reports BLE scan results while Location is on. Read again on resume, after the settings page.
     val context = LocalContext.current

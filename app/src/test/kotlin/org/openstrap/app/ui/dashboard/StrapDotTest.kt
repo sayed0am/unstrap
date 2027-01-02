@@ -5,9 +5,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 
 /** The strap dot's colours, and that the state it is nearly always in doesn't animate for good. */
 class StrapDotTest {

@@ -47,7 +47,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import org.openstrap.app.R
 import org.openstrap.app.data.usualWorkoutTime
-import org.openstrap.app.device.SyncRecord
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TabCopy
@@ -74,8 +73,6 @@ import org.openstrap.app.ui.dashboard.STALE_AFTER_S
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.TRY_AGAIN
 import org.openstrap.app.ui.dashboard.Tier
-import org.openstrap.app.ui.dashboard.TodayCard
-import org.openstrap.app.ui.dashboard.TodayEdits
 import org.openstrap.app.ui.dashboard.TodayFacts
 import org.openstrap.app.ui.dashboard.TodaySlot
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
@@ -104,15 +101,18 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.weight.WeighIns
 import org.openstrap.app.ui.weight.WeightCard
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.SyncRecord
 import org.openstrap.core.today.Moment
+import org.openstrap.core.today.TodayCard
+import org.openstrap.core.today.TodayEdits
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.ui.dashboard.RecoveryFailure
+import org.openstrap.ui.weight.WeighIns
 
 /*
  * Today (spec 4): one hero whose content follows the moment, then a stable set of cards for it ([todayCards]), with

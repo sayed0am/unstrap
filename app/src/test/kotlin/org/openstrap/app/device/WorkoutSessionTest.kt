@@ -34,10 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
-import org.openstrap.app.data.settings.setHeartZones
-import org.openstrap.app.data.settings.setSportSettings
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
@@ -58,7 +55,14 @@ import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.heartZones
+import org.openstrap.core.settings.setHeartZones
+import org.openstrap.core.settings.setSportSettings
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.StepTotals
+import org.openstrap.core.strap.StrapInfo
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.Setting

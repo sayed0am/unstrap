@@ -32,6 +32,7 @@ import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
+import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.SettingsStore
 import org.robolectric.Robolectric
@@ -90,7 +91,7 @@ class AutoBackupFolderTest {
     private fun old(days: Int) = (1L..days).forEach { File(dir, BackupFiles.name(today.minusDays(it))).writeText("old") }
     private fun names() = dir.list().orEmpty().toSet()
     private fun dated(days: LongRange) = days.map { BackupFiles.name(today.minusDays(it)) }.toSet()
-    private suspend fun run() = assertEquals(AutoBackup.Outcome.Done(BackupFiles.name(today)), backup.run())
+    private suspend fun run() = assertEquals(BackupOutcome.Done(BackupFiles.name(today)), backup.run())
 
     @Test fun `two backups in a day leave one file, the later one`() = runBlocking {
         run()

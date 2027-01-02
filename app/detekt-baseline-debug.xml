@@ -86,8 +86,6 @@
     <ID>ForbiddenMethodCall/uiClock:DayCalendar.kt:now()</ID>
     <ID>ForbiddenMethodCall/uiClock:DeletedSleepPage.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:DeviceScreen.kt:currentTimeMillis()</ID>
-    <ID>ForbiddenMethodCall/uiClock:DeviceViewModel.kt:DeviceViewModel$currentTimeMillis()</ID>
-    <ID>ForbiddenMethodCall/uiClock:FirmwareViewModel.kt:FirmwareViewModel$currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:GlowActivityScreen.kt:currentTimeMillis()</ID>
     <ID>ForbiddenMethodCall/uiClock:GlowActivityScreen.kt:now()</ID>
     <ID>ForbiddenMethodCall/uiClock:GlowHealthspanScreen.kt:now()</ID>
@@ -132,9 +130,7 @@
     <ID>ImplicitDefaultLocale:StrapManager.kt:StrapManager$"probe %04x ack &lt; %s".format(endpoint, it.toHex())</ID>
     <ID>InjectDispatcher:AppUpdater.kt:AppUpdater$IO</ID>
     <ID>InjectDispatcher:AutoBackup.kt:AutoBackup$IO</ID>
-    <ID>InjectDispatcher:DeviceViewModel.kt:DeviceViewModel$IO</ID>
     <ID>InjectDispatcher:FirmwareCloud.kt:FirmwareCloud$IO</ID>
-    <ID>InjectDispatcher:FirmwareViewModel.kt:FirmwareViewModel$IO</ID>
     <ID>InjectDispatcher:GlowCard.kt:Default</ID>
     <ID>InjectDispatcher:PhoneAlerts.kt:PhoneAlerts$Default</ID>
     <ID>InjectDispatcher:RewardsCopy.kt:Default</ID>
@@ -256,7 +252,6 @@
     <ID>MagicNumber:DemoData.kt:DemoData$95</ID>
     <ID>MagicNumber:DemoData.kt:DemoData$96</ID>
     <ID>MagicNumber:DetailCopy.kt:DetailCopy$6</ID>
-    <ID>MagicNumber:DeviceViewModel.kt:DeviceViewModel.Companion$32</ID>
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$100</ID>
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$11</ID>
     <ID>MagicNumber:FamilySummary.kt:FamilySummary$17</ID>
@@ -617,7 +612,6 @@
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$32</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$401</ID>
     <ID>MagicNumber:ZeppCloud.kt:ZeppCloud$403</ID>
-    <ID>MapGetWithNotNullAssertionOperator:RewardsCopy.kt:RewardsView$progress[b.id]!!</ID>
     <ID>MatchingDeclarationName:ActivityDetail.kt:ActivityDetailContext</ID>
     <ID>MatchingDeclarationName:ChooseScreen.kt:ChooseSport</ID>
     <ID>MatchingDeclarationName:DayCalendar.kt:DayPicker</ID>
@@ -771,7 +765,6 @@
     <ID>MaxLineLength:DemoData.kt:DemoData$weeklyLoad = 380f + (20 - back) * 6</ID>
     <ID>MaxLineLength:DetailTemplate.kt:*</ID>
     <ID>MaxLineLength:DetailTemplate.kt:DetailSibling$internal</ID>
-    <ID>MaxLineLength:DeviceViewModel.kt:DeviceViewModel$.</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$fun</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$return peaks.map { p -&gt; p?.let { (if (top &lt;= floor) 1.0 else (it - floor) / (top - floor)).toFloat().coerceIn(PEAK_MIN_SHARE, 1f) } }</ID>
     <ID>MaxLineLength:FamilySummary.kt:FamilySummary$val low = r.restEnd?.takeIf { it &gt; workEnd }?.let { end -&gt; readings.filter { it.first in workEnd..end }.minOfOrNull { it.second } }</ID>
@@ -887,7 +880,6 @@
     <ID>MaxLineLength:RecoveryWidgetModel.kt:RecoveryLayout$val lines = if (sentence) m.sentence?.let { WidgetText.wrappedLines(it, sp, width, fontScale) }?.takeIf { it &lt;= SENTENCE_LINES } ?: return null else 0</ID>
     <ID>MaxLineLength:RewardsCopy.kt:RewardsCopy$*</ID>
     <ID>MaxLineLength:RewardsCopy.kt:suspend</ID>
-    <ID>MaxLineLength:RewardsCopy.kt:val progress = Rewards.BADGES.mapNotNull { b -&gt; Rewards.progress(b, f.workouts, f.days, weeks, thisWeek)?.let { b.id to it } }.toMap()</ID>
     <ID>MaxLineLength:SampleData.kt:SampleData$if (!asleep &amp;&amp; m % 30 == 0) stress += StressSample(ts, (25 + 20 * sin((hour - 8) / 10.0 * PI) + rnd.nextInt(-8, 8)).toInt().coerceIn(5, 95))</ID>
     <ID>MaxLineLength:SampleData.kt:SampleData$minutes += ActivityMinute(ts, steps, if (workout) 90 else if (walking) 45 else 5, if (workout) 2 else if (walking) 1 else 0, bpm)</ID>
     <ID>MaxLineLength:ScoreDetail.kt:onOpen: (Detail) -&gt; Unit</ID>
@@ -919,7 +911,6 @@
     <ID>MaxLineLength:StepsWidgetModel.kt:StepsLayout$height - top.height - r.height(fontScale) - (week?.height ?: 0f) - inner * MIN_GAP_DP &gt;= (if (m.showLine) MIN_LINE_DP else BAR_DP)</ID>
     <ID>MaxLineLength:StepsWidgetModel.kt:StepsLayout$val rows = WidgetHero.ladder(if (large) WidgetSizes.Large else WidgetSizes.Wide, height).map { numberRow(m.stepsText, m.toGo, width, fontScale, it) }</ID>
     <ID>MaxLineLength:StepsWidgetModel.kt:StepsLayout$val title = WidgetText.width(StepsWidgetModel.THIS_WEEK, sp, fontScale) + WEEK_GAP_DP + WidgetText.width(weekLine, sp, fontScale) &lt;= width</ID>
-    <ID>MaxLineLength:StrapController.kt:SyncRecord$is SyncState.Failed -&gt; copy(lastAttempt = if (previous is SyncState.Running) lastAttempt ?: now else now, failingSince = failingSince ?: now)</ID>
     <ID>MaxLineLength:StrapManager.kt:StrapManager$log("device features ${r.toHex()} -&gt; ${s.features?.let { "mask %02x g2 %s alg %s".format(it.mask, it.group2?.toHex(), it.algorithm) } ?: "unparsed"}")</ID>
     <ID>MaxLineLength:StrapManager.kt:StrapManager$log("steps today=${it.steps} dist=${it.distanceMeters} kcal=${it.calories}" + if (!it.isPlausible) " (total doesn't match distance: counting from synced history)" else "")</ID>
     <ID>MaxLineLength:StrapManager.kt:StrapManager$override val sportSessionPushes = MutableSharedFlow&lt;SportSession.Push&gt;(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)</ID>
@@ -1087,7 +1078,6 @@
     <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun gameRead: String?</ID>
     <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun settled: Pair&lt;Int, Int&gt;?</ID>
     <ID>ReturnCount:FamilySummary.kt:FamilySummary$fun versusLast: String?</ID>
-    <ID>ReturnCount:FirmwareViewModel.kt:FirmwareViewModel$private suspend fun renewed: ZeppAccount</ID>
     <ID>ReturnCount:Frame.kt:fun strapChip: StrapChip</ID>
     <ID>ReturnCount:GlowWorkoutSummary.kt:@Composable fun GlowWorkoutSummaryScreen</ID>
     <ID>ReturnCount:Haptics.kt:ScrubTicks$fun next: HapticEvent?</ID>
@@ -1164,9 +1154,7 @@
     <ID>TooManyFunctions:CsvTables.kt:CsvRow</ID>
     <ID>TooManyFunctions:DetailCopy.kt:DetailCopy</ID>
     <ID>TooManyFunctions:DeviceScreen.kt:org.openstrap.app.ui.device.DeviceScreen.kt</ID>
-    <ID>TooManyFunctions:DeviceViewModel.kt:DeviceViewModel : ViewModel</ID>
     <ID>TooManyFunctions:FamilySummary.kt:FamilySummary</ID>
-    <ID>TooManyFunctions:FirmwareViewModel.kt:FirmwareViewModel : ViewModel</ID>
     <ID>TooManyFunctions:GattClient.kt:GattClient</ID>
     <ID>TooManyFunctions:GlowActivityScreen.kt:org.openstrap.app.ui.glow.GlowActivityScreen.kt</ID>
     <ID>TooManyFunctions:GlowRecoveryScreen.kt:org.openstrap.app.ui.glow.GlowRecoveryScreen.kt</ID>
@@ -1195,7 +1183,7 @@
     <ID>TooManyFunctions:StartWidget.kt:org.openstrap.app.widget.StartWidget.kt</ID>
     <ID>TooManyFunctions:StartWidgetModel.kt:StartLayout</ID>
     <ID>TooManyFunctions:StepsWidgetModel.kt:StepsLayout</ID>
-    <ID>TooManyFunctions:StrapController.kt:StrapController</ID>
+    <ID>TooManyFunctions:StrapController.kt:StrapController : StrapLink</ID>
     <ID>TooManyFunctions:StrapManager.kt:StrapManager : StrapController</ID>
     <ID>TooManyFunctions:StrapService.kt:StrapService : LifecycleService</ID>
     <ID>TooManyFunctions:SummaryCopy.kt:SummaryCopy</ID>
@@ -1246,7 +1234,6 @@
     <ID>UnsafeCallOnNullableType:MomentWidgetModel.kt:MomentWidgetModel.Content$n.session.score!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$bullet.find(line)!!</ID>
     <ID>UnsafeCallOnNullableType:ReleaseNotes.kt:ReleaseNotes$heading.find(line)!!</ID>
-    <ID>UnsafeCallOnNullableType:RewardsCopy.kt:RewardsView$progress[b.id]!!</ID>
     <ID>UnsafeCallOnNullableType:ShareCards.kt:it.exercise!!</ID>
     <ID>UnsafeCallOnNullableType:ShareCards.kt:mine.first().exercise!!</ID>
     <ID>UnsafeCallOnNullableType:StrapStatus.kt:lastSync!!</ID>
@@ -1274,7 +1261,7 @@
     <ID>ViewModelForwarding:DeviceScreen.kt:KeepConnectedRow(vm, keepConnected, device.address)</ID>
     <ID>ViewModelForwarding:DeviceScreen.kt:ManualPairSheet(vm, scan, onRequestBluetooth, onDismiss = { vm.stopScan(); manual = false })</ID>
     <ID>ViewModelForwarding:DeviceScreen.kt:PairPanel(vm, scan, onRequestBluetooth)</ID>
-    <ID>ViewModelForwarding:FirmwareScreen.kt:CheckResult(step.result, vm)</ID>
+    <ID>ViewModelForwarding:FirmwareScreen.kt:CheckResult(step.update, vm)</ID>
     <ID>ViewModelForwarding:FirmwareScreen.kt:StepPanel(step, vm, onInstall = { confirm = it })</ID>
     <ID>WildcardImport:LiveFrame.kt:import org.openstrap.app.ui.glow.*</ID>
     <ID>WildcardImport:LiveHeart.kt:import org.openstrap.app.ui.glow.*</ID>

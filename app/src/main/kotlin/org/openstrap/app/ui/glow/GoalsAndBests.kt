@@ -32,13 +32,14 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.settings.Goals
 import java.time.format.TextStyle as DayStyle
+import kotlinx.datetime.toKotlinLocalDate
 
 /*
  * The Goals and bests page from You (workouts spec 3.5, board HaloGoalsBests), All badges, and the weekly recap the
@@ -85,7 +86,7 @@ private const val MIN_WEEK_METERS = 100f
  * chips for the weeks in a row and the week's first best.
  */
 private fun weekStory(view: RewardsView, first: LocalDate, strings: Strings = Strings.app): StoryCard.Week {
-    val week = view.week(first)
+    val week = view.week(first.toKotlinLocalDate())
     val count = week?.count ?: 0
     val goal = week?.goal ?: view.goal
     val zone = ZoneId.systemDefault()
@@ -294,7 +295,7 @@ fun WeeklyRecapPage(view: RewardsView?, first: LocalDate, contentPadding: Paddin
     HaloPageList(contentPadding, variant = PageVariant.Detail) {
         item { HaloPageHeader(stringResource(R.string.glow_goals_recap_title), onBack, subtitle = RewardsCopy.weekRange(first)) }
         if (view == null) return@HaloPageList
-        val week = view.week(first)
+        val week = view.week(first.toKotlinLocalDate())
         val count = week?.count ?: 0
         val goal = week?.goal ?: view.goal
         val met = week?.met == true

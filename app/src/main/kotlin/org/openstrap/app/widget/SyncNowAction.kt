@@ -7,8 +7,8 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.core.catching
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * The strap status button's tap on a stale sync (widgets spec 4, 5): syncs in place, no activity. Connected, it's the same

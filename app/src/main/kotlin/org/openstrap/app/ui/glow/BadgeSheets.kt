@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.title
@@ -21,6 +20,7 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.scores.Workouts
 
 /*

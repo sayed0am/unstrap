@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.components.FixedList
@@ -46,6 +45,7 @@ import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /* -------------------------------------------- Live screen -------------------------------------------- */
 

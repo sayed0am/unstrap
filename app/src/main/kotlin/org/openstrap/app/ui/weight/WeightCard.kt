@@ -32,8 +32,10 @@ import org.openstrap.app.ui.glow.NumberWithUnit
 import org.openstrap.app.ui.glow.gridSize
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.weight.WeighIns
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.datetime.toJavaLocalDate
 
 /**
  * Weight on Today (board HaloWeightCard): the weight in force on [day] and when it was taken, how far it moved in the 30
@@ -44,7 +46,7 @@ internal fun WeightCard(
     data: WeighIns, day: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier,
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
-    val copy = remember(data.imperial, data.today, zone) { WeightCopy(data.imperial, data.today, zone) }
+    val copy = remember(data.imperial, data.today, zone) { WeightCopy(data.imperial, data.today.toJavaLocalDate(), zone) }
     val facts = remember(data, day, zone) { WeightCardFacts.of(data.entries, day, zone) }
     HaloCard(modifier.fillMaxWidth().gridSize(CardSize.Wide), onClick = onClick) {
         Column {

@@ -1,10 +1,7 @@
-package org.openstrap.app.ui.root
+package org.openstrap.ui.root
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,51 +24,41 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.toJavaDayOfWeek
-import org.openstrap.app.data.Days
-import org.openstrap.app.data.Today
-import org.openstrap.app.data.checkIn
-import org.openstrap.app.data.goalAt
-import org.openstrap.app.data.saveCheckIn
-import org.openstrap.app.data.settings.habitAgeSeenSunday
-import org.openstrap.app.data.settings.heartZones
-import org.openstrap.app.data.settings.setHabitAgeSeen
-import org.openstrap.app.data.settings.setHeartZones
-import org.openstrap.app.data.settings.setSportSettings
-import org.openstrap.app.data.settings.setWorkoutSide
-import org.openstrap.app.data.settings.sportSettings
-import org.openstrap.app.data.settings.workoutSides
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.StrapController
-import org.openstrap.app.device.SyncRecord
-import org.openstrap.app.device.SyncState
-import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.health.HcAvailability
-import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.presentation.RewardsView
-import org.openstrap.app.presentation.SummaryRewards
-import org.openstrap.app.presentation.summary
-import org.openstrap.app.presentation.view
-import org.openstrap.app.ui.dashboard.TodayEdits
-import org.openstrap.app.ui.weight.WeighIns
-import org.openstrap.app.ui.workout.LiveGlance
-import org.openstrap.app.ui.workout.liveGlance
-import org.openstrap.app.update.AppUpdater
+import kotlinx.datetime.LocalDate
 import org.openstrap.core.catching
+import org.openstrap.core.db.BadgeRow
 import org.openstrap.core.db.HealthDao
+import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.repositories.HealthRepository
+import org.openstrap.core.scores.Days
 import org.openstrap.core.scores.HeartZones
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsKeeper
+import org.openstrap.core.scores.RewardsView
 import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.scores.view
+import org.openstrap.core.settings.AppShortcuts
+import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.heartZones
+import org.openstrap.core.settings.setHeartZones
+import org.openstrap.core.settings.setSportSettings
+import org.openstrap.core.settings.setWorkoutSide
+import org.openstrap.core.settings.sportSettings
+import org.openstrap.core.settings.workoutSides
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.StrapLink
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
+import org.openstrap.core.today.PhoneClock
+import org.openstrap.core.today.TodayEdits
+import org.openstrap.ui.weight.WeighIns
 
 /** What the store and the strap say about the strap, for the header chip, Today and the pairing stage. */
-data class StrapFacts(
+data class LinkStatus(
     /** Paired until the store says otherwise, so a paired strap never flashes the pairing hero or "Not paired" on start. */
     val pairedKnown: Boolean,
     val connection: ConnectionState,
@@ -89,7 +76,6 @@ sealed interface FirstScoreDay {
     data class Day(val date: LocalDate) : FirstScoreDay
 }
 
-/** The day shown's own extras: the check-in. The strap's score comes with its Recovery ([RecoveryResult.strapScore]). */
 /** The check-in of [date], null while that day's is read. */
 data class DayExtras(val date: LocalDate? = null, val checkIn: Int? = null)
 
@@ -99,31 +85,9 @@ data class EarnedBadge(val badge: Rewards.Badge, val goal: Int?)
 /** The celebrations switches: the goal moment, the weekly recap, and the week the goal moment last showed. */
 data class CelebrationSettings(val goalMoment: Boolean = true, val weeklyRecap: Boolean = true, val momentWeek: Long? = null)
 
-/** What Health Connect needs before a copy or a restore. */
-sealed interface HcState {
-    data object Unavailable : HcState
-
-    /** Missing or out of date, and the Play Store has it: the Health Connect page offers to install it. */
-    data object Installable : HcState
-
-    data object Granted : HcState
-
-    data class Needs(val permissions: Set<String>) : HcState
-
-    companion object {
-        /** What stops an action before its permissions are asked for, or null when Health Connect is there. */
-        fun blocked(availability: HcAvailability): HcState? = when (availability) {
-            HcAvailability.AVAILABLE -> null
-            HcAvailability.INSTALLABLE -> Installable
-            HcAvailability.UNAVAILABLE -> Unavailable
-        }
-    }
-}
-
 /**
  * Everything the app root reads from the data and writes to it (audit A1): the strap, the settings it shows and saves,
- * the rewards, the first score and the Health Connect checks. Where the app is lives in [AppNavState], and the
- * permission launchers, which need the activity, stay in the composables.
+ * the rewards and the first score. Where the app is, and what the phone has to allow first, stay with the app.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("TooManyFunctions", "LongParameterList") // one function per write the root makes, from the pieces it reads
@@ -131,26 +95,30 @@ class AppRootViewModel(
     private val settings: SettingsStore,
     private val health: HealthRepository,
     dao: HealthDao,
-    strap: StrapController,
-    workout: WorkoutSession,
+    strap: StrapLink,
+    /** When the workout being recorded began, null while none is. */
+    recording: Flow<Long?>,
     private val rewards: RewardsKeeper,
-    private val healthConnect: HealthConnectExporter,
-    updater: AppUpdater,
+    /** A newer release of the app the Updates page hasn't shown yet. */
+    val updateWaiting: StateFlow<Boolean>,
     private val weightLog: WeightLog,
     /** Every workout, the one merged list ([org.openstrap.ui.workout.WorkoutsViewModel.workouts]). */
     private val workouts: StateFlow<List<WorkoutAnalysis>>,
+    private val clock: PhoneClock = PhoneClock(),
+    /** Keeps a write or a page that failed, with why, for the phone's log. */
+    private val log: (String, Throwable) -> Unit = { _, _ -> },
     /** Where the rewards are worked out, off the main thread. */
     private val work: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), initial)
 
-    val strap: StateFlow<StrapFacts> = combine(
+    val strap: StateFlow<LinkStatus> = combine(
         settings.pairedDevice.map { it != null }.onStart { emit(true) },
         strap.connection,
         strap.sync,
         strap.syncRecord,
-        ::StrapFacts,
-    ).distinctUntilChanged().state(StrapFacts(true, strap.connection.value, strap.sync.value, strap.syncRecord.value))
+        ::LinkStatus,
+    ).distinctUntilChanged().state(LinkStatus(true, strap.connection.value, strap.sync.value, strap.syncRecord.value))
 
     val liveHeartRate: StateFlow<Int?> = strap.liveHeartRate
     val goals: StateFlow<Goals> = settings.goals.state(Goals())
@@ -163,15 +131,14 @@ class AppRootViewModel(
 
     /** The weight log with the units and the day it is seen from; null until read. */
     val weighIns: StateFlow<WeighIns?> =
-        combine(weightLog.entries, settings.profile, Today.dates()) { entries, profile, today ->
+        combine(weightLog.entries, settings.profile, clock.dates()) { entries, profile, today ->
             WeighIns(entries, profile.usesImperial, today)
         }.state(null)
 
-    val habitAgeSeenAsOf: StateFlow<LocalDate?> = settings.habitAgeSeenSunday.state(null)
+    val habitAgeSeenAsOf: StateFlow<LocalDate?> = settings.habitAgeSeenAsOf.state(null)
     val firstScoreDay: StateFlow<FirstScoreDay> = settings.firstScoreDay
-        .map { day -> day?.let { FirstScoreDay.Day(LocalDate.ofEpochDay(it)) } ?: FirstScoreDay.None }
+        .map { day -> day?.let { FirstScoreDay.Day(LocalDate.fromEpochDays(it)) } ?: FirstScoreDay.None }
         .state(FirstScoreDay.Loading)
-    val updateWaiting: StateFlow<Boolean> = updater.waiting
     val updateAuto: StateFlow<Boolean> = settings.updateAuto.state(true)
     val workoutSides: StateFlow<Map<Int, Boolean>> = settings.workoutSides.state(emptyMap())
     val sportSettings: StateFlow<Map<Int, SportSettings>> = settings.sportSettings.state(emptyMap())
@@ -179,16 +146,12 @@ class AppRootViewModel(
     val celebrations: StateFlow<CelebrationSettings> =
         combine(settings.goalMoment, settings.weeklyRecap, settings.goalMomentWeek, ::CelebrationSettings).state(CelebrationSettings())
 
-    /** The workout at a glance, for the Today hero and the floating bar (workouts spec 2.10). */
-    val liveGlance: StateFlow<LiveGlance?> = liveGlance(workout, strap.liveHeartRate, strap.connection, settings.heartZones).state(null)
-
     /** The badges past history earned, shown once all together (requests spec 7.2). Null while none wait. */
     val historyBadges: StateFlow<List<EarnedBadge>?> = settings.historyBadgesWaiting.flatMapLatest { waiting ->
         if (!waiting) flowOf(null)
         else combine(dao.badges(), dao.weekResults()) { earned, weeks ->
             earned.mapNotNull { row ->
-                val firstDay = rewards.firstDay.toJavaDayOfWeek()
-                Rewards.badge(row.id)?.let { EarnedBadge(it, Rewards.goalAt(row, weeks, firstDay, ZoneId.systemDefault())) }
+                Rewards.badge(row.id)?.let { EarnedBadge(it, Rewards.goalAt(row, weeks, rewards.firstDay, clock.zone())) }
             }
         }
     }.state(null)
@@ -220,7 +183,7 @@ class AppRootViewModel(
             catching {
                 if (i.workouts.isEmpty() && dao.anyWorkoutOnce()) return null
                 return rewards.view(i.workouts, i.goal, i.bests, i.earned)
-            }.onFailure { Log.w(TAG, "rewards page not worked out", it) }
+            }.onFailure { log("rewards page not worked out", it) }
         }
         return null
     }
@@ -228,8 +191,8 @@ class AppRootViewModel(
     private class RewardsInputs(
         val workouts: List<WorkoutAnalysis>,
         val goal: Int,
-        val bests: List<org.openstrap.core.db.PersonalBest>,
-        val earned: List<org.openstrap.core.db.BadgeRow>,
+        val bests: List<PersonalBest>,
+        val earned: List<BadgeRow>,
     )
 
     private val shownDay = MutableStateFlow<LocalDate?>(null)
@@ -243,14 +206,13 @@ class AppRootViewModel(
         // The weekly goal, bests and badges follow the workouts, worked out again on a new one, a trim or a delete
         // (workouts spec 4), and on a new goal. The one recording isn't in it until it ends. Started at once, as the
         // weekly recap notification reads what's stored.
-        val recording = workout.state.map { (it as? WorkoutState.Recording)?.workout?.start }.distinctUntilChanged()
         // Each sync too: the step badges and the most steps follow the days' steps, which only a sync writes.
         viewModelScope.launch(work) {
-            val inputs = combine(workouts, recording, settings.goals) { list, start, g ->
+            val inputs = combine(workouts, recording.distinctUntilChanged(), settings.goals) { list, start, g ->
                 list.filter { it.workout.start != start } to g.workoutsPerWeek
             }.distinctUntilChangedBy { (list, goal) -> list.map { Triple(it.workout.start, it.shownStart, it.end) } to goal }
             combine(inputs, strap.syncEnded.onSubscription { emit(Unit) }) { i, _ -> i }
-                .collectLatest { (list, goal) -> catching { rewards.refresh(list, goal) }.onFailure { Log.w(TAG, "rewards failed", it) } }
+                .collectLatest { (list, goal) -> catching { rewards.refresh(list, goal) }.onFailure { log("rewards failed", it) } }
         }
     }
 
@@ -260,13 +222,13 @@ class AppRootViewModel(
     }
 
     private fun write(what: String, block: suspend () -> Unit) {
-        viewModelScope.launch { catching { block() }.onFailure { Log.w(TAG, "$what failed", it) } }
+        viewModelScope.launch { catching { block() }.onFailure { log("$what failed", it) } }
     }
 
     /** Opening Habit Age marks the estimate seen, so Today stops offering it. */
-    fun seeHabitAge(asOf: Long) = write("habit age") { settings.setHabitAgeSeen(Days.date(asOf, ZoneId.systemDefault())) }
+    fun seeHabitAge(asOf: Long) = write("habit age") { settings.setHabitAgeSeen(Days.date(asOf, clock.zone())) }
 
-    fun markFirstScore(day: LocalDate) = write("first score") { settings.setFirstScoreDay(day.toEpochDay()) }
+    fun markFirstScore(day: LocalDate) = write("first score") { settings.setFirstScoreDay(day.toEpochDays()) }
 
     fun saveCheckIn(date: LocalDate, feeling: Int?) = write("check-in") { health.saveCheckIn(date, feeling) }
 
@@ -306,65 +268,26 @@ class AppRootViewModel(
     fun setHeartZones(zones: HeartZones) = write("heart zones") { settings.setHeartZones(zones) }
 
     /** "Ask to end when I stop" with each group's time (the Workouts settings page). A recording workout reads it live. */
-    val askToEnd: StateFlow<org.openstrap.core.settings.AskToEnd> =
-        settings.askToEnd.state(org.openstrap.core.settings.AskToEnd())
+    val askToEnd: StateFlow<AskToEnd> =
+        settings.askToEnd.state(AskToEnd())
 
     val plainNumbers: StateFlow<Boolean> = settings.plainNumbers.state(false)
 
     /** The app icon's shortcuts in their order ([org.openstrap.core.settings.AppShortcuts] ids). */
-    val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(org.openstrap.core.settings.AppShortcuts.DEFAULT)
+    val appShortcuts: StateFlow<List<String>> = settings.appShortcuts.state(AppShortcuts.DEFAULT)
 
     fun setAppShortcuts(ids: List<String>) = write("app shortcuts") { settings.setAppShortcuts(ids) }
 
     fun setPlainNumbers(on: Boolean) = write("plain numbers") { settings.setPlainNumbers(on) }
 
-    fun setAskToEnd(a: org.openstrap.core.settings.AskToEnd) = write("ask to end") { settings.setAskToEnd(a) }
+    fun setAskToEnd(a: AskToEnd) = write("ask to end") { settings.setAskToEnd(a) }
 
     fun historyBadgesShown() = write("history badges") { settings.historyBadgesShown() }
 
     /** The calorie goal your last four weeks suggest (calories spec 3.4), null when it can't be worked out. */
     suspend fun suggestedCalorieGoal(): Int? = catching { health.suggestedCalorieGoal() }.getOrNull()
 
-    /** What the workout starting at [start] earned, from every workout and the weekly goal (workouts spec 2.8). */
-    suspend fun summaryRewards(start: Long): SummaryRewards? =
-        catching { rewards.summary(start, workouts.value, goals.value.workoutsPerWeek) }.getOrNull()
-
-    /**
-     * The manual copy and auto sync write with these. Only the needed permissions decide: the optional ones are asked
-     * for in the same screen when the needed ones are missing, and never again by themselves.
-     */
-    suspend fun healthConnectWrite(): HcState = HcState.blocked(healthConnect.availability()) ?: when {
-        healthConnect.hasPermissions() -> HcState.Granted
-        else -> HcState.Needs(healthConnect.requestedPermissions)
-    }
-
-    /** Just the optional permissions, for the Health Connect page's offer to ask again. Granted when nothing is left to ask. */
-    suspend fun healthConnectOptional(): HcState = HcState.blocked(healthConnect.availability()) ?: when {
-        healthConnect.hasOptionalPermissions() -> HcState.Granted
-        else -> HcState.Needs(healthConnect.optionalPermissions)
-    }
-
-    suspend fun healthConnectRead(): HcState = HcState.blocked(healthConnect.availability()) ?: when {
-        healthConnect.hasReadPermissions() -> HcState.Granted
-        else -> HcState.Needs(healthConnect.readPermissions)
-    }
-
-    /** Just reading weight, for its own switch. */
-    suspend fun healthConnectWeight(): HcState = HcState.blocked(healthConnect.availability()) ?: when {
-        healthConnect.weightSource.canRead() -> HcState.Granted
-        else -> HcState.Needs(setOf(healthConnect.weightReadPermission))
-    }
-
-    fun healthConnectWeightGranted(result: Set<String>): Boolean = healthConnect.weightReadPermission in result
-
-    /** The needed ones may have been granted before, outside what the permission screen returns. */
-    suspend fun healthConnectWriteGranted(result: Set<String>): Boolean =
-        result.containsAll(healthConnect.permissions) || catching { healthConnect.hasPermissions() }.getOrDefault(false)
-
-    fun healthConnectReadGranted(result: Set<String>): Boolean = result.any { it in healthConnect.readPermissions }
-
     private companion object {
-        const val TAG = "unstrap"
         const val STOP_MS = 5_000L
         const val VIEW_TRIES = 3
         const val VIEW_RETRY_MS = 2_000L

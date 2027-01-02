@@ -31,6 +31,7 @@ import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.core.catching
+import org.openstrap.core.phone.BackupOutcome
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.SettingsStore
@@ -51,37 +52,26 @@ class AutoBackup(
     private val backups: BackupRepository,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) {
-
-    sealed interface Outcome {
-        /** Written, as [name]. */
-        data class Done(val name: String) : Outcome
-        /** A workout is recording: nothing written, try again later. */
-        data object Recording : Outcome
-        /** Automatic backup is off. */
-        data object Off : Outcome
-        data class Failed(val failure: BackupFailure) : Outcome
-    }
-
-    suspend fun run(): Outcome = DataJobs.exclusive {
-        val folder = settings.backup.first().folder ?: return@exclusive Outcome.Off
+    suspend fun run(): BackupOutcome = DataJobs.exclusive {
+        val folder = settings.backup.first().folder ?: return@exclusive BackupOutcome.Off
         // Until the session has looked for a workout left recording, Idle doesn't mean none.
         withTimeoutOrNull(10_000) { restored.first { it } }
-        if (workout.value is WorkoutState.Recording) return@exclusive Outcome.Recording
+        if (workout.value is WorkoutState.Recording) return@exclusive BackupOutcome.Recording
         val now = System.currentTimeMillis() / 1000
         catching {
             val name = withContext(Dispatchers.IO) { write(Uri.parse(folder)) }
             settings.setBackupDone(now)
-            Outcome.Done(name)
+            BackupOutcome.Done(name)
         }.getOrElse { e ->
             val failure = (e as? Failed)?.failure ?: BackupFiles.classify(e)
             if (e !is Failed) Log.w("unstrap", "backup: failed ($failure): $e")
             settings.setBackupFailed(failure, now)
-            Outcome.Failed(failure)
+            BackupOutcome.Failed(failure)
         }
     }
 
     /** One backup now, the daily one's way. During a workout it waits for the end instead, through WorkManager. */
-    suspend fun runNow(): Outcome = run().also { if (it == Outcome.Recording) afterWorkout(context) }
+    suspend fun runNow(): BackupOutcome = run().also { if (it == BackupOutcome.Recording) afterWorkout(context) }
 
     /**
      * Automatic backup into the folder [uri] the user just picked: keeps the right to write there across restarts, lets
@@ -319,7 +309,7 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         )
         // A failure is kept for the You page, and the next run tries again.
         return when (backup.run()) {
-            AutoBackup.Outcome.Recording -> Result.retry()
+            BackupOutcome.Recording -> Result.retry()
             else -> Result.success()
         }
     }

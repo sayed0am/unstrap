@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.LiveView
 import org.openstrap.app.presentation.Pace
@@ -73,6 +72,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * A distance workout with GPS (workouts spec 2.3, boards Run and Map): two views, swiped, under the moving time. Pace:

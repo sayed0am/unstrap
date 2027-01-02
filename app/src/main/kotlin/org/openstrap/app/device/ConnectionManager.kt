@@ -22,6 +22,7 @@ import org.openstrap.app.ble.GattClient
 import org.openstrap.app.ble.GattException
 import org.openstrap.core.catching
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.Strap
 import org.openstrap.core.strap.StrapKind
 import org.openstrap.protocol.ChannelSession

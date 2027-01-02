@@ -9,10 +9,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncRecord
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 
 /** Sync and strap states (spec 4.3): when syncing has stopped, the Up to marker, the stuck hero and the debug previews. */
 class SyncStatesTest {

@@ -44,6 +44,8 @@ import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 
 /**
  * Keeps the process alive while connected so syncing and live HR survive the app being backgrounded, and for the

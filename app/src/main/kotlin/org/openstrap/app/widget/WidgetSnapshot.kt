@@ -20,13 +20,10 @@ import org.openstrap.app.data.momentInputs
 import org.openstrap.app.data.nightOf
 import org.openstrap.app.data.of
 import org.openstrap.app.data.recovery
-import org.openstrap.app.data.settings.heartZones
-import org.openstrap.app.data.settings.workoutSides
 import org.openstrap.app.data.today
 import org.openstrap.app.data.usualBedtime
 import org.openstrap.app.data.withBedtime
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.app.presentation.TabCopy
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.presentation.usualSport
@@ -50,9 +47,12 @@ import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.SettingsStore
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.settings.heartZones
+import org.openstrap.core.settings.workoutSides
 import org.openstrap.core.strap.StepTotals
 import org.openstrap.core.today.MomentInputs
 import org.openstrap.core.today.MomentResolver
+import org.openstrap.ui.presentation.ChartPoint
 
 /**
  * One read of what the widgets of [kinds] show, at [now] in [zone] ([WidgetSnapshot.gather]). A section for a kind

@@ -2,6 +2,7 @@ package org.openstrap.app.device
 
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.protocol.auth.AuthException
 
 /** Turns the strap's auth status codes (docs/protocol.md, "Login") into what the user should do next. */

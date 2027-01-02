@@ -37,6 +37,7 @@ import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.settings.PairedDevice
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config

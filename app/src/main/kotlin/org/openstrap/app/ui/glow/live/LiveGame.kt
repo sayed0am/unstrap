@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
@@ -26,6 +25,7 @@ import org.openstrap.core.scores.Games
 import org.openstrap.core.scores.Phase
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * Games and sports (workouts spec 2.7, board HaloLivePadelA), made for the phone in a bag: the heart rate in dots with

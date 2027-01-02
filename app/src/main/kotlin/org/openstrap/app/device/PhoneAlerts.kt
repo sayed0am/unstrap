@@ -41,6 +41,7 @@ import org.openstrap.core.settings.CallBuzz
 import org.openstrap.core.settings.CallBuzzLength
 import org.openstrap.core.settings.QuietHours
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * Buzzes the strap for phone calls and notifications. The strap has no notification module (Zepp leaves the

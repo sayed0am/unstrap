@@ -17,8 +17,9 @@ import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
-import org.openstrap.app.ui.dashboard.TodayCard
-import org.openstrap.app.ui.dashboard.TodayEdits
+import org.openstrap.app.ui.dashboard.label
+import org.openstrap.core.today.TodayCard
+import org.openstrap.core.today.TodayEdits
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 

@@ -13,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import java.time.LocalDate
 import kotlinx.coroutines.delay
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.ui.dashboard.DataPreview
 import org.openstrap.app.ui.dashboard.PAIRED_HOLD_MS
 import org.openstrap.app.ui.dashboard.PairStep
@@ -24,7 +23,9 @@ import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.pairStep
 import org.openstrap.app.ui.dashboard.previewed
 import org.openstrap.app.ui.dashboard.strapChip
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayUiState
+import org.openstrap.ui.root.LinkStatus
 
 /** What the screens are shown of the strap, the header chip, and the time the chip counts from. */
 class StrapHeader(val view: StrapView, val chip: StrapChip, val now: Long)
@@ -43,7 +44,7 @@ private fun epochNow() = System.currentTimeMillis() / MS_PER_S
  */
 @Suppress("ForbiddenMethodCall/uiClock") // see epochNow
 @Composable
-internal fun rememberStrapHeader(facts: StrapFacts, day: DayUiState, preview: StrapPreview?): StrapHeader {
+internal fun rememberStrapHeader(facts: LinkStatus, day: DayUiState, preview: StrapPreview?): StrapHeader {
     var seenConnected by rememberSaveable { mutableStateOf<Long?>(null) }
     val connected = facts.connection is ConnectionState.Connected
     LaunchedEffect(connected) {

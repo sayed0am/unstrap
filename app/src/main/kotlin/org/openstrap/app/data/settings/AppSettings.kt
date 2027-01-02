@@ -3,15 +3,8 @@ package org.openstrap.app.data.settings
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.LocalDate
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinLocalDate
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
-import org.openstrap.core.scores.HeartZones
-import org.openstrap.core.scores.SportSettings
 import org.openstrap.core.scores.Workouts
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup
@@ -32,40 +25,6 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 fun openSettings(context: Context): SettingsStore = SettingsStore(context.dataStore, strapName = "Helio Strap")
 
 fun UserProfile.age(today: LocalDate = LocalDate.now()): Int? = ageIn(today.year)
-
-/** The Sunday of the last Habit Age estimate opened ([SettingsStore.habitAgeSeenAsOf]). */
-val SettingsStore.habitAgeSeenSunday: Flow<LocalDate?> get() = habitAgeSeenAsOf.map { it?.toJavaLocalDate() }
-
-suspend fun SettingsStore.setHabitAgeSeen(sunday: LocalDate) = setHabitAgeSeen(sunday.toKotlinLocalDate())
-
-/**
- * The side of Ready's Outdoor or Indoor switch you last chose, per sport (spec 6.3), by the sport's key
- * ([Workouts.Sides.outdoor]), true for indoor. Sports never switched aren't in it.
- */
-val SettingsStore.workoutSides: Flow<Map<Int, Boolean>> get() = workoutSidesText.map(Workouts::parseSides).distinctUntilChanged()
-
-suspend fun SettingsStore.setWorkoutSide(sport: Int, indoor: Boolean) =
-    updateWorkoutSidesText { Workouts.formatSides(Workouts.parseSides(it) + (sport to indoor)) }
-
-/**
- * What Ready was set to the last time each sport started (workouts spec 4), by the sport's tile
- * ([Workouts.tileType]). Sports never started aren't in it.
- */
-val SettingsStore.sportSettings: Flow<Map<Int, SportSettings>>
-    get() = sportSettingsText.map { all -> all.mapValues { SportSettings.parse(it.value) } }.distinctUntilChanged()
-
-suspend fun SettingsStore.setSportSettings(sport: Int, settings: SportSettings) =
-    setSportSettingsText(Workouts.tileType(sport), settings.encode())
-
-/** Your heart rate zones, one set for every sport; [HeartZones.STANDARD] until moved. */
-val SettingsStore.heartZones: Flow<HeartZones>
-    get() = heartZonesText.map { HeartZones.parse(it) ?: HeartZones.STANDARD }.distinctUntilChanged()
-
-/**
- * Stores [zones] ([HeartZones.STANDARD] clears them). What reads zones follows [heartZones], so they're in use once
- * stored, and a write that fails leaves the ones in use as they are on disk.
- */
-suspend fun SettingsStore.setHeartZones(zones: HeartZones) = setHeartZonesText(if (zones.standard) null else zones.encode())
 
 /** The group a sport's time comes from, by its family. */
 fun AskToEndGroup.Companion.of(sportType: Int): AskToEndGroup = when (Workouts.family(sportType)) {

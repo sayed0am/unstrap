@@ -38,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.glow.BigNumber
@@ -49,6 +48,7 @@ import org.openstrap.app.ui.glow.PlainLine
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.core.scores.WorkoutTarget
+import org.openstrap.core.strap.ConnectionState
 
 /** The screen dims this long after the last touch. */
 private const val DIM_AFTER_MS = 10_000L

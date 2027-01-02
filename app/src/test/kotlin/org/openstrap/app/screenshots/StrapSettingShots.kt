@@ -28,11 +28,13 @@ import org.junit.Test
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.device.CompanionLink
-import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.export.AutoBackup
+import org.openstrap.app.export.PhoneBackups
 import org.openstrap.app.health.HealthConnectAutoSync
 import org.openstrap.app.health.HealthConnectExporter
+import org.openstrap.app.health.HealthConnectStore
 import org.openstrap.app.health.HealthConnectWeight
 import org.openstrap.app.testing.SettingsStrap
 import org.openstrap.app.testing.alarmsViewModel
@@ -41,10 +43,11 @@ import org.openstrap.app.ui.alarms.MoveReminderScreen
 import org.openstrap.app.ui.components.GlassHost
 import org.openstrap.app.ui.components.LocalGlassHost
 import org.openstrap.app.ui.device.DeviceScreen
-import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.settings.PairedDevice
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.device.DeviceViewModel
 import org.robolectric.annotation.Config
 
 /** Pins the Strap page with Move reminder and Share heart rate, and the Move reminder page (#91, #83). */
@@ -65,11 +68,15 @@ class StrapSettingShots : ScreenshotTest() {
         runBlocking { settings.savePairedDevice(PairedDevice("AA:BB:CC:DD:EE:FF", "00".repeat(16), "Amazfit Helio Strap")) }
         val exporter = HealthConnectExporter(context, db.healthDao())
         val log = WeightLog(db.healthDao(), settings, scope)
+        val companion = CompanionLink(context, settings)
         val vm = DeviceViewModel(
-            settings, strap.controller, CompanionLink(context, settings), { emptyFlow() }, Backups,
-            AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), Backups),
-            exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, log, scope),
-            HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName), sampleData = {},
+            settings, HelioLink(strap.controller), companion, { emptyFlow() },
+            PhoneBackups(Backups, AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), Backups)),
+            HealthConnectStore(
+                exporter, HealthConnectAutoSync(context, settings, exporter, strap.controller, log, scope),
+                HealthConnectWeight(exporter.weightSource, settings, log, scope, context.packageName),
+            ),
+            sampleData = {},
         )
         val alarms = alarmsViewModel(strap.controller)
         shoot(
@@ -83,7 +90,7 @@ class StrapSettingShots : ScreenshotTest() {
                 Box(Modifier.fillMaxWidth().height(914.dp)) {
                     val state by alarms.state.collectAsState()
                     DeviceScreen(
-                        vm, PaddingValues(), onRequestBluetooth = {}, alarms = state, zeppSignedIn = true,
+                        vm, companion, PaddingValues(), onRequestBluetooth = {}, alarms = state, zeppSignedIn = true,
                         lastSeen = null, onAlarms = {}, onPhoneAlerts = {}, onHealthAlerts = {}, onMoveReminder = {},
                         onShareHeartRate = {}, onFirmware = {}, onZeppAccount = {}, onBack = {},
                     )

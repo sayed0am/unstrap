@@ -4,7 +4,6 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.roundToInt
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.DayWords
 import org.openstrap.app.presentation.Units
@@ -13,6 +12,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /*
  * What Choose and Ready say (workouts spec 2.1, 2.2, 7): the sport, the goal and what the strap will do, never the

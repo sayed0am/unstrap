@@ -2,7 +2,8 @@ package org.openstrap.app.ui.device
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.openstrap.app.export.AutoBackup
+import org.openstrap.core.phone.BackupOutcome
+import org.openstrap.core.phone.Restored
 import org.openstrap.core.settings.BackupFailure
 import org.openstrap.core.settings.BackupState
 import java.time.ZoneId
@@ -38,8 +39,8 @@ class BackupCopyTest {
 
     @Test fun `every failure and outcome has its words`() {
         for (f in BackupFailure.entries) BackupCopy.failure(f)
-        assertEquals("Backed up as unstrap-backup-2026-10-17.zip.", BackupCopy.outcome(AutoBackup.Outcome.Done("unstrap-backup-2026-10-17.zip")))
-        assertEquals("Couldn't back up. There isn't enough space for it.", BackupCopy.outcome(AutoBackup.Outcome.Failed(BackupFailure.NoSpace)))
+        assertEquals("Backed up as unstrap-backup-2026-10-17.zip.", BackupCopy.outcome(BackupOutcome.Done("unstrap-backup-2026-10-17.zip")))
+        assertEquals("Couldn't back up. There isn't enough space for it.", BackupCopy.outcome(BackupOutcome.Failed(BackupFailure.NoSpace)))
         assertEquals("The folder you chose", BackupCopy.folder(on.copy(folderName = null)))
     }
 

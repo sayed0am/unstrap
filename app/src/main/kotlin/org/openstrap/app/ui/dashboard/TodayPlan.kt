@@ -1,63 +1,15 @@
 package org.openstrap.app.ui.dashboard
 
-import androidx.annotation.StringRes
 import java.time.LocalDate
-import org.openstrap.app.R
-import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.CardSize
 import org.openstrap.core.today.Moment
+import org.openstrap.core.today.TodayCard
+import org.openstrap.core.today.TodayEdits
 
 /*
  * Which cards Today shows for a moment, in what order and at what size (spec 4.2), and how Edit Today changes that.
  * Plain functions, so every moment's layout and the pin and hide rules are tested without a screen.
  */
-
-/**
- * A card on Today. [label] names it in Edit Today (empty for the cards it doesn't list). Only [editable] cards can be
- * hidden, only [pinnable] ones pinned under the hero: those that make sense at any time of day. An [optIn] one is off
- * until its switch is turned on, or it's pinned.
- */
-enum class TodayCard(
-    @StringRes private val labelRes: Int?, val editable: Boolean = true, val pinnable: Boolean = false, val optIn: Boolean = false,
-) {
-    Hero(null, editable = false),
-    Suggestion(R.string.day_card_suggestion, editable = false),
-    Alerts(R.string.day_card_alerts, editable = false),
-    CheckIn(R.string.day_card_check_in),
-    BodyMorning(R.string.day_card_body_morning),
-    /**
-     * The Right now list, gone from Today (spec 4.2: Stress has its card, HRV lives on Recovery). No moment has it and
-     * Edit Today no longer offers it, so a pin of it saved before drops out ([TodayEdits.parse]).
-     */
-    LastNight(R.string.day_card_last_night, pinnable = true),
-    HeartRate(R.string.day_card_heart_rate, pinnable = true),
-    /** Stress as a day strip, calm to high: a Small beside Heart rate at midday (spec 4.2). */
-    Stress(R.string.day_card_stress, pinnable = true),
-    Activity(R.string.day_card_activity, pinnable = true),
-    Recovery(R.string.day_card_recovery, pinnable = true),
-    Charge(R.string.day_card_charge, pinnable = true),
-    LoadToday(R.string.day_card_load, pinnable = true),
-    /**
-     * Time to recover as a Small beside Load's, in the workout window and after a workout. Edit Today lists it on its
-     * own (board HaloEditToday); pinning Load brings it along, unless it's hidden.
-     */
-    Recover(R.string.day_card_recover, pinnable = true),
-    Workout(R.string.day_card_workout),
-    Week(R.string.day_card_week, pinnable = true),
-    HabitAge(R.string.day_card_habit_age, pinnable = true),
-    /** Start a workout (spec 4.2): a strip above Edit Today, opening Ready with your usual sport. */
-    StartWorkout(R.string.day_card_start_workout),
-    /** Your weight and how it moved over 30 days (board HaloTodayWeight), above Your week. */
-    Weight(R.string.day_card_weight, pinnable = true, optIn = true),
-    EditToday(null, editable = false),
-    ;
-
-    /** The card's name in Edit Today, in the app's language. */
-    val label: String get() = label()
-
-    /** [label] in [strings]. */
-    fun label(strings: Strings = Strings.app): String = labelRes?.let(strings::get).orEmpty()
-}
 
 /**
  * A card in Today's list: its [size] on the grid, whether it's the screen's [secondGlow] (spec 2.4), whether Edit
@@ -186,56 +138,6 @@ private fun pinnedSlots(card: TodayCard): List<TodaySlot> = when (card) {
     TodayCard.LoadToday, TodayCard.Recover -> listOf(TodaySlot(card, CardSize.Small))
     TodayCard.Charge -> listOf(TodaySlot(card, CardSize.Wide, secondGlow = true))
     else -> listOf(TodaySlot(card, CardSize.Wide))
-}
-
-/**
- * What Edit Today changed: cards [hidden], up to [MAX_PINS] [pinned] under the hero, first pinned first, and the ones
- * off to begin with ([TodayCard.optIn]) that were switched on ([shown]).
- */
-data class TodayEdits(
-    val hidden: Set<TodayCard> = emptySet(), val pinned: List<TodayCard> = emptyList(), val shown: Set<TodayCard> = emptySet(),
-) {
-    /** Whether [card]'s switch is off. */
-    fun hides(card: TodayCard): Boolean = if (card.optIn) card !in shown && card !in pinned else card in hidden
-
-    /** Pins [card], or unpins it. A third pin does nothing, and a pinned card is never hidden. */
-    fun togglePin(card: TodayCard): TodayEdits = when {
-        card in pinned -> copy(pinned = pinned - card)
-        !card.pinnable || pinned.size >= MAX_PINS -> this
-        // Unpinned again, a card that was off stays on Today.
-        else -> TodayEdits(hidden - card, pinned + card, if (card.optIn) shown + card else shown)
-    }
-
-    /** Hides [card], or shows it again. Hiding a pinned card unpins it. */
-    fun toggleHidden(card: TodayCard): TodayEdits = when {
-        !card.editable -> this
-        card.optIn -> if (hides(card)) copy(shown = shown + card) else copy(pinned = pinned - card, shown = shown - card)
-        card in hidden -> copy(hidden = hidden - card)
-        else -> copy(hidden = hidden + card, pinned = pinned - card)
-    }
-
-    fun canPin(card: TodayCard) = card.pinnable && (card in pinned || pinned.size < MAX_PINS)
-
-    /** Moves the pin at [from] to [to] (Edit Today's drag), so it comes that far down under the hero. */
-    fun movePin(from: Int, to: Int): TodayEdits {
-        if (from !in pinned.indices || from == to) return this
-        val order = pinned.toMutableList()
-        order.add(to.coerceIn(0, pinned.lastIndex), order.removeAt(from))
-        return copy(pinned = order)
-    }
-
-    companion object {
-        const val MAX_PINS = 2
-
-        /** From the names the settings store keeps; unknown names (a card since renamed) drop out. */
-        fun parse(hidden: List<String>?, pinned: List<String>?, shown: List<String>? = null): TodayEdits {
-            fun cards(names: List<String>?) = names.orEmpty().mapNotNull { n -> TodayCard.entries.firstOrNull { it.name == n } }
-            val pins = cards(pinned).filter { it.pinnable }.distinct().take(MAX_PINS)
-            return TodayEdits(
-                cards(hidden).filter { it.editable && !it.optIn && it !in pins }.toSet(), pins, cards(shown).filter { it.optIn }.toSet(),
-            )
-        }
-    }
 }
 
 /**

@@ -21,12 +21,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.presentation.RewardsView
 import org.openstrap.app.presentation.title
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards
+import org.openstrap.core.scores.RewardsView
 
 /*
  * The parts of Goals and bests and All badges (boards HaloGoalsBests and HaloAllBadges): a section head with its note,

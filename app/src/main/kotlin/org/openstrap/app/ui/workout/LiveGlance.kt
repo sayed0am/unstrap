@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutSession
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.i18n.Strings
@@ -29,6 +28,7 @@ import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.WorkoutTarget
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /**
  * What a [LiveGlance] is lit in (workout-rules.md, Colour): [Zone], [Work] and [Mind] in the sport's own colour, so a

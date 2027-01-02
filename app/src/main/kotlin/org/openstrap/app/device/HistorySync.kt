@@ -14,6 +14,7 @@ import org.openstrap.core.strap.HistoryResult
 import org.openstrap.core.strap.HistoryStep
 import org.openstrap.core.strap.LinkException
 import org.openstrap.core.strap.Strap
+import org.openstrap.core.strap.SyncState
 
 /**
  * Pulls a strap's history into Room: the strap fetches and names its places, [RoomHistoryKeeper] stores. Around it, what

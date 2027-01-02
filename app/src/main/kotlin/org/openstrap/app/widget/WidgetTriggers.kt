@@ -13,11 +13,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.WidgetKind
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.core.catching
 import org.openstrap.core.settings.StrapSnapshot
 import org.openstrap.core.strap.StepTotals
+import org.openstrap.core.strap.SyncState
 
 /**
  * Which widgets a workout's state moving from [previous] to [next] refreshes (widgets spec 7). Starting or ending a

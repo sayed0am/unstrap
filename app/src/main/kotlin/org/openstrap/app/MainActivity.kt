@@ -45,7 +45,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.daily
 import org.openstrap.app.device.BlePermissions
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutLocation
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.shortcuts.AppShortcutPublisher
@@ -67,9 +66,6 @@ import org.openstrap.app.ui.dashboard.StrapPreview
 import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.dashboard.select
 import org.openstrap.app.ui.dashboard.syncStopped
-import org.openstrap.app.ui.device.DeviceViewModel
-import org.openstrap.app.ui.firmware.FirmwareStep
-import org.openstrap.app.ui.firmware.FirmwareViewModel
 import org.openstrap.app.ui.glow.LiveHeroHooks
 import org.openstrap.app.ui.glow.LocalHideTabBar
 import org.openstrap.app.ui.glow.TodayStrap
@@ -77,7 +73,6 @@ import org.openstrap.app.ui.glow.draw.LocalPlainNumbers
 import org.openstrap.app.ui.root.AddWorkoutHost
 import org.openstrap.app.ui.root.AllMetricsHost
 import org.openstrap.app.ui.root.AppNavState
-import org.openstrap.app.ui.root.AppRootViewModel
 import org.openstrap.app.ui.root.BackResult
 import org.openstrap.app.ui.root.BluetoothBlockedDialog
 import org.openstrap.app.ui.root.DebugPreviews
@@ -115,7 +110,13 @@ import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
 import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.app.ui.workout.LiveGlanceViewModel
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayViewModel
+import org.openstrap.ui.device.DeviceViewModel
+import org.openstrap.ui.firmware.FirmwareStep
+import org.openstrap.ui.firmware.FirmwareViewModel
+import org.openstrap.ui.root.AppRootViewModel
 import org.openstrap.ui.workout.WorkoutsViewModel
 
 class MainActivity : ComponentActivity() {
@@ -262,7 +263,7 @@ class MainActivity : ComponentActivity() {
     private fun syncFromShortcut() {
         val strap = (application as OpenStrapApp).container.strap
         when {
-            strap.connection.value is org.openstrap.app.device.ConnectionState.Connected -> strap.syncNow()
+            strap.connection.value is org.openstrap.core.strap.ConnectionState.Connected -> strap.syncNow()
             org.openstrap.app.device.BlePermissions.granted(this) -> strap.backgroundConnect()
         }
         navRequests.send(NavRequest.OpenStrap)
@@ -374,6 +375,7 @@ private fun AppRoot(
     firmwareVm: FirmwareViewModel = viewModel(factory = ViewModelFactories.firmware(container)),
     workoutsVm: WorkoutsViewModel = viewModel(factory = ViewModelFactories.workouts(container)),
     rootVm: AppRootViewModel = viewModel(factory = ViewModelFactories.root(container, workoutsVm.workouts)),
+    glanceVm: LiveGlanceViewModel = viewModel(factory = ViewModelFactories.liveGlance(container)),
 ) {
     // Where the app is: the tab, the pages over it, each tab's details, the sheets and the workout screens.
     val nav = rememberSaveable(saver = AppNavState.Saver) { AppNavState() }
@@ -412,7 +414,7 @@ private fun AppRoot(
     DeviceMessages(deviceVm)
     // The workout at a glance for the Today hero and the floating bar (workouts spec 2.10). Its State is passed down,
     // not read here, so only those two recompose as it ticks.
-    val liveGlance = rootVm.liveGlance.collectAsStateWithLifecycle()
+    val liveGlance = glanceVm.glance.collectAsStateWithLifecycle()
     // The Today hero shows the workout: the floating bar stays away meanwhile.
     var liveHeroShown by remember { mutableStateOf(false) }
     val onGlanceAction = remember(container) { glanceAction(container.workout) }
@@ -457,7 +459,7 @@ private fun AppRoot(
     }
     val pageHooks = PageHooks(
         container, dayVm, deviceVm, firmwareVm, workoutsVm, rootVm,
-        rememberHealthConnectActions(rootVm, deviceVm), rememberBackupActions(deviceVm),
+        rememberHealthConnectActions(container.healthConnect, deviceVm), rememberBackupActions(deviceVm),
     )
     // Back closes what's open first (those screens handle it, registered later so they win). From a tab's root it goes
     // to the tab before, then to Today. On Today looking at a past day, back first returns to today. Only Today's back

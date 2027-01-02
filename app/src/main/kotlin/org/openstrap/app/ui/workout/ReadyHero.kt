@@ -1,10 +1,10 @@
 package org.openstrap.app.ui.workout
 
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.WorkoutCopy.ReadyHero
+import org.openstrap.core.strap.ConnectionState
 
 /*
  * Ready's hero from the strap's connection. Here rather than in [WorkoutCopy], since presentation reads nothing from

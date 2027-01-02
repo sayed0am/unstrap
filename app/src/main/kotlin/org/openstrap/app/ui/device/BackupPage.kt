@@ -3,7 +3,6 @@ package org.openstrap.app.ui.device
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +29,11 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
 import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep
 import org.openstrap.core.settings.BackupState
-import java.time.LocalDate
+import kotlinx.datetime.toJavaLocalDate
 
 /**
  * The Backup page, from the You page, in one panel: automatic backup (the switch, with the last backup or why it failed
@@ -117,10 +117,6 @@ fun BackupPage(
     }
 }
 
-/** The backup folder's names as read on [today], the day the next backup is counted from; null until read. */
-@Immutable
-data class BackupFolder(val names: List<String> = emptyList(), val today: LocalDate? = null)
-
 private enum class BackupSheet { Every, Keep }
 
 @Composable
@@ -143,7 +139,9 @@ private fun EverySheet(initial: BackupEvery, onSave: (BackupEvery) -> Unit, onDi
 @Composable
 private fun KeepSheet(state: BackupState, folder: BackupFolder, onSave: (BackupKeep) -> Unit, onDismiss: () -> Unit) {
     var picked by rememberSaveable { mutableStateOf(state.keep) }
-    val going = folder.today?.let { BackupFiles.goingNext(folder.names, picked.count, it, state.every == BackupEvery.SYNC) } ?: 0
+    val going = folder.today?.let {
+        BackupFiles.goingNext(folder.names, picked.count, it.toJavaLocalDate(), state.every == BackupEvery.SYNC)
+    } ?: 0
     HaloSheet(onDismiss, stringResource(R.string.you_backup_keep), footer = { SheetButtons(onDismiss) { onSave(picked) } }) {
         HaloCard(fill = CardFill.Rows) {
             BackupKeep.entries.forEachIndexed { i, keep ->

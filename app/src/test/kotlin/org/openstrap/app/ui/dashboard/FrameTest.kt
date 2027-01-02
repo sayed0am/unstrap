@@ -7,14 +7,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.dayTitle
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.todayTitle
 import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 import org.openstrap.ui.dashboard.DayUiState
 
 /** The header's day labels, the strap chip's words and the tab rules (spec 3.1 to 3.3). */

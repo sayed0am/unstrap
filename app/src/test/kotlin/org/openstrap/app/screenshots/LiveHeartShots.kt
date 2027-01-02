@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Before
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.testing.appWorkout
 import org.openstrap.app.ui.components.FixedList
@@ -18,6 +17,7 @@ import org.openstrap.core.db.AppWorkoutSet
 import org.openstrap.core.scores.HeartTrace
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder
+import org.openstrap.core.strap.ConnectionState
 import org.robolectric.annotation.Config
 
 /**

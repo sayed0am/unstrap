@@ -30,8 +30,6 @@ import org.openstrap.app.data.StrapAction
 import org.openstrap.app.data.StrapSession
 import org.openstrap.app.data.restingHr
 import org.openstrap.app.data.settings.age
-import org.openstrap.app.data.settings.heartZones
-import org.openstrap.app.data.settings.sportSettings
 import org.openstrap.app.data.settings.stillSecondsFor
 import org.openstrap.app.data.vo2max
 import org.openstrap.core.catching
@@ -52,6 +50,9 @@ import org.openstrap.core.scores.point
 import org.openstrap.core.scores.restingHrIn
 import org.openstrap.core.scores.toRow
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.heartZones
+import org.openstrap.core.settings.sportSettings
+import org.openstrap.core.strap.ConnectionState
 
 sealed interface WorkoutState {
     data object Idle : WorkoutState

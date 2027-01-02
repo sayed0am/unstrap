@@ -38,13 +38,13 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.ZoneId
 import kotlinx.datetime.toJavaDayOfWeek
+import kotlinx.datetime.toJavaLocalDate
 import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
 import org.openstrap.app.PendingAction
 import org.openstrap.app.R
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.age
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.device.appLabel
 import org.openstrap.app.i18n.Strings
@@ -95,8 +95,10 @@ import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.sleepNeed
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.UserProfile
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.openstrap.ui.alarms.BedtimeBuzzViewModel
+import org.openstrap.ui.root.AppRootViewModel
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -269,7 +271,7 @@ private fun DataPage(
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
             onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
-            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today,
+            weighIn = weighIns?.entries?.firstOrNull(), today = weighIns?.today?.toJavaLocalDate(),
         )
         Page.Weight -> {
             val context = LocalContext.current
@@ -370,7 +372,9 @@ private fun YouPageHost(
     YouPage(
         profile, goals, Recovery.sleepNeed(profile.age(), profile.sleepNeedMinutes), log.size, padding,
         onProfile = { open(Page.Profile) },
-        weightLine = weighIns?.let { WeightCopy(it.imperial, it.today, ZoneId.systemDefault()).youLine(it.entries.firstOrNull()) },
+        weightLine = weighIns?.let {
+            WeightCopy(it.imperial, it.today.toJavaLocalDate(), ZoneId.systemDefault()).youLine(it.entries.firstOrNull())
+        },
         onWeight = { open(Page.Weight) },
         maxHeartRate = youMaxHr,
         onHeartZones = { open(Page.HeartZones) },
@@ -434,7 +438,7 @@ private fun StrapPageHost(
         if (connection is ConnectionState.Connected && alarmsState.most == null && !alarmsState.busy) alarms.refresh()
     }
     DeviceScreen(
-        hooks.deviceVm, padding, requestBluetooth, alarmsState, account != null, lastSeen,
+        hooks.deviceVm, container.companion, padding, requestBluetooth, alarmsState, account != null, lastSeen,
         onAlarms = { open(Page.Alarms) },
         onPhoneAlerts = { open(Page.PhoneAlerts) },
         onHealthAlerts = { open(Page.HealthAlerts) },

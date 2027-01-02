@@ -4,14 +4,14 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.device.HelioAlarms
 import org.openstrap.app.device.HelioHealthSettings
 import org.openstrap.app.device.StrapCommandException
 import org.openstrap.app.device.StrapController
-import org.openstrap.app.device.SyncRecord
-import org.openstrap.app.device.SyncState
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.core.strap.MoveReminder
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 import org.openstrap.protocol.services.Alarm
 import org.openstrap.protocol.services.AlarmCapabilities
 import org.openstrap.protocol.services.MoveReminderCodec

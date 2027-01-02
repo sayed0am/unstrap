@@ -59,7 +59,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.presentation.chooseSections
 import org.openstrap.app.presentation.exactName
 import org.openstrap.app.presentation.offered
@@ -81,6 +80,7 @@ import org.openstrap.core.scores.SportGroup
 import org.openstrap.core.scores.SportGroups
 import org.openstrap.core.scores.SportSection
 import org.openstrap.core.scores.Workouts
+import org.openstrap.core.strap.ConnectionState
 
 /* ---------------------------------------------- Choose ----------------------------------------------- */
 

@@ -7,12 +7,12 @@ import kotlinx.datetime.toKotlinLocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.core.db.Workout
 import org.openstrap.core.scores.MaxHeartRate
 import org.openstrap.core.scores.Strength
 import org.openstrap.core.scores.Structure
 import org.openstrap.core.scores.WorkoutAnalysis
+import org.openstrap.core.strap.ConnectionState
 
 class StartCopyTest {
     // English figures: the German and Arabic ones are WorkoutWordsTest's and the presentation tests'.

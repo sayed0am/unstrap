@@ -24,12 +24,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.openstrap.app.R
 import org.openstrap.app.health.HcAvailability
+import org.openstrap.app.health.HcState
+import org.openstrap.app.health.HealthConnectChecks
+import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.device.BackupCopy
-import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.device.PickBackup
 import org.openstrap.app.ui.device.SaveBackup
+import org.openstrap.app.ui.device.text
 import org.openstrap.core.catching
+import org.openstrap.ui.device.DeviceViewModel
 
 /** The device view model's messages, each shown once as a toast. */
 @Composable
@@ -38,7 +42,7 @@ internal fun DeviceMessages(deviceVm: DeviceViewModel) {
     val message by deviceVm.message.collectAsStateWithLifecycle()
     LaunchedEffect(message) {
         message?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, it.text(), Toast.LENGTH_LONG).show()
             deviceVm.clearMessage()
         }
     }
@@ -79,20 +83,21 @@ internal fun hcMissingMessage(availability: HcAvailability): String =
 private val SKIN_TEMPERATURE = HealthPermission.getWritePermission(SkinTemperatureRecord::class)
 
 /**
- * The Health Connect decisions are the root view model's, the launchers stay here because they need the activity.
+ * What has to be allowed first is [HealthConnectChecks]', the launchers stay here because they need the activity.
  * The write permissions are asked for the manual copy and for turning auto sync on, and which one asked survives the
  * activity being recreated behind the permission screen.
  */
 @Suppress("CyclomaticComplexMethod") // a launcher and an answer for each of the four things asked for
 @Composable
-internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: DeviceViewModel): HealthConnectActions {
+internal fun rememberHealthConnectActions(healthConnect: HealthConnectExporter, deviceVm: DeviceViewModel): HealthConnectActions {
+    val checks = remember(healthConnect) { HealthConnectChecks(healthConnect) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var caloriesMissing by remember { mutableStateOf(false) }
     var offersSkinTemperature by remember { mutableStateOf(false) }
     val refreshCalories: () -> Unit = {
         scope.launch {
-            val needed = catching { rootVm.healthConnectOptional() }.getOrNull() as? HcState.Needs
+            val needed = catching { checks.optional() }.getOrNull() as? HcState.Needs
             caloriesMissing = needed != null
             offersSkinTemperature = needed != null && SKIN_TEMPERATURE in needed.permissions
         }
@@ -110,7 +115,7 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
             // The needed ones may have been granted before, outside what this screen returns. The optional ones
             // (calories, breathing rate, VO2 max, skin temperature) may stay off.
             when {
-                !rootVm.healthConnectWriteGranted(granted) -> Toast.makeText(context, HC_NOT_GRANTED, Toast.LENGTH_LONG).show()
+                !checks.writeGranted(granted) -> Toast.makeText(context, HC_NOT_GRANTED, Toast.LENGTH_LONG).show()
                 auto -> deviceVm.setAutoHealthConnect(true)
                 else -> deviceVm.exportHealthConnect()
             }
@@ -120,16 +125,16 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
         refreshCalories()
     }
     val hcReadLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (rootVm.healthConnectReadGranted(granted)) deviceVm.importHealthConnect()
+        if (checks.readGranted(granted)) deviceVm.importHealthConnect()
         else Toast.makeText(context, HC_NOT_GRANTED, Toast.LENGTH_LONG).show()
     }
     val hcWeightLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (rootVm.healthConnectWeightGranted(granted)) deviceVm.setWeightRead(true)
+        if (checks.weightGranted(granted)) deviceVm.setWeightRead(true)
         else Toast.makeText(context, HC_NOT_GRANTED, Toast.LENGTH_LONG).show()
     }
     val import: () -> Unit = {
         scope.launch {
-            when (val hc = rootVm.healthConnectRead()) {
+            when (val hc = checks.read()) {
                 HcState.Unavailable -> Toast.makeText(context, HC_UNAVAILABLE, Toast.LENGTH_LONG).show()
                 HcState.Installable -> Toast.makeText(context, HC_INSTALL_FIRST, Toast.LENGTH_LONG).show()
                 HcState.Granted -> deviceVm.importHealthConnect()
@@ -141,7 +146,7 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
     val write: (Boolean) -> Unit = { forAuto ->
         scope.launch {
             // The optional permissions (calories, breathing and the rest) are asked for only along with the needed ones.
-            when (val hc = rootVm.healthConnectWrite()) {
+            when (val hc = checks.write()) {
                 HcState.Unavailable -> Toast.makeText(context, HC_UNAVAILABLE, Toast.LENGTH_LONG).show()
                 HcState.Installable -> Toast.makeText(context, HC_INSTALL_FIRST, Toast.LENGTH_LONG).show()
                 HcState.Granted -> if (forAuto) deviceVm.setAutoHealthConnect(true) else deviceVm.exportHealthConnect()
@@ -159,7 +164,7 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
         weight = { on ->
             if (!on) deviceVm.setWeightRead(false)
             else scope.launch {
-                when (val hc = rootVm.healthConnectWeight()) {
+                when (val hc = checks.weight()) {
                     HcState.Unavailable -> Toast.makeText(context, HC_UNAVAILABLE, Toast.LENGTH_LONG).show()
                     HcState.Installable -> Toast.makeText(context, HC_INSTALL_FIRST, Toast.LENGTH_LONG).show()
                     HcState.Granted -> deviceVm.setWeightRead(true)
@@ -171,7 +176,7 @@ internal fun rememberHealthConnectActions(rootVm: AppRootViewModel, deviceVm: De
         offersSkinTemperature = offersSkinTemperature,
         offerCalories = {
             scope.launch {
-                when (val hc = rootVm.healthConnectOptional()) {
+                when (val hc = checks.optional()) {
                     HcState.Unavailable -> Toast.makeText(context, HC_UNAVAILABLE, Toast.LENGTH_LONG).show()
                     HcState.Installable -> Toast.makeText(context, HC_INSTALL_FIRST, Toast.LENGTH_LONG).show()
                     HcState.Granted -> caloriesMissing = false
@@ -196,13 +201,13 @@ internal class BackupActions(
 @Composable
 internal fun rememberBackupActions(deviceVm: DeviceViewModel): BackupActions {
     val csvLauncher = rememberLauncherForActivityResult(SaveBackup()) { uri ->
-        uri?.let(deviceVm::exportCsv)
+        uri?.let { deviceVm.saveCopy(it.toString()) }
     }
     val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        uri?.let(deviceVm::chooseBackupFolder)
+        uri?.let { deviceVm.chooseBackupFolder(it.toString()) }
     }
     val restoreLauncher = rememberLauncherForActivityResult(PickBackup()) { uri ->
-        uri?.let(deviceVm::importCsv)
+        uri?.let { deviceVm.restoreCopy(it.toString()) }
     }
     return BackupActions(
         saveCopy = { csvLauncher.launch("openstrap-export.zip") },

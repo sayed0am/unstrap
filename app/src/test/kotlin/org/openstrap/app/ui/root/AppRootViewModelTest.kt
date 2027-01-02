@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import java.lang.reflect.Proxy
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,21 +20,19 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.data.settings.heartZones
 import org.openstrap.app.data.settings.openSettings
-import org.openstrap.app.device.ConnectionState
+import org.openstrap.app.device.HelioLink
 import org.openstrap.app.device.StrapController
-import org.openstrap.app.device.WorkoutSession
-import org.openstrap.app.health.HealthConnectExporter
-import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
-import org.openstrap.app.update.AppUpdater
 import org.openstrap.core.db.OpenStrapDatabase
 import org.openstrap.core.repositories.HealthRepository
 import org.openstrap.core.scores.HeartZones
@@ -45,6 +42,11 @@ import org.openstrap.core.scores.WeightLog
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.settings.Goals
 import org.openstrap.core.settings.SettingsStore
+import org.openstrap.core.settings.heartZones
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.ui.root.AppRootViewModel
+import org.openstrap.ui.root.DayExtras
+import org.openstrap.ui.root.FirstScoreDay
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -69,8 +71,8 @@ class AppRootViewModelTest {
                 method.name == "equals" -> proxy === args?.firstOrNull()
                 method.name == "toString" -> "test strap"
                 method.name == "getConnection" -> connection
-                method.name == "getSync" -> flows.getOrPut(method.name) { MutableStateFlow(org.openstrap.app.device.SyncState.Idle) }
-                method.name == "getSyncRecord" -> flows.getOrPut(method.name) { MutableStateFlow(org.openstrap.app.device.SyncRecord()) }
+                method.name == "getSync" -> flows.getOrPut(method.name) { MutableStateFlow(org.openstrap.core.strap.SyncState.Idle) }
+                method.name == "getSyncRecord" -> flows.getOrPut(method.name) { MutableStateFlow(org.openstrap.core.strap.SyncRecord()) }
                 method.returnType == java.lang.Boolean.TYPE -> false
                 StateFlow::class.java.isAssignableFrom(method.returnType) -> flows.getOrPut(method.name) { MutableStateFlow(emptyValue(method.genericReturnType)) }
                 SharedFlow::class.java.isAssignableFrom(method.returnType) -> flows.getOrPut(method.name) { MutableSharedFlow<Any?>() }
@@ -94,12 +96,9 @@ class AppRootViewModelTest {
         val dao = db.healthDao()
         val strap = strap()
         val maxHeartRates = MaxHeartRates(dao, flowOf(profile()))
-        val clock = FixedClock()
         vm = AppRootViewModel(
-            settings, HealthRepository(dao), dao, strap,
-            WorkoutSession(app, dao, settings, strap, maxHeartRates, clock = { clock.now }, scope = scope),
-            RewardsKeeper(dao, settings, maxHeartRates), HealthConnectExporter(app, dao),
-            AppUpdater(app, settings, recording = { false }, scope = scope), WeightLog(dao, settings, scope),
+            settings, HealthRepository(dao), dao, HelioLink(strap), recording = flowOf(null), RewardsKeeper(dao, settings, maxHeartRates),
+            updateWaiting = MutableStateFlow(false), WeightLog(dao, settings, scope),
             MutableStateFlow(emptyList<WorkoutAnalysis>()),
             // Its work on the test's own dispatcher: nothing left on another thread finishes into the next test.
             work = main,
@@ -120,17 +119,17 @@ class AppRootViewModelTest {
 
     @Test fun `the first score's day waits for the store, then keeps the day marked`() {
         assertEquals(FirstScoreDay.Loading, vm.firstScoreDay.value)
-        val day = LocalDate.of(2026, 10, 20)
+        val day = LocalDate(2026, 10, 20)
         vm.markFirstScore(day)
         assertEquals(FirstScoreDay.Day(day), await(vm.firstScoreDay) { it is FirstScoreDay.Day })
     }
 
     @Test fun `the day's check-in follows the day shown`() {
-        val day = LocalDate.of(2026, 10, 20)
+        val day = LocalDate(2026, 10, 20)
         vm.saveCheckIn(day, 4)
         vm.dayShown(day)
         assertEquals(4, await(vm.dayExtras) { it.checkIn != null }.checkIn)
-        val next = day.plusDays(1)
+        val next = day.plus(1, DateTimeUnit.DAY)
         vm.dayShown(next)
         assertEquals(DayExtras(next), await(vm.dayExtras) { it.date == next && it.checkIn == null })
     }

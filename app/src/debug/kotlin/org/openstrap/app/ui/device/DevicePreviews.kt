@@ -6,13 +6,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.ui.glow.GlowType
 import org.openstrap.app.ui.glow.LeafPreviews
 import org.openstrap.app.ui.glow.PreviewPage
 import org.openstrap.app.ui.glow.say
 import org.openstrap.app.ui.theme.Ink
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncState
 
 /** [StrapHero] connected and syncing, then away, as the Strap page shows it. No clock, so it reads the same every day. */
 @LeafPreviews

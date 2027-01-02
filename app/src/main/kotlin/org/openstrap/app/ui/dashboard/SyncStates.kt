@@ -4,12 +4,12 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import org.openstrap.app.R
-import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.SyncRecord
-import org.openstrap.app.device.SyncState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.ClockSetting
 import org.openstrap.app.presentation.TimeOfDay
+import org.openstrap.core.strap.ConnectionState
+import org.openstrap.core.strap.SyncRecord
+import org.openstrap.core.strap.SyncState
 
 /*
  * Sync and strap states (spec 4.3, patterns E1, E2 and E5): quiet until they matter. A stopped sync turns the chip

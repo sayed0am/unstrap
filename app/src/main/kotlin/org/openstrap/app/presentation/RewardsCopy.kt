@@ -5,13 +5,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import kotlin.time.Clock
 import kotlinx.datetime.toJavaDayOfWeek
-import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toKotlinDayOfWeek
 import kotlinx.datetime.toKotlinTimeZone
-import kotlinx.datetime.todayIn
 import org.openstrap.app.R
 import org.openstrap.app.i18n.Strings
 import org.openstrap.core.db.BadgeRow
@@ -284,46 +281,5 @@ suspend fun org.openstrap.core.scores.RewardsKeeper.summary(start: Long, workout
     return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
         val (firstDay, zone) = f.firstDay.toJavaDayOfWeek() to f.zone.toJavaZoneId()
         RewardsCopy.summary(w, f.workouts, f.days, kept, badges, goal, firstDay, zone, System.currentTimeMillis() / 1000)
-    }
-}
-
-/** What the Goals and bests page and the weekly recap show, worked out from everything ([RewardsKeeper.facts]). */
-data class RewardsView(
-    val goal: Int,
-    /** Every week against its goal, this one last. */
-    val weeks: List<WeekResult>,
-    val thisWeek: LocalDate,
-    val firstDay: DayOfWeek,
-    val inARow: Int,
-    val bestRun: Int,
-    val bests: List<PersonalBest>,
-    val earned: List<BadgeRow>,
-    /** How far toward each locked badge with a count. */
-    val progress: Map<String, Pair<Long, Long>>,
-    /** Workouts that count, for the week's days. */
-    val counted: List<Rewards.Done>,
-    val all: List<Rewards.Done>,
-) {
-    fun week(first: LocalDate): WeekResult? = weeks.firstOrNull { it.weekStart == first.toEpochDay() }
-
-    /** The locked badge closest to done, for "next". */
-    val next: Rewards.Badge? get() = Rewards.BADGES.filter { b -> earned.none { it.id == b.id } && progress[b.id] != null }
-        .maxByOrNull { b -> progress[b.id]!!.let { (have, need) -> have.toDouble() / need } }
-}
-
-/** The Goals and bests page's view, against the weekly [goal]. */
-suspend fun RewardsKeeper.view(workouts: List<WorkoutAnalysis>, goal: Int, bests: List<PersonalBest>, earned: List<BadgeRow>): RewardsView {
-    val f = facts(workouts)
-    val (kept, _) = stored()
-    return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        val today = Clock.System.todayIn(f.zone)
-        val thisWeek = Rewards.weekStart(today, f.firstDay)
-        val weeks = Rewards.weeks(f.workouts, kept, goal, today, f.firstDay, f.zone)
-        val progress = Rewards.BADGES.mapNotNull { b -> Rewards.progress(b, f.workouts, f.days, weeks, thisWeek)?.let { b.id to it } }.toMap()
-        RewardsView(
-            goal, weeks, thisWeek.toJavaLocalDate(), f.firstDay.toJavaDayOfWeek(), Rewards.inARow(weeks, thisWeek),
-            Rewards.bestRun(weeks), bests, earned, progress,
-            Rewards.counted(f.workouts, f.firstDay, f.zone).map { it.second }, f.workouts,
-        )
     }
 }

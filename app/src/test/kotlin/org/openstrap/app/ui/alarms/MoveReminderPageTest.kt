@@ -11,10 +11,10 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.testing.ComposeRules
 import org.openstrap.app.testing.SettingsStrap
 import org.openstrap.app.testing.alarmsViewModel
+import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.alarms.AlarmsViewModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf

@@ -10,16 +10,15 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import org.openstrap.core.strap.Advert
+import org.openstrap.core.strap.FoundStrap
 import org.openstrap.core.strap.StrapKinds
 import kotlin.uuid.toKotlinUuid
-
-data class FoundDevice(val address: String, val name: String, val rssi: Int)
 
 /** Finds straps of the given [kinds]. */
 class BleScanner(private val context: Context, private val kinds: StrapKinds) {
     /** Emits straps as they're seen. Requires BLUETOOTH_SCAN (see BlePermissions). */
     @SuppressLint("MissingPermission")
-    fun scan(): Flow<FoundDevice> = callbackFlow {
+    fun scan(): Flow<FoundStrap> = callbackFlow {
         val scanner = context.getSystemService(BluetoothManager::class.java).adapter?.bluetoothLeScanner
         if (scanner == null) {
             close(IllegalStateException("Bluetooth is off"))
@@ -30,7 +29,7 @@ class BleScanner(private val context: Context, private val kinds: StrapKinds) {
                 val name = result.scanRecord?.deviceName ?: result.device.name ?: return
                 val services = result.scanRecord?.serviceUuids.orEmpty().mapTo(HashSet()) { it.uuid.toKotlinUuid() }
                 if (kinds.find(Advert(name, services)) != null) {
-                    trySend(FoundDevice(result.device.address, name, result.rssi))
+                    trySend(FoundStrap(result.device.address, name, result.rssi))
                 }
             }
 

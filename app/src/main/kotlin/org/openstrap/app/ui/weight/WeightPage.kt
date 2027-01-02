@@ -65,10 +65,12 @@ import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.theme.Space
 import org.openstrap.core.db.WeighIn
+import org.openstrap.ui.weight.WeighIns
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlinx.datetime.toJavaLocalDate
 
 private val RANGES = listOf(Range.Week, Range.Month, Range.Year)
 
@@ -90,7 +92,7 @@ internal fun WeightPage(
 ) {
     BackHandler(onBack = onBack)
     val entries = data?.entries
-    val copy = remember(data?.imperial, data?.today, zone) { data?.let { WeightCopy(it.imperial, it.today, zone) } }
+    val copy = remember(data?.imperial, data?.today, zone) { data?.let { WeightCopy(it.imperial, it.today.toJavaLocalDate(), zone) } }
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     var info by rememberSaveable { mutableStateOf(false) }
     // The slot under the finger, read only by the hero.
@@ -205,7 +207,7 @@ private fun WeightTrendSection(
     data: WeighIns, copy: WeightCopy, zone: ZoneId, onScrub: (WeightTrend.Point?) -> Unit,
 ) {
     val entries = data.entries
-    val today = data.today
+    val today = data.today.toJavaLocalDate()
     // A month, unless the weigh-ins are too far apart for it to have a line.
     var range by rememberSaveable {
         mutableStateOf(if (WeightTrend(Range.Month, entries, today, zone).ends != null) Range.Month else Range.Year)
