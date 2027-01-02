@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -28,11 +30,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 
 /**
  * The search field Choose and All metrics share (spec 6.3): 48 dp on the Control surface with the tile's corners, the

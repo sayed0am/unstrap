@@ -47,9 +47,9 @@ import org.openstrap.app.ui.glow.HaloStepper
 import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.glow.StepperNumber
 import org.openstrap.app.ui.glow.StepperSize
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.CalorieGoal
 import org.openstrap.core.settings.Goals
 

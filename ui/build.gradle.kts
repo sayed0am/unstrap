@@ -8,8 +8,8 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
-// What both phones show: the view models for now, the screens later. It names no strap and no phone, and of ours it uses
-// only :core.
+// What both phones show: the theme, the words, the shared parts and the view models for now, the screens later. It names
+// no strap, and of ours it uses only :core.
 kotlin {
     jvmToolchain(21)
     android {
@@ -22,6 +22,8 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
         // Android's log does nothing in these tests, instead of failing them.
         withHostTest { isReturnDefaultValues = true }
+        // The fonts (src/androidMain/res), and packing what both phones read (src/commonMain/composeResources).
+        androidResources { enable = true }
     }
     iosArm64()
     iosSimulatorArm64()
@@ -37,6 +39,8 @@ kotlin {
             api(libs.cmp.foundation)
             api(libs.cmp.ui)
             api(libs.cmp.material3)
+            api(libs.cmp.resources)
+            api(libs.squircle.shape)
             api(libs.lifecycle.viewmodel)
             // Keeps the day picked while the phone closes the app in the background.
             api(libs.lifecycle.viewmodel.savedstate)
@@ -48,7 +52,16 @@ kotlin {
     }
 }
 
-// Same rules as :app (config/detekt.yml).
+compose.resources {
+    packageOfResClass = "org.openstrap.ui.words"
+    // The screens still in :app read them too.
+    publicResClass = true
+    // The iPhone packs the same two font files that Android reads as its own resources.
+    customDirectory("iosMain", provider { layout.projectDirectory.dir("src/androidMain/res") })
+}
+
+// Same rules as :app (config/detekt.yml). Old findings live in detekt-baseline-mainAndroid.xml, read by detektMainAndroid:
+// what came from :app's baseline with the code that moved.
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt.yml"))
@@ -57,3 +70,11 @@ detekt {
 dependencies {
     detektPlugins(libs.compose.rules.detekt)
 }
+
+tasks.named<dev.detekt.gradle.Detekt>("detektMainAndroid") {
+    baseline.set(file("detekt-baseline-mainAndroid.xml"))
+    val compile = tasks.named("compileAndroidMain", org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java)
+    classpath.setFrom(compile.flatMap { it.destinationDirectory }, compile.map { it.libraries })
+}
+// The accessors Compose writes for the fonts and the words aren't ours to style, so detekt reads them compiled.
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach { exclude("**/Res.kt", "**/*.*Main.kt", "**/*ResourceCollectors.kt") }

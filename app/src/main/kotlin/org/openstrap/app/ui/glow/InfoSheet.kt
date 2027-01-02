@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.Info
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /*
  * The info sheet (spec 6.2): what a number means, the scale it's read on with where you are, and how it's worked out,

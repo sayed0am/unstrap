@@ -7,16 +7,16 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloCardSize
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.draw.CoreShape
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.glow.draw.LightAngle
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import androidx.compose.ui.unit.dp
 
 /**

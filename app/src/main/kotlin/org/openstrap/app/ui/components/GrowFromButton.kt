@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.components
 
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.Greys
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring

@@ -3,7 +3,7 @@ package org.openstrap.app.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /**
  * The spacing scale lives in ui/theme/Scale.kt (`Space`): no other file writes a `.dp` literal inside `padding`,

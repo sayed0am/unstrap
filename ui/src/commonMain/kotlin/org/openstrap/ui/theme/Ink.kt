@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
  * Tertiary (hints, units, axis labels, footnotes), Disabled (off states, empty dots, a row's end caret),
  * Line (strong rules, rings, empty tracks), Edge (borders, dividers, chip fills), Faint (the faintest fills and bands).
  */
-internal object Ink {
+object Ink {
     val Primary = Color.White
     val Strong = Color.White.copy(alpha = 0.8f)
     val Secondary = Color.White.copy(alpha = 0.65f)

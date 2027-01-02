@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Box
@@ -35,8 +36,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
 
 /*
  * The hero's goal typed in (board HaloReadyEveryKind): tapping the big number opens the number keyboard on it, with

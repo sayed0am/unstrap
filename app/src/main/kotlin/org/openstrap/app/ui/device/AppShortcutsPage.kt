@@ -53,9 +53,9 @@ import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLead
 import org.openstrap.app.ui.glow.SportPicker
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.AppShortcuts
 import kotlin.math.roundToInt
 

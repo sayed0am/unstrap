@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,8 +13,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -28,10 +27,10 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.loadOffStatus
 import org.openstrap.app.ui.dashboard.offTag
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.WorkoutLoadBand

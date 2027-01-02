@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -21,7 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 
 /**
  * A beat in time with [bpm], 0 at rest and 1 at its height, to read while drawing so nothing is composed again for it.

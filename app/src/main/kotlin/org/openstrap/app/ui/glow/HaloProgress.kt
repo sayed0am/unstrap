@@ -29,12 +29,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 
 /*
  * How far along, and the round marks (docs/design/halo/components.md): a bar, a row of

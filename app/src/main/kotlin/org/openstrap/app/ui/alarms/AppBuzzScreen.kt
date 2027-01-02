@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openstrap.app.R
 import org.openstrap.app.ui.glow.ActionRow
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
@@ -40,11 +40,11 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLead
 import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.OnSurface
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern

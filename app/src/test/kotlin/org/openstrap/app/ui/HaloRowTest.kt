@@ -1,15 +1,15 @@
 package org.openstrap.app.ui
 
 import org.openstrap.app.ui.glow.HaloTile
-import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.ui.theme.OnSurface
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.glow.RowSpec
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Space
 
 /**
  * The one row (docs/design/halo/components.md): its measurements come from the scale, and the old row

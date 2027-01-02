@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 
 /*
  * The quiet tier as a free-form panel (L0): the solid card round content that isn't rows, like controls, a chart or a

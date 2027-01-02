@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.LocalLitInk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,10 +19,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 
 /*
  * The note (docs/design/halo/components.md): a line of explanation in the flow of a page, a footnote under a

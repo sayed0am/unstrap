@@ -3,8 +3,8 @@ package org.openstrap.app.ui.workout
 import androidx.compose.ui.graphics.Color
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutWords
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.SportColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.SportColors
 
 /** Zone 1 (easy) to 5 (max), cool to hot ([WorkoutColors.ZONES]); during a workout the app takes on the current one. */
 internal val ZONE_COLORS: List<Color> = WorkoutColors.ZONES.map(::Color)

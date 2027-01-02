@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -31,10 +32,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SummaryCopy
 import org.openstrap.app.ui.workout.ZONE_COLORS

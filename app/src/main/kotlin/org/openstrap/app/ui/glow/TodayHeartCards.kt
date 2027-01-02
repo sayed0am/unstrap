@@ -15,7 +15,7 @@ import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.DayStrip
 import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 
 /*
  * Today's heart cards: the heart day and stress.

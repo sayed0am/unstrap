@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -47,13 +48,13 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.dashboard.NewsTag
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 
 /*
  * The small labels (docs/design/halo/components.md): a tappable label is a [HaloChip],

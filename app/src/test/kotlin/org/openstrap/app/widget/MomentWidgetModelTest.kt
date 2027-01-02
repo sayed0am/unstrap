@@ -26,12 +26,11 @@ import org.openstrap.app.ui.glow.draw.EVENING_BODY
 import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.WINDOW_RIM
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.db.SleepSession
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.today.Moment
-import org.openstrap.core.today.MomentInputs
 
 /**
  * Widgets spec 3.1: what the Moment widget shows at each moment, from Today's own resolver, copy and sums; the

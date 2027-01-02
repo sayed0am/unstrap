@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Corner
+import org.openstrap.ui.theme.Corner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,8 +16,8 @@ import org.openstrap.app.R
 import org.openstrap.app.ui.dashboard.Detail
 import org.openstrap.app.presentation.Metric
 import org.openstrap.app.ui.dashboard.Score
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
 
 /*
  * The quiet tier of the glow language: a grouped list for small facts (body signals, time to recover, calories) and

@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.runtime.ReadOnlyComposable
 import org.openstrap.app.R
 import androidx.compose.ui.res.stringResource
@@ -8,18 +8,17 @@ import org.openstrap.app.presentation.Ranges
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import org.openstrap.app.ui.theme.Corner
+import org.openstrap.ui.theme.Corner
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.presentation.AFTER_FIRST_NIGHT
 import org.openstrap.ui.dashboard.DayUiState
 import org.openstrap.app.ui.dashboard.WAITING_LAST_NIGHT
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.dashboard.OffWords
 import org.openstrap.app.ui.dashboard.offTag

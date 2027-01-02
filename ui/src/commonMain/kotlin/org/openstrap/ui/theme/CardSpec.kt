@@ -1,12 +1,10 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.Inset
-import org.openstrap.app.ui.theme.Space
 
 /** The card's measurements. The corner and the padding follow the card rule in [CardTuning]. */
-internal object CardSpec {
+object CardSpec {
     /** The corner: 36% of the card's shorter side, at most 64 ([CardTuning]). */
     const val CORNER_PERCENT = CardTuning.CORNER
     val CornerCap = CardTuning.CORNER_CAP.dp

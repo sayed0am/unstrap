@@ -1,6 +1,7 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -31,7 +32,7 @@ import org.openstrap.app.ui.glow.draw.DotFont
 import org.openstrap.app.ui.glow.draw.dotLayout
 import org.openstrap.app.ui.glow.draw.drawDots
 import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /* ------------------------------------------------------------------------------------------------ */
 /* Dot-matrix numerals                                                                               */

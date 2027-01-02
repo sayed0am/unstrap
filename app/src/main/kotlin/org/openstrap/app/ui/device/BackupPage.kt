@@ -27,8 +27,8 @@ import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.phone.BackupFolder
 import org.openstrap.core.settings.BackupEvery
 import org.openstrap.core.settings.BackupKeep

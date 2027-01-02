@@ -54,8 +54,8 @@ import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.CardSpec
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.TrendBad
 import org.openstrap.app.ui.glow.TrendGood
@@ -64,9 +64,9 @@ import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.SportTypes

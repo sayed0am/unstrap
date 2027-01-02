@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -58,10 +59,10 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.app.ui.workout.SplitRow

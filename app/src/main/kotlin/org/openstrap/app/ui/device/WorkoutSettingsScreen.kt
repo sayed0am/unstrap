@@ -24,7 +24,7 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
@@ -36,7 +36,7 @@ import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.HeartZonesCopy
 import org.openstrap.core.settings.AskToEnd
 import org.openstrap.core.settings.AskToEndGroup

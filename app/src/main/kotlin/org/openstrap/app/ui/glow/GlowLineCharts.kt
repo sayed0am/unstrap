@@ -41,7 +41,7 @@ import org.openstrap.app.ui.glow.draw.ghostLineGeometry
 import org.openstrap.app.ui.glow.draw.lineChartGeometry
 import kotlin.math.roundToInt
 import org.openstrap.app.presentation.DetailCopy
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /*
  * The line and trend charts: the day line, the ghost line, the trend dots, the plain line and the peak bars.

@@ -42,8 +42,8 @@ import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.AppBuzzes
 import org.openstrap.core.settings.BuzzPattern
 import org.openstrap.core.settings.CallBuzz

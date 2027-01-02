@@ -27,7 +27,7 @@ import org.openstrap.app.ui.components.scrub
 import org.openstrap.app.ui.glow.draw.hypnogramGeometry
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /*
  * The hypnogram and the stage strip: a night of sleep as stages.

@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.ui.theme.CardSize
 import org.openstrap.app.ui.glow.Pane
 
 /*

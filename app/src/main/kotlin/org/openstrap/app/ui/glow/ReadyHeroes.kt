@@ -80,7 +80,7 @@ internal fun ZoneHero(
         lineAction = {
             HaloButton(
                 stringResource(R.string.ready_your_zones), onYourZones, variant = HaloButtonVariant.Glass,
-                size = HaloButtonSize.Small, icon = org.openstrap.app.ui.theme.AppIcons.PencilEdit,
+                size = HaloButtonSize.Small, icon = org.openstrap.ui.theme.AppIcons.PencilEdit,
             )
         },
     )

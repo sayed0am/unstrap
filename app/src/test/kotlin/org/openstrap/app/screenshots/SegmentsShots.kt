@@ -6,7 +6,7 @@ import androidx.compose.ui.semantics.Role
 import org.junit.Test
 import org.openstrap.app.ui.glow.GlowSegments
 import org.openstrap.app.ui.glow.SegmentSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /**
  * Pins the segmented control ([GlowSegments]) with the Day, Week, Month and Year ranges as a detail shows them

@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.unit.Dp
 
@@ -113,4 +113,4 @@ fun <T> packGrid(cards: List<kotlin.Pair<CardSize, T>>): List<GridRow<T>> {
 }
 
 /** True inside a Small, a half-width tile in a grid row, so its number takes a Small's size ([BigNumber.GreySmall]). */
-internal val LocalSmallTile = androidx.compose.runtime.compositionLocalOf { false }
+val LocalSmallTile = androidx.compose.runtime.compositionLocalOf { false }

@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.openstrap.app.ui.glow.HaloFigures
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /**
  * Pins the figures row ([HaloFigures]): one, two and three columns, a column with no value (the waiting dash), and a

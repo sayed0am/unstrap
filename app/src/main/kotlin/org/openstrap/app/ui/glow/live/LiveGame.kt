@@ -3,7 +3,6 @@ package org.openstrap.app.ui.glow.live
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,7 +17,7 @@ import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.workoutColor
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Games

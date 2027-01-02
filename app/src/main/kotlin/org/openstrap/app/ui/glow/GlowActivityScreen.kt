@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -79,11 +82,11 @@ import org.openstrap.app.ui.glow.pictures.DayLine
 import org.openstrap.app.ui.glow.pictures.LevelFill
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.drawHourDots
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History

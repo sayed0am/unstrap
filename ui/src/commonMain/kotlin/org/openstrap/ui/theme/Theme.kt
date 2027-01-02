@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -7,10 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import org.openstrap.app.R
 import androidx.compose.ui.unit.sp
 
 /**
@@ -147,25 +144,19 @@ private val Dark = darkColorScheme(
     error = Color(0xFFFF6B6B),
 )
 
-private fun variable(res: Int, weight: Int) = Font(
-    res,
-    weight = FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)
-
 /** Funnel Display for numbers and headings, Funnel Sans for text. Both SIL OFL 1.1 (see licenses/). */
 val FunnelDisplay = FontFamily(
-    variable(R.font.funnel_display, 300),
-    variable(R.font.funnel_display, 400),
-    variable(R.font.funnel_display, 500),
-    variable(R.font.funnel_display, 600),
-    variable(R.font.funnel_display, 700),
+    funnelFont(FunnelFace.Display, 300),
+    funnelFont(FunnelFace.Display, 400),
+    funnelFont(FunnelFace.Display, 500),
+    funnelFont(FunnelFace.Display, 600),
+    funnelFont(FunnelFace.Display, 700),
 )
 val FunnelSans = FontFamily(
-    variable(R.font.funnel_sans, 400),
-    variable(R.font.funnel_sans, 500),
-    variable(R.font.funnel_sans, 600),
-    variable(R.font.funnel_sans, 700),
+    funnelFont(FunnelFace.Sans, 400),
+    funnelFont(FunnelFace.Sans, 500),
+    funnelFont(FunnelFace.Sans, 600),
+    funnelFont(FunnelFace.Sans, 700),
 )
 
 private val Base = Typography()

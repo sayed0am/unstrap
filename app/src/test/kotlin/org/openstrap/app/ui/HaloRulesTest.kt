@@ -27,7 +27,7 @@ class HaloRulesTest {
      * Card-sized corners are DesignTokenTest's. Small ones come from Corner (Inner, Chip, Pip and Pill).
      */
     @Test fun `no corner literal outside GlowLayout and the theme corners`() {
-        val found = sources.keys.filter { it != "glow/GlowLayout.kt" && it != "theme/Scale.kt" }.flatMap { path ->
+        val found = sources.keys.filter { it != "theme/GlowLayout.kt" && it != "theme/Scale.kt" }.flatMap { path ->
             ui.calls(Regex("RoundedCornerShape"), listOf(path)).filter { (_, _, args) -> Regex("""\d+(\.\d+)?\.dp""").containsMatchIn(args) }
                 .map { "${it.first}:${it.second}  RoundedCornerShape(${it.third.trim()})" }
         }
@@ -81,7 +81,7 @@ class HaloRulesTest {
     @Test fun `the one dotted big number goes through HaloBigNumber or DotSpec`() {
         val doto = ui.find(Regex("""\bDoto\w*"""))
         if (doto.isNotEmpty()) fail("The big number is DotSpec dots, not the Doto font (type.md):\n" + doto.joinToString("\n"))
-        val homes = setOf("glow/GlowType.kt", "glow/GlowParts.kt")
+        val homes = setOf("glow/BigNumber.kt", "glow/GlowParts.kt")
         val over = ui.calls(Regex("DotMatrixText")).filter { it.first !in homes }
         if (over.isNotEmpty()) fail("A screen's big number is HaloBigNumber (type.md):\n" + over.joinToString("\n") { "${it.first}:${it.second}" })
     }

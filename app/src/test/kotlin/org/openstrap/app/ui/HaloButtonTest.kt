@@ -7,13 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.glow.ButtonSpec
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloIconSize
 import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Space
 
 /**
  * The one button and the one icon button (docs/design/halo/components.md): their measurements come from

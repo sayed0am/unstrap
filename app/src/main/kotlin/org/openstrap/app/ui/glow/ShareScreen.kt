@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -62,9 +64,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
 import org.openstrap.app.presentation.EarnedLine
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.app.ui.workout.PhoneSummary
 import org.openstrap.core.catching

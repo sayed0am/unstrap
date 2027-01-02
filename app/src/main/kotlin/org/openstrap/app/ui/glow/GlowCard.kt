@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardTuning
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.cornerPadding
 import android.graphics.Paint
 import android.graphics.RectF
 import android.provider.Settings

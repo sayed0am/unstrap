@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.ui.theme.CardSize
 import org.openstrap.app.ui.glow.Pane
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard
@@ -131,7 +131,7 @@ private fun TodaySlot.movable() =
 private fun rowStarts(slots: List<TodaySlot>): Set<Int> {
     var at = 0
     return buildSet {
-        org.openstrap.app.ui.glow.packGrid(slots.map { it.size to it }).forEach { add(at); at += it.items().size }
+        org.openstrap.ui.theme.packGrid(slots.map { it.size to it }).forEach { add(at); at += it.items().size }
         add(at)
     }
 }

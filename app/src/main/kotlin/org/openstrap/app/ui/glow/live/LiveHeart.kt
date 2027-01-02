@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +42,7 @@ import org.openstrap.app.ui.glow.*
 import org.openstrap.app.ui.glow.BigNumber
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.HaloNote
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.Route
 import org.openstrap.core.scores.WorkoutRecorder

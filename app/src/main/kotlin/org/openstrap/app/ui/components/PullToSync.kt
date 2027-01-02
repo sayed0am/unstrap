@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.components
 
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import android.widget.Toast
@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -56,9 +56,9 @@ import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.device.SyncSkip
 import org.openstrap.core.strap.SyncState
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import kotlin.math.roundToInt
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /** How far the pull has gone (1 = far enough to sync) and whether a sync is running. */
 class PullSyncState(val fraction: () -> Float, val syncing: () -> Boolean)

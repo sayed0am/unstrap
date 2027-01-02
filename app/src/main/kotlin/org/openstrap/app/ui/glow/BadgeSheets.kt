@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +17,8 @@ import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.PersonalBest
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView

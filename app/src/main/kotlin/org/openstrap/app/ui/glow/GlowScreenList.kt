@@ -1,7 +1,8 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.contentDescription
@@ -27,7 +28,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 
 /**
  * The widest a page's column gets ([GlowLayout.PageMaxWidth] over the app); [ScreenList] and the workout pages centre

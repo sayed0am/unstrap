@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -56,12 +56,12 @@ object CardTuning {
 }
 
 /** A card's corner in dp for a card [widthDp] by [heightDp], at [percent] of the shorter side, never past the cap. */
-internal fun cornerDp(percent: Float, widthDp: Float, heightDp: Float): Float =
+fun cornerDp(percent: Float, widthDp: Float, heightDp: Float): Float =
     minOf(minOf(widthDp, heightDp) * percent.coerceIn(0f, MAX_CORNER_PERCENT) / PERCENT, CardTuning.cornerCap)
 
 /** A squircle whose corner is [percent] of the shape's shorter side, at most [capDp], at [smoothing] (0 to 100). */
 @Immutable
-internal data class PercentSquircle(val percent: Float, val smoothing: Int, val capDp: Float) : Shape {
+data class PercentSquircle(val percent: Float, val smoothing: Int, val capDp: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val radius = with(density) {
             minOf(size.minDimension * percent.coerceIn(0f, MAX_CORNER_PERCENT) / PERCENT, capDp.dp.toPx()).toDp()
@@ -75,7 +75,7 @@ internal data class PercentSquircle(val percent: Float, val smoothing: Int, val 
  * curve. The sides are set from the card's width (its corner if it were tall); the top and bottom from the height the
  * content comes to, so a short card keeps a short card's padding. [percent] is the card's corner share.
  */
-internal fun Modifier.cornerPadding(percent: () -> Float): Modifier = layout { measurable, cs ->
+fun Modifier.cornerPadding(percent: () -> Float): Modifier = layout { measurable, cs ->
     val pct = percent()
     val w = if (cs.hasBoundedWidth) cs.maxWidth.toDp().value else Float.MAX_VALUE
     val side = CardTuning.paddingFor(cornerDp(pct, w, Float.MAX_VALUE)).dp.roundToPx()

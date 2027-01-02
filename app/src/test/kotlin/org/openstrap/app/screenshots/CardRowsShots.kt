@@ -10,9 +10,9 @@ import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.MetricRow
 import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 
 /**
  * Pins the card of rows ([HaloCard] with [CardFill.Rows]), titled and untitled: the rows run edge to edge with their

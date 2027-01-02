@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.components
 
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.LocalSurface
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.LocalSurface
 import org.openstrap.app.ui.glow.SheetSpec
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -44,7 +44,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.launch
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /** The nav bar's glass: near-black, see-through, with a lit top edge. Popups use it over a blurred screen. */
 val GlassEdge = BorderStroke(
@@ -147,7 +147,7 @@ fun GlassOverlay(host: GlassHost, haze: dev.chrisbanes.haze.HazeState) {
 
 /**
  * The low-level surface of every sheet ([org.openstrap.app.ui.glow.HaloSheet] is the one to call): a bottom sheet in the
- * overlay, at most [org.openstrap.app.ui.glow.GlowLayout.PageMaxWidth] wide and centred.
+ * overlay, at most [org.openstrap.ui.theme.GlowLayout.PageMaxWidth] wide and centred.
  * Pulled down by its handle, or past the top of its list, it follows the
  * finger; let go far enough down (or flung) and it closes, otherwise it springs back.
  */
@@ -191,7 +191,7 @@ fun GlassSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         // At most a page's column wide, centred, on a wide screen (spec 2.4 Unfolded).
         Surface(
             shape = Corner.Sheet, color = SheetSpec.Fill, contentColor = Color.White,
-            modifier = Modifier.widthIn(max = org.openstrap.app.ui.glow.GlowLayout.PageMaxWidth).fillMaxWidth()
+            modifier = Modifier.widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth).fillMaxWidth()
                 .graphicsLayer { translationY = pull.floatValue }
                 .nestedScroll(pullOnTop)
                 .draggable(

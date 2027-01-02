@@ -18,8 +18,8 @@ import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.SleepCopy
 import org.openstrap.app.ui.dashboard.colorOf
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.Recovery
@@ -90,7 +90,7 @@ private fun ActivityScoreRow(
             val e = recovery?.calories
             val active = e?.activeKcal?.let { kotlin.math.round(it).toInt() }
             ScoreRow(
-                score, org.openstrap.app.ui.theme.MetricColors.calories, active?.let { Units.count(it) },
+                score, org.openstrap.ui.theme.MetricColors.calories, active?.let { Units.count(it) },
                 e?.let {
                     org.openstrap.app.ui.dashboard.CaloriesCopy.rowLine(
                         active ?: 0, org.openstrap.app.ui.dashboard.LocalGoals.current.calories, kotlin.math.round(it.totalKcal).toInt(),
@@ -102,7 +102,7 @@ private fun ActivityScoreRow(
         else -> {
             val distance = dayDistance(a?.distanceMeters, state.distanceMeters)
             ScoreRow(
-                score, org.openstrap.app.ui.theme.MetricColors.steps, distance?.let { Units.major(it, Units.Precision.Day) },
+                score, org.openstrap.ui.theme.MetricColors.steps, distance?.let { Units.major(it, Units.Precision.Day) },
                 if (distance == null) NO_VALUE else org.openstrap.app.presentation.ActivityCopy.distanceSource(a?.distanceMeters != null),
                 divider, onOpen,
             )
@@ -118,7 +118,7 @@ private fun ActivityScoreRow(
 internal fun SleepScoreRow(state: DayUiState, divider: Boolean, onOpen: (Detail) -> Unit) {
     val score = state.sleep?.score
     ScoreRow(
-        Score.Sleep, org.openstrap.app.ui.theme.MetricColors.sleepDeep, score?.toString(),
+        Score.Sleep, org.openstrap.ui.theme.MetricColors.sleepDeep, score?.toString(),
         score?.let(org.openstrap.app.presentation.TabCopy::sleepScoreWord)
             ?: if (state.sleep != null) stringResource(R.string.glow_sleep_no_score) else NO_NIGHT_VALUE,
         divider, onOpen,
@@ -135,7 +135,7 @@ internal fun RecoveryScoreRow(
 ) {
     val shown = org.openstrap.app.presentation.TodayCopy.recoveryShown(ready, strapScore, NO_VALUE)
     ScoreRow(
-        Score.Recovery, org.openstrap.app.ui.theme.MetricColors.readiness, shown.value?.toString(), shown.word ?: shown.line,
+        Score.Recovery, org.openstrap.ui.theme.MetricColors.readiness, shown.value?.toString(), shown.word ?: shown.line,
         divider, onOpen,
     )
 }

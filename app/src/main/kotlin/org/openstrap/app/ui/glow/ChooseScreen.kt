@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
@@ -67,12 +69,12 @@ import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.pressClickable
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.sportFamilyColor
 import org.openstrap.core.scores.RecentChip

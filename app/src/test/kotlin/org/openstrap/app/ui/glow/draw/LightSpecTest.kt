@@ -6,8 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.MetricColors
 
 /** The glow light's shared spec (widgets spec 6.2): what the cards and a widget's background are drawn with. */
 class LightSpecTest {

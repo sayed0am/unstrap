@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,10 +67,10 @@ import org.openstrap.app.ui.dashboard.heartPointsDates
 import org.openstrap.app.ui.dashboard.heartPointsOn
 import org.openstrap.app.ui.dashboard.javaDate
 import org.openstrap.app.ui.glow.pictures.CountdownRing
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Activity
 import org.openstrap.core.scores.RecoveryResult
@@ -525,7 +526,7 @@ private fun Vo2Detail(ctx: ActivityDetailContext) {
                         w.sportName, color, v.toString(),
                         stringResource(R.string.glow_activity_day_time, DayWords.short(start.toLocalDate()), clockOf(start)),
                         divider = !first,
-                        onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.app.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
+                        onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
                     )
                     first = false
                 }
@@ -613,7 +614,7 @@ private fun RecoverDetail(ctx: ActivityDetailContext) {
                     MetricRow(
                         w.sportName, color, own,
                         stringResource(R.string.glow_activity_on_its_own, DayWords.short(start.toLocalDate()), clockOf(start)),
-                        divider = i > 0, onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.app.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
+                        divider = i > 0, onClick = { ctx.onOpen(Detail.Workout(w.workout.start)) }, icon = org.openstrap.ui.theme.SportIcons.of(w.workout.sportType), iconTint = SportIconTint,
                     )
                 }
             }
@@ -746,7 +747,7 @@ private fun CaloriesDetail(ctx: ActivityDetailContext) {
                         val start = s.workoutStart
                         if (start != null) MetricRow(
                             s.name, color, Units.count(s.kcal), s.line, divider = i > 0, onClick = { ctx.onOpen(Detail.Workout(start)) },
-                            icon = org.openstrap.app.ui.theme.SportIcons.of(s.sportType ?: 0), iconTint = SportIconTint,
+                            icon = org.openstrap.ui.theme.SportIcons.of(s.sportType ?: 0), iconTint = SportIconTint,
                         ) else MetricRow(
                             s.name, color, Units.count(s.kcal), s.line, divider = i > 0,
                             // Walking, then everyday moving, close the list ([CaloriesCopy.sources]).

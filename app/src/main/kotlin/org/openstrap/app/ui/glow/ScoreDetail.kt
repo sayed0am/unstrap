@@ -41,8 +41,8 @@ import org.openstrap.app.ui.dashboard.InfoCopy
 import org.openstrap.app.ui.dashboard.Narrative
 import org.openstrap.app.ui.dashboard.Score
 import org.openstrap.app.ui.dashboard.javaDate
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.repositories.DailyMetric
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.RecoveryResult

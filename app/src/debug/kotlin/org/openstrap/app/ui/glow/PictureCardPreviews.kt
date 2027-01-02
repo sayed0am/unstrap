@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -12,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.widget.WidgetSamples
 
 /** [PictureCard] usual and rimmed. */

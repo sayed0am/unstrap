@@ -1,5 +1,10 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.CardTuning
+import org.openstrap.ui.theme.LitInk
+import org.openstrap.ui.theme.LocalLitInk
+import org.openstrap.ui.theme.cornerPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,12 +27,12 @@ import org.openstrap.app.ui.components.LocalCardNumbers
 import org.openstrap.app.ui.components.cardOpening
 import org.openstrap.app.ui.components.pressClickable
 import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Inset
-import org.openstrap.app.ui.theme.LocalSurface
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Inset
+import org.openstrap.ui.theme.LocalSurface
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 
 /*
  * The one card (docs/design/halo/components.md): a hero, a tile, a strip, a panel of rows or a

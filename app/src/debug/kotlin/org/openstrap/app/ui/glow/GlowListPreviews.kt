@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.Composable
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.widget.WidgetSamples
 
 /** [MetricRow] in a [ListPanel]: the sample morning's figures, an off normal row, a waiting row and a goal ring. */

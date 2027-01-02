@@ -12,7 +12,7 @@ import org.openstrap.app.ui.glow.draw.DotFont
 import org.openstrap.app.ui.glow.ChipSpec
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.FigureSpec
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.NoteSpec
 import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.glow.ProgressSpec
@@ -27,10 +27,10 @@ import org.openstrap.app.ui.glow.TileSize
 import org.openstrap.app.ui.glow.TileSpec
 import org.openstrap.app.ui.glow.TokenSize
 import org.openstrap.app.presentation.Units
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.stepUp
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.stepUp
 
 /**
  * The small parts (docs/design/halo/components.md): chips, tags, segments,
@@ -157,7 +157,7 @@ class HaloSmallPartsTest {
         val used = old.flatMap { name -> ui.find(Regex("""(?<![\w.])$name\(""")) }
         assertTrue("Still called:\n" + used.joinToString("\n"), used.isEmpty())
         val dots = ui.find(Regex("""(?<![\w.])BigNumberText\("""), setOf("glow/ShareCards.kt", "glow/HaloBigNumber.kt"))
-            .filterNot { it.startsWith("glow/GlowType.kt:") && "fun BigNumberText" in it }
+            .filterNot { it.startsWith("glow/BigNumber.kt:") && "fun BigNumberText" in it }
         assertTrue("Only HaloBigNumber and the share pictures draw BigNumberText:\n" + dots.joinToString("\n"), dots.isEmpty())
     }
 

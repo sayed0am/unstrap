@@ -1,6 +1,5 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
-import org.openstrap.app.ui.theme.Space
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Shape

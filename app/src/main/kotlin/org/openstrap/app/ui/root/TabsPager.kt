@@ -70,8 +70,8 @@ import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.momentMood
 import org.openstrap.app.ui.glow.metricIndex
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.Healthspan
 import org.openstrap.core.scores.RecoveryResult
 import org.openstrap.core.strap.ConnectionState

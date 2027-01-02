@@ -1,19 +1,15 @@
 package org.openstrap.app.ui
 
-import java.io.File
+import org.openstrap.app.testing.SourceTree
 
 /**
  * The scanning helpers the design-rule tests share (DesignTokenTest, HaloRulesTest): the Kotlin under ui/ as code only,
  * and the bracket matching that reads a call's arguments or a function's body.
  */
 internal class UiSources {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
-
     /** Every Kotlin file under ui/, by its path from ui/, as code only (comments and string contents blanked). */
     val sources: Map<String, List<String>> by lazy {
-        uiRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
-            .associate { it.relativeTo(uiRoot).invariantSeparatorsPath to codeOnly(it.readText()).lines() }
+        SourceTree.screens.mapValues { codeOnly(it.value.readText()).lines() }
     }
 
     /** Each line that matches [pattern], as "path:line  text", skipping the files in [except]. */

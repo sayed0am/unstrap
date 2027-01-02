@@ -1,9 +1,9 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Each sport's icon, and the few the workout screens use, all from [AppIcons] (Hugeicons); Icon() tints them. */
-internal object SportIcons {
+object SportIcons {
     val Run: ImageVector get() = AppIcons.WorkoutRun
     val Walk: ImageVector get() = AppIcons.Walking
     val Strength: ImageVector get() = AppIcons.Dumbbell01

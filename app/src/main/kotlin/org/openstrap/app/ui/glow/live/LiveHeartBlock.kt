@@ -29,7 +29,7 @@ import org.openstrap.app.ui.components.FixedList
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.BeatingHeart
 import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.LargeChipPad
@@ -38,8 +38,8 @@ import org.openstrap.app.ui.glow.drawZoneBands
 import org.openstrap.app.ui.glow.drawZoneLine
 import org.openstrap.app.ui.glow.workoutClock
 import org.openstrap.app.ui.glow.zoneBandY
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.scores.WorkoutRecorder

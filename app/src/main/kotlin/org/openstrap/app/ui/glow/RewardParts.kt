@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,9 +21,9 @@ import java.time.ZoneId
 import kotlinx.datetime.toJavaDayOfWeek
 import org.openstrap.app.data.goalAt
 import org.openstrap.app.presentation.RewardsCopy
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.Rewards
 import org.openstrap.core.scores.RewardsView
 

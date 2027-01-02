@@ -6,13 +6,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.ui.glow.draw.DotSize
 import androidx.compose.ui.graphics.luminance
-import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.app.ui.glow.draw.GlowPalette
 import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.theme.MetricColors
-import java.io.File
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * The Halo design system's tokens and card rules (docs/design/halo/components.md, type.md, boards HaloSystem and
@@ -21,13 +21,10 @@ import java.io.File
  * design spec's section numbers, kept where a rule carried over unchanged. Rules that only Halo has are in HaloRulesTest.
  */
 class DesignTokenTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
 
     /** Every Kotlin file under ui/, by its path from ui/, as code only. */
     private val sources: Map<String, List<String>> by lazy {
-        uiRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
-            .associate { it.relativeTo(uiRoot).invariantSeparatorsPath to codeOnly(it.readText()).lines() }
+        SourceTree.screens.mapValues { codeOnly(it.value.readText()).lines() }
     }
 
     /** Each line that matches [pattern], as "path:line  text", skipping the files in [except]. */
@@ -174,7 +171,7 @@ class DesignTokenTest {
 
     /** Type scale (type.md): the old DotSize steps stay for the widgets, and a call never sets a dot size of its own. */
     @Test fun `every dot-matrix number takes one of the dot sizes`() {
-        assertTrue("found no source under ${uiRoot.absolutePath}", sources.size > 50)
+        assertTrue("found only ${sources.size} sources", sources.size > 50)
         val found = mutableListOf<String>()
         sources.forEach { (path, lines) ->
             val code = lines.joinToString("\n")
@@ -201,7 +198,7 @@ class DesignTokenTest {
     @Test fun `cards take their corners from GlowLayout`() {
         val found = mutableListOf<String>()
         sources.forEach { (path, lines) ->
-            if (path == "glow/GlowLayout.kt") return@forEach
+            if (path == "theme/GlowLayout.kt") return@forEach
             val code = lines.joinToString("\n")
             Regex("""\b(RoundedCornerShape|CornerRadius)\(""").findAll(code).forEach { m ->
                 val args = balanced(code, m.range.last)
@@ -257,14 +254,14 @@ class DesignTokenTest {
         /** Card-sized corners on things that aren't cards, by file and line, each with why. */
         val cornerAllowed = setOf(
             // Corner.Menu: a menu is not a card, and its boards (HaloSummaryMenu, HaloTodayHold) draw a plain round 24.
-            "theme/Scale.kt" to 61,
+            "theme/Scale.kt" to 59,
         )
 
         /** Files whose card titles may still wrap, until their step makes them one line. Empty since step 8. */
         val titleNotMigrated = emptySet<String>()
 
         /** Where type sizes are defined. */
-        val typeHomes = setOf("glow/GlowType.kt", "theme/Theme.kt")
+        val typeHomes = setOf("theme/GlowType.kt", "theme/Theme.kt")
 
         /**
          * Files still setting their own type sizes, with how many, until their step moves them to the GlowType roles

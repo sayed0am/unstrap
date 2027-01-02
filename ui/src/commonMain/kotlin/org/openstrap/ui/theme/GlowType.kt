@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -8,10 +8,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import org.openstrap.app.ui.theme.FunnelDisplay
-import org.openstrap.app.ui.theme.FunnelSans
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.TypeScale
 
 /**
  * The type roles of the design system (spec 2.3): Funnel Display for display roles, Funnel Sans for the rest. The

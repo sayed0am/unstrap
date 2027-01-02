@@ -1,7 +1,7 @@
 package org.openstrap.app.ui.dashboard
 
 import java.time.LocalDate
-import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.ui.theme.CardSize
 import org.openstrap.core.today.Moment
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayEdits

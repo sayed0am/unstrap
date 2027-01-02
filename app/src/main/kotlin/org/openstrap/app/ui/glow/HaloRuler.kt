@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -47,7 +48,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.rememberHaptics
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor

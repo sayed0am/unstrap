@@ -4,10 +4,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.ui.components.GrowMotion
 import org.openstrap.app.ui.components.PinnedFade
 import org.openstrap.app.ui.components.TabBarFade
@@ -27,9 +27,9 @@ import org.openstrap.app.ui.dashboard.tabPanes
 import org.openstrap.app.ui.dashboard.todayCards
 import org.openstrap.app.ui.dashboard.todayPanes
 import org.openstrap.app.ui.dashboard.varyLooks
-import org.openstrap.app.ui.glow.CardSize
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.app.ui.glow.Pane
 import org.openstrap.app.ui.glow.valueBeside
 import org.openstrap.core.today.Moment
@@ -41,8 +41,7 @@ import org.openstrap.core.today.TodayCard
  * check behaviour and layout numbers, not the Glow x Glass look, so none changed with Halo.
  */
 class FrameRulesTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private fun source(path: String) = File(root, "kotlin/org/openstrap/app/$path").readText()
+    private fun source(path: String) = SourceTree.files.getValue(path).readText()
 
     /** Workout rules section 1: the 120 px fade to black behind a bottom bar, the tab bar's too. */
     @Test fun `the fade behind the tab bar is 120 dp, solid black for its lower 45 percent`() {
@@ -155,7 +154,7 @@ class FrameRulesTest {
 
     @Test fun `sheets, workout pages and the Zepp sign-in keep to the page column`() {
         val glass = source("ui/components/Glass.kt").substringAfter("fun GlassSheet(")
-        assertTrue("GlassSheet is at most PageMaxWidth", "widthIn(max = org.openstrap.app.ui.glow.GlowLayout.PageMaxWidth)" in glass)
+        assertTrue("GlassSheet is at most PageMaxWidth", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
         val workout = source("ui/glow/HaloPage.kt").substringAfter("fun HaloPageColumn(").substringBefore("\n}\n")
         assertTrue("HaloPageColumn centres its content and its pinned buttons", Regex("""pageSide\(""").findAll(workout).count() == 1 && "start = side, end = side" in workout)
         // Profile's Save is the header's pill now (HaloProfile board), so it is in the page column with the header.
@@ -230,7 +229,7 @@ class FrameRulesTest {
     }
 
     @Test fun `the dashboards decide from their width whether Smalls span`() {
-        val layout = source("ui/glow/GlowLayout.kt")
+        val layout = source("ui/glow/GlowScreenList.kt")
         assertTrue("GlowScreenList tells its blocks", "GlowBlocks(smallsAcross = GlowLayout.smallsAcross(maxWidth))" in layout)
         val tabs = source("ui/glow/TabParts.kt").substringAfter("fun <C> GlowBlocks.tabCards(").substringBefore("\n}\n")
         assertTrue("tabCards places rows by tabPanes", "tabPanes(slots, smallsAcross)" in tabs)

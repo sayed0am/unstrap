@@ -2,6 +2,8 @@
 
 package org.openstrap.app.ui.glow.live
 
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -35,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -81,13 +82,13 @@ import org.openstrap.app.ui.glow.HaloPageColumn
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HeaderVariant
 import org.openstrap.app.ui.glow.SideTag
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 
@@ -444,8 +445,8 @@ internal fun LiveBottomBar(
         return
     }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
-        val side = org.openstrap.app.ui.glow.GlowLayout.pageSide(maxWidth, org.openstrap.app.ui.glow.LocalPageColumn.current,
-            org.openstrap.app.ui.glow.GlowLayout.Gutter)
+        val side = org.openstrap.ui.theme.GlowLayout.pageSide(maxWidth, org.openstrap.app.ui.glow.LocalPageColumn.current,
+            org.openstrap.ui.theme.GlowLayout.Gutter)
         Column(
             Modifier.fillMaxWidth().padding(bottom = contentPadding.calculateBottomPadding())
                 .onSizeChanged { onHeight(with(density) { it.height.toDp() }) }

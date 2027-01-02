@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,13 +41,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.components.LocalCardNumbers
 import org.openstrap.app.ui.components.cardOpening
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 
 /*
  * The one row (docs/design/halo/components.md): a lead, a title, a line under it, a value, a trail, and a
@@ -93,7 +94,7 @@ internal object RowSpec {
 }
 
 /**
- * How far a row's content sits in from its card's edge: the card's own inset ([org.openstrap.app.ui.theme.Inset.list]),
+ * How far a row's content sits in from its card's edge: the card's own inset ([org.openstrap.ui.theme.Inset.list]),
  * which the list, panel or card gives to the rows in it. A row outside a card gets 0, so every list lines up the same
  * distance from the card edge. The rows span the card edge to edge, so a tap or a selection lights the whole width.
  */

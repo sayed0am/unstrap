@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.Color
 import org.openstrap.core.db.SleepStage
 import kotlin.math.roundToInt
 import kotlin.math.sign
-import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.app.ui.glow.GlowStage
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 
 /*
  * The charts widgets share with their cards (widgets spec 6.2), as plain geometry: the points of a line and its end

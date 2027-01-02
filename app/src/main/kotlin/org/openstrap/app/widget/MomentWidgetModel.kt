@@ -36,7 +36,7 @@ import org.openstrap.app.ui.glow.draw.LightAngle
 import org.openstrap.app.ui.glow.draw.WINDOW_RIM
 import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.glow.draw.momentMood
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.Recovery
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.today.Moment

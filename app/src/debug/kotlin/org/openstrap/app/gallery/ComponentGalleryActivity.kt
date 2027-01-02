@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutWords
-import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.ui.theme.CardSize
 import org.openstrap.app.ui.glow.CardTone
 import org.openstrap.app.ui.glow.DotMatrixText
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.ListPanel
@@ -53,9 +53,9 @@ import org.openstrap.app.ui.glow.live.LiveBpmRow
 import org.openstrap.app.ui.glow.live.RoundBar
 import org.openstrap.app.ui.glow.live.WorkoutHeartCard
 import org.openstrap.app.ui.glow.live.ZoneTimeBar
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.ZoneSeconds
 import org.openstrap.core.db.AppWorkout

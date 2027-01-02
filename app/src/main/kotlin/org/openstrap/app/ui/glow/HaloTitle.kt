@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -20,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import org.openstrap.app.ui.components.cardOpening
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /*
  * The one title (docs/design/halo/components.md): a card's title row, a heading over a card, a settings

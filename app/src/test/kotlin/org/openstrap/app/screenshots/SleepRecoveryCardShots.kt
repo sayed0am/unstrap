@@ -9,14 +9,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.junit.Test
 import org.openstrap.app.ui.dashboard.NewsTag
-import org.openstrap.app.ui.glow.CardSize
+import org.openstrap.ui.theme.CardSize
 import org.openstrap.app.ui.glow.SleepPictureCard
 import org.openstrap.app.ui.glow.gridSize
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.TempDial
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 
 /**
  * Pins two Wide pictures that were cut off on a phone: Breathing disturbances with its "More than usual" tag, whose card

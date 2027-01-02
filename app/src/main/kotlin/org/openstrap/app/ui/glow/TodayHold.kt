@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import org.openstrap.app.R
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.core.today.TodayCard
 import org.openstrap.core.today.TodayEdits
 import kotlin.math.abs

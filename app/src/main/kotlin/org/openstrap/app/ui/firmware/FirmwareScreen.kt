@@ -39,7 +39,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloCard
@@ -55,10 +55,10 @@ import org.openstrap.app.ui.glow.PageField
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.zepp.ZeppSignInDialog
 import org.openstrap.app.zepp.BoundDevice
 import org.openstrap.app.zepp.DeviceListing

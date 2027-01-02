@@ -27,8 +27,8 @@ import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.ui.glow.draw.ChartInk
 import org.openstrap.app.ui.glow.draw.stageColor
 import org.openstrap.app.ui.glow.drawZoneLine
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
 import org.openstrap.core.scores.SleepHistory
 
 /*
@@ -260,8 +260,8 @@ fun TempDial(
 private const val DIAL_ZONE_SWEEP = 34f
 private const val HALF_TURN = 180f
 private val DialTrack = Ink.Edge
-private val DialCool = org.openstrap.app.ui.theme.MetricColors.temperatureCool.copy(alpha = 0.55f)
-private val DialWarm = org.openstrap.app.ui.theme.MetricColors.temperatureWarm.copy(alpha = 0.55f)
+private val DialCool = org.openstrap.ui.theme.MetricColors.temperatureCool.copy(alpha = 0.55f)
+private val DialWarm = org.openstrap.ui.theme.MetricColors.temperatureWarm.copy(alpha = 0.55f)
 private val DialMarker = Ink.Strong
 
 /* ------------------------------------------------------------------------------------------------ */

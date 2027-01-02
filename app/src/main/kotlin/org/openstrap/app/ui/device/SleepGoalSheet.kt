@@ -20,12 +20,12 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.ui.alarms.Wheel
 import org.openstrap.app.ui.alarms.WheelBand
 import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.Goals
 import java.util.concurrent.TimeUnit.MINUTES
 

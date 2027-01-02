@@ -1,13 +1,14 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.LitInk
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.glow.draw.GlowPalette
 import org.openstrap.app.ui.glow.draw.GlowStyle
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /** The secondary ink of a lit card ([LitInk]) keeps 4.5:1 on every card colour's light, and beats the dark-card grey. */
 class LitInkTest {

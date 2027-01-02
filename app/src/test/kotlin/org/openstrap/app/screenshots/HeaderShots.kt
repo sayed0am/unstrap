@@ -7,7 +7,7 @@ import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.app.ui.glow.HaloIconVariant
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HeaderVariant
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 
 /**
  * Pins the page header ([HaloPageHeader]) as a detail page shows it: back at the left, the title with its switcher

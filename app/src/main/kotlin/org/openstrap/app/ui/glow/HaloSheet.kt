@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openstrap.app.R
 import org.openstrap.app.ui.components.GlassSheet
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 
 /*
  * The one sheet (docs/design/halo/components.md): a bottom sheet is [HaloSheet] with a variant, a title, an
@@ -54,7 +55,7 @@ import org.openstrap.app.ui.theme.Space
 internal object SheetSpec {
     /**
      * The sheet's fill: [Greys.Card], the same as a card (designer, 17 Nov 2026). [GlassSheet] provides it as the
-     * [org.openstrap.app.ui.theme.LocalSurface], so a panel on a sheet is Raised, a control or a track on that panel
+     * [org.openstrap.ui.theme.LocalSurface], so a panel on a sheet is Raised, a control or a track on that panel
      * Control, and a picked state Picked, one step up a level as inside a card.
      */
     val Fill = Greys.Card

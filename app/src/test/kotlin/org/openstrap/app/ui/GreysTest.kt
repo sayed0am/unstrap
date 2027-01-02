@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.Greys
 
 class GreysTest {
     @Test

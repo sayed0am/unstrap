@@ -8,7 +8,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
-import org.openstrap.app.R
 import org.openstrap.app.presentation.Units
 
 /*
@@ -38,7 +37,7 @@ fun plainBaseline(paint: Paint, height: Float): Float = height - paint.textSize 
 fun plainNumberPaint(context: Context, text: String, height: Float, maxWidth: Float, color: Color = Color.White): Paint =
     // Linear and subpixel, so the width follows the size exactly and shrinking to [maxWidth] lands inside it.
     Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
-        typeface = ResourcesCompat.getFont(context, R.font.funnel_display)
+        typeface = ResourcesCompat.getFont(context, org.openstrap.ui.R.font.funnel_display)
         fontVariationSettings = "'wght' 300"
         fontFeatureSettings = "tnum"
         this.color = color.toArgb()

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +41,8 @@ import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.short
 import org.openstrap.app.presentation.title
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.FamilySummary
 import org.openstrap.core.scores.Rewards
 import java.time.format.TextStyle as DayStyle

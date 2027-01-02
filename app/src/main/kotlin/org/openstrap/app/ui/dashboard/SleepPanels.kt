@@ -16,7 +16,7 @@ import org.openstrap.app.presentation.Metric
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.TodayCopy
 import org.openstrap.app.ui.glow.pictures.BedWake
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.History
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity

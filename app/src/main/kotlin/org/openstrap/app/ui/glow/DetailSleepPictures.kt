@@ -2,6 +2,7 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -40,9 +41,9 @@ import org.openstrap.ui.presentation.StageSpan
 import org.openstrap.app.presentation.Units
 import org.openstrap.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.glow.draw.stageColor
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.SleepStage
 import org.openstrap.core.repositories.SleepNight
 import org.openstrap.core.scores.SleepHistory

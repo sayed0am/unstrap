@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowLayout
 import android.graphics.Matrix
 import android.graphics.SweepGradient
 import android.provider.Settings
@@ -27,9 +28,9 @@ import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.sin
 import kotlinx.coroutines.flow.first
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * A chroma ring round a card's border, or round any [shape]: a faint ring always there, with three lights sliding round it at their own

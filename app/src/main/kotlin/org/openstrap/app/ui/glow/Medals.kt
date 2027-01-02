@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -32,8 +33,8 @@ import org.openstrap.app.R
 import org.openstrap.app.presentation.RewardsCopy
 import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.SportColors
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.SportColors
 import org.openstrap.core.scores.Rewards
 
 /*

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,7 @@ import org.openstrap.app.ui.glow.live.HeroLine
 import org.openstrap.app.ui.glow.live.LiveFigures
 import org.openstrap.app.ui.glow.live.LiveHero
 import org.openstrap.app.ui.glow.live.heroTint
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 

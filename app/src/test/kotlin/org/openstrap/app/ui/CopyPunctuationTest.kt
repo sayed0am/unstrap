@@ -28,13 +28,11 @@ class CopyPunctuationTest {
     private val kotlinRoot = SourceTree.kotlin
 
     /** Everything under ui/ and widget/, every *Copy*.kt, and the notification text in StrapService. */
-    private fun sources(): List<File> {
-        val all = kotlinRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+    private fun sources(): Map<String, File> {
         val named = setOf("device/StrapService.kt")
-        return all.filter { f ->
-            val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
+        return SourceTree.files.filter { (path, f) ->
             path.startsWith("ui/") || path.startsWith("widget/") || "Copy" in f.name || path in named
-        }.sortedBy { it.path }
+        }
     }
 
     @Test fun `no user-facing string uses an interpunct, semicolon or em dash`() {
@@ -42,8 +40,7 @@ class CopyPunctuationTest {
         assertTrue("found no source under ${kotlinRoot.absolutePath}", files.size > 50)
         val found = mutableListOf<String>()
         val used = mutableSetOf<Pair<String, String>>()
-        files.forEach { f ->
-            val path = f.relativeTo(kotlinRoot).invariantSeparatorsPath
+        files.forEach { (path, f) ->
             KotlinLiterals(f.readText()).scan().forEach { lit ->
                 if (lit.text.none { it in banned } || lit.hidden) return@forEach
                 val key = path to lit.text
@@ -83,8 +80,8 @@ class CopyPunctuationTest {
      */
     private val sharedRoots: List<File> = SourceTree.module.parentFile.let { repo ->
         val straps = File(repo, "straps").listFiles { f: File -> f.isDirectory }.orEmpty().sortedBy { it.name }
-        (listOf(File(repo, "core"), File(repo, "protocol")) + straps)
-            .flatMap { module -> listOf("commonMain", "jvmMain", "appleMain").map { File(module, "src/$it/kotlin/org/openstrap") } }
+        (listOf(File(repo, "core"), File(repo, "ui"), File(repo, "protocol")) + straps)
+            .flatMap { module -> listOf("commonMain", "androidMain", "jvmMain", "appleMain", "iosMain").map { File(module, "src/$it/kotlin/org/openstrap") } }
     }
 
     @Test fun `no string in the app or the shared code joins a range with a dash or uses an em dash`() {

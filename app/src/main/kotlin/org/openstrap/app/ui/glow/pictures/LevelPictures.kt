@@ -20,7 +20,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /*
  * The level and count pictures (spec 2.7): a week of dots through your band, a level fill over your usual band, a
@@ -403,7 +403,7 @@ internal fun weekRingsGeometry(width: Float, height: Float, stroke: Float, count
 /**
  * Your week (PictureKind.WeekRings): Monday to Sunday, a ring a day filling to that day's share of the goal, [shares]
  * in that order, null for a day to come, which shows its faint track alone. A full ring in full ink at goal, a part
- * ring dimmer. Steps' lime ([org.openstrap.app.ui.theme.MetricColors.steps]). No rim.
+ * ring dimmer. Steps' lime ([org.openstrap.ui.theme.MetricColors.steps]). No rim.
  */
 // The lists arrive whole with each update and never change in place.
 @Composable

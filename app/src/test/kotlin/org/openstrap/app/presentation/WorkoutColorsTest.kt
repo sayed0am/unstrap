@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.toArgb
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.openstrap.app.ui.glow.PausedColor
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.ZONE_COLORS
 
 /** The workout colours are the live screen's. */

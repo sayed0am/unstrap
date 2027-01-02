@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -30,8 +29,8 @@ import org.openstrap.app.presentation.dotFormat
 import org.openstrap.app.presentation.sportName
 import org.openstrap.app.ui.dashboard.LocalHeartZones
 import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.CardSpec
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonSize
@@ -43,10 +42,10 @@ import org.openstrap.app.ui.glow.activeSecondsState
 import org.openstrap.app.ui.glow.dotClock
 import org.openstrap.app.ui.glow.drawZoneLine
 import org.openstrap.app.ui.glow.workoutClock
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.app.ui.workout.IntervalMoment
 import org.openstrap.app.ui.workout.PausedGrey
 import org.openstrap.app.ui.workout.StartCopy

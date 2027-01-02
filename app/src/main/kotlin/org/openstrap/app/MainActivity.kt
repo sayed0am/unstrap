@@ -109,7 +109,7 @@ import org.openstrap.app.ui.root.rememberShownDay
 import org.openstrap.app.ui.root.rememberStrapHeader
 import org.openstrap.app.ui.root.rememberTodayMoment
 import org.openstrap.app.ui.root.tabItems
-import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.theme.OpenStrapTheme
 import org.openstrap.app.ui.workout.LiveGlanceViewModel
 import org.openstrap.core.strap.ConnectionState
 import org.openstrap.ui.dashboard.DayViewModel

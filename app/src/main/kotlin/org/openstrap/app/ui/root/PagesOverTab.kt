@@ -84,9 +84,9 @@ import org.openstrap.app.ui.device.openHealthConnect
 import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.app.ui.weight.WeightActions
 import org.openstrap.app.ui.weight.WeightPage
 import org.openstrap.app.ui.workout.sportFamilyColor

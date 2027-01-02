@@ -12,7 +12,7 @@ import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.TitleVariant
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,7 @@ import org.openstrap.app.ui.glow.HaloConfirmSheet
 import org.openstrap.app.ui.glow.ItemRow
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.core.strap.HealthSettings
 import org.openstrap.core.strap.StrapAlarm
 import org.openstrap.core.strap.StrapChoice

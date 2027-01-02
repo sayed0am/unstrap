@@ -56,11 +56,6 @@ import org.openstrap.core.settings.UserProfile
 import org.openstrap.core.today.PhoneClock
 import org.openstrap.ui.presentation.ChartPoint
 import org.openstrap.ui.presentation.StageSpan
-import org.openstrap.ui.dashboard.ActivityHistory
-import org.openstrap.ui.dashboard.CaloriesDay
-import org.openstrap.ui.dashboard.DayViewModel
-import org.openstrap.ui.dashboard.GoalFacts
-import org.openstrap.ui.dashboard.HeartPointsDay
 
 /** The day view model only maps a [DayData] to what the screens draw (audit A3), and hands the Activity screens state (A11). */
 @OptIn(ExperimentalCoroutinesApi::class)

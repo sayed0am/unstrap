@@ -39,9 +39,9 @@ import org.openstrap.app.ui.glow.DetailChart
 import org.openstrap.app.ui.glow.DetailEmpty
 import org.openstrap.app.ui.glow.DetailHero
 import org.openstrap.app.ui.glow.DetailSentence
-import org.openstrap.app.ui.glow.GlowLayout
+import org.openstrap.ui.theme.GlowLayout
 import org.openstrap.app.ui.glow.GlowSegments
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloButtonVariant
@@ -60,10 +60,10 @@ import org.openstrap.app.ui.glow.RowLine
 import org.openstrap.app.ui.glow.RowTrail
 import org.openstrap.app.ui.glow.SegmentSize
 import org.openstrap.app.ui.glow.niceScale
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.db.WeighIn
 import org.openstrap.ui.weight.WeighIns
 import java.time.ZoneId

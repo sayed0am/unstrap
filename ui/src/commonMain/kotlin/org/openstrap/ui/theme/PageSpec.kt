@@ -1,11 +1,9 @@
-package org.openstrap.app.ui.glow
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Space
 
 /** The frame's and the header's measurements. */
-internal object PageSpec {
+object PageSpec {
     /** Screen edge to content, on every page at every phone width. */
     val Gutter = Space.S16
 

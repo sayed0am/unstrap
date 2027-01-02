@@ -21,7 +21,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.openstrap.app.testing.ComposeRules
-import org.openstrap.app.ui.theme.OpenStrapTheme
+import org.openstrap.ui.theme.OpenStrapTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode

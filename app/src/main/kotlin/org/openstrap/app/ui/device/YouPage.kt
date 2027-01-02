@@ -17,7 +17,7 @@ import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.PageVariant
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import org.openstrap.app.update.UpdateCopy
 import org.openstrap.core.settings.AppShortcuts
 import org.openstrap.core.settings.BackupState

@@ -22,8 +22,8 @@ import org.openstrap.app.R
 import org.openstrap.app.data.settings.Units
 import org.openstrap.app.ui.alarms.NumberWheels
 import org.openstrap.app.ui.alarms.Wheel
-import org.openstrap.app.ui.glow.GlowType
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.Space
 
 /** The weights to pick from, both ends inside the 25 to 300 kg the log takes (55 lb is just under). */
 private val WEIGHT_KG = 25..300

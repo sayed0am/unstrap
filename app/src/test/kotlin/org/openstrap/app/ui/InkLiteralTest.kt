@@ -2,7 +2,7 @@ package org.openstrap.app.ui
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
+import org.openstrap.app.testing.SourceTree
 
 /**
  * The ink ladder lives in ui/theme/Ink.kt and the data colours in ui/theme/Theme.kt: no other file writes a
@@ -10,7 +10,6 @@ import java.io.File
  * the allowlists below only with its reason, and only for drawing (a picture, not text, an icon or a rule).
  */
 class InkLiteralTest {
-    private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin")).first { it.isDirectory }
     private val alphaInk = Regex("""Color\.(White|Black)\.copy\(\s*alpha\s*=""")
     private val literal = Regex("""Color\(0x([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})\)""")
 
@@ -25,7 +24,7 @@ class InkLiteralTest {
     private val drawingColours = emptyMap<String, String>()
 
     private fun hits(allow: Map<String, String>, test: (String) -> Boolean): List<String> =
-        root.walkTopDown().filter { it.isFile && it.extension == "kt" }
+        SourceTree.files.values.asSequence()
             .filter { f ->
                 val path = f.invariantSeparatorsPath
                 !path.contains("/ui/theme/") && allow.keys.none { path.contains("/ui/$it") }

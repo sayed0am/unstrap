@@ -6,9 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import org.openstrap.app.ui.glow.PageSpec
-import org.openstrap.app.ui.theme.ControlSurface
-import java.io.File
+import org.openstrap.app.testing.SourceTree
+import org.openstrap.ui.theme.PageSpec
+import org.openstrap.ui.theme.ControlSurface
 
 /**
  * The details' rules (docs/design/halo/detail-rules.md sections 1 to 3, boards HaloDetailRecovery, HaloDetailSteps and
@@ -17,13 +17,10 @@ import java.io.File
  * HaloRulesTest.
  */
 class DetailRulesTest {
-    private val root: File = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val uiRoot = File(root, "kotlin/org/openstrap/app/ui")
 
     /** Every Kotlin file under ui/, by its path from ui/, with comments blanked. */
     private val sources: Map<String, String> by lazy {
-        uiRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
-            .associate { it.relativeTo(uiRoot).invariantSeparatorsPath to withoutComments(it.readText()) }
+        SourceTree.screens.mapValues { withoutComments(it.value.readText()) }
     }
 
     private fun lineOf(code: String, at: Int) = code.substring(0, at).count { it == '\n' } + 1

@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
@@ -10,8 +11,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import org.openstrap.app.ui.components.cardNumber
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Ink
 
 /*
  * The named rows: [HaloRow] with a slot combination each (docs/design/halo/components.md). None has a layout of its own.

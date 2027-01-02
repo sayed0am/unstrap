@@ -1,5 +1,8 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -12,8 +15,8 @@ import androidx.compose.ui.unit.Dp
 import org.openstrap.app.ui.components.cardNumber
 import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.glow.draw.DotSize
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.presentation.Units
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.glow.draw.GlowStyle
 import org.openstrap.app.ui.glow.pictures.PictureSize

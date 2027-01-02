@@ -5,7 +5,7 @@ import org.openstrap.app.ui.glow.HaloChip
 import org.openstrap.app.ui.glow.ChipVariant
 import org.openstrap.app.ui.glow.ChipSize
 import org.openstrap.app.ui.glow.ButtonPair
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

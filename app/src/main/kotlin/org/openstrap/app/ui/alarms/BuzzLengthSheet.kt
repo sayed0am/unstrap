@@ -21,7 +21,7 @@ import org.openstrap.app.ui.glow.ButtonPair
 import org.openstrap.app.ui.glow.GlowSegments
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloSheet
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.CallBuzzLength
 
 /** Two digits wide in the number's own size, so they fit with large text. */

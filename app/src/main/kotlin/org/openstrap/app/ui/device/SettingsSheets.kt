@@ -8,7 +8,7 @@ import org.openstrap.app.ui.glow.StepperSize
 import org.openstrap.app.ui.glow.StepperNumber
 import org.openstrap.app.ui.glow.CardFill
 import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth

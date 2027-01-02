@@ -1,6 +1,6 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,10 +41,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.openstrap.app.ui.components.growClick
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
 
 /** How far a swipe on the header has to travel to change the day. */
 private val SwipeDistance = 56.dp
@@ -118,7 +118,7 @@ private fun CentredRow(
     overhang: androidx.compose.ui.unit.Dp, start: @Composable () -> Unit, centre: @Composable () -> Unit, end: @Composable () -> Unit,
 ) {
     Layout(
-        listOf(start, centre, end), Modifier.fillMaxWidth().height(org.openstrap.app.ui.glow.PageSpec.TabHeaderHeight),
+        listOf(start, centre, end), Modifier.fillMaxWidth().height(org.openstrap.ui.theme.PageSpec.TabHeaderHeight),
     ) { (s, c, e), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val sp = s.first().measure(loose)
@@ -151,7 +151,7 @@ private fun DaySwitcher(
     val canNext by rememberUpdatedState(hasNext)
     val description = stringResource(R.string.day_header_day_description, title, dateLine(date))
     Row(
-        modifier.height(org.openstrap.app.ui.glow.PageSpec.TabHeaderHeight)
+        modifier.height(org.openstrap.ui.theme.PageSpec.TabHeaderHeight)
             .pointerInput(threshold) {
                 detectHorizontalDragGestures(
                     onDragStart = { dragging = true },

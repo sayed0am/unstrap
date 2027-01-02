@@ -2,8 +2,8 @@ package org.openstrap.app.ui.alarms
 
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
 import androidx.compose.foundation.background
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.FlingBehavior
@@ -65,8 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 import org.openstrap.app.presentation.ClockSetting
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import java.text.DateFormatSymbols
 import kotlin.math.abs
 

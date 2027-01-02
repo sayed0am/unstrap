@@ -1,9 +1,9 @@
 package org.openstrap.app.ui.dashboard
 
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.OnSurface
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.OnSurface
 import org.openstrap.app.ui.glow.ChipSpec
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,10 +47,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.HaloIconButton
-import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.ui.theme.AppIcons
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -58,8 +58,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import org.openstrap.app.data.Weeks
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * What the date header's calendar needs: the days that have data, and where a picked day goes. Immutable, so a header

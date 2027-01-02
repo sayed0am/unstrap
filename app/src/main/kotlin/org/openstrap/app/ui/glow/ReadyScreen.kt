@@ -1,5 +1,6 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.GlowType
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -36,8 +37,8 @@ import org.openstrap.app.ui.components.HapticEvent
 import org.openstrap.app.ui.components.PushContent
 import org.openstrap.app.ui.components.rememberHaptics
 import org.openstrap.app.ui.dashboard.LocalHeartZones
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Space
 import org.openstrap.app.ui.workout.StartCopy
 import org.openstrap.app.ui.workout.familyColor
 import org.openstrap.app.ui.workout.familyLightAngle
@@ -253,7 +254,7 @@ fun GlowWorkoutReadyScreen(
 @Composable
 private fun LocationOffRow(onTurnOn: () -> Unit) = ReadyRows {
     HaloRow(
-        WorkoutCopy.LOCATION_OFF, lead = RowLead.tile(org.openstrap.app.ui.theme.SportIcons.Location),
+        WorkoutCopy.LOCATION_OFF, lead = RowLead.tile(org.openstrap.ui.theme.SportIcons.Location),
         line = { RowLine(WorkoutCopy.LOCATION_OFF_NOTE) },
         trail = { RowTrail.Action(StartCopy.TURN_ON_LOCATION, onTurnOn) }, divider = false,
     )
@@ -309,7 +310,7 @@ private fun ReadyTopBar(type: Int, family: Workouts.Family, connection: Connecti
         start = { HaloIconButton(AppIcons.X, stringResource(R.string.glow_close), onClose) },
         centre = {
             HaloChip(
-                Workouts.shortName(type), onSport, icon = org.openstrap.app.ui.theme.SportIcons.of(type), tint = familyColor(family),
+                Workouts.shortName(type), onSport, icon = org.openstrap.ui.theme.SportIcons.of(type), tint = familyColor(family),
                 caret = true, size = ChipSize.Main,
             )
         },
@@ -317,7 +318,7 @@ private fun ReadyTopBar(type: Int, family: Workouts.Family, connection: Connecti
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Space.S2)) {
             if (bpm != null && connection is ConnectionState.Connected) Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.S4)) {
-                Icon(AppIcons.Heartbeat, null, tint = org.openstrap.app.ui.theme.MetricColors.heart, modifier = Modifier.size(12.dp))
+                Icon(AppIcons.Heartbeat, null, tint = org.openstrap.ui.theme.MetricColors.heart, modifier = Modifier.size(12.dp))
                 Text(stringResource(R.string.workout_live_bpm, bpm), color = GlowType.noteColor, style = GlowType.noteSmall, maxLines = 1)
             }
             if (connection is ConnectionState.Connected) Text(

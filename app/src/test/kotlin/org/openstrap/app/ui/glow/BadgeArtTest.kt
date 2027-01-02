@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.openstrap.app.R
-import org.openstrap.app.ui.theme.SportColors
+import org.openstrap.ui.theme.SportColors
 import org.openstrap.core.scores.Rewards
 
 /** The badge art table has a row for every badge, and the rows say what the five old maps said. */

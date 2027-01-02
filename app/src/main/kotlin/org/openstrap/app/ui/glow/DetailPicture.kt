@@ -2,6 +2,8 @@
 
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -62,10 +64,10 @@ import org.openstrap.app.ui.components.Motion
 import org.openstrap.app.ui.components.rememberAnimationsOn
 import org.openstrap.app.ui.components.rememberScrubHaptics
 import org.openstrap.app.ui.components.scrub
-import org.openstrap.app.ui.theme.Greys
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.OnSurface
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Greys
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.OnSurface
+import org.openstrap.ui.theme.Space
 
 /*
  * A card's own picture on the page it opens (spec 2.7, "Each metric draws its own picture"): the page draws the same
@@ -87,7 +89,7 @@ internal fun DetailPicture(modifier: Modifier = Modifier, height: Dp = DetailPic
 internal val DetailPictureHeight = 64.dp
 
 /** Heart points and active minutes share this lime (rules, metric colours), apart from Steps' own. */
-internal val ActivityLime = org.openstrap.app.ui.theme.MetricColors.activityLime
+internal val ActivityLime = org.openstrap.ui.theme.MetricColors.activityLime
 
 /** How tall a detail's chart stands, whatever its data: an empty one keeps it too ([DetailEmpty]), so nothing below moves. */
 internal val DetailChartHeight = 200.dp

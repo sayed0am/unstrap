@@ -1,8 +1,8 @@
 package org.openstrap.app.ui.dashboard
 
 import androidx.compose.ui.graphics.Color
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * How the strap's dot looks for a state (board HaloStrapDot): its [color], [hollow] with nothing paired, and how its glow

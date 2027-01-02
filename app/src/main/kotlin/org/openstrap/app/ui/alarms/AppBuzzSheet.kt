@@ -20,9 +20,9 @@ import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.NoteVariant
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.settings.AppBuzz
 import org.openstrap.core.settings.BuzzPattern
 

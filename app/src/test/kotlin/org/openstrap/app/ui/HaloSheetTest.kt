@@ -1,17 +1,17 @@
 package org.openstrap.app.ui
 
-import org.openstrap.app.ui.theme.LocalSurface
+import org.openstrap.ui.theme.LocalSurface
 import androidx.compose.ui.text.style.TextAlign
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloSheetVariant
 import org.openstrap.app.ui.glow.SheetSpec
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Space
 
 /**
  * The one sheet (docs/design/halo/components.md): its measurements come from [SheetSpec], its variants are
@@ -71,10 +71,10 @@ class HaloSheetTest {
         assertTrue("scrolls past 88% of the screen", "heightIn(max = maxHeight).verticalScroll(" in sheet && "SheetSpec.MAX_HEIGHT" in sheet)
         assertTrue("clear of the navigation bar", "navigationBarsPadding()" in sheet)
         val glass = ui.code("components/Glass.kt").substringAfter("fun GlassSheet(")
-        assertTrue("at most a page wide", "widthIn(max = org.openstrap.app.ui.glow.GlowLayout.PageMaxWidth)" in glass)
+        assertTrue("at most a page wide", "widthIn(max = org.openstrap.ui.theme.GlowLayout.PageMaxWidth)" in glass)
         assertTrue("pulls down to dismiss", "nestedScroll(pullOnTop)" in glass && "draggable(" in glass)
         assertTrue("the grabber's colour is Ink.Line and the fill SheetSpec.Fill", "color = SheetSpec.Fill" in glass)
-        assertEquals(org.openstrap.app.ui.theme.Greys.Card, org.openstrap.app.ui.glow.SheetSpec.Fill)
+        assertEquals(org.openstrap.ui.theme.Greys.Card, org.openstrap.app.ui.glow.SheetSpec.Fill)
         assertTrue("the sheet is the surface what sits on it steps up from", "LocalSurface provides SheetSpec.Fill" in glass)
     }
 

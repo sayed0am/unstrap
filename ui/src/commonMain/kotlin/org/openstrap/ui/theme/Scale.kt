@@ -1,12 +1,10 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openstrap.app.ui.glow.CardTuning
-import org.openstrap.app.ui.glow.GlowLayout
 import sv.lib.squircleshape.SquircleShape
 
 /**
@@ -15,7 +13,7 @@ import sv.lib.squircleshape.SquircleShape
  * steps, and a card's own padding ([Inset.card]) next to them. 1 dp stays for hairlines and borders and is not a step.
  * Pick by what the gap sits between: tight siblings take the smaller step, separate parts the larger.
  */
-internal object Space {
+object Space {
     val S2 = 2.dp
     val S4 = 4.dp
     val S8 = 8.dp
@@ -30,7 +28,7 @@ internal object Space {
 }
 
 /** What a card, panel or list pads itself with, derived from its corner. */
-internal object Inset {
+object Inset {
     /** From a card's edge to its content: 16 plus 15% of the card's corner, so about 22 to 26 dp. */
     fun card(cornerDp: Float): Dp = CardTuning.paddingFor(cornerDp).dp
 
@@ -43,7 +41,7 @@ internal object Inset {
  * GlowLayout), a sheet has a fixed top corner, and what sits inside a card takes [Inner], [Chip] or [Pip]. A menu is [Menu]. An icon tile,
  * an icon button, a day chip and a bar are all [Pill]: only cards are squircles.
  */
-internal object Corner {
+object Corner {
     /** The card rule: [GlowLayout.CardShape]. */
     val Card: Shape get() = GlowLayout.CardShape
 
@@ -71,7 +69,7 @@ internal object Corner {
 }
 
 /** The sizes of round things that hold an icon (tiles and buttons), and of the glyphs inside them. */
-internal object IconSize {
+object IconSize {
     /** A row's tile, a chevron circle, an (i) on a card. */
     val TileS = 32.dp
 

@@ -12,7 +12,7 @@ import org.openstrap.app.presentation.Units
 import org.openstrap.app.presentation.shortName
 import org.openstrap.app.presentation.sportNoun
 import org.openstrap.app.presentation.topSports
-import org.openstrap.app.ui.theme.TypeScale
+import org.openstrap.ui.theme.TypeScale
 import org.openstrap.core.scores.WorkoutAnalysis
 import org.openstrap.core.scores.Workouts
 

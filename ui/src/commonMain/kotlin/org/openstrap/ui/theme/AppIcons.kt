@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor

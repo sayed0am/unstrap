@@ -1,5 +1,7 @@
 package org.openstrap.app.ui.glow
 
+import org.openstrap.ui.theme.CardSize
+import org.openstrap.ui.theme.GlowType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -66,11 +68,11 @@ import org.openstrap.app.ui.glow.pictures.Nap
 import org.openstrap.app.ui.glow.pictures.NapDay
 import org.openstrap.app.ui.glow.pictures.PictureSize
 import org.openstrap.app.ui.glow.pictures.WeekOfDots
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.Space
 import org.openstrap.core.scores.SleepHistory
 import org.openstrap.core.scores.SleepRegularity
 import org.openstrap.ui.dashboard.DayUiState
@@ -164,7 +166,7 @@ private fun NightHero(state: DayUiState, firstNights: Boolean, onRestore: (org.o
                     Spacer(Modifier.height(Space.S20))
                     HaloButton(
                         stringResource(R.string.glow_sleep_restore), { onRestore(deleted.strap) },
-                        icon = org.openstrap.app.ui.theme.AppIcons.ArrowCounterClockwise,
+                        icon = org.openstrap.ui.theme.AppIcons.ArrowCounterClockwise,
                     )
                 }
                 return@Column

@@ -6,8 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
 import org.openstrap.app.ui.glow.HaloChip
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.MetricColors
 
 /**
  * The strap pill in the header (board HaloStrapDot, option B) as a [HaloChip]: a 36 dark chip with the strap's state as a

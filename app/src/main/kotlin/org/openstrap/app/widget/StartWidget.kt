@@ -50,12 +50,12 @@ import org.openstrap.app.ui.glow.draw.GlowMood
 import org.openstrap.app.ui.glow.draw.drawIcon
 import org.openstrap.app.ui.glow.draw.heroStyle
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.ControlSurface
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
-import org.openstrap.app.ui.theme.SportColors
-import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.ControlSurface
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
+import org.openstrap.ui.theme.SportColors
+import org.openstrap.ui.theme.SportIcons
 import org.openstrap.core.scores.WorkoutRecorder
 import org.openstrap.core.scores.Workouts
 

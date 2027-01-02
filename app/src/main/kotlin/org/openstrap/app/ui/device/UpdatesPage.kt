@@ -9,8 +9,8 @@ import org.openstrap.app.ui.glow.HaloPageList
 import org.openstrap.app.ui.glow.HaloTitle
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.TitleVariant
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +37,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.R
 import org.openstrap.app.ui.glow.SwitchRow
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.ActionRow
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow
-import org.openstrap.app.ui.theme.AppIcons
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.AppIcons
+import org.openstrap.ui.theme.Ink
 import org.openstrap.app.update.Check
 import org.openstrap.app.update.Install
 import org.openstrap.app.update.NoteBlock

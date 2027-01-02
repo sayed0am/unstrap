@@ -2,7 +2,7 @@ package org.openstrap.app.ui.glow.live
 
 import org.openstrap.app.ui.glow.CardTone
 import org.openstrap.app.ui.glow.HaloCard
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import org.openstrap.app.device.WorkoutState
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.draw.heroStyle
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import org.openstrap.app.ui.workout.PausedGrey
 import org.openstrap.app.ui.workout.colorFamily
 import org.openstrap.app.ui.workout.sportFamilyColor

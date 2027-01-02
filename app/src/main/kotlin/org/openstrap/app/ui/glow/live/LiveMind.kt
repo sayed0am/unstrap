@@ -41,7 +41,7 @@ import org.openstrap.app.R
 import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.ui.glow.BigNumber
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloBigNumber
 import org.openstrap.app.ui.glow.LineDots
 import org.openstrap.app.ui.glow.PlainLine

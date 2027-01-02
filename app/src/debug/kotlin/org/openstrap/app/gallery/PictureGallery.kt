@@ -17,11 +17,11 @@ import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.dashboard.NewsTag
 import org.openstrap.app.ui.dashboard.PictureKind
 import org.openstrap.app.ui.glow.DotMatrixText
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.draw.DotSize
 import org.openstrap.app.ui.glow.pictures.PictureSize
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 
 /**
  * One picture as the gallery shows it: its [kind], the card [title], [value] and [unit], the [ink], and [draw] for the

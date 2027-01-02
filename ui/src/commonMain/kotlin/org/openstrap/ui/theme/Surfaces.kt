@@ -1,6 +1,6 @@
 @file:Suppress("MatchingDeclarationName")
 
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
  * Page (the page), Card (grey cards, panels, lists, sheets), Raised (what is drawn on a card or a sheet),
  * Control (chips, buttons, pills, text fields), Picked (the picked chip, segment or day).
  */
-internal object Greys {
+object Greys {
     val Page = Color(0xFF000000)
     val Card = Color(0xFF141414)
     val Raised = Color(0xFF1E1E1E)
@@ -49,7 +49,7 @@ internal object Greys {
 }
 
 /** The Control surface (spec 2.2): buttons, chips, pills and text fields on a page. */
-internal val ControlSurface = Greys.Control
+val ControlSurface = Greys.Control
 
 /**
  * The grey a part sits on: the page ([Greys.Page]) by default, [Greys.Card] inside a card and on a sheet (a sheet's fill
@@ -59,16 +59,16 @@ internal val ControlSurface = Greys.Control
  */
 // Every grey part reads it, and no caller could thread the surface through every layer to them.
 @Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage")
-internal val LocalSurface = staticCompositionLocalOf { Greys.Page }
+val LocalSurface = staticCompositionLocalOf { Greys.Page }
 
 /** The ladder in order, darkest first: what [OnSurface] steps up. */
-internal val GreyLadder: List<Color> = listOf(Greys.Page, Greys.Card, Greys.Raised, Greys.Control, Greys.Picked)
+val GreyLadder: List<Color> = listOf(Greys.Page, Greys.Card, Greys.Raised, Greys.Control, Greys.Picked)
 
 /**
  * The grey [steps] up the ladder from [surface], at least [floor], at most [Greys.Picked]. A surface off the ladder (a lit
  * card's colour) counts as [Greys.Card], since that is what parts on a card were drawn for.
  */
-internal fun stepUp(surface: Color, steps: Int, floor: Color = Greys.Page): Color {
+fun stepUp(surface: Color, steps: Int, floor: Color = Greys.Page): Color {
     val at = GreyLadder.indexOf(surface).takeIf { it >= 0 } ?: 1
     val least = GreyLadder.indexOf(floor).coerceAtLeast(0)
     return GreyLadder[maxOf(at + steps, least).coerceAtMost(GreyLadder.lastIndex)]
@@ -78,7 +78,7 @@ internal fun stepUp(surface: Color, steps: Int, floor: Color = Greys.Page): Colo
  * The greys of what sits on the current [LocalSurface], one step above it (components audit, grey on a sheet): on the
  * page, on a card and on a sheet they are what they always were on a card, on a panel inside a sheet each moves up one.
  */
-internal object OnSurface {
+object OnSurface {
     /** A grey card or panel: one step up (Card on the page, Raised on a card or a sheet). */
     val panel: Color @Composable @ReadOnlyComposable get() = stepUp(LocalSurface.current, 1)
 

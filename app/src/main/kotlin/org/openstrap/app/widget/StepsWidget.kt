@@ -32,8 +32,8 @@ import org.openstrap.app.ui.glow.draw.WeekBarsLook
 import org.openstrap.app.ui.glow.draw.drawStepsHourDots
 import org.openstrap.app.ui.glow.draw.drawWeekRingsDotted
 import org.openstrap.app.ui.glow.draw.renderToBitmap
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.scores.DayWindow
 import org.openstrap.core.scores.Summaries
 

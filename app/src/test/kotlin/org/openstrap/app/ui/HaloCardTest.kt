@@ -6,20 +6,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.BannerSpec
-import org.openstrap.app.ui.glow.CardSpec
-import org.openstrap.app.ui.glow.CardTuning
-import org.openstrap.app.ui.glow.GlowGrid
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.CardSpec
+import org.openstrap.ui.theme.CardTuning
+import org.openstrap.ui.theme.GlowGrid
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.HaloCardSize
-import org.openstrap.app.ui.glow.PageSpec
+import org.openstrap.ui.theme.PageSpec
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.TitleSpec
 import org.openstrap.app.ui.glow.TitleVariant
-import org.openstrap.app.ui.theme.Corner
-import org.openstrap.app.ui.theme.IconSize
-import org.openstrap.app.ui.theme.Inset
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Corner
+import org.openstrap.ui.theme.IconSize
+import org.openstrap.ui.theme.Inset
+import org.openstrap.ui.theme.Space
 
 /**
  * The card, the title, the banner and the page frame (docs/design/halo/components.md): their

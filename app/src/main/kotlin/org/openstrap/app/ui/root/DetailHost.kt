@@ -36,7 +36,7 @@ import org.openstrap.app.ui.glow.DetailDay
 import org.openstrap.app.ui.glow.GlowHealthspanScreen
 import org.openstrap.app.ui.glow.GlowMetricDetailScreen
 import org.openstrap.app.ui.glow.GlowScoreDetailScreen
-import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.ui.theme.GlowType
 import org.openstrap.app.ui.glow.GlowWorkoutDetailScreen
 import org.openstrap.app.ui.glow.GlowWorkoutsScreen
 import org.openstrap.app.ui.glow.HaloPageHeader
@@ -45,7 +45,7 @@ import org.openstrap.app.ui.glow.LocalDetailDay
 import org.openstrap.app.ui.glow.PageVariant
 import org.openstrap.app.ui.glow.SleepEditing
 import org.openstrap.app.ui.glow.WeekDetail
-import org.openstrap.app.ui.theme.Ink
+import org.openstrap.ui.theme.Ink
 import org.openstrap.core.repositories.DayRepository
 import org.openstrap.core.scores.EnergyExpenditure
 import org.openstrap.core.scores.RecoveryResult

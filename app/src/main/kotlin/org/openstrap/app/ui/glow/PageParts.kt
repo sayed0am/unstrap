@@ -1,7 +1,9 @@
 package org.openstrap.app.ui.glow
 
-import org.openstrap.app.ui.theme.Space
-import org.openstrap.app.ui.theme.Greys
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowType
+import org.openstrap.ui.theme.Space
+import org.openstrap.ui.theme.Greys
 import org.openstrap.app.presentation.TimeOfDay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,8 +48,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import org.openstrap.app.ui.theme.Ink
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.Ink
+import org.openstrap.ui.theme.MetricColors
 import java.time.ZoneId
 
 /*

@@ -1,12 +1,12 @@
 package org.openstrap.app.ui.workout
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.presentation.WorkoutCopy
 import org.openstrap.app.presentation.exactName
 import org.openstrap.app.presentation.indoorName
@@ -166,10 +166,8 @@ class WorkoutRulesTest {
     }
 
     @Test fun `the workout pages use the type roles and no Material parts`() {
-        val root = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-        val glow = File(root, "kotlin/org/openstrap/app/ui/glow")
-        val files = listOf("GlowWorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "GlowWorkoutSummary.kt", "GlowWorkoutScreen.kt").map { File(glow, it) } +
-            File(glow, "live").listFiles().orEmpty().filter { it.extension == "kt" }.sortedBy { it.name }
+        val files = listOf("GlowWorkoutMode.kt", "ChooseScreen.kt", "ReadyScreen.kt", "WorkoutCapsule.kt", "GlowWorkoutSummary.kt", "GlowWorkoutScreen.kt")
+            .map { SourceTree.screens.getValue("glow/$it") } + SourceTree.screens.filterKeys { it.startsWith("glow/live/") }.values
         val banned = Regex("""MaterialTheme\.typography|GlowType\.(headline|title|label)\b|OutlinedTextField|\bIconButton\b|headline\.fontSize""")
         val found = files.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, line ->

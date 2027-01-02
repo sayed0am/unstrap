@@ -8,8 +8,8 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import org.openstrap.app.ui.glow.CardTuning
-import org.openstrap.app.ui.glow.PercentSquircle
+import org.openstrap.ui.theme.CardTuning
+import org.openstrap.ui.theme.PercentSquircle
 import org.openstrap.app.ui.glow.pictures.drawHourDots
 import org.openstrap.app.ui.glow.pictures.drawWeekRingDots
 

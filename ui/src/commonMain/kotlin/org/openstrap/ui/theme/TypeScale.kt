@@ -1,4 +1,4 @@
-package org.openstrap.app.ui.theme
+package org.openstrap.ui.theme
 
 /**
  * The type tokens the app and the widgets share (board HaloTypeScale, approved 21 Nov 2026). Sizes are sp and line

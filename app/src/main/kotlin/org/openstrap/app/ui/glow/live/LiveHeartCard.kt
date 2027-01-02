@@ -14,7 +14,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import org.openstrap.app.ui.glow.HaloCardSize
-import org.openstrap.app.ui.theme.Space
+import org.openstrap.ui.theme.Space
 
 /**
  * The card with the heart rate, whose parts leave whole when the screen is too short for them all (a small phone, or

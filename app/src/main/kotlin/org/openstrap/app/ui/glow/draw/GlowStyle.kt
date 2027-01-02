@@ -10,9 +10,9 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.ui.theme.GlowTints
-import org.openstrap.app.ui.theme.MetricColors
+import org.openstrap.ui.theme.GlowLayout
+import org.openstrap.ui.theme.GlowTints
+import org.openstrap.ui.theme.MetricColors
 import org.openstrap.core.today.Moment
 
 /** Shape of the dark core: a rounded rectangle that follows the card, or a soft oval. */
@@ -162,7 +162,7 @@ data class GlowStyle(
 
         /** Black top melting into orange from below ("Breath Volume"): Charge's glow, in its one ink. */
         val Ember = GlowStyle(
-            color = org.openstrap.app.ui.theme.MetricColors.charge,
+            color = org.openstrap.ui.theme.MetricColors.charge,
             coreShape = CoreShape.Radial,
             coreX = 0.5f, coreY = 0.05f, coreWidth = 1.4f, coreHeight = 1.2f,
             coreBlur = 32.dp, coreLightness = 0.02f,
